@@ -1,0 +1,157 @@
+@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(lib/saira-condensed-vietnamese-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(lib/saira-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(lib/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2");}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(lib/be-vietnam-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(lib/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(lib/be-vietnam-pro-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(lib/be-vietnam-pro-vietnamese-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(lib/be-vietnam-pro-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+:root{--cam:#ff6429;--bien:#ff7138;--mo:#c0c6d0;--nen:#10151de8;--dem:#0c1016}
+body.gara{background:#191f29 url(gara.jpg) center/cover no-repeat}
+#tai{z-index:4;pointer-events:none;background:#10141ce6;padding:10px;inset:40% auto auto 50%;translate:-50% 0}
+#gara{--le:3.6vw;--cot:clamp(270px,24vw,390px);--dau:clamp(68px,10vh,94px);--cuoi:clamp(126px,19vh,188px);position:fixed;inset:0;pointer-events:none;color:white;background:linear-gradient(90deg,#05090ef5,#06090dbd 21%,transparent 49%),linear-gradient(#0609109e,transparent 30%,transparent 65%,#06090df2 94%);display:grid;grid-template:var(--dau) 1fr var(--cuoi)/calc(var(--cot) + var(--le)) 1fr}
+#gara :is(header,aside,footer,button,a){pointer-events:auto}
+#gara button{background:#0b0f1599;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:14px}
+#gara button:hover,#gara button[aria-pressed=true]{color:var(--bien);border-color:currentColor}
+#gara svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+header,footer,#tools,#duoi,#day-xe,#goi-y,#dich{display:flex;align-items:center}
+header,footer{grid-column:1/-1;justify-content:space-between;padding-inline:var(--le)}
+header{background:#080c12b8;border-bottom:1px solid var(--vien)}
+#logo{font:700 clamp(27px,2.7vw,44px)/1 var(--so);color:white;text-decoration:none;transform:skew(-10deg);white-space:nowrap;letter-spacing:-.025em}
+#logo em{color:var(--cam);font-style:normal}
+#logo i{display:inline-block;transform:skew(-16deg);margin-right:.32em;width:.16em;height:.74em;background:var(--cam);box-shadow:-.23em 0 var(--cam),-.46em 0 var(--cam);margin-left:.55em}
+#tools{gap:10px}
+#gara #rong{padding:10px}
+#phan{height:100%;gap:clamp(8px,2vw,36px);flex-wrap:nowrap}
+#phan label{white-space:nowrap;background:none;text-align:center;padding:0 4px;border:0;border-bottom:3px solid transparent;border-radius:0;color:#d8dce2;font:700 clamp(16px,1.42vw,23px) var(--so);text-transform:uppercase}
+#phan label:has(:checked),#phan label:hover{color:var(--bien);border-color:var(--cam)}
+#cot{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#ffffff44 transparent;padding:20px 12px 20px var(--le);background:#090e16e8}
+#gara[data-phan=gara] #cot{background:none;align-self:center;max-height:100%}
+#cot section,#zin,#bang,#cot details,#gara #zin{display:none}
+#gara[data-phan=gara] #p-gara,#gara[data-phan=ban-do] #p-ban-do,#gara[data-phan=xe] #p-xe,#gara[data-phan=may] #p-may,#gara[data-phan=choi] #p-choi,#p-noi{display:grid;gap:20px}
+#gara[data-phan=may] #bang:not([hidden]){display:table;margin-top:20px}
+#gara:is([data-phan=may],[data-phan=choi]) #zin,#gara[data-phan=ban-do] details{display:block;margin-top:18px}
+#cot summary{cursor:pointer}
+#cot small,#cot a{color:var(--mo)}
+#cot label{border-radius:4px;font-size:13px;padding:7px 10px;background:#ffffff09;text-align:center}
+#cot label:has(:checked){background:#ff601533;border-color:var(--cam)}
+#p-xe label,#p-noi>fieldset>label{flex-basis:44%}
+#cot legend,#thong-so p{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#dce0e5;margin-bottom:9px}
+#thong-so p{color:var(--bien)}
+#thong-so h1{font-size:clamp(39px,4.2vw,78px);text-transform:uppercase;transform:skew(-7deg);line-height:1.08;margin:0 0 12px .04em}
+#thong-so small{font-size:14px}
+#thong-so dl{margin:clamp(16px,3vh,36px) 0 0}
+#thong-so dl div{align-items:center;padding:.36em 0;color:#dedfe2;font-size:14px}
+#thong-so dd{color:white;font:700 23px var(--so)}
+#thong-so dd small{font:600 12px "Be Vietnam Pro"}
+#chon-mau{gap:10px}
+#cot #chon-mau label{background:var(--m);border:1px solid #ffffff55;border-radius:50%;flex:none;padding:0;width:clamp(23px,1.95vw,35px);aspect-ratio:1;min-height:0}
+#chon-mau label:has(:checked){outline:2px solid white;outline-offset:3px}
+#san{position:relative;min-width:0}
+#goi-y{position:absolute;bottom:1%;left:50%;translate:-50%;gap:9px;white-space:nowrap;font-size:13px;font-weight:600;text-shadow:0 1px 5px black}
+#goi-y svg{width:30px}
+.gara #man{cursor:grab}
+.gara #man:active{cursor:grabbing}
+footer{gap:3vw;background:linear-gradient(transparent,#07090fbd)}
+#duoi{flex:1;gap:1vw;min-width:0}
+#gara #duoi>button{background:none;border:none;padding:0;min-width:28px;height:72px}
+#day-xe{gap:9px;flex:1;min-width:0;touch-action:pan-y}
+#day-xe button{flex:1;min-width:0;display:grid;gap:2px;padding:6px 3px 9px;font:700 clamp(14px,1.2vw,20px)/1.2 var(--so);background:#151a21dc;white-space:nowrap;overflow:hidden}
+#day-xe button[aria-current=true]{border-color:var(--cam);background:linear-gradient(#201c1b,#74371d);box-shadow:inset 0 -3px var(--cam)}
+#day-xe canvas{width:100%;height:clamp(46px,8.6vh,96px);object-fit:contain;min-width:0}
+#day-xe span{overflow:hidden;text-overflow:ellipsis}
+#dich{flex-direction:column;width:clamp(176px,19vw,340px)}
+#gara #dia-diem{background:none;border:0;font-size:14px;min-height:36px;padding:0 0 7px}
+#gara #dia-diem svg{color:var(--cam);width:18px}
+#gara #vao-dua{width:100%;border:none;background:var(--cam);color:#100e0c;font:700 clamp(22px,2vw,34px) var(--so);text-transform:uppercase;transform:skew(-7deg);height:clamp(54px,8vh,84px)}
+#vao-dua:after{content:"";width:10px;height:10px;transform:rotate(45deg);border:solid currentColor;border-width:3px 3px 0 0;box-shadow:4px -4px 0 -2px var(--cam),7px -7px 0 -2px currentColor}
+#gara #vao-dua:hover{filter:brightness(1.25)}
+#gara #vao-dua:disabled{opacity:.6}
+@media(max-width:960px){
+ #gara{--le:2.6vw;--cot:240px}
+ #tay-dua span,#day-xe button:first-child,#day-xe button:last-child{display:none}
+ #gara #tay-dua{padding:9px}
+ #phan{gap:6px}
+}
+@media(max-width:720px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ body.gara{background-position:center 25%;background-size:auto 76%}
+ #gara{--le:4vw;--dau:108px;--cuoi:169px;grid-template:var(--dau) minmax(0,1fr) min(25vh,206px) var(--cuoi)/100%;background:linear-gradient(#06090ec9,transparent 38%,#070c13 64%);padding-bottom:env(safe-area-inset-bottom)}
+ header{flex-wrap:wrap;padding-top:6px}
+ #phan{order:3;height:48px;width:100%}
+ #phan label{font-size:16px}
+ #san{grid-row:2}
+ #goi-y{font-size:11px}
+ #cot,#gara[data-phan=gara] #cot{padding:10px var(--le);align-self:stretch;grid-row:3;background:#090d13e6}
+ #gara[data-phan=gara] #p-gara{gap:8px}
+ #thong-so h1{font-size:29px;display:inline;margin-right:10px}
+ #thong-so p,#chon-mau legend{display:none}
+ #thong-so small{font-size:11px}
+ #thong-so dl{display:flex;justify-content:space-between;margin:6px 0;border-top:1px solid var(--vien)}
+ #thong-so dl div{display:block;font-size:11px;border:none}
+ #thong-so dd{font-size:19px}
+ footer{flex-direction:column;gap:6px;justify-content:start}
+ #duoi,#dich{width:100%}
+ #day-xe canvas{height:46px}
+ #dich{flex-direction:row;justify-content:space-between}
+ #gara #dia-diem{padding:0;font-size:12px;gap:4px}
+ #gara #vao-dua{width:41%;height:48px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ #gara{--dau:48px;--cuoi:89px;--cot:29vw;--le:2vw}
+ #cot{padding-block:8px}
+ #thong-so h1{font-size:26px;margin-bottom:4px}
+ #thong-so p,#chon-mau legend,#tay-dua span,#goi-y{display:none}
+ #thong-so dl{margin:4px 0}
+ #thong-so dl div{padding:0;font-size:11px}
+ #thong-so dd{font-size:16px}
+ #gara[data-phan=gara] #p-gara{gap:8px}
+ #day-xe canvas{height:38px}
+ #gara #vao-dua{height:42px;min-height:38px}
+ #gara #dia-diem{min-height:28px;font-size:12px}
+ #logo{font-size:22px}
+ #phan{gap:2px}
+ #phan label{font-size:14px}
+ #gara #tools button{min-height:32px;padding:4px}
+ #cot #chon-mau label{width:20px}
+ #chon-mau{gap:7px}
+}
+
+/* Giữ mép sàn phía dưới xe khi khung nhìn dọc. */
+@media(max-width:720px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ body.gara{background-size:auto 62%;background-position:center top}
+ #gara{--cuoi:158px;grid-template-rows:var(--dau) minmax(0,1fr) min(24vh,194px) var(--cuoi)}
+ #gara #vao-dua{height:46px}
+ #gara footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ #day-xe button{height:78px}
+ #gara #dia-diem{max-width:55%;overflow-wrap:anywhere}
+ #dich{height:57px}
+ #cot #chon-mau label{width:24px}
+}
+@media(max-height:730px) and (orientation:portrait){
+ body.gara{background-size:auto 55%}
+ #gara{--dau:94px;--cuoi:138px}
+ #thong-so h1{font-size:24px}
+ #thong-so dl{margin-bottom:0}
+ #day-xe button{height:65px;padding:1px}
+ #day-xe canvas{height:40px}
+ #cot #chon-mau label{width:20px}
+ #gara #vao-dua{min-height:39px;height:39px}
+ #gara #duoi>button{height:65px}
+ #phan label{padding:0 1px}
+}
+@media(max-width:370px){
+ #thong-so dl div,#thong-so small{font-size:10px}
+ #thong-so dd{font-size:16px}
+ #phan label{font-size:14px}
+ #chon-mau{gap:7px}
+}
+#gara [hidden]{display:none}
+#day-xe button{grid-template-columns:minmax(0,1fr)}
+#day-xe button canvas{pointer-events:none}
+#cot details{font-size:13px}
+#the-gioi .chinh,#ket-qua .chinh{color:#16100b}
+#hud #kim{stroke:var(--bien)}
+#hieu-nang{position:sticky;top:-20px;z-index:1;margin:-20px -8px 0;padding:12px 8px;background:#14191f;color:#ffd5b9;font-size:13px;font-weight:600;border-bottom:1px solid #ff642955}
+@media(max-width:720px) and (orientation:portrait),(max-aspect-ratio:4/5),(max-height:580px){
+ #hieu-nang{top:-10px;margin-top:-10px;font-size:12px;padding:8px}
+}

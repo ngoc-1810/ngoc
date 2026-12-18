@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đua xe phố Việt | Ngọc Trần</title>
+<meta name="description" content="Chọn 39 xe máy, xoay xe 360° và đua trên đường phố mô phỏng từ bản đồ Việt Nam và thế giới. Đạp số theo tỉ số truyền, độ xe, bốc đầu, đua đường thẳng.">
+<meta name="theme-color" content="#04131f">
+<link rel="icon" href="../../anh/logo/logo.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gara.css">
+</head>
+<body class="gara">
+<canvas id="man" aria-label="Khung cảnh game"></canvas>
+<p id="tai" role="status">Đang dựng phố…</p>
+
+<main id="gara" data-phan="gara">
+  <header>
+    <a id="logo" href="../../index.html" aria-label="Đua xe phố Việt · Về Web Ngọc Trần"><i></i>PHỐ <em>VIỆT</em></a>
+    <fieldset id="phan" aria-label="Mục trong gara"></fieldset>
+    <div id="tools">
+      <button id="tay-dua" aria-pressed="false" title="Hiện hoặc ẩn tay đua"><svg viewBox="0 0 24 24"><path d="M2 12A10 10 0 0 1 22 12L21 18L8 21L3 18ZM2 11H13L15 14L3 16M18 11h1"/></svg><span>Tay đua</span></button>
+      <button id="rong" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+    </div>
+  </header>
+  <aside id="cot">
+    <section id="p-gara">
+      <div id="thong-so" aria-live="polite"></div>
+      <fieldset id="chon-mau"><legend>Màu sơn</legend></fieldset>
+    </section>
+    <section id="p-ban-do"><button id="mo-ban-do" type="button">Mở bản đồ thế giới</button><div id="p-troi"></div><div id="p-noi"></div></section>
+  <section id="p-xe"></section>
+  <section id="p-may"><output id="hieu-nang"></output></section>
+  <section id="p-choi"></section>
+  <button id="zin">Khôi phục xe zin</button>
+  <table id="bang"><caption>Tốc độ tối đa từng số (km/h)</caption><tbody><tr id="bang-so"></tr><tr id="bang-toc"></tr></tbody></table>
+  <details><summary>Điều khiển và bản đồ</summary><p>Thông số xe được mô phỏng trong game. Bấm đúp vào xe để đặt lại góc nhìn.</p><p id="phim"><kbd>C</kbd> đổi góc nhìn <kbd>W</kbd> ga <kbd>S</kbd> phanh <kbd>A</kbd> <kbd>D</kbd> lái <kbd>E</kbd> lên số <kbd>Q</kbd> về số <kbd>Space</kbd> bốc đầu <kbd>R</kbd> về đường đua <kbd>M</kbd> tắt tiếng</p>
+  <small>Bản đồ © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ô bản đồ từ <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>. Chỉ là game: ngoài đường nhớ đội mũ, đi đúng luật, đừng đua và đừng bốc đầu.</small>
+  </details></aside>
+  <div id="san">
+    <div id="goi-y"><svg viewBox="0 0 32 20"><path d="M9 5C-3 7 0 15 16 15S35 7 23 5M13 11L17 15L13 19"/></svg>Vuốt để xoay 360°</div>
+  </div>
+  <footer>
+    <div id="duoi">
+      <button id="truoc" aria-label="Xe trước"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></svg></button>
+      <div id="day-xe"></div>
+      <button id="sau" aria-label="Xe tiếp theo"><svg viewBox="0 0 24 24"><path d="M9 4L17 12L9 20"/></svg></button>
+    </div>
+    <div id="dich"><button id="dia-diem"></button><button id="vao-dua" class="chinh" disabled>Vào đua</button></div>
+  </footer>
+</main>
+
+<div id="hud">
+  <p id="pho"></p>
+  <p id="hang"></p>
+  <p id="gio"></p>
+  <canvas id="ban-do" width="300" height="300" aria-hidden="true"></canvas>
+  <p id="lon" role="status"></p>
+  <p id="nhac" role="status"></p>
+  <div id="dong-ho">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><path pathLength="100" d="M43 157A80 80 0 1 1 157 157"/><path class="do" pathLength="100" d="M43 157A80 80 0 1 1 157 157"/><path id="kim" pathLength="100" d="M43 157A80 80 0 1 1 157 157"/></svg>
+    <b id="so">N</b><b id="toc">0</b><span>km/h</span>
+  </div>
+  <div id="goc-trai"><button id="ve-gara" type="button">Về gara</button><button id="ban-do-hud" type="button">Bản đồ</button><button id="camera" type="button" title="Đổi góc nhìn (C)" aria-label="Đổi góc nhìn (C)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span id="che-do">Góc 3</span></button></div>
+</div>
+
+<div id="nut">
+  <button data-phim="trai" aria-label="Rẽ trái">◀</button><button data-phim="phai" aria-label="Rẽ phải">▶</button>
+  <button data-phim="ve">Về số</button><button data-phim="len">Lên số</button><button data-phim="keo">Bốc</button>
+  <button data-phim="phanh">Phanh</button><button data-phim="ga">Ga</button>
+</div>
+
+<dialog id="ket-qua"><h2></h2><dl></dl><div><button id="dua-lai" class="chinh">Đua lại</button><button id="kq-gara">Về gara</button></div></dialog>
+
+<dialog id="the-gioi" aria-label="Bản đồ thế giới">
+  <form id="tg-tim"><input id="tg-chu" type="search" placeholder="Tìm đường, thành phố…" aria-label="Tìm chỗ"><button>Tìm</button><button id="tg-dong" type="button">Đóng</button></form>
+  <p id="tg-bao" role="status"></p>
+  <div id="tg-kq"></div>
+  <div id="tg-ban-do"></div>
+  <button id="tg-chay" type="button" class="chinh">Chạy ở đây</button>
+</dialog>
+
+<script src="lib/three.js"></script>
+<script src="mat-pho.js"></script>
+<script src="gara.js"></script>
+<script src="noi.js"></script>
+<script src="xe.js"></script>
+<script src="vat-lieu.js"></script>
+<script src="pho.js"></script>
+<script src="the-gioi.js"></script>
+<script src="mo-hinh.js"></script>
+<script src="am-thanh.js"></script>
+<script src="dan-pho.js"></script>
+<script src="giao-thong.js"></script>
+<script src="goc-nhin.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

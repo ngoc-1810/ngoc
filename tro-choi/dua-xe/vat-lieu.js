@@ -1,0 +1,92 @@
+// Chất liệu nhúng để vẫn tải được từ file://.
+const anhPho = [MAT_PHO,NHUA,KHAN_GIA,NHA_DAN,AO_DA].map(src=>Object.assign(new Image(),{src}));
+const taiPho = Promise.all(anhPho.map(a=>a.decode()));
+function nhuaDuong(T){
+  const map = new T.Texture(anhPho[1]);
+  map.colorSpace=T.SRGBColorSpace;
+  map.wrapS=map.wrapT=T.MirroredRepeatWrapping;
+  map.anisotropy=8;
+  map.needsUpdate=true;
+  return map;
+}
+function gachHe(T){
+  return veTranh(T,512,512,g=>{
+    g.fillStyle="#565962";g.fillRect(0,0,512,512);
+    for(let x=0;x<512;x+=64)for(let y=0;y<512;y+=64){
+      g.fillStyle=chon(["#a09f9b","#aba59f","#939295","#a7a69d"]);
+      g.fillRect(x,y,62,62);
+      g.fillStyle="#d8d7d4";g.fillRect(x,y,62,1);
+    }
+    g.globalAlpha=.16; g.drawImage(anhPho[1],0,0,512,512);
+  });
+}
+function phoViet(T){
+  const tang=(tren,nha=false)=>{
+    const w=tren?2048:4096,h=tren?2048:256;
+    const ngay=veTranh(T,w,h,g=>{
+      const a=anhPho[nha?3:0],r=a.width/4, moc=a.height*(nha?.53:.516);
+      for(let j=0;j<h/256;j++) for(let i=0;i<w/256;i++){
+        const x=i*256,y=j*256,so=tren?(i+j*3+Math.floor(i/2))%4:i%4;
+        g.drawImage(a,so*r,tren?0:moc,r,tren?moc:a.height-moc,x,y,256,256);
+        if(!tren&&!nha&&i>3){
+          g.fillStyle=["#771b15","#12495d","#d98716","#173730","#222737"][i%5];
+          g.fillRect(x+2,6,252,73);
+          g.fillStyle="#fff5d5";g.font="700 41px 'Saira Condensed'";g.textAlign="center";
+          g.fillText(CHU_HIEU[i],x+128,57,230);
+        }
+      }
+    });
+    const den=veTranh(T,w,h,g=>{
+      g.fillStyle="#000";g.fillRect(0,0,w,h);
+      if(nha&&!tren){
+        g.globalAlpha=.46;g.drawImage(ngay.image,0,0);
+      }else if(!tren){
+        g.globalAlpha=.7;g.drawImage(ngay.image,0,0);
+        g.globalAlpha=.85;g.drawImage(ngay.image,0,0,w,78,0,0,w,78);
+      }else for(let j=0;j<8;j++)for(let i=0;i<8;i++)if((i+2*j)%5===0){
+        const x=i*256+128,y=j*256+111;
+        const sang=g.createRadialGradient(x,y,6,x,y,86);
+        sang.addColorStop(0,"#bd8348");sang.addColorStop(1,"#000");
+        g.fillStyle=sang;g.fillRect(x-57,y-44,114,87);
+        g.globalAlpha=.42;g.drawImage(ngay.image,x-57,y-44,114,87,x-57,y-44,114,87);g.globalAlpha=1;
+      }
+    });
+    const m=new T.MeshLambertMaterial({map:ngay,emissiveMap:den,emissive:0xffffff,vertexColors:true});
+    kho.phatSang.push(m);return m;
+  };
+  const tang1=tang(false),cuaNha=tang(false,true);
+  // Đóng cửa cuốn ở phần lớn các cửa hàng ban đêm.
+  const dong=veTranh(T,4096,256,g=>{
+    g.drawImage(tang1.map.image,0,0);
+    for(let i=0;i<16;i++)if(i%5!==0){
+      const x=i*256+7;
+      g.fillStyle=["#495354","#646366","#56524c"][i%3];g.fillRect(x,79,242,177);
+      for(let y=79;y<256;y+=6){g.fillStyle="#24282e";g.fillRect(x,y,242,2);g.fillStyle="#818482";g.fillRect(x,y+2,242,1)}
+    }
+  });
+  kho.cuaTiem={tang1,mo:tang1.map,sang:tang1.emissiveMap,dong};
+  return {nhaViet:tang(true),tang1,cuaNha,lauNha:tang(true,true)};
+}
+function khanGia(T,rai,lo,tim,chamNha,chamNuoc){
+  const nhom=[[],[],[],[]],bong=[];
+  for(let i=2;i<lo.length;i+=Math.floor(ngau(36,64))){
+    const [x,z,r,h]=lo[i], ben=nn()>.5?1:-1;
+    for(let j=0;j<3;j++){
+      const le=ben*(r*.5+ngau(.8,1.65)), u=Math.cos(h),v=Math.sin(h);
+      const a=x-v*le+u*j*.99,b=z+u*le+v*j*.99, kc=tim(a,b).kc;
+      if(kc<.5||kc>2.3||chamNha(a,b)||chamNuoc(a,b))continue;
+      nhom[(i+j)%4].push([a,b,ngau(.94,1.05),-h+(ben>0?Math.PI:0)+ben*.48]);
+
+    }
+  }
+  const bien=[0,384,725,1180,1536];
+  nhom.forEach((ds,k)=>{
+    const w=bien[k+1]-bien[k],ten="nguoi"+k;
+    const m=kho[ten]??=new T.MeshLambertMaterial({side:T.DoubleSide,alphaTest:.45,
+      map:veTranh(T,256,512,g=>g.drawImage(anhPho[2],bien[k],0,w,1003,0,0,256,512),false),
+      emissive:0x242122});
+    const nhomNguoi=rai(dungChung(kho.hinh,ten,()=>new T.PlaneGeometry(w/1003*1.75,1.75).translate(0,.875,0)),m,ds);
+    if(nhomNguoi.isMesh) nhomNguoi.userData.khanGia=true;
+  });
+  return bong;
+}
