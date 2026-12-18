@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04131f">
+<title>Ngọc Trần</title>
+<link rel="icon" href="anh/logo/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="anh/logo/logo-iphone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Saira+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="giao-dien/style.css">
+</head>
+<body>
+<div id="thong-bao" hidden>
+  <p></p>
+  <button aria-label="Ẩn thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+
+<div id="bia">
+  <header class="wrap">
+    <img src="anh/logo/logo.svg" alt="" width="44" height="44">
+    <div>
+      <h1><a id="ten" href="./"></a></h1>
+      <p id="cau-gioi-thieu"></p>
+    </div>
+    <a id="lien-he" class="button light" target="_blank" rel="noopener" hidden>Liên hệ</a>
+  </header>
+  <div id="noi-bat"></div>
+</div>
+
+<div id="trang">
+  <nav aria-label="Các mục"><div id="menu" class="wrap"></div></nav>
+  <div id="thanh" class="wrap">
+    <div id="loc" role="group" aria-label="Lọc theo máy"></div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20"/></svg>
+      <input id="tim" type="search" placeholder="Tìm game, app, mod" aria-label="Tìm game, app, mod">
+    </label>
+  </div>
+  <main id="noi-dung" class="wrap"></main>
+</div>
+
+<footer id="day"></footer>
+
+<dialog id="chi-tiet" aria-labelledby="chi-tiet-ten">
+  <div id="chi-tiet-noi-dung"></div>
+  <button id="dong" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</dialog>
+
+<script src="du-lieu/cau-hinh.js"></script>
+<script src="giao-dien/web.js"></script>
+</body>
+</html>
