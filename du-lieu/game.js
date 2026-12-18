@@ -1,0 +1,66 @@
+// Mục GAME, trình bày kiểu thẻ ảnh. Ảnh để trong thư mục anh/game.
+// Game đứng đầu file là game nổi bật, ảnh phủ kín đầu trang. Cách thêm: xem du-lieu/README.md.
+themMuc({
+  ten: "Game",
+  moTa: "Chơi ngay trên trình duyệt, hoặc cài từ kho chính thức.",
+}, [
+  {
+    ten: "Đua xe phố Việt",
+    nhan: "Đua xe máy 3D",
+    anh: "pho-viet-gara.jpg",
+    moTa: "Chọn trong 39 xe từ Wave Alpha đến Panigale V4. Vuốt xem xe 360°, độ máy, thay phụ kiện rồi vào đua ở Bến Thành, Hồ Gươm hoặc Cầu Rồng.",
+    anhThem: ["pho-viet-sang.jpg", "pho-viet-goc-lai.jpg", "pho-viet-khuya.jpg", "pho-viet-do.jpg", "pho-viet-may.jpg"],
+    cachLam: [
+      "Vuốt trên xe để xoay, vuốt dãy hình phía dưới để đổi xe. Chọn Tay đua để xem trang phục. Màu sơn và đồ độ được lưu riêng cho từng xe trong trình duyệt.",
+      "Trong Đường đua, chọn Buổi sáng để chạy giữa phố đông, Chiều tối hoặc Đêm khuya để đường vắng hơn. Bản đồ thế giới cần kết nối mạng.",
+      "Đang chạy, nhấn C hoặc chạm nút camera để đổi giữa góc nhìn người lái và góc nhìn sau xe.",
+      "Xe ga chỉ cần lên ga. Xe số: bấm lên số để từ N vào số 1. Xe côn tay và mô tô: bấm về số để vào số 1.",
+      "Lên ga, đồng hồ chạm vạch đỏ thì lên số. Xe ì thì về số.",
+      "Muốn bốc đầu thì giữ ga và nút bốc ở số 1. Bánh trước lên cao thì thả bớt ga, ghì lâu là lật.",
+    ],
+    link: {
+      "Trình duyệt": "tro-choi/dua-xe/index.html",
+    },
+  },
+  {
+    ten: "HexGL",
+    nhan: "Đua tàu tương lai",
+    anh: "hexgl.jpg",
+    moTa: "Lái tàu phản lực trên đường đua treo giữa mây. Đánh lái sớm trước khúc cua, chạm thành nhiều là nổ tàu.",
+    anhThem: ["hexgl-2.jpg", "hexgl-3.jpg"],
+    link: {
+      "Trình duyệt": "https://hexgl.bkcore.com/play/",
+    },
+  },
+  {
+    ten: "Mindustry",
+    nhan: "Thủ thành, xây nhà máy",
+    anh: "mindustry.jpg",
+    moTa: "Đào quặng, kéo băng chuyền nuôi tháp súng rồi chặn từng đợt quân địch. Chơi một mình hoặc cùng bạn bè trên máy chủ chung. Bản iPhone có phí.",
+    anhThem: ["mindustry-2.jpg"],
+    link: {
+      "iPhone": "https://apps.apple.com/app/mindustry/id1385258906",
+      "Android": "https://play.google.com/store/apps/details?id=io.anuke.mindustry",
+      "Máy tính": "https://anuke.itch.io/mindustry",
+    },
+  },
+  {
+    ten: "Tower Game",
+    nhan: "Xếp nhà cao tầng",
+    anh: "tower.jpg",
+    moTa: "Cần cẩu đung đưa, bạn chạm đúng lúc để thả từng tầng nhà. Lệch ba lần là thua.",
+    anhThem: ["tower-2.jpg", "tower-3.jpg"],
+    link: {
+      "Trình duyệt": "https://iamkun.github.io/tower_game/",
+    },
+  },
+  {
+    ten: "2048",
+    nhan: "Giải đố",
+    anh: "2048.jpg",
+    moTa: "Vuốt để gộp hai ô cùng số. Giữ ô lớn nhất ở một góc thì dễ lên 2048 hơn.",
+    link: {
+      "Trình duyệt": "https://play2048.co/",
+    },
+  },
+]);
