@@ -73,12 +73,12 @@ function boMatTien(THREE) {
 
   const kinh = hai(1024, 1024, g => {
     const v = []; o(g, "#31495f", 0, 0, O, O);
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) { const s = nn() < .3; o(g, s ? "#ffe7ba" : chon(["#4d7391", "#456882", "#5a829f"]), x * 32 + 2, y * 64 + 5, 28, 50); if (s) v.push([x, y]); }
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) { const s = nn() < .3; o(g, chon(["#4d7391", "#456882", "#5a829f", "#52799a"]), x * 32 + 2, y * 64 + 5, 28, 50); if (s) v.push([x, y]); }
     return g => v.forEach(([x, y]) => o(g, "#e9c88c", x * 32 + 2, y * 64 + 5, 28, 50));
   });
   const chungCu=hai(1024,1024,g=>{
     o(g,"#c8c4b8",0,0,O,O);o(g,"#a19f95",0,104,O,17);
-    const sang=nn()<.37, nau=sang?"#e9c69e":"#455967";
+    const sang=nn()<.37, nau="#455967";
     o(g,"#a5a59f",10,14,108,86);
     for(const x of [15,46,77]){o(g,nau,x,24,27,56);o(g,"#323a40",x+13,25,2,55);}
     o(g,"#30393d",7,72,113,2);
@@ -86,6 +86,14 @@ function boMatTien(THREE) {
     o(g,"#e1ded1",3,94,121,6);o(g,"#e3e1da",0,0,7,128);o(g,"#e3e1da",121,0,7,128);
     if(nn()<.37){o(g,"#647d52",95,65,12,10);o(g,"#a36e40",96,74,11,7);}
     return g=>{if(sang)for(const x of [15,46,77])o(g,"#e9c69e",x,25,12,45);};
+  });
+  // Nhà xưởng, chợ, siêu thị: vách tôn sóng, cửa cuốn lớn ở tầng trệt, ô cửa lấy sáng phía trên.
+  const xuong = hai(1024, 1024, (g, x, y) => {
+    o(g, "#c9cbc8", 0, 0, O, O);
+    for (let i = 0; i < O; i += 6) { o(g, "rgba(0,0,0,.12)", i, 0, 2, O); o(g, "rgba(255,255,255,.2)", i + 3, 0, 1, O); }
+    if (y === 7) { o(g, "#6d7275", 10, 30, 108, 98); for (let i = 32; i < O; i += 5) o(g, "#555a5d", 10, i, 108, 1.5); }
+    else if (y === 6) { o(g, "#7f9fb3", 8, 40, 112, 26); o(g, "#3f4a52", 8, 52, 112, 2); }
+    else if (nn() < .25) { g.globalAlpha = .25; o(g, "#7a5a3c", ngau(0, 100), ngau(0, 100), ngau(10, 40), ngau(20, 60)); g.globalAlpha = 1; }
   });
   const be = new THREE.MeshLambertMaterial({ vertexColors: true });
   // Mái nhìn từ trên cao: tôn sóng, vết bẩn, gỉ, bồn nước inox và cục nóng máy lạnh như mái phố Việt.
@@ -97,7 +105,7 @@ function boMatTien(THREE) {
     for (let i = 0; i < 5; i++) { const x = ngau(30, 480), y = ngau(30, 480); g.fillStyle = "#3a3a3a"; g.beginPath(); g.arc(x + 3, y + 3, 15, 0, 7); g.fill(); const gr = g.createLinearGradient(x - 14, 0, x + 14, 0); gr.addColorStop(0, "#9aa3a8"); gr.addColorStop(.5, "#eef2f4"); gr.addColorStop(1, "#8d969b"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); }
     for (let i = 0; i < 6; i++) { const x = ngau(20, 470), y = ngau(20, 480); o(g, "#2f3133", x + 2, y + 2, 26, 16); o(g, "#e9e9e4", x, y, 26, 16); g.strokeStyle = "#7d7f80"; g.beginPath(); g.arc(x + 9, y + 8, 6, 0, 7); g.stroke(); }
   }) });
-  return { tren, ...phoViet(THREE), tang1tay: tiem(CHU_HIEU_TAY), chungCu, kinh, lancan: be, mai };
+  return { tren, ...phoViet(THREE), tang1tay: tiem(CHU_HIEU_TAY), chungCu, kinh, xuong, lancan: be, mai };
 }
 
 function caoMatPho(bac, x, z) {
@@ -423,6 +431,13 @@ function dungPho(THREE, bd) {
         tuong("lancan",a,b,4.55,cao,0,1,0,1,new THREE.Color("#eeece0"));
         tuong("lancan",a,b,cao-.48,cao,0,1,0,1,new THREE.Color("#c62925"));
         return;
+      }
+      if (Math.abs(S) / 2 > 1400 && cao <= 16) { // nhà rộng mà thấp: xưởng, chợ, siêu thị
+        return tuong("xuong", a, b, 0, cao, u / 8, (u + n) / 8, 0, Math.max(1, cao / 3.4) / 8, mau);
+      }
+      if (Math.abs(S) / 2 > 700 && cao > 12 && cao <= 22) { // khối vừa, cao tầng thấp: văn phòng, khách sạn
+        tuong("cuaNha", a, b, 0, 3.6, u / 16, (u + n) / 16, 0, 1, trang);
+        return tuong("kinh", a, b, 3.6, cao, u / 8, (u + n) / 8, hang, hang + Math.round((cao - 3.6) / 3.1) / 8, mau);
       }
       if (cao > 22) {
         // Cùng bản đồ nhưng không phải toà cao nào cũng có mặt kính. Đây là vật liệu mô phỏng, không nhãn.
