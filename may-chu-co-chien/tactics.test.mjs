@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { think } from '../tro-choi/co-chien/ai.js';
 import { Game } from '../tro-choi/co-chien/sim.js';
+import { stats } from '../tro-choi/co-chien/rules.js';
 
 function field() {
   const game = new Game({ seed: 77 });
@@ -140,4 +141,18 @@ test('Máy cử ba lính gần nhất bảo vệ dân ở xa nhà', () => {
   g.tick += 30;
   think(g,0,1);
   assert.ok(army.slice(3).every(u=>!u.order));
+});
+
+test('Tương khắc quân đội: lính giáo khắc kỵ, máy bắn và voi phá thành', () => {
+  const noTech = new Set();
+  const dmg = (atkType, defType) => {
+    const d = stats(atkType, noTech);
+    const own = stats(defType, noTech);
+    return Math.max(1, d.atk - (d.range ? own.prc : own.arm)) + (d.bonus?.[defType] || d.bonus?.[own.cls] || 0);
+  };
+  assert.equal(dmg('hoplite', 'cavalry'), 17 + 5);
+  assert.equal(dmg('catapult', 'wall'), 50 + 30);
+  assert.equal(dmg('elephant', 'tower'), 15 + 10);
+  assert.equal(dmg('ballista', 'catapult'), 40 + 15);
+  assert.equal(dmg('ballista', 'clubman'), 40 + 4);
 });
