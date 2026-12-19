@@ -25,12 +25,14 @@ themMuc({
   },
   {
     ten: "Giảm quảng cáo trên Android bằng AdGuard DNS",
-    moTa: "Dùng được với Wi-Fi và dữ liệu di động. DNS chỉ chặn được một phần quảng cáo.",
+    moTa: "Dùng được với Wi-Fi và dữ liệu di động. DNS chỉ chặn được một phần quảng cáo. Hình minh họa có thể khác máy bạn tùy hãng và phiên bản Android.",
+    anhBuoc: Array.from({ length: 5 }, (_, i) => `anh/adguard/android-${i + 1}.svg`),
     cachLam: [
-      "Mở Cài đặt và tìm DNS riêng tư.",
-      "Chọn Tên máy chủ của nhà cung cấp DNS riêng tư.",
-      "Nhập dns.adguard-dns.com rồi nhấn Lưu.",
-      "Để tắt hoặc khi gặp lỗi kết nối, chọn lại Tự động rồi nhấn Lưu.",
+      "Mở Cài đặt, tìm “DNS riêng tư” hoặc “DNS riêng” rồi chạm vào kết quả tương ứng.",
+      "Chọn Tên máy chủ của nhà cung cấp DNS riêng tư để mở ô nhập địa chỉ.",
+      "Nhập chính xác dns.adguard-dns.com rồi nhấn Lưu. Không thêm https:// hay dấu cách.",
+      "Kiểm tra dòng DNS riêng tư. Nếu thấy dns.adguard-dns.com, bạn đã lưu xong và có thể dừng ở đây.",
+      "Tùy chọn • Chỉ khi muốn tắt AdGuard hoặc xử lý lỗi kết nối, mở lại DNS riêng tư, chọn Tự động rồi nhấn Lưu.",
     ],
   },
   {
