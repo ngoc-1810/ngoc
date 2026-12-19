@@ -156,3 +156,26 @@ test('Tương khắc quân đội: lính giáo khắc kỵ, máy bắn và voi p
   assert.equal(dmg('ballista', 'catapult'), 40 + 15);
   assert.equal(dmg('ballista', 'clubman'), 40 + 4);
 });
+
+test('Chợ mua bán tài nguyên bằng vàng và cải thiện tỷ giá khi có Đúc tiền', () => {
+  const g = field();
+  const me = g.players[0];
+  g.blds.set(9999, { id: 9999, o: 0, t: 'market', x: 22, y: 22, w: 3, hp: 350, m: 350, p: 1, queue: [], qt: 0 });
+  me.f = 200;
+  me.g = 0;
+  g.command(0, { c: 'trade', side: 'sell', k: 'f' });
+  assert.equal(me.f, 100);
+  assert.equal(me.g, 75);
+  me.g = 130;
+  g.command(0, { c: 'trade', side: 'buy', k: 'w' });
+  assert.equal(me.g, 0);
+  assert.equal(me.w, 300);
+  me.tech.add('gold2');
+  me.f = 100;
+  g.command(0, { c: 'trade', side: 'sell', k: 'f' });
+  assert.equal(me.f, 0);
+  assert.equal(me.g, 100);
+  g.command(0, { c: 'trade', side: 'buy', k: 's' });
+  assert.equal(me.g, 0);
+  assert.equal(me.s, 250);
+});

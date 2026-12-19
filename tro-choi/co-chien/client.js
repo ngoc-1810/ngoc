@@ -756,6 +756,13 @@ function commands() {
   for (const [t, d] of Object.entries(TECHS))
     if (d.at === b.t && !stock.tech.has(t) && !busy.has(t) && (!d.needs || stock.tech.has(d.needs)) && d.age <= stock.age + 1)
       list.push({ ...make(t, { ...d, key: '▲' }, d.name, () => train(t)), pic: d.pic });
+  if (b.t === 'market') {
+    const fair = stock.tech.has('gold2'), sellGold = fair ? 100 : 75, buyGold = fair ? 100 : 130;
+    for (const k of ['f', 'w', 's']) {
+      list.push({ t: `sell-${k}`, pic: k, key: '−', text: `Bán 100 ${GOODS[k]} → ${sellGold} vàng`, why: stock[k] < 100 ? `Thiếu ${GOODS[k]}` : '', run: () => send({ c: 'trade', side: 'sell', k }) });
+      list.push({ t: `buy-${k}`, pic: k, key: '+', text: `Mua 100 ${GOODS[k]} (${buyGold} vàng)`, why: stock.g < buyGold ? 'Thiếu vàng' : '', run: () => send({ c: 'trade', side: 'buy', k }) });
+    }
+  }
   if (b.t === 'tc' && AGES[stock.age + 1] && !b.q.includes('age')) list.push(make('age', AGES[stock.age + 1], 'Lên ' + AGES[stock.age + 1].name, () => train('age')));
   return list.filter(c => c.why !== NOT_OURS);
 }

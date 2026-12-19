@@ -787,6 +787,20 @@ export class Game {
       me[m.k] -= 100;
       this.players[m.to][m.k] += me.tech.has('gold2') ? 100 : 75;
       this.events.push({ k: 'gift', o: p, to: m.to, g: m.k, x: 0, y: 0 });
+    } else if (m.c === 'trade' && (m.side === 'buy' || m.side === 'sell') && (m.k === 'f' || m.k === 'w' || m.k === 's')) {
+      // Market exchange: trade food, wood, or stone with gold; coins technology improves the rate.
+      if (!this.finished(p).has('market')) return;
+      const fair = me.tech.has('gold2');
+      if (m.side === 'sell') {
+        if (me[m.k] < 100) return;
+        me[m.k] -= 100;
+        me.g += fair ? 100 : 75;
+      } else {
+        const cost = fair ? 100 : 130;
+        if (me.g < cost) return;
+        me.g -= cost;
+        me[m.k] += 100;
+      }
     } else if (m.c === 'resign') { this.quit(p); this.judge(); }
   }
 
