@@ -216,3 +216,11 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
   body[data-co-nut="nho"] #cum-nut { zoom:.85; }
   body[data-gon-nut="1"] #tin-hieu { display:none; }
 }
+
+/* Nút ghì đầu, núp gió, nhìn sau trên điện thoại: cột giữa bên phải, trên nút về số. */
+@media (pointer:coarse) {
+  #nut [data-phim="ghi"] { left:calc(var(--t) + var(--w) + var(--g)); bottom:calc(var(--d) + var(--le-trinh-duyet,0px) + var(--h) + var(--g)); } /* chỗ nút Nẹt cũ, cạnh Bốc */
+  #nut [data-phim="nup"] { right:var(--p); bottom:calc(var(--d) + var(--le-trinh-duyet,0px) + 3 * (var(--h) + var(--g))); }
+  #nut [data-phim="sau"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:calc(var(--d) + var(--le-trinh-duyet,0px) + 3 * (var(--h) + var(--g))); }
+  #nut [data-phim="nup"].bat { background:rgb(124 199 247 / .55); }
+}

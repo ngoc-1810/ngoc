@@ -340,7 +340,8 @@ function tienXe(s, xe, vao, dt) {
 
   const boc = s.goc > .02;
   luc = Math.max(-.55 * m * G, Math.min(luc, .95 * m * G));
-  const can = .6 * xe.gio * s.v * s.v + .018 * m * G + (vao.can || 0) * m;
+  const can = .6 * xe.gio * (vao.nup ? .8 : 1) * s.v * s.v + // núp gió: cản gió giảm 20%
+    .018 * m * G + (vao.can || 0) * m;
   const phanh = Number.isFinite(vao.ham) ? vao.ham*m*(boc?.59:1) : (vao.phanh || 0) * (boc ? 4.5 : 7.4) * xe.phanh * m;
   const doc = Math.max(-.28, Math.min(.28, vao.doc || 0));
   const lucDoc = m * G * doc;
@@ -354,7 +355,7 @@ function tienXe(s, xe, vao, dt) {
   const bung = s.so === 1 && !s.tat && noiLuc>.25 ? Math.max(s.dePa, (xe.cvt ? .65 : .75) * s.ga * Math.max(0, 1 - s.v / 13)) : 0;
   // Số cao lực yếu: kéo tay lái cũng không nhấc nổi bánh trước.
   const keoNoi = xe.cvt || s.so < 4 ? Math.max(0, Math.min(1, (luc / m / G - .2) / .12)) : 0;
-  const b = xe.sau - (s.keoLuc > 0 ? .19 * keoNoi : s.goc ? .36 : 0) * s.keoLuc - mayDo * bung * .21, L2 = b * b + xe.cao * xe.cao, phi = Math.atan2(xe.cao, b) + s.goc;
+  const b = xe.sau + (vao.ghi ? .32 : 0) - (s.keoLuc > 0 ? .19 * keoNoi : s.goc ? .36 : 0) * s.keoLuc - mayDo * bung * .21, L2 = b * b + xe.cao * xe.cao, phi = Math.atan2(xe.cao, b) + s.goc;
   const giat = vao.keo && s.goc < .35 && s.ga > .5 && s.v > 1 ? 5 * s.keoLuc * keoNoi : 0;
   const gia = (Math.sqrt(L2) * ((aMay + giat + mayDo * bung * (dua ? 7.6 : 5.4)) * Math.sin(phi) - G * Math.cos(phi)) - 3.5 * s.vGoc) / (L2 + .2);
   s.vGoc = s.goc <= 0 && gia < 0 ? 0 : s.vGoc + gia * dt;

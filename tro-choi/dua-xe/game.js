@@ -168,7 +168,7 @@ function xepHang(t, i) {
   const dua=pho.lo.length>0,lui=dua&&i<2?1:0,p=dua?diem(pho.dau):pho.cho;
   const le=(dua&&i%2===0?-1:1)*Math.min(dua?1.5:pho.noi?.xuatPhatHam?1.1:3,p[2]/4);
   const x=p[0]-Math.sin(p[3])*le-4*lui*Math.cos(p[3]),z=p[1]+Math.cos(p[3])*le-4*lui*Math.sin(p[3]);
-  Object.assign(t, { x,z, y:p[4]?.caoTai?.(x,z)??caoPho(x,z,p[3]), huong: p[3], lai: 0, nghieng: 0, nga: 0, le, qd: -lui * 4, i: dua ? (pho.dau-lui+pho.lo.length)%pho.lo.length : 0, lac: 0, xong: 0, di: 0, s: taoTrangThai(t.xe) });
+  Object.assign(t, { x,z, y:p[4]?.caoTai?.(x,z)??caoPho(x,z,p[3]), huong: p[3], lai: 0, nghieng: 0, nga: 0, nup: false, tre: .2 + Math.random() * .35, le, qd: -lui * 4, i: dua ? (pho.dau-lui+pho.lo.length)%pho.lo.length : 0, lac: 0, xong: 0, di: 0, s: taoTrangThai(t.xe) });
   t.laiPhanh?.datLai();t.thang=null;t.canhBao="";t.netCon=0;t.fuel=100;t.pin=1;t.nhietDongHo=37;
   datXe(t, 0);
 }
@@ -213,7 +213,7 @@ function datXe(t, dt) {
   }
   mh.banh[0].rotation.z -= s.v * dt / mh.ban;
   mh.banh[1].rotation.z -= s.v * dt / mh.ban * (s.goc > .05 ? .4 : 1);
-  const nghiengNguoi = kep(-s.v/730 - s.a*.021 - s.goc*.08,-.29,.16);
+  const nghiengNguoi = t.nup ? -.52 : kep(-s.v/730 - s.a*.021 - s.goc*.08 - (t===toi&&phim.ghi?.2:0),-.29,.16);
   mh.thanTren.rotation.z += (nghiengNguoi - mh.thanTren.rotation.z) * Math.min(1,dt*8);
   mh.thanTren.rotation.x += (t.nghieng*.235-mh.thanTren.rotation.x) * Math.min(1,dt*6);
   mh.mu.rotation.y=-t.lai*.23;
@@ -551,7 +551,7 @@ function buocToi(dt) {
   if (!di) s.so=0;
   const autoClutch=t.xe.eClutch&&s.v<2.2&&ga<.09?.94:0;
   const loi=tienXe(s,t.xe,{ga,phanh,ham:bo.ham,lyHop:blip?1:Math.max(s.clutch,autoClutch),
-    tuaTuDo:blip?.94:undefined, keo:!!phim.keo&&di,doc:doDoc,can:d.kc>0?Math.min(2.2,.5+d.kc*.3)*Math.min(1,s.v/8):0},dt);
+    tuaTuDo:blip?.94:undefined, keo:!!phim.keo&&di, ghi:!!phim.ghi, nup:!!t.nup,doc:doDoc,can:d.kc>0?Math.min(2.2,.5+d.kc*.3)*Math.min(1,s.v/8):0},dt);
   if(!di)s.so=giuSo;
   const dichNhiet=38+(s.tat?0:33+ga*17+12*(s.tua/t.xe.cat))+Math.min(15,s.nhiet*11);
   t.nhietDongHo+=(dichNhiet-t.nhietDongHo)*dt*.055;
@@ -603,6 +603,16 @@ function tinhTien(t) {
   t.lac = Math.sqrt(gan);
   if (t.lac < 26) { t.i = (t.i + k + n) % n; t.qd += k * 4; }
 }
+// Núp gió: mặc định ngồi thẳng. Đang trên 180 km/h mà ngồi bật dậy thì gió quật ngã xe.
+function nupGio() {
+  if (!toi || toi.nga || trangThai === "gara") return;
+  if (toi.nup && toi.s.v > 50) { toi.nup = false; return nga("Ngồi bật dậy ở tốc độ cao!"); }
+  toi.nup = !toi.nup;
+  baoLai(toi.nup ? "Núp gió" : "Ngồi thẳng");
+  document.querySelector('#nut [data-phim="nup"]')?.classList.toggle("bat", toi.nup);
+}
+// Giữ để quay đầu nhìn các xe phía sau.
+function nhinSau(bat) { gocXem.giu = bat; if (bat) { gocXem.ngang = Math.PI; gocXem.doc = 0; } }
 // Đạp xe đối thủ đang chạy sát bên: đối thủ loạng choạng, mất ga khoảng 2,5 giây.
 let hoiDap = 0;
 function dapNgang() {
@@ -615,11 +625,11 @@ function dapNgang() {
 }
 function buocDoiThu(t, dt) {
   const n = pho.lo.length, o = Math.floor(t.qd / 4), i = o + pho.dau, u = t.qd / 4 - o, p = diem(i), q = diem(i + 1), s = t.s;
-  if (trangThai === "dem") return;
+  if (trangThai === "dem" || gio < t.tre) return; // máy cũng cần thời gian phản xạ khi đèn xanh
   const muon = pho.toc[pho.vong ? (i + 1 + n) % n : kep(i + 1, 0, n - 1)] * t.gioi;
   tuSo(s, t.xe);
   const choang = (t.choang = Math.max(0, (t.choang || 0) - dt)) > 0;
-  tienXe(s, t.xe, { ga: !choang && !t.xong && s.v < muon ? t.gioi : 0, phanh: choang ? .5 : t.xong || s.v > muon + 1 ? .75 : 0 }, dt);
+  tienXe(s, t.xe, { nup: s.v > 20, ga: !choang && !t.xong && s.v < muon ? t.gioi : 0, phanh: choang ? .5 : t.xong || s.v > muon + 1 ? .75 : 0 }, dt);
   s.goc = Math.min(s.goc, .3);
   // Đối thủ cùng hàng nối đuôi nhau thay vì xuyên xe ở vạch hoặc sau góc cua.
   for(const b of doiThu) if(b!==t&&b.le*t.le>0){
@@ -714,7 +724,8 @@ function datMay(dt, t) {
     const cao=xa?(doc?7.1:8.4):ham?1.65:doc?2.25:1.9;
     may.position.set(x+(Math.random()-.5)*rung,yCam+cao+(Math.random()-.5)*rung,z);
     const tien=xa?12:5;
-    may.lookAt(toi.x+Math.cos(u.huong)*tien,y+(xa?1.15:1.45)+toi.s.goc*.5-gocXem.doc*tien,toi.z+Math.sin(u.huong)*tien);
+    const hn=gocXem.ngang>3?h:u.huong; // đang nhìn sau: nhìn qua người lái về phía sau
+    may.lookAt(toi.x+Math.cos(hn)*tien,y+(xa?1.15:1.45)+toi.s.goc*.5-gocXem.doc*tien,toi.z+Math.sin(hn)*tien);
     if(!giamDong&&!xa)may.rotateZ(toi.nghieng*.075);
     may.fov=(xa?(doc?77:70):doc?66:56)+(giamDong?0:Math.min(xa?8:14,v*.38));
   }
@@ -969,7 +980,7 @@ function moHuongDan() {
 $("mo-huong-dan").onclick = moHuongDan;
 
 // ---------- Điều khiển ----------
-const BAN_PHIM = { KeyW: "ga", ArrowUp: "ga", KeyS: "phanh", ArrowDown: "phanh", KeyJ:"phanhTruoc", KeyB:"phanhSau", ShiftLeft:"clutch", ShiftRight:"clutch", KeyA: "trai", ArrowLeft: "trai", KeyD: "phai", ArrowRight: "phai", Space: "keo" };
+const BAN_PHIM = { KeyW: "ga", ArrowUp: "ga", KeyS: "phanh", ArrowDown: "phanh", KeyJ:"phanhTruoc", KeyB:"phanhSau", ShiftLeft:"clutch", ShiftRight:"clutch", KeyG: "ghi", KeyA: "trai", ArrowLeft: "trai", KeyD: "phai", ArrowRight: "phai", Space: "keo" };
 addEventListener("keydown", e => {
   if (e.target?.matches?.("#tim-xe,#loc-nhom-xe")) return;
   if (trangThai === "gara" || trangThai === "xong" || $("the-gioi").open || $("huong-dan").open || $("hop-phong").open || cuaNon?.dangMo) return;
@@ -977,6 +988,8 @@ addEventListener("keydown", e => {
   else if (e.repeat) return;
   else if (e.code === "KeyC") doiGocLai();
   else if (e.code === "KeyV") dapNgang();
+  else if (e.code === "KeyN" && !e.repeat) nupGio();
+  else if (e.code === "KeyU") nhinSau(true);
   else if (e.code === "KeyE") dap(1);
   else if (e.code === "KeyQ") dap(-1);
   else if (e.code === "KeyR" && trangThai === "dua" && !globalThis.phongDua?.dangChoi()) veDuong();
@@ -989,13 +1002,13 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyK") tinHieuPho.dat("coi");
   else if (e.code === "KeyF") cuaNon?.mo();
 });
-addEventListener("keyup", e => { if (BAN_PHIM[e.code]) phim[BAN_PHIM[e.code]] = 0; });
+addEventListener("keyup", e => { if (BAN_PHIM[e.code]) phim[BAN_PHIM[e.code]] = 0; if (e.code === "KeyU") nhinSau(false); });
 addEventListener("blur", () => { am?.tiengPho(); if(toi)toi.netCon=0; for (const k in phim) phim[k] = 0; });
 for (const n of document.querySelectorAll("#nut button")) {
   const k = n.dataset.phim, bat = v => {
     if(v && am?.ac?.state==="suspended")am.ac.resume().catch(()=>{});
     n.classList.toggle("nhan", v);
-    if (k === "dap") { if (v) dapNgang(); } else if (k === "len" || k === "ve") { if (v) dap(k === "len" ? 1 : -1); } else {phim[k] = v ? 1 : 0; }
+    if (k === "dap") { if (v) dapNgang(); } else if (k === "nup") { if (v) nupGio(); } else if (k === "sau") nhinSau(v); else if (k === "len" || k === "ve") { if (v) dap(k === "len" ? 1 : -1); } else {phim[k] = v ? 1 : 0; }
   };
   n.onpointerdown = e => { e.preventDefault(); n.setPointerCapture(e.pointerId); bat(true); };
   n.onpointerup = n.onpointercancel = n.onlostpointercapture = () => bat(false);

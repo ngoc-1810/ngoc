@@ -39,6 +39,7 @@ themMuc({
       "Xe ga chỉ cần lên ga. Xe số: bấm lên số để từ N vào số 1. Xe côn tay và mô tô: bấm về số để vào số 1.",
       "Lên ga, đồng hồ chạm vạch đỏ thì lên số. Xe ì thì về số.",
       "Muốn bốc đầu thì giữ ga và nút bốc ở số 1. Bánh trước lên cao thì thả bớt ga, ghì lâu là lật.",
+      "Đề pa giữ nút Ghì đầu (G) để bánh trước không chồm lên. Bấm Núp gió (N) để chạy nhanh hơn, trên 180 km/h mà ngồi bật dậy là ngã. Giữ Nhìn sau (U) để xem xe phía sau.",
     ],
     link: {
       "Trình duyệt": "tro-choi/dua-xe/index.html",
