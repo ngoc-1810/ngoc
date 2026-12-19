@@ -1,0 +1,111 @@
+(() => {
+  "use strict";
+  const KEY = "webshare-lang";
+  const ALLOWED = new Set(["vi", "en"]);
+  const DICT = {
+    // Common & choi.html
+    "← Trang chủ": "← Home",
+    "Trang gốc": "Source",
+    "Toàn màn hình": "Fullscreen",
+    "Không tìm thấy game": "Game not found",
+    // ban/index.html
+    "Chơi với máy": "Play vs AI",
+    "Tạo phòng mời bạn": "Create Room",
+    "Vào phòng": "Join Room",
+    "Rời bàn": "Leave",
+    "Luật chơi": "Rules",
+    "Hai người · Chơi theo lượt": "2 players · Turn-based",
+    "2–4 người · Chơi theo lượt": "2–4 players · Turn-based",
+    "2 người": "2 players",
+    "3 người": "3 players",
+    "4 người": "4 players",
+    "Dễ": "Easy",
+    "Khó": "Hard",
+    "Siêu khó": "Super Hard",
+    "Chọn ván mới": "New Game",
+    "Sao chép mã": "Copy Code",
+    "Đấu với máy": "vs AI",
+    "Lượt của bạn": "Your turn",
+    "Máy đang nghĩ…": "AI is thinking…",
+    "Bạn thắng!": "You win!",
+    "Bạn thua": "You lose",
+    "Hòa ván này": "Draw",
+    // co-chien/index.html
+    "Tạm dừng": "Pause",
+    "Lưu": "Save",
+    "Đầu hàng": "Resign",
+    "Dừng": "Stop",
+    " chỉ đội": " team only",
+    // dua-xe/index.html
+    "Phòng đua": "Race Room",
+    "Tay đua": "Rider",
+    "Đang dựng phố…": "Loading street…",
+  };
+  const REVERSE = Object.fromEntries(Object.entries(DICT).map(([k, v]) => [v, k]));
+
+  let current = "vi";
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (ALLOWED.has(saved)) current = saved;
+  } catch {}
+
+  function translateText(lang) {
+    document.documentElement.lang = lang;
+    const map = lang === "en" ? DICT : REVERSE;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.tagName === "SCRIPT" || parent.tagName === "STYLE" || parent.id === "lang-switch") continue;
+      const raw = node.nodeValue;
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      if (Object.hasOwn(map, trimmed)) {
+        node.nodeValue = raw.replace(trimmed, map[trimmed]);
+      } else if (Object.hasOwn(map, raw)) {
+        node.nodeValue = map[raw];
+      }
+    }
+  }
+
+  function setLang(lang) {
+    if (!ALLOWED.has(lang)) lang = "vi";
+    current = lang;
+    try { localStorage.setItem(KEY, lang); } catch {}
+    translateText(lang);
+    const sel = document.getElementById("lang-switch");
+    if (sel && sel.value !== lang) sel.value = lang;
+  }
+
+  function mount() {
+    if (document.getElementById("lang-switch")) return;
+    const sel = document.createElement("select");
+    sel.id = "lang-switch";
+    sel.setAttribute("aria-label", "Ngôn ngữ / Language");
+    sel.style.cssText =
+      "font:inherit;font-size:13px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.85);color:#fff;cursor:pointer;";
+    sel.add(new Option("Tiếng Việt", "vi"));
+    sel.add(new Option("English", "en"));
+    sel.value = current;
+    sel.onchange = () => setLang(sel.value);
+
+    const header = document.querySelector("header");
+    if (header) {
+      header.append(sel);
+    } else {
+      sel.style.position = "fixed";
+      sel.style.top = "8px";
+      sel.style.right = "8px";
+      sel.style.zIndex = "9999";
+      document.body.append(sel);
+    }
+    if (current === "en") translateText("en");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+  window.WEBSHARE_LANG = { get: () => current, set: setLang };
+})();
