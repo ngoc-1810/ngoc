@@ -132,7 +132,7 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
     const muc = {}; o.set(k, muc);
     return muc.hua = (async () => {
       let r;
-      const boTile=O_DONG_NAI.has(k)?"dong-nai":O_THU_THIEM.has(k)?"thu-thiem":null;
+      const boTile=O_DONG_NAI.has(k)?"dong-nai":O_THU_THIEM.has(k)?"thu-thiem":typeof O_CO_SAN!=="undefined"&&O_CO_SAN.has(k)?"o":null; // ô tải sẵn trong git, khỏi tải mạng
       if(boTile && !globalThis.DOC_O) r=await fetch(`ban-do/${boTile}/${tx}-${ty}.pbf`).catch(()=>null);
       if(!r?.ok){
         khoO ??= globalThis.DOC_O?.mau || moKho().catch(e => { khoO = null; throw e; });

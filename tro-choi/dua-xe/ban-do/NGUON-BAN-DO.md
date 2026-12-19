@@ -6,3 +6,9 @@
 - [Chợ Long Bình Tân trên Quốc lộ 51](https://dongnai.gov.vn/vi/news/chuong-trinh-ke-hoach-phat-trien-ktxh/ket-qua-tu-nghi-quyet-chong-ngap-o-cac-do-thi-58226.html), [ghi nhận tại chợ năm 2026 của Công an Đồng Nai](https://congan.dongnai.gov.vn/pages/newsdetail.aspx?CatId=103&NewsId=25340), đối chiếu với [thửa chợ OSM](https://www.openstreetmap.org/way/1019360367). Mái che và quầy sạp là dựng mới, không sao chép ảnh.
 - [Toyota Biên Hòa, chi nhánh Cầu Đồng Nai](https://www.toyota.com.vn/lien-he-dai-ly/toyota-bien-hoa-cn-cau-dong-nai) đối chiếu [thửa OSM](https://www.openstreetmap.org/way/294129032). [FPT Shop 24/11 Long Điềm](https://fptshop.com.vn/cua-hang/cua-hang-fpt-shop-24-11-long-diem) đối chiếu [điểm OSM](https://www.openstreetmap.org/way/1034404635). Biển và vị trí cửa minh họa theo hướng tuyến phố, không khẳng định giống từng ô cửa.
 - [Central Retail, GO! Đồng Nai](https://centralretail.com.vn/news-and-update/central-retail-khai-truong-trung-tam-thuong-mai-go-dong-nai/). Tên gian hàng nằm trên bảng tổng hợp, không gán vị trí cửa. Hai điểm Thế Giới Di Động và Điện Máy Xanh cũ gần nút giao không đủ căn cứ để gắn biển, nên để nhà không tên.
+
+# Ô bản đồ tải sẵn (`o/`)
+
+- 584 ô vector mức 14 của [OpenFreeMap](https://openfreemap.org/), dữ liệu © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Bản chụp 14/12/2026, tải ngày 19/12/2026 bằng `tai-o.py`.
+- Phủ: Sài Gòn (nội thành và Thủ Đức), Hà Nội (nội thành), Biên Hòa, Vũng Tàu, Đà Lạt, và dải đường Sài Gòn → Dầu Giây → QL20 → Bảo Lộc → Đà Lạt. Ra ngoài vùng này game tải ô qua mạng như cũ.
+- Cập nhật: `python tai-o.py` (xóa ô cũ trong `o/` trước nếu muốn lấy bản mới).
