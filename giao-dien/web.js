@@ -74,7 +74,14 @@ const cacNut = item => cacMay(item).length
   : item.link ? [nutLink("Mở link", item.link)] : [];
 const nhanNho = ds => ds.length ? [el("ul", { className: "may" }, ...ds.map(chu => el("li", {}, chu)))] : [];
 const nhanMay = item => nhanNho(cacMay(item));
-const cacBuoc = item => el("ol", {}, ...item.cachLam.map(buoc => el("li", {}, buoc)));
+const cacBuoc = item => el("ol", {}, ...item.cachLam.map((buoc, i) => {
+  const li = el("li", {}, buoc);
+  const src = item.anhBuoc?.[i];
+  if (src) li.append(el("img", {
+    src, className: "anh-buoc", loading: "lazy", alt: `Minh họa bước ${i + 1} – ${item.ten}`,
+  }));
+  return li;
+}));
 
 function the(item) {
   const bia = anhBia(item);
@@ -91,7 +98,9 @@ const hang = item => el("a", { className: "row", href: diaChi(item) }, anhBia(it
 
 const meo = item => el("details", {},
   el("summary", {}, item.ten, bieuTuong("M9 5l7 7-7 7")),
-  el("div", { className: "trong" }, ...chuNho(item.moTa), ...(item.cachLam ? [cacBuoc(item)] : []), el("div", { className: "actions" }, ...cacNut(item))));
+  el("div", { className: "trong" }, ...chuNho(item.moTa),
+    ...(item.trangHuongDan ? [nutLink("Mở trang AdGuard DNS", item.trangHuongDan, 0)] : []),
+    ...(item.cachLam ? [cacBuoc(item)] : []), el("div", { className: "actions" }, ...cacNut(item))));
 
 function hienGioiThieu() {
   const gt = cacMuc.find(muc => muc.gioiThieu)?.gioiThieu;

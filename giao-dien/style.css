@@ -150,6 +150,7 @@ details[open] summary svg { rotate: 90deg; }
 details::details-content { height: 0; overflow: clip; transition: height .4s var(--ease), content-visibility .4s allow-discrete; }
 details[open]::details-content { height: auto; }
 .trong { display: grid; gap: .625rem; padding-bottom: 1.25rem; }
+.anh-buoc { display: block; width: min(100%, 20rem); height: auto; aspect-ratio: 590 / 1280; margin: .75rem auto 1.5rem; border-radius: .875rem; }
 ol { display: grid; gap: .375rem; padding-left: 1.25rem; }
 li::marker { color: var(--brand); font-weight: 700; }
 
