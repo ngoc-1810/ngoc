@@ -84,6 +84,7 @@ XE.nsr150 = conTay("Honda NSR150","do trang xanh den",{
 // Chọn đúng biến thể cho thiết bị không mặc định trên mọi đời.
 XE.cbE = {...XE.cb, ten:"CB650R E-Clutch", ghiChu:"E-Clutch · 6 số", eClutch:true, abs:"both"};
 XE.cbr650e = {...XE.cbr650, ten:"CBR650R E-Clutch", ghiChu:"E-Clutch · 6 số", eClutch:true, abs:"both"};
+XE.raiderBlade = {...XE.raider, ten:"Raider R150 Blade", ghiChu:"Đời mới · nồi chống trượt SCAS · 6 số"};
 XE.r15m = {...XE.r15, ten:"YZF-R15M", ghiChu:"Quick Shift lên số · ABS", quick:"up", abs:"both"};
 Object.assign(XE.s1000rr,{quick:"both",abs:"both",cornering:true,ghiChu:"Bản mô phỏng · Shift Assist / ABS Pro"});
 Object.assign(XE.v4,{quick:"both",abs:"both",cornering:true,ghiChu:"Bản mô phỏng · DQS / ABS theo góc nghiêng"});
@@ -93,7 +94,7 @@ for(const k of ["ab160","va160","sh125","sh160","nvx","pcx","winner","exciter","
 }
 // Chọn bài theo nhóm mô phỏng, không phải thông số lắp ráp thực tế.
 // Xe có nồi A&S/slipper zin theo đời bán ở VN (Exciter 155 VVA, Winner X, CBR150R 2021, R15 V4, PKL đời mới).
-const XE_CHONG_TRUOT = new Set(["exciter","winner","cbr150","r15","r15m","ninja400","mt03","r3","zx25","cbr650","cbr650e","cb","cbE","cb500f","z1000","s1000rr","v4","h2","mt09","r1","zx10","street765","gsxr750"]);
+const XE_CHONG_TRUOT = new Set(["exciter","winner","raiderBlade","cbr150","r15","r15m","ninja400","mt03","r3","zx25","cbr650","cbr650e","cb","cbE","cb500f","z1000","s1000rr","v4","h2","mt09","r1","zx10","street765","gsxr750"]);
 const XE_MAY_LON = new Set(["sh350","xmax","ninja400","mt03","r3","zx25","cbr650","cbr650e","cb","cbE","cb500f","mt07","mt09","street765","z1000","s1000rr","v4","h2","r1","zx10","gsxr750"]);
 for (const x of Object.values(XE)) x.mau = [...new Set([...x.mau,"#ff5b13","#22cecb","#8e60ff","#ed184f",MAU.trang,MAU.den])];
 
@@ -271,7 +272,7 @@ const DO = {
 const G = 9.81, NGUOI = 60;
 // Đường kính trái (pít-tông) zin, mm. Số gần đúng; xe không có ở đây thì không thay trái được.
 const TRAI_ZIN = { wave:50, blade:50, rsx:50, dream:50, sirius:51, future:52.4, jupiter:52.4, vision:50, scoopy:50, lead:52.4, grande:52.4, va125:52.4, ab125:52.4, va160:60, ab160:60, pcx:60, nvx:58, lexi:58, vespa:58,
-  sh125:53.5, sh160:60, sh350:77, winner:57.3, cbr150:57.3, exciter:58, r15:58, r15m:58, ex150:57, raider:62, satria:62, yaz:54, xipo:54, rx135:58, nsr150:59 };
+  sh125:53.5, sh160:60, sh350:77, winner:57.3, cbr150:57.3, exciter:58, r15:58, r15m:58, ex150:57, raider:62, raiderBlade:62, satria:62, yaz:54, xipo:54, rx135:58, nsr150:59 };
 function hopLeDo(loai, k, i) {
   const m = DO[k]?.chon[i], lon = XE_MAY_LON.has(loai);
   if (m?.trai) return m.trai > (TRAI_ZIN[loai] ?? Infinity) && (m.sh ? XE[loai].dang === "sh" : !lon);
