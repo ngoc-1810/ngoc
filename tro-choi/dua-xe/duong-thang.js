@@ -14,7 +14,7 @@ function taoDuongThang(THREE, dai, canh) {
     o.frustumCulled = false; doan.add(o);
   };
   const L = LAP * 8, giua = LAP * 2;
-  if (canh === "cao-toc") { const co = coThat(THREE); co.repeat.set(L / 8, 1600 / 8); san(L, 1600, vl("#95a083", { map: co }), giua, -.12, 0); }
+  if (canh === "cao-toc") { const co = coThat(THREE); co.repeat.set(L / 8, 1600 / 8); san(L, 1600, vetLon(vl("#95a083", { map: co })), giua, -.12, 0); }
   else san(L, 1600, vl(mau.dat), giua, -.12, 0);
   if (canh === "bien") san(L, 760, vl(mau.xa), giua, -.07, -420);
   const nhua = nhuaDuong(THREE); nhua.repeat.set(L / 10, RONG / 10);
