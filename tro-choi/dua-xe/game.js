@@ -1076,7 +1076,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
     canh.environment = pm.fromScene(troi, .04).texture; canh.environmentIntensity = .7;
     pm.dispose(); g.dispose();
   }
-  canh.fog = new THREE.FogExp2(0x8d9bb5, {dep:.0011,auto:.0015,nhe:.002}[doHoa]||.0026); // ngoài đời trời trong nhìn xa cả cây số
+  canh.fog = new THREE.FogExp2(0x8d9bb5, ({dep:.0011,auto:matchMedia("(pointer:coarse)").matches?.0019:.0015,nhe:.002}[doHoa]||.0026)); // ngoài đời trời trong nhìn xa cả cây số
   may = new THREE.PerspectiveCamera(60, 1, .065, doHoa==="thap"?1000:2400);
   canh.add(nangG = new THREE.HemisphereLight(0xa9c6f0, 0x6a5240, 1.7), nang = new THREE.DirectionalLight(0xffb27a, 2.1));
   ve.shadowMap.enabled=true;
