@@ -95,7 +95,10 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
           ong(V((r-.014)*Math.cos(a),(r-.014)*Math.sin(a),s*z),V((r-.014)*Math.cos(a),(r-.014)*Math.sin(a),s*(z+.001)),.0037,den,b);
           if(j%4===0)ong(V(.03*Math.cos(a),.03*Math.sin(a),s*z),V((r-.025)*Math.cos(a+.24),(r-.025)*Math.sin(a+.24),s*z),.009,thep,b);
         }
-        bau(x-r*.86,R+r*.42,s*(z+.012),.035,.057,.023,P(mon.heo.mau||"#b49a65",90)).rotation.z=.44;
+        // Heo zin 1-2 pít-tông nhỏ; heo độ 4-6 pít-tông dài và dày hơn, có 2 bu-lông bắt radial.
+        const pt=mon.phanh.phanh||1, heoM=P(mon.heo.mau||(pt>1?"#c9302c":"#b49a65"),90);
+        bau(x-r*.86,R+r*.42,s*(z+.012),.035*Math.min(1.25,pt*.9),.057*pt,.023*Math.min(1.4,pt),heoM).rotation.z=.44;
+        if(pt>1)for(const k of [-1,1])bau(x-r*.86-.03*k*Math.sin(.44),R+r*.42+.05*k*pt*Math.cos(.44),s*(z+.012+.024*pt),.009,.009,.006,thep);
       }
     }
   }
@@ -222,6 +225,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
       uon([[.86,.61,z],[.91,.44,z],[.8,.225,z],[.54,.195,z],[.22,.21,z]],.019,ongXa);
     }
     loXo(.19,.425,0,.255,.047,phuocM||vang);
+    if(phuocM)ong(V(.25,.62,.06),V(.33,.62,.06),.024,phuocM); // phuộc độ có bình dầu phụ
     for(let i=0;i<12;i++) ong(V(.89,.475+i*.02,-.141),V(.89,.475+i*.02,.141),.006,thep);
     if (pkl) {
       vo([[.24,.234,.237,.1],[.47,.195,.30,dai],[.77,.17,.39,dai*1.02],[.91,.25,.47,.165],[.967,.389,.41,.12]],son,g,.55);
@@ -309,6 +313,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     ong(V(0,0,0),V(.018,-.013,s*.155),.006,bac,chot);them(new THREE.CylinderGeometry(.012,.012,.02,10),den,chot);
     canTay[s<0?0:1]=chot;
     if(!ct)loXo(.04,.384,s*.132,.206,.028,phuocM||thep);
+    if(!ct&&phuocM)ong(V(.07,.56,s*.16),V(.07,.46,s*.16),.019,phuocM); // bình dầu phụ
     if(mon.tem.mau){
       const z=(ga?.204:ct&&!pkl&&!tran?.15:pkl||tran?.208:.22)*s;
       const diem=ga?[[-.25,.797],[.33,.652],[.16,.62]]:pkl||tran?[[.31,.874],[.738,.928],[.59,.87]]:ct?[[.834,.48],[1.066,.836],[.969,.766]]:[[.675,.363],[1.022,.886],[.963,.84]];
