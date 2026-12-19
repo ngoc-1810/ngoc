@@ -931,6 +931,17 @@ $('info').onclick = e => {
 $('idle').onclick = nextIdle;
 $('pause').onclick = () => send({ c: 'pause' });
 $('save').onclick = () => send({ c: 'save' });
+const fsBtn = $('fullscreen');
+if (fsBtn) {
+  fsBtn.onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  };
+  document.addEventListener('fullscreenchange', () => {
+    fsBtn.textContent = document.fullscreenElement ? '🗗' : '⛶';
+    fsBtn.title = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình (F11)';
+  });
+}
 $('speed').onclick = e => { if (e.target.dataset.n) send({ c: 'speed', n: +e.target.dataset.n }); };
 let giftTo = 0;
 $('who').onclick = e => {
