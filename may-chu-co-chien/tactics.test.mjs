@@ -82,3 +82,35 @@ test('Tiền đồn cấp cùng quân và chỗ ở cho hai đội trên mọi l
   assert.equal(normal.players[0].pop,3);
   assert.equal(normal.players[0].cap,4);
 });
+
+test('Nối chặng khi giao tranh, lưu trận và đi hết đường', () => {
+  const g = field();
+  const u = g.born(0,'clubman',24.5,34.5);
+  const enemy = g.born(1,'villager',28.5,34.5);
+  const move = {c:'move', ids:[u.id], x:42, y:34, advance:true};
+  g.command(0,move);
+  for (let i=0; i<6; i++) g.step();
+  assert.ok(u.order.resume);
+  g.command(0,{...move, append:true, advance:false, y:38});
+  const route = (p) => g.view(p).u.find(v => v.id === u.id)?.route;
+  assert.deepEqual(route(0), [[42.5,34.5,1],[42.5,38.5,0]]);
+  assert.equal(route(1), undefined);
+  g.remove(enemy);
+  const restored = Game.load(g.save());
+  const v = restored.units.get(u.id);
+  for (let i=0; i<400 && v.order; i++) restored.step();
+  assert.ok(Math.hypot(v.x-42.5,v.y-38.5) < .1);
+});
+
+test('Giới hạn tám điểm, thay lệnh và dừng cả đội', () => {
+  const g = field();
+  const team = [24,25].map(x => g.born(0,'clubman',x,34));
+  const move = {c:'move', ids:team.map(u=>u.id), y:34, append:true};
+  for(let x=29;x<40;x++) g.command(0,{...move,x});
+  for(const u of team) assert.equal(u.order.pending.length,7);
+  g.command(0,{...move,x:40,append:false});
+  for(const u of team) assert.equal(u.order.pending,undefined);
+  g.command(0,{...move,x:41});
+  g.command(0,{c:'stop',ids:move.ids});
+  for(const u of team) assert.equal(u.order,null);
+});

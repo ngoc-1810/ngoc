@@ -454,6 +454,36 @@ function draw(now) {
     diamond(0, 0, N, null, '#000'); // hide the thin seam along the edge of the map
   }
 
+  // Draw only the first unit's route to keep formations readable.
+  const leader = units.get(sel[0]);
+  if (leader?.o === me && leader.route?.length) {
+    g.save();
+    let from = iso(...pos(leader, now));
+    g.lineWidth = 2;
+    g.font = 'bold 12px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    leader.route.forEach(([tx, ty, attack], i) => {
+      const [x, y] = iso(tx, ty);
+      g.strokeStyle = attack ? '#ff8866' : '#ffe39a';
+      g.setLineDash([6, 4]);
+      g.beginPath();
+      g.moveTo(...from);
+      g.lineTo(x, y);
+      g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = '#241d15';
+      g.beginPath();
+      g.arc(x, y, 9, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = g.strokeStyle;
+      g.fillText(String(i + 1), x, y);
+      from = [x, y];
+    });
+    g.restore();
+  }
+
   const home = blds.get(sel[0]);
   if (home?.rally && home.o === me) {
     const w = BUILDINGS[home.t].w;
@@ -737,7 +767,7 @@ function pick(wx, wy) {
   return hits.sort((a, b) => b[0] - a[0])[0]?.[1];
 }
 
-function command(tx, ty, target) {
+function command(tx, ty, target, append = false) {
   if (production()) {
     send({ c: 'rally', id: sel[0], x: tx, y: ty, source: target?.id });
     SOUND.order();
@@ -749,7 +779,7 @@ function command(tx, ty, target) {
   const ids = sel.filter(id => units.get(id)?.o === me);
   if (!ids.length) return;
   if (ids.every(id => units.get(id).load)) target = null; // a loaded transport unloads where it is sent
-  send({ c: target ? 'act' : 'move', ids, advance, shape: $('shape').value, id: target?.id, x: tx, y: ty });
+  send({ c: target ? 'act' : 'move', ids, advance, append, shape: $('shape').value, id: target?.id, x: tx, y: ty });
   SOUND.order();
   if (target) flash = { id: target.id, at: performance.now() };
   else fx.push({ k: 'mark', x: tx, y: ty, color: advance ? '#ff7054' : '#fff3b0', at: performance.now() });
@@ -775,7 +805,7 @@ function wallLine([x0, y0], [x1, y1]) {
 
 cv.onpointerdown = e => {
   if (!live) return;
-  if (e.button === 0 && advancing) return command(...toTile(...toWorld(e.clientX, e.clientY)));
+  if (e.button === 0 && advancing) return command(...toTile(...toWorld(e.clientX, e.clientY)), null, e.shiftKey);
   if (e.button === 0 && placing === 'wall') {
     drag = { x: e.clientX, y: e.clientY, wall: ghostAt() };
     cv.setPointerCapture(e.pointerId);
@@ -786,7 +816,7 @@ cv.onpointerdown = e => {
   } else if (e.button === 2 && placing) placing = null;
   else if (e.button === 2) {
     const w = toWorld(e.clientX, e.clientY);
-    command(...toTile(...w), pick(...w));
+    command(...toTile(...w), pick(...w), e.shiftKey);
   }
 };
 for (const type of ['pointermove', 'pointerdown']) addEventListener(type, e => {
@@ -847,9 +877,9 @@ const fromMap = e => {
 };
 $('map').onpointerdown = $('map').onpointermove = e => {
   const w = fromMap(e);
-  if (advancing && e.type === 'pointerdown') return command(...toTile(...w));
+  if (advancing && e.type === 'pointerdown') return command(...toTile(...w), null, e.shiftKey);
   if (e.buttons === 1) [cam.x, cam.y] = w;
-  else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w));
+  else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w), null, e.shiftKey);
 };
 
 // Physical keys (e.code), because Vietnamese input methods change what the letters produce.

@@ -820,7 +820,10 @@ class Game {
   }
 
   move(u, o, dt) {
-    if (this.walk(u, o, 0.05, dt)) this.give(u, null);
+    if (!this.walk(u, o, 0.05, dt)) return;
+    const next = o.pending?.shift();
+    if (next && o.pending.length) next.pending = o.pending;
+    this.give(u, next || null);
   }
 
   attack(u, o, dt) {
@@ -1149,7 +1152,7 @@ class Game {
     } else if (m.c === 'move' && placed) {
       const ashore = u => u.cargo.length && !this.water[idx(x, y)]; // a loaded transport sent to land unloads there
       for (const u of mine.filter(ashore)) this.give(u, { k: 'land', x: x + 0.5, y: y + 0.5, w: 0 });
-      this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true);
+      this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true, m.append === true);
     }
     else if (m.c === 'act' && placed) {
       const t = this.get(m.id);
@@ -1207,11 +1210,11 @@ class Game {
   }
 
   // Send each unit to its own tile around the point.
-  march(all, x, y, shape, advance) {
-    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance);
+  march(all, x, y, shape, advance, append) {
+    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance, append);
   }
 
-  line(list, x, y, sea, shape, advance) {
+  line(list, x, y, sea, shape, advance, append) {
     if (!list.length) return;
     const spots = [], used = new Set();
     const add = (a, b) => {
@@ -1239,7 +1242,15 @@ class Game {
       for (let b = y - r; b <= y + r; b++)
         for (let a = x - r; a <= x + r; a++)
           if (Math.max(Math.abs(a - x), Math.abs(b - y)) === r) add(a, b);
-    list.forEach((u, i) => { if (spots[i]) this.give(u, { k: 'move', advance: !!(advance && u.t !== 'villager' && this.st(u.o,u.t).atk), x: spots[i][0], y: spots[i][1], w: 0 }); });
+    list.forEach((u, i) => {
+      if (!spots[i]) return;
+      const next = { k: 'move', advance: !!(advance && u.t !== 'villager' && this.st(u.o,u.t).atk), x: spots[i][0], y: spots[i][1], w: 0 };
+      const current = u.order?.resume || u.order;
+      if (append && current?.k === 'move') {
+        const pending = current.pending ??= [];
+        if (pending.length < 7) pending.push(next);
+      } else this.give(u, next);
+    });
   }
 
   // ---------- what one player is allowed to know ----------
@@ -1258,6 +1269,10 @@ class Game {
     // Sight range, when it differs from the usual one and the browser has to light up the map itself.
     const far = e => { const l = this.st(e.o, e.t).los; return me.team !== undefined && this.allied(e.o, p) && l !== (UNITS[e.t] || BUILDINGS[e.t]).los && { l }; };
     const round = v => Math.round(v * 100) / 100;
+    const route = u => {
+      const move = u.order?.resume || u.order;
+      if (move?.k === 'move') return [move, ...(move.pending || [])].map(o => [o.x, o.y, Number(!!o.advance)]);
+    };
     const show = pool => [...pool.values()].filter(e => e.o === p || p < 0 || this.sees(p, e));
     return {
       k: 'snap',
@@ -1266,7 +1281,7 @@ class Game {
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
       u: show(this.units).map(u => ({
         id: u.id, o: u.o, t: u.t, x: round(u.x), y: round(u.y), hp: Math.ceil(u.hp), m: Math.ceil(this.st(u.o, u.t).hp), a: u.act, f: u.f, ...far(u),
-        ...(u.o === p && { ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
+        ...(u.o === p && { route: route(u), ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
       })),
       b: show(this.blds).map(b => ({
         id: b.id, o: b.o, t: b.t, x: b.x, y: b.y, hp: Math.ceil(b.hp), m: Math.ceil(this.st(b.o, b.t).hp), p: Math.floor(b.p * 100) / 100, ...far(b),
@@ -3018,6 +3033,36 @@ function draw(now) {
     diamond(0, 0, N, null, '#000'); // hide the thin seam along the edge of the map
   }
 
+  // Draw only the first unit's route to keep formations readable.
+  const leader = units.get(sel[0]);
+  if (leader?.o === me && leader.route?.length) {
+    g.save();
+    let from = iso(...pos(leader, now));
+    g.lineWidth = 2;
+    g.font = 'bold 12px sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    leader.route.forEach(([tx, ty, attack], i) => {
+      const [x, y] = iso(tx, ty);
+      g.strokeStyle = attack ? '#ff8866' : '#ffe39a';
+      g.setLineDash([6, 4]);
+      g.beginPath();
+      g.moveTo(...from);
+      g.lineTo(x, y);
+      g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = '#241d15';
+      g.beginPath();
+      g.arc(x, y, 9, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+      g.fillStyle = g.strokeStyle;
+      g.fillText(String(i + 1), x, y);
+      from = [x, y];
+    });
+    g.restore();
+  }
+
   const home = blds.get(sel[0]);
   if (home?.rally && home.o === me) {
     const w = BUILDINGS[home.t].w;
@@ -3301,7 +3346,7 @@ function pick(wx, wy) {
   return hits.sort((a, b) => b[0] - a[0])[0]?.[1];
 }
 
-function command(tx, ty, target) {
+function command(tx, ty, target, append = false) {
   if (production()) {
     send({ c: 'rally', id: sel[0], x: tx, y: ty, source: target?.id });
     SOUND.order();
@@ -3313,7 +3358,7 @@ function command(tx, ty, target) {
   const ids = sel.filter(id => units.get(id)?.o === me);
   if (!ids.length) return;
   if (ids.every(id => units.get(id).load)) target = null; // a loaded transport unloads where it is sent
-  send({ c: target ? 'act' : 'move', ids, advance, shape: $('shape').value, id: target?.id, x: tx, y: ty });
+  send({ c: target ? 'act' : 'move', ids, advance, append, shape: $('shape').value, id: target?.id, x: tx, y: ty });
   SOUND.order();
   if (target) flash = { id: target.id, at: performance.now() };
   else fx.push({ k: 'mark', x: tx, y: ty, color: advance ? '#ff7054' : '#fff3b0', at: performance.now() });
@@ -3339,7 +3384,7 @@ function wallLine([x0, y0], [x1, y1]) {
 
 cv.onpointerdown = e => {
   if (!live) return;
-  if (e.button === 0 && advancing) return command(...toTile(...toWorld(e.clientX, e.clientY)));
+  if (e.button === 0 && advancing) return command(...toTile(...toWorld(e.clientX, e.clientY)), null, e.shiftKey);
   if (e.button === 0 && placing === 'wall') {
     drag = { x: e.clientX, y: e.clientY, wall: ghostAt() };
     cv.setPointerCapture(e.pointerId);
@@ -3350,7 +3395,7 @@ cv.onpointerdown = e => {
   } else if (e.button === 2 && placing) placing = null;
   else if (e.button === 2) {
     const w = toWorld(e.clientX, e.clientY);
-    command(...toTile(...w), pick(...w));
+    command(...toTile(...w), pick(...w), e.shiftKey);
   }
 };
 for (const type of ['pointermove', 'pointerdown']) addEventListener(type, e => {
@@ -3411,9 +3456,9 @@ const fromMap = e => {
 };
 $('map').onpointerdown = $('map').onpointermove = e => {
   const w = fromMap(e);
-  if (advancing && e.type === 'pointerdown') return command(...toTile(...w));
+  if (advancing && e.type === 'pointerdown') return command(...toTile(...w), null, e.shiftKey);
   if (e.buttons === 1) [cam.x, cam.y] = w;
-  else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w));
+  else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w), null, e.shiftKey);
 };
 
 // Physical keys (e.code), because Vietnamese input methods change what the letters produce.

@@ -401,7 +401,10 @@ export class Game {
   }
 
   move(u, o, dt) {
-    if (this.walk(u, o, 0.05, dt)) this.give(u, null);
+    if (!this.walk(u, o, 0.05, dt)) return;
+    const next = o.pending?.shift();
+    if (next && o.pending.length) next.pending = o.pending;
+    this.give(u, next || null);
   }
 
   attack(u, o, dt) {
@@ -730,7 +733,7 @@ export class Game {
     } else if (m.c === 'move' && placed) {
       const ashore = u => u.cargo.length && !this.water[idx(x, y)]; // a loaded transport sent to land unloads there
       for (const u of mine.filter(ashore)) this.give(u, { k: 'land', x: x + 0.5, y: y + 0.5, w: 0 });
-      this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true);
+      this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true, m.append === true);
     }
     else if (m.c === 'act' && placed) {
       const t = this.get(m.id);
@@ -788,11 +791,11 @@ export class Game {
   }
 
   // Send each unit to its own tile around the point.
-  march(all, x, y, shape, advance) {
-    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance);
+  march(all, x, y, shape, advance, append) {
+    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance, append);
   }
 
-  line(list, x, y, sea, shape, advance) {
+  line(list, x, y, sea, shape, advance, append) {
     if (!list.length) return;
     const spots = [], used = new Set();
     const add = (a, b) => {
@@ -820,7 +823,15 @@ export class Game {
       for (let b = y - r; b <= y + r; b++)
         for (let a = x - r; a <= x + r; a++)
           if (Math.max(Math.abs(a - x), Math.abs(b - y)) === r) add(a, b);
-    list.forEach((u, i) => { if (spots[i]) this.give(u, { k: 'move', advance: !!(advance && u.t !== 'villager' && this.st(u.o,u.t).atk), x: spots[i][0], y: spots[i][1], w: 0 }); });
+    list.forEach((u, i) => {
+      if (!spots[i]) return;
+      const next = { k: 'move', advance: !!(advance && u.t !== 'villager' && this.st(u.o,u.t).atk), x: spots[i][0], y: spots[i][1], w: 0 };
+      const current = u.order?.resume || u.order;
+      if (append && current?.k === 'move') {
+        const pending = current.pending ??= [];
+        if (pending.length < 7) pending.push(next);
+      } else this.give(u, next);
+    });
   }
 
   // ---------- what one player is allowed to know ----------
@@ -839,6 +850,10 @@ export class Game {
     // Sight range, when it differs from the usual one and the browser has to light up the map itself.
     const far = e => { const l = this.st(e.o, e.t).los; return me.team !== undefined && this.allied(e.o, p) && l !== (UNITS[e.t] || BUILDINGS[e.t]).los && { l }; };
     const round = v => Math.round(v * 100) / 100;
+    const route = u => {
+      const move = u.order?.resume || u.order;
+      if (move?.k === 'move') return [move, ...(move.pending || [])].map(o => [o.x, o.y, Number(!!o.advance)]);
+    };
     const show = pool => [...pool.values()].filter(e => e.o === p || p < 0 || this.sees(p, e));
     return {
       k: 'snap',
@@ -847,7 +862,7 @@ export class Game {
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
       u: show(this.units).map(u => ({
         id: u.id, o: u.o, t: u.t, x: round(u.x), y: round(u.y), hp: Math.ceil(u.hp), m: Math.ceil(this.st(u.o, u.t).hp), a: u.act, f: u.f, ...far(u),
-        ...(u.o === p && { ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
+        ...(u.o === p && { route: route(u), ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
       })),
       b: show(this.blds).map(b => ({
         id: b.id, o: b.o, t: b.t, x: b.x, y: b.y, hp: Math.ceil(b.hp), m: Math.ceil(this.st(b.o, b.t).hp), p: Math.floor(b.p * 100) / 100, ...far(b),
