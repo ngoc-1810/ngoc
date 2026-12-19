@@ -21,7 +21,7 @@
     <span title="Đá"><img data-icon="s" alt="Đá"><b id="s"></b></span>
     <span title="Dân số / chỗ ở"><img data-icon="villager" alt="Dân số"><b id="pop"></b></span>
     <strong id="age"></strong>
-    <button id="idle" title="Chọn dân đang rảnh (phím .)"></button>
+    <button id="idle" title="Chọn dân đang rảnh (phím .) · Shift để chọn tất cả"></button>
     <select id="pace" title="Tốc độ trận đấu (1.0 chậm nhất như AOE gốc)" aria-label="Tốc độ trận đấu">
       <option value="1" selected>1.0×</option>
       <option value="1.25">1.25×</option>
@@ -84,7 +84,7 @@
           <option value="compact">Cụm sát</option><option value="line">Hàng ngang</option><option value="loose">Giãn cách</option>
         </select>
       </div>
-      <div id="rally" hidden>⚑ Chuột phải đặt cờ tập kết <button id="clear-flag">Bỏ cờ</button></div>
+      <div id="rally" hidden><button id="batch" aria-pressed="false" title="Đổi số quân mỗi lượt luyện">Luyện ×1</button> ⚑ Chuột phải đặt cờ <button id="clear-flag">Bỏ cờ</button></div>
       <div id="buttons"></div>
       <p id="hint"></p>
     </section>
@@ -148,6 +148,9 @@
         <li><b>Phím mũi tên</b> hoặc đưa chuột ra mép: cuộn màn hình. <b>Lăn chuột</b>: phóng to, thu nhỏ.</li>
         <li><b>H</b>: về nhà chính. <b>Dấu chấm</b>: dân rảnh. <b>X</b>: dừng. <b>Delete</b>: phá bỏ.</li>
         <li>Giữ <b>Shift</b> rồi nhấp chuột phải vào đất trống để nối tối đa 8 điểm. Bấm <b>A</b> rồi Shift + nhấp trái để nối chặng tiến công màu đỏ. <b>X</b> hủy cả đường đi.</li>
+        <li>Nhấp hoặc chạm đúp nhà sản xuất để chọn các nhà cùng loại trên màn hình. Giữ <b>Shift</b> khi nhấp để thêm hoặc bỏ từng nhà. Chuột phải đặt cờ chung.</li>
+        <li><b>Shift + lệnh luyện</b> hoặc bật <b>Luyện ×5</b> để chia tối đa 5 quân cho các nhà sớm rảnh nhất. Chọn một nhà rồi nhấn vào mục đang chờ để hủy và nhận lại tài nguyên.</li>
+        <li><b>H</b> lần lượt về từng nhà chính. <b>Shift + H</b> chọn tất cả nhà chính. <b>Shift + dấu chấm</b> chọn tất cả dân rảnh.</li>
         <li><b>Shift + số</b>: lưu nhóm quân. <b>Số</b>: gọi nhóm. <b>Shift</b> khi đặt nhà: đặt tiếp.</li>
         <li><b>Tường</b>: kéo chuột để xây cả dãy. <b>Dân</b> bấm chuột phải vào nhà hỏng để sửa, vào thú để săn.</li>
         <li><b>Thầy tu</b>: chuột phải vào địch để cải đạo, vào quân mình để chữa thương.</li>

@@ -2,8 +2,17 @@
 function taoMoHinh(THREE, xe, mauSon, mauAo) {
   const P = (c, bong = 60) => new THREE.MeshPhongMaterial({ color: c, shininess: bong, envMap:bong>80?kho.phanChieu:null,reflectivity:bong>=170?.56:bong>=140?.23:.15,combine:THREE.MixOperation, specular: bong > 80 ? 0x99a4b0 : 0x333a42, side: THREE.DoubleSide });
   const mon = xe.mon;
-  const son = P(mauSon, 140), den = P("#15181c", 30), xam = P("#8b949c", 90), bac = P("#d5dade", 160), da = P(mon.yen.mau||"#0f1113", 12), lop = P("#17181a", 8), do_ = new THREE.MeshBasicMaterial({ color: "#ff3a2e" }), sang = new THREE.MeshBasicMaterial({ color: mon.den.mau }), cam = new THREE.MeshBasicMaterial({ color: "#ff9d2e" });
-  const mamM = mon.mam.mau ? P(mon.mam.mau, 140) : null, phuocM = mon.phuoc.mau ? P(mon.phuoc.mau, 120) : null;
+  // Giữ vật liệu nhẹ trên máy cấu hình thấp.
+  const beMat = (mau, bong, metalness, roughness, clearcoat = 0) => {
+    if (hinhThap || !kho.phanChieu) return P(mau, bong);
+    const vatLieu = { color:mau, metalness, roughness, side:THREE.DoubleSide,
+      envMap:kho.phanChieu, envMapIntensity:1.35 };
+    return clearcoat
+      ? new THREE.MeshPhysicalMaterial({...vatLieu, clearcoat, clearcoatRoughness:.14})
+      : new THREE.MeshStandardMaterial(vatLieu);
+  };
+  const son = beMat(mauSon, 140, .27, .31, .8), den = P("#15181c", 30), xam = beMat("#8b949c", 90, .67, .42), bac = beMat("#d5dade", 160, .86, .23), da = P(mon.yen.mau||"#0f1113", 12), lop = P("#17181a", 8), do_ = new THREE.MeshBasicMaterial({ color: "#ff3a2e" }), sang = new THREE.MeshBasicMaterial({ color: mon.den.mau }), cam = new THREE.MeshBasicMaterial({ color: "#ff9d2e" });
+  const mamM = mon.mam.mau ? beMat(mon.mam.mau, 140, .52, .3) : null, phuocM = mon.phuoc.mau ? beMat(mon.phuoc.mau, 120, .72, .24) : null;
   const g = new THREE.Group(), V = (x, y, z = 0) => new THREE.Vector3(x, y, z), R = xe.banh / (xe.to || 1), TRUC = 1.22, ct = xe.con, ga = !!xe.cvt, pkl = xe.dang === "pkl", tran = xe.dang === "tran", to = xe.nhom === "Cao cấp" && xe.nang > 160;
   const them = (geo, m, cha = g) => { const o = new THREE.Mesh(geo, m); cha.add(o); return o; };
   const canTay = []; let canChan = null, banChan = null, canSo = null, chanSo = null;
@@ -93,19 +102,44 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
       const a=i*2*Math.PI/(n||24);
       for(const s of [-1,1])ong(V(.031*Math.cos(a+.3),.031*Math.sin(a+.3),s*.028),V(rim*Math.cos(a+s*.128),rim*Math.sin(a+s*.128),s*.012),n?.013:.002,n?metal:bac,b,n?.008:.002);
     }
-    if(ct||x){
-      const r=(to&&x?.137:.095)+(mon.phanh.phanh?.012:0),z=x?.065:.077;
-      for(const s of (to&&x?[1,-1]:[1])){
-        them(new THREE.RingGeometry(r-.032,r,56),xam,b).position.z=s*z;
+    const phanh = mon.phanh.phanh || 1;
+    if(ct || x || phanh > 1){
+      const r = (to && x ? .137 : .095) + (phanh > 1 ? .012 : 0);
+      const z = x ? .065 : .077;
+      const heo = P(mon.heo.mau || (phanh >= 1.45 ? "#c9302c" : "#b49a65"),90);
+      for(const side of (x && (to || phanh >= 1.7) ? [1,-1] : [1])){
+        // Hai hàng lỗ thoát nhiệt so le xuyên qua mặt đĩa.
+        const dia = new THREE.Shape();
+        dia.absarc(0,0,r,0,2*Math.PI,false);
+        const khoan = (u,v,d) => {
+          const lo = new THREE.Path();
+          lo.absarc(u,v,d,0,2*Math.PI,true);
+          dia.holes.push(lo);
+        };
+        khoan(0,0,r-.032);
         for(let j=0;j<32;j++){
-          const a=j*Math.PI/16;
-          ong(V((r-.014)*Math.cos(a),(r-.014)*Math.sin(a),s*z),V((r-.014)*Math.cos(a),(r-.014)*Math.sin(a),s*(z+.001)),.0037,den,b);
-          if(j%4===0)ong(V(.03*Math.cos(a),.03*Math.sin(a),s*z),V((r-.025)*Math.cos(a+.24),(r-.025)*Math.sin(a+.24),s*z),.009,thep,b);
+          const a=j*Math.PI/16, d=r-(j%2 ? .009 : .019);
+          if(!hinhThap) khoan(d*Math.cos(a),d*Math.sin(a),.0034);
+          if(j%4) continue;
+          const u=(r-.027)*Math.cos(a), v=(r-.027)*Math.sin(a);
+          ong(V(.03*Math.cos(a-.24),.03*Math.sin(a-.24),side*z),V(u,v,side*z),.008,thep,b);
+          ong(V(u,v,side*z),V(u,v,side*(z+.009)),.005,bac,b);
         }
-        // Heo zin 1-2 pít-tông nhỏ; heo độ 4-6 pít-tông dài và dày hơn, có 2 bu-lông bắt radial.
-        const pt=mon.phanh.phanh||1, heoM=P(mon.heo.mau||(pt>1?"#c9302c":"#b49a65"),90);
-        bau(x-r*.86,R+r*.42,s*(z+.012),.035*Math.min(1.25,pt*.9),.057*pt,.023*Math.min(1.4,pt),heoM).rotation.z=.44;
-        if(pt>1)for(const k of [-1,1])bau(x-r*.86-.03*k*Math.sin(.44),R+r*.42+.05*k*pt*Math.cos(.44),s*(z+.012+.024*pt),.009,.009,.006,thep);
+        them(hinhThap ? new THREE.RingGeometry(r-.032,r,48) : new THREE.ShapeGeometry(dia,16),xam,b).position.z=side*z;
+
+        // Heo đứng yên trên càng, chỉ đĩa và tán quay theo bánh.
+        const soCap = phanh >= 1.7 ? 3 : phanh >= 1.45 ? 2 : 1;
+        const h = .034 + soCap*.012;
+        const than = hinh([[-.025,-h],[.014,-h],[.027,-h*.56],[.027,h*.56],[.014,h],[-.025,h]],.034,heo,.005);
+        than.position.set(x-r*.8,R+r*.4,side*(z+.012));
+        than.rotation.z=-.46;
+        const diem = (u,v,d) => V(u,v,side*d).applyQuaternion(than.quaternion).add(than.position);
+        for(let k=0;k<soCap;k++){
+          const v=(k-(soCap-1)/2)*.034;
+          ong(diem(0,v,.023),diem(0,v,.031),.016,heo,g,.014);
+        }
+        for(const v of [h-.009,-h+.009])
+          ong(diem(-.012,v,.024),diem(-.012,v,.029),.005,bac);
       }
     }
   }
@@ -162,15 +196,67 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     for(let i=0;i<diem.length-1;i++)ong(diem[i],diem[i+1],kinh[i],bauXa,g,kinh[i+1]);
   }else uon(ga ? [[.4, .3, .04], [.36, .2, .1], [.22, .2, .14], [.1, .25, .15]] : [[.72, .36, .04], [.66, .22, .07], [.45, .17, .1], [.2, .22, .13], [.08, .27, .15]], to ? .024 : .016, ongXa);
   const lonPo = to ? 1.25 : 1, mauPo = [ct || ga ? den : bac, P("#7c8794", 190), P("#1b1d20", 150), bac, P("#39414a", 170), P("#8b949c", 170), P("#caa36a", 190), P("#181b22", 170), P("#a5a9ab", 155), P("#303339", 135)][xe.po] ?? [P("#5b6cd8", 200), P("#1b1d20", 150), P("#1b1d20", 150), P("#c9ced3", 170), den][xe.po - 14] ?? bac; // 14-18: titan cháy, tam giác, carbon, full inox, xe ga
-  const ongPo = (x0, y0, x1, y1, z, r) => { ong(V(x0, y0, z), V(x1, y1, z + .04), r * lonPo, mauPo, g, r * 1.12 * lonPo); const d = V(x1 - x0, y1 - y0, .04).normalize(); ong(V(x1, y1, z + .04), V(x1, y1, z + .04).addScaledVector(d, .05), r * 1.14 * lonPo, [den, P("#3d7bd6", 170), den, bac, P("#3d7bd6", 170), den, P("#8a4fd0", 170), P("#bf6f3d", 150), xam, den][xe.po], g, r * .8 * lonPo); };
+  const ongPo = (x0,y0,x1,y1,z,r) => {
+    const dau=V(x0,y0,z), truc=V(x1,y1,z+.04).sub(dau);
+    const l=truc.length(), a=r*lonPo;
+    const q=new THREE.Quaternion().setFromUnitVectors(V(0,1),truc.normalize());
+    // Tiết diện dọc của lon, đai inox và miệng pô cuộn mép.
+    const tien=(m,ds)=>{
+      const geo=new THREE.LatheGeometry(ds.map(([y,k])=>new THREE.Vector2(k*a,y)),hinhThap?12:32);
+      if(xe.po===15){
+        const pos=geo.attributes.position;
+        for(let i=0;i<pos.count;i++){
+          const x=pos.getX(i), z=pos.getZ(i), f=1+.115*Math.cos(3*Math.atan2(z,x));
+          pos.setXYZ(i,x*f,pos.getY(i),z*f);
+        }
+        geo.computeVertexNormals();
+      }
+      const o=them(geo,m);
+      o.position.copy(dau);
+      o.quaternion.copy(q);
+      return geo;
+    };
+    const carbon = !hinhThap && (xe.po===2 || xe.po===16);
+    const voPo = carbon ? beMat("#ffffff",150,.18,.36,.65) : mauPo;
+    const thanPo = tien(voPo,xe.po===11 ? [[0,0],[0,.42],[l-.015,1.12],[l,1.1]] : [[0,0],[0,.69],[.025,.98],[l-.014,1.12],[l,1.1]]);
+    if(carbon){
+      // Vân sợi đan chéo 2/2, giữ kích thước mắt dệt theo chiều dài thực.
+      voPo.map=veTranh(THREE,64,64,c=>{
+        for(let i=0;i<4;i++) for(let j=0;j<4;j++){
+          const ngang=(i+j)%4<2, x=i*16, y=j*16;
+          const mau=c.createLinearGradient(x,y,x+(ngang?0:16),y+(ngang?16:0));
+          mau.addColorStop(0,"#111317");
+          mau.addColorStop(.4,ngang?"#52565c":"#303439");
+          mau.addColorStop(1,"#181a1e");
+          c.fillStyle=mau;
+          c.fillRect(x,y,16,16);
+        }
+      });
+      voPo.map.repeat.set(Math.round(2*Math.PI*a/.019),l/.019);
+      const {uv,position}=thanPo.attributes;
+      for(let i=0;i<uv.count;i++) uv.setY(i,position.getY(i)/l);
+    }
+    for(const y of [.036,l-.03]){
+      const k=xe.po===11 ? .42+.7*y/(l-.015) : .98+.14*(y-.025)/(l-.039);
+      tien(bac,[[y,k],[y+.002,k+.035],[y+.013,k+.04],[y+.015,k]]);
+    }
+    const nap=[1,4].includes(xe.po)?P("#456aab",170):xe.po===6?P("#8056ac",170):[3,8,16,17].includes(xe.po)?bac:thep;
+    tien(nap,[[l,1.1],[l+.009,1.095],[l+.033,.74],[l+.035,.56]]);
+    tien(bac,[[l+.035,.56],[l+.05,.56],[l+.052,.53],[l+.052,.47]]);
+    tien(ranh,[[l+.052,.47],[l-.04,.47],[l-.04,0]]);
+  };
   if (xe.po === 4) ongPo(.14, .24, -.08, .31, .15, .05);
   else if (xe.po === 5) { ongPo(.1, .26, -.32, .42, .15, .04); ongPo(.1, .36, -.32, .54, .15, .04); }
   else if (xe.po === 6) ongPo(.12, .25, -.4, .3, .15, .026);
   else if (xe.po === 7) ongPo(.03, .25, -.27, .44, .17, .049);
   else if (xe.po === 8) ongPo(.18, .26, -.33, .38, .16, .065);
   else if (xe.po === 9) ongPo(.2, .25, -.37, .32, .14, .055);
-  else if (xe.po === 14) { ongPo(.06, .27, -.34, .5, .16, .057); them(new THREE.TorusGeometry(.058 * lonPo, .008, 6, 16).rotateY(Math.PI / 2), den).position.set(-.32, .49, .2); } // slip-on dài, chụp đuôi carbon
-  else if (xe.po === 16) { ongPo(.1, .26, -.22, .4, .16, .068); them(new THREE.SphereGeometry(.068 * lonPo, 14, 8).scale(.35, 1, 1), bac).position.set(-.22, .4, .2); } // lon tròn mập, đầu bo nhôm
+  else if (xe.po === 10) ongPo(.19,.24,-.41,.36,.15,.049);
+  else if (xe.po === 11) ongPo(.12,.24,-.26,.43,.16,.06);
+  else if (xe.po === 12) ongPo(.04,.28,-.34,.39,.15,.031);
+  else if (xe.po === 13) ongPo(.11,.27,-.15,.37,.15,.046);
+  else if (xe.po === 14) ongPo(.06, .27, -.34, .5, .16, .057);
+  else if (xe.po === 16) ongPo(.1, .26, -.22, .4, .16, .068);
   else if (xe.po === 18) ongPo(.16, .22, -.12, .3, .17, .075); // lon xe ga ngắn mập, đặt thấp
   else if (xe.po === 15) ongPo(.1, .3, -.25, .52, .17, .052); // lon tam giác ngắn hếch cao
   else if (xe.po === 17) { uon([[.15, .27, .1], [0, .22, .15], [-.15, .3, .17]], .026, bac); ongPo(-.12, .3, -.4, .45, .17, .055); }

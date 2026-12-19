@@ -1192,13 +1192,18 @@ class Game {
     const tile = v => Math.min(N - 1, Math.max(0, Math.floor(v)));
     const placed = Number.isFinite(m.x) && Number.isFinite(m.y), x = tile(m.x), y = tile(m.y);
 
+    // Resolve the selection on the server, including for replayed orders.
+    const producers = () => [...new Set([own.id, ...ids])].map(id => this.blds.get(id))
+      .filter(b => b?.o === p && b.p === 1 && b.t === own.t);
     if (m.c === 'rally') {
       if (own?.o !== p || !own.w || own.p !== 1 || !Object.values(UNITS).some(d => d.from === own.t)) return;
-      if (m.clear) { delete own.rally; return; }
-      if (!placed) return;
+      if (!m.clear && !placed) return;
       const source = this.res.get(m.source);
-      own.rally = { x, y };
-      if (source && this.sees(p, source)) own.rally.id = source.id;
+      const visible = source && this.sees(p, source);
+      for (const b of producers()) {
+        if (m.clear) delete b.rally;
+        else b.rally = visible ? { x, y, id: source.id } : { x, y };
+      }
     } else if (m.c === 'move' && placed) {
       if (m.patrol === true) {
         const army = mine.filter(u => u.t !== 'villager' && !u.cargo.length && this.st(u.o,u.t).atk);
@@ -1238,17 +1243,31 @@ class Game {
       this.pay(p, price(m.t, me));
       const b = this.raise(p, m.t, x, y);
       for (const u of crew) this.give(u, { k: 'build', id: b.id });
-    } else if (m.c === 'train' && own?.o === p && own.p === 1 && own.queue.length < QUEUE_MAX) {
+    } else if (m.c === 'train' && own?.o === p && own.p === 1 && own.w && typeof m.t === 'string') {
       const known = m.t === 'age' || Object.hasOwn(UNITS, m.t) || Object.hasOwn(TECHS, m.t);
       if (!known || (m.t === 'age' ? 'tc' : UNITS[m.t]?.from || TECHS[m.t]?.at) !== own.t) return;
       if (!UNITS[m.t] && [...this.blds.values()].some(b => b.o === p && b.queue.includes(m.t))) return; // only once
-      if (refuse(m.t, me, this.finished(p))) return;
-      this.pay(p, price(m.t, me));
-      own.queue.push(m.t);
+      const pool = producers(), done = this.finished(p);
+      const count = UNITS[m.t] && m.count === 5 ? 5 : 1;
+      // Compare actual time remaining, since a technology may occupy a building.
+      const wait = b => b.queue.reduce((n,t) => n + item(t, me.age).time, -b.qt);
+      for (let i = 0; i < count; i++) {
+        if (refuse(m.t, me, done)) break;
+        let next = null;
+        for (const b of pool) {
+          if (b.queue.length < QUEUE_MAX && (!next || wait(b) < wait(next))) next = b;
+        }
+        if (!next) break;
+        this.pay(p, price(m.t, me));
+        next.queue.push(m.t);
+      }
     } else if (m.c === 'cancel' && own?.o === p && own.queue?.length) {
-      const t = own.queue.pop();
+      const index = m.index === undefined ? own.queue.length - 1 : m.index;
+      if (!Number.isInteger(index) || index < 0 || index >= own.queue.length) return;
+      if (m.t !== undefined && own.queue[index] !== m.t) return;
+      const [t] = own.queue.splice(index, 1);
       this.pay(p, price(t, me), 1);
-      if (!own.queue.length) own.qt = 0;
+      if (!index) own.qt = 0;
     } else if (m.c === 'stance' && STANCES.has(m.stance)) {
       for (const u of mine) if (u.t !== 'villager' && this.st(u.o,u.t).atk) {
         u.stance = m.stance;
@@ -3414,8 +3433,9 @@ function draw(now) {
     g.restore();
   }
 
-  const home = blds.get(sel[0]);
-  if (home?.rally && home.o === me) {
+  for (const id of sel) {
+    const home = blds.get(id);
+    if (!home?.rally || home.o !== me) continue;
     const w = BUILDINGS[home.t].w;
     const [x, y] = iso(home.rally.x + .5, home.rally.y + .5);
     g.save();
@@ -3548,9 +3568,9 @@ function commands() {
   const mine = sel.map(get).filter(e => e?.o === me), done = finished(), b = blds.get(sel[0]);
   const make = (t, d, name, run) => ({ t, pic: t, key: d.key || 'V', text: `${name}: ${costText(t === 'age' ? d.cost : price(t, stock))}`, why: refuse(t, stock, done), run });
   if (mine.some(e => e.t === 'villager')) return Object.entries(BUILDINGS).filter(([, d]) => !d.shore || water.includes(1)).map(([t, d]) => make(t, d, stats(t, stock.tech).name, () => { placing = t; }));
-  if (mine.length !== 1 || b?.p !== 1) return [];
-  const train = t => send({ c: 'train', id: b.id, t });
-  const list = Object.entries(UNITS).filter(([, d]) => d.from === b.t).map(([t, d]) => make(t, d, stats(t, stock.tech).name, () => train(t)));
+  if (!production() && (mine.length !== 1 || b?.p !== 1)) return [];
+  const train = (t, batch) => send({ c: 'train', id: b.id, ids: sel, t, count: UNITS[t] && (batch || $('batch').getAttribute('aria-pressed') === 'true') ? 5 : 1 });
+  const list = Object.entries(UNITS).filter(([, d]) => d.from === b.t).map(([t, d]) => make(t, d, stats(t, stock.tech).name, batch => train(t, batch)));
   const busy = new Set([...blds.values()].filter(v => v.o === me).flatMap(v => v.q || []));
   // Of each chain of technologies only the next step is shown.
   for (const [t, d] of Object.entries(TECHS))
@@ -3563,13 +3583,13 @@ function commands() {
       list.push({ t: `buy-${k}`, pic: k, key: '+', text: `Mua 100 ${GOODS[k]} (${buyGold} vàng)`, why: stock.g < buyGold ? 'Thiếu vàng' : '', run: () => send({ c: 'trade', side: 'buy', k }) });
     }
   }
-  if (b.t === 'tc' && AGES[stock.age + 1] && !b.q.includes('age')) list.push(make('age', AGES[stock.age + 1], 'Lên ' + AGES[stock.age + 1].name, () => train('age')));
+  if (b.t === 'tc' && AGES[stock.age + 1] && !busy.has('age')) list.push(make('age', AGES[stock.age + 1], 'Lên ' + AGES[stock.age + 1].name, () => train('age')));
   return list.filter(c => c.why !== NOT_OURS);
 }
 
-function use(c) {
+function use(c, batch = false) {
   if (!c) return;
-  if (c.why) { SOUND.no(); toast(c.why, true); } else { SOUND.pick(); c.run(); }
+  if (c.why) { SOUND.no(); toast(c.why, true); } else { SOUND.pick(); c.run(batch); }
 }
 
 // Rebuild a part of the page only when it changed, so clicks and keyboard focus are not lost.
@@ -3600,7 +3620,8 @@ for (const k of 'fwgs') {
   };
 }
 $('home-base').onclick = () => {
-  const b = [...blds.values()].find(v => v.o === me && v.t === 'tc');
+  const homes = [...blds.values()].filter(v => v.o === me && v.t === 'tc' && v.p === 1);
+  const b = homes[(homes.findIndex(v => v.id === sel[0]) + 1) % homes.length];
   if (b) { choose([b.id]); lookAt(b); }
   else toast('Không có nhà chính');
 };
@@ -3635,22 +3656,24 @@ function hud() {
   if ((advancing || patrolling) && $('tactics').hidden) aimAttack(false);
   $('advance').setAttribute('aria-pressed', String(advancing));
   $('rally').hidden = !production();
-  $('clear-flag').hidden = !blds.get(sel[0])?.rally;
+  $('clear-flag').hidden = !sel.some(id => blds.get(id)?.rally);
   const idle = idlers().length;
   $('idle').textContent = 'Dân rảnh: ' + idle;
   $('idle').className = idle ? 'some' : '';
 
   fill('buttons', commands().map((c, i) =>
-    `<button data-i="${i}" class="${c.why ? 'off' : ''}" aria-label="${c.text}${c.why ? '. ' + c.why : ''}"><img src="${icon(c.pic, me)}" alt=""><kbd>${c.key}</kbd></button>`).join(''));
+    `<button data-i="${i}" class="${c.why ? 'off' : ''}" aria-label="${c.text}${UNITS[c.t] ? ' · Shift để luyện 5' : ''}${c.why ? '. ' + c.why : ''}"><img src="${icon(c.pic, me)}" alt=""><kbd>${c.key}</kbd></button>`).join(''));
 
   const list = sel.map(get), e = list[0];
   $('info').className = list.length > 1 ? 'many' : '';
   if (!e) return fill('info', '<p class="tip">Chọn dân để xây nhà và khai thác. Chọn nhà chính để tạo thêm dân.</p>');
+  if (list.length > 1 && production()) return fill('info', list.map(v =>
+    `<button class="producer" data-id="${v.id}" title="${defOf(v).name} · ${v.q.length} đang chờ"><img src="${icon(v.t, v.o)}" alt="${defOf(v).name}"><b>${v.q.length}</b></button>`).join(''));
   if (list.length > 1) return fill('info', list.map(u => `<button data-id="${u.id}" aria-label="${defOf(u).name}"><img src="${icon(u.t, u.o)}" alt=""></button>`).join(''));
   const d = e.o === me ? stats(e.t, stock.tech) : defOf(e);
   fill('info', `<img src="${icon(e.t, e.o)}" alt=""><h2>${d.name}${e.o !== me && players[e.o] ? ` (${esc(players[e.o].name)})` : ''}</h2>`
     + (e.hp ? '<progress id="hp" aria-label="Máu"></progress>' : '') + '<p id="more"></p><progress id="work" aria-label="Tiến độ" max="1"></progress>'
-    + `<div id="queue">${(e.q || []).map(t => `<button title="Huỷ món cuối, hoàn tiền" aria-label="Huỷ"><img src="${icon(t === 'age' ? t : TECHS[t]?.pic || t, me)}" alt=""></button>`).join('')}</div>`);
+    + `<div id="queue">${(e.q || []).map((t,i) => `<button data-index="${i}" data-type="${t}" title="Huỷ ${item(t,stock.age).name}, hoàn tiền" aria-label="Huỷ ${item(t,stock.age).name}"><img src="${icon(t === 'age' ? t : TECHS[t]?.pic || t, me)}" alt=""></button>`).join('')}</div>`);
   if (e.hp) { $('hp').max = e.m; $('hp').value = e.hp; }
   const now = e.q?.[0], time = now && item(now, stock.age).time;
   $('work').hidden = !(e.p < 1 || now);
@@ -3671,14 +3694,23 @@ function hud() {
 }
 
 const idlers = () => [...units.values()].filter(u => u.o === me && u.t === 'villager' && u.idle);
-function nextIdle() {
+function nextIdle(all = false) {
+  if (all) {
+    const idle = idlers();
+    if (idle.length) { choose(idle.map(u => u.id)); lookAt(idle[0]); }
+    return;
+  }
   const list = idlers(), u = list[(list.findIndex(v => v.id === sel[0]) + 1) % list.length];
   if (u) { choose([u.id]); lookAt(u); }
 }
 
 function production() {
   const b = blds.get(sel[0]);
-  return !watching && sel.length === 1 && b?.o === me && b.p === 1 && Object.values(UNITS).some(d => d.from === b.t);
+  return !watching && b?.o === me && Object.values(UNITS).some(d => d.from === b.t)
+    && sel.every(id => {
+      const v = blds.get(id);
+      return v?.o === me && v.p === 1 && v.t === b.t;
+    });
 }
 
 function armySelected() {
@@ -3717,7 +3749,7 @@ function aimPatrol() {
 }
 $('patrol').onclick = aimPatrol;
 $('halt').onclick = () => { aimAttack(false); send({ c: 'stop', ids: sel }); };
-$('clear-flag').onclick = () => send({ c: 'rally', id: sel[0], clear: true });
+$('clear-flag').onclick = () => send({ c: 'rally', id: sel[0], ids: sel, clear: true });
 $('shape').onchange = () => $('shape').blur();
 
 function choose(ids) {
@@ -3728,15 +3760,20 @@ function choose(ids) {
   hud();
 }
 
-$('buttons').onclick = e => { const b = e.target.closest('button'); if (b) use(commands()[b.dataset.i]); };
+$('buttons').onclick = e => { const b = e.target.closest('button'); if (b) use(commands()[b.dataset.i], e.shiftKey); };
 $('buttons').onmouseover = $('buttons').onfocusin = e => { $('hint').textContent = e.target.closest('button')?.ariaLabel ?? ''; };
 $('buttons').onmouseleave = () => { $('hint').textContent = ''; };
 $('info').onclick = e => {
   const b = e.target.closest('button');
   if (b?.dataset.id) choose([+b.dataset.id]);
-  else if (b) send({ c: 'cancel', id: sel[0] });
+  else if (b) send({ c: 'cancel', id: sel[0], index: +b.dataset.index, t: b.dataset.type });
 };
-$('idle').onclick = nextIdle;
+$('idle').onclick = e => nextIdle(e.shiftKey);
+$('batch').onclick = () => {
+  const on = $('batch').getAttribute('aria-pressed') !== 'true';
+  $('batch').setAttribute('aria-pressed', String(on));
+  $('batch').textContent = on ? 'Luyện ×5' : 'Luyện ×1';
+};
 $('pause').onclick = () => send({ c: 'pause' });
 $('save').onclick = () => send({ c: 'save' });
 const fsBtn = $('fullscreen');
@@ -3801,7 +3838,7 @@ function pick(wx, wy) {
 
 function command(tx, ty, target, append = false) {
   if (production()) {
-    send({ c: 'rally', id: sel[0], x: tx, y: ty, source: target?.id });
+    send({ c: 'rally', id: sel[0], ids: sel, x: tx, y: ty, source: target?.id });
     SOUND.order();
     return;
   }
@@ -3913,6 +3950,7 @@ function thaCham(e) {
     place(false);
   } else if (lenhCham) { command(tx,ty,hit); datLenhCham(false); }
   else if (drag2(performance.now(), hit)) {
+    if (blds.has(hit.id)) return choose(sameBuildings(hit));
     // Chạm 2 lần vào quân mình: chọn hết quân cùng loại đang thấy trên màn hình.
     const now = performance.now();
     choose([...units.values()].filter(u => {
@@ -3985,16 +4023,28 @@ cv.onpointerup = e => {
   else {
     const hit = pick(...toWorld(x, y));
     ids = hit ? [hit.id] : [];
-    if (drag2(now, hit)) ids = within(0, 0, innerWidth, innerHeight, u => u.t === hit.t);
+    if (drag2(now, hit)) ids = blds.has(hit.id) ? sameBuildings(hit) : within(0, 0, innerWidth, innerHeight, u => u.t === hit.t);
   }
   const mine = id => units.get(id)?.o === me;
-  if (e.shiftKey && ids.every(mine) && sel.every(mine)) ids = ids.length === 1 && sel.includes(ids[0]) ? sel.filter(id => id !== ids[0]) : [...new Set([...sel, ...ids])];
+  const sameType = production() && ids.length && ids.every(id => {
+    const v = blds.get(id);
+    return v?.o === me && v.p === 1 && v.t === blds.get(sel[0]).t;
+  });
+  if (e.shiftKey && (sameType || (ids.every(mine) && sel.every(mine)))) ids = ids.length === 1 && sel.includes(ids[0]) ? sel.filter(id => id !== ids[0]) : [...new Set([...sel, ...ids])];
   choose(ids);
 };
 // Second click on the same own unit within a third of a second.
 let click = { at: 0 };
+function sameBuildings(hit) {
+  return [...blds.values()].filter(b => {
+    if (b.o !== me || b.p !== 1 || b.t !== hit.t) return false;
+    const w = BUILDINGS[b.t].w;
+    const [x,y] = iso(b.x + w/2, b.y + w/2);
+    return b.id === hit.id || (Math.abs(x-cam.x)*cam.z <= innerWidth/2 && Math.abs(y-cam.y)*cam.z <= innerHeight/2);
+  }).map(b => b.id);
+}
 function drag2(now, hit) {
-  const twice = hit && units.has(hit.id) && hit.o === me && click.id === hit.id && now - click.at < 350;
+  const twice = hit && (units.has(hit.id) || (hit.p === 1 && Object.values(UNITS).some(d => d.from === hit.t))) && hit.o === me && click.id === hit.id && now - click.at < 350;
   click = { at: now, id: hit?.id };
   return twice;
 }
@@ -4115,16 +4165,19 @@ addEventListener('keydown', e => {
     e.preventDefault();
     $('all-army').click();
   }
-  else if (e.code === 'Period') nextIdle();
+  else if (e.code === 'Period') nextIdle(e.shiftKey);
   else if (e.code === 'KeyX') $('halt').click();
   else if (e.code === 'KeyP' && hasArmy()) aimPatrol();
   else if (e.code === 'KeyA' && hasArmy() && !sel.some(id => units.get(id)?.t === 'villager')) aimAttack(true);
   else if (e.code === 'Space' && lastAlarm && !e.target.matches('button')) { e.preventDefault(); [cam.x,cam.y] = lastAlarm; }
   else if (e.code === 'KeyH') {
-    $('home-base').click();
+    if (e.shiftKey && !watching) {
+      const homes = [...blds.values()].filter(b => b.o === me && b.t === 'tc' && b.p === 1);
+      if (homes.length) choose(homes.map(b => b.id));
+    } else $('home-base').click();
   } else if (digit && e.shiftKey) luuNhom(digit);
   else if (digit) goiNhom(digit);
-  else use(commands().find(c => 'Key' + c.key === e.code));
+  else use(commands().find(c => 'Key' + c.key === e.code), e.shiftKey);
 });
 addEventListener('keyup', e => held.delete(e.code));
 addEventListener('blur', () => { held.clear(); cham.clear(); chamBanDo=null; mouse.on = false; datLenhCham(false); datLuuNhom(false); });

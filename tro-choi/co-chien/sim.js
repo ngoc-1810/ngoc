@@ -742,13 +742,18 @@ export class Game {
     const tile = v => Math.min(N - 1, Math.max(0, Math.floor(v)));
     const placed = Number.isFinite(m.x) && Number.isFinite(m.y), x = tile(m.x), y = tile(m.y);
 
+    // Resolve the selection on the server, including for replayed orders.
+    const producers = () => [...new Set([own.id, ...ids])].map(id => this.blds.get(id))
+      .filter(b => b?.o === p && b.p === 1 && b.t === own.t);
     if (m.c === 'rally') {
       if (own?.o !== p || !own.w || own.p !== 1 || !Object.values(UNITS).some(d => d.from === own.t)) return;
-      if (m.clear) { delete own.rally; return; }
-      if (!placed) return;
+      if (!m.clear && !placed) return;
       const source = this.res.get(m.source);
-      own.rally = { x, y };
-      if (source && this.sees(p, source)) own.rally.id = source.id;
+      const visible = source && this.sees(p, source);
+      for (const b of producers()) {
+        if (m.clear) delete b.rally;
+        else b.rally = visible ? { x, y, id: source.id } : { x, y };
+      }
     } else if (m.c === 'move' && placed) {
       if (m.patrol === true) {
         const army = mine.filter(u => u.t !== 'villager' && !u.cargo.length && this.st(u.o,u.t).atk);
@@ -788,17 +793,31 @@ export class Game {
       this.pay(p, price(m.t, me));
       const b = this.raise(p, m.t, x, y);
       for (const u of crew) this.give(u, { k: 'build', id: b.id });
-    } else if (m.c === 'train' && own?.o === p && own.p === 1 && own.queue.length < QUEUE_MAX) {
+    } else if (m.c === 'train' && own?.o === p && own.p === 1 && own.w && typeof m.t === 'string') {
       const known = m.t === 'age' || Object.hasOwn(UNITS, m.t) || Object.hasOwn(TECHS, m.t);
       if (!known || (m.t === 'age' ? 'tc' : UNITS[m.t]?.from || TECHS[m.t]?.at) !== own.t) return;
       if (!UNITS[m.t] && [...this.blds.values()].some(b => b.o === p && b.queue.includes(m.t))) return; // only once
-      if (refuse(m.t, me, this.finished(p))) return;
-      this.pay(p, price(m.t, me));
-      own.queue.push(m.t);
+      const pool = producers(), done = this.finished(p);
+      const count = UNITS[m.t] && m.count === 5 ? 5 : 1;
+      // Compare actual time remaining, since a technology may occupy a building.
+      const wait = b => b.queue.reduce((n,t) => n + item(t, me.age).time, -b.qt);
+      for (let i = 0; i < count; i++) {
+        if (refuse(m.t, me, done)) break;
+        let next = null;
+        for (const b of pool) {
+          if (b.queue.length < QUEUE_MAX && (!next || wait(b) < wait(next))) next = b;
+        }
+        if (!next) break;
+        this.pay(p, price(m.t, me));
+        next.queue.push(m.t);
+      }
     } else if (m.c === 'cancel' && own?.o === p && own.queue?.length) {
-      const t = own.queue.pop();
+      const index = m.index === undefined ? own.queue.length - 1 : m.index;
+      if (!Number.isInteger(index) || index < 0 || index >= own.queue.length) return;
+      if (m.t !== undefined && own.queue[index] !== m.t) return;
+      const [t] = own.queue.splice(index, 1);
       this.pay(p, price(t, me), 1);
-      if (!own.queue.length) own.qt = 0;
+      if (!index) own.qt = 0;
     } else if (m.c === 'stance' && STANCES.has(m.stance)) {
       for (const u of mine) if (u.t !== 'villager' && this.st(u.o,u.t).atk) {
         u.stance = m.stance;

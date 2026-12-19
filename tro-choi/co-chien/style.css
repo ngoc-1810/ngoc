@@ -249,3 +249,9 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
   #map {max-width:104px;max-height:52px;}
   #quick button {min-height:26px;}
 }
+
+#info .producer { position: relative; }
+#info .producer b { position: absolute; right: 0; bottom: 0; padding: 1px 4px; background: #25190f; color: #ffe398; border-radius: 4px; }
+#batch[aria-pressed="true"] { color: #25190f; background: #efc776; }
+#queue { overflow-x: auto; }
+#queue button { flex-shrink: 0; }

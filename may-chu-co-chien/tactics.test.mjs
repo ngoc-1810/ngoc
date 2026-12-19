@@ -243,3 +243,46 @@ test('Giữ vị trí bắn trong tầm nhưng không đuổi; không tự đán
   for(let i=0;i<20;i++)g.step();
   assert((g.units.get(foeId)?.hp??0)<health);
 });
+
+test('Chia lượt luyện và cờ chung giữa các nhà hợp lệ, không vượt ngân sách', () => {
+  const g = field();
+  const a = [...g.blds.values()].find(b => b.o === 0 && b.t === 'tc');
+  const b = g.raise(0,'tc',25,30), enemy = g.raise(1,'tc',30,30), site = g.raise(0,'tc',35,30);
+  b.p = enemy.p = 1;
+  const ids = [a.id, b.id, b.id, enemy.id, site.id];
+  const order = {c:'train', id:a.id, ids, t:'villager', count:5};
+  g.players[0].f = 260;
+  g.command(0, order);
+  assert.deepEqual([a,b,enemy,site].map(v => v.queue.length), [3,2,0,0]);
+  assert.equal(g.players[0].f,10);
+  g.players[0].f = 55;
+  g.command(0, order);
+  assert.equal(b.queue.length,3);
+  assert.equal(g.players[0].f,5);
+  const flag = {c:'rally', id:a.id, ids, x:28, y:34};
+  g.command(0, flag);
+  assert.deepEqual(a.rally, {x:28,y:34});
+  assert.deepEqual(b.rally, a.rally);
+  assert.equal(enemy.rally,undefined);
+  assert.equal(site.rally,undefined);
+  g.command(0, {...flag,clear:true});
+  assert.equal(b.rally,undefined);
+});
+
+test('Huỷ theo vị trí và chỉ đặt lại tiến độ khi huỷ mục đầu', () => {
+  const g = field(), b = [...g.blds.values()].find(v => v.o === 0 && v.t === 'tc');
+  g.players[0].f = 0;
+  b.queue = ['villager','villager','age'];
+  b.qt = 7;
+  const cancel = {c:'cancel', id:b.id, index:1, t:'villager'};
+  g.command(1,cancel);
+  g.command(0,{...cancel,index:-1});
+  g.command(0,cancel);
+  g.command(0,cancel);
+  assert.deepEqual(b.queue,['villager','age']);
+  assert.equal(b.qt,7);
+  assert.equal(g.players[0].f,50);
+  g.command(0,{...cancel,index:0});
+  assert.equal(b.qt,0);
+  assert.deepEqual(b.queue,['age']);
+});
