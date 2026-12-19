@@ -173,9 +173,9 @@ const DO = {
     {ten:"Bố đua chịu nhiệt",boThang:"racing",moTa:"Ăn ít lúc nguội nhưng giữ lực tốt khi phanh liên tiếp."}
   ]},
   phanh: { ten: "Phanh", chon: [{ten:"Zin"},
-    {ten:"Đĩa lớn",phanh:1.15,moTa:"Phanh ăn hơn 15%."},
-    {ten:"Heo 4 pít-tông, dây dầu bện",phanh:1.3,moTa:"Phanh ăn hơn 30%."},
-    {ten:"Đĩa đôi, heo 6 pít-tông",phanh:1.4,moTa:"Phanh mạnh nhất."}] },
+    {ten:"Đĩa lớn",phanh:1.2,moTa:"Phanh ăn hơn 20%."},
+    {ten:"Heo 4 pít-tông, dây dầu bện",phanh:1.45,moTa:"Phanh ăn hơn 45%."},
+    {ten:"Đĩa đôi, heo 6 pít-tông",phanh:1.7,moTa:"Phanh ăn hơn 70%, bóp gắt dễ bó bánh."}] },
   camMay: { ten:"Trục cam", chon:[{ten:"Zin"},
     {ten:"Cam đề pa",mo:1.08,dich:-400,moTa:"Khỏe tua thấp, ra đèn xanh nhanh."},
     {ten:"Cam tua cao",mo:1.1,dich:550,tua:700,moTa:"Hụt ở tua thấp, mạnh ở tua cao."},

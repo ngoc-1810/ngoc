@@ -28,7 +28,7 @@ function taoLaiXeNangCao({abs=false,cornering=false,lop="zin",boThang="zin"}={})
     const maxF=9.81*docG*doBam*taiTruoc*taiNgang,maxR=9.81*docG*doBam*(1-taiTruoc)*taiNgang;
     nongPhanh=kep(nongPhanh+dt*((f+r)*Math.min(1,toc/12)*.26-.09*(1-f*.4-r*.3)),0,1.7);
     const pad=(bd[0]+(bd[1]-bd[0])*kep(nongPhanh/.65))*(1-(1-bd[2])*kep((nongPhanh-.85)/.65));
-    const tang=kep(heSoPhanh,.75,1.4);
+    const tang=kep(heSoPhanh,.75,1.75);
     const lenhF=9.1*f*pad*tang,lenhR=5.5*r*pad*tang;
     // chongKhoa: phanh S và thắng trước (J) tự nhấp nhả, không bó cứng bánh; chỉ thắng sau (B) còn khóa được.
     const absF=(!!abs||chongKhoa)&&toc>2.3, absR=absF&&(chongKhoa||abs!=="front"), nghiengABS=absF&&cornering;

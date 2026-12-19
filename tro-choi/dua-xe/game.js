@@ -416,6 +416,12 @@ function dap(huong) {
     if(qs&&huong<0)s.tua=Math.max(s.tua,Math.min(xe.cat*.85,s.v/xe.banh*30/Math.PI*xe.ti[s.so-1]));
     if(qs)baoLai("QUICK SHIFT");
     am?.so(qs);
+    // Trả số gấp: bánh sau bị máy ghì quá tua thì lết, nặng thì té. Nồi chống trượt (slipper) cứu được.
+    const quaTua=s.so>0?s.v/xe.banh*30/Math.PI*xe.ti[s.so-1]/xe.cat:0, slipper=xe.ghi<.5||xe.quick==="both";
+    if(huong<0&&!slipper&&s.v>8&&quaTua>1){
+      if(quaTua>1.15)return nga("Trả số gấp, trượt bánh sau!");
+      s.v*=.96;toi.huong+=(Math.random()-.5)*.08;baoLai("Lết bánh sau · trả số từ từ");
+    }
   }
 }
 function khoiHinhVa() {
@@ -526,7 +532,9 @@ function buocToi(dt) {
   const y=yXe(t), d = t.d = pho.tim(t.x,t.z,t.huong,y), mode=cheDoLai(), tay=mode==="con";
   const doDoc=(caoPho(t.x+2*c,t.z+2*n,t.huong,y)-y)/2;
   const ga=phim.phanh||phim.phanhTruoc?0:phim.ga||0, target=(phim.phai||0)-(phim.trai||0);
-  const phanh=(phim.phanh||0), f=Math.max(phanh*.88,phim.phanhTruoc||0), r=Math.max(phanh*.65,phim.phanhSau||0);
+  const phanh=(phim.phanh||0);
+  let f=Math.max(phanh*.88,phim.phanhTruoc||0), r=Math.max(phanh*.65,phim.phanhSau||0);
+  if(t.xe.abs==="both"){const f0=f;f=Math.max(f,r*.5);r=Math.max(r,f0*.45);} // ABS 2 kênh có phanh liên hợp: bóp một thắng, thắng kia ăn theo
   t.lai+=(target-t.lai)*Math.min(1,dt*9);
   const bo=t.thang=t.laiPhanh.buoc({dt,toc:s.v,ga,phanhTruoc:f,phanhSau:r,lai:t.lai,nghieng:t.nghieng,
     mua:chonLua.uot?1:0,doDoc:Math.atan(doDoc),heSoPhanh:t.xe.phanh,chongKhoa:!!(phim.phanh||phim.phanhTruoc)});
