@@ -82,7 +82,13 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
       them(new THREE.TorusGeometry(rim,.009,8,56),metal,b).position.z=s*day*.81;
       if(mon.vien.mau)them(new THREE.TorusGeometry(rim,.004,6,56),P(mon.vien.mau),b).position.z=s*(day*.81+.009);
     }
-    for(let i=0;i<(n||24);i++){
+    // Mâm đúc: chấu bản dẹt, ít chấu thì bản to và chẻ chữ Y sát vành; mâm căm giữ nan mảnh.
+    if(n)for(let i=0;i<n;i++){
+      const a=i*2*Math.PI/n, w=.1/n+.012, L=rim-.04;
+      const chau=them(new THREE.BoxGeometry(L,w,.016).translate(.04+L/2,0,0),metal,b);chau.rotation.z=a;
+      if(n<=5)for(const k of [-1,1]){const nhanh=them(new THREE.BoxGeometry(rim*.42,w*.45,.014).translate(rim*.21,0,0),metal,b);nhanh.position.set(rim*.55*Math.cos(a),rim*.55*Math.sin(a),0);nhanh.rotation.z=a+k*.42;}
+    }
+    for(let i=0;i<(n?0:24);i++){
       const a=i*2*Math.PI/(n||24);
       for(const s of [-1,1])ong(V(.031*Math.cos(a+.3),.031*Math.sin(a+.3),s*.028),V(rim*Math.cos(a+s*.128),rim*Math.sin(a+s*.128),s*.012),n?.013:.002,n?metal:bac,b,n?.008:.002);
     }
