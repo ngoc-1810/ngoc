@@ -206,6 +206,7 @@ function apply(s) {
       if (u.o === me) alarm(u);
       battleSound('hit', u);
       fx.push({ k: 'hit', x: u.x, y: u.y, at: now });
+      fx.push({ k: 'dmg', x: u.x, y: u.y, v: was.hp - u.hp, at: now });
     }
     if (u.o === me && !was && !fresh) SOUND.ready();
     units.set(u.id, u);
@@ -213,7 +214,10 @@ function apply(s) {
   for (const id of units.keys()) if (!ids.has(id)) units.delete(id);
   for (const b of s.b) {
     const was = blds.get(b.id);
-    if (b.o === me && was && b.hp < was.hp) alarm(b);
+    if (was && b.hp < was.hp) {
+      if (b.o === me) alarm(b);
+      fx.push({ k: 'dmg', x: b.x + BUILDINGS[b.t].w / 2, y: b.y + BUILDINGS[b.t].w / 2, v: was.hp - b.hp, at: now });
+    }
     if (b.o === me && was?.p < 1 && b.p === 1) SOUND.ready();
     blds.set(b.id, b);
   }
@@ -429,7 +433,7 @@ function drawBuilding(b, now) {
   if (h > 2) g.drawImage(s.c, 0, (s.c.height * (s.h - h)) / s.h, s.c.width, (s.c.height * h) / s.h, x - s.ax, y - s.ay + s.h - h, s.w, h);
 }
 
-const LASTS = { hit: 300, die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
+const LASTS = { hit: 300, dmg: 700, die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
 function drawEffect(e, now) {
   const k = (now - e.at) / LASTS[e.k], [x, y] = iso(e.x, e.y);
   if (e.k === 'hit') {
@@ -450,6 +454,18 @@ function drawEffect(e, now) {
     g.restore();
   }
   if (e.k === 'mark') ring(x, y, 18 * (1 - k), e.color);
+  if (e.k === 'dmg') {
+    g.save();
+    g.globalAlpha = Math.max(0, 1 - k * k);
+    g.font = 'bold 13px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(0,0,0,0.75)';
+    g.fillStyle = e.v >= 20 ? '#ff6b4a' : '#ffe680';
+    g.strokeText('-' + e.v, x, y - 28 - k * 26);
+    g.fillText('-' + e.v, x, y - 28 - k * 26);
+    g.restore();
+  }
   if (e.k === 'holy') for (const d of [0, 0.25]) ring(x, y - k * 40, 22 * Math.max(0, 1 - k + d), '#ffe680');
   if (e.k === 'shot') {
     const [tx, ty] = iso(e.tx, e.ty), from = e.h ? 80 : 20, at = p => [x + (tx - x) * p, y - from + (ty - 12 - y + from) * p - Math.sin(p * Math.PI) * 22];
