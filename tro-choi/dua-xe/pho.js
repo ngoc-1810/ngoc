@@ -491,8 +491,32 @@ function dungPho(THREE, bd) {
   const loMau = kho.lo ??= new THREE.MeshLambertMaterial({ vertexColors: true }), oCay = new Map();
   for (const c of cap(bd.cay)) { const k = Math.floor(c[0] / 160) + "|" + Math.floor(c[1] / 160); (oCay.get(k) || oCay.set(k, []).get(k)).push(c); }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), truc = new THREE.Vector3(0, 1, 0);
-  const rai = (g, m, ds, nhuom) => { if (!ds.length) return {}; const im = new THREE.InstancedMesh(g, m, ds.length); ds.forEach(([x, z, s = 1, xoay = 0], i) => im.setMatrixAt(i, M.compose(new THREE.Vector3(x, 0, z), Q.setFromAxisAngle(truc, xoay), new THREE.Vector3(s, s, s)))); if (nhuom) ds.forEach((_, i) => im.setColorAt(i, new THREE.Color(chon(["#ffffff", "#d8433f", "#4f74c4", "#4a4f55", "#b9c2c9", "#7a2a2a"])))); im.castShadow=m===loMau||m===kho.la;im.computeBoundingSphere(); nhom.add(im); return im; };
-  for (const ds of oCay.values()) { const d = ds.map(([x, z]) => [x, z, ngau(.8, 1.5), ngau(0, 6)]); rai(thanMau, loMau, d); rai(tanMau, kho.la, d); }
+  const dat = new THREE.Vector3(), co = new THREE.Vector3();
+  const laPho = ["#ffffff", "#e0edc4", "#d0dcb5", "#e5dfad", "#d9e5d4"].map(m => new THREE.Color(m));
+  const mauDoVat = ["#ffffff", "#d8433f", "#4f74c4", "#4a4f55", "#b9c2c9", "#7a2a2a"];
+  const rai = (g, m, ds, nhuom) => {
+    if (!ds.length) return {};
+    const im = new THREE.InstancedMesh(g, m, ds.length);
+    ds.forEach(([x, z, s = 1, xoay = 0, ngang = 1, cao = 1, sau = 1, loai = 0], i) => {
+      const cay = nhuom === "than" || nhuom === "la";
+      dat.set(x, 0, z); co.set(s * (cay ? ngang : 1), s * (cay ? cao : 1), s * (cay ? sau : 1));
+      im.setMatrixAt(i, M.compose(dat, Q.setFromAxisAngle(truc, xoay), co));
+      if (nhuom === "la") im.setColorAt(i, laPho[loai]);
+    });
+    if (nhuom === true) ds.forEach((_, i) => im.setColorAt(i, new THREE.Color(chon(mauDoVat))));
+    im.castShadow = m === loMau || m === kho.la;
+    im.computeBoundingSphere(); nhom.add(im); return im;
+  };
+  for (const ds of oCay.values()) {
+    // Cùng vị trí luôn ra cùng tán cây. Dùng một hình lá chung và không thêm lượt vẽ.
+    const d = ds.map(([x, z]) => {
+      const h = (Math.imul(Math.round(x * 10), 73244475) ^ Math.imul(Math.round(z * 10), 19349663)) >>> 0;
+      const j = h ^ h >>> 16;
+      return [x, z, ngau(.8, 1.5), ngau(0, 6), .84 + ((j >>> 0) % 31) * .011,
+        .87 + ((j >>> 7) % 29) * .012, .83 + ((j >>> 13) % 31) * .010, (j >>> 21) % laPho.length];
+    });
+    rai(thanMau, loMau, d, "than"); rai(tanMau, kho.la, d, "la");
+  }
 
   // Vòng đua.
   const lo = []; for (let i = 0; i < (bd.lo || []).length; i += 3) lo.push([bd.lo[i] / 10, bd.lo[i+1] / 10, bd.lo[i+2] / 10]);
