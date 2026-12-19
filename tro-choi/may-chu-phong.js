@@ -1,6 +1,6 @@
 // Dán URL HTTPS công khai của Web Service Render vào đây, không kèm đường dẫn.
 {
-  const renderURL = "";
+  const renderURL = "https://ngoc-phong.onrender.com";
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   window.NGOC_ROOM_SERVER = local ? 'ws://' + location.hostname + ':3000'
     : renderURL.trim().replace(/^https:\/\//, 'wss://').replace(/\/$/, '');
