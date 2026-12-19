@@ -943,6 +943,8 @@ if (fsBtn) {
   });
 }
 $('speed').onclick = e => { if (e.target.dataset.n) send({ c: 'speed', n: +e.target.dataset.n }); };
+const paceSel = $('pace');
+if (paceSel) paceSel.onchange = () => { send({ c: 'pace', n: +paceSel.value }); paceSel.blur(); };
 let giftTo = 0;
 $('who').onclick = e => {
   const b = e.target.closest('button');

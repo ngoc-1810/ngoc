@@ -5,7 +5,7 @@ export let N = 72;
 export const setSize = n => { N = n; };
 export const sizeFor = (players, map) => (players < 3 ? 72 : players < 5 ? 96 : 120) + (map === 'land' ? 0 : 24);
 export const TICK = 0.1; // real seconds between server steps
-export const SPEED = 1.5; // game seconds per real second
+export const SPEED = 1.0; // game seconds per real second (classic slow AOE pace)
 export const POP_MAX = 50;
 export const QUEUE_MAX = 10;
 export const CARRY = 10;

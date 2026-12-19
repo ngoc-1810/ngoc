@@ -93,6 +93,7 @@ function say(room, seat, m) {
 function play(room, seat, m) {
   const { game } = room, p = room.seats.indexOf(seat);
   if (room.replay) { if (m.c === 'speed' && [0, 1, 2, 4, 8].includes(m.n)) room.speed = m.n; return; }
+  if (m.c === 'pace' && [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5].includes(m.n)) { room.pace = m.n; return; }
   if (room.over) return;
   if (m.c === 'pause') { room.paused = !room.paused; room.loaded = false; return tell(room, { k: 'say', from: -1, text: `${seat.name} ${room.paused ? 'tạm dừng' : 'cho chạy tiếp'}.` }); }
   if (m.c === 'save') {
@@ -184,7 +185,11 @@ function advance(room) {
     return;
   }
   away.forEach((ms, p) => { if (ms > GRACE && !game.players[p].out) input(room, p, { c: 'resign' }); });
-  game.step();
+  room.acc = (room.acc ?? 0) + (room.pace ?? 1);
+  while (room.acc >= 1 && game.winner === null) {
+    game.step();
+    room.acc -= 1;
+  }
   const gone = away.map((ms, p) => ({ p, left: Math.ceil((GRACE - ms) / 1000) })).filter((e, p) => away[p] && !game.players[p].out);
   seats.forEach((s, p) => { if (s.ws) send(s.ws, { ...game.view(p), away: gone.length ? gone : undefined, tick: game.tick }); });
   room.over = game.winner !== null; // only after everyone was told
