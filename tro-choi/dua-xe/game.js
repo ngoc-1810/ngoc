@@ -399,13 +399,6 @@ function dap(huong) {
     am?.so(qs);
   }
 }
-function netGa(){
-  if(!toi||toi.nga||trangThai==="gara"||trangThai==="xong")return;
-  const {s,xe}=toi, che=cheDoLai();
-  if(!s.so || trangThai==="dem" || (phim.clutch&&xe.con&&che!=="auto") || (s.v<.9&&!phim.ga&&(xe.cvt||xe.eClutch||che==="auto"))){
-    toi.netCon=.32;am?.net?.(xe);
-  }else baoLai("Về N hoặc bóp côn trước khi nẹt");
-}
 function khoiHinhVa() {
   const T = THREE, g = new T.Group();
   const ao = new T.MeshStandardMaterial({color:0x263846,roughness:.83}), quan = new T.MeshStandardMaterial({color:0x17202a,roughness:.88});
@@ -532,7 +525,7 @@ function buocToi(dt) {
   const netOK=!s.so||!di||cho||(s.v<.9&&!ga&&(t.xe.cvt||t.xe.eClutch||mode==="auto"));
   const blip=netOK&&(t.netCon>0||phim.net);
   t.netCon=Math.max(0,t.netCon-dt);
-  if(tay&&di&&s.so===1&&conCu>.62&&s.clutch<=.62&&s.tua>t.xe.bam&&ga>.42){
+  if(tay&&di&&s.so===1&&conCu>.62&&s.clutch<=.62&&s.tua>t.xe.bam*1.15){ // thả côn khi máy đang gầm: đà bánh đà đẩy xe vọt, kể cả khi không giữ ga
     s.tuaDePa=s.tua;s.dePa=Math.min(.92,.38+s.tua/t.xe.cat*.55);
   }
   const giuSo=s.so;
@@ -956,11 +949,11 @@ function moHuongDan() {
 $("mo-huong-dan").onclick = moHuongDan;
 
 // ---------- Điều khiển ----------
-const BAN_PHIM = { KeyW: "ga", ArrowUp: "ga", KeyS: "phanh", ArrowDown: "phanh", KeyJ:"phanhTruoc", KeyB:"phanhSau", ShiftLeft:"clutch", ShiftRight:"clutch", KeyG:"net", KeyA: "trai", ArrowLeft: "trai", KeyD: "phai", ArrowRight: "phai", Space: "keo" };
+const BAN_PHIM = { KeyW: "ga", ArrowUp: "ga", KeyS: "phanh", ArrowDown: "phanh", KeyJ:"phanhTruoc", KeyB:"phanhSau", ShiftLeft:"clutch", ShiftRight:"clutch", KeyA: "trai", ArrowLeft: "trai", KeyD: "phai", ArrowRight: "phai", Space: "keo" };
 addEventListener("keydown", e => {
   if (e.target?.matches?.("#tim-xe,#loc-nhom-xe")) return;
   if (trangThai === "gara" || trangThai === "xong" || $("the-gioi").open || $("huong-dan").open || $("hop-phong").open || cuaNon?.dangMo) return;
-  if (BAN_PHIM[e.code]) { if(am?.ac?.state==="suspended")am.ac.resume().catch(()=>{}); phim[BAN_PHIM[e.code]] = 1; if(e.code==="KeyG"&&!e.repeat)netGa(); e.preventDefault(); }
+  if (BAN_PHIM[e.code]) { if(am?.ac?.state==="suspended")am.ac.resume().catch(()=>{}); phim[BAN_PHIM[e.code]] = 1; e.preventDefault(); }
   else if (e.repeat) return;
   else if (e.code === "KeyC") doiGocLai();
   else if (e.code === "KeyV") dapNgang();
@@ -982,7 +975,7 @@ for (const n of document.querySelectorAll("#nut button")) {
   const k = n.dataset.phim, bat = v => {
     if(v && am?.ac?.state==="suspended")am.ac.resume().catch(()=>{});
     n.classList.toggle("nhan", v);
-    if (k === "dap") { if (v) dapNgang(); } else if (k === "len" || k === "ve") { if (v) dap(k === "len" ? 1 : -1); } else {phim[k] = v ? 1 : 0; if(k==="net"&&v)netGa();}
+    if (k === "dap") { if (v) dapNgang(); } else if (k === "len" || k === "ve") { if (v) dap(k === "len" ? 1 : -1); } else {phim[k] = v ? 1 : 0; }
   };
   n.onpointerdown = e => { e.preventDefault(); n.setPointerCapture(e.pointerId); bat(true); };
   n.onpointerup = n.onpointercancel = n.onlostpointercapture = () => bat(false);

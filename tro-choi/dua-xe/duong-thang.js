@@ -44,8 +44,11 @@ function taoDuongThang(THREE, dai, canh) {
     rai(new THREE.CylinderGeometry(.22, .26, 3, 7), vl("#4c7a46"), tren(r.map(([x, y, z, co]) => [(x + 71) % LAP, y, -z, co]), 1.5));
   } else {
     const cao = canh === "bien" ? 7 : 3.4, than = vl("#6f553b"), la = vl(canh === "bien" ? "#4f8a3c" : "#3d7034", { flatShading: true });
-    rai(new THREE.CylinderGeometry(.13, .22, cao, 6), than, tren(r, cao / 2));
-    rai(canh === "bien" ? new THREE.ConeGeometry(2.5, 1.1, 7) : new THREE.IcosahedronGeometry(2.2, 1), la, tren(r, cao + (canh === "bien" ? .1 : 1)));
+    if (canh === "bien" || hinhThap) rai(new THREE.CylinderGeometry(.13, .22, cao, 6), than, tren(r, cao / 2));
+    else { const c = cayMau(THREE); rai(c.than, c.lo, tren(r, 0)); }
+    if (canh === "bien") rai(new THREE.ConeGeometry(2.5, 1.1, 7), la, tren(r, cao + .1));
+    else if (hinhThap) rai(new THREE.IcosahedronGeometry(2.2, 1), la, tren(r, cao + 1)); // đồ họa thấp: cây khối
+    else { const c = cayMau(THREE); rai(c.tan, c.la, tren(r, 0)); }
   }
   // Cổng báo mỗi km, vạch xuất phát và vạch đích kẻ ca-rô.
   const bang = (chu, x) => {

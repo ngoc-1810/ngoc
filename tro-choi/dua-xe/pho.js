@@ -98,6 +98,46 @@ function caoMatPho(bac, x, z) {
   return h * r*r*(3-2*r);
 }
 
+// Nối nhiều khối thành một, mỗi khối một màu.
+function gopKhoi(THREE, ds) {
+  const gop = ds => { // nối nhiều khối thành một, mỗi khối một màu
+    const pos = [], nor = [], col = [];
+    for (const [g0, m, ...dich] of ds) { const g = g0.index ? g0.toNonIndexed() : g0; g.translate(...dich); const c = new THREE.Color(m); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }
+    const g = new THREE.BufferGeometry(); for (const [t, a] of [["position", pos], ["normal", nor], ["color", col]]) g.setAttribute(t, new THREE.Float32BufferAttribute(a, 3)); return g;
+  };
+  return gop(ds);
+}
+// Cây dùng chung cho phố thật và đường thử: thân, tán lá ghép từ nhiều tấm lá xoay các hướng.
+function cayMau(THREE) {
+  const gop = ds => gopKhoi(THREE, ds);
+  // Cây: thân và tán lá ghép từ nhiều tấm lá mỏng xoay các hướng, nhẹ hơn khối đặc mà giống cây thật hơn.
+  const thanMau = dungChung(kho.hinh, "than", () => gop([[new THREE.CylinderGeometry(.11, .2, 3.6, 7, 1, true), "#5f4c3d", 0, 1.8, 0], [new THREE.CylinderGeometry(.05, .1, 2.2, 5, 1, true).rotateZ(-.6), "#5f4c3d", .6, 4.1, 0], [new THREE.CylinderGeometry(.05, .1, 2.2, 5, 1, true).rotateZ(.6).rotateY(.7), "#5f4c3d", -.5, 4.1, .4]]));
+  const tanMau = dungChung(kho.hinh, "tan", () => {
+    const pos = [], nor = [], uv = [], col = [], v = new THREE.Vector3(), tam = new THREE.Vector3(0, 4.9, 0);
+    for (let i = 0; i < 22; i++) {
+      const a = i * 2.4, y = 1 - i / 21 * 2, r = Math.sqrt(1 - y * y), g = new THREE.PlaneGeometry(2.5, 2.1).rotateX(ngau(-.9, .9)).rotateY(a + ngau(-.6, .6)).translate(Math.cos(a) * r * 1.5, 5 + y * 1.25, Math.sin(a) * r * 1.5).toNonIndexed(), q = g.attributes.position;
+      pos.push(...q.array); uv.push(...g.attributes.uv.array);
+      for (let k = 0; k < q.count; k++) { v.fromBufferAttribute(q, k).sub(tam).normalize(); nor.push(v.x, v.y, v.z); const s = .62 + (v.y + 1) * .24; col.push(s, s, s); }
+    }
+    const g = new THREE.BufferGeometry(); for (const [t, a, n] of [["position", pos, 3], ["normal", nor, 3], ["uv", uv, 2], ["color", col, 3]]) g.setAttribute(t, new THREE.Float32BufferAttribute(a, n)); return g;
+  });
+  kho.la ??= new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: .5, side: THREE.DoubleSide, map: veTranh(THREE, 256, 256, g => {
+    // Lá từ trong ra ngoài: lớp trong tối (bóng tán), lớp ngoài sáng; mỗi lá có gân và chỗ bóng nắng cho giống ảnh chụp.
+    for (let i = 0; i < 1400; i++) {
+      const r = Math.sqrt(nn()) * 112, a = nn() * 7, t = r / 112, sang = .45 + t * .55 * ngau(.7, 1.15);
+      const [h, s] = chon([[96, 42], [104, 48], [88, 38], [110, 34], [80, 46]]), dai = ngau(5, 11), rong = dai * ngau(.38, .5);
+      g.save(); g.translate(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); g.rotate(a + ngau(-1.2, 1.2));
+      const lg = g.createLinearGradient(-dai, 0, dai, 0);
+      lg.addColorStop(0, `hsl(${h} ${s}% ${18 * sang}%)`); lg.addColorStop(1, `hsl(${h - 8} ${s + 8}% ${(26 + 22 * t) * sang}%)`);
+      g.fillStyle = lg; g.beginPath(); g.ellipse(0, 0, dai, rong, 0, 0, 7); g.fill();
+      g.strokeStyle = `hsl(${h} 25% ${30 * sang}% / .5)`; g.lineWidth = .6; g.beginPath(); g.moveTo(-dai * .9, 0); g.lineTo(dai * .9, 0); g.stroke();
+      g.restore();
+    }
+  }, false) });
+  kho.lo ??= new THREE.MeshLambertMaterial({ vertexColors: true });
+  return { than: thanMau, tan: tanMau, la: kho.la, lo: kho.lo };
+}
+
 function dungPho(THREE, bd) {
   const nhom = new THREE.Group(), cap = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push([a[i] / 10, a[i + 1] / 10]); return r; };
   const duong = bd.duong.map(([r, t, cau, mot, p, he, bac, ham, tenHam, matCat]) => ({
@@ -420,25 +460,8 @@ function dungPho(THREE, bd) {
   }
 
   // Cây, gom theo ô như nhà.
-  const gop = ds => { // nối nhiều khối thành một, mỗi khối một màu
-    const pos = [], nor = [], col = [];
-    for (const [g0, m, ...dich] of ds) { const g = g0.index ? g0.toNonIndexed() : g0; g.translate(...dich); const c = new THREE.Color(m); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); }
-    const g = new THREE.BufferGeometry(); for (const [t, a] of [["position", pos], ["normal", nor], ["color", col]]) g.setAttribute(t, new THREE.Float32BufferAttribute(a, 3)); return g;
-  };
-  // Cây: thân và tán lá ghép từ nhiều tấm lá mỏng xoay các hướng, nhẹ hơn khối đặc mà giống cây thật hơn.
-  const thanMau = dungChung(kho.hinh, "than", () => gop([[new THREE.CylinderGeometry(.11, .2, 3.6, 7, 1, true), "#5f4c3d", 0, 1.8, 0], [new THREE.CylinderGeometry(.05, .1, 2.2, 5, 1, true).rotateZ(-.6), "#5f4c3d", .6, 4.1, 0], [new THREE.CylinderGeometry(.05, .1, 2.2, 5, 1, true).rotateZ(.6).rotateY(.7), "#5f4c3d", -.5, 4.1, .4]]));
-  const tanMau = dungChung(kho.hinh, "tan", () => {
-    const pos = [], nor = [], uv = [], col = [], v = new THREE.Vector3(), tam = new THREE.Vector3(0, 4.9, 0);
-    for (let i = 0; i < 22; i++) {
-      const a = i * 2.4, y = 1 - i / 21 * 2, r = Math.sqrt(1 - y * y), g = new THREE.PlaneGeometry(2.5, 2.1).rotateX(ngau(-.9, .9)).rotateY(a + ngau(-.6, .6)).translate(Math.cos(a) * r * 1.5, 5 + y * 1.25, Math.sin(a) * r * 1.5).toNonIndexed(), q = g.attributes.position;
-      pos.push(...q.array); uv.push(...g.attributes.uv.array);
-      for (let k = 0; k < q.count; k++) { v.fromBufferAttribute(q, k).sub(tam).normalize(); nor.push(v.x, v.y, v.z); const s = .62 + (v.y + 1) * .24; col.push(s, s, s); }
-    }
-    const g = new THREE.BufferGeometry(); for (const [t, a, n] of [["position", pos, 3], ["normal", nor, 3], ["uv", uv, 2], ["color", col, 3]]) g.setAttribute(t, new THREE.Float32BufferAttribute(a, n)); return g;
-  });
-  kho.la ??= new THREE.MeshLambertMaterial({ vertexColors: true, alphaTest: .5, side: THREE.DoubleSide, map: veTranh(THREE, 256, 256, g => {
-    for (let i = 0; i < 420; i++) { const r = Math.sqrt(nn()) * 108, a = nn() * 7; g.fillStyle = chon(["#3f7034", "#4f8440", "#2f5a2c", "#64984c", "#3a6630", "#789f4e"]); g.save(); g.translate(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); g.rotate(nn() * 7); g.beginPath(); g.ellipse(0, 0, ngau(8, 15), ngau(4, 7), 0, 0, 7); g.fill(); g.restore(); }
-  }, false) });
+  const gop = ds => gopKhoi(THREE, ds);
+  const { than: thanMau, tan: tanMau } = cayMau(THREE);
   const loMau = kho.lo ??= new THREE.MeshLambertMaterial({ vertexColors: true }), oCay = new Map();
   for (const c of cap(bd.cay)) { const k = Math.floor(c[0] / 160) + "|" + Math.floor(c[1] / 160); (oCay.get(k) || oCay.set(k, []).get(k)).push(c); }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), truc = new THREE.Vector3(0, 1, 0);

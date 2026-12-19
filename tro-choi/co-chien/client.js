@@ -743,9 +743,12 @@ function drawMap(now) {
   mg.strokeRect((cam.x - w / 2) * s + W / 2, (cam.y - h / 2) * s, w * s, h * s);
 }
 
-let last = performance.now();
+let last = performance.now(), fps = 30;
+try { fps = +localStorage.getItem('coChien.fps') || 30; } catch {}
+$('fps').value = fps;
+$('fps').onchange = e => { fps = +e.target.value; try { localStorage.setItem('coChien.fps', fps); } catch {} e.target.blur(); };
 function loop(now) {
-  if (now - last < 30) return requestAnimationFrame(loop); // giới hạn ~30 khung/giây cho đỡ nóng máy
+  if (now - last < 1000 / fps - 2) return requestAnimationFrame(loop); // giới hạn khung/giây theo cài đặt cho đỡ nóng máy
   const dt = Math.min(0.1, (now - last) / 1000), step = (1000 * dt) / cam.z;
   last = now;
   if (live) {

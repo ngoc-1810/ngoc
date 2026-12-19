@@ -314,17 +314,17 @@ function tienXe(s, xe, vao, dt) {
   if (ti) {
     // Dưới tua bám thì côn còn trượt: máy quay nhanh hơn bánh. Côn tay nhả ở tua cao hơn.
     const cvtDe = xe.cvt && s.v < 9 ? s.ga * (1 - s.v / 9) : 0;
-    const conDe = s.so === 1 ? s.dePa * Math.min(1, s.ga * 2.7) : 0;
+    const conDe = s.so === 1 ? s.dePa * Math.max(.55, Math.min(1, s.ga * 2.7)) : 0, day = Math.max(s.ga, conDe);
     const dich = Math.max(tuaBanh, 1500 + s.ga * (xe.bam - 1500), conDe * s.tuaDePa, xe.bam + cvtDe * (xe.moTua - xe.bam) * .55);
     const mayQuay=dich*noiLuc+(1500+tuaTuDo*(xe.cat-1500))*lyHop;
-    s.tua += (mayQuay - s.tua) * Math.min(1, dt * 22);
+    s.tua += (mayQuay - s.tua) * Math.min(1, dt * (conDe > .05 ? 5 : 22)); // vừa thả côn: tua tụt từ từ theo đà, không rơi ngay
     const cat = tuaBanh >= xe.cat;
-    luc = (cat ? 0 : s.ga * moMen(xe, dich)) * ti * .88 / r;
+    luc = (cat ? 0 : day * moMen(xe, dich)) * ti * .88 / r;
     luc *= (1 + .23 * conDe + .13 * cvtDe + (dua ? .15 : tour ? -.065 : 0) * Math.max(0, 1 - s.v / 12)) * (s.lup > 0 ? .42 : 1);
     luc *= 1 + (xe.vot - 1) * Math.max(0, 1 - s.v / 14);
     s.dePa = Math.max(0, s.dePa - dt * 1.32);
     // Nhả ga thì máy ghì. Về số sớm quá, máy bị kéo quá tua thì ghì rất gắt.
-    luc -= (1 - s.ga) * (xe.cvt ? .17 : .28) * xe.ghi * xe.mo * Math.min(1, tuaBanh / xe.cat) * ti / r;
+    luc -= (1 - day) * (xe.cvt ? .17 : .28) * xe.ghi * xe.mo * Math.min(1, tuaBanh / xe.cat) * ti / r;
     luc -= Math.max(0, tuaBanh / xe.cat - 1.01) * 9 * xe.ghi * xe.mo * ti / r;
     luc*=noiLuc;
   } else s.tua += ((s.tat ? 0 : 1500 + tuaTuDo * (xe.cat + 150 - 1500)) - s.tua) * Math.min(1, dt * (s.tat?13:7));
