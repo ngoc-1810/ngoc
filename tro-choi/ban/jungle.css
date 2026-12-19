@@ -1,0 +1,83 @@
+/* Jungle-style engraved animal tokens, on a 7×9 Jungle board. */
+.grid.thu {
+  padding: 6px;
+  border: 2px solid #a77b4e;
+  background: linear-gradient(155deg, #72543a, #38291e 50%, #5c3d26);
+  box-shadow: 0 14px 32px #001611b5, inset 0 0 0 1px #e8b87a80;
+}
+.thu .tile {
+  isolation: isolate;
+  background: linear-gradient(138deg, #b9bc83, #a2ad73);
+  box-shadow: inset 0 0 0 1px #3c51273a;
+}
+.thu .tile.dark {
+  background: linear-gradient(138deg, #a4af75, #8d9a63);
+}
+/* One continuous stream across each channel, with bank lines only at its edges. */
+.thu .tile.jungle-water {
+  background: repeating-linear-gradient(0deg, #6b9c9f 0 1px, #559195 1px 4px, #50888d 4px 7px);
+  box-shadow: inset 0 0 0 1px #2259572b;
+}
+.thu .jungle-water-left { border-left: 2px solid #2d6260; }
+.thu .jungle-water-right { border-right: 2px solid #2d6260; }
+
+.thu .jungle-upper { --terrain-ink: #18445b; }
+.thu .jungle-lower { --terrain-ink: #702a24; }
+.thu .tile.jungle-trap { background: #cbb37e; }
+.thu .tile.jungle-den { background: #8b744e; }
+.thu :is(.jungle-trap,.jungle-den)::before {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  z-index: -1;
+}
+.thu .jungle-trap::before {
+  width: 55%; height: 55%;
+  border: 2px solid var(--terrain-ink);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transform: rotate(45deg) scale(.8);
+  background: repeating-linear-gradient(45deg, transparent 0 2px, var(--terrain-ink) 2px 4px, transparent 4px 7px);
+  opacity: .72;
+}
+.thu .jungle-den::before {
+  width: 64%; height: 60%;
+  border: 2px solid var(--terrain-ink);
+  border-bottom-width: 4px;
+  border-radius: 48% 48% 18% 18%;
+  background: radial-gradient(ellipse at 50% 100%, #35291e 0 56%, #b18e58 60% 72%, var(--terrain-ink) 74%);
+}
+.thu .jungle-piece {
+  --token-ink: #123d55;
+  --token-rim: #295673;
+  --token-fill: #e1eaf0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 85%;
+  height: 85%;
+  border: clamp(1px, .45cqw, 3px) solid var(--token-rim);
+  border-radius: 50%;
+  color: var(--token-ink);
+  background: radial-gradient(circle at 33% 24%, #fffdf3, var(--token-fill) 72%);
+  box-shadow: 0 2px 3px #23291b85, inset 0 0 0 1px #fff9;
+  pointer-events: none;
+}
+.thu .jungle-red { --token-ink: #6d261b; --token-rim: #9e4533; --token-fill: #f1d3b8; }
+.thu .jungle-piece svg { display: block; width: 83%; height: 83%; }
+.thu .jungle-profile { fill: currentColor; }
+.thu .jungle-etching {
+  fill: none; stroke: var(--token-fill); stroke-width: 1.15;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.thu .jungle-rank {
+  position: absolute; right: -3%; bottom: -3%; display: grid; place-items: center;
+  width: 36%; height: 36%; border-radius: 50%; border: 1px solid #f9ebd6;
+  color: #fffdf5; background: var(--token-ink); font: 800 clamp(8px, 2.6cqw, 15px)/1 system-ui;
+}
+.thu .tile.chosen { outline: 2px solid #ffeb94; outline-offset: -3px; }
+.thu .tile.target::after { background: #143b2b; border: 1px solid #dceaaf; box-shadow: 0 1px 3px #162e24a0; }
+.thu .tile.target:not(:empty)::after { background: transparent; border: 3px solid #234936; }
+.thu .tile:focus-visible { outline: 3px solid #fff5b5; outline-offset: -3px; z-index: 1; }
+@media (orientation: portrait) and (max-width: 600px) {
+  #match > .grid.thu { width: min(100%, 50dvh); }
+}

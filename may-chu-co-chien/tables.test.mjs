@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { start, moves, play, bot, names } from "../tro-choi/ban/rules.mjs";
+import { HORSE_PLY_LIMIT } from "../tro-choi/ban/ngua.mjs";
 import { table } from "./tables.mjs";
 class Peer extends EventEmitter {
   readyState = 1;
@@ -47,7 +48,8 @@ for (const kind of Object.keys(names)) {
   });
   test(kind + " · máy chơi trọn ván", () => {
     const s = start(kind);
-    while (s.win === null && s.ply < 502) {
+    const maxPlies = kind === "ngua" ? HORSE_PLY_LIMIT + 1 : 502;
+    while (s.win === null && s.ply < maxPlies) {
       const list = moves(s);
       assert.ok(list.length);
       play(s, list[bot(list)]);

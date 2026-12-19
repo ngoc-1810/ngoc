@@ -1,0 +1,114 @@
+.horse-board {
+  width: min(100%, 66dvh);
+  aspect-ratio: 1;
+  margin: auto;
+  display: grid;
+  grid-template: repeat(15, minmax(0,1fr)) / repeat(15, minmax(0,1fr));
+  container-type: inline-size;
+  padding: clamp(5px, 1.5vw, 12px);
+  border: 1px solid #e4bd73;
+  border-radius: 13px;
+  background: repeating-linear-gradient(111deg,#8a542b11 0 1px,transparent 2px 9px), linear-gradient(140deg,#cb9256,#754727);
+  box-shadow: 0 16px 35px #0008, inset 0 0 0 2px #653a21;
+}
+.horse-side-0 { --team:#a52d31; --light:#f6d9cd; --edge:#651821; }
+.horse-side-1 { --team:#19599d; --light:#d4e7f7; --edge:#163754; }
+.horse-side-2 { --team:#a5630b; --light:#f7e2a7; --edge:#663a08; }
+.horse-side-3 { --team:#206d50; --light:#d4edda; --edge:#164633; }
+.horse-board .horse-cell {
+  position: relative;
+  min-width: 0;
+  display:grid;
+  place-items:center;
+  background: #fbf0d6;
+  border: 1px solid #bc935d;
+  border-radius: 30%;
+}
+.horse-board .horse-base {
+  display:grid;
+  align-content:start;
+  grid-template-rows: auto minmax(0,1fr);
+  gap: 3px;
+  min-width:0;
+  padding: 5% 9% 8%;
+  margin: 2px;
+  color: var(--team);
+  background: radial-gradient(ellipse at top left,#fff9,#fff0 78%),var(--light);
+  border: 1px solid var(--team);
+  border-radius: 6%;
+  box-shadow:inset 0 0 0 2px #fff9,inset 0 0 25px #70552c30;
+}
+.horse-board .horse-turn { outline: 2px solid #fff1bc; outline-offset: -3px; }
+.horse-board .horse-vacant { opacity: .67; }
+.horse-board .horse-base-title {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  font-size:clamp(9px,3cqw,19px);
+  line-height:1.2;
+}
+.horse-board .horse-base-title small { font-size:.76em; color:#362b23; }
+.horse-board .horse-depot {
+  display: grid;
+  grid-template: repeat(2,minmax(0,1fr)) / repeat(2,minmax(0,1fr));
+  gap: 4%;
+  height: 100%;
+}
+.horse-board .horse-slot {
+  display:grid; place-items:center;
+  aspect-ratio:1;
+  height:100%;
+  max-width:100%;
+  justify-self:center;
+  border:1px solid #61401e44;
+  border-radius:50%;
+  background:#fefbf086;
+  box-shadow:inset 0 1px 3px #49311955;
+}
+.horse-board :is(.horse-home,.horse-mark) { color:var(--team); background:var(--light); border-color:var(--team); }
+.horse-board :is(.horse-home-num,.horse-mark-label) { font-weight:800; font-size:clamp(8px,3cqw,19px); }
+.horse-board .horse-pawn {
+  display:grid;
+  place-items:center;
+  position:absolute;
+  inset:0;
+  min-width:0;
+  min-height:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  padding:0;
+  background:transparent;
+  border:0;
+  border-radius:50%;
+  color:var(--team);
+}
+.horse-board .horse-slot { position:relative; }
+.horse-board svg { width:95%; height:95%; overflow:visible; }
+.horse-board svg path { fill:currentColor; stroke:var(--edge); stroke-width:1.05; stroke-linejoin:round; filter:drop-shadow(0 1px 1px #39200c70); }
+.horse-board svg circle { fill:#fff7e0; }
+.horse-board .horse-cell:has(.horse-pawn) :is(.horse-home-num,.horse-mark-label) { visibility:hidden; }
+.horse-board .horse-can-move { box-shadow:inset 0 0 0 2px #32734b; background:#faffd590; }
+.horse-board .horse-can-land { outline:2px solid #32734b; outline-offset:-2px; background:#e7edaa; }
+.horse-board .horse-pawn:focus-visible { outline:2px solid #204928; outline-offset:1px; z-index:1; }
+.horse-board .horse-plaza {
+  display:grid;
+  place-items:center;
+  border:1px solid #7f4f26;
+  border-radius:10%;
+  margin:1px;
+  background: radial-gradient(ellipse at 28% 20%,#ffe6a8,#ba8347);
+}
+.horse-board .horse-emblem { display:grid; place-items:center; width:78%; color:#754926; --edge:#5b341b; }
+.horse-board .horse-die {
+  width:78%; aspect-ratio:1; padding:12%;
+  display:grid; grid-template:repeat(3,1fr) / repeat(3,1fr); gap:9%;
+  border-radius:18%; background:#fffbec; box-shadow:0 2px 4px #4b2a12a0;
+}
+.horse-board .horse-die .dot { border-radius:50%; background:#342725; }
+#actions .horse-action { min-height:44px; }
+@media (max-width:600px) { .horse-board { width:100%; } }
+@media (orientation: landscape) and (max-height:500px) and (pointer:coarse) {
+  #match > .horse-board { width:min(100%,calc(100dvh - 64px)); }
+}

@@ -1,4 +1,5 @@
 import { Chess } from "./chess.mjs";
+import { classicHorseMoves, playClassicHorse } from "./ngua.mjs";
 export const names = {
   vua: "Cờ vua",
   tuong: "Cờ tướng",
@@ -72,7 +73,10 @@ export function start(kind, rawCount = 2) {
     s.turn = s.hands.reduce((best, h, i) => (h[0] < s.hands[best][0] ? i : best), 0);
     s.table = [];
   }
-  if (kind === "ngua") s.horses = range(count).map(() => [-1, -1, -1, -1]);
+  if (kind === "ngua") {
+    s.horseRules = 2;
+    s.horses = range(count).map(() => [-1, -1, -1, -1]);
+  }
   if (kind === "dat")
     Object.assign(s, {
       round: 0,
@@ -290,7 +294,7 @@ export function moves(s) {
       return a;
     }
     case "ngua":
-      return s.die ? horseMoves(s) : [["roll"]];
+      return s.die ? (s.horseRules === 2 ? classicHorseMoves(s) : horseMoves(s)) : [["roll"]];
     case "dat":
       return s.buy ? [["buy", null, 1], ["pass"]] : [["roll"]];
   }
@@ -328,6 +332,7 @@ export function play(s, m) {
   };
   let next = nextTurn();
   s.ply++;
+  if (s.kind === "ngua" && s.horseRules === 2) return playClassicHorse(s, m, () => rand(6) + 1);
   if (s.kind === "vua") {
     const c = chess(s);
     s.note = c.move({ from: a, to: b, promotion: m[3] }).san;

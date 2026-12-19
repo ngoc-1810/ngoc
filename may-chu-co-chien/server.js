@@ -7,13 +7,18 @@ import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { welcome, store } from '../tro-choi/co-chien/rooms.js';
 
-const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript' };
+const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml' };
 const FILES = ['index.html', 'style.css', 'cay-cong-nghe.css', 'cay-cong-nghe.js', 'client.js', 'art.js', 'rules.js', 'sim.js', 'ai.js', 'rooms.js', 'local.js', 'may-chu.js'];
 
 export const server = http.createServer(async (req, res) => {
   const name = req.url.split('?')[0].slice(1) || 'index.html';
   if (name === 'ban') return res.writeHead(302, {location: '/ban/'}).end();
-  if (['ban/', 'ban/index.html', 'ban/style.css', 'ban/ui.mjs', 'ban/rules.mjs', 'ban/chess.mjs', 'ban/chess.LICENSE.txt'].includes(name)) {
+  if ([
+    'ban/', 'ban/index.html', 'ban/style.css', 'ban/ui.mjs', 'ban/rules.mjs',
+    'ban/chess.mjs', 'ban/chess.LICENSE.txt', 'ban/quan-co-vua.mjs', 'ban/ban-co-tuong.svg',
+    'ban/ngua.mjs', 'ban/ngua-ui.mjs', 'ban/ngua.css', 'ban/jungle.css', 'ban/jungle-pieces.mjs',
+    'ban/property-board.mjs', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs',
+  ].includes(name)) {
     const path = name === 'ban/' ? 'ban/index.html' : name;
     try {
       const data = await readFile(new URL('../tro-choi/' + path, import.meta.url));

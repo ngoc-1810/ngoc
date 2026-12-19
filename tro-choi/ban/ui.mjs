@@ -1,9 +1,10 @@
+import { renderHorseBoard } from "./ngua-ui.mjs";
+import { HORSE_PLY_LIMIT } from "./ngua.mjs";
 import {
   names,
   multiKinds,
   eloKinds,
   range,
-  card,
   start,
   moves,
   bot,
@@ -15,6 +16,10 @@ import {
   trap,
 } from "./rules.mjs";
 import { Chess } from "./chess.mjs";
+import { quanCoVua } from "./quan-co-vua.mjs";
+import { cardFace, cardName } from "./bai-mat-la.mjs";
+import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
+import { renderPropertyBoard } from "./property-board.mjs";
 const $ = (id) => document.getElementById(id);
 const kind = new URLSearchParams(location.search).get("game") || "vua";
 if (!Object.hasOwn(names, kind)) {
@@ -49,7 +54,7 @@ $("rules").textContent =
       "Đỏ đi trước. Chọn quân rồi chọn điểm đến. Mã bị cản chân, tượng không qua sông, pháo ăn qua một ngòi. Chiếu bí hoặc làm đối thủ hết nước để thắng.",
     thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
     bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Người có lá thấp nhất phải đánh lá đó trong lượt đầu. Chọn lẻ, đôi, bộ ba, tứ quý, sảnh từ 3 lá hoặc từ 3 đôi thông (không dùng 2 trong dây). Đánh cùng kiểu lớn hơn hoặc bỏ lượt. Ba đôi thông chặt một heo, tứ quý chặt thêm đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý. Hết bài trước thắng. Không tính tới trắng hay thối.",
-    ngua: "Chơi 2, 3 hoặc 4 người. Ván nhanh 28 ô. Tung 6 để ra quân và được tung tiếp. Chọn ngựa để đi theo chiều kim đồng hồ. Không vượt quân, đáp đúng ô đối thủ để đá về chuồng. Sau một vòng, đưa đủ bốn ngựa vào các ô nhà 1–4 bằng số bước chính xác. Nên đưa ngựa đầu vào ô 4 trước.",
+    ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
     dat: "Chơi 2, 3 hoặc 4 người. Ván nhanh 20 ô. Mỗi bên có 1.200. Qua Xuất phát nhận 200. Mua đất khi dừng ở ô trống. Tiền thuê bằng nửa giá đất. Thuế mất 120, cơ hội nhận 180 hoặc mất 80. Hết 30 lượt mỗi người so tiền và giá đất, âm tiền thua ngay.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
 let s,
@@ -86,7 +91,7 @@ function readSave() {
   try {
     const v = JSON.parse(memorySave ?? localStorage.getItem(saveKey));
     const a = v?.state;
-    if (!a || a.kind !== kind || a.win !== null || !Number.isInteger(a.ply) || a.ply < 0 || a.ply >= 500 ||
+    if (!a || a.kind !== kind || a.win !== null || !Number.isInteger(a.ply) || a.ply < 0 || a.ply >= (a.horseRules === 2 ? HORSE_PLY_LIMIT : 500) ||
         !Number.isInteger(a.turn) || a.turn < 0 || a.turn >= a.count ||
         !Number.isInteger(a.count) || a.count < 2 || a.count > (canMulti ? 4 : 2)) return null;
     if (!Array.isArray(moves(a))) return null;
@@ -207,6 +212,12 @@ $("join").onsubmit = (e) => {
 };
 pending(false);
 refreshResume();
+if (kind === "ngua") {
+  const theme = document.createElement("link");
+  theme.rel = "stylesheet";
+  theme.href = new URL("./ngua.css", import.meta.url);
+  document.head.append(theme);
+}
 const board = $("board"),
   actions = $("actions");
 const mine = () => ready && s.win === null && s.turn === me;
@@ -217,7 +228,9 @@ function render(code) {
   $("menu").hidden = true;
   $("match").hidden = false;
   $("exit").textContent = ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu";
-  $("mode").textContent = ws ? "Mã phòng " + code : "Đấu với máy";
+  const mode = ws ? "Mã phòng " + code : "Đấu với máy";
+  const sideNames = kind === "vua" ? ["Trắng", "Đen"] : kind === "tuong" ? ["Đỏ", "Đen"] : null;
+  $("mode").textContent = mode + (ready && sideNames ? " · Bạn cầm " + sideNames[me] : "");
   $("status").textContent = !ready
     ? "Chờ bạn nhập mã…"
     : s.win === (s.count || 2)
@@ -248,7 +261,9 @@ function render(code) {
     return;
   }
   list = mine() || !ws ? moves(s) : [];
-  if (s.hands) cards();
+  if (kind === "dat") renderPropertyBoard(board, actions, s, me, list, mine(), send, button);
+  else if (s.hands) cards();
+  else if (s.horseRules === 2) renderHorseBoard({ board, actions, state: s, me, canMove: mine(), list, send });
   else if (s.pos || s.horses) race();
   else grid();
   if (s.win !== null)
@@ -281,11 +296,10 @@ function grid() {
       id = key(i);
     const side = royal ? +(v?.color === "b") : +(v < 0);
     let label = "";
-    if (royal && v) label = "♚♛♜♝♞♟"["kqrbnp".indexOf(v.type)];
-    if (!royal && v)
-      label = animal
-        ? Array.from(" 🐭🐱🐶🐺🐆🐯🦁🐘")[Math.abs(v)]
-        : (side ? " 車馬象士將炮卒" : " 俥傌相仕帥砲兵")[Math.abs(v)];
+    const terrain = animal ? jungleTerrain(i, river(i), trap(i)) : null;
+    if (animal) label = jungleLabel(v);
+    else if (!royal && v)
+      label = (side ? " 車馬象士將炮卒" : " 俥傌相仕帥砲兵")[Math.abs(v)];
     const targets = choices.filter((m) => m[1] === id);
     const tile = button(
       board,
@@ -312,19 +326,18 @@ function grid() {
       "tile " + (v ? colors[side] : ""),
     );
     const viTri = royal ? id : "Hàng " + (Math.floor(i / w)+1) + ", cột " + (i % w + 1);
-    const tenQuan = royal && v ? ({ k:"Vua",q:"Hậu",r:"Xe",b:"Tượng",n:"Mã",p:"Tốt" })[v.type] + (side?" đen":" trắng") : label;
-    tile.setAttribute("aria-label", [viTri, tenQuan || "Ô trống", targets.length ? "Có thể đi tới" : ""].filter(Boolean).join(", "));
+    const tenQuan = royal && v
+      ? ({ k:"Vua",q:"Hậu",r:"Xe",b:"Tượng",n:"Mã",p:"Tốt" })[v.type] + (side ? " đen" : " trắng")
+      : kind === "tuong" && v
+        ? ["", "Xe", "Mã", "Tượng", "Sĩ", "Tướng", "Pháo", "Tốt"][Math.abs(v)] + (side ? " đen" : " đỏ")
+        : label;
+    tile.setAttribute("aria-label", [viTri, terrain?.label, tenQuan || "Ô trống", targets.length ? "Có thể đi tới" : ""].filter(Boolean).join(", "));
     tile.setAttribute("aria-pressed", String(selected[0] === id));
     if (v) {
       if (animal) {
-        const disc = document.createElement("span");
-        disc.className = "piece-disc";
-        disc.textContent = label;
-        const rank = document.createElement("span");
-        rank.className = "rank-badge";
-        rank.textContent = String(Math.abs(v));
-        disc.append(rank);
-        tile.append(disc);
+        tile.append(junglePiece(v));
+      } else if (royal) {
+        tile.append(quanCoVua(v.type, v.color));
       } else {
         const piece = document.createElement("span");
         piece.className = "piece-glyph";
@@ -350,13 +363,7 @@ function grid() {
     }
     tile.dataset.id = id;
     if (((i % w) + Math.floor(i / w)) % 2) tile.classList.add("dark");
-    if (kind === "tuong" && Math.floor(i / w) === 4)
-      tile.classList.add(me ? "river-top" : "river-bottom");
-    if (animal) {
-      if (river(i)) tile.classList.add("water");
-      if (trap(i)) tile.classList.add("trap");
-      if ([3, 59].includes(i)) tile.classList.add("den");
-    }
+    if (terrain) tile.classList.add(...terrain.classes);
     if (id === selected[0]) tile.classList.add("chosen");
     if (targets.length) tile.classList.add("target");
     if (s.last?.includes(id)) tile.classList.add("last");
@@ -369,15 +376,16 @@ function cards() {
   opps.className = "opponents";
   for (const p of range(count).filter((p) => p !== me)) {
     const seat = document.createElement("div");
-    seat.className = "seat" + (s.turn === p ? " active-turn" : "");
+    seat.className = "seat" + (s.turn === p && s.win === null ? " active-turn" : "");
     const n = s.hands[p].length ?? s.hands[p];
     const name = document.createElement("span");
     name.className = "seat-name";
-    name.textContent = `Người ${p + 1}`;
+    name.textContent = `${ws ? "Người" : "Máy"} ${ws ? p + 1 : p} · ${n} lá`;
     const fan = document.createElement("span");
     fan.className = "mini-fan";
-    fan.textContent = "🂠".repeat(Math.min(n, 5)) + ` (${n})`;
-    seat.append(name, fan);
+    fan.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < Math.min(n, 5); i++) fan.append(document.createElement("i"));
+    seat.append(fan, name);
     opps.append(seat);
   }
   board.append(opps);
@@ -386,46 +394,62 @@ function cards() {
   felt.className = "table-center";
   const hint = document.createElement("p");
   hint.className = "table-hint";
-  hint.textContent =
-    !s.ply && mine()
-      ? "Lượt đầu: đánh kèm " + card(s.hands[me][0])
-      : s.note || "Chọn bài để đánh";
+  hint.textContent = s.table.length
+    ? "Bài trên bàn"
+    : !s.ply && mine()
+      ? "Lượt đầu: đánh kèm " + cardName(s.hands[me][0])
+      : s.note || "Chưa có bài trên bàn";
   felt.append(hint);
+  if (s.table.length) {
+    const pile = document.createElement("div");
+    pile.className = "cards-pile";
+    pile.setAttribute("role", "img");
+    pile.setAttribute("aria-label", s.table.map(cardName).join(", "));
+    for (const value of s.table) {
+      const el = document.createElement("span");
+      el.className = "playing-card table-card" + (value % 4 >= 2 ? " red" : "");
+      cardFace(el, value);
+      pile.append(el);
+    }
+    felt.append(pile);
+  }
   board.append(felt);
 
+  const controls = document.createElement("div");
+  controls.className = "hand-title";
+  const yours = document.createElement("span");
+  yours.textContent = "Bài của bạn · " + s.hands[me].length + " lá";
+  const picked = document.createElement("span");
+  picked.setAttribute("role", "status");
+  controls.append(yours, picked);
+  board.append(controls);
   const hand = document.createElement("div");
   hand.className = "cards-hand";
   const hit = button(actions, "Đánh bài", () => {}, "primary");
   hit.disabled = true;
+
   for (const value of s.hands[me]) {
-    const label = card(value);
-    const suit = label.slice(-1);
-    const rank = label.slice(0, -1);
     const el = button(
       hand,
       "",
       () => {
         if (!mine()) return;
-        el.classList.toggle("chosen");
-        selected = selected.includes(value)
-          ? selected.filter((v) => v !== value)
-          : [...selected, value].sort((a, b) => a - b);
+        const chosen = el.classList.toggle("card-picked");
+        el.setAttribute("aria-pressed", String(chosen));
+        selected = chosen
+          ? [...selected, value].sort((a, b) => a - b)
+          : selected.filter((v) => v !== value);
+        picked.textContent = selected.length ? "Đã chọn " + selected.length + " lá" : "";
         const i = list.findIndex((m) => m[1]?.join() === selected.join());
         hit.disabled = i < 0;
         hit.onclick = () => send(i);
       },
       "playing-card" + (value % 4 >= 2 ? " red" : ""),
     );
-    const tl = document.createElement("span");
-    tl.className = "card-corner tl";
-    tl.textContent = rank + suit;
-    const mid = document.createElement("span");
-    mid.className = "card-suit";
-    mid.textContent = suit;
-    const br = document.createElement("span");
-    br.className = "card-corner br";
-    br.textContent = rank + suit;
-    el.append(tl, mid, br);
+    el.setAttribute("aria-label", cardName(value));
+    el.setAttribute("aria-pressed", "false");
+    el.disabled = !mine();
+    cardFace(el, value);
   }
   board.append(hand);
   if (mine() && list[0]?.[0] === "pass")
