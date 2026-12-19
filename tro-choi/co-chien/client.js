@@ -166,6 +166,7 @@ const ON = {
     for (let i = 0; i < N * N; i++) seen[i] = +m.seen[i];
     for (const r of m.res) res.set(r.id, r);
     sel = [];
+    cham.clear(); chamTruoc = null;
     for (const key of Object.keys(groups)) delete groups[key];
     datLuuNhom(false);
     $('touch-groups').hidden = watching;
@@ -686,11 +687,19 @@ function draw(now) {
       g.globalAlpha = 1;
     }
   }
-  if (drag?.box) {
+  const finger = cham.size === 1 ? cham.values().next().value : null;
+  const khoanh = finger?.khoanh && finger.keo ? finger : null;
+  if (drag?.box || khoanh) {
+    const { x, y } = khoanh?.dau ?? drag;
+    const end = khoanh ?? mouse;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (khoanh) {
+      g.fillStyle = '#fff3b025';
+      g.fillRect(x, y, end.x - x, end.y - y);
+    }
     g.strokeStyle = '#fff3b0';
-    g.lineWidth = 1.2;
-    g.strokeRect(drag.x, drag.y, mouse.x - drag.x, mouse.y - drag.y);
+    g.lineWidth = khoanh ? 2 : 1.2;
+    g.strokeRect(x, y, end.x - x, end.y - y);
   }
 }
 
@@ -1080,7 +1089,8 @@ function wallLine([x0, y0], [x1, y1]) {
 
 // Cảm ứng dùng lệnh xác nhận riêng, không mô phỏng chuột phải.
 const cham = new Map();
-let lenhCham = false, boGoiYNgang = false;
+let lenhCham = false, boGoiYNgang = false, chamTruoc = null;
+const DO_DAI_KEO = 8, TG_CHAM_DUP = 350, KC_CHAM_DUP = 34;
 const chamThat = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 const dtDoc = matchMedia('(orientation: portrait)');
 const dtTouch = matchMedia('(any-pointer: coarse)');
@@ -1089,15 +1099,16 @@ function hienGoiYNgang() {
 }
 $('rotate-keep').onclick = () => { boGoiYNgang=true; hienGoiYNgang(); };
 function khiDoiKhung() {
-  cham.clear(); chamBanDo=null; mouse.on=false;
+  cham.clear(); chamTruoc=null; chamBanDo=null; mouse.on=false;
   hienGoiYNgang();
 }
 addEventListener('resize',khiDoiKhung);
 dtDoc.addEventListener?.('change',khiDoiKhung);
 function datLenhCham(bat) {
   lenhCham = !!bat;
+  if (lenhCham) chamTruoc = null;
   $('touch-order').setAttribute('aria-pressed', String(lenhCham));
-  $('touch-help').textContent = lenhCham ? 'Chạm đất, địch hoặc tài nguyên' : 'Chạm chọn · Kéo để xem';
+  $('touch-help').textContent = lenhCham ? 'Chạm đất, địch hoặc tài nguyên' : 'Kéo: xem · Chạm đúp rồi kéo: khoanh quân';
 }
 $('touch-order').onclick = () => {
   if (!live) return;
@@ -1127,9 +1138,11 @@ function keoCham(e) {
       const n = Math.hypot(q.x-khac.x, q.y-khac.y);
       if (r > 2 && n > 2) phongTai((p.x+khac.x)/2,(p.y+khac.y)/2,n/r,(q.x+khac.x)/2,(q.y+khac.y)/2);
     }
-  } else if (p.keo || Math.hypot(q.x-p.dau.x,q.y-p.dau.y)>8) {
+  } else if (p.keo || Math.hypot(q.x-p.dau.x,q.y-p.dau.y) > DO_DAI_KEO) {
     p.keo = true;
-    cam.x -= (q.x-p.x)/cam.z; cam.y -= (q.y-p.y)/cam.z;
+    if (!p.khoanh) {
+      cam.x -= (q.x-p.x)/cam.z; cam.y -= (q.y-p.y)/cam.z;
+    }
   } else return;
   Object.assign(p,q);
 }
@@ -1138,32 +1151,49 @@ function batCham(e) {
   if (!live) return;
   mouse.on=false;
   const q=diemCham(e);
-  if (cham.size) for (const p of cham.values()) p.keo=true;
-  cham.set(e.pointerId,{...q,dau:q,keo:cham.size>0});
+  const nhieuNgon = cham.size > 0;
+  if (nhieuNgon) for (const p of cham.values()) { p.keo = true; p.khoanh = false; }
+  // Lần chạm thứ hai vẫn là chạm thường cho đến khi kéo quá ngưỡng.
+  const khoanh = !nhieuNgon && !watching && !lenhCham && !placing && !advancing && !patrolling
+    && chamTruoc && performance.now() - chamTruoc.at < TG_CHAM_DUP
+    && Math.hypot(q.x-chamTruoc.x,q.y-chamTruoc.y) <= KC_CHAM_DUP;
+  chamTruoc = null;
+  cham.set(e.pointerId, {...q, dau:q, keo:nhieuNgon, khoanh:!!khoanh});
 }
-function xoaCham(e) { cham.delete(e.pointerId); }
+function xoaCham(e) {
+  if (cham.delete(e.pointerId)) chamTruoc = null;
+}
 for (const type of ['pointercancel','lostpointercapture'])
   cv.addEventListener(type,e => { if(e.pointerType !== 'touch' || !chamThat) xoaCham(e); });
 function thaCham(e) {
   const p = cham.get(e.pointerId);
   xoaCham(e);
-  if (!p || p.keo || !live || Math.hypot(e.clientX-p.dau.x,e.clientY-p.dau.y)>8) return;
-  const w = toWorld(e.clientX,e.clientY), hit = pick(...w);
+  if (!p || !live) return;
+  const { clientX:x, clientY:y } = e, now = performance.now();
+  const moved = p.keo || Math.hypot(x-p.dau.x,y-p.dau.y) > DO_DAI_KEO;
+  if (p.khoanh && moved) {
+    click = { at: 0 };
+    if (!watching && !lenhCham && !placing && !advancing && !patrolling)
+      choose(unitsInBox(p.dau.x, p.dau.y, x, y, now));
+    return;
+  }
+  if (moved) return;
+  const w = toWorld(x,y), hit = pick(...w);
   const [tx,ty] = toTile(...w);
   if (advancing || patrolling) { command(tx,ty,null); datLenhCham(false); }
   else if (placing) {
     Object.assign(mouse,diemCham(e),{land:true});
     place(false);
   } else if (lenhCham) { command(tx,ty,hit); datLenhCham(false); }
-  else if (drag2(performance.now(), hit)) {
-    if (blds.has(hit.id)) return choose(sameBuildings(hit));
-    // Chạm 2 lần vào quân mình: chọn hết quân cùng loại đang thấy trên màn hình.
-    const now = performance.now();
-    choose([...units.values()].filter(u => {
-      const [a, b] = iso(...pos(u, now)), sx = (a - cam.x) * cam.z + innerWidth / 2, sy = (b - 14 - cam.y) * cam.z + innerHeight / 2;
-      return u.o === me && u.t === hit.t && sx >= 0 && sx <= innerWidth && sy >= 0 && sy <= innerHeight;
-    }).map(u => u.id));
-  } else choose(hit ? [hit.id] : []);
+  else {
+    if (!p.khoanh && !watching) chamTruoc = { x, y, at:now };
+    if (!drag2(now, hit)) choose(hit ? [hit.id] : []);
+    else if (blds.has(hit.id)) choose(sameBuildings(hit));
+    else {
+      // Chạm 2 lần không kéo: chọn quân cùng loại trong vùng đang thấy.
+      choose(unitsInBox(0, 0, innerWidth, innerHeight, now, u => u.t === hit.t));
+    }
+  }
 }
 // Safari: Touch Events làm kênh chính; chặn thao tác trang và không chạy lặp Pointer Events.
 function suKienCham(t) {
@@ -1220,16 +1250,12 @@ cv.onpointerup = e => {
   }
   const { x, y, box } = drag, now = performance.now();
   drag = null;
-  const within = (x0, y0, x1, y1, ok) => [...units.values()].filter(u => {
-    const [a, b] = iso(...pos(u, now)), sx = (a - cam.x) * cam.z + innerWidth / 2, sy = (b - 14 - cam.y) * cam.z + innerHeight / 2;
-    return u.o === me && ok(u) && sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1;
-  }).map(u => u.id);
   let ids;
-  if (box) ids = within(Math.min(x, e.clientX), Math.min(y, e.clientY), Math.max(x, e.clientX), Math.max(y, e.clientY), () => true);
+  if (box) ids = unitsInBox(x, y, e.clientX, e.clientY, now);
   else {
     const hit = pick(...toWorld(x, y));
     ids = hit ? [hit.id] : [];
-    if (drag2(now, hit)) ids = blds.has(hit.id) ? sameBuildings(hit) : within(0, 0, innerWidth, innerHeight, u => u.t === hit.t);
+    if (drag2(now, hit)) ids = blds.has(hit.id) ? sameBuildings(hit) : unitsInBox(0, 0, innerWidth, innerHeight, now, u => u.t === hit.t);
   }
   const mine = id => units.get(id)?.o === me;
   const sameType = production() && ids.length && ids.every(id => {
@@ -1239,6 +1265,15 @@ cv.onpointerup = e => {
   if (e.shiftKey && (sameType || (ids.every(mine) && sel.every(mine)))) ids = ids.length === 1 && sel.includes(ids[0]) ? sel.filter(id => id !== ids[0]) : [...new Set([...sel, ...ids])];
   choose(ids);
 };
+// Keep the same selection anchors and ownership rule on touch and desktop.
+function unitsInBox(x0, y0, x1, y1, now, ok = () => true) {
+  const left = Math.min(x0,x1), right = Math.max(x0,x1);
+  const top = Math.min(y0,y1), bottom = Math.max(y0,y1);
+  return [...units.values()].filter(u => {
+    const [a,b] = iso(...pos(u, now)), sx = (a-cam.x)*cam.z+innerWidth/2, sy = (b-14-cam.y)*cam.z+innerHeight/2;
+    return u.o === me && ok(u) && sx >= left && sx <= right && sy >= top && sy <= bottom;
+  }).map(u => u.id);
+}
 // Second click on the same own unit within a third of a second.
 let click = { at: 0 };
 function sameBuildings(hit) {
@@ -1273,6 +1308,7 @@ const mapCanvas = $('map');
 let chamBanDo = null;
 function batBanDo(e) {
   if (!live || chamBanDo) return;
+  chamTruoc = null;
   chamBanDo = {id:e.pointerId, x:e.clientX,y:e.clientY, keo:false};
 }
 function keoBanDo(e) {
@@ -1393,6 +1429,7 @@ addEventListener('blur', () => { held.clear(); cham.clear(); chamBanDo=null; mou
 // A small village behind the menu.
 function scenery() {
   live = false;
+  cham.clear(); chamTruoc = null;
   players = [];
   me = 0;
   setSize(72);

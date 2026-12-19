@@ -62,7 +62,7 @@
       <div id="touch-tools" aria-label="Điều khiển cảm ứng">
         <button id="touch-order" type="button" aria-pressed="false">Ra lệnh</button>
         <button id="touch-cancel" type="button">Hủy</button>
-        <span id="touch-help" aria-live="polite">Chạm chọn · Kéo để xem</span>
+        <span id="touch-help" aria-live="polite">Kéo: xem · Chạm đúp rồi kéo: khoanh quân</span>
       </div>
       <div id="touch-groups" role="group" aria-label="Nhóm điều khiển nhanh">
         <button id="group-save" type="button" aria-pressed="false" aria-label="Lưu nhóm đang chọn">Lưu nhóm</button>
@@ -141,6 +141,7 @@
     <details>
       <summary>Cách chơi</summary>
       <ul>
+        <li><b>Cảm ứng</b>: kéo một ngón để xem bản đồ. Chạm hai lần gần nhau, giữ và kéo từ lần chạm thứ hai để khoanh chọn quân. Chụm hoặc tách hai ngón để thu phóng.</li>
         <li><b>Chuột trái</b>: chọn, kéo để chọn nhiều, nhấp đúp để chọn cùng loại.</li>
         <li><b>F2</b> chọn toàn quân. Bấm <b>A</b> rồi nhấp điểm đến để đánh dọc đường. <b>X</b> dừng, <b>Space</b> xem nơi bị đánh.</li>
         <li>Chọn nhà tạo quân rồi nhấp phải đặt cờ. Đặt cờ nhà chính vào cây hoặc mỏ để dân mới tự làm việc.</li>
@@ -185,7 +186,7 @@
   <script>
     const game = document.createElement('script');
     if (location.protocol === 'file:') game.src = 'mot-file.js';
-    else { game.type = 'module'; game.src = 'client.js'; }
+    else { game.type = 'module'; game.src = 'client.js?v=cham-khoanh'; }
     document.body.append(game);
   </script>
 </body>
