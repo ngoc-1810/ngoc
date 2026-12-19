@@ -4,6 +4,8 @@ const TEP_TIENG_MAY = {
   so: ["monkey-idle.wav", null, 2350, 3200],
   ga: ["activa-idle.wav", "activa-ga.wav", 1700, 3670],
   hai: ["rx100-idle.wav", "rx100-ga.wav", 2450, 7250],
+  yaz: ["dtr125-idle.wav", "rx100-ga.wav", 2800, 7250],
+  xipo: ["rx100-idle.wav", "rx100-ga.wav", 1650, 7250],
   doi: ["er5-idle.wav", "er5-ga.wav", 1350, 3350],
   bon: ["cb400-idle.wav", null, 2050, 3300]
 };
@@ -35,8 +37,8 @@ const MAU_PO = {
 // Màu âm mô phỏng: thân xung, tiếng ngân bầu pô và độ gằn khi nhả ga.
 // Đây không phải tần số đo trên các mẫu xe thật, cũng không phải clip riêng từng xe.
 const TIENG_HAI_THI = Object.freeze({
-  yaz:  { than:485, ngan:2040, ngam:960, lanh:.74, go:.092, loi:.055, doi:.14 },
-  xipo: { than:365, ngan:1360, ngam:660, lanh:.42, go:.078, loi:.073, doi:.19 },
+  yaz:  { than:485, ngan:2470, ngam:1120, lanh:.83, go:.095, loi:.041, doi:.12, bo:.56, nhip:1.73 },
+  xipo: { than:385, ngan:1850, ngam:745, lanh:.61, go:.100, loi:.052, doi:.24, bo:.69, nhip:2.29 },
   rx:   { than:320, ngan:1050, ngam:540, lanh:.36, go:.070, loi:.080, doi:.21 },
   nsr:  { than:565, ngan:2460, ngam:1150,lanh:.88, go:.086, loi:.045, doi:.12 },
 });
@@ -61,7 +63,7 @@ function gocLuaMay(xe){
   return [0];
 }
 function lopThuMay(xe){
-  if(xe.thi===2)return xe.xl===1?"hai":null;
+  if(xe.thi===2)return xe.xl===1? (["yaz","xipo"].includes(xe.kieuHaiThi)?xe.kieuHaiThi:"hai") : null;
   if(xe.cvt)return "ga";
   if(xe.nhom==="Xe số")return "so";
   if(xe.xl===2 && xe.loai!=="mt07")return "doi";
@@ -100,6 +102,8 @@ function taoAmThanh() {
   const co2=ac.createOscillator(), g2=noi(), go2=noi(), ngan2=noi();
   const body2=loc("bandpass",420,1.18), kim2=loc("bandpass",1750,2.25);
   const khuyet2=ac.createOscillator(), gap2=noi(), chay2=ac.createGain();
+  const ro2=ac.createOscillator(), gapRo2=noi();
+  ro2.frequency.value=3.2; ro2.connect(gapRo2).connect(co2.detune); ro2.start();
   khuyet2.setPeriodicWave(song([0,.78,.40,.13,.07]));
   khuyet2.connect(gap2).connect(chay2.gain);
   chay2.gain.value=.80;
@@ -109,6 +113,7 @@ function taoAmThanh() {
   g2.connect(dongAm);
   co2.start();khuyet2.start();
   const kho2=new Map();
+  const chuyen = (x,a,b) => {const z=kepAm((x-a)/(b-a),0,1);return z*z*(3-2*z);};
   function songHai(xe, mau) {
     const k=xe.loai||xe.ten;
     if(kho2.has(k))return kho2.get(k);
@@ -242,27 +247,38 @@ function taoAmThanh() {
       const limit=tua>gioiHan*.997&&ga>.86 ? .83+.17*Math.sin(t*64):1;
       g2.gain.setTargetAtTime(co&&hai ? kepAm((p.to||1)*(.78+hoi*.42),.48,1.50)*(1-.27*doi)*limit : 0,t,.027);
       if(hai){
-        const mo=kepAm(ga+net*.14,0,1), moBau=kepAm((tai-.33)*2.05,0,1), hep=kepAm((p.formant||650)/650,.58,1.6);
+        const mo=kepAm(ga+net*.14,0,1), hep=kepAm((p.formant||650)/650,.58,1.6);
+        const that=!!mau2.bo, moBau=that?chuyen(tua,(mau2.nhip<2?5300:4800),(mau2.nhip<2?7600:7050))*chuyen(mo,.08,.65):kepAm((tai-.33)*2.05,0,1);
+        if(that) {
+          ro2.frequency.setTargetAtTime(mau2.nhip*(1+.31*tai),t,.06);
+          gapRo2.gain.setTargetAtTime((8+54*(1-mo))*(1-.68*moBau),t,.04);
+        } else gapRo2.gain.setTargetAtTime(0,t,.04);
         co2.frequency.setTargetAtTime(f+rung*(1-mo)*1.8,t,.018);
         khuyet2.frequency.setTargetAtTime(f*(tai<.35?.5:.25),t,.043);
         // Khi ga nhỏ/ngắt ga, nhịp gằn thưa; tải lớn làm chuỗi xung đều và đanh hơn.
-        gap2.gain.setTargetAtTime((.31+.14*(1-moBau))*(1-mo)**2,t,.043);
+        gap2.gain.setTargetAtTime((mau2.bo||.31)*(.73+.28*(1-moBau))*(1-mo)**2,t,.043);
         body2.frequency.setTargetAtTime((mau2.than+mo*160+moBau*120)*hep**.48,t,.041);
         kim2.frequency.setTargetAtTime(kepAm((mau2.ngam+(mau2.ngan-mau2.ngam)*(.20+mo*.46+moBau*.34))*sac**.55,560,3440),t,.046);
         kim2.Q.setTargetAtTime(1.7+mo*1.4+moBau*.85,t,.056);
         go2.gain.setTargetAtTime(mau2.go*(1.22+mo*.65+moBau*.34),t,.039);
         ngan2.gain.setTargetAtTime(mau2.lanh*(.044+.155*mo+.109*moBau)*(.83+.54*hoi)+net*.018,t,.039);
       }
-      than.gain.setTargetAtTime(co ? Math.min(.4,.135*(p.to||1)*(.7+hoi*1.1))*(.43+.57*ga+.13*tai+.10*net)*(1-.33*doi)*limit*(hai?.74:1) : 0,t,.032);
+      than.gain.setTargetAtTime(co ? Math.min(.4,.135*(p.to||1)*(.7+hoi*1.1))*(.43+.57*ga+.13*tai+.10*net)*(1-.33*doi)*limit*(hai?(mau2.bo?.35:.74):1) : 0,t,.032);
       gTho.gain.setTargetAtTime(co ? (.009+hoi*.027)*(.13+ga*.80+tai*.25+net*.26) : 0,t,.058);
       gg.gain.setTargetAtTime(co ? Math.min(.105,v*v/8600) : 0,t,.099);
       const ds=TEP_TIENG_MAY[lopCu];
       loaiThu.forEach((l,i)=>{
-        const g=co&&l.nguon ? (i?(.014+.051*ga)*kepAm((tai-.24)*2.2,0,1):.105*(1-kepAm((tai-.18)*2.3,0,.93)))*mau*(hai?.72:1) : 0;
+        const coMauRieng=hai&&!!mau2.bo;
+        const tronGa=coMauRieng?chuyen(tua,2700,7200):0;
+        const lopThat=i?(.030+ga*(lopCu==="xipo"?.255:.21))*tronGa : (lopCu==="xipo"?.21:.30)*(1-.67*tronGa)*(1-ga*.30);
+        const lopCuong=i?(.014+.051*ga)*kepAm((tai-.24)*2.2,0,1):.105*(1-kepAm((tai-.18)*2.3,0,.93));
+        const g=co&&l.nguon ? (coMauRieng?lopThat:lopCuong*(hai?.72:1))*mau : 0;
         l.to.gain.setTargetAtTime(g,t,.075);
         if(l.nguon && ds){
-          l.nguon.playbackRate.setTargetAtTime(kepAm(tua/ds[2+i],.76,1.94),t,.044);
-          l.loc.frequency.setTargetAtTime(i?860+sac*270:660+Math.max(0,tram)*66,t,.062);
+          l.nguon.playbackRate.setTargetAtTime(kepAm(tua/ds[2+i],coMauRieng?.46:.76,coMauRieng?2.45:1.94),t,.044);
+          const hz=coMauRieng?(i?(lopCu==="yaz"?1660:1300)+sac*320:(lopCu==="yaz"?1080:765)+Math.max(0,tram)*58):i?860+sac*270:660+Math.max(0,tram)*66;
+          l.loc.Q.setTargetAtTime(coMauRieng?.40:.55,t,.062);
+          l.loc.frequency.setTargetAtTime(hz,t,.062);
         }
       });
       if(co&&pop>.07&&gaCu-ga>.32&&tai>.46&&t-vuaNo>.32){
