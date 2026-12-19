@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chơi game</title>
+<style>
+  body { margin:0; height:100vh; height:100dvh; display:flex; flex-direction:column;
+    background:#101622; color:white; font:15px system-ui,sans-serif }
+  header { display:flex; align-items:center; gap:12px; padding:6px 12px }
+  a,button { color:#a6e9ff; font:inherit; text-decoration:none; cursor:pointer;
+    background:none; border:0; padding:7px 0 }
+  a:hover,button:hover { text-decoration:underline }
+  strong { flex:1; text-align:center }
+  iframe { border:0; width:100%; flex:1; min-height:0; background:black }
+  @media(max-width:540px){ header { gap:8px; padding:5px 8px; font-size:13px } }
+</style>
+<header>
+  <a href="../index.html">← Trang chủ</a>
+  <strong>Không tìm thấy game</strong>
+  <a id="source" hidden target="_blank" rel="noopener">Trang gốc</a>
+  <button hidden>Toàn màn hình</button>
+</header>
+<script>
+  const games = new Map([
+    ["hexgl", ["HexGL", "https://hexgl.bkcore.com/play/"]],
+    ["tower", ["Tower Game", "https://iamkun.github.io/tower_game/"]],
+    ["mindustry", ["Mindustry Classic", "https://itch.io/embed-upload/1597847", "https://anuke.itch.io/mindustry-classic"]]
+  ]);
+  const game = games.get(new URLSearchParams(location.search).get("game"));
+  if (game) {
+    const [name, url, original = url] = game;
+    document.title = document.querySelector("strong").textContent = name;
+    const source = document.querySelector("#source");
+    source.href = original;
+    source.hidden = false;
+    const frame = document.createElement("iframe");
+    frame.title = name;
+    frame.allow = "fullscreen; autoplay; gamepad";
+    frame.src = url;
+    document.body.append(frame);
+    const button = document.querySelector("button");
+    if (document.fullscreenEnabled) {
+      button.hidden = false;
+      button.onclick = async () => {
+        try { await frame.requestFullscreen(); }
+        catch { button.hidden = true; }
+        frame.focus();
+      };
+    }
+  }
+</script>
+</html>

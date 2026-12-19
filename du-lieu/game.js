@@ -2,7 +2,7 @@
 // Game nào viết trước thì đứng trước. Cách thêm: xem du-lieu/README.md.
 themMuc({
   ten: "Game",
-  moTa: "Chơi ngay trên trình duyệt, hoặc cài từ kho chính thức.",
+  moTa: "Tất cả game đều có thể chơi ngay trên trình duyệt.",
 }, [
   {
     ten: "Cổ Chiến",
@@ -47,16 +47,17 @@ themMuc({
     moTa: "Lái tàu phản lực trên đường đua treo giữa mây. Đánh lái sớm trước khúc cua, chạm thành nhiều là nổ tàu.",
     anhThem: ["hexgl-2.jpg", "hexgl-3.jpg"],
     link: {
-      "Trình duyệt": "https://hexgl.bkcore.com/play/",
+      "Trình duyệt": "tro-choi/choi.html?game=hexgl",
     },
   },
   {
     ten: "Mindustry",
     nhan: "Thủ thành, xây nhà máy",
     anh: "mindustry.jpg",
-    moTa: "Đào quặng, kéo băng chuyền nuôi tháp súng rồi chặn từng đợt quân địch. Chơi một mình hoặc cùng bạn bè trên máy chủ chung. Bản iPhone có phí.",
+    moTa: "Đào quặng, kéo băng chuyền nuôi tháp súng rồi chặn từng đợt quân địch. Chọn Chơi ngay để chơi bản Classic trên web hoặc tải bản đầy đủ bên dưới.",
     anhThem: ["mindustry-2.jpg"],
     link: {
+      "Trình duyệt": "tro-choi/choi.html?game=mindustry",
       "iPhone": "https://apps.apple.com/app/mindustry/id1385258906",
       "Android": "https://play.google.com/store/apps/details?id=io.anuke.mindustry",
       "Máy tính": "https://anuke.itch.io/mindustry",
@@ -69,7 +70,7 @@ themMuc({
     moTa: "Cần cẩu đung đưa, bạn chạm đúng lúc để thả từng tầng nhà. Lệch ba lần là thua.",
     anhThem: ["tower-2.jpg", "tower-3.jpg"],
     link: {
-      "Trình duyệt": "https://iamkun.github.io/tower_game/",
+      "Trình duyệt": "tro-choi/choi.html?game=tower",
     },
   },
   {
