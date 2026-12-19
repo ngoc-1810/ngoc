@@ -109,7 +109,14 @@ export function think(g, p, level) {
     if (u) send(u);
   }
 
-  // ---------- money: villagers, then the next age, then upgrades and soldiers ----------
+  // ---------- money: market exchange, villagers, next age, upgrades and soldiers ----------
+  const hasMarket = g.finished(p).has('market');
+  if (hasMarket) {
+    const buyCost = me.tech.has('gold2') ? 100 : 130;
+    if (me.g < 150 && me.f > 600) order({ c: 'trade', side: 'sell', k: 'f' });
+    else if (me.g < 150 && me.w > 600) order({ c: 'trade', side: 'sell', k: 'w' });
+    else if (AGES[me.age + 1] && me.f < (AGES[me.age + 1].cost.f || 0) && me.g >= buyCost + 200) order({ c: 'trade', side: 'buy', k: 'f' });
+  }
   const done = blds.filter(b => b.p === 1 && b.queue.length < (level ? 2 : 1) && b.queue.length < QUEUE_MAX);
   const ageing = blds.some(b => b.queue.includes('age')), aim = AGES[me.age + 1];
   const saving = aim && !ageing && !missing && men.length >= folk[me.age] * 0.7 && me.age < 1 + level;

@@ -179,3 +179,14 @@ test('Chợ mua bán tài nguyên bằng vàng và cải thiện tỷ giá khi c
   assert.equal(me.g, 0);
   assert.equal(me.s, 250);
 });
+
+test('Máy biết bán tài nguyên thừa tại Chợ khi thiếu vàng', () => {
+  const g = field();
+  const me = g.players[0];
+  g.blds.set(9998, { id: 9998, o: 0, t: 'market', x: 22, y: 22, w: 3, hp: 350, m: 350, p: 1, queue: [], qt: 0 });
+  me.f = 800;
+  me.g = 0;
+  me.mind.next = 0;
+  think(g, 0, 2);
+  assert.equal(me.g, 75);
+});
