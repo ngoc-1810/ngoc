@@ -210,6 +210,10 @@ const CIVS = {
   macedon: civ('Macedonia', 'Máy bắn rẻ hơn 50%. Lính giáo +2 giáp chống tên. Quân đánh gần nhìn xa hơn.', [['siege', 'mul', { cost: 0.5 }], ['hop', 'add', { prc: 2 }], ['inf cav hop', 'add', { los: 3 }, 'melee']], 'chariot2 horsebow2 mono after siege3'),
   palmyra: civ('Palmyra', 'Dân làm nhanh hơn 20%, +1 giáp, nhưng tốn 75 thức ăn.', [['tree berry farm meat gold stone', 'mul', { v: 1.2 }], ['vill', 'add', { arm: 1, prc: 1 }], ['vill', 'mul', { cost: 1.5 }]], 'sword4 hop3 ballista2 elephant2 galley3'),
   rome: civ('La Mã', 'Nhà rẻ hơn 15%, chòi rẻ hơn 50%. Lính kiếm đánh nhanh hơn 33%.', [['bld', 'mul', { cost: 0.85 }], ['tower', 'mul', { cost: 0.6 }], ['swordsman', 'mul', { wait: 0.75 }]], 'chariotbow horsebow horsebow2 cavalry3 elephant2'),
+  daiviet: civ('Đại Việt', 'Lính giáo và voi +20% tốc độ. Chặt gỗ nhanh hơn 20%. Lính cung +1 sát thương.', [['hop elephant', 'mul', { speed: 1.2 }], ['tree', 'mul', { v: 1.2 }], ['bowman', 'add', { atk: 1 }]], 'chariot2 horsebow2 siege3'),
+  mongol: civ('Mông Cổ', 'Cung ngựa bắn nhanh hơn 25%, +2 tầm. Kỵ binh đi nhanh hơn 15%.', [['horsebow', 'mul', { wait: 0.75 }], ['horsebow', 'add', { range: 2 }], ['cavalry', 'mul', { speed: 1.15 }]], 'elephant elephant2 hop3 wall3'),
+  india: civ('Ấn Độ', 'Voi rẻ hơn 20%, +80 máu. Làm ruộng nhanh hơn 25%.', [['elephant', 'mul', { cost: 0.8 }], ['elephant', 'add', { hp: 80 }], ['farm', 'mul', { v: 1.25 }]], 'chariot2 cavalry3 ballista2'),
+  japan: civ('Nhật Bản', 'Lính kiếm đánh nhanh hơn 25%, +2 giáp. Đánh cá nhanh hơn 30%.', [['swordsman', 'mul', { wait: 0.8 }], ['swordsman', 'add', { arm: 2 }], ['fish', 'mul', { v: 1.3 }]], 'elephant elephant2 chariot2 horsebow2'),
 };
 const banned = (t, techs) => [...techs].some(k => CIVS[k]?.no.includes(t));
 
@@ -837,7 +841,12 @@ class Game {
   }
 
   move(u, o, dt) {
-    if (!this.walk(u, o, 0.05, dt)) return;
+    const arrived = this.walk(u, o, 0.05, dt);
+    if (!arrived) return;
+    if (o.patrol && arrived > 0) {
+      const [x, y] = o.patrol;
+      return this.give(u, { ...o, x, y, patrol: [o.x,o.y], w: 0 });
+    }
     const next = o.pending?.shift();
     if (next && o.pending.length) next.pending = o.pending;
     this.give(u, next || null);
@@ -1167,6 +1176,10 @@ class Game {
       own.rally = { x, y };
       if (source && this.sees(p, source)) own.rally.id = source.id;
     } else if (m.c === 'move' && placed) {
+      if (m.patrol === true) {
+        const army = mine.filter(u => u.t !== 'villager' && !u.cargo.length && this.st(u.o,u.t).atk);
+        return this.march(army, x, y, m.shape, true, false, true);
+      }
       const ashore = u => u.cargo.length && !this.water[idx(x, y)]; // a loaded transport sent to land unloads there
       for (const u of mine.filter(ashore)) this.give(u, { k: 'land', x: x + 0.5, y: y + 0.5, w: 0 });
       this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true, m.append === true);
@@ -1227,11 +1240,11 @@ class Game {
   }
 
   // Send each unit to its own tile around the point.
-  march(all, x, y, shape, advance, append) {
-    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance, append);
+  march(all, x, y, shape, advance, append, patrol = false) {
+    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance, append, patrol);
   }
 
-  line(list, x, y, sea, shape, advance, append) {
+  line(list, x, y, sea, shape, advance, append, patrol = false) {
     if (!list.length) return;
     const spots = [], used = new Set();
     const add = (a, b) => {
@@ -1262,8 +1275,9 @@ class Game {
     list.forEach((u, i) => {
       if (!spots[i]) return;
       const next = { k: 'move', advance: !!(advance && u.t !== 'villager' && this.st(u.o,u.t).atk), x: spots[i][0], y: spots[i][1], w: 0 };
+      if (patrol && Math.hypot(u.x-next.x,u.y-next.y) > .75) next.patrol = [u.x,u.y];
       const current = u.order?.resume || u.order;
-      if (append && current?.k === 'move') {
+      if (append && current?.k === 'move' && !current.patrol) {
         const pending = current.pending ??= [];
         if (pending.length < 7) pending.push(next);
       } else this.give(u, next);
@@ -1288,6 +1302,7 @@ class Game {
     const round = v => Math.round(v * 100) / 100;
     const route = u => {
       const move = u.order?.resume || u.order;
+      if (move?.patrol) return [[move.x,move.y,2],[...move.patrol,2]];
       if (move?.k === 'move') return [move, ...(move.pending || [])].map(o => [o.x, o.y, Number(!!o.advance)]);
     };
     const show = pool => [...pool.values()].filter(e => e.o === p || p < 0 || this.sees(p, e));
@@ -2721,7 +2736,7 @@ let players = [], who = [], me = 0, stock = null, live = false, fresh = false, s
 
 // What the player is doing.
 const cam = { x: 0, y: N * 16, z: 1 }, mouse = { x: 0, y: 0, on: false }, held = new Set(), groups = {};
-let advancing = false, lastAlarm = null;
+let advancing = false, patrolling = false, lastAlarm = null;
 let sel = [], placing = null, drag = null, fx = [], flash = null, alarmAt = -1e9;
 
 const get = id => units.get(id) || blds.get(id) || res.get(id);
@@ -3303,7 +3318,7 @@ function draw(now) {
     g.textBaseline = 'middle';
     leader.route.forEach(([tx, ty, attack], i) => {
       const [x, y] = iso(tx, ty);
-      g.strokeStyle = attack ? '#ff8866' : '#ffe39a';
+      g.strokeStyle = attack === 2 ? '#84e4fc' : attack ? '#ff8866' : '#ffe39a';
       g.setLineDash([6, 4]);
       g.beginPath();
       g.moveTo(...from);
@@ -3526,7 +3541,7 @@ function hud() {
     label.setAttribute('aria-label', GOODS[k] + ' ' + stock[k] + ', ' + jobs[k] + ' đang khai thác');
   }
   $('tactics').hidden = !hasArmy();
-  if (advancing && $('tactics').hidden) aimAttack(false);
+  if ((advancing || patrolling) && $('tactics').hidden) aimAttack(false);
   $('advance').setAttribute('aria-pressed', String(advancing));
   $('rally').hidden = !production();
   $('clear-flag').hidden = !blds.get(sel[0])?.rally;
@@ -3583,11 +3598,23 @@ function hasArmy() {
 
 function aimAttack(value) {
   advancing = value;
+  patrolling = false;
+  $('patrol').setAttribute('aria-pressed','false');
   cv.classList.toggle('aim', value);
   $('advance').setAttribute('aria-pressed', String(value));
   if (value) { placing = null; toast('Chọn đích tiến công · Esc để hủy'); }
 }
 $('advance').onclick = () => aimAttack(!advancing);
+function aimPatrol() {
+  if (!live || !hasArmy()) return;
+  const next = !patrolling;
+  aimAttack(false);
+  patrolling = next;
+  cv.classList.toggle('aim',next);
+  $('patrol').setAttribute('aria-pressed',String(next));
+  if (next) { placing=null; toast('Chọn đích tuần tra · Quân tự đi qua lại'); }
+}
+$('patrol').onclick = aimPatrol;
 $('halt').onclick = () => { aimAttack(false); send({ c: 'stop', ids: sel }); };
 $('clear-flag').onclick = () => send({ c: 'rally', id: sel[0], clear: true });
 $('shape').onchange = () => $('shape').blur();
@@ -3664,16 +3691,16 @@ function command(tx, ty, target, append = false) {
     SOUND.order();
     return;
   }
-  const advance = advancing;
+  const advance = advancing, patrol = patrolling;
   aimAttack(false);
-  if (advance) target = null;
+  if (advance || patrol) target = null;
   const ids = sel.filter(id => units.get(id)?.o === me);
   if (!ids.length) return;
   if (ids.every(id => units.get(id).load)) target = null; // a loaded transport unloads where it is sent
-  send({ c: target ? 'act' : 'move', ids, advance, append, shape: $('shape').value, id: target?.id, x: tx, y: ty });
+  send({ c: target ? 'act' : 'move', ids, advance, patrol, append, shape: $('shape').value, id: target?.id, x: tx, y: ty });
   SOUND.order();
   if (target) flash = { id: target.id, at: performance.now() };
-  else fx.push({ k: 'mark', x: tx, y: ty, color: advance ? '#ff7054' : '#fff3b0', at: performance.now() });
+  else fx.push({ k: 'mark', x: tx, y: ty, color: patrol ? '#84e4fc' : advance ? '#ff7054' : '#fff3b0', at: performance.now() });
 }
 
 function place(more) {
@@ -3745,7 +3772,7 @@ function thaCham(e) {
   if (!p || p.keo || !live) return;
   const w = toWorld(e.clientX,e.clientY), hit = pick(...w);
   const [tx,ty] = toTile(...w);
-  if (advancing) { command(tx,ty,null); datLenhCham(false); }
+  if (advancing || patrolling) { command(tx,ty,null); datLenhCham(false); }
   else if (placing) {
     Object.assign(mouse,diemCham(e),{land:true});
     place(false);
@@ -3762,7 +3789,7 @@ cv.onpointerdown = e => {
     cv.setPointerCapture(e.pointerId);
     return;
   }
-  if (e.button === 0 && advancing) return command(...toTile(...toWorld(e.clientX, e.clientY)), null, e.shiftKey);
+  if (e.button === 0 && (advancing || patrolling)) return command(...toTile(...toWorld(e.clientX, e.clientY)), null, e.shiftKey);
   if (e.button === 0 && placing === 'wall') {
     drag = { x: e.clientX, y: e.clientY, wall: ghostAt() };
     cv.setPointerCapture(e.pointerId);
@@ -3835,7 +3862,7 @@ const fromMap = e => {
 };
 $('map').onpointerdown = $('map').onpointermove = e => {
   const w = fromMap(e);
-  if (advancing && e.type === 'pointerdown') return command(...toTile(...w), null, e.shiftKey);
+  if ((advancing || patrolling) && e.type === 'pointerdown') return command(...toTile(...w), null, e.shiftKey);
   if (e.pointerType === 'touch' && e.type === 'pointerdown' && lenhCham) { command(...toTile(...w),null); datLenhCham(false); }
   else if (e.buttons === 1 || e.pointerType === 'touch' && e.type === 'pointerdown') [cam.x, cam.y] = w;
   else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w), null, e.shiftKey);
@@ -3843,13 +3870,14 @@ $('map').onpointerdown = $('map').onpointermove = e => {
 
 // Physical keys (e.code), because Vietnamese input methods change what the letters produce.
 addEventListener('keydown', e => {
+  if ($('tech-guide')?.open) return;
   if (e.target.matches('input, select')) return;
   if (e.code === 'Enter' && room && !$('end').open && !e.target.matches('button, summary')) { $('chat').hidden = false; $('line').focus(); return; }
   if (!live || $('end').open || $('gift').open || e.ctrlKey || e.metaKey || e.altKey) return;
   const digit = e.code.match(/^Digit(\d)$/)?.[1];
   if (e.code.startsWith('Arrow')) { held.add(e.code); e.preventDefault(); }
   else if (e.repeat) return;
-  else if (e.code === 'Escape') { if (advancing) aimAttack(false); else if (placing) placing = null; else choose([]); }
+  else if (e.code === 'Escape') { if (advancing || patrolling) aimAttack(false); else if (placing) placing = null; else choose([]); }
   else if (e.code === 'Delete') send({ c: 'del', id: sel[0] });
   else if (e.code === 'F2' && !watching) {
     e.preventDefault();
@@ -3857,6 +3885,7 @@ addEventListener('keydown', e => {
   }
   else if (e.code === 'Period') nextIdle();
   else if (e.code === 'KeyX') $('halt').click();
+  else if (e.code === 'KeyP' && hasArmy()) aimPatrol();
   else if (e.code === 'KeyA' && hasArmy() && !sel.some(id => units.get(id)?.t === 'villager')) aimAttack(true);
   else if (e.code === 'Space' && lastAlarm && !e.target.matches('button')) { e.preventDefault(); [cam.x,cam.y] = lastAlarm; }
   else if (e.code === 'KeyH') {
@@ -3945,6 +3974,10 @@ $('copy').onclick = async () => {
   $('copy').textContent = 'Đã chép';
 };
 $('again').onclick = () => { location.href = location.pathname; };
+
+window.moSoTayCoChien?.({AGES, GOODS, UNITS, BUILDINGS, TECHS, CIVS, stats, refuse,
+  current: () => ({civ: live ? players[me]?.civ : $('civ').value,
+    stock: live&&!watching ? stock : null, done: live&&!watching ? finished() : new Set()})});
 
 scenery();
 requestAnimationFrame(loop);

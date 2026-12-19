@@ -1,0 +1,16 @@
+.tech-guide{box-sizing:border-box;width:min(960px,calc(100% - 20px));max-height:90vh;max-height:90dvh;margin:auto;padding:.8rem 1.05rem 1rem;overflow:auto;color:#f6eddc;background:#1c211e;border:1px solid #738473;border-radius:12px;line-height:1.4}
+.tech-guide::backdrop{background:#0d1310cc}
+.tech-guide>header{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.tech-guide h2{font-size:1.35rem;margin:0}.tech-guide h3{margin:.85rem 0 .4rem;color:#eec989}.tech-guide h4{margin:0;color:#fff5df;font-size:1rem}
+.tech-options{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.tech-options label{flex:1 1 125px;display:grid;gap:.18rem;font-size:.83rem;color:#d4dccf}
+.tech-options label:last-child{flex:2 1 205px}
+.tech-options input,.tech-options select,.tech-guide button{font:inherit;box-sizing:border-box;min-width:0;min-height:42px;border:1px solid #738473;background:#303b31;color:#f6eddc;border-radius:6px;padding:.35rem .5rem}
+.tech-note,.tech-count{margin:.25rem 0;font-size:.83rem;color:#c6d5c8}
+.tech-bonus{padding:.35rem .6rem;border-left:3px solid #e4bf79;background:#2c3226;margin:.45rem 0}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));gap:.46rem}
+.tech-item{background:#28302a;border:1px solid #4a564a;border-radius:8px;padding:.52rem;min-width:0}
+.tech-item p{font-size:.82rem;margin:.18rem 0;color:#d5ded2}
+.tech-badge{display:inline-block;font-size:.73rem;color:#efe2c4;background:#465043;border-radius:4px;margin:.22rem 0;padding:.09rem .35rem}
+.tech-badge.available{background:#245640;color:#f0ffe9}.tech-badge.unavailable{background:#513b2d;color:#ffe2ca}
+@media(max-width:470px){.tech-guide{padding:.55rem}.tech-guide h2{font-size:1.05rem}}

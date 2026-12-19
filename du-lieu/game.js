@@ -14,11 +14,12 @@ themMuc({
     cachLam: [
       "Chọn Chơi với máy hoặc Tạo phòng mời bạn. Chọn kiểu Tiền đồn để có sẵn bốn quân chiến đấu.",
       "Điện thoại: chạm để chọn, dùng nút Ra lệnh để đi hoặc tương tác; kéo để xem bản đồ, chụm hai ngón để đổi độ thu phóng.",
-      "F2 chọn toàn quân. Chọn đội hình, nhấn A rồi bấm vào đích để vừa đi vừa đánh. X dừng quân, Space xem nơi vừa báo động.",
+      "F2 chọn toàn quân. Chọn đội hình, nhấn A rồi bấm vào đích để vừa đi vừa đánh. P bật tuần tra qua lại; X dừng quân, Space xem nơi vừa báo động.",
       "Chọn nhà chính, nhấp phải lên cây hoặc mỏ để dân mới tự đi khai thác. Chọn trại lính và nhấp phải để đặt cờ tập kết.",
       "Bấm nhà chính để tạo thêm dân. Chọn dân, bấm chuột phải vào bụi quả, cây, mỏ để khai thác.",
       "Xây thêm nhà ở khi hết chỗ, xây nhà lính để luyện quân, lên đời ở nhà chính.",
-      "Bấm Lưu thì lần sau mở lại đúng link đó để chơi tiếp, trên cùng trình duyệt.",
+      "Mở Cây công nghệ trước hoặc trong trận để xem ưu thế từng dân tộc, giá, nhà cần xây và công nghệ tiên quyết.",
+      "Bấm Lưu thì lần sau mở đúng link đó trên cùng trình duyệt để chơi tiếp.",
     ],
     link: {
       "Trình duyệt": "tro-choi/co-chien/index.html",

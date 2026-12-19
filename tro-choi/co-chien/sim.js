@@ -401,7 +401,12 @@ export class Game {
   }
 
   move(u, o, dt) {
-    if (!this.walk(u, o, 0.05, dt)) return;
+    const arrived = this.walk(u, o, 0.05, dt);
+    if (!arrived) return;
+    if (o.patrol && arrived > 0) {
+      const [x, y] = o.patrol;
+      return this.give(u, { ...o, x, y, patrol: [o.x,o.y], w: 0 });
+    }
     const next = o.pending?.shift();
     if (next && o.pending.length) next.pending = o.pending;
     this.give(u, next || null);
@@ -731,6 +736,10 @@ export class Game {
       own.rally = { x, y };
       if (source && this.sees(p, source)) own.rally.id = source.id;
     } else if (m.c === 'move' && placed) {
+      if (m.patrol === true) {
+        const army = mine.filter(u => u.t !== 'villager' && !u.cargo.length && this.st(u.o,u.t).atk);
+        return this.march(army, x, y, m.shape, true, false, true);
+      }
       const ashore = u => u.cargo.length && !this.water[idx(x, y)]; // a loaded transport sent to land unloads there
       for (const u of mine.filter(ashore)) this.give(u, { k: 'land', x: x + 0.5, y: y + 0.5, w: 0 });
       this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true, m.append === true);
@@ -805,11 +814,11 @@ export class Game {
   }
 
   // Send each unit to its own tile around the point.
-  march(all, x, y, shape, advance, append) {
-    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance, append);
+  march(all, x, y, shape, advance, append, patrol = false) {
+    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance, append, patrol);
   }
 
-  line(list, x, y, sea, shape, advance, append) {
+  line(list, x, y, sea, shape, advance, append, patrol = false) {
     if (!list.length) return;
     const spots = [], used = new Set();
     const add = (a, b) => {
@@ -840,8 +849,9 @@ export class Game {
     list.forEach((u, i) => {
       if (!spots[i]) return;
       const next = { k: 'move', advance: !!(advance && u.t !== 'villager' && this.st(u.o,u.t).atk), x: spots[i][0], y: spots[i][1], w: 0 };
+      if (patrol && Math.hypot(u.x-next.x,u.y-next.y) > .75) next.patrol = [u.x,u.y];
       const current = u.order?.resume || u.order;
-      if (append && current?.k === 'move') {
+      if (append && current?.k === 'move' && !current.patrol) {
         const pending = current.pending ??= [];
         if (pending.length < 7) pending.push(next);
       } else this.give(u, next);
@@ -866,6 +876,7 @@ export class Game {
     const round = v => Math.round(v * 100) / 100;
     const route = u => {
       const move = u.order?.resume || u.order;
+      if (move?.patrol) return [[move.x,move.y,2],[...move.patrol,2]];
       if (move?.k === 'move') return [move, ...(move.pending || [])].map(o => [o.x, o.y, Number(!!o.advance)]);
     };
     const show = pool => [...pool.values()].filter(e => e.o === p || p < 0 || this.sees(p, e));

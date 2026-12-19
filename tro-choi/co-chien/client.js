@@ -17,7 +17,7 @@ let players = [], who = [], me = 0, stock = null, live = false, fresh = false, s
 
 // What the player is doing.
 const cam = { x: 0, y: N * 16, z: 1 }, mouse = { x: 0, y: 0, on: false }, held = new Set(), groups = {};
-let advancing = false, lastAlarm = null;
+let advancing = false, patrolling = false, lastAlarm = null;
 let sel = [], placing = null, drag = null, fx = [], flash = null, alarmAt = -1e9;
 
 const get = id => units.get(id) || blds.get(id) || res.get(id);
@@ -615,7 +615,7 @@ function draw(now) {
     g.textBaseline = 'middle';
     leader.route.forEach(([tx, ty, attack], i) => {
       const [x, y] = iso(tx, ty);
-      g.strokeStyle = attack ? '#ff8866' : '#ffe39a';
+      g.strokeStyle = attack === 2 ? '#84e4fc' : attack ? '#ff8866' : '#ffe39a';
       g.setLineDash([6, 4]);
       g.beginPath();
       g.moveTo(...from);
@@ -845,7 +845,7 @@ function hud() {
     label.setAttribute('aria-label', GOODS[k] + ' ' + stock[k] + ', ' + jobs[k] + ' đang khai thác');
   }
   $('tactics').hidden = !hasArmy();
-  if (advancing && $('tactics').hidden) aimAttack(false);
+  if ((advancing || patrolling) && $('tactics').hidden) aimAttack(false);
   $('advance').setAttribute('aria-pressed', String(advancing));
   $('rally').hidden = !production();
   $('clear-flag').hidden = !blds.get(sel[0])?.rally;
@@ -903,11 +903,23 @@ function hasArmy() {
 
 function aimAttack(value) {
   advancing = value;
+  patrolling = false;
+  $('patrol').setAttribute('aria-pressed','false');
   cv.classList.toggle('aim', value);
   $('advance').setAttribute('aria-pressed', String(value));
   if (value) { placing = null; toast('Chọn đích tiến công · Esc để hủy'); }
 }
 $('advance').onclick = () => aimAttack(!advancing);
+function aimPatrol() {
+  if (!live || !hasArmy()) return;
+  const next = !patrolling;
+  aimAttack(false);
+  patrolling = next;
+  cv.classList.toggle('aim',next);
+  $('patrol').setAttribute('aria-pressed',String(next));
+  if (next) { placing=null; toast('Chọn đích tuần tra · Quân tự đi qua lại'); }
+}
+$('patrol').onclick = aimPatrol;
 $('halt').onclick = () => { aimAttack(false); send({ c: 'stop', ids: sel }); };
 $('clear-flag').onclick = () => send({ c: 'rally', id: sel[0], clear: true });
 $('shape').onchange = () => $('shape').blur();
@@ -997,16 +1009,16 @@ function command(tx, ty, target, append = false) {
     SOUND.order();
     return;
   }
-  const advance = advancing;
+  const advance = advancing, patrol = patrolling;
   aimAttack(false);
-  if (advance) target = null;
+  if (advance || patrol) target = null;
   const ids = sel.filter(id => units.get(id)?.o === me);
   if (!ids.length) return;
   if (ids.every(id => units.get(id).load)) target = null; // a loaded transport unloads where it is sent
-  send({ c: target ? 'act' : 'move', ids, advance, append, shape: $('shape').value, id: target?.id, x: tx, y: ty });
+  send({ c: target ? 'act' : 'move', ids, advance, patrol, append, shape: $('shape').value, id: target?.id, x: tx, y: ty });
   SOUND.order();
   if (target) flash = { id: target.id, at: performance.now() };
-  else fx.push({ k: 'mark', x: tx, y: ty, color: advance ? '#ff7054' : '#fff3b0', at: performance.now() });
+  else fx.push({ k: 'mark', x: tx, y: ty, color: patrol ? '#84e4fc' : advance ? '#ff7054' : '#fff3b0', at: performance.now() });
 }
 
 function place(more) {
@@ -1078,7 +1090,7 @@ function thaCham(e) {
   if (!p || p.keo || !live) return;
   const w = toWorld(e.clientX,e.clientY), hit = pick(...w);
   const [tx,ty] = toTile(...w);
-  if (advancing) { command(tx,ty,null); datLenhCham(false); }
+  if (advancing || patrolling) { command(tx,ty,null); datLenhCham(false); }
   else if (placing) {
     Object.assign(mouse,diemCham(e),{land:true});
     place(false);
@@ -1095,7 +1107,7 @@ cv.onpointerdown = e => {
     cv.setPointerCapture(e.pointerId);
     return;
   }
-  if (e.button === 0 && advancing) return command(...toTile(...toWorld(e.clientX, e.clientY)), null, e.shiftKey);
+  if (e.button === 0 && (advancing || patrolling)) return command(...toTile(...toWorld(e.clientX, e.clientY)), null, e.shiftKey);
   if (e.button === 0 && placing === 'wall') {
     drag = { x: e.clientX, y: e.clientY, wall: ghostAt() };
     cv.setPointerCapture(e.pointerId);
@@ -1168,7 +1180,7 @@ const fromMap = e => {
 };
 $('map').onpointerdown = $('map').onpointermove = e => {
   const w = fromMap(e);
-  if (advancing && e.type === 'pointerdown') return command(...toTile(...w), null, e.shiftKey);
+  if ((advancing || patrolling) && e.type === 'pointerdown') return command(...toTile(...w), null, e.shiftKey);
   if (e.pointerType === 'touch' && e.type === 'pointerdown' && lenhCham) { command(...toTile(...w),null); datLenhCham(false); }
   else if (e.buttons === 1 || e.pointerType === 'touch' && e.type === 'pointerdown') [cam.x, cam.y] = w;
   else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w), null, e.shiftKey);
@@ -1176,13 +1188,14 @@ $('map').onpointerdown = $('map').onpointermove = e => {
 
 // Physical keys (e.code), because Vietnamese input methods change what the letters produce.
 addEventListener('keydown', e => {
+  if ($('tech-guide')?.open) return;
   if (e.target.matches('input, select')) return;
   if (e.code === 'Enter' && room && !$('end').open && !e.target.matches('button, summary')) { $('chat').hidden = false; $('line').focus(); return; }
   if (!live || $('end').open || $('gift').open || e.ctrlKey || e.metaKey || e.altKey) return;
   const digit = e.code.match(/^Digit(\d)$/)?.[1];
   if (e.code.startsWith('Arrow')) { held.add(e.code); e.preventDefault(); }
   else if (e.repeat) return;
-  else if (e.code === 'Escape') { if (advancing) aimAttack(false); else if (placing) placing = null; else choose([]); }
+  else if (e.code === 'Escape') { if (advancing || patrolling) aimAttack(false); else if (placing) placing = null; else choose([]); }
   else if (e.code === 'Delete') send({ c: 'del', id: sel[0] });
   else if (e.code === 'F2' && !watching) {
     e.preventDefault();
@@ -1190,6 +1203,7 @@ addEventListener('keydown', e => {
   }
   else if (e.code === 'Period') nextIdle();
   else if (e.code === 'KeyX') $('halt').click();
+  else if (e.code === 'KeyP' && hasArmy()) aimPatrol();
   else if (e.code === 'KeyA' && hasArmy() && !sel.some(id => units.get(id)?.t === 'villager')) aimAttack(true);
   else if (e.code === 'Space' && lastAlarm && !e.target.matches('button')) { e.preventDefault(); [cam.x,cam.y] = lastAlarm; }
   else if (e.code === 'KeyH') {
@@ -1278,6 +1292,10 @@ $('copy').onclick = async () => {
   $('copy').textContent = 'Đã chép';
 };
 $('again').onclick = () => { location.href = location.pathname; };
+
+window.moSoTayCoChien?.({AGES, GOODS, UNITS, BUILDINGS, TECHS, CIVS, stats, refuse,
+  current: () => ({civ: live ? players[me]?.civ : $('civ').value,
+    stock: live&&!watching ? stock : null, done: live&&!watching ? finished() : new Set()})});
 
 scenery();
 requestAnimationFrame(loop);

@@ -195,3 +195,5 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
   #quick button { width:calc(50% - 2px); padding:3px 1px; }
   #hint { min-height:0; font-size:11px; }
 }
+
+#patrol[aria-pressed=true] { color:#152e34; background:#84e4fc; outline:2px solid #def7ff; }

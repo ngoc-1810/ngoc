@@ -8,7 +8,7 @@ import { WebSocketServer } from 'ws';
 import { welcome, store } from '../tro-choi/co-chien/rooms.js';
 
 const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript' };
-const FILES = ['index.html', 'style.css', 'client.js', 'art.js', 'rules.js', 'sim.js', 'ai.js', 'rooms.js', 'local.js', 'may-chu.js'];
+const FILES = ['index.html', 'style.css', 'cay-cong-nghe.css', 'cay-cong-nghe.js', 'client.js', 'art.js', 'rules.js', 'sim.js', 'ai.js', 'rooms.js', 'local.js', 'may-chu.js'];
 
 export const server = http.createServer(async (req, res) => {
   const name = req.url.split('?')[0].slice(1) || 'index.html';

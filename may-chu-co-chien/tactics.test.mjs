@@ -190,3 +190,26 @@ test('Máy biết bán tài nguyên thừa tại Chợ khi thiếu vàng', () =>
   think(g, 0, 2);
   assert.equal(me.g, 75);
 });
+
+test('Tuần tra tiếp tục sau giao tranh, lưu được và dừng bằng lệnh mới', () => {
+  const g = field();
+  const u = g.born(0, 'clubman', 24.5, 34.5);
+  const dân = g.born(0, 'villager', 21.5, 30.5);
+  const địch = g.born(1, 'villager', 28.5, 34.5);
+  địch.hp = 1;
+  g.command(0, { c:'move', patrol:true, ids:[u.id, dân.id, địch.id], x:37, y:34 });
+  assert.deepEqual(u.order.patrol, [24.5, 34.5]);
+  assert.equal(dân.order, null);
+  assert.equal(địch.order, null);
+  assert.equal(g.view(0).u.find(a => a.id === u.id).route[0][2], 2);
+  for(let i=0;i<240 && g.units.has(địch.id);i++)g.step();
+  assert.ok(!g.units.has(địch.id));
+  const lầnHai = Game.load(g.save());
+  const lính = lầnHai.units.get(u.id);
+  let trởVề = false;
+  for(let i=0;i<220;i++){lầnHai.step();if(lính.order?.x===24.5){trởVề=true;break;}}
+  assert.ok(trởVề);
+  lầnHai.command(0,{c:'stop',ids:[u.id]});
+  lầnHai.step();
+  assert.equal(lính.order,null);
+});
