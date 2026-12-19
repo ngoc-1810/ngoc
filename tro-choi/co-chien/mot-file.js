@@ -3114,7 +3114,7 @@ function paintFog() {
 
 let dpr = 1;
 function resize() {
-  dpr = devicePixelRatio;
+  dpr = Math.min(devicePixelRatio, 2); // màn 3x vẽ gấp 2.25 lần điểm ảnh, nóng máy mà mắt không thấy khác
   cv.width = innerWidth * dpr;
   cv.height = innerHeight * dpr;
 }
@@ -3511,6 +3511,7 @@ function drawMap(now) {
 
 let last = performance.now();
 function loop(now) {
+  if (now - last < 30) return requestAnimationFrame(loop); // giới hạn ~30 khung/giây cho đỡ nóng máy
   const dt = Math.min(0.1, (now - last) / 1000), step = (1000 * dt) / cam.z;
   last = now;
   if (live) {

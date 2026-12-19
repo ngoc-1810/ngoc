@@ -754,6 +754,7 @@ const dangMoHop = () => $("the-gioi").open ||
 let truoc = 0, du = 0, giat = 0, net = 1;
 function khung(t) {
   requestAnimationFrame(khung);
+  if (t - truoc < 15) return; // màn 120Hz: giữ ~60 khung/giây cho đỡ nóng máy
   const that = (t - truoc) / 1000, dt = Math.min(.1, that);
   truoc = t;
   if (!pho) return;
