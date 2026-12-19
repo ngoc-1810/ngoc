@@ -41,7 +41,7 @@ function anhBia(item) {
   const chu = el("div", { className: "letter", ariaHidden: "true" }, [...item.ten][0]);
   const khung = el("div", { className: "cover" }, chu);
   if (item.anh) {
-    const img = el("img", { alt: "", src: item.anh });
+    const img = el("img", { alt: "", src: item.anh, loading: "lazy", decoding: "async" });
     img.onerror = () => img.replaceWith(chu);
     chu.replaceWith(img);
   }
@@ -72,12 +72,25 @@ const cacNut = item => cacMay(item).length
   : item.link ? [nutLink("Mở link", item.link)] : [];
 const nhanNho = ds => ds.length ? [el("ul", { className: "may" }, ...ds.map(chu => el("li", {}, chu)))] : [];
 const nhanMay = item => nhanNho(cacMay(item));
-const cacBuoc = item => el("ol", {}, ...item.cachLam.map((buoc, i) => {
-  const li = el("li", {}, buoc);
+const cacBuoc = item => el("ol", { className: "cac-buoc" }, ...item.cachLam.map((buoc, i) => {
+  const li = el("li", {}, el("p", {}, buoc));
   const src = item.anhBuoc?.[i];
-  if (src) li.append(el("img", {
-    src, className: "anh-buoc", loading: "lazy", alt: `Minh họa bước ${i + 1} – ${item.ten}`,
-  }));
+  if (src) {
+    const khung = el("div", { className: "khung-anh-buoc" },
+      el("img", {
+        src, className: "anh-buoc", loading: "lazy", alt: `Minh họa bước ${i + 1} – ${item.ten}`,
+      }));
+    const vong = item.khoanhBuoc?.[i] || [];
+    for (const { x, y, w, h } of vong) {
+      const o = el("span", { className: "vong-khoanh", ariaHidden: "true" });
+      o.style.left = `${x}%`;
+      o.style.top = `${y}%`;
+      o.style.width = `${w}%`;
+      o.style.height = `${h}%`;
+      khung.append(o);
+    }
+    li.append(khung);
+  }
   return li;
 }));
 
@@ -90,11 +103,9 @@ function the(item) {
 const hang = item => el("a", { className: "row", href: diaChi(item) }, anhBia(item),
   el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan), ...nhanMay(item)), bieuTuong("M9 5l7 7-7 7"));
 
-const meo = item => el("details", {},
-  el("summary", {}, item.ten, bieuTuong("M9 5l7 7-7 7")),
-  el("div", { className: "trong" }, ...chuNho(item.moTa),
-    ...(item.trangHuongDan ? [nutLink("Mở trang AdGuard DNS", item.trangHuongDan, 0)] : []),
-    ...(item.cachLam ? [cacBuoc(item)] : []), el("div", { className: "actions" }, ...cacNut(item))));
+const meo = item => el("a", { className: "row", href: diaChi(item) },
+  el("div", {}, el("h3", {}, item.ten), ...chuNho(item.moTa)),
+  bieuTuong("M9 5l7 7-7 7"));
 
 function hienGioiThieu() {
   const gt = cacMuc.find(muc => muc.gioiThieu)?.gioiThieu;
@@ -191,55 +202,49 @@ function nutGui(item) {
   return nut;
 }
 
-// Ảnh ngoài trang và ảnh trong khung mang cùng tên "anh" thì trình duyệt tự nối hai ảnh thành một chuyển động.
-async function chuyenCanh(id, doi) {
-  if (!document.startViewTransition) return doi();
-  // Máy tắt hiệu ứng chuyển động: chỉ mờ dần, không phóng ảnh.
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return document.startViewTransition(doi);
-  const ngoaiTrang = ten => {
-    const anh = document.querySelector(`body > div [data-id="${CSS.escape(id)}"]`);
-    if (anh) anh.style.viewTransitionName = ten;
-  };
-  if (!$("chi-tiet").open) ngoaiTrang("anh");
-  const canh = document.startViewTransition(() => {
-    doi();
-    ngoaiTrang($("chi-tiet").open ? "" : "anh");
-  });
-  await canh.finished;
-  ngoaiTrang("");
-}
-
-// Mỗi mục có địa chỉ riêng (#game/co-chien) để gửi thẳng cho bạn bè và để nút Quay lại đóng khung.
-let dangMo;
+// Mỗi mục mở ra một trang riêng (#game/co-chien, #meo-vat/...) để dễ xem, dễ thao tác và gửi thẳng cho bạn bè.
+let viTriCuon = 0;
 function moChiTiet() {
   const item = itemDangXem();
   if (!item) return dongChiTiet();
+  const muc = cacMuc.find(m => m.danhSach.includes(item));
   const chu = el("div", { className: "detail" }, el("h2", { id: "chi-tiet-ten" }, item.ten), ...chuNho(item.nhan));
   const nut = el("div", { className: "actions" });
+  if (item.trangHuongDan) nut.append(nutLink("Mở trang AdGuard DNS", item.trangHuongDan, 0));
   nut.append(...cacNut(item), nutGui(item));
   chu.append(nut);
-  if (item.moTa) chu.append(el("p", {}, item.moTa));
+  if (item.moTa) chu.append(el("p", { className: "mo-ta-chi-tiet" }, item.moTa));
   if (item.anhThem) chu.append(el("div", { className: "shots", tabIndex: 0, role: "group", ariaLabel: "Ảnh chụp màn hình" },
-    ...item.anhThem.map((src, i) => el("img", { src, alt: `Ảnh chụp ${item.ten} ${i + 1}` }))));
+    ...item.anhThem.map((src, i) => el("img", { src, alt: `Ảnh chụp ${item.ten} ${i + 1}`, loading: "lazy", decoding: "async" }))));
   if (item.cachLam) chu.append(el("h3", {}, "Cách làm"), cacBuoc(item));
-  dangMo = item.id;
-  chuyenCanh(item.id, () => {
-    $("chi-tiet-noi-dung").className = item.kieu;
-    $("chi-tiet-noi-dung").replaceChildren(anhBia(item), chu);
-    $("chi-tiet").scrollTop = 0;
-    if (!$("chi-tiet").open) $("chi-tiet").showModal();
-  });
+
+  const dau = item.kieu === "meo" ? [] : [anhBia(item)];
+  $("chi-tiet-muc").textContent = muc ? muc.ten : "";
+  $("chi-tiet-noi-dung").className = `wrap chi-tiet-than ${item.kieu}`;
+  $("chi-tiet-noi-dung").replaceChildren(...dau, chu);
+
+  if ($("chi-tiet-trang").hidden) viTriCuon = scrollY;
+  $("bia").hidden = true;
+  $("trang").hidden = true;
+  $("day").hidden = true;
+  $("chi-tiet-trang").hidden = false;
+  scrollTo({ top: 0, behavior: "instant" });
 }
 
 function dongChiTiet() {
-  if (!$("chi-tiet").open) return;
+  if ($("chi-tiet-trang").hidden) return;
   if (itemDangXem()) history.replaceState(null, "", location.pathname + location.search);
-  chuyenCanh(dangMo, () => $("chi-tiet").close());
+  $("chi-tiet-trang").hidden = true;
+  $("bia").hidden = false;
+  $("trang").hidden = false;
+  $("day").hidden = false;
+  scrollTo({ top: viTriCuon, behavior: "instant" });
 }
 
 $("dong").onclick = dongChiTiet;
-$("chi-tiet").addEventListener("cancel", event => { event.preventDefault(); dongChiTiet(); });
-$("chi-tiet").addEventListener("click", event => { if (event.target === $("chi-tiet")) dongChiTiet(); });
+addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("chi-tiet-trang").hidden) dongChiTiet();
+});
 
 // Rê chuột: ghi vị trí con trỏ vào thẻ để CSS làm nổi, nghiêng và rọi sáng đúng chỗ đó.
 function theoChuot() {
