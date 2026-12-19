@@ -9,15 +9,25 @@ const caoPho = (x,z,h,truoc) => pho?.caoTai?.(x,z,h,truoc) ?? 0;
 const yXe = t => t.y ?? caoPho(t.x,t.z,t.huong);
 let nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen, chumDen, am;
 let trangThai = "gara", toi, doiThu = [], gio = 0, demNguoc = 0;
-let doHoa="auto", coMau=true;
+let doHoa="auto", coMau=true, fps=60;
 try{
   const hoa=localStorage.getItem("phoviet.dohoa");
-  if(["auto","nhe","dep"].includes(hoa))doHoa=hoa;
+  if(["thap","auto","nhe","dep"].includes(hoa))doHoa=hoa;
+  fps=+localStorage.getItem("phoviet.fps")||60;
   coMau=localStorage.getItem("phoviet.mau-va")!=="tat";
 }catch{}
 $("do-hoa").value=doHoa;
 $("hieu-ung-mau").checked=coMau;
-$("do-hoa").onchange=e=>{doHoa=e.target.value;net=1;giat=0;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if(ve)coMan();};
+$("fps").value=fps;
+// Cỡ nút và ẩn nút phụ: màn điện thoại nhỏ, nút che mất đường.
+for (const [id, khoa, mac] of [["co-nut", "phoviet.conut", "vua"], ["gon-nut", "phoviet.gonnut", ""]]) {
+  const o = $(id), dat = v => { document.body.dataset[id === "co-nut" ? "coNut" : "gonNut"] = v; try { localStorage.setItem(khoa, v); } catch {} };
+  let v = mac; try { v = localStorage.getItem(khoa) ?? mac; } catch {}
+  if (o.type === "checkbox") { o.checked = v === "1"; o.onchange = () => dat(o.checked ? "1" : ""); } else { o.value = v; o.onchange = () => dat(o.value); }
+  dat(o.type === "checkbox" ? (o.checked ? "1" : "") : o.value);
+}
+$("fps").onchange=e=>{fps=+e.target.value;try{localStorage.setItem("phoviet.fps",fps);}catch{}};
+$("do-hoa").onchange=e=>{const cu=doHoa;doHoa=e.target.value;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if((cu==="thap")!==(doHoa==="thap"))return location.reload();net=1;giat=0;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if(ve)coMan();};
 $("hieu-ung-mau").onchange=e=>{coMau=e.target.checked;try{localStorage.setItem("phoviet.mau-va",coMau?"bat":"tat");}catch{}}; // gara, dem (đếm ngược), dua, xong
 
 // ---------- Gara ----------
@@ -766,7 +776,7 @@ const dangMoHop = () => $("the-gioi").open ||
 let truoc = 0, du = 0, giat = 0, net = 1;
 function khung(t) {
   requestAnimationFrame(khung);
-  if (t - truoc < 15) return; // màn 120Hz: giữ ~60 khung/giây cho đỡ nóng máy
+  if (t - truoc < 1000 / fps - 2) return; // giới hạn khung/giây theo cài đặt cho đỡ nóng máy
   const that = (t - truoc) / 1000, dt = Math.min(.1, that);
   truoc = t;
   if (!pho) return;
@@ -812,7 +822,7 @@ function khung(t) {
   capNang();
   soiGuong(toi,t);
   // Máy yếu thì giảm độ nét cho đỡ giật. Làm trước khi vẽ: đổi cỡ sẽ xoá khung hình, vẽ sau mới không nháy đen.
-  giat = that > .03 && that < .5 ? giat + 1 : Math.max(0, giat - .5);
+  giat = that > Math.max(.03, 1.3 / fps) && that < .5 ? giat + 1 : Math.max(0, giat - .5);
   if (doHoa==="auto" && giat > 50 && net > .5) { net *= .8; giat = 0; coMan(); }
   ve.render(canh, may);
 }
@@ -828,7 +838,7 @@ function ketThuc() {
 }
 function coMan() {
   xem.daVe=null;
-  const ratio=doHoa==="nhe"?.8:doHoa==="dep"?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.7)*net;
+  const ratio=doHoa==="thap"?.6:doHoa==="nhe"?.8:doHoa==="dep"?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.7)*net;
   ve.setPixelRatio(ratio);
   ve.setSize(innerWidth, innerHeight, false);
   may.aspect = innerWidth / innerHeight;
@@ -839,7 +849,7 @@ function capNang(){
   const y=yXe(toi), u=Math.cos(toi.huong), v=Math.sin(toi.huong), ham=y<-.55;
   if(!denHam){denHam=new THREE.PointLight(0xffe4ba,0,15,2);canh.add(denHam);}
   denHam.intensity=ham?12:0;denHam.position.set(toi.x+u*2.8,y+1.3,toi.z+v*2.8);
-  const bat=!ham && doHoa!=="nhe" && chonLua.troi!=="dem" && net>.65;
+  const bat=!ham && doHoa!=="nhe" && doHoa!=="thap" && chonLua.troi!=="dem" && net>.65;
   if(nang.castShadow!==bat){
     nang.castShadow=bat;
     bongNang.visible=bat;
@@ -993,8 +1003,8 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   await Promise.allSettled([taiPho,document.fonts.load("700 22px 'Be Vietnam Pro'", "Ở"), document.fonts.load("700 74px 'Saira Condensed'")]);
   canh = new THREE.Scene();
   // Ánh sáng kiểu phim (ACES) và bầu trời phản chiếu lên sơn xe, kính, kim loại cho giống thật hơn.
+  if (doHoa !== "thap") {
   ve.toneMapping = THREE.ACESFilmicToneMapping; ve.toneMappingExposure = 1.12;
-  {
     const g = new THREE.SphereGeometry(50, 32, 16), mau = [], c = new THREE.Color();
     for (let i = 0; i < g.attributes.position.count; i++) {
       const y = g.attributes.position.getY(i) / 50;

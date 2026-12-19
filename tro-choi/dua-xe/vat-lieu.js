@@ -1,7 +1,17 @@
 // Chất liệu nhúng để vẫn tải được từ file://.
 const anhPho = [MAT_PHO,NHUA,KHAN_GIA,NHA_DAN,AO_DA,CO].map(src=>Object.assign(new Image(),{src}));
 const taiPho = Promise.all(anhPho.map(a=>a.decode()));
+// Đồ họa thấp: thay ảnh bằng một màu trung bình của ảnh, chỉ còn khối trơn.
+const hinhThap = (()=>{try{return localStorage.getItem("phoviet.dohoa")==="thap";}catch{return false;}})();
+const mauTrungBinh = (T,anh) => veTranh(T,1,1,g=>{
+  const c=Object.assign(document.createElement("canvas"),{width:32,height:32}).getContext("2d");
+  c.drawImage(anh,0,0,32,32);
+  const d=c.getImageData(0,0,32,32).data, m=[0,0,0];
+  for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)m[k]+=d[i+k]/1024;
+  g.fillStyle=`rgb(${m.map(Math.round)})`;g.fillRect(0,0,1,1);
+});
 function nhuaDuong(T){
+  if(hinhThap) return mauTrungBinh(T,anhPho[1]);
   const map = new T.Texture(anhPho[1]);
   map.colorSpace=T.SRGBColorSpace;
   map.wrapS=map.wrapT=T.MirroredRepeatWrapping;
@@ -11,6 +21,7 @@ function nhuaDuong(T){
 }
 // Cỏ ảnh chụp thật (ghép liền 4 phía).
 function coThat(T){
+  if(hinhThap) return mauTrungBinh(T,anhPho[5]);
   const map = new T.Texture(anhPho[5]);
   map.colorSpace=T.SRGBColorSpace;
   map.wrapS=map.wrapT=T.RepeatWrapping;
@@ -19,6 +30,7 @@ function coThat(T){
   return map;
 }
 function gachHe(T){
+  if(hinhThap) return mauTrungBinh(T,anhPho[1]);
   return veTranh(T,512,512,g=>{
     g.fillStyle="#565962";g.fillRect(0,0,512,512);
     for(let x=0;x<512;x+=64)for(let y=0;y<512;y+=64){

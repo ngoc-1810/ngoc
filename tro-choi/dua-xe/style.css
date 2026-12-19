@@ -140,7 +140,7 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
  #nut [data-phim="keo"] { left:var(--t); bottom:calc(var(--d) + var(--h) + var(--g)); }
  #nut [data-phim="clutch"] { left:var(--t); width:calc(2 * var(--w) + var(--g)); bottom:calc(var(--d) + 2 * (var(--h) + var(--g))); }
  #nut [data-phim="ga"] { right:var(--p); bottom:var(--d); height:calc(2 * var(--h) + var(--g)); }
- #nut [data-phim="dap"] { left:var(--t); width:calc(2 * var(--w) + var(--g)); bottom:calc(var(--d) + 3 * (var(--h) + var(--g))); background:rgb(160 40 30 / .55); }
+ #nut [data-phim="dap"] { left:var(--t); bottom:calc(var(--d) + 3 * (var(--h) + var(--g))); background:rgb(160 40 30 / .55); }
  body:not(.co-con) #nut [data-phim="dap"] { bottom:calc(var(--d) + 2 * (var(--h) + var(--g))); }
  #nut [data-phim="phanhSau"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:var(--d); }
  #nut [data-phim="phanhTruoc"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:calc(var(--d) + var(--h) + var(--g)); }
@@ -177,7 +177,7 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
   #cum-nut button { min-height:2.12rem; padding:.22rem .42rem; }
   #ban-do { right:max(.65rem,env(safe-area-inset-right)); width:clamp(3.6rem,17vh,5.8rem); height:clamp(3.6rem,17vh,5.8rem); }
   #hud #pho { left:max(.65rem,env(safe-area-inset-left)); max-width:27vw; overflow:hidden; text-overflow:ellipsis; }
-  body:not(.gara) #nhac { top:calc(var(--tren) + 4.3rem); max-width:25vw; }
+  body:not(.gara) #nhac { top:calc(var(--tren) + 7.6rem); max-width:40vw; }
 }
 
 /* iOS: giữ mép dưới điều khiển trong phần viewport còn thấy khi thanh Safari mở. */
@@ -207,4 +207,12 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
 }
 @media (pointer:coarse) and (orientation:portrait) {
   body .pv-dh { top:calc(max(1rem,env(safe-area-inset-top)) + 4.1rem); left:max(.65rem,env(safe-area-inset-left)); }
+}
+
+/* Cài đặt cỡ nút điện thoại (Đồ họa và hiệu ứng). */
+@media (pointer:coarse) {
+  body[data-co-nut="nho"] #nut { zoom:.78; }
+  body[data-co-nut="lon"] #nut { zoom:1.15; }
+  body[data-co-nut="nho"] #cum-nut { zoom:.85; }
+  body[data-gon-nut="1"] #tin-hieu { display:none; }
 }
