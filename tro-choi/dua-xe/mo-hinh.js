@@ -151,7 +151,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     const kinh=xe.loai==="rx135"?[.022,.021,.035,.041,.029,.022]:[.021,.022,.044,.057,.035,.022];
     for(let i=0;i<diem.length-1;i++)ong(diem[i],diem[i+1],kinh[i],bauXa,g,kinh[i+1]);
   }else uon(ga ? [[.4, .3, .04], [.36, .2, .1], [.22, .2, .14], [.1, .25, .15]] : [[.72, .36, .04], [.66, .22, .07], [.45, .17, .1], [.2, .22, .13], [.08, .27, .15]], to ? .024 : .016, ongXa);
-  const lonPo = to ? 1.25 : 1, mauPo = [ct || ga ? den : bac, P("#7c8794", 190), P("#1b1d20", 150), bac, P("#39414a", 170), P("#8b949c", 170), P("#caa36a", 190), P("#181b22", 170), P("#a5a9ab", 155), P("#303339", 135)][xe.po];
+  const lonPo = to ? 1.25 : 1, mauPo = [ct || ga ? den : bac, P("#7c8794", 190), P("#1b1d20", 150), bac, P("#39414a", 170), P("#8b949c", 170), P("#caa36a", 190), P("#181b22", 170), P("#a5a9ab", 155), P("#303339", 135)][xe.po] ?? [P("#5b6cd8", 200), P("#1b1d20", 150), P("#1b1d20", 150), P("#c9ced3", 170), den][xe.po - 14] ?? bac; // 14-18: titan cháy, tam giác, carbon, full inox, xe ga
   const ongPo = (x0, y0, x1, y1, z, r) => { ong(V(x0, y0, z), V(x1, y1, z + .04), r * lonPo, mauPo, g, r * 1.12 * lonPo); const d = V(x1 - x0, y1 - y0, .04).normalize(); ong(V(x1, y1, z + .04), V(x1, y1, z + .04).addScaledVector(d, .05), r * 1.14 * lonPo, [den, P("#3d7bd6", 170), den, bac, P("#3d7bd6", 170), den, P("#8a4fd0", 170), P("#bf6f3d", 150), xam, den][xe.po], g, r * .8 * lonPo); };
   if (xe.po === 4) ongPo(.14, .24, -.08, .31, .15, .05);
   else if (xe.po === 5) { ongPo(.1, .26, -.32, .42, .15, .04); ongPo(.1, .36, -.32, .54, .15, .04); }
@@ -159,6 +159,8 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   else if (xe.po === 7) ongPo(.03, .25, -.27, .44, .17, .049);
   else if (xe.po === 8) ongPo(.18, .26, -.33, .38, .16, .065);
   else if (xe.po === 9) ongPo(.2, .25, -.37, .32, .14, .055);
+  else if (xe.po === 15) ongPo(.1, .3, -.25, .52, .17, .052); // lon tam giác ngắn hếch cao
+  else if (xe.po === 17) { uon([[.15, .27, .1], [0, .22, .15], [-.15, .3, .17]], .026, bac); ongPo(-.12, .3, -.4, .45, .17, .055); }
   else if (xe.po === 3) { uon([[.1, .26, .15], [-.05, .24, .17], [-.16, .34, .18], [-.2, .42, .18]], .022, bac); ongPo(-.18, .4, -.4, .58, .16, .045); }
   else if (xe.po) ongPo(.12, .27, -.32, .46, .15, .05);
   else if (xe.thi===2) ongPo(.10,.27,-.39,xe.kieuHaiThi==="nsr"?.48:.33,.15,xe.kieuHaiThi==="rx"?.036:.031);
