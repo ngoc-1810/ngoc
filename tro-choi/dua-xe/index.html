@@ -83,7 +83,7 @@
     <button type="button" data-th="coi" aria-label="Còi (K)" title="Còi · K">Còi</button>
   </div>
   </div>
-  <details id="phim-lai" open><summary>Phím lái</summary><div><span><kbd>W</kbd> Ga</span><span><kbd>S</kbd> Phanh</span><span><kbd>A</kbd> Rẽ trái</span><span><kbd>D</kbd> Rẽ phải</span><span class="p-so"><kbd>E</kbd> Lên số</span><span class="p-so"><kbd>Q</kbd> Về số</span><span class="p-con"><kbd>Shift</kbd> Bóp côn</span><span><kbd>Space</kbd> Bốc đầu</span><span><kbd>G</kbd> Nẹt pô</span><span><kbd>C</kbd> Góc nhìn</span><span><kbd>L</kbd> Cốt, pha</span><span class="p-tro"><kbd>T</kbd> Trợ sáng</span></div></details>
+  <details id="phim-lai" open><summary>Phím lái</summary><div><span><kbd>W</kbd> Ga</span><span><kbd>S</kbd> Phanh</span><span><kbd>A</kbd> Rẽ trái</span><span><kbd>D</kbd> Rẽ phải</span><span class="p-so"><kbd>E</kbd> Lên số</span><span class="p-so"><kbd>Q</kbd> Về số</span><span class="p-con"><kbd>Shift</kbd> Bóp côn</span><span><kbd>Space</kbd> Bốc đầu</span><span><kbd>V</kbd> Đạp xe bên</span><span><kbd>G</kbd> Nẹt pô</span><span><kbd>C</kbd> Góc nhìn</span><span><kbd>L</kbd> Cốt, pha</span><span class="p-tro"><kbd>T</kbd> Trợ sáng</span></div></details>
   <canvas id="ban-do" width="300" height="300" aria-hidden="true"></canvas>
   <p id="lon" role="status"></p>
   <p id="nhac" role="status"></p>
@@ -91,7 +91,7 @@
 
 <div id="nut">
   <button data-phim="trai" aria-label="Rẽ trái">◀</button><button data-phim="phai" aria-label="Rẽ phải">▶</button>
-  <button data-phim="ve">Về số</button><button data-phim="len">Lên số</button><button data-phim="keo">Bốc</button>
+  <button data-phim="ve">Về số</button><button data-phim="len">Lên số</button><button data-phim="keo">Bốc</button><button data-phim="dap">Đạp</button>
   <button data-phim="phanhTruoc">Thắng trước</button><button data-phim="phanhSau">Thắng sau</button>
   <button data-phim="clutch">Bóp côn</button><button data-phim="net">Nẹt</button><button data-phim="ga">Ga</button>
 </div>
@@ -106,7 +106,7 @@
 <dialog id="huong-dan" aria-labelledby="tua-huong-dan">
   <h2 id="tua-huong-dan">Cách chơi</h2>
   <p>Xe đang ở số N thì vào số 1 trước, game sẽ nhắc nút cần bấm. Giữ ga, hết tua thì lên số. Muốn khỏi đạp số: <b>Gara → Cách lái → Tự động</b>.</p>
-  <dl class="may-tinh"><div><dt>Ga</dt><dd><kbd>W</kbd> <kbd>↑</kbd></dd></div><div><dt>Phanh</dt><dd><kbd>S</kbd> <kbd>↓</kbd></dd></div><div><dt>Rẽ trái, phải</dt><dd><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd></dd></div><div><dt>Lên số</dt><dd><kbd>E</kbd></dd></div><div><dt>Về số</dt><dd><kbd>Q</kbd></dd></div><div><dt>Bóp côn (xe côn tay)</dt><dd><kbd>Shift</kbd></dd></div><div><dt>Bốc đầu</dt><dd><kbd>Space</kbd></dd></div><div><dt>Nẹt pô</dt><dd><kbd>G</kbd></dd></div><div><dt>Thắng trước, thắng sau</dt><dd><kbd>J</kbd> <kbd>B</kbd></dd></div><div><dt>Đổi góc nhìn</dt><dd><kbd>C</kbd></dd></div><div><dt>Xi-nhan trái, phải</dt><dd><kbd>Z</kbd> <kbd>X</kbd></dd></div><div><dt>Đèn cảnh báo</dt><dd><kbd>H</kbd></dd></div><div><dt>Cốt, pha</dt><dd><kbd>L</kbd></dd></div><div><dt>Đèn trợ sáng (nếu lắp)</dt><dd><kbd>T</kbd></dd></div><div><dt>Còi</dt><dd><kbd>K</kbd></dd></div><div><dt>Về đường đua</dt><dd><kbd>R</kbd></dd></div><div><dt>Đổi nón khi dừng ở quầy</dt><dd><kbd>F</kbd></dd></div><div><dt>Tắt, bật tiếng</dt><dd><kbd>M</kbd></dd></div></dl>
+  <dl class="may-tinh"><div><dt>Ga</dt><dd><kbd>W</kbd> <kbd>↑</kbd></dd></div><div><dt>Phanh</dt><dd><kbd>S</kbd> <kbd>↓</kbd></dd></div><div><dt>Rẽ trái, phải</dt><dd><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd></dd></div><div><dt>Lên số</dt><dd><kbd>E</kbd></dd></div><div><dt>Về số</dt><dd><kbd>Q</kbd></dd></div><div><dt>Bóp côn (xe côn tay)</dt><dd><kbd>Shift</kbd></dd></div><div><dt>Bốc đầu</dt><dd><kbd>Space</kbd></dd></div><div><dt>Đạp xe đối thủ bên cạnh</dt><dd><kbd>V</kbd></dd></div><div><dt>Nẹt pô</dt><dd><kbd>G</kbd></dd></div><div><dt>Thắng trước, thắng sau</dt><dd><kbd>J</kbd> <kbd>B</kbd></dd></div><div><dt>Đổi góc nhìn</dt><dd><kbd>C</kbd></dd></div><div><dt>Xi-nhan trái, phải</dt><dd><kbd>Z</kbd> <kbd>X</kbd></dd></div><div><dt>Đèn cảnh báo</dt><dd><kbd>H</kbd></dd></div><div><dt>Cốt, pha</dt><dd><kbd>L</kbd></dd></div><div><dt>Đèn trợ sáng (nếu lắp)</dt><dd><kbd>T</kbd></dd></div><div><dt>Còi</dt><dd><kbd>K</kbd></dd></div><div><dt>Về đường đua</dt><dd><kbd>R</kbd></dd></div><div><dt>Đổi nón khi dừng ở quầy</dt><dd><kbd>F</kbd></dd></div><div><dt>Tắt, bật tiếng</dt><dd><kbd>M</kbd></dd></div></dl>
   <dl class="dien-thoai"><div><dt>◀ ▶</dt><dd>Rẽ trái, phải</dd></div><div><dt>Ga</dt><dd>Giữ để chạy</dd></div><div><dt>Thắng trước, Thắng sau</dt><dd>Giữ để phanh</dd></div><div><dt>Lên số, Về số</dt><dd>Chạm để đạp số</dd></div><div><dt>Bóp côn</dt><dd>Giữ, chỉ xe côn tay</dd></div><div><dt>Bốc</dt><dd>Giữ để bốc đầu</dd></div><div><dt>Nẹt</dt><dd>Nẹt pô</dd></div><div><dt>← → △</dt><dd>Xi-nhan, đèn cảnh báo</dd></div><div><dt>Đèn, Trợ</dt><dd>Cốt pha, trợ sáng</dd></div><div><dt>Nút máy ảnh</dt><dd>Đổi góc nhìn</dd></div></dl>
   <form method="dialog"><button class="chinh" autofocus>Đã hiểu, chạy thôi</button></form>
 </dialog>

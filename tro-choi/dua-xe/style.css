@@ -140,6 +140,8 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
  #nut [data-phim="keo"] { left:var(--t); bottom:calc(var(--d) + var(--h) + var(--g)); }
  #nut [data-phim="clutch"] { left:var(--t); width:calc(2 * var(--w) + var(--g)); bottom:calc(var(--d) + 2 * (var(--h) + var(--g))); }
  #nut [data-phim="ga"] { right:var(--p); bottom:var(--d); height:calc(2 * var(--h) + var(--g)); }
+ #nut [data-phim="dap"] { left:var(--t); width:calc(2 * var(--w) + var(--g)); bottom:calc(var(--d) + 3 * (var(--h) + var(--g))); background:rgb(160 40 30 / .55); }
+ body:not(.co-con) #nut [data-phim="dap"] { bottom:calc(var(--d) + 2 * (var(--h) + var(--g))); }
  #nut [data-phim="phanhSau"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:var(--d); }
  #nut [data-phim="phanhTruoc"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:calc(var(--d) + var(--h) + var(--g)); }
  #nut [data-phim="ve"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:calc(var(--d) + 2 * (var(--h) + var(--g))); }

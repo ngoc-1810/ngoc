@@ -581,12 +581,23 @@ function tinhTien(t) {
   t.lac = Math.sqrt(gan);
   if (t.lac < 26) { t.i = (t.i + k + n) % n; t.qd += k * 4; }
 }
+// Đạp xe đối thủ đang chạy sát bên: đối thủ loạng choạng, mất ga khoảng 2,5 giây.
+let hoiDap = 0;
+function dapNgang() {
+  if (!toi || trangThai !== "dua" || toi.nga || performance.now() < hoiDap) return;
+  hoiDap = performance.now() + 1200;
+  const c = Math.cos(toi.huong), n = Math.sin(toi.huong);
+  const b = doiThu.find(d => { const dx = d.x - toi.x, dz = d.z - toi.z; return !d.xong && Math.abs(dx * c + dz * n) < 2 && Math.abs(-dx * n + dz * c) < 2.4; });
+  if (!b) return baoLai("Hụt!");
+  b.choang = 2.5; b.s.v *= .55; baoLai("Đạp trúng!");
+}
 function buocDoiThu(t, dt) {
   const n = pho.lo.length, o = Math.floor(t.qd / 4), i = o + pho.dau, u = t.qd / 4 - o, p = diem(i), q = diem(i + 1), s = t.s;
   if (trangThai === "dem") return;
   const muon = pho.toc[pho.vong ? (i + 1 + n) % n : kep(i + 1, 0, n - 1)] * t.gioi;
   tuSo(s, t.xe);
-  tienXe(s, t.xe, { ga: !t.xong && s.v < muon ? t.gioi : 0, phanh: t.xong || s.v > muon + 1 ? .75 : 0 }, dt);
+  const choang = (t.choang = Math.max(0, (t.choang || 0) - dt)) > 0;
+  tienXe(s, t.xe, { ga: !choang && !t.xong && s.v < muon ? t.gioi : 0, phanh: choang ? .5 : t.xong || s.v > muon + 1 ? .75 : 0 }, dt);
   s.goc = Math.min(s.goc, .3);
   // Đối thủ cùng hàng nối đuôi nhau thay vì xuyên xe ở vạch hoặc sau góc cua.
   for(const b of doiThu) if(b!==t&&b.le*t.le>0){
@@ -599,6 +610,7 @@ function buocDoiThu(t, dt) {
   t.x = p[0] + (q[0] - p[0]) * u - Math.sin(h) * le;
   t.z = p[1] + (q[1] - p[1]) * u + Math.cos(h) * le;
   t.nghieng += (kep(Math.atan(quay * s.v / G), -.8, .8) - t.nghieng) * Math.min(1, dt * 5);
+  if (choang) t.nghieng = Math.sin(t.choang * 14) * .35;
   if (!t.xong && t.qd >= pho.dai) t.xong = gio;
 }
 
@@ -941,6 +953,7 @@ addEventListener("keydown", e => {
   if (BAN_PHIM[e.code]) { if(am?.ac?.state==="suspended")am.ac.resume().catch(()=>{}); phim[BAN_PHIM[e.code]] = 1; if(e.code==="KeyG"&&!e.repeat)netGa(); e.preventDefault(); }
   else if (e.repeat) return;
   else if (e.code === "KeyC") doiGocLai();
+  else if (e.code === "KeyV") dapNgang();
   else if (e.code === "KeyE") dap(1);
   else if (e.code === "KeyQ") dap(-1);
   else if (e.code === "KeyR" && trangThai === "dua" && !globalThis.phongDua?.dangChoi()) veDuong();
@@ -959,7 +972,7 @@ for (const n of document.querySelectorAll("#nut button")) {
   const k = n.dataset.phim, bat = v => {
     if(v && am?.ac?.state==="suspended")am.ac.resume().catch(()=>{});
     n.classList.toggle("nhan", v);
-    if (k === "len" || k === "ve") { if (v) dap(k === "len" ? 1 : -1); } else {phim[k] = v ? 1 : 0; if(k==="net"&&v)netGa();}
+    if (k === "dap") { if (v) dapNgang(); } else if (k === "len" || k === "ve") { if (v) dap(k === "len" ? 1 : -1); } else {phim[k] = v ? 1 : 0; if(k==="net"&&v)netGa();}
   };
   n.onpointerdown = e => { e.preventDefault(); n.setPointerCapture(e.pointerId); bat(true); };
   n.onpointerup = n.onpointercancel = n.onlostpointercapture = () => bat(false);
