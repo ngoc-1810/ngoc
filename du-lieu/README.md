@@ -6,7 +6,6 @@
 | Game | `game.js` | `anh/game`, ảnh ngang, rộng từ 900 |
 | App | `app.js` | `anh/app`, biểu tượng vuông, từ 192 x 192 |
 | Mod | `mod.js` | `anh/mod`, biểu tượng vuông, từ 192 x 192 |
-| Video | `video.js` | `anh/video`, YouTube thì không cần ảnh |
 | Shadowrocket | `shadowrocket.js` | Không dùng ảnh |
 | Mẹo vặt | `meo-vat.js` | Không dùng ảnh |
 | Giới thiệu | `gioi-thieu.js` | `anh/gioi-thieu` |
@@ -46,21 +45,9 @@ Chép khối dưới đây vào file của mục đó, rồi sửa chữ trong n
 
 Dùng ảnh chụp thật trong game. Ảnh thật làm web đẹp hơn mọi hiệu ứng.
 
-## Thêm một video
-
-```js
-  {
-    ten: "Tên video",
-    nhan: "Hướng dẫn",
-    link: "https://www.youtube.com/watch?v=...",
-  },
-```
-
-Link YouTube tự lấy ảnh bìa. Link TikTok thì thêm dòng `anh: "ten-anh.jpg",`.
-
 ## Thêm một mục mới, ví dụ Nhạc
 
-1. Chọn file có kiểu trình bày bạn muốn (`game.js` là thẻ ảnh, `app.js` là danh sách, `video.js` là video, `meo-vat.js` là chữ), chép thành `du-lieu/nhac.js` rồi sửa. Tên mục và câu mô tả nằm ở đầu file.
+1. Chọn file có kiểu trình bày bạn muốn (`game.js` là thẻ ảnh, `app.js` là danh sách, `meo-vat.js` là chữ), chép thành `du-lieu/nhac.js` rồi sửa. Tên mục và câu mô tả nằm ở đầu file.
 2. Tạo thư mục `anh/nhac` để chứa ảnh.
 3. Thêm `"nhac"` vào dòng `muc` trong `cau-hinh.js`.
 

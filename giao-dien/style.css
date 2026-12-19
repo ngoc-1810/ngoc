@@ -117,7 +117,7 @@ h2 { font-size: 2.25rem; }
 .may li { padding: .125rem .5rem; border: 1px solid transparent; border-radius: .375rem; background: var(--field); color: var(--brand); font-size: .75rem; font-weight: 600; }
 .notice { color: var(--muted); }
 
-/* Kiểu thẻ ảnh: Game, Video */
+/* Kiểu thẻ ảnh: Game */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; }
 .cover { position: relative; overflow: hidden; border-radius: .625rem; background: var(--field); aspect-ratio: 3 / 2; }
 .cover img, .letter { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -131,10 +131,6 @@ h3 { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; }
 .card .may { margin-top: auto; padding-top: .625rem; }
 .card:active .cover { scale: .98; }
 .cover { transition: scale .3s var(--ease); }
-.play { position: absolute; left: .75rem; bottom: .75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 99rem; background: #fff; color: #0c1b2a; }
-.play svg { fill: currentColor; translate: 1px 0; }
-.video .grid { grid-template-columns: 1fr; }
-.video .cover { aspect-ratio: 16 / 9; }
 
 /* Kiểu danh sách: App, Mod, Mẹo vặt */
 .rows { display: grid; gap: .75rem; }
@@ -229,7 +225,6 @@ h3, .sub, summary, .may li { transition: color .25s, border-color .25s, backgrou
   section:is(.danh-sach, .meo) { grid-column: auto; }
   h2 { font-size: 2.75rem; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 1.5rem; }
-  .video .grid { grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
   .detail { padding-inline: 1.75rem; }
   .shots { margin-inline: -1.75rem; padding-inline: 1.75rem; scroll-padding-inline: 1.75rem; }
   .danh-sach > .cover { margin-inline: 1.75rem; }

@@ -7,7 +7,7 @@ const el = (tag, props, ...children) => {
 };
 
 const cacMuc = [];
-// Các file trong du-lieu gọi hai hàm này. kieu: "danh-sach", "video", "meo", không ghi thì là thẻ ảnh.
+// Các file trong du-lieu gọi hai hàm này. kieu: "danh-sach", "meo", không ghi thì là thẻ ảnh.
 function themMuc(muc, danhSach) {
   cacMuc.push({ kieu: "the", ...muc, danhSach });
 }
@@ -31,9 +31,7 @@ async function napDuLieu() {
     for (const item of muc.danhSach) {
       item.id = `${file}/${item.ten}`;
       item.kieu = muc.kieu;
-      const youtube = String(item.link).match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/);
       if (item.anh) item.anh = `anh/${file}/${item.anh}`;
-      else if (youtube) item.anh = `https://i.ytimg.com/vi/${youtube[1]}/hqdefault.jpg`;
       item.anhThem = item.anhThem?.map(anh => `anh/${file}/${anh}`);
     }
   }
@@ -86,10 +84,6 @@ const cacBuoc = item => el("ol", {}, ...item.cachLam.map((buoc, i) => {
 function the(item) {
   const bia = anhBia(item);
   const card = el("a", { className: "card", href: diaChi(item) }, bia, el("h3", {}, item.ten), ...chuNho(item.nhan), ...nhanMay(item));
-  if (item.kieu === "video" && item.link) {
-    Object.assign(card, { href: item.link, target: "_blank", rel: "noopener" });
-    bia.append(el("span", { className: "play" }, bieuTuong("M8 5v14l11-7z")));
-  }
   return card;
 }
 
@@ -134,7 +128,6 @@ const HINH_MUC = {
   "game": "M7 8h10a5 5 0 0 1 4.8 6.4l-.6 2.1a2.3 2.3 0 0 1-3.9.9L15.5 15h-7l-1.8 2.4a2.3 2.3 0 0 1-3.9-.9l-.6-2.1A5 5 0 0 1 7 8ZM8 10v3M6.500 11.500h3M16 11.500h.01",
   "mod": "M12 3l8 4.500v9L12 21l-8-4.500v-9ZM4 7.500l8 4.500 8-4.500M12 12v9",
   "app": "M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z",
-  "video": "M4 5h16v14H4ZM10 9v6l5-3Z",
   "shadowrocket": "M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6ZM9 12l2 2 4-4",
   "meo-vat": "M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.5.500-.5 1.500-.5 3H9c0-1.500 0-2.500-.5-3Z",
 };
