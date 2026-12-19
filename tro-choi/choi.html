@@ -22,7 +22,20 @@
   #loi { position:absolute; inset:30% 1rem auto; margin:auto; max-width:37ch; padding:1rem; background:#17273b; border-radius:.8rem; line-height:1.55; text-align:center; }
   #loi[role="status"] { pointer-events:none; }
   #khung-lon { position:absolute; z-index:3; top:max(.3rem,env(safe-area-inset-top)); right:max(.3rem,env(safe-area-inset-right)); }
-  body.rong header { display:none; }
+  body.rong header, body.rong #cam-ung { display:none; }
+  #cam-ung { display:none; }
+  #cam-ung p { position:absolute; z-index:4; top:calc(max(.35rem, env(safe-area-inset-top)) + 49px); left:1rem; right:1rem; margin:0; padding:.8rem; background:#17273b; border:1px solid #526384; border-radius:.6rem; line-height:1.5; }
+  #cam-ung summary { display:grid; place-items:center; min-width:44px; min-height:44px; padding:0 .3rem; cursor:pointer; }
+  @media(pointer:coarse){
+    body { padding-bottom:env(safe-area-inset-bottom); }
+    #cam-ung:not([hidden]) { display:block; }
+    header a,header button,#khung-lon { min-height:44px; }
+    header strong { min-width:0; line-height:1.1; }
+  }
+  @media(pointer:coarse) and (max-width:360px){
+    header strong { position:absolute; clip-path:inset(50%); }
+    header #source { margin-left:auto; }
+  }
   .san:fullscreen { width:100%; height:100%; }
   @media(max-width:540px){ header { gap:.27rem; } a,button { font-size:.73rem; padding:.3rem .45rem; } strong { font-size:.85rem; } }
 </style>
@@ -33,6 +46,7 @@
   <strong>Không tìm thấy game</strong>
   <a id="source" hidden target="_blank" rel="noopener">Trang gốc ↗</a>
   <button id="mo-rong" type="button" hidden>Mở rộng</button>
+  <details id="cam-ung" hidden><summary>Chạm</summary><p id="goi-y-cham"></p></details>
 </header>
 <main class="san" aria-label="Khung trò chơi">
   <p id="loi" hidden role="status">Đang mở game… Nếu chờ lâu, thử mở Trang gốc.</p>
@@ -44,7 +58,8 @@
     ["hexgl", ["HexGL", "https://hexgl.bkcore.com/play/"]],
     ["tower", ["Tower Game", "https://iamkun.github.io/tower_game/"]]
   ]);
-  const game = games.get(new URLSearchParams(location.search).get("game"));
+  const ma = new URLSearchParams(location.search).get("game");
+  const game = games.get(ma);
   const cho = document.querySelector("#loi");
   if (game) {
     const [name, url] = game;
@@ -60,10 +75,15 @@
     frame.addEventListener("load", () => {cho.hidden = true;}, {once:true});
     frame.src = url;
     san.append(frame);
-    const mo = document.querySelector("#mo-rong"), thu = document.querySelector("#khung-lon");
+    const mo = document.querySelector("#mo-rong"), thu = document.querySelector("#khung-lon"), cham = document.querySelector("#cam-ung");
+    document.querySelector("#goi-y-cham").textContent = ma === "hexgl"
+      ? "Xoay ngang để thấy đường đua rộng hơn. Trong HexGL, chọn Touch ở phần điều khiển. Dùng hai ngón để tăng tốc."
+      : "Tower Game chơi được khi cầm dọc. Chạm Start, rồi chạm vào vùng chơi để thả tầng nhà.";
+    cham.hidden = false;
     const cap = () => {thu.hidden = !document.fullscreenElement && !document.body.classList.contains("rong");};
     mo.hidden = false;
     mo.onclick = async () => {
+      cham.open = false;
       try {
         if (!document.fullscreenEnabled || !san.requestFullscreen) throw new Error();
         await san.requestFullscreen();

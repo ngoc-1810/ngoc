@@ -544,3 +544,49 @@ summary {
   color: #d6e8df;
   font-weight: 600;
 }
+
+/* Phone: keep the main turn controls reachable and fit the whole board to its pane. */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  main { width: min(95vw, 760px); padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  header { padding: 7px 10px; }
+  #menu { padding: 18px 14px; }
+  #menu :is(button, select, input), #exit, #actions button { min-height: 44px; }
+  #status { font-size: 19px; margin-block: 5px; }
+  #note { min-height: 0; font-size: 13px; margin-bottom: 7px; }
+  .grid, .ring { width: min(100%, 55dvh); padding: 5px; border-radius: 8px; }
+  .ring { gap: 2px; }
+  #actions { margin: 8px auto; width: 100%; }
+  #actions:not(:empty) {
+    position: sticky; z-index: 3; bottom: env(safe-area-inset-bottom);
+    padding: 6px; background: #0a2925; border-radius: 10px;
+  }
+  #actions > button { min-width: 44px; flex: 1 1 auto; }
+  .cards-table { padding: 7px 6px 9px; border-width: 4px; border-radius: 14px; }
+  .opponents { gap: 4px; margin-bottom: 6px; }
+  .seat { font-size: 11px; padding: 4px; gap: 4px; }
+  .table-center { padding: 6px; margin-block: 6px 8px; font-size: 13px; }
+  .cards-hand { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+  .playing-card { width: 100%; height: clamp(62px, 19vw, 86px); border-radius: 5px; }
+  .playing-card.chosen { transform: translateY(-3px); box-shadow: 0 0 0 2px #ffcf36; }
+  .card-corner.tl { top: 4px; left: 4px; }
+  .card-corner.br { bottom: 4px; right: 4px; }
+  .card-suit { font-size: 24px; }
+}
+@media (max-width: 360px) {
+  .cards-hand { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #match:not([hidden]) {
+    display: grid; gap: 4px 10px; align-content: start;
+    grid-template-columns: minmax(0,1fr) minmax(175px, .63fr);
+    grid-template-rows: auto auto auto 1fr;
+  }
+  #match > #board { grid-column: 1; grid-row: 1 / 5; margin: 0 auto; }
+  #match > :not(#board) { grid-column: 2; }
+  #match > :is(.grid,.ring) { width: min(100%, calc(100dvh - 62px)); }
+  #match > .grid.thu { width: min(100%, calc((100dvh - 55px) * .77)); }
+  #match > .grid.tuong { width: min(100%, calc((100dvh - 55px) * .89)); }
+  #actions:not(:empty) { position: static; }
+  .playing-card { height: 64px; }
+  main > details { margin-block: 8px; }
+}

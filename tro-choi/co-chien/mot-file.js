@@ -2937,12 +2937,14 @@ const ON = {
     $('touch-groups').hidden = watching;
     fx = [];
     live = fresh = true;
+    boGoiYNgang = false; hienGoiYNgang();
     aimAttack(false);
     lastAlarm = null;
     if (m.mode === 'outpost') toast('Tiền đồn · F2 chọn quân · A tiến công', false, 7000);
     $('lobby').hidden = $('chat').hidden = true;
     $('who').hidden = false;
     $('top').hidden = $('panel').hidden = false;
+    hienGoiYNgang();
   },
   snap: apply,
   err(m) { fail(m.m); },
@@ -3822,7 +3824,20 @@ function wallLine([x0, y0], [x1, y1]) {
 
 // Cảm ứng dùng lệnh xác nhận riêng, không mô phỏng chuột phải.
 const cham = new Map();
-let lenhCham = false;
+let lenhCham = false, boGoiYNgang = false;
+const chamThat = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+const dtDoc = matchMedia('(orientation: portrait)');
+const dtTouch = matchMedia('(any-pointer: coarse)');
+function hienGoiYNgang() {
+  $('rotate-tip').hidden = !live || $('panel').hidden || !dtTouch.matches || !dtDoc.matches || boGoiYNgang;
+}
+$('rotate-keep').onclick = () => { boGoiYNgang=true; hienGoiYNgang(); };
+function khiDoiKhung() {
+  cham.clear(); chamBanDo=null; mouse.on=false;
+  hienGoiYNgang();
+}
+addEventListener('resize',khiDoiKhung);
+dtDoc.addEventListener?.('change',khiDoiKhung);
 function datLenhCham(bat) {
   lenhCham = !!bat;
   $('touch-order').setAttribute('aria-pressed', String(lenhCham));
@@ -3843,7 +3858,7 @@ function phongTai(x, y, tyLe, xMoi = x, yMoi = y) {
   const [c, d] = toWorld(xMoi, yMoi);
   cam.x += a - c; cam.y += b - d;
 }
-cv.addEventListener('pointermove', e => {
+function keoCham(e) {
   const p = cham.get(e.pointerId);
   if (!p) return;
   const q = diemCham(e), ds = [...cham.values()];
@@ -3861,14 +3876,22 @@ cv.addEventListener('pointermove', e => {
     cam.x -= (q.x-p.x)/cam.z; cam.y -= (q.y-p.y)/cam.z;
   } else return;
   Object.assign(p,q);
-});
+}
+cv.addEventListener('pointermove',e=>{ if (e.pointerType !== 'touch' || !chamThat) keoCham(e); });
+function batCham(e) {
+  if (!live) return;
+  mouse.on=false;
+  const q=diemCham(e);
+  if (cham.size) for (const p of cham.values()) p.keo=true;
+  cham.set(e.pointerId,{...q,dau:q,keo:cham.size>0});
+}
 function xoaCham(e) { cham.delete(e.pointerId); }
-cv.addEventListener('pointercancel',xoaCham);
-cv.addEventListener('lostpointercapture',xoaCham);
+for (const type of ['pointercancel','lostpointercapture'])
+  cv.addEventListener(type,e => { if(e.pointerType !== 'touch' || !chamThat) xoaCham(e); });
 function thaCham(e) {
   const p = cham.get(e.pointerId);
   xoaCham(e);
-  if (!p || p.keo || !live) return;
+  if (!p || p.keo || !live || Math.hypot(e.clientX-p.dau.x,e.clientY-p.dau.y)>8) return;
   const w = toWorld(e.clientX,e.clientY), hit = pick(...w);
   const [tx,ty] = toTile(...w);
   if (advancing || patrolling) { command(tx,ty,null); datLenhCham(false); }
@@ -3878,14 +3901,25 @@ function thaCham(e) {
   } else if (lenhCham) { command(tx,ty,hit); datLenhCham(false); }
   else choose(hit ? [hit.id] : []);
 }
+// Safari: Touch Events làm kênh chính; chặn thao tác trang và không chạy lặp Pointer Events.
+function suKienCham(t) {
+  return {pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY};
+}
+function ngheCham(node, handlers) {
+  for (const [type, fn] of Object.entries(handlers))
+    node.addEventListener(type, e => {
+      if (!live || !chamThat) return;
+      if (e.cancelable) e.preventDefault();
+      for (let i=0; i<e.changedTouches.length; i++) fn(suKienCham(e.changedTouches[i]));
+    }, {passive:false});
+}
+ngheCham(cv,{touchstart:batCham,touchmove:keoCham,touchend:thaCham,touchcancel:xoaCham});
 cv.onpointerdown = e => {
   if (!live) return;
   if (e.pointerType === 'touch') {
-    // Khi có thêm ngón tay, không biến thao tác thu/phóng thành chạm chọn.
-    const q=diemCham(e);
-    if (cham.size) for (const p of cham.values()) p.keo=true;
-    cham.set(e.pointerId,{...q,dau:q,keo:cham.size>0});
-    cv.setPointerCapture(e.pointerId);
+    if (chamThat) return;
+    batCham(e);
+    try { cv.setPointerCapture(e.pointerId); } catch {}
     return;
   }
   if (e.button === 0 && (advancing || patrolling)) return command(...toTile(...toWorld(e.clientX, e.clientY)), null, e.shiftKey);
@@ -3910,7 +3944,7 @@ addEventListener('pointermove', e => {
 });
 document.documentElement.addEventListener('pointerleave', () => { mouse.on = false; });
 cv.onpointerup = e => {
-  if (e.pointerType === 'touch') return thaCham(e);
+  if (e.pointerType === 'touch') { if (!chamThat) thaCham(e); return; }
   if (!drag || e.button !== 0) return;
   if (drag.wall) {
     const why = refuse('wall', stock, finished()), ids = sel.filter(id => units.has(id));
@@ -3959,13 +3993,46 @@ const fromMap = e => {
   const box = $('map').getBoundingClientRect(), k = (N * 64) / box.width;
   return [(e.clientX - box.left - box.width / 2) * k, (e.clientY - box.top) * k];
 };
-$('map').onpointerdown = $('map').onpointermove = e => {
-  const w = fromMap(e);
+const mapCanvas = $('map');
+let chamBanDo = null;
+function batBanDo(e) {
+  if (!live || chamBanDo) return;
+  chamBanDo = {id:e.pointerId, x:e.clientX,y:e.clientY, keo:false};
+}
+function keoBanDo(e) {
+  const t=chamBanDo;
+  if(!t || t.id!==e.pointerId) return;
+  if(t.keo || Math.hypot(e.clientX-t.x,e.clientY-t.y)>5){
+    t.keo=true;
+    [cam.x,cam.y]=fromMap(e);
+  }
+}
+function thaBanDo(e) {
+  if(chamBanDo?.id!==e.pointerId) return;
+  const t=chamBanDo; chamBanDo=null;
+  const w=fromMap(e);
+  if(!t.keo && (advancing || patrolling || lenhCham)){
+    command(...toTile(...w),null);datLenhCham(false);
+  }else [cam.x,cam.y]=w;
+}
+function huyBanDo(e){if(chamBanDo?.id===e.pointerId) chamBanDo=null;}
+ngheCham(mapCanvas,{touchstart:batBanDo,touchmove:keoBanDo,touchend:thaBanDo,touchcancel:huyBanDo});
+mapCanvas.onpointerdown = mapCanvas.onpointermove = e => {
+  if(e.pointerType==='touch'){
+    if(chamThat) return;
+    if(e.type==='pointerdown'){
+      batBanDo(e);
+      try { mapCanvas.setPointerCapture(e.pointerId); } catch {}
+    }else keoBanDo(e);
+    return;
+  }
+  const w=fromMap(e);
   if ((advancing || patrolling) && e.type === 'pointerdown') return command(...toTile(...w), null, e.shiftKey);
-  if (e.pointerType === 'touch' && e.type === 'pointerdown' && lenhCham) { command(...toTile(...w),null); datLenhCham(false); }
-  else if (e.buttons === 1 || e.pointerType === 'touch' && e.type === 'pointerdown') [cam.x, cam.y] = w;
+  if (e.buttons === 1) [cam.x,cam.y]=w;
   else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w), null, e.shiftKey);
 };
+mapCanvas.addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&!chamThat)thaBanDo(e);});
+mapCanvas.addEventListener('pointercancel',huyBanDo);
 
 // Hai kiểu nhập dùng chung nhóm, chỉ giữ đối tượng của người chơi còn trong trận.
 let luuNhomCham = false;
@@ -4040,7 +4107,7 @@ addEventListener('keydown', e => {
   else use(commands().find(c => 'Key' + c.key === e.code));
 });
 addEventListener('keyup', e => held.delete(e.code));
-addEventListener('blur', () => { held.clear(); cham.clear(); mouse.on = false; datLenhCham(false); datLuuNhom(false); });
+addEventListener('blur', () => { held.clear(); cham.clear(); chamBanDo=null; mouse.on = false; datLenhCham(false); datLuuNhom(false); });
 
 // ---------- first screen ----------
 

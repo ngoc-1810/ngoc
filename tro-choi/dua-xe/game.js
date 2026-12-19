@@ -1004,6 +1004,17 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   canh.add(troi, muiTen);
   datTroi();
   addEventListener("resize", coMan);
+  // Không dùng mép của viewport đã phóng to hoặc cuộn: chỉ bù thanh trình duyệt.
+  const vu=window.visualViewport;
+  if(vu&&matchMedia("(any-pointer: coarse)").matches){
+    const canhNut=()=>{
+      const bu=Math.abs(vu.scale-1)<.01?Math.max(0,innerHeight-vu.height-vu.offsetTop):0;
+      document.documentElement.style.setProperty("--le-trinh-duyet",`${Math.round(bu)}px`);
+    };
+    vu.addEventListener("resize",canhNut,{passive:true});
+    vu.addEventListener("scroll",canhNut,{passive:true});
+    canhNut();
+  }
   coMan();
   requestAnimationFrame(khung);
   doiKhu();
