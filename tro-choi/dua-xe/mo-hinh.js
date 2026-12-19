@@ -6,7 +6,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   const mamM = mon.mam.mau ? P(mon.mam.mau, 140) : null, phuocM = mon.phuoc.mau ? P(mon.phuoc.mau, 120) : null;
   const g = new THREE.Group(), V = (x, y, z = 0) => new THREE.Vector3(x, y, z), R = xe.banh / (xe.to || 1), TRUC = 1.22, ct = xe.con, ga = !!xe.cvt, pkl = xe.dang === "pkl", tran = xe.dang === "tran", to = xe.nhom === "Cao cấp" && xe.nang > 160;
   const them = (geo, m, cha = g) => { const o = new THREE.Mesh(geo, m); cha.add(o); return o; };
-  const canTay = []; let canChan = null;
+  const canTay = []; let canChan = null, banChan = null;
   const hinh = (diem, day, m, bo = .02, cha = g) => {
     const s = new THREE.Shape(diem.map(([x, y]) => new THREE.Vector2(x, y)));
     return them(new THREE.ExtrudeGeometry(s, { depth: day, bevelSize: bo, bevelThickness: bo * 1.6, bevelSegments: 3, curveSegments: 4 }).translate(0, 0, -day / 2), m, cha);
@@ -294,7 +294,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     if(mon.guong.ten==="Gù")bau(.963,1.15,s*.38,.006,.04,.04,P("#7e93aa",175));
   }
   if (!ga) for (const z of [-.16, .16]) ong(V(.5, .3, 0), V(.48, .3, z * 1.35), .012, den);
-  if (!ga) { canChan=new THREE.Group();canChan.position.set(.52,.33,.19);g.add(canChan);ong(V(0,0,0),V(.15,-.05,.01),.008,bac,canChan);them(new THREE.BoxGeometry(.035,.012,.04),den,canChan).position.set(.15,-.05,.02); } // cần thắng chân bên phải
+  if (!ga) { canChan=new THREE.Group();g.add(canChan);ong(V(-.06,.02,0),V(.13,0,.01),.008,bac,canChan);them(new THREE.BoxGeometry(.035,.012,.04),den,canChan).position.set(.13,0,.02); } // cần thắng chân bên phải, dời xuống dưới mũi giày người lái // cần thắng chân bên phải
 
   // Chi tiết và phụ kiện
   for(const s of [-1,1]){
@@ -456,7 +456,14 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     boc(khuyu,tay,.61,.31,.054,giay);
     boc(khuyu,tay,.73,.081,.057,ao);
     bau(tay.x-.015,tay.y+.013,tay.z,.068,.039,.052,giay,ban);
-    for(let i=0;i<4;i++){
+    // Ngón trỏ và ngón giữa gác trên tay côn/tay thắng, đi theo cần khi bóp; hai ngón còn lại nắm tay nắm.
+    const can=canTay[s<0?0:1];
+    if(can)for(const zc of [.073,.095]){
+      const f=zc/.155,lx=.018*f,ly=-.013*f,z=zc*s;
+      chi([V(lx-.03,ly+.03,z),V(lx+.004,ly+.022,z),V(lx+.016,ly,z),V(lx+.004,ly-.022,z)],.011,giay,can);
+      bau(lx-.03,ly+.036,z,.014,.009,.01,thep,can);
+    }
+    for(let i=can?2:0;i<4;i++){
       const z=(.238+i*.022)*s;
       chi([V(.783,tay.y+.039,z),V(.817,tay.y+.028,z),V(.828,tay.y-.002,z),V(.809,tay.y-.032,z)],.012,giay,ban);
       bau(.785,tay.y+.046,z,.015,.009,.01,thep,ban);
@@ -468,8 +475,11 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     bau(goi.x,goi.y,goi.z+s*.04,.074,.086,.044,giay,ng);
     ong(chan,chan.clone().lerp(goi,.53),.058,giay,ng,.071);
     ong(chan.clone().lerp(goi,.38),chan.clone().lerp(goi,.46),.072,vien,ng);
-    bau(chan.x+.045,chan.y-.024,chan.z,.126,.055,.058,giay,ng);
-    bau(chan.x+.05,chan.y-.067,chan.z,.124,.014,.058,thep,ng);
+    // Bàn chân phải xoay quanh cổ chân để đạp cần thắng sau.
+    const coChan=new THREE.Group();coChan.position.copy(chan);ng.add(coChan);
+    bau(.045,-.024,0,.126,.055,.058,giay,coChan);
+    bau(.05,-.067,0,.124,.014,.058,thep,coChan);
+    if(s>0&&!ga){banChan=coChan;if(canChan)canChan.position.set(ng.position.x+chan.x+.02,ng.position.y+chan.y-.075,chan.z);}
   }
   for(const n of [g,ng,thanTren,...canh.flatMap(c=>[c.bap,c.cang,c.ban]),mu,...banh]) gomLuoi(THREE, n);
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});
@@ -486,7 +496,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     const e=S.clone().addScaledVector(truc,doc).addScaledVector(ra,cao);
     dua(bap,vai,khuyu,S,e);dua(cang,khuyu,tay,tay.clone().addScaledVector(huong.copy(tay).sub(e).normalize(),-b),tay);
   } };
-  return { canTay, canChan, g, banh, nguoi: ng, thanTren,mu,canh,datTay, ban: xe.banh, hau:do_ };
+  return { canTay, canChan, banChan, g, banh, nguoi: ng, thanTren,mu,canh,datTay, ban: xe.banh, hau:do_ };
 }
 // Gộp các mảnh cùng chất liệu thành một để điện thoại vẽ nhẹ hơn.
 function gomLuoi(THREE, nhom) {

@@ -194,6 +194,7 @@ function datXe(t, dt) {
     mh.canTay[0].rotation.y+=(trai*.38-mh.canTay[0].rotation.y)*k;
     mh.canTay[1].rotation.y+=(-tr*.38-mh.canTay[1].rotation.y)*k;
     if(mh.canChan)mh.canChan.rotation.z+=(-sa*.35-mh.canChan.rotation.z)*k;
+    if(mh.banChan)mh.banChan.rotation.z=mh.canChan.rotation.z*.8; // mũi giày ấn theo cần
   }
   mh.hau.color.set((t===toi?(phim.phanh||phim.phanhTruoc||phim.phanhSau):s.a < -2)?"#ff8c73":"#ff2419");
   if (t.gam && t.xe.mon.gam.doi) t.gam.material.color.setHSL(performance.now() / 4000 % 1, 1, .55);
