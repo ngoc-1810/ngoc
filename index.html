@@ -46,10 +46,18 @@
 
 <footer id="day"></footer>
 
-<dialog id="chi-tiet" aria-labelledby="chi-tiet-ten">
-  <div id="chi-tiet-noi-dung"></div>
-  <button id="dong" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-</dialog>
+<div id="chi-tiet-trang" hidden aria-labelledby="chi-tiet-ten">
+  <div class="thanh-quay-lai">
+    <div class="wrap">
+      <button id="dong" class="nut-quay-lai" type="button" aria-label="Quay lại">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span>Quay lại</span>
+      </button>
+      <span id="chi-tiet-muc" class="sub"></span>
+    </div>
+  </div>
+  <main id="chi-tiet-noi-dung" class="wrap chi-tiet-than"></main>
+</div>
 
 <script src="du-lieu/cau-hinh.js"></script>
 <script src="giao-dien/web.js"></script>

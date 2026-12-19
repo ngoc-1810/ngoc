@@ -9,6 +9,19 @@ themMuc({
     moTa: "Không cần cài thêm ứng dụng. DNS giúp giảm quảng cáo và trình theo dõi, nhưng vẫn có thể gặp quảng cáo trên YouTube, Facebook và TikTok.",
     trangHuongDan: "https://adguard-dns.io/vi/public-dns.html",
     anhBuoc: Array.from({ length: 11 }, (_, i) => `anh/adguard/${i + 1}.jpg`),
+    khoanhBuoc: [
+      [{ x: 1, y: 63, w: 98, h: 6.5 }],
+      [{ x: 10, y: 36, w: 30, h: 5 }, { x: 17, y: 76.5, w: 58, h: 6.5 }],
+      [{ x: 70, y: 50, w: 24, h: 6 }],
+      [{ x: 15, y: 53.5, w: 70, h: 6.5 }],
+      [{ x: 4, y: 31.5, w: 92, h: 6.5 }],
+      [{ x: 73, y: 8, w: 24, h: 6 }],
+      [],
+      [{ x: 73, y: 8, w: 24, h: 6 }],
+      [{ x: 83, y: 8, w: 14, h: 6.5 }],
+      [{ x: 5, y: 50.5, w: 90, h: 6.5 }],
+      [{ x: 4, y: 25.5, w: 92, h: 7 }],
+    ],
     cachLam: [
       "Mở đường dẫn ở trên bằng Safari hoặc tìm “dns adguard” và chọn “Kết nối với máy chủ DNS AdGuard công cộng” trên adguard-dns.io.",
       "Mở Tùy chọn 2 → iOS. Chọn Máy chủ mặc định rồi nhấn Tải xuống hồ sơ cấu hình.",
@@ -21,18 +34,6 @@ themMuc({
       "Khi thấy “Đã cài đặt hồ sơ”, nhấn dấu tích màu xanh để hoàn tất.",
       "Vào Cài đặt → Cài đặt chung → Quản lý VPN & thiết bị. Tìm AdGuard DNS trong danh sách hồ sơ.",
       "Kiểm tra dòng DNS. Nếu hiện AdGuard DNS như hình thì máy đã chọn đúng. Nếu chưa, chạm DNS và chọn AdGuard DNS. Để tắt, chọn lại Tự động.",
-    ],
-  },
-  {
-    ten: "Giảm quảng cáo trên Android bằng AdGuard DNS",
-    moTa: "Dùng được với Wi-Fi và dữ liệu di động. DNS chỉ chặn được một phần quảng cáo. Hình minh họa có thể khác máy bạn tùy hãng và phiên bản Android.",
-    anhBuoc: Array.from({ length: 5 }, (_, i) => `anh/adguard/android-${i + 1}.svg`),
-    cachLam: [
-      "Mở Cài đặt, tìm “DNS riêng tư” hoặc “DNS riêng” rồi chạm vào kết quả tương ứng.",
-      "Chọn Tên máy chủ của nhà cung cấp DNS riêng tư để mở ô nhập địa chỉ.",
-      "Nhập chính xác dns.adguard-dns.com rồi nhấn Lưu. Không thêm https:// hay dấu cách.",
-      "Kiểm tra dòng DNS riêng tư. Nếu thấy dns.adguard-dns.com, bạn đã lưu xong và có thể dừng ở đây.",
-      "Tùy chọn • Chỉ khi muốn tắt AdGuard hoặc xử lý lỗi kết nối, mở lại DNS riêng tư, chọn Tự động rồi nhấn Lưu.",
     ],
   },
   {
