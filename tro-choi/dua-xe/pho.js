@@ -88,7 +88,16 @@ function boMatTien(THREE) {
     return g=>{if(sang)for(const x of [15,46,77])o(g,"#e9c69e",x,25,12,45);};
   });
   const be = new THREE.MeshLambertMaterial({ vertexColors: true });
-  return { tren, ...phoViet(THREE), tang1tay: tiem(CHU_HIEU_TAY), chungCu, kinh, lancan: be, mai: be };
+  // Mái nhìn từ trên cao: tôn sóng, vết bẩn, gỉ, bồn nước inox và cục nóng máy lạnh như mái phố Việt.
+  const mai = hinhThap ? be : new THREE.MeshLambertMaterial({ vertexColors: true, map: veTranh(THREE, 512, 512, g => {
+    o(g, "#d8d6d0", 0, 0, 512, 512);
+    for (let x = 0; x < 512; x += 8) { o(g, "rgba(0,0,0,.13)", x, 0, 2, 512); o(g, "rgba(255,255,255,.18)", x + 4, 0, 1, 512); }
+    for (let i = 0; i < 260; i++) { g.globalAlpha = ngau(.05, .22); g.fillStyle = chon(["#5b4a3a", "#3c3a36", "#8a5a34", "#6d6a62"]); g.beginPath(); g.ellipse(ngau(0, 512), ngau(0, 512), ngau(6, 40), ngau(4, 22), nn() * 3, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    for (let i = 0; i < 5; i++) { const x = ngau(30, 480), y = ngau(30, 480); g.fillStyle = "#3a3a3a"; g.beginPath(); g.arc(x + 3, y + 3, 15, 0, 7); g.fill(); const gr = g.createLinearGradient(x - 14, 0, x + 14, 0); gr.addColorStop(0, "#9aa3a8"); gr.addColorStop(.5, "#eef2f4"); gr.addColorStop(1, "#8d969b"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); }
+    for (let i = 0; i < 6; i++) { const x = ngau(20, 470), y = ngau(20, 480); o(g, "#2f3133", x + 2, y + 2, 26, 16); o(g, "#e9e9e4", x, y, 26, 16); g.strokeStyle = "#7d7f80"; g.beginPath(); g.arc(x + 9, y + 8, 6, 0, 7); g.stroke(); }
+  }) });
+  return { tren, ...phoViet(THREE), tang1tay: tiem(CHU_HIEU_TAY), chungCu, kinh, lancan: be, mai };
 }
 
 function caoMatPho(bac, x, z) {
@@ -437,7 +446,7 @@ function dungPho(THREE, bd) {
     for (let i = 0; i < tam.length; i += 6) { // ngửa mặt lên trời
       const n = qm.pos.length / 3, [ax, az, bx, bz, cx, cz] = tam.slice(i, i + 6), xuoi = (bx-ax) * (cz-az) - (cx-ax) * (bz-az) < 0;
       qm.pos.push(ax, yM, az, bx, yM, bz, cx, yM, cz); qm.idx.push(...(xuoi ? [n, n+1, n+2] : [n, n+2, n+1]));
-      for (let k = 0; k < 3; k++) { qm.nor.push(0, 1, 0); qm.uv.push(0, 0); qm.col.push(mm.r, mm.g, mm.b); }
+      for (const [x, z] of [[ax, az], [bx, bz], [cx, cz]]) { qm.nor.push(0, 1, 0); qm.uv.push(x / 9, z / 9); qm.col.push(mm.r, mm.g, mm.b); }
     }
     const xs = p.map(q => q[0]), zs = p.map(q => q[1]);
     nha.push({ p, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
