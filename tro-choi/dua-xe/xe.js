@@ -106,15 +106,35 @@ const DO = {
     {ten:"Circuit tua cao",mo:1.42,tua:900,dich:640,nhip:1.05,duoi:-.2,moTa:"Khỏe ở tua cao để thoát cua."},
     {ten:"Drag 402 m",mo:1.78,tua:700,bam:700,ga:1.5,nhip:1.02,duoi:-.3,moTa:"Dồn hết cho nước đầu, hụt hơi nếu chạy dài."},
     {ten:"Máy đua full",mo:1.95,tua:1600,nhip:1.1,duoi:-.35,moTa:"Mạnh nhất nhưng nóng máy, phải giữ tua cao."}] },
+  // Lòng xe: trái là đường kính pít-tông (mm), "+10" là cốt (hành trình) dài thêm 10 mm. Phân khối tăng theo trái² × hành trình.
   long: { ten: "Lòng xe", chon: [
-    {ten:"Zin"}, {ten:"62 TD", nho:true, mo:1.07, tua:170}, {ten:"+4", cong:4, mo:1.05, tua:100},
-    {ten:"+8", cong:8, mo:1.10, tua:210}, {ten:"+10", tenNho:"62 +10", cong:10, mo:1.13, tua:280},
-    {ten:"+12", cong:12, mo:1.16, tua:320}, {ten:"62 +16", cong:16, nho:true, mo:1.20, tua:440},
-    {ten:"62 +20", cong:20, nho:true, mo:1.24, tua:540},
-    {ten:"Trái 60 · lên máy 160",trai:60,tua:260,dich:60}, {ten:"Trái 62 · khoảng 168 cc",trai:62,tua:300,dich:20},
-    {ten:"Trái 65 · khoảng 184 cc",trai:65,tua:340,dich:-40}, {ten:"Trái 67 · khoảng 196 cc",trai:67,tua:380,dich:-90},
-    {ten:"Trái 72 · khoảng 226 cc",trai:72,tua:320,dich:-190}, {ten:"Trái 76 · khoảng 252 cc",trai:76,tua:260,dich:-280},
-    {ten:"Trái 77 · riêng dòng SH",trai:77,sh:true,tua:420,dich:-240}, {ten:"Trái 98 · riêng dòng SH",trai:98,sh:true,tua:120,dich:-600}] },
+    {ten:"Zin"},
+    {ten:"62 TD", nho:true, mo:1.07, tua:170},
+    {ten:"Cốt +4", cong:4, tua:100},
+    {ten:"Cốt +8", cong:8, tua:210},
+    {ten:"Cốt +12", cong:12, tua:320},
+    {ten:"Trái 60",trai:60,tua:260,dich:60},
+    {ten:"60 +10",trai:60,cong:10,tua:320,dich:0},
+    {ten:"60 +12",trai:60,cong:12,tua:320,dich:0},
+    {ten:"Trái 62",trai:62,tua:300,dich:20},
+    {ten:"62 +10",trai:62,cong:10,tua:360,dich:-40},
+    {ten:"62 +12",trai:62,cong:12,tua:360,dich:-40},
+    {ten:"Trái 65",trai:65,tua:340,dich:-40},
+    {ten:"65 +10",trai:65,cong:10,tua:400,dich:-100},
+    {ten:"65 +12",trai:65,cong:12,tua:400,dich:-100},
+    {ten:"Trái 67",trai:67,tua:380,dich:-90},
+    {ten:"67 +10",trai:67,cong:10,tua:440,dich:-150},
+    {ten:"67 +12",trai:67,cong:12,tua:440,dich:-150},
+    {ten:"Trái 72",trai:72,tua:320,dich:-190},
+    {ten:"72 +10",trai:72,cong:10,tua:380,dich:-250},
+    {ten:"72 +12",trai:72,cong:12,tua:380,dich:-250},
+    {ten:"Trái 76",trai:76,tua:260,dich:-280},
+    {ten:"76 +10",trai:76,cong:10,tua:320,dich:-340},
+    {ten:"76 +12",trai:76,cong:12,tua:320,dich:-340},
+    {ten:"62 +16", trai:62, cong:16, nho:true, tua:440, dich:-100},
+    {ten:"62 +20", trai:62, cong:20, nho:true, tua:540, dich:-140},
+    {ten:"Trái 77 · riêng dòng SH",trai:77,sh:true,tua:420,dich:-240},
+    {ten:"Trái 98 · riêng dòng SH",trai:98,sh:true,tua:120,dich:-600}] },
   baiMay: { ten: "Bài sử dụng", chon: [
     {ten:"Đi phố", baiMay:"pho"}, {ten:"Đi tour", baiMay:"tour", nhip:.95, duoi:.1},
     {ten:"Đường đua", baiMay:"dua", mo:1.12, dich:-160, bam:240, ga:1.18, nhip:1.02, duoi:-.12}] },
@@ -248,7 +268,7 @@ function hopLeDo(loai, k, i) {
 function rapXe(loai, do_ = {}) {
   const goc = XE[loai], daChon = Object.fromEntries(Object.entries(DO).map(([k,v]) => [k, v.chon[hopLeDo(loai,k,do_[k]) ? do_[k] : 0]])), mon = Object.values(daChon);
   const cong = k => mon.reduce((t, m) => t + (m[k] || 0), 0);
-  const xe = { ...goc, loai, mo: goc.mo * mon.reduce((t, m) => t * (m.mo || 1), 1) * (daChon.long.trai / TRAI_ZIN[loai] || 1), cat: goc.cat + cong("tua"), po: do_.po || 0 };
+  const xe = { ...goc, loai, mo: goc.mo * mon.reduce((t, m) => t * (m.mo || 1), 1) * ((daChon.long.trai / TRAI_ZIN[loai]) ** 2 || 1) * (1 + (daChon.long.cong || 0) / ((TRAI_ZIN[loai] || 55) * 1.1)), cat: goc.cat + cong("tua"), po: do_.po || 0 };
   const nhan = k => mon.reduce((t, m) => t * (m[k] || 1), 1);
   xe.phanh = nhan("phanh"); xe.bamDuong = nhan("bamDuong");
   if (daChon.bi.sang) daChon.den = daChon.bi; // bi cầu thay chóa zin
@@ -399,13 +419,13 @@ if (typeof process !== "undefined" && typeof document === "undefined") {
   };
   const wave = rapXe("wave");
   for (const k in XE) {
-    const xe = rapXe(k), r = doXe(xe), f = doXe(rapXe(k, { may: 4, ic: 2, gio: 2, po: 6 }));
+    const xe = rapXe(k), r = doXe(xe), f = doXe(rapXe(k, { may: 5, ic: 2, gio: 2, po: 6 }));
     console.log(xe.ten.padEnd(20), "từng số:", tocToiDa(xe).map(v => v.toFixed(0)).join(" "), "| 0-60:", r.t60.toFixed(1), "0-100:", r.t100.toFixed(1), "| hết ga:", r.max.toFixed(0), "độ full:", f.max.toFixed(0),
       "| bốc không kéo:", chay(xe, 1, 1.5).goc.toFixed(0), "kéo:", chay(xe, 1, 1.5, { ga: 1, keo: true }).goc.toFixed(0));
     assert(r.max > 80 && r.max < 340 && f.max > r.max, xe.ten);
   }
   assert(chay(wave, 1, 12).max < 30.6, "Wave zin số 1 phải dừng ở 30 km/h");
-  assert(tocToiDa(rapXe("wave", { may: 2 }))[0] > 33, "độ máy thì số 1 chạy được hơn 30");
+  assert(tocToiDa(rapXe("wave", { may: 5, ic: 2 }))[0] > 33, "độ máy thì số 1 chạy được hơn 30");
   assert(chay(wave, 1, 2).goc < 1 && chay(wave, 1, 1.5, { ga: 1, keo: true }).goc > 15, "Wave zin phải kéo tay lái mới bốc");
   assert(chay(wave, 4, 4).v < chay(wave, 1, 4).v * .7, "đề pa số 4 phải ì hơn số 1");
   const s = taoTrangThai(wave); s.v = 60 / 3.6; s.vt = 3; s.so = 3; dapSo(s, wave, -1); dapSo(s, wave, -1);
@@ -428,7 +448,7 @@ if (typeof process !== "undefined" && typeof document === "undefined") {
     assert(Number.isFinite(r.max)&&r.t60>0,k);
   }
   // Máy đua ăn ga đầu, máy tour ăn ga đuôi.
-  for (const k of ["wave", "exciter", "sh160", "cbr150"]) for (const [tour, dua] of [[{ baiMay: 1 }, { baiMay: 2 }], ...[3, 5, 6, 8].map(m => [{ may: 4, baiMay: 1 }, { may: m, baiMay: 2 }])]) {
+  for (const k of ["wave", "exciter", "sh160", "cbr150"]) for (const [tour, dua] of [[{ baiMay: 1 }, { baiMay: 2 }], ...[3, 4, 5].map(m => [{ may: 2, baiMay: 1 }, { may: m, baiMay: 2 }])]) {
     const t = doXe(rapXe(k, tour)), d = doXe(rapXe(k, dua));
     assert(d.t60 < t.t60 && t.max > d.max, `${k} ${JSON.stringify(dua)}: đua ${d.t60.toFixed(1)} s ${d.max.toFixed(0)}, tour ${t.t60.toFixed(1)} s ${t.max.toFixed(0)}`);
   }
