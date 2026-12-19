@@ -166,6 +166,9 @@ const ON = {
     for (let i = 0; i < N * N; i++) seen[i] = +m.seen[i];
     for (const r of m.res) res.set(r.id, r);
     sel = [];
+    for (const key of Object.keys(groups)) delete groups[key];
+    datLuuNhom(false);
+    $('touch-groups').hidden = watching;
     fx = [];
     live = fresh = true;
     aimAttack(false);
@@ -828,6 +831,7 @@ $('all-army').onclick = () => {
 };
 function hud() {
   if (!stock) return;
+  veNhomCham();
   for (const k of 'fwgs') $(k).textContent = stock[k];
   $('pop').textContent = `${stock.pop}/${stock.cap}`;
   $('pop').parentElement.style.setProperty('--capacity', Math.min(100,100*stock.pop/Math.max(1,stock.cap))+'%');
@@ -845,6 +849,8 @@ function hud() {
     label.setAttribute('aria-label', GOODS[k] + ' ' + stock[k] + ', ' + jobs[k] + ' đang khai thác');
   }
   $('tactics').hidden = !hasArmy();
+  const stances = new Set(armySelected().map(id => units.get(id).stance || 'active'));
+  if (document.activeElement !== $('stance')) $('stance').value = stances.size === 1 ? [...stances][0] : '';
   if ((advancing || patrolling) && $('tactics').hidden) aimAttack(false);
   $('advance').setAttribute('aria-pressed', String(advancing));
   $('rally').hidden = !production();
@@ -894,12 +900,21 @@ function production() {
   return !watching && sel.length === 1 && b?.o === me && b.p === 1 && Object.values(UNITS).some(d => d.from === b.t);
 }
 
-function hasArmy() {
-  return !watching && sel.some(id => {
+function armySelected() {
+  return watching ? [] : sel.filter(id => {
     const u = units.get(id);
     return u?.o === me && u.t !== 'villager' && UNITS[u.t].atk;
   });
 }
+const hasArmy = () => armySelected().length > 0;
+$('stance').onchange = ({ target }) => {
+  const ids=armySelected(), stance=target.value;
+  if (ids.length && stance) {
+    send({ c:'stance', ids, stance });
+    toast('Thế quân: ' + target.selectedOptions[0].textContent);
+  }
+  target.blur();
+};
 
 function aimAttack(value) {
   advancing = value;
@@ -1053,7 +1068,7 @@ $('touch-order').onclick = () => {
   datLenhCham(!lenhCham);
 };
 $('touch-cancel').onclick = () => {
-  placing = null; aimAttack(false); datLenhCham(false);
+  placing = null; aimAttack(false); datLenhCham(false); datLuuNhom(false);
 };
 function diemCham(e) { return { x: e.clientX, y: e.clientY }; }
 function phongTai(x, y, tyLe, xMoi = x, yMoi = y) {
@@ -1186,6 +1201,52 @@ $('map').onpointerdown = $('map').onpointermove = e => {
   else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w), null, e.shiftKey);
 };
 
+// Hai kiểu nhập dùng chung nhóm, chỉ giữ đối tượng của người chơi còn trong trận.
+let luuNhomCham = false;
+const nutNhomCham = [...$('touch-groups').querySelectorAll('[data-group]')];
+const doiTuongNhom = id => {
+  const e = units.get(id) || blds.get(id);
+  return e?.o === me ? e : null;
+};
+const nhomCon = digit => (groups[digit] || []).filter(doiTuongNhom);
+function veNhomCham() {
+  for (const b of nutNhomCham) {
+    const key = b.dataset.group, count = nhomCon(key).length;
+    const label = luuNhomCham ? 'Lưu vào nhóm ' + key : 'Gọi nhóm ' + key + (count ? ', ' + count + ' đối tượng' : ', trống');
+    if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label',label);
+    b.classList.toggle('has-group', Boolean(count));
+  }
+}
+function datLuuNhom(value) {
+  luuNhomCham=!!value;
+  $('group-save').setAttribute('aria-pressed',String(luuNhomCham));
+  veNhomCham();
+}
+function luuNhom(digit) {
+  const ids=sel.filter(doiTuongNhom);
+  if (!ids.length) { toast('Chọn quân, dân hoặc nhà của bạn trước', true); return; }
+  groups[digit]=ids;
+  toast('Đã lưu nhóm ' + digit);
+  veNhomCham();
+}
+function goiNhom(digit, baoTrong = false) {
+  const ids=nhomCon(digit);
+  if (!ids.length) { if (baoTrong) toast('Nhóm ' + digit + ' đang trống'); return; }
+  if (ids.join() === sel.join()) lookAt(doiTuongNhom(ids[0]));
+  choose(ids);
+}
+$('group-save').onclick = () => {
+  if (!live || watching) return;
+  if (!luuNhomCham && !sel.some(doiTuongNhom)) return toast('Chọn đối tượng trước rồi lưu nhóm',true);
+  datLuuNhom(!luuNhomCham);
+  if (luuNhomCham) toast('Chạm 1, 2 hoặc 3 để lưu');
+};
+for (const b of nutNhomCham) b.onclick = () => {
+  if (!live || watching) return;
+  if (luuNhomCham) { luuNhom(b.dataset.group); datLuuNhom(false); }
+  else goiNhom(b.dataset.group,true);
+};
+
 // Physical keys (e.code), because Vietnamese input methods change what the letters produce.
 addEventListener('keydown', e => {
   if ($('tech-guide')?.open) return;
@@ -1208,15 +1269,12 @@ addEventListener('keydown', e => {
   else if (e.code === 'Space' && lastAlarm && !e.target.matches('button')) { e.preventDefault(); [cam.x,cam.y] = lastAlarm; }
   else if (e.code === 'KeyH') {
     $('home-base').click();
-  } else if (digit && e.shiftKey) { groups[digit] = sel; toast('Đã lưu nhóm ' + digit); }
-  else if (digit) {
-    const ids = (groups[digit] || []).filter(get);
-    if (ids.length && ids.join() === sel.join()) lookAt(get(ids[0]));
-    if (ids.length) choose(ids);
-  } else use(commands().find(c => 'Key' + c.key === e.code));
+  } else if (digit && e.shiftKey) luuNhom(digit);
+  else if (digit) goiNhom(digit);
+  else use(commands().find(c => 'Key' + c.key === e.code));
 });
 addEventListener('keyup', e => held.delete(e.code));
-addEventListener('blur', () => { held.clear(); cham.clear(); mouse.on = false; datLenhCham(false); });
+addEventListener('blur', () => { held.clear(); cham.clear(); mouse.on = false; datLenhCham(false); datLuuNhom(false); });
 
 // ---------- first screen ----------
 

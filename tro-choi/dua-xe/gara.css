@@ -171,7 +171,6 @@ footer{gap:3vw;background:linear-gradient(transparent,#07090fbd)}
 #day-xe button canvas{pointer-events:none}
 #cot details{font-size:13px}
 #the-gioi .chinh,#ket-qua .chinh{color:#16100b}
-#hud #kim{stroke:var(--bien)}
 #hieu-nang{position:sticky;top:-20px;z-index:1;margin:-20px -8px 0;padding:12px 8px;background:#14191f;color:#ffd5b9;font-size:13px;font-weight:600;border-bottom:1px solid #ff642955}
 @media(max-width:720px) and (orientation:portrait),(max-aspect-ratio:4/5),(max-height:580px){
  #hieu-nang{top:-10px;margin-top:-10px;font-size:12px;padding:8px}

@@ -5,6 +5,7 @@ import {
 } from './rules.js';
 import { think } from './ai.js';
 
+const STANCES = new Set(['active','hold','passive']);
 const TOUCH = 0.8; // how close hands and clubs must be, in tiles
 const SPEAR = 3; // how far villagers throw spears when hunting
 // Half of the room a unit takes; people take 0.28.
@@ -420,6 +421,8 @@ export class Game {
     }
     if (!t || t.t === 'artifact' || this.allied(t.o, u.o) || (u.o !== WILD && !t.w && !this.sees(u.o, t))) return this.give(u, null);
     o.reach = prey ? SPEAR : d.range || TOUCH;
+    // Giữ vị trí: bỏ mục tiêu ra khỏi tầm, không tự chạy đuổi.
+    if (o.stand && gap(u.x,u.y,t) > o.reach) return this.give(u,null);
     const r = this.walk(u, t, o.reach, dt);
     if (r < 0 && (o.fails = (o.fails || 0) + 1) > 3) {
       u.nap = this.tick + 30;
@@ -456,7 +459,10 @@ export class Game {
     if (t.t === 'gazelle') {
       const run = (a, b) => Math.floor(Math.min(N - 2, Math.max(1, a + (a - b) * 2 + this.rnd(5) - 2)));
       this.march([t], run(t.x, from.x), run(t.y, from.y));
-    } else if (!t.w && !from.w && (t.o === WILD || (from.o === WILD && !t.order && own.atk))) this.give(t, { k: 'attack', id: from.id });
+    } else if (!t.w && !from.w && (t.o === WILD || (from.o === WILD && !t.order && own.atk && t.stance !== 'passive'))) {
+      if (t.stance !== 'hold' || gap(t.x,t.y,from) <= (own.range || TOUCH))
+        this.give(t, { k: 'attack', id: from.id, auto: t.o !== WILD, stand: t.stance === 'hold' });
+    }
   }
 
   // Priests: win over an enemy, or heal a friend.
@@ -646,9 +652,10 @@ export class Game {
         if (enemy) this.give(u, { k: 'attack', id: enemy.id, auto: true, resume: o });
       }
       // Idle soldiers look for a fight, and leave a building alone when someone shows up.
-      if (u.o !== WILD && u.t !== 'villager' && this.st(u.o, u.t).atk && this.tick >= u.nap && (this.tick + u.id) % 5 === 0 && (!o || (o.auto && this.blds.has(o.id)))) {
-        const e = this.foe(u, this.st(u.o, u.t).los);
-        if (e && (!o || !e.w)) this.give(u, { k: 'attack', id: e.id, auto: true, resume: o?.resume });
+      if (u.o !== WILD && u.stance !== 'passive' && u.t !== 'villager' && this.st(u.o, u.t).atk && this.tick >= u.nap && (this.tick + u.id) % 5 === 0 && (!o || (o.auto && this.blds.has(o.id)))) {
+        const stand = u.stance === 'hold' && !o?.resume;
+        const d = this.st(u.o, u.t), e = this.foe(u, stand ? d.range || TOUCH : d.los);
+        if (e && (!o || !e.w)) this.give(u, { k: 'attack', id: e.id, auto: true, stand, resume: o?.resume });
       }
       const current = u.order;
       if (current) this[current.k](u, current, dt);
@@ -785,6 +792,11 @@ export class Game {
       const t = own.queue.pop();
       this.pay(p, price(t, me), 1);
       if (!own.queue.length) own.qt = 0;
+    } else if (m.c === 'stance' && STANCES.has(m.stance)) {
+      for (const u of mine) if (u.t !== 'villager' && this.st(u.o,u.t).atk) {
+        u.stance = m.stance;
+        if (u.order?.auto && !u.order.resume) this.give(u,null);
+      }
     } else if (m.c === 'stop') for (const u of mine) this.give(u, null);
     else if (m.c === 'del' && own?.o === p && own.t !== 'artifact') {
       const cost = own.p < 1 ? price(own.t, me) : {};
@@ -887,7 +899,7 @@ export class Game {
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
       u: show(this.units).map(u => ({
         id: u.id, o: u.o, t: u.t, x: round(u.x), y: round(u.y), hp: Math.ceil(u.hp), m: Math.ceil(this.st(u.o, u.t).hp), a: u.act, f: u.f, ...far(u),
-        ...(u.o === p && { route: route(u), ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
+        ...(u.o === p && { route: route(u), stance: u.stance || 'active', ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
       })),
       b: show(this.blds).map(b => ({
         id: b.id, o: b.o, t: b.t, x: b.x, y: b.y, hp: Math.ceil(b.hp), m: Math.ceil(this.st(b.o, b.t).hp), p: Math.floor(b.p * 100) / 100, ...far(b),

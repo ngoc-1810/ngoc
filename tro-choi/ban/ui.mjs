@@ -123,7 +123,7 @@ $("resume").onclick = () => {
   ready = true;
   render();
 };
-function lobby() {
+function lobby(message = "") {
   clearTimeout(timer);
   ready = false;
   const socket = ws;
@@ -133,7 +133,7 @@ function lobby() {
   list = [];
   $("match").hidden = true;
   $("menu").hidden = false;
-  $("error").textContent = "";
+  $("error").textContent = message;
   pending(false);
   refreshResume();
   ($("resume").hidden ? $("solo") : $("resume")).focus();
@@ -143,10 +143,13 @@ $("exit").onclick = () => {
   lobby();
 };
 function pending(value) {
-  for (const el of $("menu").querySelectorAll("button,input"))
+  for (const el of $("menu").querySelectorAll("button,input,select"))
     el.disabled = value;
 }
+let connecting = false;
 async function connect(code) {
+  if (connecting || ws) return;
+  connecting = true;
   pending(true);
   try {
     $("error").textContent = "Đang kết nối…";
@@ -162,28 +165,29 @@ async function connect(code) {
           : "");
     }
     if (!address) {
-      pending(false);
-      $("error").textContent =
-        "Trang này chưa cấu hình máy chủ phòng. Bạn vẫn có thể chơi với máy.";
+      lobby("Trang này chưa cấu hình máy chủ phòng. Bạn vẫn có thể chơi với máy.");
       return;
     }
     const url = new URL("/ban/ws", address);
     const socket = (ws = new WebSocket(url));
-    socket.onopen = () => socket.send(JSON.stringify({ kind, code, count: chosenCount() }));
+    const timeout = setTimeout(() => fail("Máy chủ phòng chưa phản hồi. Thử lại hoặc chơi với máy."), 8000);
+    socket.onopen = () => {
+      if (socket === ws) socket.send(JSON.stringify({ kind, code, count: chosenCount() }));
+    };
     function fail(message) {
       if (socket !== ws) return;
-      ws = null;
-      pending(false);
-      socket.close();
-      $("match").hidden = true;
-      $("menu").hidden = false;
-      $("error").textContent = message;
+      clearTimeout(timeout);
+      lobby(message);
     }
     socket.onclose = () => fail("Mất kết nối với máy chủ phòng.");
     socket.onmessage = (e) => {
       if (socket !== ws) return;
-      const msg = JSON.parse(e.data);
+      let msg;
+      try { msg = JSON.parse(e.data); } catch { return fail("Máy chủ trả về dữ liệu không hợp lệ."); }
+      if (!msg || (!msg.error && msg.state?.kind !== kind))
+        return fail("Máy chủ trả về dữ liệu không hợp lệ.");
       if (msg.error) return fail(msg.error);
+      clearTimeout(timeout);
       s = msg.state;
       me = msg.p;
       ready = msg.ready;
@@ -191,8 +195,9 @@ async function connect(code) {
       render(msg.code);
     };
   } catch {
-    pending(false);
-    $("error").textContent = "Kiểm tra lại địa chỉ máy chủ phòng.";
+    lobby("Kiểm tra lại địa chỉ máy chủ phòng.");
+  } finally {
+    connecting = false;
   }
 }
 $("host").onclick = () => connect("");

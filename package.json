@@ -2,10 +2,13 @@
   "name": "ngoc-phong",
   "version": "1.0.0",
   "private": true,
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "npm ci --prefix may-chu-co-chien && npm ci --prefix may-chu-phong",
     "start": "node server.mjs",
-    "test": "npm test --prefix may-chu-co-chien && npm test --prefix may-chu-phong && node --test site.test.mjs"
+    "test": "npm run check:offline && npm test --prefix may-chu-co-chien && npm test --prefix may-chu-phong && node --test catalogue.test.mjs site.test.mjs tro-choi/co-chien/offline.test.mjs && node tro-choi/dua-xe/kiem-tra-lai.cjs && node tro-choi/dua-xe/kiem-tra-pho.cjs",
+    "check:offline": "node tro-choi/co-chien/tao-ban-offline.mjs --check"
   }
 }

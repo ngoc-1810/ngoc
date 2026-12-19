@@ -137,11 +137,20 @@ function boTay(t) {
   giaiPhong(t.ngoai);
 }
 function giaiPhong(nhom){
+  // Một texture hoặc vật liệu có thể dùng chung cho nhiều bộ phận của cùng xe.
+  const geo=new Set(), vatLieu=new Set(), anh=new Set();
   nhom.traverse(o=>{
-    o.geometry?.dispose();
-    if(o.material?.map && !o.material.map.userData.chung && ![bongMo,quangDen].includes(o.material.map))o.material.map.dispose();
-    o.material?.dispose?.();
+    if(o.geometry)geo.add(o.geometry);
+    for(const m of Array.isArray(o.material)?o.material:[o.material])
+      if(m&&!m.userData?.chung)vatLieu.add(m);
   });
+  for(const m of vatLieu){
+    for(const t of [m.map,m.bumpMap,m.normalMap,m.emissiveMap])
+      if(t&&!t.userData?.chung&&t!==bongMo&&t!==quangDen)anh.add(t);
+    m.dispose();
+  }
+  for(const t of anh)t.dispose();
+  for(const g of geo)g.dispose();
 }
 // Xếp xe ở vạch xuất phát: 0 là bạn, 1 đến 3 là đối thủ. Bạn ở hàng sau để không ai che máy quay.
 function xepHang(t, i) {
@@ -276,6 +285,7 @@ function duongGanNhat(p, x, z, huong = 0, loc=()=>true) {
 let nenBanDo;
 const TL = .8; // điểm ảnh trên mỗi mét của bản đồ nhỏ
 function veBanDo() {
+  luaMuiTen=-1; nhatBanDo=-Infinity;
   const [x0, z0, x1, z1] = pho.khung;
   nenBanDo = Object.assign(taoThe("canvas", { width: (x1 - x0) * TL, height: (z1 - z0) * TL }), { x0, z0 });
   const g = nenBanDo.getContext("2d"), net = (ds, mau, day) => { g.strokeStyle = mau; g.lineWidth = day; g.beginPath(); ds.forEach(q => g.lineTo(q[0], q[1])); g.stroke(); };
@@ -623,18 +633,19 @@ function loiNhac(dt) {
 }
 let luc = 0;
 function veHud(dt) {
-  const s = toi.s, truocToi = d => d.xong || toi.xong ? (d.xong || 1e9) < (toi.xong || 1e9) : d.qd > toi.qd;
+  const truocToi = d => d.xong || toi.xong ? (d.xong || 1e9) < (toi.xong || 1e9) : d.qd > toi.qd;
   toi.hang = 1 + doiThu.filter(truocToi).length;
   const hang = `${toi.hang}<small>/${doiThu.length + 1}</small>`;
   if ($("hang").innerHTML !== hang) $("hang").innerHTML = hang;
-  $("gio").innerHTML = !pho.lo.length ? `${so1(toi.di / 1000)} km` : `${chuGio(gio)} <i>còn ${so1(Math.max(0, pho.dai - toi.qd) / 1000)} km</i>`;
+  const chu = !pho.lo.length ? `${so1(toi.di / 1000)} km` : `${chuGio(gio)} <i>còn ${so1(Math.max(0, pho.dai - toi.qd) / 1000)} km</i>`;
+  if($("gio").innerHTML!==chu)$("gio").innerHTML=chu;
   if (pho.tenPho) { if ((luc += dt) > .3) { luc = 0; const ten = toi.d?.d?.ham && yXe(toi)<-.7 ? toi.d.d.ten : pho.tenPho(toi.x, toi.z); if (ten) dat("pho", ten); } }
   else if (toi.d?.kc < 6 && toi.d.d.ten) dat("pho", toi.d.d.ten);
-  dat("toc", String(Math.round(s.v * 3.6)));
-  dat("so", toi.xe.cvt ? "D" : s.so ? String(s.so) : "N");
-  $("kim").style.strokeDasharray = `${kep(s.tua / toi.xe.cat * 92, 0, 100)} 200`;
-  $("dong-ho").classList.toggle("cat", s.tua > toi.xe.cat - 400);
   loiNhac(dt);
+  // Bản đồ thu nhỏ chỉ cần 30 Hz; cảnh và vật lý vẫn ở nhịp riêng.
+  const hieu=performance.now();
+  if(dt && hieu-nhatBanDo<1000/30)return;
+  nhatBanDo=hieu;
   const g = $("ban-do").getContext("2d");
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 300, 300);
   g.translate(150, 150); g.rotate(-may.userData.huong - Math.PI / 2);
@@ -676,13 +687,21 @@ function datMay(dt, t) {
   may.updateProjectionMatrix();
   troi.position.copy(may.position);
 }
+let tranMuiTen, luaMuiTen=-1, nhatBanDo=-Infinity;
 function datMuiTen(t) { // mũi tên chỉ đường nằm trên mặt đường phía trước
   muiTen.visible = trangThai !== "gara" && pho.lo.length > 0;
   if (!muiTen.visible) return;
-  const M = new THREE.Matrix4();
-  for (let k = 0; k < 9; k++) { const p = diem(Math.ceil(toi.i / 3) * 3 + 3 + k * 3); muiTen.setMatrixAt(k, M.makeRotationY(-p[3]).setPosition(p[0], .04 + caoPho(p[0],p[1],p[3]), p[1])); }
-  muiTen.instanceMatrix.needsUpdate = true;
-  muiTen.material.opacity = .8 + (giamDong ? 0 : Math.sin(t / 160) * .15);
+  const dauMoi=Math.ceil(toi.i/3)*3;
+  if(dauMoi!==luaMuiTen){
+    const M=tranMuiTen??=new THREE.Matrix4();
+    luaMuiTen=dauMoi;
+    for(let k=0;k<9;k++){
+      const p=diem(dauMoi+3+k*3);
+      muiTen.setMatrixAt(k,M.makeRotationY(-p[3]).setPosition(p[0],.04+caoPho(p[0],p[1],p[3]),p[1]));
+    }
+    muiTen.instanceMatrix.needsUpdate=true;
+  }
+  muiTen.material.opacity=.8+(giamDong?0:Math.sin(t/160)*.15);
 }
 
 function bayChim(t) {

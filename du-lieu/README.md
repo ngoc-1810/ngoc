@@ -63,4 +63,4 @@ Nằm trong `tro-choi/co-chien`. Sửa game ở `D:\gameAOE` rồi chạy `node 
 
 ## Nguồn ảnh mẫu
 
-Ảnh HexGL (BKcore) và Tower Game (iamkun) chụp từ bản chơi trên web. Ảnh Mindustry, LocalSend, VLC, Sodium và Iris chụp từ trang chính thức của từng dự án. Thay nội dung của bạn vào thì xóa các ảnh này.
+Ảnh HexGL (BKcore) và Tower Game (iamkun) chụp từ bản chơi trên web. Ảnh LocalSend, VLC, Sodium và Iris chụp từ trang chính thức của từng dự án. Thay nội dung của bạn vào thì xóa các ảnh này.

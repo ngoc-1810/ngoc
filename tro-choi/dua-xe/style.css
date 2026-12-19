@@ -52,16 +52,6 @@ body:not(.co-con) .p-con, body:not(.co-tro) .p-tro, body[data-lai="auto"] .p-so 
 #lon { inset: 26% 0 auto; text-align: center; font: 700 clamp(3rem, 12vw, 7rem)/1 var(--so); pointer-events: none; }
 #nhac { left: 50%; bottom: 1.5rem; translate: -50%; width: max-content; max-width: 92vw; padding: .5rem 1rem; border-radius: .625rem; background: var(--nen); font-weight: 600; text-align: center; pointer-events: none; }
 #nhac:empty { display: none; }
-#dong-ho { right: 1.25rem; bottom: 1.25rem; width: 12rem; height: 12rem; display: grid; justify-items: center; border-radius: 50%; background: var(--nen); }
-#dong-ho > * { position: absolute; }
-#dong-ho svg { inset: 0; }
-#dong-ho path { fill: none; stroke-width: 11; stroke: rgb(188 217 239 / .2); }
-#dong-ho .do { stroke: #ff5a4a; stroke-dasharray: 8 100; stroke-dashoffset: -92; }
-#dong-ho #kim { stroke: var(--bien); stroke-dasharray: 0 200; }
-#dong-ho.cat #kim { stroke: #ff5a4a; }
-#toc { top: 35%; font: 700 4.25rem/1 var(--so); font-variant-numeric: tabular-nums; }
-#dong-ho span { top: 70%; color: var(--mo); font-size: .875rem; }
-#so { top: 16%; color: #ffd66b; font: 700 2rem/1 var(--so); }
 
 dialog { margin: auto; width: min(24rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid var(--vien); border-radius: 1rem; background: #08243a; color: inherit; }
 dialog::backdrop { background: rgb(2 10 18 / .55); }
@@ -110,9 +100,6 @@ dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   #nut [data-phim="ve"] { right: calc(var(--p) + 5rem); bottom: calc(var(--d) + 4.75rem); }
   #phim-lai { display: none; }
   #ban-do { width: 6.5rem; height: 6.5rem; right: 1rem; }
-  #dong-ho { width: 8.5rem; height: 8.5rem; right: 1rem; bottom: auto; top: calc(var(--tren) + 7.25rem); }
-  #toc { font-size: 3rem; }
-  #so { font-size: 1.5rem; }
   #nhac { bottom: 13.5rem; font-size: .9375rem; }
 }
 @media (pointer: coarse) and (orientation: portrait) {
@@ -122,8 +109,6 @@ dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   #gio i { display: block; }
 }
 @media (pointer: coarse) and (orientation: landscape) {
-  #dong-ho { right: calc(max(1rem, env(safe-area-inset-right)) + 10.25rem); top: auto; bottom: .75rem; width: 7.5rem; height: 7.5rem; }
-  #toc { font-size: 2.5rem; }
   #nhac { bottom: auto; top: calc(var(--tren) + 3rem); }
   #lon { top: 32%; }
 }
@@ -139,13 +124,10 @@ dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
  #che-do{display:none}
  #hud #pho{max-width:115px}
 }
-.tren-xe #dong-ho{display:none}
 @media(pointer:fine){
  body.tren-xe:not(.gara) #nhac{bottom:auto;top:calc(var(--tren) + 3rem)}
 }
 
-/* Bảng LCD mới không chồng đồng hồ tròn cũ. */
-body:not(.gara) #dong-ho { display:none; }
 body:not(.gara) #nhac { bottom: 7.4rem; }
 .duong-uot #man { filter:saturate(.79) contrast(.97); }
 #tuy-chon-hinh .mo-phong-mat-duong { display:block; margin:.6rem 0; }

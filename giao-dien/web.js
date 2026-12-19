@@ -7,6 +7,10 @@ const el = (tag, props, ...children) => {
 };
 
 const cacMuc = [];
+const traMuc = new Map();
+const boDau = chu => chu.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
+const NHOM_GAME = [["", "Tất cả"], ["dua-xe", "Đua xe"], ["chien-thuat", "Chiến thuật"], ["ban", "Cờ & bài"], ["phan-xa", "Phản xạ"]];
+const tenNhomGame = new Map(NHOM_GAME);
 // Các file trong du-lieu gọi hai hàm này. kieu: "danh-sach", "meo", không ghi thì là thẻ ảnh.
 function themMuc(muc, danhSach) {
   cacMuc.push({ kieu: "the", ...muc, danhSach });
@@ -31,6 +35,8 @@ async function napDuLieu() {
     for (const item of muc.danhSach) {
       item.id = `${file}/${item.ten}`;
       item.kieu = muc.kieu;
+      item.tim = boDau(`${item.ten} ${item.nhan || ""} ${muc.ten} ${tenNhomGame.get(item.nhomGame)||""} ${item.moTa||""}`);
+      traMuc.set(item.id, {item,muc});
       if (item.anh) item.anh = `anh/${file}/${item.anh}`;
       item.anhThem = item.anhThem?.map(anh => `anh/${file}/${anh}`);
     }
@@ -94,7 +100,6 @@ const cacBuoc = item => el("ol", { className: "cac-buoc" }, ...item.cachLam.map(
   return li;
 }));
 
-const NHOM_GAME = [["", "Tất cả"], ["dua-xe", "Đua xe"], ["chien-thuat", "Chiến thuật"], ["ban", "Cờ & bài"], ["phan-xa", "Phản xạ"]];
 let nhomGame = "";
 const idGanDay = "webshare.game.ganday.v1";
 let gameGanDay = [];
@@ -171,9 +176,6 @@ const HINH_MUC = {
   "meo-vat": "M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.5.500-.5 1.500-.5 3H9c0-1.500 0-2.500-.5-3Z",
 };
 
-// "Cờ vua" và "co vua" phải tìm ra như nhau.
-const boDau = chu => chu.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
-
 let mayDangLoc = "";
 function hienBoLoc() {
   const tatCa = cacMuc.flatMap(muc => muc.danhSach);
@@ -197,18 +199,14 @@ const theoDoiMuc = new IntersectionObserver(ds => {
 }, { rootMargin: "-25% 0px -70%" });
 
 function hienThi() {
-  const tu = boDau($("tim").value.trim());
-  const khop = (item, muc) => {
-    const tag = NHOM_GAME.find(([k])=>k===item.nhomGame)?.[1]||"";
-    const nd = boDau(`${item.ten} ${item.nhan || ""} ${muc.ten} ${tag} ${item.moTa||""}`);
-    return tu.split(/\s+/).every(v=>nd.includes(v)) && (!mayDangLoc || cacMay(item).includes(mayDangLoc));
-  };
+  const tu = boDau($("tim").value.trim()).split(/\s+/).filter(Boolean);
+  const khop = item => tu.every(v=>item.tim.includes(v)) && (!mayDangLoc || cacMay(item).includes(mayDangLoc));
   const khoi = [];
   for (const muc of cacMuc) {
-    const quaTim = muc.danhSach.filter(item => khop(item, muc));
+    const quaTim = muc.danhSach.filter(khop);
     const game=muc.id==="game"&&!muc.loi;
     const danhSach=game&&nhomGame?quaTim.filter(item=>item.nhomGame===nhomGame):quaTim;
-    if (muc.gioiThieu || (!danhSach.length && !(game&&quaTim.length) && (tu || mayDangLoc || muc.danhSach.length))) continue;
+    if (muc.gioiThieu || (!danhSach.length && !(game&&quaTim.length) && (tu.length || mayDangLoc || muc.danhSach.length))) continue;
     khoi.push(el("section", { id: muc.id, className: muc.kieu || "" },
       el("div", { className: "dau-muc" }, ...(HINH_MUC[muc.id] ? [bieuTuong(HINH_MUC[muc.id])] : []), el("h2", {}, muc.ten), ...chuNho(muc.moTa)),
       ...(game?[thanhGame(muc,danhSach.length)]:[]),noiDungMuc(muc, danhSach)));
@@ -219,10 +217,10 @@ function hienThi() {
   document.querySelectorAll("section").forEach(muc => theoDoiMuc.observe(muc));
 }
 
-const itemDangXem = () => {
+const mucDangXem = () => {
   let id = location.hash.slice(1);
   try { id = decodeURIComponent(id); } catch {}
-  return cacMuc.flatMap(muc => muc.danhSach).find(item => item.id === id);
+  return traMuc.get(id);
 };
 
 function nutGui(item) {
@@ -238,9 +236,9 @@ function nutGui(item) {
 // Mỗi mục mở ra một trang riêng (#game/co-chien, #meo-vat/...) để dễ xem, dễ thao tác và gửi thẳng cho bạn bè.
 let viTriCuon = 0;
 function moChiTiet() {
-  const item = itemDangXem();
-  if (!item) return dongChiTiet();
-  const muc = cacMuc.find(m => m.danhSach.includes(item));
+  const trang = mucDangXem();
+  if (!trang) return dongChiTiet();
+  const {item,muc} = trang;
   const chu = el("div", { className: "detail" }, el("h2", { id: "chi-tiet-ten" }, item.ten), ...chuNho(item.nhan));
   const nut = el("div", { className: "actions" });
   if (item.trangHuongDan) nut.append(nutLink("Mở trang AdGuard DNS", item.trangHuongDan, 0));
@@ -267,7 +265,8 @@ function moChiTiet() {
 
 function dongChiTiet() {
   if ($("chi-tiet-trang").hidden) return;
-  if (itemDangXem()) history.replaceState(null, "", location.pathname + location.search);
+  const trang=mucDangXem();
+  if (trang) history.replaceState(null, "", location.pathname + location.search + "#" + trang.muc.id);
   $("chi-tiet-trang").hidden = true;
   $("bia").hidden = false;
   $("trang").hidden = false;

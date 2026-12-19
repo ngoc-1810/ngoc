@@ -42,16 +42,15 @@
 <script>
   const games = new Map([
     ["hexgl", ["HexGL", "https://hexgl.bkcore.com/play/"]],
-    ["tower", ["Tower Game", "https://iamkun.github.io/tower_game/"]],
-    ["mindustry", ["Mindustry Classic", "https://itch.io/embed-upload/1597847", "https://anuke.itch.io/mindustry-classic"]]
+    ["tower", ["Tower Game", "https://iamkun.github.io/tower_game/"]]
   ]);
   const game = games.get(new URLSearchParams(location.search).get("game"));
   const cho = document.querySelector("#loi");
   if (game) {
-    const [name, url, original = url] = game;
+    const [name, url] = game;
     document.title = document.querySelector("strong").textContent = name;
     const source = document.querySelector("#source");
-    source.href = original; source.hidden = false;
+    source.href = url; source.hidden = false;
     const san = document.querySelector(".san");
     const frame = document.createElement("iframe");
     frame.title = name;

@@ -54,10 +54,22 @@
         <button id="touch-cancel" type="button">Hủy</button>
         <span id="touch-help" aria-live="polite">Chạm chọn · Kéo để xem</span>
       </div>
+      <div id="touch-groups" role="group" aria-label="Nhóm điều khiển nhanh">
+        <button id="group-save" type="button" aria-pressed="false" aria-label="Lưu nhóm đang chọn">Lưu nhóm</button>
+        <button type="button" data-group="1">1</button>
+        <button type="button" data-group="2">2</button>
+        <button type="button" data-group="3">3</button>
+      </div>
       <div id="tactics" hidden>
         <button id="advance" title="Vừa tiến vừa đánh (A)">⚔ Tiến công <kbd>A</kbd></button>
         <button id="patrol" type="button" aria-pressed="false" title="Tuần tra qua lại (P)">Tuần tra <kbd>P</kbd></button>
         <button id="halt">Dừng <kbd>X</kbd></button>
+        <select id="stance" aria-label="Thế quân" title="Chọn cách quân phản ứng khi không có lệnh">
+          <option value="" disabled>Thế quân</option>
+          <option value="active">Chủ động</option>
+          <option value="hold">Giữ vị trí</option>
+          <option value="passive">Không tự đánh</option>
+        </select>
         <select id="shape" aria-label="Đội hình">
           <option value="compact">Cụm sát</option><option value="line">Hàng ngang</option><option value="loose">Giãn cách</option>
         </select>

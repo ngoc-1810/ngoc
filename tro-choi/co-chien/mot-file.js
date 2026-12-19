@@ -1,6 +1,7 @@
-// Made by dua-len-webshare.mjs, do not edit.
+// Tạo bằng tao-ban-offline.mjs. Không sửa tệp sinh tự động này.
 (async () => {
 'use strict';
+// rules.js: giữ kích thước bản đồ N là liên kết sống dùng chung.
 // Game data used by both the server simulation and the browser.
 
 // The map is N x N tiles. Matches differ in size, so whoever works on one calls setSize first.
@@ -8,7 +9,7 @@ let N = 72;
 const setSize = n => { N = n; };
 const sizeFor = (players, map) => (players < 3 ? 72 : players < 5 ? 96 : 120) + (map === 'land' ? 0 : 24);
 const TICK = 0.1; // real seconds between server steps
-const SPEED = 1.5; // game seconds per real second
+const SPEED = 1.0; // game seconds per real second (classic slow AOE pace)
 const POP_MAX = 50;
 const QUEUE_MAX = 10;
 const CARRY = 10;
@@ -27,7 +28,6 @@ const MODES = {
   rich: { name: 'Nhiều tài nguyên', stock: { f: 1000, w: 1000, g: 500, s: 500 } },
   death: { name: 'Tử chiến', stock: { f: 20000, w: 20000, g: 10000, s: 5000 } },
 };
-
 const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo' };
 const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó'];
 
@@ -279,11 +279,12 @@ function reveal(grid, e, los = e.l ?? (UNITS[e.t] || BUILDINGS[e.t]).los) {
     for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(N, cx + r); x++)
       if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) grid[y * N + x] = 1;
 }
-
-const may_chu = { SERVER: '' }; // friends play online, a file on disk only plays against computers
-const ai = await (async () => {
+const __cc_rules = { setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, COOLDOWN, SEATS, WILD, HOLD, CARGO, GOODS, MODES, MAPS, LEVELS, AGES, UNITS, BUILDINGS, RES, bag, TECHS, CIVS, stats, price, item, NOT_OURS, refuse, shoreFits, reveal };
+const __cc_may_chu = { SERVER: '' }; // Bản file:// chỉ chơi với máy.
+const __cc_ai = (() => {
+// ai.js
+const { UNITS, BUILDINGS, TECHS, WILD, AGES, QUEUE_MAX, refuse, shoreFits } = __cc_rules;
 // Computer player. It gives the same orders a person could, through Game.command.
-
 
 // By level: villagers wanted, soldiers in a wave, ticks between two thoughts about money, sides of the army.
 const LEVEL = [
@@ -393,7 +394,14 @@ function think(g, p, level) {
     if (u) send(u);
   }
 
-  // ---------- money: villagers, then the next age, then upgrades and soldiers ----------
+  // ---------- money: market exchange, villagers, next age, upgrades and soldiers ----------
+  const hasMarket = g.finished(p).has('market');
+  if (hasMarket) {
+    const buyCost = me.tech.has('gold2') ? 100 : 130;
+    if (me.g < 150 && me.f > 600) order({ c: 'trade', side: 'sell', k: 'f' });
+    else if (me.g < 150 && me.w > 600) order({ c: 'trade', side: 'sell', k: 'w' });
+    else if (AGES[me.age + 1] && me.f < (AGES[me.age + 1].cost.f || 0) && me.g >= buyCost + 200) order({ c: 'trade', side: 'buy', k: 'f' });
+  }
   const done = blds.filter(b => b.p === 1 && b.queue.length < (level ? 2 : 1) && b.queue.length < QUEUE_MAX);
   const ageing = blds.some(b => b.queue.includes('age')), aim = AGES[me.age + 1];
   const saving = aim && !ageing && !missing && men.length >= folk[me.age] * 0.7 && me.age < 1 + level;
@@ -437,14 +445,15 @@ function think(g, p, level) {
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
   go(navy, 3);
 }
-
 return { think };
 })();
-const sim = await (async () => {
+const __cc_sim = (() => {
+// sim.js
+const { setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, CARGO, COOLDOWN, HOLD, WILD, GOODS, MODES, UNITS, BUILDINGS, TECHS, RES, bag, stats, item, price, refuse, shoreFits, reveal } = __cc_rules;
+const { think } = __cc_ai;
 // One match. The server owns the only real copy; browsers just draw what view() sends them.
 
-const { think } = ai;
-
+const STANCES = new Set(['active','hold','passive']);
 const TOUCH = 0.8; // how close hands and clubs must be, in tiles
 const SPEAR = 3; // how far villagers throw spears when hunting
 // Half of the room a unit takes; people take 0.28.
@@ -860,6 +869,8 @@ class Game {
     }
     if (!t || t.t === 'artifact' || this.allied(t.o, u.o) || (u.o !== WILD && !t.w && !this.sees(u.o, t))) return this.give(u, null);
     o.reach = prey ? SPEAR : d.range || TOUCH;
+    // Giữ vị trí: bỏ mục tiêu ra khỏi tầm, không tự chạy đuổi.
+    if (o.stand && gap(u.x,u.y,t) > o.reach) return this.give(u,null);
     const r = this.walk(u, t, o.reach, dt);
     if (r < 0 && (o.fails = (o.fails || 0) + 1) > 3) {
       u.nap = this.tick + 30;
@@ -896,7 +907,10 @@ class Game {
     if (t.t === 'gazelle') {
       const run = (a, b) => Math.floor(Math.min(N - 2, Math.max(1, a + (a - b) * 2 + this.rnd(5) - 2)));
       this.march([t], run(t.x, from.x), run(t.y, from.y));
-    } else if (!t.w && !from.w && (t.o === WILD || (from.o === WILD && !t.order && own.atk))) this.give(t, { k: 'attack', id: from.id });
+    } else if (!t.w && !from.w && (t.o === WILD || (from.o === WILD && !t.order && own.atk && t.stance !== 'passive'))) {
+      if (t.stance !== 'hold' || gap(t.x,t.y,from) <= (own.range || TOUCH))
+        this.give(t, { k: 'attack', id: from.id, auto: t.o !== WILD, stand: t.stance === 'hold' });
+    }
   }
 
   // Priests: win over an enemy, or heal a friend.
@@ -1086,9 +1100,10 @@ class Game {
         if (enemy) this.give(u, { k: 'attack', id: enemy.id, auto: true, resume: o });
       }
       // Idle soldiers look for a fight, and leave a building alone when someone shows up.
-      if (u.o !== WILD && u.t !== 'villager' && this.st(u.o, u.t).atk && this.tick >= u.nap && (this.tick + u.id) % 5 === 0 && (!o || (o.auto && this.blds.has(o.id)))) {
-        const e = this.foe(u, this.st(u.o, u.t).los);
-        if (e && (!o || !e.w)) this.give(u, { k: 'attack', id: e.id, auto: true, resume: o?.resume });
+      if (u.o !== WILD && u.stance !== 'passive' && u.t !== 'villager' && this.st(u.o, u.t).atk && this.tick >= u.nap && (this.tick + u.id) % 5 === 0 && (!o || (o.auto && this.blds.has(o.id)))) {
+        const stand = u.stance === 'hold' && !o?.resume;
+        const d = this.st(u.o, u.t), e = this.foe(u, stand ? d.range || TOUCH : d.los);
+        if (e && (!o || !e.w)) this.give(u, { k: 'attack', id: e.id, auto: true, stand, resume: o?.resume });
       }
       const current = u.order;
       if (current) this[current.k](u, current, dt);
@@ -1225,6 +1240,11 @@ class Game {
       const t = own.queue.pop();
       this.pay(p, price(t, me), 1);
       if (!own.queue.length) own.qt = 0;
+    } else if (m.c === 'stance' && STANCES.has(m.stance)) {
+      for (const u of mine) if (u.t !== 'villager' && this.st(u.o,u.t).atk) {
+        u.stance = m.stance;
+        if (u.order?.auto && !u.order.resume) this.give(u,null);
+      }
     } else if (m.c === 'stop') for (const u of mine) this.give(u, null);
     else if (m.c === 'del' && own?.o === p && own.t !== 'artifact') {
       const cost = own.p < 1 ? price(own.t, me) : {};
@@ -1236,6 +1256,20 @@ class Game {
       me[m.k] -= 100;
       this.players[m.to][m.k] += me.tech.has('gold2') ? 100 : 75;
       this.events.push({ k: 'gift', o: p, to: m.to, g: m.k, x: 0, y: 0 });
+    } else if (m.c === 'trade' && (m.side === 'buy' || m.side === 'sell') && (m.k === 'f' || m.k === 'w' || m.k === 's')) {
+      // Market exchange: trade food, wood, or stone with gold; coins technology improves the rate.
+      if (!this.finished(p).has('market')) return;
+      const fair = me.tech.has('gold2');
+      if (m.side === 'sell') {
+        if (me[m.k] < 100) return;
+        me[m.k] -= 100;
+        me.g += fair ? 100 : 75;
+      } else {
+        const cost = fair ? 100 : 130;
+        if (me.g < cost) return;
+        me.g -= cost;
+        me[m.k] += 100;
+      }
     } else if (m.c === 'resign') { this.quit(p); this.judge(); }
   }
 
@@ -1313,7 +1347,7 @@ class Game {
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
       u: show(this.units).map(u => ({
         id: u.id, o: u.o, t: u.t, x: round(u.x), y: round(u.y), hp: Math.ceil(u.hp), m: Math.ceil(this.st(u.o, u.t).hp), a: u.act, f: u.f, ...far(u),
-        ...(u.o === p && { route: route(u), ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
+        ...(u.o === p && { route: route(u), stance: u.stance || 'active', ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
       })),
       b: show(this.blds).map(b => ({
         id: b.id, o: b.o, t: b.t, x: b.x, y: b.y, hp: Math.ceil(b.hp), m: Math.ceil(this.st(b.o, b.t).hp), p: Math.floor(b.p * 100) / 100, ...far(b),
@@ -1338,13 +1372,13 @@ class Game {
     return { k: 'start', p, size: this.size, mode, map, players, water: this.water.join(''), seen: seen.join(''), res: [...known.values()] };
   }
 }
-
 return { Game };
 })();
-const rooms = await (async () => {
+const __cc_rooms = (() => {
+// rooms.js
+const { Game } = __cc_sim;
+const { TICK, SEATS, CIVS, MODES, MAPS, AGES, LEVELS } = __cc_rules;
 // Lobbies and matches. The server runs this for everyone, local.js runs it inside the page for a match against computers.
-const { Game } = sim;
-
 
 const GRACE = 60_000; // ms a player may stay disconnected before losing
 // shortcut: rooms live in this process's memory, move them out when one server is not enough
@@ -1357,7 +1391,14 @@ const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.to
 const rooms = new Map();
 const send = (ws, m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const tell = (room, m) => room.seats.forEach(s => send(s.ws, m));
-const newCode = () => hex(4);
+function newCode() {
+  // Keep the eight-character save format and reserve codes of previous games.
+  let code;
+  do {
+    code = String(10000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000000);
+  } while (rooms.has(code) || store.read(code, 'save') || store.read(code, 'replay'));
+  return code;
+}
 const hostOf = room => room.seats.find(s => s.token);
 
 // ---------- saved matches and replays ----------
@@ -1430,6 +1471,7 @@ function say(room, seat, m) {
 function play(room, seat, m) {
   const { game } = room, p = room.seats.indexOf(seat);
   if (room.replay) { if (m.c === 'speed' && [0, 1, 2, 4, 8].includes(m.n)) room.speed = m.n; return; }
+  if (m.c === 'pace' && [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5].includes(m.n)) { room.pace = m.n; return; }
   if (room.over) return;
   if (m.c === 'pause') { room.paused = !room.paused; room.loaded = false; return tell(room, { k: 'say', from: -1, text: `${seat.name} ${room.paused ? 'tạm dừng' : 'cho chạy tiếp'}.` }); }
   if (m.c === 'save') {
@@ -1521,7 +1563,11 @@ function advance(room) {
     return;
   }
   away.forEach((ms, p) => { if (ms > GRACE && !game.players[p].out) input(room, p, { c: 'resign' }); });
-  game.step();
+  room.acc = (room.acc ?? 0) + (room.pace ?? 1);
+  while (room.acc >= 1 && game.winner === null) {
+    game.step();
+    room.acc -= 1;
+  }
   const gone = away.map((ms, p) => ({ p, left: Math.ceil((GRACE - ms) / 1000) })).filter((e, p) => away[p] && !game.players[p].out);
   seats.forEach((s, p) => { if (s.ws) send(s.ws, { ...game.view(p), away: gone.length ? gone : undefined, tick: game.tick }); });
   room.over = game.winner !== null; // only after everyone was told
@@ -1544,12 +1590,12 @@ setInterval(() => {
     }
   }
 }, TICK * 1000);
-
 return { store, welcome };
 })();
-const art = await (async () => {
+const __cc_art = (() => {
+// art.js
+const { BUILDINGS, UNITS } = __cc_rules;
 // All graphics are drawn by code, so the game ships no image files.
-
 
 const TEAM = ['#2f6fd8', '#d4382c', '#3f9a3a', '#e0b52c', '#8a4bc2', '#e2762a', '#1fa3a3', '#93908a', '#d85a9a', '#6c8b2c', '#c9a46a']; // the last one is for animals
 const R = 2; // sprites are drawn at double size to stay sharp when zoomed in
@@ -2679,12 +2725,13 @@ function icon(t, o = 0) {
   }
   return icons.get(key);
 }
-
 return { TEAM, iso, blit, solid, building, site, nature, FRAMES, unit, ground, icon };
 })();
-const openLocal = async () => {
+let __cc_localPromise;
+const __cc_openLocal = () => __cc_localPromise ??= (async () => {
+// local.js
+const { welcome, store } = __cc_rooms;
 // A match against computers without a server: the rooms run in this page and saves go to the browser's database.
-const { welcome, store } = rooms;
 
 const db = await new Promise(done => {
   const open = indexedDB.open('co-chien', 1);
@@ -2716,13 +2763,13 @@ async function localSocket(code) {
   setTimeout(() => page.onopen());
   return page;
 }
-
 return { localSocket };
-};
-await (async () => {
-
-const { SERVER } = may_chu;
-const { TEAM, FRAMES, iso, blit, solid, building, site, nature, unit, ground, icon } = art;
+})();
+(() => {
+// client.js
+const { setSize, TICK, POP_MAX, SEATS, WILD, CARGO, GOODS, AGES, MODES, MAPS, LEVELS, UNITS, BUILDINGS, TECHS, CIVS, RES, NOT_OURS, stats, item, price, refuse, shoreFits, reveal } = __cc_rules;
+const { SERVER } = __cc_may_chu;
+const { TEAM, FRAMES, iso, blit, solid, building, site, nature, unit, ground, icon } = __cc_art;
 
 const $ = id => document.getElementById(id);
 const cv = $('view'), g = cv.getContext('2d', { alpha: false }), mg = $('map').getContext('2d');
@@ -2815,7 +2862,7 @@ const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 
 async function connect(hello) {
   $('join').hidden = $('start').hidden = true;
-  ws = local ? await (await openLocal()).localSocket(hello.room) : new WebSocket(SERVER);
+  ws = local ? await (await __cc_openLocal()).localSocket(hello.room) : new WebSocket(SERVER);
   ws.onopen = () => send(hello);
   ws.onmessage = e => { const m = JSON.parse(e.data); ON[m.k](m); };
   ws.onclose = e => {
@@ -2885,6 +2932,9 @@ const ON = {
     for (let i = 0; i < N * N; i++) seen[i] = +m.seen[i];
     for (const r of m.res) res.set(r.id, r);
     sel = [];
+    for (const key of Object.keys(groups)) delete groups[key];
+    datLuuNhom(false);
+    $('touch-groups').hidden = watching;
     fx = [];
     live = fresh = true;
     aimAttack(false);
@@ -2925,6 +2975,7 @@ function apply(s) {
       if (u.o === me) alarm(u);
       battleSound('hit', u);
       fx.push({ k: 'hit', x: u.x, y: u.y, at: now });
+      fx.push({ k: 'dmg', x: u.x, y: u.y, v: was.hp - u.hp, at: now });
     }
     if (u.o === me && !was && !fresh) SOUND.ready();
     units.set(u.id, u);
@@ -2932,7 +2983,10 @@ function apply(s) {
   for (const id of units.keys()) if (!ids.has(id)) units.delete(id);
   for (const b of s.b) {
     const was = blds.get(b.id);
-    if (b.o === me && was && b.hp < was.hp) alarm(b);
+    if (was && b.hp < was.hp) {
+      if (b.o === me) alarm(b);
+      fx.push({ k: 'dmg', x: b.x + BUILDINGS[b.t].w / 2, y: b.y + BUILDINGS[b.t].w / 2, v: was.hp - b.hp, at: now });
+    }
     if (b.o === me && was?.p < 1 && b.p === 1) SOUND.ready();
     blds.set(b.id, b);
   }
@@ -3148,7 +3202,7 @@ function drawBuilding(b, now) {
   if (h > 2) g.drawImage(s.c, 0, (s.c.height * (s.h - h)) / s.h, s.c.width, (s.c.height * h) / s.h, x - s.ax, y - s.ay + s.h - h, s.w, h);
 }
 
-const LASTS = { hit: 300, die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
+const LASTS = { hit: 300, dmg: 700, die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
 function drawEffect(e, now) {
   const k = (now - e.at) / LASTS[e.k], [x, y] = iso(e.x, e.y);
   if (e.k === 'hit') {
@@ -3169,6 +3223,18 @@ function drawEffect(e, now) {
     g.restore();
   }
   if (e.k === 'mark') ring(x, y, 18 * (1 - k), e.color);
+  if (e.k === 'dmg') {
+    g.save();
+    g.globalAlpha = Math.max(0, 1 - k * k);
+    g.font = 'bold 13px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(0,0,0,0.75)';
+    g.fillStyle = e.v >= 20 ? '#ff6b4a' : '#ffe680';
+    g.strokeText('-' + e.v, x, y - 28 - k * 26);
+    g.fillText('-' + e.v, x, y - 28 - k * 26);
+    g.restore();
+  }
   if (e.k === 'holy') for (const d of [0, 0.25]) ring(x, y - k * 40, 22 * Math.max(0, 1 - k + d), '#ffe680');
   if (e.k === 'shot') {
     const [tx, ty] = iso(e.tx, e.ty), from = e.h ? 80 : 20, at = p => [x + (tx - x) * p, y - from + (ty - 12 - y + from) * p - Math.sin(p * Math.PI) * 22];
@@ -3475,6 +3541,13 @@ function commands() {
   for (const [t, d] of Object.entries(TECHS))
     if (d.at === b.t && !stock.tech.has(t) && !busy.has(t) && (!d.needs || stock.tech.has(d.needs)) && d.age <= stock.age + 1)
       list.push({ ...make(t, { ...d, key: '▲' }, d.name, () => train(t)), pic: d.pic });
+  if (b.t === 'market') {
+    const fair = stock.tech.has('gold2'), sellGold = fair ? 100 : 75, buyGold = fair ? 100 : 130;
+    for (const k of ['f', 'w', 's']) {
+      list.push({ t: `sell-${k}`, pic: k, key: '−', text: `Bán 100 ${GOODS[k]} → ${sellGold} vàng`, why: stock[k] < 100 ? `Thiếu ${GOODS[k]}` : '', run: () => send({ c: 'trade', side: 'sell', k }) });
+      list.push({ t: `buy-${k}`, pic: k, key: '+', text: `Mua 100 ${GOODS[k]} (${buyGold} vàng)`, why: stock.g < buyGold ? 'Thiếu vàng' : '', run: () => send({ c: 'trade', side: 'buy', k }) });
+    }
+  }
   if (b.t === 'tc' && AGES[stock.age + 1] && !b.q.includes('age')) list.push(make('age', AGES[stock.age + 1], 'Lên ' + AGES[stock.age + 1].name, () => train('age')));
   return list.filter(c => c.why !== NOT_OURS);
 }
@@ -3524,6 +3597,7 @@ $('all-army').onclick = () => {
 };
 function hud() {
   if (!stock) return;
+  veNhomCham();
   for (const k of 'fwgs') $(k).textContent = stock[k];
   $('pop').textContent = `${stock.pop}/${stock.cap}`;
   $('pop').parentElement.style.setProperty('--capacity', Math.min(100,100*stock.pop/Math.max(1,stock.cap))+'%');
@@ -3541,6 +3615,8 @@ function hud() {
     label.setAttribute('aria-label', GOODS[k] + ' ' + stock[k] + ', ' + jobs[k] + ' đang khai thác');
   }
   $('tactics').hidden = !hasArmy();
+  const stances = new Set(armySelected().map(id => units.get(id).stance || 'active'));
+  if (document.activeElement !== $('stance')) $('stance').value = stances.size === 1 ? [...stances][0] : '';
   if ((advancing || patrolling) && $('tactics').hidden) aimAttack(false);
   $('advance').setAttribute('aria-pressed', String(advancing));
   $('rally').hidden = !production();
@@ -3571,6 +3647,7 @@ function hud() {
     d.range > 0 && `Tầm ${d.range}`,
     e.load && `Chở ${e.load.length}/${CARGO}`,
     (d.arm || d.prc) && `Giáp ${d.arm || 0}/${d.prc || 0}`,
+    d.bonus && `Khắc ${Object.entries(d.bonus).map(([k, v]) => `${({ inf: 'bộ', arch: 'cung', cav: 'kỵ', siege: 'máy', priest: 'thầy tu', wall: 'tường', tower: 'chòi' }[k] || k)} +${v}`).join(', ')}`,
     e.c && e.n ? `Đang mang ${e.n} ${GOODS[e.c]}` : '',
     (res.has(e.id) || e.t === 'farm') && e.n ? `Còn ${e.n} ${GOODS[RES[e.t].gives]}` : '',
     e.p < 1 && 'Đang xây',
@@ -3589,12 +3666,21 @@ function production() {
   return !watching && sel.length === 1 && b?.o === me && b.p === 1 && Object.values(UNITS).some(d => d.from === b.t);
 }
 
-function hasArmy() {
-  return !watching && sel.some(id => {
+function armySelected() {
+  return watching ? [] : sel.filter(id => {
     const u = units.get(id);
     return u?.o === me && u.t !== 'villager' && UNITS[u.t].atk;
   });
 }
+const hasArmy = () => armySelected().length > 0;
+$('stance').onchange = ({ target }) => {
+  const ids=armySelected(), stance=target.value;
+  if (ids.length && stance) {
+    send({ c:'stance', ids, stance });
+    toast('Thế quân: ' + target.selectedOptions[0].textContent);
+  }
+  target.blur();
+};
 
 function aimAttack(value) {
   advancing = value;
@@ -3638,7 +3724,20 @@ $('info').onclick = e => {
 $('idle').onclick = nextIdle;
 $('pause').onclick = () => send({ c: 'pause' });
 $('save').onclick = () => send({ c: 'save' });
+const fsBtn = $('fullscreen');
+if (fsBtn) {
+  fsBtn.onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  };
+  document.addEventListener('fullscreenchange', () => {
+    fsBtn.textContent = document.fullscreenElement ? '🗗' : '⛶';
+    fsBtn.title = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình (F11)';
+  });
+}
 $('speed').onclick = e => { if (e.target.dataset.n) send({ c: 'speed', n: +e.target.dataset.n }); };
+const paceSel = $('pace');
+if (paceSel) paceSel.onchange = () => { send({ c: 'pace', n: +paceSel.value }); paceSel.blur(); };
 let giftTo = 0;
 $('who').onclick = e => {
   const b = e.target.closest('button');
@@ -3735,7 +3834,7 @@ $('touch-order').onclick = () => {
   datLenhCham(!lenhCham);
 };
 $('touch-cancel').onclick = () => {
-  placing = null; aimAttack(false); datLenhCham(false);
+  placing = null; aimAttack(false); datLenhCham(false); datLuuNhom(false);
 };
 function diemCham(e) { return { x: e.clientX, y: e.clientY }; }
 function phongTai(x, y, tyLe, xMoi = x, yMoi = y) {
@@ -3868,6 +3967,52 @@ $('map').onpointerdown = $('map').onpointermove = e => {
   else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w), null, e.shiftKey);
 };
 
+// Hai kiểu nhập dùng chung nhóm, chỉ giữ đối tượng của người chơi còn trong trận.
+let luuNhomCham = false;
+const nutNhomCham = [...$('touch-groups').querySelectorAll('[data-group]')];
+const doiTuongNhom = id => {
+  const e = units.get(id) || blds.get(id);
+  return e?.o === me ? e : null;
+};
+const nhomCon = digit => (groups[digit] || []).filter(doiTuongNhom);
+function veNhomCham() {
+  for (const b of nutNhomCham) {
+    const key = b.dataset.group, count = nhomCon(key).length;
+    const label = luuNhomCham ? 'Lưu vào nhóm ' + key : 'Gọi nhóm ' + key + (count ? ', ' + count + ' đối tượng' : ', trống');
+    if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label',label);
+    b.classList.toggle('has-group', Boolean(count));
+  }
+}
+function datLuuNhom(value) {
+  luuNhomCham=!!value;
+  $('group-save').setAttribute('aria-pressed',String(luuNhomCham));
+  veNhomCham();
+}
+function luuNhom(digit) {
+  const ids=sel.filter(doiTuongNhom);
+  if (!ids.length) { toast('Chọn quân, dân hoặc nhà của bạn trước', true); return; }
+  groups[digit]=ids;
+  toast('Đã lưu nhóm ' + digit);
+  veNhomCham();
+}
+function goiNhom(digit, baoTrong = false) {
+  const ids=nhomCon(digit);
+  if (!ids.length) { if (baoTrong) toast('Nhóm ' + digit + ' đang trống'); return; }
+  if (ids.join() === sel.join()) lookAt(doiTuongNhom(ids[0]));
+  choose(ids);
+}
+$('group-save').onclick = () => {
+  if (!live || watching) return;
+  if (!luuNhomCham && !sel.some(doiTuongNhom)) return toast('Chọn đối tượng trước rồi lưu nhóm',true);
+  datLuuNhom(!luuNhomCham);
+  if (luuNhomCham) toast('Chạm 1, 2 hoặc 3 để lưu');
+};
+for (const b of nutNhomCham) b.onclick = () => {
+  if (!live || watching) return;
+  if (luuNhomCham) { luuNhom(b.dataset.group); datLuuNhom(false); }
+  else goiNhom(b.dataset.group,true);
+};
+
 // Physical keys (e.code), because Vietnamese input methods change what the letters produce.
 addEventListener('keydown', e => {
   if ($('tech-guide')?.open) return;
@@ -3890,15 +4035,12 @@ addEventListener('keydown', e => {
   else if (e.code === 'Space' && lastAlarm && !e.target.matches('button')) { e.preventDefault(); [cam.x,cam.y] = lastAlarm; }
   else if (e.code === 'KeyH') {
     $('home-base').click();
-  } else if (digit && e.shiftKey) { groups[digit] = sel; toast('Đã lưu nhóm ' + digit); }
-  else if (digit) {
-    const ids = (groups[digit] || []).filter(get);
-    if (ids.length && ids.join() === sel.join()) lookAt(get(ids[0]));
-    if (ids.length) choose(ids);
-  } else use(commands().find(c => 'Key' + c.key === e.code));
+  } else if (digit && e.shiftKey) luuNhom(digit);
+  else if (digit) goiNhom(digit);
+  else use(commands().find(c => 'Key' + c.key === e.code));
 });
 addEventListener('keyup', e => held.delete(e.code));
-addEventListener('blur', () => { held.clear(); cham.clear(); mouse.on = false; datLenhCham(false); });
+addEventListener('blur', () => { held.clear(); cham.clear(); mouse.on = false; datLenhCham(false); datLuuNhom(false); });
 
 // ---------- first screen ----------
 
@@ -3987,7 +4129,5 @@ if (location.hash.length > 1) {
   if (!local && !SERVER) fail('Chưa có máy chủ để chơi cùng bạn bè.');
   else connect(code.startsWith('xem-') ? { c: 'watch', room: code.slice(4) } : { c: 'join', room: code, token: sessionStorage.getItem(code), ...self() });
 }
-
-return {  };
 })();
 })();

@@ -213,3 +213,33 @@ test('Tuần tra tiếp tục sau giao tranh, lưu được và dừng bằng l�
   lầnHai.step();
   assert.equal(lính.order,null);
 });
+
+test('Giữ vị trí bắn trong tầm nhưng không đuổi; không tự đánh vẫn nhận lệnh đánh', () => {
+  let g = field();
+  let bow = g.born(0,'bowman',24.5,34.5);
+  const foe = g.born(1,'villager',30.5,34.5), own = g.born(0,'villager',25.5,33.5);
+  g.command(0,{c:'stance',stance:'hold',ids:[bow.id,foe.id,own.id]});
+  assert.equal(foe.stance,undefined);
+  assert.equal(own.stance,undefined);
+  g.command(0,{c:'stance',stance:'unknown',ids:[bow.id]});
+  assert.equal(bow.stance,'hold');
+  const before=foe.hp;
+  for(let i=0;i<20;i++)g.step();
+  assert.equal(bow.x,24.5);
+  assert.equal(foe.hp,before);
+  foe.x=26.5;
+  for(let i=0;i<20;i++)g.step();
+  assert(foe.hp<before);
+  assert.equal(bow.x,24.5);
+  g.command(0,{c:'stance',stance:'passive',ids:[bow.id]});
+  const foeId = foe.id;
+  g=Game.load(g.save());bow=g.units.get(bow.id);
+  const health=g.units.get(foeId).hp;
+  for(let i=0;i<20;i++)g.step();
+  assert.equal(g.units.get(foeId).hp,health);
+  assert.equal(g.view(0).u.find(u=>u.id===bow.id).stance,'passive');
+  assert.equal(g.view(1).u.find(u=>u.id===bow.id)?.stance,undefined);
+  g.command(0,{c:'act',id:foeId,x:26,y:34,ids:[bow.id]});
+  for(let i=0;i<20;i++)g.step();
+  assert((g.units.get(foeId)?.hp??0)<health);
+});

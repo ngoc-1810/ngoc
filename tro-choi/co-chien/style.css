@@ -197,3 +197,10 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 }
 
 #patrol[aria-pressed=true] { color:#152e34; background:#84e4fc; outline:2px solid #def7ff; }
+#touch-groups { display:none; }
+@media (any-pointer:coarse) and (max-width:1020px) {
+  #touch-groups:not([hidden]) { display:grid; grid-template-columns:minmax(62px,1fr) repeat(3,minmax(34px,44px)); gap:3px; }
+  #touch-groups button { min-height:40px; margin:0; padding:2px; }
+  #touch-groups .has-group { border-color:#e5b951; color:#ffe3a5; }
+  #group-save[aria-pressed=true] { color:#211306; background:#ffd875; }
+}

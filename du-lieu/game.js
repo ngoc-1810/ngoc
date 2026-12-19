@@ -56,20 +56,6 @@ themMuc({
     },
   },
   {
-    ten: "Mindustry",
-    nhomGame: "chien-thuat",
-    nhan: "Thủ thành, xây nhà máy",
-    anh: "mindustry.jpg",
-    moTa: "Đào quặng, kéo băng chuyền nuôi tháp súng rồi chặn từng đợt quân địch. Chọn Chơi ngay để chơi bản Classic trên web hoặc tải bản đầy đủ bên dưới.",
-    anhThem: ["mindustry-2.jpg"],
-    link: {
-      "Trình duyệt": "tro-choi/choi.html?game=mindustry",
-      "iPhone": "https://apps.apple.com/app/mindustry/id1385258906",
-      "Android": "https://play.google.com/store/apps/details?id=io.anuke.mindustry",
-      "Máy tính": "https://anuke.itch.io/mindustry",
-    },
-  },
-  {
     ten: "Tower Game",
     nhomGame: "phan-xa",
     nhan: "Xếp nhà cao tầng",
