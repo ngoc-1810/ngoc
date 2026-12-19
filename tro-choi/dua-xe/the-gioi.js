@@ -320,6 +320,8 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
     }
     const xang = []; // cây xăng thật trên OSM: dời ra sát lề đường, mái chạy dọc đường
     for (const [x, z, ten] of du.xang) { const [kc, rx, rz, h, d] = duongGan(du.gan.o(x, z), x, z); if (kc > 60 || !d) continue; const l = Math.hypot(x - rx, z - rz) || 1, o = d.r / 2 + 5; xang.push([rx + (x - rx) / l * o, rz + (z - rz) / l * o, 1, -h, ten]); }
+    // Bỏ nhà đè lên khoảng sân cây xăng (OSM hay vẽ luôn mái cây xăng thành một ngôi nhà).
+    for (let i = nha.length - 1; i >= 0; i--) { const n = nha[i]; if (xang.some(([x, z]) => x > n[2] - 7 && x < n[4] + 7 && z > n[3] - 7 && z < n[5] + 7)) nha.splice(i, 1); }
     return { xang, nen, duong: duong.map(d => [d.r * 10, 0, d.cau, d.mot, R(d.p), d.matCat?.he ?? (/motorway|trunk|track/.test(d.lop) ? (viet && d.lop === "trunk" ? 2.4 : 1) : d.r < 5 ? .3 : 2.6), d.tt ? doCaoTT : d.ham ? doCaoHam : cauVungTau(d) ? bacCau : null, d.ham, d.tt?TEN_HAM_THU_THIEM:null, d.matCat]), pho: [""], nha: nha.map(([c, p,,,,, loai]) => [c, R(p), loai]), nuoc: nuoc.map(([p, lo]) => [R(p), lo.map(R)]), xanh: xanh.map(([p]) => R(p)), cat: du.cat.map(cat).filter(p => p.length).map(R), cay: cay.map(v => v * 10), den, xeDau, bien, matTien, tay: !viet };
   }
 

@@ -6,7 +6,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   const mamM = mon.mam.mau ? P(mon.mam.mau, 140) : null, phuocM = mon.phuoc.mau ? P(mon.phuoc.mau, 120) : null;
   const g = new THREE.Group(), V = (x, y, z = 0) => new THREE.Vector3(x, y, z), R = xe.banh / (xe.to || 1), TRUC = 1.22, ct = xe.con, ga = !!xe.cvt, pkl = xe.dang === "pkl", tran = xe.dang === "tran", to = xe.nhom === "Cao cấp" && xe.nang > 160;
   const them = (geo, m, cha = g) => { const o = new THREE.Mesh(geo, m); cha.add(o); return o; };
-  const canTay = []; let canChan = null, banChan = null;
+  const canTay = []; let canChan = null, banChan = null, canSo = null, chanSo = null;
   const hinh = (diem, day, m, bo = .02, cha = g, tron = false) => {
     const v = diem.map(([x, y]) => new THREE.Vector2(x, y)), s = new THREE.Shape();
     if (tron) { s.moveTo(v[0].x, v[0].y); s.splineThru([...v.slice(1), v[0]]); } else s.setFromPoints(v); // tron: viền cong mềm như nhựa đúc
@@ -506,6 +506,10 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     bau(.045,-.024,0,.126,.055,.058,giay,coChan);
     bau(.05,-.067,0,.124,.014,.058,thep,coChan);
     if(s>0&&!ga){banChan=coChan;if(canChan)canChan.position.set(ng.position.x+chan.x+.02,ng.position.y+chan.y-.075,chan.z);}
+    if(s<0&&!ga){ // cần số bên trái dưới mũi giày: lên số móc lên, về số đạp xuống
+      chanSo=coChan;canSo=new THREE.Group();canSo.position.set(ng.position.x+chan.x-.02,ng.position.y+chan.y-.06,chan.z);g.add(canSo);
+      ong(V(0,0,0),V(.16,.01,0),.007,bac,canSo);them(new THREE.CylinderGeometry(.009,.009,.05,8).rotateX(Math.PI/2),den,canSo).position.set(.16,.01,0);
+    }
   }
   for(const n of [g,ng,thanTren,...canh.flatMap(c=>[c.bap,c.cang,c.ban]),mu,...banh]) gomLuoi(THREE, n);
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});
@@ -522,7 +526,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     const e=S.clone().addScaledVector(truc,doc).addScaledVector(ra,cao);
     dua(bap,vai,khuyu,S,e);dua(cang,khuyu,tay,tay.clone().addScaledVector(huong.copy(tay).sub(e).normalize(),-b),tay);
   } };
-  return { canTay, canChan, banChan, g, banh, nguoi: ng, thanTren,mu,canh,datTay, ban: xe.banh, hau:do_ };
+  return { canTay, canChan, banChan, canSo, chanSo, g, banh, nguoi: ng, thanTren,mu,canh,datTay, ban: xe.banh, hau:do_ };
 }
 // Gộp các mảnh cùng chất liệu thành một để điện thoại vẽ nhẹ hơn.
 function gomLuoi(THREE, nhom) {

@@ -195,6 +195,7 @@ function datXe(t, dt) {
     mh.canTay[1].rotation.y+=(-tr*.38-mh.canTay[1].rotation.y)*k;
     if(mh.canChan)mh.canChan.rotation.z+=(-sa*.35-mh.canChan.rotation.z)*k;
     if(mh.banChan)mh.banChan.rotation.z=mh.canChan.rotation.z*.8; // mũi giày ấn theo cần
+    if(mh.canSo){const k2=Math.max(0,1-(performance.now()-(t.daSoLuc||0))/260),g2=k2*(t.daSoHuong||0)*.3;mh.canSo.rotation.z=g2;mh.chanSo.rotation.z=g2*.9;}
   }
   mh.hau.color.set((t===toi?(phim.phanh||phim.phanhTruoc||phim.phanhSau):s.a < -2)?"#ff8c73":"#ff2419");
   if (t.gam && t.xe.mon.gam.doi) t.gam.material.color.setHSL(performance.now() / 4000 % 1, 1, .55);
@@ -425,7 +426,7 @@ function dap(huong) {
   if(dapSo(s,xe,huong,qs?"quick":xe.eClutch&&!coCon?"eclutch":"")){
     if(qs&&huong<0)s.tua=Math.max(s.tua,Math.min(xe.cat*.85,s.v/xe.banh*30/Math.PI*xe.ti[s.so-1]));
     if(qs)baoLai("QUICK SHIFT");
-    am?.so(qs);
+    am?.so(qs);toi.daSoLuc=performance.now();toi.daSoHuong=huong;
     // Trả số gấp: bánh sau bị máy ghì quá tua thì lết, nặng thì té. Nồi chống trượt (slipper) cứu được.
     // Có nồi chống trượt (zin theo đời xe, E-Clutch hoặc lắp thêm): nồi tự nhả, không lết không té.
     // Chỉ có ABS: ABS không cứu được phanh động cơ nhưng xe đời mới bánh to bám hơn, phải trả rất gấp mới té.
