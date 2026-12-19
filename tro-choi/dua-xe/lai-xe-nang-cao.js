@@ -29,7 +29,8 @@ function taoLaiXeNangCao({abs=false,cornering=false,lop="zin",boThang="zin"}={})
     nongPhanh=kep(nongPhanh+dt*((f+r)*Math.min(1,toc/12)*.26-.09*(1-f*.4-r*.3)),0,1.7);
     const pad=(bd[0]+(bd[1]-bd[0])*kep(nongPhanh/.65))*(1-(1-bd[2])*kep((nongPhanh-.85)/.65));
     const tang=kep(heSoPhanh,.75,1.75);
-    const lenhF=9.1*f*pad*tang,lenhR=5.5*r*pad*tang;
+    const lenhF=6.8*f*pad*tang, // phanh zin chưa chạm giới hạn bám nên heo, đĩa độ thấy rõ quãng dừng ngắn lại
+         lenhR=5.5*r*pad*tang;
     // chongKhoa: phanh S và thắng trước (J) tự nhấp nhả, không bó cứng bánh; chỉ thắng sau (B) còn khóa được.
     const absF=(!!abs||chongKhoa)&&toc>2.3, absR=absF&&(chongKhoa||abs!=="front"), nghiengABS=absF&&cornering;
     const gioiHan=(m)=>m*(nghiengABS?1-.08*Math.min(1,nghiengTai):1);
