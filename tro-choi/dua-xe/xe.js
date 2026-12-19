@@ -163,11 +163,11 @@ const DO = {
     {ten:"Megaphone",mo:1.04,loc:1820,to:1.54,formant:945,congAm:1.35,xung:1.6,amPhu:.31,moTa:"Âm mở, cạnh rõ ở dải giữa."},
     {ten:"Canh bầu 2T",mo:1.04,loc:1270,to:1.52,formant:690,congAm:1.46,xung:1.36,amPhu:.24,haiThi:true,moTa:"Chỉ dành cho xe 2 thì; âm mỏng và bén."},
     {ten:"Lon ngắn tiêu âm",mo:1.028,loc:940,to:1.11,formant:510,congAm:.87,xung:2.22,amPhu:.62,moTa:"Tua giữa rõ nhưng giảm phần gắt."},
-    {ten:"Slip-on titan · mô phỏng kiểu Akrapovič",mo:1.045,loc:1180,to:1.38,formant:640,congAm:1.02,xung:1.95,amPhu:.55,moTa:"Âm khàn đầy, gắt dần khi lên tua."},
-    {ten:"Lon tam giác · mô phỏng kiểu SC Project",mo:1.05,loc:1650,to:1.72,formant:820,congAm:1.22,xung:1.7,amPhu:.4,moTa:"Rất to, âm đanh kiểu xe đua."},
+    {ten:"Slip-on titan · mô phỏng kiểu Akrapovič",cho:"to",mo:1.045,loc:1180,to:1.38,formant:640,congAm:1.02,xung:1.95,amPhu:.55,moTa:"Âm khàn đầy, gắt dần khi lên tua."},
+    {ten:"Lon tam giác · mô phỏng kiểu SC Project",cho:"to",mo:1.05,loc:1650,to:1.72,formant:820,congAm:1.22,xung:1.7,amPhu:.4,moTa:"Rất to, âm đanh kiểu xe đua."},
     {ten:"Lon tròn carbon · mô phỏng kiểu Yoshimura",mo:1.04,loc:1000,to:1.45,formant:560,congAm:1.0,xung:2.1,amPhu:.6,moTa:"Âm tròn, ổn định ở dải giữa."},
-    {ten:"Full system cổ inox",mo:1.07,loc:1400,to:1.65,formant:720,congAm:1.15,xung:1.85,amPhu:.5,moTa:"Thay cả cổ pô: lên công suất rõ nhất, tiếng lớn."},
-    {ten:"Pô xe ga lon ngắn",mo:1.03,loc:760,to:1.25,formant:430,congAm:.9,xung:2.3,amPhu:.7,moTa:"Tiếng bùm bụp tua thấp kiểu xe ga độ phố."}] },
+    {ten:"Full system cổ inox",cho:"lon",mo:1.07,loc:1400,to:1.65,formant:720,congAm:1.15,xung:1.85,amPhu:.5,moTa:"Thay cả cổ pô: lên công suất rõ nhất, tiếng lớn."},
+    {ten:"Pô xe ga lon ngắn",cho:"ga",mo:1.03,loc:760,to:1.25,formant:430,congAm:.9,xung:2.3,amPhu:.7,moTa:"Tiếng bùm bụp tua thấp kiểu xe ga độ phố."}] },
   vo: { ten: "Lốp", chon: [
     {ten:"Zin",lop:"zin",moTa:"Cân bằng, nóng nhanh vừa phải."},
     {ten:"Bám đường · Sport",lop:"sport",bamDuong:1.06,moTa:"Bám tốt trên khô; cần ấm lốp, kém lốp tour trên ướt."},
@@ -285,6 +285,8 @@ function hopLeDo(loai, k, i) {
   const m = DO[k]?.chon[i], lon = XE_MAY_LON.has(loai);
   if (m?.trai) return m.trai > (TRAI_ZIN[loai] ?? Infinity) && (m.sh ? XE[loai].dang === "sh" : !lon);
   if (m?.tay && XE[loai].cvt || m?.ho && !XE[loai].cvt) return false; // nồi xe số và nồi xe ga khác nhau
+  // Pô theo loại xe: full system chỉ PKL; slip-on lớn cho côn tay/PKL; lon xe ga chỉ xe ga.
+  if (m?.cho === "lon" && !lon || m?.cho === "to" && !lon && !XE[loai].con || m?.cho === "ga" && !XE[loai].cvt) return false;
   if (m?.ah && lon && m.ah < 9) return false; // xe lớn zin đã 8 Ah
   return !!m && (!m.haiThi || XE[loai]?.thi===2) && (k !== "long" || ((!m.nho || !lon) && (m.cong || 0) <= (lon ? 12 : 20)));
 }
