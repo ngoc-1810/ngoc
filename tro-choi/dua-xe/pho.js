@@ -71,10 +71,44 @@ function boMatTien(THREE) {
     return g => { g.globalAlpha = .8; hieu(g); if (mo) { g.globalAlpha = .62; o(g, "#ffc877", 10, 44, 108, 68); } };
   });
 
-  const kinh = hai(1024, 1024, g => {
-    const v = []; o(g, "#31495f", 0, 0, O, O);
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) { const s = nn() < .3; o(g, chon(["#4d7391", "#456882", "#5a829f", "#52799a"]), x * 32 + 2, y * 64 + 5, 28, 50); if (s) v.push([x, y]); }
-    return g => v.forEach(([x, y]) => o(g, "#e9c88c", x * 32 + 2, y * 64 + 5, 28, 50));
+  const kinh = hai(1024, 1024, (g, cot, tang) => {
+    o(g, "#374956", 0, 0, O, O);
+    const phong = [];
+    const troiKinh = ["#709ab2", "#628ea8", "#78a1b7", "#6d92ad"];
+    // Hai dải kính trên cùng một tầng chia chung màu theo phía bầu trời.
+    for (let y = 0; y < 2; y++) {
+      const tren = y * 64, lech = (cot + tang + y) & 3;
+      let cum = 0;
+      o(g, "#485e6d", 0, tren + 57, O, 4);
+      o(g, "#293842", 0, tren + 61, O, 3);
+      for (let x = 0; x < 4; x++) {
+        // Dùng đúng hai lần lấy mẫu mỗi ô để giữ bố trí cảnh vật đã sinh.
+        const hat = nn(), mau = nn();
+        if (x === 0 || x === 2) cum = hat;
+        const trai = x * 32 + 2, dd = tren + 4;
+        const lop = g.createLinearGradient(0, dd, 0, dd + 51);
+        lop.addColorStop(0, troiKinh[lech]); lop.addColorStop(.5, "#51778f"); lop.addColorStop(1, "#304758");
+        o(g, lop, trai, dd, 28, 51);
+        o(g, "rgba(206,224,234,.18)", trai + 1, dd + 1, 26, 1);
+        o(g, "rgba(23,41,54,.25)", trai + 26, dd, 2, 51);
+        o(g, "rgba(21,37,48,.33)", trai + 1, dd + 31, 25, 1);
+        const rem = mau < .33 ? 14 + Math.floor(mau * 44) : 0;
+        if (rem) o(g, "rgba(204,208,193,.14)", trai + 2, dd + 2, 24, rem);
+        if (cum < .21 && (x % 2 === 0 || hat < .74)) phong.push([trai, dd, rem, mau]);
+      }
+    }
+    return g => {
+      for (const [x, y, rem, mau] of phong) {
+        const den = g.createLinearGradient(0, y, 0, y + 48);
+        den.addColorStop(0, mau < .62 ? "#c7ae88" : "#a8bac3");
+        den.addColorStop(1, mau < .62 ? "#6a4c39" : "#4c5b69");
+        o(g, den, x + 2, y + 2 + rem, 24, 46 - rem);
+        // Không phải mọi tầng đều sáng cả ô: rèm và khung chắn bớt ánh đèn.
+        if (rem) o(g, "#584f44", x + 2, y + 2, 24, rem);
+        o(g, "rgba(22,26,32,.62)", x + 2, y + 31, 24, 1);
+        o(g, "rgba(16,21,25,.45)", x + 19, y + 2, 1, 46);
+      }
+    };
   });
   const chungCu=hai(1024,1024,g=>{
     o(g,"#c8c4b8",0,0,O,O);o(g,"#a19f95",0,104,O,17);
