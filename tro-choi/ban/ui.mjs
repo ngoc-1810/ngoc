@@ -221,7 +221,7 @@ function grid() {
     const targets = choices.filter((m) => m[1] === id);
     const tile = button(
       board,
-      label,
+      "",
       () => {
         if (!mine()) return;
         if (targets.length > 1) {
@@ -242,10 +242,43 @@ function grid() {
       },
       "tile " + (v ? colors[side] : ""),
     );
+    if (v) {
+      if (animal) {
+        const disc = document.createElement("span");
+        disc.className = "piece-disc";
+        disc.textContent = label;
+        const rank = document.createElement("span");
+        rank.className = "rank-badge";
+        rank.textContent = String(Math.abs(v));
+        disc.append(rank);
+        tile.append(disc);
+      } else {
+        const piece = document.createElement("span");
+        piece.className = "piece-glyph";
+        piece.textContent = label;
+        tile.append(piece);
+      }
+    }
+    if (royal) {
+      const col = i % 8,
+        row = Math.floor(i / 8);
+      if (idx % 8 === 0) {
+        const r = document.createElement("span");
+        r.className = "coord-rank";
+        r.textContent = String(8 - row);
+        tile.append(r);
+      }
+      if (idx >= 56) {
+        const f = document.createElement("span");
+        f.className = "coord-file";
+        f.textContent = "abcdefgh"[col];
+        tile.append(f);
+      }
+    }
     tile.dataset.id = id;
     if (((i % w) + Math.floor(i / w)) % 2) tile.classList.add("dark");
     if (kind === "tuong" && Math.floor(i / w) === 4)
-      tile.style[me ? "borderTop" : "borderBottom"] = "4px solid #658a92";
+      tile.classList.add(me ? "river-top" : "river-bottom");
     if (animal) {
       if (river(i)) tile.classList.add("water");
       if (trap(i)) tile.classList.add("trap");
@@ -258,21 +291,46 @@ function grid() {
 }
 function cards() {
   const count = s.count || s.hands.length;
-  const others = range(count)
-    .filter((p) => p !== me)
-    .map((p) => `Người ${p + 1}: ${s.hands[p].length ?? s.hands[p]} lá`)
-    .join(" · ");
-  board.className = "cards";
-  const title = document.createElement("p");
-  title.textContent =
-    others + (!s.ply && mine() ? " · Đánh kèm " + card(s.hands[me][0]) : "");
-  board.append(title);
+  board.className = "cards-table";
+  const opps = document.createElement("div");
+  opps.className = "opponents";
+  for (const p of range(count).filter((p) => p !== me)) {
+    const seat = document.createElement("div");
+    seat.className = "seat" + (s.turn === p ? " active-turn" : "");
+    const n = s.hands[p].length ?? s.hands[p];
+    const name = document.createElement("span");
+    name.className = "seat-name";
+    name.textContent = `Người ${p + 1}`;
+    const fan = document.createElement("span");
+    fan.className = "mini-fan";
+    fan.textContent = "🂠".repeat(Math.min(n, 5)) + ` (${n})`;
+    seat.append(name, fan);
+    opps.append(seat);
+  }
+  board.append(opps);
+
+  const felt = document.createElement("div");
+  felt.className = "table-center";
+  const hint = document.createElement("p");
+  hint.className = "table-hint";
+  hint.textContent =
+    !s.ply && mine()
+      ? "Lượt đầu: đánh kèm " + card(s.hands[me][0])
+      : s.note || "Chọn bài để đánh";
+  felt.append(hint);
+  board.append(felt);
+
+  const hand = document.createElement("div");
+  hand.className = "cards-hand";
   const hit = button(actions, "Đánh bài", () => {}, "primary");
   hit.disabled = true;
   for (const value of s.hands[me]) {
+    const label = card(value);
+    const suit = label.slice(-1);
+    const rank = label.slice(0, -1);
     const el = button(
-      board,
-      card(value),
+      hand,
+      "",
       () => {
         if (!mine()) return;
         el.classList.toggle("chosen");
@@ -283,9 +341,20 @@ function cards() {
         hit.disabled = i < 0;
         hit.onclick = () => send(i);
       },
-      value % 4 >= 2 ? "red" : "",
+      "playing-card" + (value % 4 >= 2 ? " red" : ""),
     );
+    const tl = document.createElement("span");
+    tl.className = "card-corner tl";
+    tl.textContent = rank + suit;
+    const mid = document.createElement("span");
+    mid.className = "card-suit";
+    mid.textContent = suit;
+    const br = document.createElement("span");
+    br.className = "card-corner br";
+    br.textContent = rank + suit;
+    el.append(tl, mid, br);
   }
+  board.append(hand);
   if (mine() && list[0]?.[0] === "pass")
     button(actions, "Bỏ lượt", () => send(0));
 }
@@ -294,33 +363,58 @@ function race() {
     count = s.count || (land ? s.pos.length : s.horses.length),
     maxRounds = 30 * count,
     w = land ? 6 : 8;
-  board.className = "ring";
+  board.className = "ring " + (land ? "monopoly" : "ludo");
   board.style.setProperty("--w", w);
   const center = document.createElement("div");
   center.className = "center";
+
+  const logo = document.createElement("div");
+  logo.className = "board-logo";
+  logo.textContent = land ? "CỜ TỶ PHÚ" : "CỜ CÁ NGỰA";
+  center.append(logo);
+
+  if (!land && s.die) {
+    const dieBox = document.createElement("div");
+    dieBox.className = "dice-face";
+    dieBox.textContent = "⚀⚁⚂⚃⚄⚅"[s.die - 1] || String(s.die);
+    center.append(dieBox);
+  }
+
+  const playersBox = document.createElement("div");
+  playersBox.className = "players-box";
   const order = [me, ...range(count).filter((p) => p !== me)];
   for (const p of order) {
-    const row = document.createElement("p");
-    row.className = colors[p];
-    row.textContent =
+    const row = document.createElement("div");
+    row.className = "player-card " + colors[p] + (s.turn === p ? " active-turn" : "");
+    const name = document.createElement("span");
+    name.className = "p-name";
+    name.textContent =
       (p === me ? "Bạn" : "Người " + (p + 1)) +
-      (s.out?.[p] ? " (phá sản)" : "") +
-      " · " +
-      (land
-        ? s.money[p]
-        : s.horses[p]
-            .map((n) => (n < 0 ? "○" : n >= 28 ? "⌂" + (n - 27) : "♞"))
-            .join(" "));
-    center.append(row);
+      (s.out?.[p] ? " (phá sản)" : "");
+    const stat = document.createElement("span");
+    stat.className = "p-stat";
+    stat.textContent = land
+      ? "$" + s.money[p]
+      : s.horses[p]
+          .map((n) => (n < 0 ? "○" : n >= 28 ? "⌂" + (n - 27) : "♞"))
+          .join(" ");
+    row.append(name, stat);
+    playersBox.append(row);
   }
-  center.append(
-    land
-      ? "Lượt " + Math.min(maxRounds, s.round + 1) + "/" + maxRounds
-      : s.die
-        ? "Xúc xắc · " + s.die
-        : "28 ô · 4 ngựa",
-  );
+  center.append(playersBox);
+
+  const roundInfo = document.createElement("div");
+  roundInfo.className = "round-info";
+  roundInfo.textContent = land
+    ? "Lượt " + Math.min(maxRounds, s.round + 1) + "/" + maxRounds
+    : s.die
+      ? "Xúc xắc: " + s.die
+      : "28 ô · 4 ngựa";
+  center.append(roundInfo);
   board.append(center);
+
+  const tokens = ["🚗", "🎩", "🚢", "🐕"];
+  const corners = { 0: "🏁", 5: "🔒", 10: "🅿️", 15: "👮" };
   for (let i = 0; i < 4 * (w - 1); i++) {
     const edge = Math.floor(i / (w - 1)),
       k = i % (w - 1);
@@ -328,14 +422,51 @@ function race() {
     el.style.gridColumn = [k + 1, w, w - k, 1][edge];
     el.style.gridRow = [1, k + 1, w, w - k][edge];
     el.className = "stop";
-    el.textContent = land
-      ? towns[i]
-      : i === 0
-        ? "①"
-        : i === (count === 2 ? 14 : 7)
-          ? "②"
-          : String(i + 1);
-    if (land && s.owner[i] >= 0) el.classList.add(colors[s.owner[i]]);
+    if (land) {
+      el.classList.add("edge-" + edge);
+      if (i % 5 === 0) {
+        el.classList.add("corner");
+        const icon = document.createElement("span");
+        icon.className = "corner-icon";
+        icon.textContent = corners[i] || "";
+        const lbl = document.createElement("span");
+        lbl.className = "stop-name";
+        lbl.textContent = towns[i];
+        el.append(icon, lbl);
+      } else {
+        const strip = document.createElement("span");
+        strip.className = "prop-strip grp-" + edge;
+        const lbl = document.createElement("span");
+        lbl.className = "stop-name";
+        lbl.textContent = towns[i];
+        const pr = document.createElement("span");
+        pr.className = "stop-price";
+        pr.textContent = "$" + price(i);
+        el.append(strip, lbl, pr);
+      }
+      if (s.owner[i] >= 0) {
+        el.classList.add("owned", colors[s.owner[i]]);
+      }
+    } else {
+      const startIdx =
+        i === 0
+          ? 0
+          : count === 2
+            ? i === 14
+              ? 1
+              : -1
+            : i % 7 === 0
+              ? i / 7
+              : -1;
+      if (startIdx >= 0 && startIdx < count) {
+        el.classList.add("start-tile", colors[startIdx]);
+        el.textContent = "★";
+      } else {
+        el.textContent = String(i + 1);
+      }
+    }
+    const pawns = document.createElement("div");
+    pawns.className = "pawns";
     for (const p of range(count)) {
       if (s.out?.[p]) continue;
       const here = land
@@ -343,11 +474,12 @@ function race() {
         : s.horses[p].some((n) => n >= 0 && n < 28 && track(p, n, count) === i);
       if (here) {
         const pawn = document.createElement("b");
-        pawn.className = colors[p];
-        pawn.textContent = land ? "●" : "♞";
-        el.append(pawn);
+        pawn.className = "pawn " + colors[p];
+        pawn.textContent = land ? tokens[p] || "●" : "♞";
+        pawns.append(pawn);
       }
     }
+    if (pawns.childNodes.length) el.append(pawns);
     board.append(el);
   }
   if (mine())
