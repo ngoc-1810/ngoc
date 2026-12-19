@@ -3,7 +3,7 @@
   const KEY = "webshare-lang";
   const ALLOWED = new Set(["vi", "en"]);
   const DICT = {
-    // Common & choi.html
+    // Common
     "← Trang chủ": "← Home",
     "Trang gốc": "Source",
     "Toàn màn hình": "Fullscreen",

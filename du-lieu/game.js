@@ -45,28 +45,6 @@ themMuc({
     },
   },
   {
-    ten: "HexGL",
-    nhomGame: "dua-xe",
-    nhan: "Đua tàu tương lai",
-    anh: "hexgl.jpg",
-    moTa: "Lái tàu phản lực trên đường đua treo giữa mây. Đánh lái sớm trước khúc cua, chạm thành nhiều là nổ tàu.",
-    anhThem: ["hexgl-2.jpg", "hexgl-3.jpg"],
-    link: {
-      "Trình duyệt": "tro-choi/choi.html?game=hexgl",
-    },
-  },
-  {
-    ten: "Tower Game",
-    nhomGame: "phan-xa",
-    nhan: "Xếp nhà cao tầng",
-    anh: "tower.jpg",
-    moTa: "Cần cẩu đung đưa, bạn chạm đúng lúc để thả từng tầng nhà. Lệch ba lần là thua.",
-    anhThem: ["tower-2.jpg", "tower-3.jpg"],
-    link: {
-      "Trình duyệt": "tro-choi/choi.html?game=tower",
-    },
-  },
-  {
     ten: "Cờ vua",
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",

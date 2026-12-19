@@ -4,8 +4,6 @@
 |---|---|---|
 | Tên web, thông báo, nút Liên hệ, thứ tự các mục | `cau-hinh.js` | |
 | Game | `game.js` | `anh/game`, ảnh ngang, rộng từ 900 |
-| App | `app.js` | `anh/app`, biểu tượng vuông, từ 192 x 192 |
-| Mod | `mod.js` | `anh/mod`, biểu tượng vuông, từ 192 x 192 |
 | Shadowrocket | `shadowrocket.js` | Không dùng ảnh |
 | Mẹo vặt | `meo-vat.js` | Không dùng ảnh |
 | Giới thiệu | `gioi-thieu.js` | `anh/gioi-thieu` |
@@ -47,7 +45,7 @@ Dùng ảnh chụp thật trong game. Ảnh thật làm web đẹp hơn mọi hi
 
 ## Thêm một mục mới, ví dụ Nhạc
 
-1. Chọn file có kiểu trình bày bạn muốn (`game.js` là thẻ ảnh, `app.js` là danh sách, `meo-vat.js` là chữ), chép thành `du-lieu/nhac.js` rồi sửa. Tên mục và câu mô tả nằm ở đầu file.
+1. Chọn file có kiểu trình bày bạn muốn (`game.js` là thẻ ảnh, `meo-vat.js` là chữ; muốn kiểu danh sách có biểu tượng vuông như mục App, Mod cũ thì thêm `kieu: "danh-sach"` ở đầu file), chép thành `du-lieu/nhac.js` rồi sửa. Tên mục và câu mô tả nằm ở đầu file.
 2. Tạo thư mục `anh/nhac` để chứa ảnh.
 3. Thêm `"nhac"` vào dòng `muc` trong `cau-hinh.js`.
 
@@ -60,7 +58,3 @@ Bản đồ lấy từ OpenStreetMap, giấy phép ODbL, tải trực tiếp qua
 ## Game Cổ Chiến
 
 Nằm trong `tro-choi/co-chien`. Sửa game ở `D:\gameAOE` rồi chạy `node dua-len-webshare.mjs` tại đó. Chơi với bạn bè cần máy chủ, xem `may-chu-co-chien/README.md`.
-
-## Nguồn ảnh mẫu
-
-Ảnh HexGL (BKcore) và Tower Game (iamkun) chụp từ bản chơi trên web. Ảnh LocalSend, VLC, Sodium và Iris chụp từ trang chính thức của từng dự án. Thay nội dung của bạn vào thì xóa các ảnh này.
