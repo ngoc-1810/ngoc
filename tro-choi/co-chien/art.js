@@ -141,6 +141,9 @@ function slope(g, a, b, c, d, color, r) {
     const t = (i + r() * 0.6) / (n + 0.6), low = mix(a, b, t), high = mix(c, d, t), s = r() * 0.6;
     line(g, [mix(low, high, s), mix(low, high, Math.min(1, s + 0.25 + r() * 0.35))], 0.9, r() < 0.5 ? 'rgba(60,35,5,.32)' : 'rgba(255,235,160,.35)');
   }
+  line(g, [a, b], 3, '#48270dad');
+  line(g, [mix(a,c,.06), mix(b,d,.06)], 1.4, '#ffdf8fa8');
+  line(g, [a,c], 1.8, '#ffecab85');
   for (const t of [0.33, 0.66]) line(g, [mix(a, c, t), mix(b, d, t)], 0.7, 'rgba(60,35,5,.35)');
 }
 
@@ -283,6 +286,11 @@ const DRAW = {
     const [x, y] = iso(1, 1);
     poly(g, [[x - 14, y + 11], [x - 14, y - 4], [x - 4, y - 1], [x - 4, y + 14]], '#1d120a', '#7a5229');
     poly(g, [[x + 6, y + 3], [x + 14, y], [x + 14, y - 6], [x + 6, y - 3]], '#1d120a', '#7a5229');
+    // Warm shutter light, timber jambs and a low stone doorstep.
+    poly(g, [[7,42],[13,39],[13,34],[7,37]], '#ffc361');
+    line(g, [[10,36],[10,41]], 1.5, '#55331c');
+    poly(g, [[-15,43],[-4,46],[-9,50],[-21,47]], '#bda47e', '#61452c');
+    for (const dx of [-15,-3]) line(g, [[dx,26],[dx,dx === -15 ? 43 : 46]], 2.5, '#663a1b');
     cone(g, 1, 1, 0.84, 16, 32, STRAW, r);
     flag(g, 1, 1, 46, 14, c);
     drum(g, 1.75, 1.35, 0.09, 0, 6, '#b5643a');
@@ -408,7 +416,11 @@ const DRAW = {
       banner(g, len - 16, -38, 12, 24, c);
     });
     onWall(g, 2.35, 2.2, 2.35, 0.55, len => {
-      for (const x of [10, len - 20]) { g.fillStyle = '#7a5229'; g.fillRect(x - 1.5, -33.5, 13, 13); g.fillStyle = '#1d120a'; g.fillRect(x, -32, 10, 10); }
+      for (const x of [10, len - 20]) {
+        g.fillStyle = '#7a5229'; g.fillRect(x - 1.5, -33.5, 13, 13); g.fillStyle = '#3e2717'; g.fillRect(x, -32, 10, 10);
+        g.fillStyle = '#ffc66b';
+        for (const dx of [1, 5.5]) for (const dy of [1, 5.5]) g.fillRect(x + dx, -32 + dy, 3.5, 3.5);
+      }
     });
     roof(g, 0.3, 0.3, 2.6, 2.45, 40, 46, STRAW, r, 0.25);
     flag(g, 1.45, 1.37, 84, 20, c);
@@ -702,6 +714,11 @@ function person(g, color, t, act, k) {
   line(g, [[1.6, -12], [2 - step * 4.5, -6], [1.6 - step * 6.5, -0.4]], 3.4, SKIN2);
   line(g, [[-1.6, -12], [-1 + step * 4.5, -6], [-1.6 + step * 6.5, 0]], 3.6, SKIN);
   g.translate(0, -bob);
+  if (shield) {
+    const tail = -10 - step * 2 - (act === 6 ? 3 : 0);
+    poly(g, [[-3,-23],[-7,-20],[tail,-9],[-3,-12]], tone(color,.66), '#38281c');
+    line(g, [[tail,-10],[-4,-13]], 1.2, '#efc476');
+  }
   // Far arm
   if (!fight) line(g, [[2, -21], [5 - step * 3, -16], [7 - step * 4, -12 + bend]], 2.8, SKIN2);
   // Tunic in the player's colour
@@ -740,11 +757,23 @@ function person(g, color, t, act, k) {
   const a = act >= 2 ? blow(k) + (act === 4 ? 0.7 : 0) : -0.9 + step * 0.3;
   const hand = act >= 2 ? [bend + 2 + Math.cos(a * 0.8) * 7, -20 + Math.sin(a * 0.8) * 7] : [-3.5 + step * 4, -13.5];
   line(g, [[-2.6 + bend / 2, -21], [(hand[0] - 4) / 2, (hand[1] - 18) / 2], hand], 3, SKIN);
+  if (act === 6 && (t === 'swordsman' || t === 'clubman') && k >= Math.PI * 1.24) {
+    g.beginPath();
+    g.arc(...hand, 13, a - 1.15, a);
+    g.strokeStyle = '#ffedba96';
+    g.lineWidth = 2.4;
+    g.stroke();
+  }
   if (held) tool(g, ...hand, t === 'hoplite' ? (act === 6 ? -0.1 : -1.2) : a, held);
   if (shield) {
     const w = t === 'hoplite' ? 6.6 : 5;
     oval(g, 4.5, -15, w, w * 1.15, '#e8cf93');
     oval(g, 4.5, -15, w - 1.3, w * 1.15 - 1.4, color);
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3;
+      oval(g, 4.5 + (w-2.4)*Math.cos(angle), -15 + (w-1.8)*Math.sin(angle), .7, .7, '#ffe5a2');
+    }
+    line(g, [[-4,-23],[-1,-22],[-2,-18]], 2, '#dbad63');
     oval(g, 4.5, -15, 1.7, 1.9, '#e8cf93');
     g.beginPath(); // bronze helmet
     g.ellipse(0.2, -28, 5, 5, 0, Math.PI * 0.95, Math.PI * 2);
@@ -954,6 +983,19 @@ export function ground(water) {
   for (let i = 0; i < 1500; i++) {
     const [x, y] = iso(r() * N, r() * N);
     oval(g, x, y, 1.2 + r() * 1.6, 0.8 + r(), ['#9b9482', '#b8b09a', '#d9cf6a', '#e6e2d0'][Math.floor(r() * 4)]);
+  }
+  // Seeded meadow patches baked into the terrain once per map.
+  const meadow = rng(803);
+  for (let i = 0; i < N * N / 5; i++) {
+    const [cx, cy] = iso(meadow() * N, meadow() * N);
+    const flower = meadow() < .24, petal = meadow() < .5 ? '#ffdc76' : '#fff1cf';
+    for (let j = 0; j < 9; j++) {
+      const x = cx + meadow() * 56, y = cy + meadow() * 19, h = 2 + meadow() * 4;
+      oval(g, x + 1, y, 4, 1.3, '#273b203d');
+      line(g, [[x - 2, y - h * .7], [x, y], [x + 2, y - h]], 1.3, '#425d27');
+      line(g, [[x, y], [x - 1, y - h]], 1, '#bed06a');
+      if (flower && j % 2) oval(g, x - 1, y - h, 1.5, 1, petal);
+    }
   }
   // Beach, shallows and deep water: one pixel for each tile, stretched so the edges turn soft.
   if (water.includes(1)) {

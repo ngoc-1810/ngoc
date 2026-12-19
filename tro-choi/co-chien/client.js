@@ -327,9 +327,49 @@ function ghostAt() {
   return [Math.round(x - half), Math.round(y - half)];
 }
 
-function drawBuilding(b) {
+function drawBuilding(b, now) {
   const [x, y] = iso(b.x, b.y), s = building(b.t, b.o);
-  if (b.p === 1) return blit(g, s, x, y);
+  if (b.p === 1) {
+    blit(g, s, x, y);
+    if (b.hp < b.m * .55 && b.t !== 'farm') {
+      const w = BUILDINGS[b.t].w;
+      g.save();
+      g.translate(x, y + w * 16 - (b.t === 'tower' ? 66 : w * 9));
+      const burning = b.hp < b.m * .3;
+      for (let i = 0; i < 6; i++) {
+        const p = (now / 1650 + i / 6 + b.id * .19) % 1;
+        g.globalAlpha = .62 * (1 - p);
+        g.fillStyle = burning ? '#31281f' : '#766854';
+        g.beginPath();
+        g.arc(p * 16 + Math.sin(p * 8) * 3, -p * 50, 4 + p * 9, 0, 7);
+        g.fill();
+      }
+      if (burning) {
+        const glow = g.createRadialGradient(0, -3, 1, 0, -3, 23);
+        glow.addColorStop(0, '#ff9a0aba');
+        glow.addColorStop(1, '#ff510000');
+        g.globalAlpha = .94;
+        g.fillStyle = glow;
+        g.fillRect(-24, -27, 48, 48);
+        for (let i = -2; i <= 2; i++) {
+          const h = 20 - Math.abs(i) * 4 + Math.sin(now / 85 + i * 4) * 4;
+          g.fillStyle = i % 2 ? '#ffb529' : '#ed551c';
+          g.beginPath();
+          g.moveTo(i * 4 - 5, 3);
+          g.quadraticCurveTo(i * 4 - 3, -9, i * 4 + 4, -h);
+          g.quadraticCurveTo(i * 4 + 2, -8, i * 4 + 5, 2);
+          g.quadraticCurveTo(i * 4, 10 - Math.abs(i) * 2, i * 4 - 5, 3);
+          g.fill();
+          g.fillStyle = '#ffe483';
+          g.beginPath();
+          g.ellipse(i * 4, 1, 2.6, h * .26, .22, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      g.restore();
+    }
+    return;
+  }
   blit(g, site(BUILDINGS[b.t].w, BUILDINGS[b.t].shore), x, y);
   const h = s.h * b.p;
   if (h > 2) g.drawImage(s.c, 0, (s.c.height * (s.h - h)) / s.h, s.c.width, (s.c.height * h) / s.h, x - s.ax, y - s.ay + s.h - h, s.w, h);
@@ -341,7 +381,13 @@ function drawEffect(e, now) {
   if (e.k === 'hit') {
     g.save();
     g.globalAlpha = 1 - k;
-    g.translate(x, y - 16);
+    g.translate(x, y - 16 + 18 * k * k);
+    g.rotate(k * .65);
+    g.beginPath();
+    g.arc(0, 0, 3 + k * 13, 0, Math.PI * 2);
+    g.strokeStyle = '#ffda83';
+    g.lineWidth = 2 * (1 - k);
+    g.stroke();
     for (let i = 0; i < 6; i++) {
       g.rotate(Math.PI / 3);
       g.fillStyle = i % 2 ? '#ff8b38' : '#fff7bf';
@@ -353,19 +399,32 @@ function drawEffect(e, now) {
   if (e.k === 'holy') for (const d of [0, 0.25]) ring(x, y - k * 40, 22 * Math.max(0, 1 - k + d), '#ffe680');
   if (e.k === 'shot') {
     const [tx, ty] = iso(e.tx, e.ty), from = e.h ? 80 : 20, at = p => [x + (tx - x) * p, y - from + (ty - 12 - y + from) * p - Math.sin(p * Math.PI) * 22];
+    const [px, py] = at(k), [nx, ny] = at(k + .01);
+    g.save();
+    g.translate(px, py);
+    g.rotate(Math.atan2(ny - py, nx - px));
     if (e.rock) {
+      g.rotate(k * 9);
+      g.fillStyle = '#53493e';
       g.beginPath();
-      g.arc(...at(k), 5, 0, 7);
-      g.fillStyle = '#8f8b82';
+      g.arc(0, 0, 6, 0, 7);
       g.fill();
-      return;
+      g.fillStyle = '#c1b5a3';
+      g.fillRect(-4, -3, 5, 3);
+    } else {
+      g.fillStyle = '#442a17';
+      g.fillRect(-19, -1.5, 19, 3);
+      g.fillStyle = '#ffdda2';
+      g.fillRect(-19, -1, 19, 1);
+      g.fillStyle = '#fff7df';
+      g.beginPath();
+      g.moveTo(2, 0);
+      g.lineTo(-5, -3);
+      g.lineTo(-5, 3);
+      g.fill();
+      g.fillRect(-19, -2, 4, 4);
     }
-    g.beginPath();
-    g.moveTo(...at(k));
-    g.lineTo(...at(Math.min(1, k + 0.14)));
-    g.strokeStyle = '#f3ead2';
-    g.lineWidth = 1.8;
-    g.stroke();
+    g.restore();
   }
   if (e.k === 'die') {
     g.globalAlpha = Math.min(1, (1 - k) * 2);
@@ -406,8 +465,8 @@ function draw(now) {
   for (const b of blds.values()) {
     const w = BUILDINGS[b.t].w, [x, y] = iso(b.x + w / 2, b.y + w / 2);
     if (!near(x, y)) continue;
-    if (b.t === 'farm') drawBuilding(b);
-    else list.push([b.x + b.y + w, () => drawBuilding(b)]);
+    if (b.t === 'farm') drawBuilding(b, now);
+    else list.push([b.x + b.y + w, () => drawBuilding(b, now)]);
     if (picked.has(b.id) || b.id === blink) diamond(b.x, b.y, w, null, b.id === blink ? '#fff3b0' : ringOf(b.o));
   }
   for (const e of fx) if (e.k === 'die') drawEffect(e, now);
