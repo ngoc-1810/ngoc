@@ -227,6 +227,22 @@ function datXe(t, dt) {
 
 // ---------- Khu phố ----------
 let luot = 0; // lần chọn mới nhất; lần cũ tải xong muộn thì bỏ
+// Cảnh báo dung lượng khi đang dùng dữ liệu di động (Wi-Fi thì không hỏi).
+// Chỉ Chrome Android cho biết loại mạng; iPhone không có thông tin này nên không cảnh báo được.
+const diDong = () => { const c = navigator.connection; return !!c && (c.type === "cellular" || c.saveData); };
+function mbCanTai(noi) {
+  const ds = noi.moc || [noi.toa], o = new Set(), Z = 2 ** 14;
+  const ox = lo => Math.floor((lo + 180) / 360 * Z), oy = la => Math.floor((1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * Z);
+  const xs = ds.map(p => ox(p[1])), ys = ds.map(p => oy(p[0]));
+  for (let x = Math.min(...xs) - 1; x <= Math.max(...xs) + 1; x++) for (let y = Math.min(...ys) - 1; y <= Math.max(...ys) + 1; y++) {
+    const k = x + "|" + y; if (!(typeof O_CO_SAN !== "undefined" && O_CO_SAN.has(k)) && !O_DONG_NAI.has(k) && !O_THU_THIEM.has(k)) o.add(k);
+  }
+  return o.size * .045; // trung bình 45 KB một ô
+}
+function hoiDiDong(mb, them = "") {
+  if (!diDong() || mb < .05) return true;
+  return confirm(`Bạn đang dùng dữ liệu di động. Cần tải khoảng ${mb < 1 ? mb.toFixed(1) : Math.round(mb)} MB${them}. Tải tiếp không?`);
+}
 async function doiKhu() {
   const noi = chonLua.noi, so = ++luot, cu = pho;
   $("vao-dua").disabled = true;
@@ -240,10 +256,13 @@ async function doiKhu() {
       if (so !== luot) return;
       gieo(7);
       moi = dungPho(THREE, BAN_DO[noi.khu]);
-    } else moi = await moNoi(noi);
+    } else {
+      if (!hoiDiDong(mbCanTai(noi), noi.toa ? ", chạy xa thêm mỗi km khoảng 0,1 MB" : "")) throw Object.assign(new Error("không tải"), { boQua: true });
+      moi = await moNoi(noi);
+    }
   } catch (e) {
     console.error(e);
-    if (so === luot) { setTimeout(()=>{if(so===luot && pho)$("tai").textContent=""},4500); if(pho){chonLua.noi=pho.noi;document.querySelectorAll("[name=noi]").forEach(o=>o.checked=Object.values(NOI).flat()[o.value]===pho.noi)} $("tai").textContent = e.khongDuong ? "Chỗ này không có đường cho xe chạy. Chọn chỗ khác nhé." : "Không tải được bản đồ. Kiểm tra mạng rồi chọn lại, hoặc chọn Hồ Gươm, Cầu Rồng, Bến Thành."; $("vao-dua").disabled = !pho; }
+    if (so === luot) { setTimeout(()=>{if(so===luot && pho)$("tai").textContent=""},4500); if(pho){chonLua.noi=pho.noi;document.querySelectorAll("[name=noi]").forEach(o=>o.checked=Object.values(NOI).flat()[o.value]===pho.noi)} $("tai").textContent = e.boQua ? "Đã hủy tải để tiết kiệm dữ liệu di động." : e.khongDuong ? "Chỗ này không có đường cho xe chạy. Chọn chỗ khác nhé." : "Không tải được bản đồ. Kiểm tra mạng rồi chọn lại, hoặc chọn Hồ Gươm, Cầu Rồng, Bến Thành."; $("vao-dua").disabled = !pho; }
     return;
   }
   if (so !== luot) { moi.bo ? moi.bo() : boPho(moi.nhom); return; }
@@ -893,6 +912,7 @@ function datTroi() {
 let bdTG, ghim;
 async function moBanDo() {
   if(globalThis.phongDua?.trongPhong()){phongDua.mo();return;}
+  if(!hoiDiDong(3, " để mở bản đồ thế giới, kéo xem thêm thì tốn thêm"))return;
   const hop = $("the-gioi"), bao = chu => { $("tg-bao").textContent = chu; };
   for (const k in phim) phim[k] = 0;
   hop.showModal();
