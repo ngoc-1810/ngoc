@@ -182,7 +182,7 @@ function dungPho(THREE, bd) {
   };
   const [x0, z0, x1, z1] = bd.nen || [-bd.rong - 400, -bd.cao - 400, bd.rong + 400, bd.cao + 400], nuocPoly = bd.nuoc.map(([p, d]) => [cap(p), d.map(cap)]);
   lop([x0, z0, x1, z0, x1, z1, x0, z0, x1, z1, x0, z1], 0x8a8078, nhieu("#ffffff", "#b9b2a8"), 5);
-  lop(bd.xanh.flatMap(p => dacDay(cap(p))), 0x4d6b3d, nhieu("#ffffff", "#8fae70"), 6);
+  lop(bd.xanh.flatMap(p => dacDay(cap(p))), 0x95a083, () => coThat(THREE), 7);
   lop((bd.cat || []).flatMap(p => dacDay(cap(p))), 0xd9c49a, nhieu("#ffffff", "#e6d3ac"), 4);
   lop(nuocPoly.flatMap(([p, d]) => dacDay(p, d)), 0x2c6184, nhieu("#c9dcea", "#ffffff"), 40);
   lop(nuocPoly.flatMap(([, d]) => d.flatMap(p => dacDay(p))), 0x4d6b3d);

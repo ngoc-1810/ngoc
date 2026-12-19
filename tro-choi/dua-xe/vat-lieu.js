@@ -1,10 +1,19 @@
 // Chất liệu nhúng để vẫn tải được từ file://.
-const anhPho = [MAT_PHO,NHUA,KHAN_GIA,NHA_DAN,AO_DA].map(src=>Object.assign(new Image(),{src}));
+const anhPho = [MAT_PHO,NHUA,KHAN_GIA,NHA_DAN,AO_DA,CO].map(src=>Object.assign(new Image(),{src}));
 const taiPho = Promise.all(anhPho.map(a=>a.decode()));
 function nhuaDuong(T){
   const map = new T.Texture(anhPho[1]);
   map.colorSpace=T.SRGBColorSpace;
   map.wrapS=map.wrapT=T.MirroredRepeatWrapping;
+  map.anisotropy=8;
+  map.needsUpdate=true;
+  return map;
+}
+// Cỏ ảnh chụp thật (ghép liền 4 phía).
+function coThat(T){
+  const map = new T.Texture(anhPho[5]);
+  map.colorSpace=T.SRGBColorSpace;
+  map.wrapS=map.wrapT=T.RepeatWrapping;
   map.anisotropy=8;
   map.needsUpdate=true;
   return map;
