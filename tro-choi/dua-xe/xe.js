@@ -92,6 +92,8 @@ for(const k of ["ab160","va160","sh125","sh160","nvx","pcx","winner","exciter","
   XE[k].abs=["ab160","va160","winner","exciter","nvx"].includes(k)?"front":"both";
 }
 // Chọn bài theo nhóm mô phỏng, không phải thông số lắp ráp thực tế.
+// Xe có nồi A&S/slipper zin theo đời bán ở VN (Exciter 155 VVA, Winner X, CBR150R 2021, R15 V4, PKL đời mới).
+const XE_CHONG_TRUOT = new Set(["exciter","winner","cbr150","r15","r15m","ninja400","mt03","r3","zx25","cbr650","cbr650e","cb","cbE","cb500f","z1000","s1000rr","v4","h2","mt09","r1","zx10","street765","gsxr750"]);
 const XE_MAY_LON = new Set(["sh350","xmax","ninja400","mt03","r3","zx25","cbr650","cbr650e","cb","cbE","cb500f","mt07","mt09","street765","z1000","s1000rr","v4","h2","r1","zx10","gsxr750"]);
 for (const x of Object.values(XE)) x.mau = [...new Set([...x.mau,"#ff5b13","#22cecb","#8e60ff","#ed184f",MAU.trang,MAU.den])];
 
@@ -295,7 +297,7 @@ function rapXe(loai, do_ = {}) {
   xe.gio *= nhan("can");
   xe.bam += cong("bam");
   xe.duoi = cong("duoi");
-  xe.doi = nhan("doi"); xe.ghi = nhan("ghi"); xe.vot = nhan("vot");
+  xe.doi = nhan("doi"); xe.ghi = nhan("ghi"); xe.slipper = XE_CHONG_TRUOT.has(loai) || !!xe.eClutch || xe.ghi < .5; xe.vot = nhan("vot");
   xe.ga = nhan("ga");
   // Độ cong đường mô-men, suy từ công suất cực đại.
   xe.cong = (1 - goc.cs / (goc.csTua * Math.PI / 30) / goc.mo) / ((goc.csTua - goc.moTua) / goc.moTua) ** 2;

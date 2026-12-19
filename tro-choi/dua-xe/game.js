@@ -427,9 +427,11 @@ function dap(huong) {
     if(qs)baoLai("QUICK SHIFT");
     am?.so(qs);
     // Trả số gấp: bánh sau bị máy ghì quá tua thì lết, nặng thì té. Nồi chống trượt (slipper) cứu được.
-    const quaTua=s.so>0?s.v/xe.banh*30/Math.PI*xe.ti[s.so-1]/xe.cat:0, slipper=xe.ghi<.5||xe.quick==="both";
-    if(huong<0&&!slipper&&s.v>8&&quaTua>1){
-      if(quaTua>1.15)return nga("Trả số gấp, trượt bánh sau!");
+    // Có nồi chống trượt (zin theo đời xe, E-Clutch hoặc lắp thêm): nồi tự nhả, không lết không té.
+    // Chỉ có ABS: ABS không cứu được phanh động cơ nhưng xe đời mới bánh to bám hơn, phải trả rất gấp mới té.
+    const quaTua=s.so>0?s.v/xe.banh*30/Math.PI*xe.ti[s.so-1]/xe.cat:0, nguong=xe.abs?1.3:1.15;
+    if(huong<0&&!xe.slipper&&s.v>8&&quaTua>(xe.abs?1.08:1)){
+      if(quaTua>nguong)return nga("Trả số gấp, trượt bánh sau!");
       s.v*=.96;toi.huong+=(Math.random()-.5)*.08;baoLai("Lết bánh sau · trả số từ từ");
     }
   }
