@@ -127,3 +127,32 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 @media(max-width:1160px) { #top { gap: 8px; } #top span { min-width: 0; } }
 .outpost-tip { display: none; color: #ffdf94; font-size: 14px; margin: 6px 0; }
 #wait:has(#mode option[value="outpost"]:checked) .outpost-tip { display: block; }
+
+#radar { display:grid; align-content:center; gap:4px; }
+#quick { display:flex; gap:4px; }
+#quick button { flex:1 auto; font: bold 12px system-ui; padding:4px; }
+#quick button[aria-pressed=true] { color:#2d190b; background:#efc879; }
+#top span[data-workers], #top span:has(#pop) {
+  position:relative; padding:4px 8px; border:1px solid #896339;
+  background:linear-gradient(#21150c,#372214); border-radius:5px;
+}
+#top span[data-workers] { cursor:pointer; }
+#top span[data-workers]:is(:hover,:focus-visible) { border-color:#f4cb78; background:#533619; }
+#top span[data-workers]::after { color:#ffe9b6; }
+#top span[data-workers="0"]::after { color:#be9e7a; }
+#top span:has(#pop)::after {
+  content:""; position:absolute; bottom:0; left:0; width:var(--capacity);
+  height:3px; background:#94bf77; border-radius:3px;
+}
+#top span:has(#pop.full)::after { background:#ff8066; }
+#buttons button:focus-visible, #quick button:focus-visible { outline:2px solid #f4cb78; outline-offset:-3px; }
+@media(max-width:1280px) {
+  #top { gap:5px; padding-inline:6px; }
+  #top span[data-workers], #top span:has(#pop) { padding:3px; font-size:15px; gap:3px; min-width:0; }
+  #top button, #age { font-size:13px; padding:5px; }
+}
+@media(max-width:1020px) {
+  #top { overflow-x:auto; white-space:nowrap; }
+  #top > * { flex-shrink:0; }
+  #panel { grid-template-columns:minmax(160px,1fr) minmax(210px,1.6fr) auto; gap:5px; padding-inline:6px; }
+}

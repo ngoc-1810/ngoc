@@ -26,10 +26,18 @@ export function think(g, p, level) {
   // ---------- defence ----------
   const army = units.filter(u => u.t !== 'villager' && UNITS[u.t].atk && !UNITS[u.t].sea), navy = units.filter(u => UNITS[u.t].sea && UNITS[u.t].atk);
   const rivals = [...g.units.values(), ...g.blds.values()].filter(e => e.o !== WILD && e.t !== 'artifact' && !g.allied(e.o, p));
-  const raid = rivals.filter(e => !e.w && dist(e, tc) < 14 && g.sees(p, e));
+  const raid = rivals.filter(e => !e.w && !UNITS[e.t].sea && g.sees(p,e) &&
+    (dist(e,tc) < 14 || (level && UNITS[e.t].atk && men.some(u => dist(e,u) < 6))));
   if (raid.length) {
-    const help = army.length ? army : men.slice(0, 5);
-    order({ c: 'act', ids: help.filter(u => u.order?.k !== 'attack').map(u => u.id), id: near(raid, tc).id, x: tc.x, y: tc.y });
+    const threat = e => dist(e,tc) + (UNITS[e.t].atk && e.t !== 'villager' ? 0 : 9);
+    const target = raid.sort((a,b) => threat(a)-threat(b))[0];
+    const available = army.length ? army : men.filter(u => dist(u,target) < 9 && u.order?.k !== 'build');
+    const engaged = available.filter(u => u.order?.k === 'attack' && raid.some(e => e.id === u.order.id)).length;
+    const needed = Math.max(0, (army.length ? Math.max(3,raid.length*2) : 5) - engaged);
+    const defenders = available.filter(u => u.order?.k !== 'attack')
+      .sort((a,b) => dist(a,target)-dist(b,target))
+      .slice(0, needed);
+    if (defenders.length) order({ c:'act', ids:defenders.map(u => u.id), id:target.id, x:target.x, y:target.y });
   }
 
   // ---------- buildings ----------
@@ -130,7 +138,16 @@ export function think(g, p, level) {
     const idle = list.filter(u => !u.order);
     if (idle.length < size || g.tick < calm) return;
     const to = near(rivals.filter(e => e.w && e.t !== 'wall'), idle[0]) || near(rivals, idle[0]);
-    if (to) order({ c: 'act', ids: idle.map(u => u.id), id: to.id, x: to.x, y: to.y });
+    if (!to) return;
+    if (level && list === army) {
+      // Keep the closest troops home. Advance in formation and engage along the way.
+      const reserve = Math.min(level * 2, Math.floor(army.length / 4));
+      const squad = idle.sort((a,b) => dist(a,tc)-dist(b,tc)).slice(reserve);
+      if (!squad.length) return;
+      const siege = squad.some(u => u.t === 'catapult');
+      order({ c:'move', ids:squad.map(u => u.id), x:to.x, y:to.y,
+        advance:true, shape:siege ? 'loose' : 'line' });
+    } else order({ c:'act', ids:idle.map(u => u.id), id:to.id, x:to.x, y:to.y });
   };
   if (!raid.length && g.setup.map !== 'islands') go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;

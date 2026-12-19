@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { think } from '../tro-choi/co-chien/ai.js';
 import { Game } from '../tro-choi/co-chien/sim.js';
 
 function field() {
@@ -113,4 +114,30 @@ test('Giới hạn tám điểm, thay lệnh và dừng cả đội', () => {
   g.command(0,{...move,x:41});
   g.command(0,{c:'stop',ids:move.ids});
   for(const u of team) assert.equal(u.order,null);
+});
+
+
+test('Máy khó giữ bốn quân gần nhà và tiến công theo đội hình', () => {
+  const g = field();
+  const home = [...g.blds.values()].find(b => !b.o && b.t === 'tc');
+  const army = Array.from({length:16},(_,i)=>g.born(0,'clubman',home.x+i*.25,home.y));
+  g.tick = 2000;
+  g.players[0].w = 0;
+  think(g,0,2);
+  assert.ok(army.slice(0,4).every(u=>!u.order));
+  assert.ok(army.slice(4).every(u=>u.order?.advance));
+});
+
+test('Máy cử ba lính gần nhất bảo vệ dân ở xa nhà', () => {
+  const g = field();
+  g.born(0,'villager',34,34);
+  const enemy = g.born(1,'clubman',35,34);
+  const army = [32,31,30,29,28].map(x=>g.born(0,'clubman',x,34));
+  g.players[0].vis.fill(1);
+  g.players[0].w = 0;
+  think(g,0,1);
+  assert.ok(army.slice(0,3).every(u=>u.order?.id===enemy.id));
+  g.tick += 30;
+  think(g,0,1);
+  assert.ok(army.slice(3).every(u=>!u.order));
 });

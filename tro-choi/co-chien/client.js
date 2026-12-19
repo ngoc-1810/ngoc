@@ -35,17 +35,47 @@ const finished = () => new Set([...blds.values()].filter(b => b.o === me && b.p 
 
 // ---------- sound ----------
 
-let audio;
+let audio, muted = false;
+const lastSound = new Map();
+$('mute').onclick = () => {
+  muted = !muted;
+  const button = $('mute');
+  button.textContent = muted ? '🔇' : '🔊';
+  button.title = muted ? 'Bật âm thanh' : 'Tắt âm thanh';
+  button.setAttribute('aria-label', button.title);
+  button.setAttribute('aria-pressed', String(muted));
+};
+
+// Limit overlapping voices in large battles. Pan from the camera centre.
+function battleSound(kind, e) {
+  if (!audio || muted || !onScreen(e)) return;
+  const t = audio.currentTime;
+  if (t - (lastSound.get(kind) ?? -1) < .085) return;
+  lastSound.set(kind,t);
+  const pan = Math.max(-1, Math.min(1, (iso(e.x,e.y)[0] - cam.x) * cam.z * 2 / innerWidth));
+  const notes = {
+    hit: [[185,55,.13,'triangle',.09],[1520,1140,.09,'sine',.028]],
+    shot: [[1350,380,.16,'triangle',.04],[310,125,.06,'sine',.06]],
+    rock: [[135,43,.38,'triangle',.14],[65,38,.4,'sine',.11]],
+    die: [[205,65,.28,'triangle',.1],[105,42,.25,'sine',.08]],
+  };
+  for (const note of notes[kind]) beep(...note,0,pan);
+}
 addEventListener('pointerdown', () => { audio ??= new AudioContext(); });
-function beep(from, to, time, type = 'triangle', vol = 0.08, delay = 0) {
-  if (!audio) return;
+function beep(from, to, time, type = 'triangle', vol = 0.08, delay = 0, pan = 0) {
+  if (!audio || muted) return;
   const t = audio.currentTime + delay, o = audio.createOscillator(), v = audio.createGain();
   o.type = type;
   o.frequency.setValueAtTime(from, t);
   o.frequency.exponentialRampToValueAtTime(to, t + time);
   v.gain.setValueAtTime(vol, t);
   v.gain.exponentialRampToValueAtTime(0.001, t + time);
-  o.connect(v).connect(audio.destination);
+  o.connect(v);
+  if (pan && audio.createStereoPanner) {
+    const stereo = audio.createStereoPanner();
+    stereo.pan.value = pan;
+    v.connect(stereo).connect(audio.destination);
+  } else v.connect(audio.destination);
   o.start(t);
   o.stop(t + time);
 }
@@ -54,8 +84,6 @@ const SOUND = {
   pick: () => beep(520, 640, 0.07),
   order: () => beep(330, 260, 0.09),
   no: () => beep(160, 110, 0.18, 'square', 0.04),
-  shot: () => beep(900, 280, 0.12, 'triangle', 0.04),
-  die: () => beep(210, 60, 0.3, 'sawtooth', 0.05),
   ready: () => { beep(440, 440, 0.12); beep(660, 660, 0.18, 'triangle', 0.08, 0.1); },
   alarm: () => { for (const d of [0, 0.28]) beep(250, 330, 0.26, 'sawtooth', 0.06, d); },
   age: () => [392, 523, 659, 784].forEach((f, i) => beep(f, f, 0.45, 'triangle', 0.1, i * 0.16)),
@@ -176,6 +204,7 @@ function apply(s) {
     [u.px, u.py] = was ? pos(was, now) : [u.x, u.y];
     if (was && u.hp < was.hp) {
       if (u.o === me) alarm(u);
+      battleSound('hit', u);
       fx.push({ k: 'hit', x: u.x, y: u.y, at: now });
     }
     if (u.o === me && !was && !fresh) SOUND.ready();
@@ -197,7 +226,8 @@ function apply(s) {
       continue;
     }
     fx.push({ ...e, at: now });
-    if (onScreen(e)) SOUND[e.k]();
+    if (e.k === 'shot' || e.k === 'die') battleSound(e.rock ? 'rock' : e.k, e);
+    else if (onScreen(e)) SOUND[e.k]?.();
   }
   snapAt = now;
   stock = { ...s.me, tech: new Set(s.me.tech) };
@@ -642,6 +672,11 @@ function draw(now) {
   }
 }
 
+let resourceMap = false;
+$('map-mode').onclick = () => {
+  resourceMap = !resourceMap;
+  $('map-mode').setAttribute('aria-pressed', String(resourceMap));
+};
 function drawMap(now) {
   const W = 440, k = W / (2 * N);
   mg.setTransform(1, 0, 0, 1, 0, 0);
@@ -653,11 +688,27 @@ function drawMap(now) {
   for (let i = 0; i < N * N; i++) if (water[i]) mg.fillRect(i % N, Math.floor(i / N), 1.05, 1.05);
   for (const r of res.values()) {
     mg.fillStyle = { tree: '#30501f', berry: '#b5303a', gold: '#f2c832', stone: '#c3beb2', meat: '#b5303a', fish: '#cfe6f2' }[r.t];
-    mg.fillRect(r.x, r.y, 1, 1);
+    const size = resourceMap && r.t !== 'tree' ? 2.8 : 1;
+    mg.fillRect(r.x + .5 - size/2, r.y + .5 - size/2, size, size);
   }
   mg.drawImage(fog, 0, 0);
   for (const b of blds.values()) { mg.fillStyle = TEAM[b.o]; mg.fillRect(b.x, b.y, BUILDINGS[b.t].w, BUILDINGS[b.t].w); }
-  for (const u of units.values()) { mg.fillStyle = '#fff'; mg.fillRect(u.x - 0.9, u.y - 0.9, 1.8, 1.8); mg.fillStyle = TEAM[u.o]; mg.fillRect(u.x - 0.6, u.y - 0.6, 1.2, 1.2); }
+  if (!resourceMap) for (const u of units.values()) { mg.fillStyle = '#fff'; mg.fillRect(u.x - 0.9, u.y - 0.9, 1.8, 1.8); mg.fillStyle = TEAM[u.o]; mg.fillRect(u.x - 0.6, u.y - 0.6, 1.2, 1.2); }
+  const lead = units.get(sel[0]);
+  if (lead?.o === me) {
+    let x = lead.x, y = lead.y;
+    mg.lineWidth = 2/k;
+    for (const [tx,ty,attack] of lead.route || []) {
+      mg.strokeStyle = attack ? '#ff7950' : '#ffeb80';
+      mg.beginPath();
+      mg.moveTo(x,y);
+      mg.lineTo(tx,ty);
+      mg.stroke();
+      x = tx; y = ty;
+    }
+    mg.strokeStyle = '#fff';
+    mg.strokeRect(lead.x-2,lead.y-2,4,4);
+  }
   for (const e of fx) if (e.k === 'ping') {
     mg.strokeStyle = '#ff3b22';
     mg.lineWidth = 0.8;
@@ -722,10 +773,41 @@ function fill(id, html) {
   $(id).innerHTML = html;
 }
 
+for (const k of 'fwgs') {
+  const label = $(k).parentElement;
+  label.tabIndex = 0;
+  label.setAttribute('role','button');
+  label.onclick = () => {
+    const workers = [...units.values()].filter(u => u.o === me && RES[u.task]?.gives === k);
+    if (!workers.length) return toast('Chưa có dân khai thác ' + GOODS[k]);
+    const next = workers[(workers.findIndex(u => u.id === sel[0])+1) % workers.length];
+    choose([next.id]);
+    lookAt(next);
+  };
+  label.onkeydown = e => {
+    if (e.code === 'Enter' || e.code === 'Space') {
+      e.preventDefault();
+      e.stopPropagation();
+      label.click();
+    }
+  };
+}
+$('home-base').onclick = () => {
+  const b = [...blds.values()].find(v => v.o === me && v.t === 'tc');
+  if (b) { choose([b.id]); lookAt(b); }
+  else toast('Không có nhà chính');
+};
+$('all-army').onclick = () => {
+  if (watching) return;
+  const army = [...units.values()].filter(u => u.o === me && u.t !== 'villager' && UNITS[u.t].atk);
+  if (army.length) choose(army.map(u => u.id));
+  else toast('Chưa có quân chiến đấu');
+};
 function hud() {
   if (!stock) return;
   for (const k of 'fwgs') $(k).textContent = stock[k];
   $('pop').textContent = `${stock.pop}/${stock.cap}`;
+  $('pop').parentElement.style.setProperty('--capacity', Math.min(100,100*stock.pop/Math.max(1,stock.cap))+'%');
   $('pop').className = stock.pop >= stock.cap && stock.cap < POP_MAX ? 'full' : '';
   $('age').textContent = AGES[stock.age].name;
   const jobs = { f:0, w:0, g:0, s:0 };
@@ -736,7 +818,8 @@ function hud() {
   for (const k of 'fwgs') {
     const label = $(k).parentElement;
     label.dataset.workers = jobs[k];
-    label.title = GOODS[k] + ' · ' + jobs[k] + ' đang khai thác';
+    label.title = GOODS[k] + ' · ' + jobs[k] + ' đang khai thác · Nhấn để tìm từng dân';
+    label.setAttribute('aria-label', GOODS[k] + ' ' + stock[k] + ', ' + jobs[k] + ' đang khai thác');
   }
   $('tactics').hidden = !hasArmy();
   if (advancing && $('tactics').hidden) aimAttack(false);
@@ -998,17 +1081,14 @@ addEventListener('keydown', e => {
   else if (e.code === 'Delete') send({ c: 'del', id: sel[0] });
   else if (e.code === 'F2' && !watching) {
     e.preventDefault();
-    const army = [...units.values()].filter(u => u.o === me && u.t !== 'villager' && UNITS[u.t].atk);
-    if (army.length) choose(army.map(u => u.id));
-    else toast('Chưa có quân chiến đấu');
+    $('all-army').click();
   }
   else if (e.code === 'Period') nextIdle();
   else if (e.code === 'KeyX') $('halt').click();
   else if (e.code === 'KeyA' && hasArmy() && !sel.some(id => units.get(id)?.t === 'villager')) aimAttack(true);
   else if (e.code === 'Space' && lastAlarm && !e.target.matches('button')) { e.preventDefault(); [cam.x,cam.y] = lastAlarm; }
   else if (e.code === 'KeyH') {
-    const b = [...blds.values()].find(v => v.o === me && v.t === 'tc');
-    if (b) { choose([b.id]); lookAt(b); }
+    $('home-base').click();
   } else if (digit && e.shiftKey) { groups[digit] = sel; toast('Đã lưu nhóm ' + digit); }
   else if (digit) {
     const ids = (groups[digit] || []).filter(get);
