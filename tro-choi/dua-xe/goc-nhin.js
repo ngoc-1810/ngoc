@@ -182,7 +182,7 @@ function updateDongHo(t,d,visible=true){
     dongHoNoi={hop,cu:"",top:[...hop.querySelectorAll("i,strong")],nho:[...hop.querySelectorAll(".pv-dh-thongso small")],bar:hop.querySelector("progress")};
   }
   const a=dongHoNoi,k=duLieuDongHo(t,d);
-  a.hop.hidden=false;
+  a.hop.hidden=!!t.mh.dongHo?.nhom.visible; // mắt lái đã nhìn thấy đồng hồ 3D trên xe
   if(t.mh.dongHo?.nhom.visible)t.mh.dongHo.ve(k);
   const ma=JSON.stringify(k);if(ma===a.cu)return;a.cu=ma;
   a.top[0].classList.toggle("on",k.trai);a.top[1].textContent=k.speed;a.top[2].textContent=k.gear;a.top[3].classList.toggle("on",k.phai);
