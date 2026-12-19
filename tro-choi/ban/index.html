@@ -18,6 +18,18 @@
         <option value="3">3 người</option>
         <option value="4">4 người</option>
       </select>
+      <select id="elo" aria-label="Hệ số Elo máy" hidden>
+        <option value="600">Elo 600</option>
+        <option value="1000">Elo 1000</option>
+        <option value="1400" selected>Elo 1400</option>
+        <option value="1800">Elo 1800</option>
+        <option value="2200">Elo 2200</option>
+      </select>
+      <select id="difficulty" aria-label="Độ khó máy" hidden>
+        <option value="easy">Dễ</option>
+        <option value="hard" selected>Khó</option>
+        <option value="super">Siêu khó</option>
+      </select>
       <button id="solo" class="primary" disabled>Chơi với máy</button>
       <button id="host" disabled>Tạo phòng mời bạn</button>
       <form id="join">

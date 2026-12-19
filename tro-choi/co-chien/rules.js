@@ -25,7 +25,7 @@ export const MODES = {
   death: { name: 'Tử chiến', stock: { f: 20000, w: 20000, g: 10000, s: 5000 } },
 };
 export const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo' };
-export const LEVELS = ['Máy dễ', 'Máy vừa', 'Máy khó'];
+export const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó'];
 
 export const AGES = [
   { name: 'Đời 1 · Đồ Đá' },

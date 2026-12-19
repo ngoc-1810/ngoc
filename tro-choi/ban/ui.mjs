@@ -1,6 +1,7 @@
 import {
   names,
   multiKinds,
+  eloKinds,
   range,
   card,
   start,
@@ -33,10 +34,14 @@ $("mark").textContent = {
 }[kind];
 $("title").textContent = document.title = names[kind];
 const canMulti = multiKinds.has(kind);
+const isElo = eloKinds.has(kind);
 if (canMulti) {
   $("subtitle").textContent = "2–4 người · Chơi theo lượt";
   $("count").hidden = false;
 }
+if (isElo) $("elo").hidden = false;
+else $("difficulty").hidden = false;
+const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "hard");
 $("rules").textContent =
   {
     vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới.",
@@ -186,7 +191,7 @@ function render(code) {
     button(actions, "Chọn ván mới", () => location.reload(), "primary");
   else if (!ws && !mine())
     timer = setTimeout(() => {
-      play(s, list[bot(list)]);
+      play(s, list[bot(list, botLevel())]);
       render();
     }, 550);
 }

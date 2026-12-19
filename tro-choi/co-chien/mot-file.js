@@ -29,7 +29,7 @@ const MODES = {
 };
 
 const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo' };
-const LEVELS = ['Máy dễ', 'Máy vừa', 'Máy khó'];
+const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó'];
 
 const AGES = [
   { name: 'Đời 1 · Đồ Đá' },

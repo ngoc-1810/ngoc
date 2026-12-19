@@ -8,6 +8,7 @@ export const names = {
   thu: "Cờ thú",
 };
 export const multiKinds = new Set(["bai", "ngua", "dat"]);
+export const eloKinds = new Set(["vua", "tuong", "thu"]);
 export const towns =
   "Xuất phát|Hà Nội|Huế|Cơ hội|Hội An|Đà Lạt|Thuế|Phú Quốc|Sa Pa|Cơ hội|Hạ Long|Đà Nẵng|Thuế|Cần Thơ|Nha Trang|Cơ hội|Hải Phòng|Vũng Tàu|Thuế|Quy Nhơn".split(
     "|",
@@ -294,11 +295,21 @@ export function moves(s) {
       return s.buy ? [["buy", null, 1], ["pass"]] : [["roll"]];
   }
 }
-export function bot(list) {
+export function bot(list, level = 1200) {
+  let noise = 1;
+  if (typeof level === "number") {
+    noise = Math.max(0.05, (2400 - Math.min(2400, Math.max(400, level))) / 250);
+  } else if (level === "easy") {
+    noise = 12;
+  } else if (level === "hard") {
+    noise = 1.2;
+  } else if (level === "super") {
+    noise = 0.05;
+  }
   let best = -Infinity,
     index = 0;
   list.forEach((m, i) => {
-    const score = (m[2] || 0) + Math.random();
+    const score = (m[2] || 0) + Math.random() * noise;
     if (score > best) {
       best = score;
       index = i;
