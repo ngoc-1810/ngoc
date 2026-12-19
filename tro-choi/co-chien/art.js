@@ -280,8 +280,35 @@ function dirt(g, w, r) {
 
 const MUD = '#b98d58', STRAW = '#c9a04c', WOOD = '#8f6236', STONE = '#a49d8c';
 
-const DRAW = {
+// Each age has its own materials and architectural details.
+const DRAW = [
+  [MUD, STRAW, WOOD, STONE],
+  ['#c29164','#ac703a','#663a21','#998976'],
+  ['#e5c690','#bf5735','#784528','#c5ae87'],
+  ['#c7c5b3','#44647a','#523930','#87909b'],
+].map(([MUD, STRAW, WOOD, STONE], age) => ({
   house(g, c, r) {
+    if (age) {
+      const h = 20 + age * 4;
+      box(g, .32, .32, 1.68, 1.68, 0, h, MUD, r);
+      onWall(g, .32, 1.68, 1.68, 1.68, len => {
+        doorway(g, len / 2 - 6, 12, 18);
+        banner(g, 4, 3 - h, 7, 12, c);
+      });
+      onWall(g, 1.68, 1.68, 1.68, .32, len => {
+        for (const x of [8, len - 16]) {
+          g.fillStyle = WOOD;
+          g.fillRect(x,-21,9,12);
+          g.fillStyle = '#ffcf77';
+          for (const dx of [1,5]) g.fillRect(x+dx,-19,3,8);
+        }
+      });
+      if (age >= 2) for (const x of [.34,1.66]) drum(g,x,1.75,.075,0,h,STONE);
+      roof(g,.12,.12,1.88,1.88,h,22,STRAW,r,.35);
+      if (age === 3) line(g,[iso(.55,1,h+23),iso(1.45,1,h+23)],3,'#e9be67');
+      flag(g,1,1,h+22,14,c);
+      return;
+    }
     drum(g, 1, 1, 0.66, 0, 19, MUD);
     const [x, y] = iso(1, 1);
     poly(g, [[x - 14, y + 11], [x - 14, y - 4], [x - 4, y - 1], [x - 4, y + 14]], '#1d120a', '#7a5229');
@@ -422,8 +449,19 @@ const DRAW = {
         for (const dx of [1, 5.5]) for (const dy of [1, 5.5]) g.fillRect(x + dx, -32 + dy, 3.5, 3.5);
       }
     });
-    roof(g, 0.3, 0.3, 2.6, 2.45, 40, 46, STRAW, r, 0.25);
-    flag(g, 1.45, 1.37, 84, 20, c);
+    if (age) {
+      for (const x of [.6,2.3]) {
+        drum(g,x,2.34,.11,5,41,age === 1 ? WOOD : STONE);
+        drum(g,x,2.34,.15,36,41,age === 3 ? '#dba947' : WOOD);
+      }
+    }
+    roof(g,.3,.3,2.6,2.45,40,46-age*6,STRAW,r,.25+age*.13);
+    if (age >= 2) {
+      box(g,1,1,1.9,1.75,62,78,MUD,r);
+      roof(g,.85,.85,2.05,1.9,76,16,STRAW,r,.2);
+      if (age === 3) for (const x of [.9,2]) drum(g,x,1.91,.06,75,84,'#ecc461');
+    }
+    flag(g, 1.45, 1.37, age >= 2 ? 91 : 84 - age * 6, 20, c);
     for (const [x, y] of [[0.4, 2.65], [2.6, 2.65]]) { // carved poles
       const [px, py] = iso(x, y, 5);
       line(g, [[px, py], [px, py - 32]], 6, INK);
@@ -534,18 +572,18 @@ const DRAW = {
     line(g, [[x, y], [x, y - 12]], 2, WOOD);
     poly(g, [[x, y - 12], [x + 9, y - 10], [x, y - 6]], c, INK);
   },
-};
+}));
 
-export function building(t, o) {
+export function building(t, o, age = 0) {
   const w = BUILDINGS[t].w, up = t === 'wonder' ? 190 : t === 'tower' ? 130 : t === 'farm' ? 16 : 112;
-  return sprite(`b${t}${o}`, w * 64 + 24, w * 32 + up + 14, w * 32 + 12, up, g => {
+  return sprite(`b${t}${o}:${age}`, w * 64 + 24, w * 32 + up + 14, w * 32 + 12, up, g => {
     const r = rng(t.length * 977 + w);
     if (t !== 'farm' && t !== 'wall' && t !== 'dock') {
       dirt(g, w, r);
       const [x, y] = iso(w / 2 + 0.18, w / 2);
       oval(g, x, y, w * 27, w * 13, 'rgba(20,14,4,.28)');
     }
-    DRAW[t](g, TEAM[o], r);
+    DRAW[age][t](g, TEAM[o], r);
   });
 }
 
@@ -566,7 +604,7 @@ export function site(w, wet) {
 // ---------- nature ----------
 
 export function nature(t, id) {
-  const kind = id % 4;
+  const kind = id % (t === 'tree' ? 12 : 4);
   if (t === 'meat') return sprite('meat', 40, 26, 20, 18, g => {
     oval(g, 0, -3, 13, 6, '#8a2f22');
     oval(g, -2, -5, 9, 4, '#b5523a');
@@ -589,7 +627,15 @@ export function nature(t, id) {
     line(g, [[0, 2], [lean, -30]], 7, INK);
     line(g, [[0, 2], [lean, -30]], 5.4, '#6f4a28');
     line(g, [[-1.4, 1], [lean - 1.4, -28]], 1.3, '#97703f');
-    if (kind < 2) { // pine
+    const foliage = rng(kind * 173 + 8);
+    for (let i = 0; i < 9; i++) {
+      const x = foliage()*34-17, y = foliage()*9-4;
+      line(g, [[x-3,y-4],[x,y],[x+2,y-6]], 1.6, i%2 ? '#789a42' : '#455826');
+    }
+    for (const side of [-1,1]) {
+      line(g, [[side*8,3],[0,-4],[lean,-20],[side*13,-39]], 3, '#644123');
+    }
+    if (kind % 4 < 2) { // pine
       for (let i = 0; i < 5; i++) {
         const y = -14 - i * 12, s = 24 - i * 4.4, x = lean * (i / 4);
         for (let k = 0; k < 46; k++) {
@@ -598,10 +644,13 @@ export function nature(t, id) {
         }
       }
     } else { // oak
+      const leaves = kind < 4 ? ['#223b24','#315838','#427647','#62994c','#9dbe5a']
+        : kind < 8 ? ['#493f15','#67661f','#94962b','#b6b33e','#dbcb62']
+        : ['#37391b','#536622','#719332','#8ead46','#afcb63'];
       for (let i = 0; i < 95; i++) {
         const a = r() * 6.3, d = Math.sqrt(r()), x = lean + Math.cos(a) * d * 23, y = -48 + Math.sin(a) * d * 22;
         const lit = (-(x - lean) - (y + 48)) / 46 + r() * 0.5;
-        oval(g, x, y, 4 + r() * 4, 3 + r() * 3, ['#27421a', '#3a5f24', '#507a2f', '#6f9a3c', '#8fb34e'][Math.max(0, Math.min(4, Math.floor(i / 34 + 1 + lit * 1.6)))]);
+        oval(g, x, y, 4 + r() * 4, 3 + r() * 3, leaves[Math.max(0, Math.min(4, Math.floor(i / 34 + 1 + lit * 1.6)))]);
       }
     }
   });
@@ -636,7 +685,8 @@ const SKIN = '#c98d5d', SKIN2 = '#a86f43', HAIR = '#2b1b10';
 export const FRAMES = 8;
 
 // act: 0 idle, 1 walk, 2 chop, 3 mine, 4 pick or farm, 5 hammer, 6 fight
-export function unit(t, o, act, frame, f) {
+export function unit(t, o, act, frame, f, task) {
+  const picking = t === 'villager' && act === 4 && (task === 'berry' || task === 'meat');
   if (UNITS[t].sea) return sprite(`u${t}${o}${act}${frame}${f}`, 150, 120, 75, 92, g => {
     g.scale(f, 1);
     ship(g, TEAM[o], t, act, (frame / FRAMES) * 2 * Math.PI);
@@ -650,7 +700,7 @@ export function unit(t, o, act, frame, f) {
     line(g, [[-4, -29], [4, -29]], 5, '#c98a1d');
     line(g, [[-7, -17], [7, -17]], 3, TEAM[o]);
   }, true);
-  return sprite(`u${t}${o}${act}${frame}${f}`, 76, 84, 38, 72, g => {
+  return sprite(`u${t}${o}${act}${frame}${f}:${+picking}`, 76, 84, 38, 72, g => {
     g.scale(f, 1);
     const k = (frame / FRAMES) * 2 * Math.PI;
     if (t === 'elephant' || t === 'wildelephant') elephant(g, o === 2 ? null : TEAM[o], act, k);
@@ -658,7 +708,14 @@ export function unit(t, o, act, frame, f) {
     else if (t === 'catapult' || t === 'ballista') engine(g, TEAM[o], t, act, k);
     else if (t === 'chariot' || t === 'chariotbow') { g.translate(-8, 0); cart(g, TEAM[o], t, act, k); }
     else if (['cavalry', 'scout', 'horsebow'].includes(t)) horse(g, TEAM[o], act, k, t);
-    else person(g, TEAM[o], t, act, k);
+    else {
+      if (t === 'villager' && act >= 2 && act <= 4) {
+        // Feet remain planted as the worker leans into each stroke.
+        const effort = Math.max(0, Math.cos(k - 1.5 * Math.PI));
+        g.transform(1, 0, .05 - effort * (act === 4 ? .31 : .21), 1 - effort * .12, 0, 0);
+      }
+      person(g, TEAM[o], t, act, k, picking);
+    }
   }, true);
 }
 
@@ -693,7 +750,7 @@ function tool(g, x, y, angle, kind) {
   g.restore();
 }
 
-function person(g, color, t, act, k) {
+function person(g, color, t, act, k, picking) {
   if (t === 'priest') {
     const a = act === 6 ? Math.sin(k) * 4 : 0, b = act === 1 ? Math.abs(Math.sin(k)) : 0;
     g.translate(0, -b);
@@ -753,8 +810,17 @@ function person(g, color, t, act, k) {
     if (act === 6) line(g, [[8 - pull, y], [20 - pull, y]], 1.2, '#efe7d2');
     return;
   }
+  if (picking) {
+    const reach = (1 - Math.sin(k)) / 2;
+    const hand = [6 + 8 * reach, -14 + 10 * reach];
+    line(g, [[-2,-21],[1,-12],hand], 3.2, SKIN);
+    oval(g, ...hand, 2, 1.8, SKIN);
+    poly(g, [[-8,-12],[3,-12],[1,-6],[-6,-6]], '#b57a36', INK);
+    line(g, [[-7,-10],[2,-10]], 1.3, '#f6d499');
+    return;
+  }
   const held = t === 'clubman' ? 'club' : t === 'hoplite' ? 'spear' : t === 'swordsman' ? 'sword' : sling ? 'sling' : { 2: 'axe', 3: 'pick', 4: 'hoe', 5: 'hammer', 6: 'axe' }[act];
-  const a = act >= 2 ? blow(k) + (act === 4 ? 0.7 : 0) : -0.9 + step * 0.3;
+  const a = act >= 2 ? blow(k) + (act === 3 ? .35 : 0) + (act === 4 ? 0.7 : 0) : -0.9 + step * 0.3;
   const hand = act >= 2 ? [bend + 2 + Math.cos(a * 0.8) * 7, -20 + Math.sin(a * 0.8) * 7] : [-3.5 + step * 4, -13.5];
   line(g, [[-2.6 + bend / 2, -21], [(hand[0] - 4) / 2, (hand[1] - 18) / 2], hand], 3, SKIN);
   if (act === 6 && (t === 'swordsman' || t === 'clubman') && k >= Math.PI * 1.24) {

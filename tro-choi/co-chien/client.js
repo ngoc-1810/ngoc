@@ -272,11 +272,35 @@ function toast(text, bad, time = 4000) {
 const fog = document.createElement('canvas');
 const fogCtx = fog.getContext('2d');
 let fogData, land;
+const ripples = [];
+function drawWater(now, near) {
+  g.save();
+  g.lineWidth = 1.5;
+  g.strokeStyle = '#d5f8ff';
+  for (const [x,y,seed] of ripples) {
+    if (!near(x,y)) continue;
+    const phase = now * .0017 + seed;
+    const dx = 5 * Math.sin(phase), dy = 2 * Math.cos(phase);
+    g.globalAlpha = .23 + .2 * Math.sin(phase * 2);
+    g.beginPath();
+    g.moveTo(x-10+dx, y+dy);
+    g.quadraticCurveTo(x+dx,y-4+dy,x+10+dx,y+dy);
+    g.moveTo(x-3+dx,y+4+dy);
+    g.lineTo(x+6+dx,y+4+dy);
+    g.stroke();
+  }
+  g.restore();
+}
 // The map just changed its size.
 function sized() {
   fog.width = fog.height = N;
   fogData = fogCtx.createImageData(N, N);
   land = ground(water);
+  ripples.length = 0;
+  for (let i = 0; i < N*N; i++) {
+    if (water[i] && Math.sin(i * 73.17) > .45)
+      ripples.push([...iso(i%N+.5, Math.floor(i/N)+.5), i * 2.39]);
+  }
 }
 function paintFog() {
   for (let i = 0; i < N * N; i++) fogData.data[i * 4 + 3] = vis[i] ? 0 : seen[i] ? 115 : 255;
@@ -328,7 +352,7 @@ function ghostAt() {
 }
 
 function drawBuilding(b, now) {
-  const [x, y] = iso(b.x, b.y), s = building(b.t, b.o);
+  const [x, y] = iso(b.x, b.y), s = building(b.t, b.o, who[b.o]?.age ?? 0);
   if (b.p === 1) {
     blit(g, s, x, y);
     if (b.hp < b.m * .55 && b.t !== 'farm') {
@@ -448,6 +472,24 @@ function drawEffect(e, now) {
   }
 }
 
+function drawHarvest(u,x,y,phase) {
+  const p = (phase + .25) % 1 * 3;
+  if (p >= 1) return;
+  g.save();
+  g.translate(x, y - (u.a === 2 ? 10 : 4));
+  g.scale(u.f,1);
+  g.globalAlpha = 1 - p*p;
+  g.fillStyle = u.a === 2 ? '#ffd18c' : u.a === 3 ? (u.task === 'gold' ? '#ffdc49' : '#e3e5ec')
+    : u.task === 'berry' ? '#c23147' : u.task === 'meat' ? '#ad6042' : '#ecd465';
+  for (let i = 0; i < 4; i++) {
+    const picking = u.task === 'berry' || u.task === 'meat';
+    const dx = picking ? 16 - 18*p + i : 21 + (i-2)*7*p;
+    const dy = -Math.sin(p*Math.PI)*(6+i*3) - (picking ? p*6 : 0);
+    g.fillRect(dx,dy,u.a === 2 ? 4 : 2.5,2);
+  }
+  g.restore();
+}
+
 function draw(now) {
   const z = cam.z * dpr, picked = new Set(sel);
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -458,6 +500,7 @@ function draw(now) {
 
   const halfW = innerWidth / 2 / cam.z + 110, halfH = innerHeight / 2 / cam.z + 130;
   const near = (x, y) => Math.abs(x - cam.x) < halfW && Math.abs(y - cam.y) < halfH;
+  if (ripples.length) drawWater(now, near);
   const blink = flash && now - flash.at < 900 && Math.floor((now - flash.at) / 150) % 2 === 0 ? flash.id : null;
 
   // Flat things first, then everything upright from back to front.
@@ -498,7 +541,9 @@ function draw(now) {
           g.fill();
         }
       }
-      blit(g, unit(u.t, u.o, u.a, Math.floor((now / 1000) * pace * FRAMES + u.id * 3) % FRAMES, u.f), x, y);
+      const phase = (now * .001 * pace + u.id * 3 / FRAMES) % 1;
+      blit(g, unit(u.t, u.o, u.a, Math.floor(phase * FRAMES), u.f, u.task), x, y);
+      if (u.t === 'villager' && u.a >= 2 && u.a <= 4) drawHarvest(u,x,y,phase);
     }]);
   }
   list.sort((a, b) => a[0] - b[0]);
@@ -585,7 +630,7 @@ function draw(now) {
       const ok = canPlace(placing, x, y);
       diamond(x, y, BUILDINGS[placing].w, ok ? 'rgba(120,230,90,.4)' : 'rgba(235,60,40,.5)', ok ? '#b7f59a' : '#ff8a76');
       g.globalAlpha = 0.65;
-      blit(g, building(placing, me), ...iso(x, y));
+      blit(g, building(placing, me, stock?.age ?? 0), ...iso(x, y));
       g.globalAlpha = 1;
     }
   }
@@ -817,7 +862,7 @@ function pick(wx, wy) {
   const [tx, ty] = toTile(wx, wy), hits = [];
   for (const b of blds.values()) {
     const w = BUILDINGS[b.t].w, [x, y] = iso(b.x, b.y);
-    if ((tx >= b.x && ty >= b.y && tx < b.x + w && ty < b.y + w) || (b.p === 1 && solid(building(b.t, b.o), wx - x, wy - y))) hits.push([b.x + b.y + w, b]);
+    if ((tx >= b.x && ty >= b.y && tx < b.x + w && ty < b.y + w) || (b.p === 1 && solid(building(b.t, b.o, who[b.o]?.age ?? 0), wx - x, wy - y))) hits.push([b.x + b.y + w, b]);
   }
   for (const r of res.values()) {
     const [x, y] = iso(r.x + 0.5, r.y + 0.5);
