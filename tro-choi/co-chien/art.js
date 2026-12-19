@@ -819,7 +819,7 @@ function person(g, color, t, act, k, picking) {
     line(g, [[-7,-10],[2,-10]], 1.3, '#f6d499');
     return;
   }
-  const held = t === 'clubman' ? 'club' : t === 'hoplite' ? 'spear' : t === 'swordsman' ? 'sword' : sling ? 'sling' : { 2: 'axe', 3: 'pick', 4: 'hoe', 5: 'hammer', 6: 'axe' }[act];
+  const held = t === 'clubman' ? 'club' : t === 'hoplite' ? 'spear' : t === 'swordsman' ? 'sword' : t === 'axeman' ? 'axe' : sling ? 'sling' : { 2: 'axe', 3: 'pick', 4: 'hoe', 5: 'hammer', 6: 'axe' }[act];
   const a = act >= 2 ? blow(k) + (act === 3 ? .35 : 0) + (act === 4 ? 0.7 : 0) : -0.9 + step * 0.3;
   const hand = act >= 2 ? [bend + 2 + Math.cos(a * 0.8) * 7, -20 + Math.sin(a * 0.8) * 7] : [-3.5 + step * 4, -13.5];
   line(g, [[-2.6 + bend / 2, -21], [(hand[0] - 4) / 2, (hand[1] - 18) / 2], hand], 3, SKIN);

@@ -24,8 +24,8 @@ export const MODES = {
   rich: { name: 'Nhiều tài nguyên', stock: { f: 1000, w: 1000, g: 500, s: 500 } },
   death: { name: 'Tử chiến', stock: { f: 20000, w: 20000, g: 10000, s: 5000 } },
 };
-export const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo' };
-export const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó'];
+export const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo', lakes: 'Hồ rải rác' };
+export const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó', 'Máy ác mộng'];
 
 export const AGES = [
   { name: 'Đời 1 · Đồ Đá' },
@@ -42,6 +42,7 @@ export const UNITS = {
 
   clubman: { name: 'Lính chùy', cls: 'inf', hp: 40, atk: 3, range: 0, speed: 1.2, los: 6, cost: { f: 50 }, time: 26, from: 'barracks', age: 0, key: 'C' },
   slinger: { name: 'Lính ném đá', cls: 'inf', hp: 25, atk: 2, range: 4, speed: 1.2, los: 6, prc: 2, cost: { f: 40, s: 10 }, time: 24, from: 'barracks', age: 1, key: 'Z', bonus: { arch: 2, tower: 4, wall: 4 } },
+  axeman: { name: 'Lính rìu', cls: 'inf', hp: 50, atk: 5, range: 0, speed: 1.3, los: 6, cost: { f: 45, w: 25 }, time: 24, from: 'barracks', age: 1, key: 'X', bonus: { siege: 8, wall: 6 } },
   swordsman: { name: 'Lính kiếm', cls: 'inf', hp: 60, atk: 7, range: 0, speed: 1.2, los: 6, arm: 1, cost: { f: 35, g: 15 }, time: 26, from: 'barracks', age: 2, key: 'D', tech: 'sword' },
 
   bowman: { name: 'Lính cung', cls: 'arch', hp: 35, atk: 3, range: 5, speed: 1.2, los: 7, cost: { f: 40, w: 20 }, time: 30, from: 'range', age: 1, key: 'C' },

@@ -106,9 +106,16 @@ export class Game {
     const cx = Math.round(N / 2 + far * Math.cos(turn)), cy = Math.round(N / 2 + far * Math.sin(turn));
     const homes = players.map((_, i) => tile(cx, cy, i));
     const home = (x, y) => Math.min(...homes.map(([a, b]) => Math.hypot(x - a, y - b)));
+    // Hồ rải rác: vài hồ tròn, tránh xa nhà để đường bộ vẫn nối các bên.
+    const lakes = [];
+    for (let k = 0; map === 'lakes' && k < 60 && lakes.length < 3 + n; k++) {
+      const a = 8 + this.rand() * (N - 16), b = 8 + this.rand() * (N - 16), r = 3 + this.rand() * 4;
+      if (home(a, b) > r + 14 && lakes.every(([c, d, s]) => Math.hypot(a - c, b - d) > r + s + 6)) lakes.push([a, b, r]);
+    }
     const sea = (x, y) => {
       const d = Math.hypot(x - mid, y - mid), wave = Math.cos(Math.atan2(y - mid, x - mid) * n * 2 - turn * n * 2);
       if (map === 'coast') return d < far - 13 + wave * 1.5;
+      if (map === 'lakes') return lakes.some(([a, b, r]) => Math.hypot(x - a, y - b) < r + wave * .8);
       return map === 'islands' && home(x, y) > 15 + wave && d > Math.min(11, far - 21) + wave;
     };
     for (let i = 0; i < N * N; i++) if (sea(i % N, Math.floor(i / N))) { this.water[i] = this.wall[i] = 1; this.reef[i] = 0; }

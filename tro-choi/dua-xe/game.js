@@ -992,6 +992,20 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   try { ve = new THREE.WebGLRenderer({ canvas: $("man"), alpha:true, antialias: true, powerPreference: "high-performance" }); } catch { $("tai").textContent = "Trình duyệt này không chạy được 3D (WebGL)."; return; }
   await Promise.allSettled([taiPho,document.fonts.load("700 22px 'Be Vietnam Pro'", "Ở"), document.fonts.load("700 74px 'Saira Condensed'")]);
   canh = new THREE.Scene();
+  // Ánh sáng kiểu phim (ACES) và bầu trời phản chiếu lên sơn xe, kính, kim loại cho giống thật hơn.
+  ve.toneMapping = THREE.ACESFilmicToneMapping; ve.toneMappingExposure = 1.12;
+  {
+    const g = new THREE.SphereGeometry(50, 32, 16), mau = [], c = new THREE.Color();
+    for (let i = 0; i < g.attributes.position.count; i++) {
+      const y = g.attributes.position.getY(i) / 50;
+      c.set(y > 0 ? 0x9cc4ef : 0x5a5348).lerp(new THREE.Color(0xeef3f8), Math.max(0, 1 - Math.abs(y) * 3)).toArray(mau, i * 3);
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(mau, 3));
+    const troi = new THREE.Scene(), pm = new THREE.PMREMGenerator(ve);
+    troi.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true })));
+    canh.environment = pm.fromScene(troi, .04).texture; canh.environmentIntensity = .7;
+    pm.dispose(); g.dispose();
+  }
   canh.fog = new THREE.FogExp2(0x8d9bb5, .0026);
   may = new THREE.PerspectiveCamera(60, 1, .065, 1000);
   canh.add(nangG = new THREE.HemisphereLight(0xa9c6f0, 0x6a5240, 1.7), nang = new THREE.DirectionalLight(0xffb27a, 2.1));

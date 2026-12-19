@@ -6,6 +6,7 @@ const LEVEL = [
   { folk: [10, 13, 16, 18], wave: 6, pause: 6, calm: 5400 },
   { folk: [13, 18, 22, 24], wave: 10, pause: 3, calm: 3000 },
   { folk: [15, 22, 26, 28], wave: 14, pause: 1, calm: 1800 },
+  { folk: [16, 24, 28, 30], wave: 18, pause: 1, calm: 900 },
 ];
 // Share of the villagers on each good, by age.
 const JOBS = [{ f: 0.6, w: 0.4 }, { f: 0.5, w: 0.35, g: 0.05, s: 0.1 }, { f: 0.45, w: 0.25, g: 0.25, s: 0.05 }, { f: 0.4, w: 0.25, g: 0.3, s: 0.05 }];
@@ -81,7 +82,7 @@ export function think(g, p, level) {
     if (distant(wood, 'w')) raise('pit', wood);
     else if (me.age && distant(gold, 'g')) raise('pit', gold);
     else if (me.age && me.w > 400 && have('barracks') < 2 + level) raise('barracks');
-    else if (level === 2 && me.age === 3 && can('wonder') && me.f > 1500) raise('wonder');
+    else if (level >= 2 && me.age === 3 && can('wonder') && me.f > 1500) raise('wonder');
   }
 
   // ---------- villagers ----------

@@ -1134,7 +1134,14 @@ function thaCham(e) {
     Object.assign(mouse,diemCham(e),{land:true});
     place(false);
   } else if (lenhCham) { command(tx,ty,hit); datLenhCham(false); }
-  else choose(hit ? [hit.id] : []);
+  else if (drag2(performance.now(), hit)) {
+    // Chạm 2 lần vào quân mình: chọn hết quân cùng loại đang thấy trên màn hình.
+    const now = performance.now();
+    choose([...units.values()].filter(u => {
+      const [a, b] = iso(...pos(u, now)), sx = (a - cam.x) * cam.z + innerWidth / 2, sy = (b - 14 - cam.y) * cam.z + innerHeight / 2;
+      return u.o === me && u.t === hit.t && sx >= 0 && sx <= innerWidth && sy >= 0 && sy <= innerHeight;
+    }).map(u => u.id));
+  } else choose(hit ? [hit.id] : []);
 }
 // Safari: Touch Events làm kênh chính; chặn thao tác trang và không chạy lặp Pointer Events.
 function suKienCham(t) {

@@ -28,8 +28,8 @@ const MODES = {
   rich: { name: 'Nhiều tài nguyên', stock: { f: 1000, w: 1000, g: 500, s: 500 } },
   death: { name: 'Tử chiến', stock: { f: 20000, w: 20000, g: 10000, s: 5000 } },
 };
-const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo' };
-const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó'];
+const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo', lakes: 'Hồ rải rác' };
+const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó', 'Máy ác mộng'];
 
 const AGES = [
   { name: 'Đời 1 · Đồ Đá' },
@@ -46,6 +46,7 @@ const UNITS = {
 
   clubman: { name: 'Lính chùy', cls: 'inf', hp: 40, atk: 3, range: 0, speed: 1.2, los: 6, cost: { f: 50 }, time: 26, from: 'barracks', age: 0, key: 'C' },
   slinger: { name: 'Lính ném đá', cls: 'inf', hp: 25, atk: 2, range: 4, speed: 1.2, los: 6, prc: 2, cost: { f: 40, s: 10 }, time: 24, from: 'barracks', age: 1, key: 'Z', bonus: { arch: 2, tower: 4, wall: 4 } },
+  axeman: { name: 'Lính rìu', cls: 'inf', hp: 50, atk: 5, range: 0, speed: 1.3, los: 6, cost: { f: 45, w: 25 }, time: 24, from: 'barracks', age: 1, key: 'X', bonus: { siege: 8, wall: 6 } },
   swordsman: { name: 'Lính kiếm', cls: 'inf', hp: 60, atk: 7, range: 0, speed: 1.2, los: 6, arm: 1, cost: { f: 35, g: 15 }, time: 26, from: 'barracks', age: 2, key: 'D', tech: 'sword' },
 
   bowman: { name: 'Lính cung', cls: 'arch', hp: 35, atk: 3, range: 5, speed: 1.2, los: 7, cost: { f: 40, w: 20 }, time: 30, from: 'range', age: 1, key: 'C' },
@@ -291,6 +292,7 @@ const LEVEL = [
   { folk: [10, 13, 16, 18], wave: 6, pause: 6, calm: 5400 },
   { folk: [13, 18, 22, 24], wave: 10, pause: 3, calm: 3000 },
   { folk: [15, 22, 26, 28], wave: 14, pause: 1, calm: 1800 },
+  { folk: [16, 24, 28, 30], wave: 18, pause: 1, calm: 900 },
 ];
 // Share of the villagers on each good, by age.
 const JOBS = [{ f: 0.6, w: 0.4 }, { f: 0.5, w: 0.35, g: 0.05, s: 0.1 }, { f: 0.45, w: 0.25, g: 0.25, s: 0.05 }, { f: 0.4, w: 0.25, g: 0.3, s: 0.05 }];
@@ -366,7 +368,7 @@ function think(g, p, level) {
     if (distant(wood, 'w')) raise('pit', wood);
     else if (me.age && distant(gold, 'g')) raise('pit', gold);
     else if (me.age && me.w > 400 && have('barracks') < 2 + level) raise('barracks');
-    else if (level === 2 && me.age === 3 && can('wonder') && me.f > 1500) raise('wonder');
+    else if (level >= 2 && me.age === 3 && can('wonder') && me.f > 1500) raise('wonder');
   }
 
   // ---------- villagers ----------
@@ -554,9 +556,16 @@ class Game {
     const cx = Math.round(N / 2 + far * Math.cos(turn)), cy = Math.round(N / 2 + far * Math.sin(turn));
     const homes = players.map((_, i) => tile(cx, cy, i));
     const home = (x, y) => Math.min(...homes.map(([a, b]) => Math.hypot(x - a, y - b)));
+    // Hồ rải rác: vài hồ tròn, tránh xa nhà để đường bộ vẫn nối các bên.
+    const lakes = [];
+    for (let k = 0; map === 'lakes' && k < 60 && lakes.length < 3 + n; k++) {
+      const a = 8 + this.rand() * (N - 16), b = 8 + this.rand() * (N - 16), r = 3 + this.rand() * 4;
+      if (home(a, b) > r + 14 && lakes.every(([c, d, s]) => Math.hypot(a - c, b - d) > r + s + 6)) lakes.push([a, b, r]);
+    }
     const sea = (x, y) => {
       const d = Math.hypot(x - mid, y - mid), wave = Math.cos(Math.atan2(y - mid, x - mid) * n * 2 - turn * n * 2);
       if (map === 'coast') return d < far - 13 + wave * 1.5;
+      if (map === 'lakes') return lakes.some(([a, b, r]) => Math.hypot(x - a, y - b) < r + wave * .8);
       return map === 'islands' && home(x, y) > 15 + wave && d > Math.min(11, far - 21) + wave;
     };
     for (let i = 0; i < N * N; i++) if (sea(i % N, Math.floor(i / N))) { this.water[i] = this.wall[i] = 1; this.reef[i] = 0; }
@@ -2415,7 +2424,7 @@ function person(g, color, t, act, k, picking) {
     line(g, [[-7,-10],[2,-10]], 1.3, '#f6d499');
     return;
   }
-  const held = t === 'clubman' ? 'club' : t === 'hoplite' ? 'spear' : t === 'swordsman' ? 'sword' : sling ? 'sling' : { 2: 'axe', 3: 'pick', 4: 'hoe', 5: 'hammer', 6: 'axe' }[act];
+  const held = t === 'clubman' ? 'club' : t === 'hoplite' ? 'spear' : t === 'swordsman' ? 'sword' : t === 'axeman' ? 'axe' : sling ? 'sling' : { 2: 'axe', 3: 'pick', 4: 'hoe', 5: 'hammer', 6: 'axe' }[act];
   const a = act >= 2 ? blow(k) + (act === 3 ? .35 : 0) + (act === 4 ? 0.7 : 0) : -0.9 + step * 0.3;
   const hand = act >= 2 ? [bend + 2 + Math.cos(a * 0.8) * 7, -20 + Math.sin(a * 0.8) * 7] : [-3.5 + step * 4, -13.5];
   line(g, [[-2.6 + bend / 2, -21], [(hand[0] - 4) / 2, (hand[1] - 18) / 2], hand], 3, SKIN);
@@ -3900,7 +3909,14 @@ function thaCham(e) {
     Object.assign(mouse,diemCham(e),{land:true});
     place(false);
   } else if (lenhCham) { command(tx,ty,hit); datLenhCham(false); }
-  else choose(hit ? [hit.id] : []);
+  else if (drag2(performance.now(), hit)) {
+    // Chạm 2 lần vào quân mình: chọn hết quân cùng loại đang thấy trên màn hình.
+    const now = performance.now();
+    choose([...units.values()].filter(u => {
+      const [a, b] = iso(...pos(u, now)), sx = (a - cam.x) * cam.z + innerWidth / 2, sy = (b - 14 - cam.y) * cam.z + innerHeight / 2;
+      return u.o === me && u.t === hit.t && sx >= 0 && sx <= innerWidth && sy >= 0 && sy <= innerHeight;
+    }).map(u => u.id));
+  } else choose(hit ? [hit.id] : []);
 }
 // Safari: Touch Events làm kênh chính; chặn thao tác trang và không chạy lặp Pointer Events.
 function suKienCham(t) {
