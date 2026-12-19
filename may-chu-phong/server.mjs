@@ -4,11 +4,11 @@ import {WebSocketServer, WebSocket} from 'ws';
 import {pathToFileURL} from 'node:url';
 const TRACKS=new Set(['sai-gon','da-nang','ha-noi']);
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CP=4, SIZE=8, ROUNDS=3;
-const DEFAULT_ORIGINS='https://ngoc-1810.github.io,http://localhost:8000,http://127.0.0.1:8000';
+const DEFAULT_ORIGINS='https://ngoct1810.dpdns.org,https://ngoc-1810.github.io,http://localhost:8000,http://127.0.0.1:8000';
 const goodName=s=>typeof s==='string'?s.normalize('NFKC').trim().replace(/\s+/gu,' '):'';
 const nameOK=s=>s.length>=2&&s.length<=22&&/^[\p{L}\p{M}\p{N} _.-]+$/u.test(s);
 const number=(n,lo,hi)=>typeof n==='number'&&Number.isFinite(n)&&n>=lo&&n<=hi;
-export function makeServer({origins=process.env.ALLOWED_ORIGINS??DEFAULT_ORIGINS,countdown=5000,raceTtl=900000,idleTtl=2700000}={}){
+export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEFAULT_ORIGINS,countdown=5000,raceTtl=900000,idleTtl=2700000}={}){
   const allow=new Set(origins.split(',').map(x=>x.trim()).filter(Boolean));
   const rooms=new Map(),peers=new Map(),remotes=new Map();
   const httpServer=http.createServer((req,res)=>{
@@ -21,8 +21,10 @@ export function makeServer({origins=process.env.ALLOWED_ORIGINS??DEFAULT_ORIGINS
   const wss=new WebSocketServer({noServer:true,maxPayload:2048,perMessageDeflate:false,clientTracking:false});
   const reject=(socket,status)=>socket.end('HTTP/1.1 '+status+'\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
   httpServer.on('upgrade',(req,socket,head)=>{
+    const origin=req.headers.origin;
+    if(!allow.has(origin))return reject(socket,'403 Forbidden');
+    if(gameUpgrade && ['/', '/co-chien/ws', '/ban/ws'].includes(req.url))return gameUpgrade(req,socket,head);
     if(req.url!=='/ws')return reject(socket,'404 Not Found');
-    if(!allow.has(req.headers.origin))return reject(socket,'403 Forbidden');
     const ip=req.socket.remoteAddress||'?';
     if(peers.size>=400||(remotes.get(ip)||0)>=96)return reject(socket,'503 Service Unavailable');
     wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,ip));

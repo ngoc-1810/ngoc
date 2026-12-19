@@ -1,0 +1,356 @@
+import {
+  names,
+  range,
+  card,
+  start,
+  moves,
+  bot,
+  play,
+  track,
+  towns,
+  price,
+  river,
+  trap,
+} from "./rules.mjs";
+import { Chess } from "./chess.mjs";
+const $ = (id) => document.getElementById(id);
+const kind = new URLSearchParams(location.search).get("game") || "vua";
+if (!Object.hasOwn(names, kind)) {
+  location.replace("?game=vua");
+  throw Error("Trò chơi không hợp lệ");
+}
+for (const [k, label] of Object.entries(names))
+  $("games").add(new Option(label, k, false, k === kind));
+$("games").onchange = () => (location.search = "?game=" + $("games").value);
+$("mark").textContent = {
+  vua: "♛",
+  tuong: "帥",
+  bai: "♠",
+  ngua: "♞",
+  dat: "⌂",
+  thu: "🐯",
+}[kind];
+$("title").textContent = document.title = names[kind];
+$("rules").textContent =
+  {
+    vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới.",
+    tuong:
+      "Đỏ đi trước. Chọn quân rồi chọn điểm đến. Mã bị cản chân, tượng không qua sông, pháo ăn qua một ngòi. Chiếu bí hoặc làm đối thủ hết nước để thắng.",
+    thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
+    bai: "Bản 2 người, mỗi bên 13 lá. Người có lá thấp nhất phải đánh lá đó trong lượt đầu. Chọn lẻ, đôi, bộ ba, tứ quý, sảnh từ 3 lá hoặc từ 3 đôi thông (không dùng 2 trong dây). Đánh cùng kiểu lớn hơn hoặc bỏ lượt. Ba đôi thông chặt một heo, tứ quý chặt thêm đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý. Hết bài trước thắng. Không tính tới trắng hay thối.",
+    ngua: "Ván nhanh 28 ô. Tung 6 để ra quân và được tung tiếp. Chọn ngựa để đi theo chiều kim đồng hồ. Không vượt quân, đáp đúng ô đối thủ để đá về chuồng. Sau một vòng, đưa đủ bốn ngựa vào các ô nhà 1–4 bằng số bước chính xác. Nên đưa ngựa đầu vào ô 4 trước.",
+    dat: "Ván nhanh 20 ô. Mỗi bên có 1.200. Qua Xuất phát nhận 200. Mua đất khi dừng ở ô trống. Tiền thuê bằng nửa giá đất. Thuế mất 120, cơ hội nhận 180 hoặc mất 80. Hết 60 lượt so tiền và giá đất, âm tiền thua ngay.",
+  }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
+let s,
+  me = 0,
+  ws,
+  ready,
+  revision,
+  list = [],
+  selected = [],
+  timer;
+const colors = ["coral", "blue"];
+function button(parent, label, fn, cls = "") {
+  const el = document.createElement("button");
+  el.textContent = label;
+  el.className = cls;
+  el.onclick = fn;
+  parent.append(el);
+  return el;
+}
+function send(i) {
+  if (!ready || s.turn !== me || !list[i]) return;
+  if (ws) {
+    ws.send(JSON.stringify({ move: i, revision }));
+    list = [];
+  } else {
+    play(s, list[i]);
+    render();
+  }
+}
+$("solo").onclick = () => {
+  s = start(kind);
+  ready = true;
+  render();
+};
+$("exit").onclick = () => location.reload();
+function pending(value) {
+  for (const el of $("menu").querySelectorAll("button,input"))
+    el.disabled = value;
+}
+async function connect(code) {
+  pending(true);
+  try {
+    $("error").textContent = "Đang kết nối…";
+    let address;
+    if (location.pathname.startsWith("/ban/"))
+      address = location.origin.replace("http", "ws");
+    else {
+      const { SERVER } = await import("../co-chien/may-chu.js");
+      address =
+        SERVER ||
+        (["localhost", "127.0.0.1"].includes(location.hostname)
+          ? "ws://" + location.hostname + ":3000"
+          : "");
+    }
+    if (!address) {
+      pending(false);
+      $("error").textContent =
+        "Trang này chưa cấu hình máy chủ phòng. Bạn vẫn có thể chơi với máy.";
+      return;
+    }
+    const url = new URL("/ban/ws", address);
+    const socket = (ws = new WebSocket(url));
+    socket.onopen = () => socket.send(JSON.stringify({ kind, code }));
+    function fail(message) {
+      if (socket !== ws) return;
+      ws = null;
+      pending(false);
+      socket.close();
+      $("match").hidden = true;
+      $("menu").hidden = false;
+      $("error").textContent = message;
+    }
+    socket.onclose = () => fail("Mất kết nối với máy chủ phòng.");
+    socket.onmessage = (e) => {
+      if (socket !== ws) return;
+      const msg = JSON.parse(e.data);
+      if (msg.error) return fail(msg.error);
+      s = msg.state;
+      me = msg.p;
+      ready = msg.ready;
+      revision = msg.revision;
+      render(msg.code);
+    };
+  } catch {
+    pending(false);
+    $("error").textContent = "Kiểm tra lại địa chỉ máy chủ phòng.";
+  }
+}
+$("host").onclick = () => connect("");
+$("join").onsubmit = (e) => {
+  e.preventDefault();
+  connect($("code").value);
+};
+const board = $("board"),
+  actions = $("actions");
+const mine = () => ready && s.win === null && s.turn === me;
+function render(code) {
+  clearTimeout(timer);
+  selected = [];
+  $("menu").hidden = true;
+  $("match").hidden = false;
+  $("mode").textContent = ws ? "Mã phòng " + code : "Đấu với máy";
+  $("status").textContent = !ready
+    ? "Chờ bạn nhập mã…"
+    : s.win === 2
+      ? "Hòa ván này"
+      : s.win !== null
+        ? s.win === me
+          ? "Bạn thắng!"
+          : "Bạn thua"
+        : mine()
+          ? "Lượt của bạn"
+          : ws
+            ? "Lượt đối thủ"
+            : "Máy đang nghĩ…";
+  $("note").textContent = !ready
+    ? "Gửi mã trên cho bạn bè và mở cùng trò chơi."
+    : s.note;
+  board.replaceChildren();
+  actions.replaceChildren();
+  if (!ready) {
+    button(actions, "Sao chép mã", async (e) => {
+      try {
+        await navigator.clipboard.writeText(code);
+        e.target.textContent = "Đã chép mã";
+      } catch {
+        $("note").textContent = "Chọn và sao chép mã ở đầu bàn.";
+      }
+    });
+    return;
+  }
+  list = mine() || !ws ? moves(s) : [];
+  if (s.hands) cards();
+  else if (s.pos || s.horses) race();
+  else grid();
+  if (s.win !== null)
+    button(actions, "Chọn ván mới", () => location.reload(), "primary");
+  else if (!ws && !mine())
+    timer = setTimeout(() => {
+      play(s, list[bot(list)]);
+      render();
+    }, 550);
+}
+function grid() {
+  const royal = kind === "vua",
+    animal = kind === "thu",
+    w = royal ? 8 : animal ? 7 : 9;
+  const c = royal ? new Chess(s.fen) : null;
+  const pieces = c ? c.board().flat() : s.board;
+  const key = (i) => (royal ? "abcdefgh"[i % 8] + (8 - Math.floor(i / 8)) : i);
+  board.className = "grid " + kind;
+  board.style.setProperty("--w", w);
+  const choices = mine() ? list.filter((m) => m[0] === selected[0]) : [];
+  if (s.win === null && c?.isCheck())
+    $("note").textContent = s.note + " · Chiếu!";
+  for (const idx of range(pieces.length)) {
+    const i = me ? pieces.length - 1 - idx : idx,
+      v = pieces[i],
+      id = key(i);
+    const side = royal ? +(v?.color === "b") : +(v < 0);
+    let label = "";
+    if (royal && v) label = "♚♛♜♝♞♟"["kqrbnp".indexOf(v.type)];
+    if (!royal && v)
+      label = animal
+        ? Array.from(" 🐭🐱🐶🐺🐆🐯🦁🐘")[Math.abs(v)]
+        : (side ? " 車馬象士將炮卒" : " 俥傌相仕帥砲兵")[Math.abs(v)];
+    const targets = choices.filter((m) => m[1] === id);
+    const tile = button(
+      board,
+      label,
+      () => {
+        if (!mine()) return;
+        if (targets.length > 1) {
+          actions.replaceChildren();
+          for (const m of targets)
+            button(
+              actions,
+              { q: "Hậu", b: "Tượng", r: "Xe", n: "Mã" }[m[3]],
+              () => send(list.indexOf(m)),
+            );
+        } else if (targets.length) send(list.indexOf(targets[0]));
+        else {
+          selected = selected[0] === id ? [] : [id];
+          board.replaceChildren();
+          actions.replaceChildren();
+          grid();
+        }
+      },
+      "tile " + (v ? colors[side] : ""),
+    );
+    tile.dataset.id = id;
+    if (((i % w) + Math.floor(i / w)) % 2) tile.classList.add("dark");
+    if (kind === "tuong" && Math.floor(i / w) === 4)
+      tile.style[me ? "borderTop" : "borderBottom"] = "4px solid #658a92";
+    if (animal) {
+      if (river(i)) tile.classList.add("water");
+      if (trap(i)) tile.classList.add("trap");
+      if ([3, 59].includes(i)) tile.classList.add("den");
+    }
+    if (id === selected[0]) tile.classList.add("chosen");
+    if (targets.length) tile.classList.add("target");
+    if (s.last?.includes(id)) tile.classList.add("last");
+  }
+}
+function cards() {
+  const other = s.hands[1 - me];
+  board.className = "cards";
+  const title = document.createElement("p");
+  title.textContent =
+    "Đối thủ còn " +
+    (other.length ?? other) +
+    " lá" +
+    (!s.ply && mine() ? " · Đánh kèm " + card(s.hands[me][0]) : "");
+  board.append(title);
+  const hit = button(actions, "Đánh bài", () => {}, "primary");
+  hit.disabled = true;
+  for (const value of s.hands[me]) {
+    const el = button(
+      board,
+      card(value),
+      () => {
+        if (!mine()) return;
+        el.classList.toggle("chosen");
+        selected = selected.includes(value)
+          ? selected.filter((v) => v !== value)
+          : [...selected, value].sort((a, b) => a - b);
+        const i = list.findIndex((m) => m[1]?.join() === selected.join());
+        hit.disabled = i < 0;
+        hit.onclick = () => send(i);
+      },
+      value % 4 >= 2 ? "red" : "",
+    );
+  }
+  if (mine() && list[0]?.[0] === "pass")
+    button(actions, "Bỏ lượt", () => send(0));
+}
+function race() {
+  const land = !!s.pos,
+    w = land ? 6 : 8;
+  board.className = "ring";
+  board.style.setProperty("--w", w);
+  const center = document.createElement("div");
+  center.className = "center";
+  for (const p of [me, 1 - me]) {
+    const row = document.createElement("p");
+    row.className = colors[p];
+    row.textContent =
+      (p === me ? "Bạn" : "Đối thủ") +
+      " · " +
+      (land
+        ? s.money[p]
+        : s.horses[p]
+            .map((n) => (n < 0 ? "○" : n >= 28 ? "⌂" + (n - 27) : "♞"))
+            .join(" "));
+    center.append(row);
+  }
+  center.append(
+    land
+      ? "Lượt " + Math.min(60, s.round + 1) + "/60"
+      : s.die
+        ? "Xúc xắc · " + s.die
+        : "28 ô · 4 ngựa",
+  );
+  board.append(center);
+  for (let i = 0; i < 4 * (w - 1); i++) {
+    const edge = Math.floor(i / (w - 1)),
+      k = i % (w - 1);
+    const el = document.createElement("div");
+    el.style.gridColumn = [k + 1, w, w - k, 1][edge];
+    el.style.gridRow = [1, k + 1, w, w - k][edge];
+    el.className = "stop";
+    el.textContent = land
+      ? towns[i]
+      : i === 0
+        ? "①"
+        : i === 14
+          ? "②"
+          : String(i + 1);
+    if (land && s.owner[i] >= 0) el.classList.add(colors[s.owner[i]]);
+    for (const p of [0, 1]) {
+      const here = land
+        ? s.pos[p] === i
+        : s.horses[p].some((n) => n >= 0 && n < 28 && track(p, n) === i);
+      if (here) {
+        const pawn = document.createElement("b");
+        pawn.className = colors[p];
+        pawn.textContent = land ? "●" : "♞";
+        el.append(pawn);
+      }
+    }
+    board.append(el);
+  }
+  if (mine())
+    list.forEach(([a, n], i) => {
+      let text =
+        a === "roll"
+          ? "Tung xúc xắc"
+          : a === "pass"
+            ? "Bỏ qua"
+            : a === "buy"
+              ? "Mua · " + price(s.pos[me])
+              : (s.horses[me][a] < 0
+                  ? "Ra quân"
+                  : "Ô " + (track(me, s.horses[me][a]) + 1)) +
+                " → " +
+                (n >= 28 ? "nhà " + (n - 27) : track(me, n) + 1);
+      if (
+        typeof a === "number" &&
+        s.horses[me][a] < 0 &&
+        a !== s.horses[me].indexOf(-1)
+      )
+        return;
+      button(actions, text, () => send(i), i === 0 ? "primary" : "");
+    });
+}

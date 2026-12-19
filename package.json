@@ -1,0 +1,11 @@
+{
+  "name": "ngoc-phong",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "build": "npm ci --prefix may-chu-co-chien && npm ci --prefix may-chu-phong",
+    "start": "node server.mjs",
+    "test": "npm test --prefix may-chu-co-chien && npm test --prefix may-chu-phong && node --test site.test.mjs"
+  }
+}

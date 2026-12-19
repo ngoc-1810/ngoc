@@ -13,7 +13,14 @@ const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.to
 const rooms = new Map();
 const send = (ws, m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const tell = (room, m) => room.seats.forEach(s => send(s.ws, m));
-const newCode = () => hex(4);
+function newCode() {
+  // Keep the eight-character save format and reserve codes of previous games.
+  let code;
+  do {
+    code = String(10000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000000);
+  } while (rooms.has(code) || store.read(code, 'save') || store.read(code, 'replay'));
+  return code;
+}
 const hostOf = room => room.seats.find(s => s.token);
 
 // ---------- saved matches and replays ----------

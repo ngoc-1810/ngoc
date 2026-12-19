@@ -66,6 +66,7 @@ let ws, room = null, token = null, over = false, watching = false, local = false
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 
 async function connect(hello) {
+  $('join').hidden = $('start').hidden = true;
   ws = local ? await (await import('./local.js')).localSocket(hello.room) : new WebSocket(SERVER);
   ws.onopen = () => send(hello);
   ws.onmessage = e => { const m = JSON.parse(e.data); ON[m.k](m); };
@@ -86,7 +87,9 @@ const ON = {
     ({ room, token } = m);
     sessionStorage.setItem(room, token); // per tab, so a reload returns to the same seat
     history.replaceState(null, '', (local ? '#may-' : '#') + room);
-    $('invite').hidden = local;
+    $('join').hidden = true;
+    $('room-number').hidden = $('invite').hidden = local;
+    $('room-code').textContent = room;
     $('link').value = location.href;
     $('start').hidden = true;
     $('chat').hidden = false;
@@ -150,6 +153,7 @@ function fail(text) {
   history.replaceState(null, '', location.pathname);
   $('error').textContent = text;
   $('lobby').hidden = $('start').hidden = false;
+  $('join').hidden = !SERVER;
   $('wait').hidden = $('top').hidden = $('panel').hidden = $('who').hidden = $('chat').hidden = true;
   banner('');
   scenery();
@@ -809,7 +813,14 @@ function dressed() {
 }
 $('name').onchange = $('civ').onchange = dressed;
 dressed();
-$('create').hidden = !SERVER;
+$('join').hidden = $('create').hidden = !SERVER;
+$('join').onsubmit = e => {
+  e.preventDefault();
+  const code = $('code').value;
+  $('error').textContent = '';
+  local = false;
+  connect({ c: 'join', room: code, token: sessionStorage.getItem(code), ...self() });
+};
 $('create').onclick = $('solo').onclick = e => {
   $('error').textContent = '';
   local = e.currentTarget === $('solo');

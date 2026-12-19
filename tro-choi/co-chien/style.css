@@ -111,3 +111,8 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 #end h2 { font-size: 44px; color: #ffdb8c; }
 #end::backdrop { background: #0009; }
 @media (prefers-reduced-motion: reduce) { .dots::after { animation: none; } }
+
+#room-number { margin-bottom: 10px; }
+#room-code { color: #ffdb8c; font: bold 24px monospace; letter-spacing: 2px; user-select: all; }
+#code { width: 10em; min-width: 0; text-align: center; }
+#start, #join, #invite { flex-wrap: wrap; }

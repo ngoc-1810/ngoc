@@ -1,0 +1,256 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at top, #20534b, #092824 75%);
+  font: 16px system-ui;
+  color: #fff6db;
+  text-align: center;
+}
+header,
+.bar,
+form,
+#actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+header {
+  max-width: 960px;
+  margin: auto;
+  padding: 18px;
+  color: #edc679;
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+button,
+input,
+select {
+  font: 600 15px system-ui;
+  border: 1px solid #ffffff40;
+  background: #18473f;
+  color: inherit;
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+button:disabled {
+  opacity: 0.5;
+}
+input {
+  background: #092824;
+  flex: 1;
+}
+.primary {
+  background: #efbf6e;
+  color: #30200f;
+}
+main {
+  width: min(94vw, 620px);
+  margin: auto;
+  padding-bottom: 24px;
+}
+#menu,
+details {
+  width: min(100%, 430px);
+  margin: 20px auto;
+}
+#menu {
+  background: #0d322e;
+  border: 1px solid #ffffff26;
+  box-shadow: 0 20px 65px #001e1b;
+  border-radius: 24px;
+  padding: 30px 22px;
+}
+#menu > button {
+  display: block;
+  width: 100%;
+  margin: 12px auto;
+}
+#mark {
+  font: 80px serif;
+  color: #efbf6e;
+}
+h1,
+h2 {
+  margin: 10px 0;
+}
+p,
+#note,
+details {
+  color: #c8dbcf;
+  line-height: 1.5;
+}
+#error {
+  color: #ffc8a5;
+  margin-bottom: 0;
+}
+details {
+  text-align: left;
+}
+summary {
+  cursor: pointer;
+  color: #f3ce89;
+}
+.bar {
+  color: #ffd884;
+  font-weight: 700;
+  user-select: all;
+}
+#note {
+  min-height: 32px;
+}
+.grid,
+.ring {
+  width: min(100%, 65dvh);
+  display: grid;
+  grid-template-columns: repeat(var(--w), 1fr);
+  margin: auto;
+  background: #edd3a0;
+  padding: 5px;
+  border-radius: 8px;
+  container-type: inline-size;
+}
+.tile {
+  position: relative;
+  border: none;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 0;
+  background: #f5deb4;
+  line-height: 1;
+  font: 9cqw/1 serif;
+}
+.dark {
+  background: #b88c5e;
+}
+.coral {
+  color: #bb351c;
+}
+.blue {
+  color: #133863;
+}
+.vua .coral {
+  color: #fff9e8;
+  -webkit-text-stroke: 1px #553e2c;
+}
+.tuong .tile,
+.thu .tile {
+  font-size: 7cqw;
+  box-shadow: inset 0 0 0 1px #77522b44;
+}
+.tuong .tile {
+  background: #e2bd86;
+  font-weight: bold;
+}
+.tuong .tile:not(:empty) {
+  border-radius: 50%;
+  background: #ffebbf;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.water {
+  background: #79bfdb;
+}
+.trap {
+  background: #e8996f;
+}
+.den {
+  background: #e6ad28;
+}
+.trap:empty:after {
+  content: "×";
+  color: #944825;
+}
+.den:empty:after {
+  content: "⌂";
+  color: #604419;
+}
+.last {
+  outline: 2px solid #55705f;
+  outline-offset: -3px;
+}
+.chosen {
+  background: #ffcf36 !important;
+}
+.target:after {
+  content: "" !important;
+  position: absolute;
+  inset: 33%;
+  background: #137b59;
+  border-radius: 50%;
+}
+.target:not(:empty):after {
+  inset: 0;
+  border: 4px solid #159661;
+  background: transparent;
+}
+#actions {
+  margin: 16px auto;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.cards {
+  padding: 20px 0;
+}
+.cards button {
+  background: #fff6e4;
+  color: #182233;
+  margin: 3px;
+  font: 700 22px serif;
+  width: 62px;
+  height: 90px;
+  padding: 0;
+}
+.cards .red {
+  color: #c52f21;
+}
+.cards .chosen {
+  transform: translateY(-10px);
+}
+.ring {
+  aspect-ratio: 1;
+  grid-template-rows: repeat(var(--w), 1fr);
+  gap: 2px;
+  background: #d7b97e;
+}
+.stop {
+  background: #fff1cf;
+  color: #544636;
+  font-size: 3cqw;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  border-radius: 4px;
+}
+.stop.coral {
+  box-shadow: inset 0 4px #cf462d;
+}
+.stop.blue {
+  box-shadow: inset 0 4px #215c9d;
+}
+.stop b {
+  font-size: 5cqw;
+  line-height: 1;
+}
+.center {
+  grid-area: 2/2/-2/-2;
+  background: #123c35;
+  display: grid;
+  align-content: center;
+  font-weight: bold;
+  font-size: 4cqw;
+}
+.center .coral {
+  color: #ffa486;
+}
+.center .blue {
+  color: #91d5ff;
+}

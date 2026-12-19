@@ -699,7 +699,33 @@ function bayChim(t) {
 }
 
 // Bảng đang che game thì game đứng lại; đang đua phòng thì không được dừng.
-const dangMoHop = () => $("the-gioi").open || $("huong-dan").open && !globalThis.phongDua?.dangChoi();
+const nhacXoay = $("xoay-ngang");
+const doc = matchMedia("(pointer: coarse) and (orientation: portrait) and (max-width: 600px)");
+const batNgang = $("bat-ngang");
+function capNhatHuong() {
+  if (!doc.matches) {
+    nhacXoay.close();
+    return;
+  }
+  for (const k in phim) phim[k] = 0;
+  batNgang.hidden = !document.fullscreenEnabled || !screen.orientation?.lock;
+  nhacXoay.showModal();
+}
+nhacXoay.oncancel = e => e.preventDefault();
+batNgang.onclick = async () => {
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    await screen.orientation.lock("landscape");
+  } catch {
+    // Trình duyệt có thể chỉ cho phép xoay máy thủ công.
+    batNgang.hidden = true;
+  }
+};
+doc.addEventListener("change", capNhatHuong);
+capNhatHuong();
+
+const dangMoHop = () => $("the-gioi").open ||
+  (nhacXoay.open || $("huong-dan").open) && !globalThis.phongDua?.dangChoi();
 let truoc = 0, du = 0, giat = 0, net = 1;
 function khung(t) {
   requestAnimationFrame(khung);

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bàn chơi · Ngọc Trần</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <b>✦ &nbsp; BÀN CHƠI</b
+    ><select id="games" aria-label="Chọn trò"></select>
+  </header>
+  <main>
+    <section id="menu">
+      <div id="mark"></div>
+      <h1 id="title"></h1>
+      <p>Hai người · Chơi theo lượt</p>
+      <button id="solo" class="primary">Chơi với máy</button>
+      <button id="host">Tạo phòng mời bạn</button>
+      <form id="join">
+        <input
+          required
+          id="code"
+          placeholder="Mã phòng 8 số"
+          aria-label="Mã phòng"
+          inputmode="numeric"
+          pattern="[0-9]{8}"
+          maxlength="8"
+        /><button>Vào phòng</button>
+      </form>
+      <p id="error" role="alert"></p>
+    </section>
+    <section id="match" hidden>
+      <div class="bar">
+        <span id="mode"></span><button id="exit">Rời bàn</button>
+      </div>
+      <h2 id="status" aria-live="polite"></h2>
+      <div id="note"></div>
+      <div id="board"></div>
+      <div id="actions"></div>
+    </section>
+    <details>
+      <summary>Luật chơi</summary>
+      <p id="rules"></p>
+    </details>
+  </main>
+  <script type="module" src="ui.mjs"></script>
+</html>

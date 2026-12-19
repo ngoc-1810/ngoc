@@ -54,7 +54,12 @@
       <button id="solo" class="big">Chơi với máy</button>
       <button id="create" class="big">Tạo phòng mời bạn</button>
     </div>
+    <form id="join" class="row" hidden>
+      <input id="code" aria-label="Mã phòng" placeholder="Mã phòng 8 số" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required title="Nhập đủ 8 chữ số">
+      <button>Vào phòng</button>
+    </form>
     <div id="wait" hidden>
+      <p id="room-number" hidden>Mã phòng <strong id="room-code"></strong></p>
       <div class="row" id="invite">
         <input id="link" readonly aria-label="Link phòng">
         <button id="copy">Chép link mời</button>

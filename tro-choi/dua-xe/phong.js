@@ -191,7 +191,7 @@
   by("phong-chep").onclick=async()=>{try{await navigator.clipboard.writeText(pa.code);bao("Đã sao chép mã. Gửi cho bạn bè cùng địa chỉ website.");}catch{bao("Không sao chép tự động được. Chọn mã "+pa.code+" và sao chép thủ công.");}};
   const p=new URLSearchParams(location.search), ma=p.get("phong")||"";
   by("phong-ten").value=nho("webshare-phong-ten");
-  by("phong-may-chu").value=nho("webshare-phong-server")||String(window.WEBSHARE_ROOM_SERVER||"");
+  by("phong-may-chu").value=window.WEBSHARE_ROOM_SERVER||nho("webshare-phong-server")||"";
   if(/^[A-Z0-9]{7}$/.test(ma)){by("phong-ma-vao").value=ma;dialog.showModal();}
   addEventListener("pagehide",()=>{try{ws?.close(1000,"page closed");}catch{}});
   globalThis.phongDua={

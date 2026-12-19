@@ -1,3 +1,4 @@
+import {table} from './tables.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, rmSync, writeFileSync } from 'node:fs';
@@ -6,11 +7,19 @@ import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { welcome, store } from '../tro-choi/co-chien/rooms.js';
 
-const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript' };
+const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript' };
 const FILES = ['index.html', 'style.css', 'client.js', 'art.js', 'rules.js', 'sim.js', 'ai.js', 'rooms.js', 'local.js', 'may-chu.js'];
 
 export const server = http.createServer(async (req, res) => {
   const name = req.url.split('?')[0].slice(1) || 'index.html';
+  if (name === 'ban') return res.writeHead(302, {location: '/ban/'}).end();
+  if (['ban/', 'ban/index.html', 'ban/style.css', 'ban/ui.mjs', 'ban/rules.mjs', 'ban/chess.mjs', 'ban/chess.LICENSE.txt'].includes(name)) {
+    const path = name === 'ban/' ? 'ban/index.html' : name;
+    try {
+      const data = await readFile(new URL('../tro-choi/' + path, import.meta.url));
+      return res.writeHead(200, {'content-type': (TYPES[path.split('.').pop()] || 'text/plain') + '; charset=utf-8'}).end(data);
+    } catch { return res.writeHead(404).end(); }
+  }
   if (!FILES.includes(name)) return res.writeHead(404).end('Not found');
   try {
     // This server is the one to play on, whatever address the static site uses.
@@ -39,12 +48,13 @@ store.write = (code, kind, data) => {
   }
 };
 
-const wss = new WebSocketServer({ server, maxPayload: 4096, perMessageDeflate: true });
-wss.on('connection', ws => {
+const wss = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: true });
+wss.on('connection', (ws, req) => {
   ws.alive = true;
   ws.on('pong', () => { ws.alive = true; });
   ws.on('error', () => ws.terminate());
-  welcome(ws);
+  if (req.url === '/ban/ws') table(ws);
+  else welcome(ws);
 });
 
 // Keeps idle connections open through proxies and notices dead ones.
@@ -56,4 +66,12 @@ setInterval(() => {
   }
 }, 20_000);
 
-server.listen(process.env.PORT ?? 3000, () => console.log(`Cổ Chiến: http://localhost:${server.address().port}`));
+export function upgradeGame(req, socket, head) {
+  wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  server.on('upgrade', upgradeGame);
+  server.listen(process.env.PORT ?? 3000, () => console.log(`Cổ Chiến: http://localhost:${server.address().port}`));
+
+}

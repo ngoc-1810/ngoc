@@ -207,7 +207,7 @@ async function chuyenCanh(id, doi) {
   ngoaiTrang("");
 }
 
-// Mỗi mục có địa chỉ riêng (#game/2048) để gửi thẳng cho bạn bè và để nút Quay lại đóng khung.
+// Mỗi mục có địa chỉ riêng (#game/co-chien) để gửi thẳng cho bạn bè và để nút Quay lại đóng khung.
 let dangMo;
 function moChiTiet() {
   const item = itemDangXem();

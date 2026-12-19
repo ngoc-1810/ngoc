@@ -177,3 +177,9 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
  #cum-nut button{font-size:11px;padding-inline:5px}
  body:not(.gara) #nhac { max-width:13rem; box-sizing:border-box; padding:.3rem .5rem; font-size:.75rem; }
 }
+
+#xoay-ngang { text-align: center; box-sizing: border-box; }
+#xoay-ngang::backdrop { background: rgb(2 10 18 / .92); }
+#xoay-ngang h2 { margin: 0; }
+#xoay-ngang p { line-height: 1.5; }
+#bat-ngang { width: 100%; min-height: 48px; }

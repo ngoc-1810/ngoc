@@ -1,4 +1,5 @@
 # Máy chủ Phòng đua ngoclamweb
+> Để chạy máy chủ chung cho cả tám trò, xem [TRIEN-KHAI.md](../TRIEN-KHAI.md). Phần dưới mô tả máy chủ riêng.
 
 ## Chạy thử trên máy bạn
 Cần Node.js 22 trở lên. Trên mọi máy dùng chế độ online, giao diện và máy chủ phải chạy đúng cùng phiên bản.

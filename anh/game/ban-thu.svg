@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+ <rect width="640" height="360" fill="#446335"/>
+ <g fill="none" stroke="#ffda93" opacity=".6"><rect x="16" y="16" width="608" height="328" rx="18"/><circle cx="320" cy="142" r="99"/><path d="M64 142h135m242 0h135"/></g>
+ <g text-anchor="middle" fill="#ffe4ad"><text x="320" y="189" font-size="138">🐯</text><text x="320" y="305" font-family="serif" font-weight="bold" font-size="44">Cờ thú</text></g>
+</svg>
