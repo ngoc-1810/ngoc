@@ -169,7 +169,8 @@ const ON = {
     cham.clear(); chamTruoc = null;
     for (const key of Object.keys(groups)) delete groups[key];
     datLuuNhom(false);
-    $('touch-groups').hidden = watching;
+    datNoiCham(false);
+    $('touch-groups').hidden = $('econ-open').hidden = watching;
     fx = [];
     live = fresh = true;
     boGoiYNgang = false; hienGoiYNgang();
@@ -834,6 +835,52 @@ for (const k of 'fwgs') {
     }
   };
 }
+const nhomViec = [['idle','Đang rảnh'], ['f','Kiếm thức ăn'], ['w','Đốn gỗ'], ['g','Khai vàng'], ['s','Khai đá'], ['other','Xây dựng / việc khác']];
+const nutViec = nhomViec.map(([k, title]) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.job = k;
+  const label = document.createElement('span'), count = document.createElement('b');
+  label.textContent = title;
+  button.append(label, count);
+  $('econ-jobs').append(button);
+  return { k, button, count };
+});
+function danTheoViec() {
+  const buckets = Object.fromEntries(nhomViec.map(([k]) => [k, []]));
+  for (const u of units.values()) {
+    if (u.o !== me || u.t !== 'villager') continue;
+    const resource = RES[u.task]?.gives;
+    buckets[u.idle ? 'idle' : Object.hasOwn(buckets, resource) ? resource : 'other'].push(u);
+  }
+  return buckets;
+}
+function veKinhTe() {
+  const buckets = danTheoViec();
+  const count = Object.values(buckets).reduce((n, list) => n + list.length, 0);
+  const info = count + ' dân · ' + buckets.idle.length + ' đang rảnh';
+  const summary = $('econ-summary');
+  if (summary.textContent !== info) summary.textContent = info;
+  for (const { k, button, count: badge } of nutViec) {
+    const n = buckets[k].length;
+    if (badge.textContent !== String(n)) badge.textContent = String(n);
+    const unavailable = String(!n);
+    if (button.getAttribute('aria-disabled') !== unavailable) button.setAttribute('aria-disabled', unavailable);
+  }
+}
+$('econ-open').onclick = () => {
+  if (!live || watching || $('econ').open) return;
+  veKinhTe();
+  $('econ').showModal();
+};
+$('econ-jobs').onclick = e => {
+  const job = e.target.closest('button')?.dataset.job;
+  const list = job && danTheoViec()[job];
+  if (!list?.length) return veKinhTe();
+  $('econ').close();
+  choose(list.map(u => u.id));
+  lookAt(list[0]);
+};
 $('home-base').onclick = () => {
   const homes = [...blds.values()].filter(v => v.o === me && v.t === 'tc' && v.p === 1);
   const b = homes[(homes.findIndex(v => v.id === sel[0]) + 1) % homes.length];
@@ -849,6 +896,8 @@ $('all-army').onclick = () => {
 function hud() {
   if (!stock) return;
   veNhomCham();
+  if ($('econ').open) veKinhTe();
+  $('touch-route').disabled = watching || !sel.some(id => units.get(id)?.o === me && !units.get(id).load);
   for (const k of 'fwgs') $(k).textContent = stock[k];
   $('pop').textContent = `${stock.pop}/${stock.cap}`;
   $('pop').parentElement.style.setProperty('--capacity', Math.min(100,100*stock.pop/Math.max(1,stock.cap))+'%');
@@ -950,7 +999,7 @@ function aimAttack(value) {
   $('patrol').setAttribute('aria-pressed','false');
   cv.classList.toggle('aim', value);
   $('advance').setAttribute('aria-pressed', String(value));
-  if (value) { placing = null; toast('Chọn đích tiến công · Esc để hủy'); }
+  if (value) { datNoiCham(false); placing = null; toast('Chọn đích tiến công · Esc để hủy'); }
 }
 $('advance').onclick = () => aimAttack(!advancing);
 function aimPatrol() {
@@ -960,7 +1009,7 @@ function aimPatrol() {
   patrolling = next;
   cv.classList.toggle('aim',next);
   $('patrol').setAttribute('aria-pressed',String(next));
-  if (next) { placing=null; toast('Chọn đích tuần tra · Quân tự đi qua lại'); }
+  if (next) { datNoiCham(false); placing=null; toast('Chọn đích tuần tra · Quân tự đi qua lại'); }
 }
 $('patrol').onclick = aimPatrol;
 $('halt').onclick = () => { aimAttack(false); send({ c: 'stop', ids: sel }); };
@@ -969,6 +1018,7 @@ $('shape').onchange = () => $('shape').blur();
 
 function choose(ids) {
   aimAttack(false);
+  datNoiCham(false);
   sel = ids.slice(0, POP_MAX);
   placing = null;
   if (sel.length) SOUND.pick();
@@ -1089,7 +1139,7 @@ function wallLine([x0, y0], [x1, y1]) {
 
 // Cảm ứng dùng lệnh xác nhận riêng, không mô phỏng chuột phải.
 const cham = new Map();
-let lenhCham = false, boGoiYNgang = false, chamTruoc = null;
+let lenhCham = false, noiCham = false, daNoiCham = false, boGoiYNgang = false, chamTruoc = null;
 const DO_DAI_KEO = 8, TG_CHAM_DUP = 350, KC_CHAM_DUP = 34;
 const chamThat = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 const dtDoc = matchMedia('(orientation: portrait)');
@@ -1106,17 +1156,44 @@ addEventListener('resize',khiDoiKhung);
 dtDoc.addEventListener?.('change',khiDoiKhung);
 function datLenhCham(bat) {
   lenhCham = !!bat;
-  if (lenhCham) chamTruoc = null;
+  if (lenhCham) { chamTruoc = null; datNoiCham(false); }
   $('touch-order').setAttribute('aria-pressed', String(lenhCham));
   $('touch-help').textContent = lenhCham ? 'Chạm đất, địch hoặc tài nguyên' : 'Kéo: xem · Chạm đúp rồi kéo: khoanh quân';
 }
+function datNoiCham(bat) {
+  const was = noiCham;
+  noiCham = !!bat;
+  daNoiCham = false;
+  $('touch-route').setAttribute('aria-pressed', String(noiCham));
+  if (noiCham) {
+    datLenhCham(false);
+    chamTruoc = null;
+    $('touch-help').textContent = 'Chạm các điểm đến · Hủy để thoát chế độ';
+  } else if (was && !lenhCham) {
+    $('touch-help').textContent = 'Kéo: xem · Chạm đúp rồi kéo: khoanh quân';
+  }
+}
+function themDiemCham(tx, ty) {
+  const ids = sel.filter(id => units.get(id)?.o === me && !units.get(id).load);
+  if (!ids.length) return datNoiCham(false);
+  send({ c: 'move', ids, x: tx, y: ty, append: daNoiCham, shape: $('shape').value });
+  daNoiCham = true;
+  fx.push({ k: 'mark', x: tx, y: ty, color: '#84e4fc', at: performance.now() });
+  SOUND.order();
+}
+$('touch-route').onclick = () => {
+  if (!live || $('touch-route').disabled) return;
+  const on = !noiCham;
+  if (on) { placing = null; aimAttack(false); }
+  datNoiCham(on);
+};
 $('touch-order').onclick = () => {
   if (!live) return;
   if (!sel.some(id => units.get(id)?.o === me) && !production()) return toast('Chọn quân, dân hoặc nhà sản xuất trước', true);
   datLenhCham(!lenhCham);
 };
 $('touch-cancel').onclick = () => {
-  placing = null; aimAttack(false); datLenhCham(false); datLuuNhom(false);
+  placing = null; aimAttack(false); datLenhCham(false); datNoiCham(false); datLuuNhom(false);
 };
 function diemCham(e) { return { x: e.clientX, y: e.clientY }; }
 function phongTai(x, y, tyLe, xMoi = x, yMoi = y) {
@@ -1154,7 +1231,7 @@ function batCham(e) {
   const nhieuNgon = cham.size > 0;
   if (nhieuNgon) for (const p of cham.values()) { p.keo = true; p.khoanh = false; }
   // Lần chạm thứ hai vẫn là chạm thường cho đến khi kéo quá ngưỡng.
-  const khoanh = !nhieuNgon && !watching && !lenhCham && !placing && !advancing && !patrolling
+  const khoanh = !nhieuNgon && !watching && !lenhCham && !noiCham && !placing && !advancing && !patrolling
     && chamTruoc && performance.now() - chamTruoc.at < TG_CHAM_DUP
     && Math.hypot(q.x-chamTruoc.x,q.y-chamTruoc.y) <= KC_CHAM_DUP;
   chamTruoc = null;
@@ -1173,7 +1250,7 @@ function thaCham(e) {
   const moved = p.keo || Math.hypot(x-p.dau.x,y-p.dau.y) > DO_DAI_KEO;
   if (p.khoanh && moved) {
     click = { at: 0 };
-    if (!watching && !lenhCham && !placing && !advancing && !patrolling)
+    if (!watching && !lenhCham && !noiCham && !placing && !advancing && !patrolling)
       choose(unitsInBox(p.dau.x, p.dau.y, x, y, now));
     return;
   }
@@ -1184,7 +1261,8 @@ function thaCham(e) {
   else if (placing) {
     Object.assign(mouse,diemCham(e),{land:true});
     place(false);
-  } else if (lenhCham) { command(tx,ty,hit); datLenhCham(false); }
+  } else if (noiCham) themDiemCham(tx,ty);
+  else if (lenhCham) { command(tx,ty,hit); datLenhCham(false); }
   else {
     if (!p.khoanh && !watching) chamTruoc = { x, y, at:now };
     if (!drag2(now, hit)) choose(hit ? [hit.id] : []);
@@ -1323,7 +1401,8 @@ function thaBanDo(e) {
   if(chamBanDo?.id!==e.pointerId) return;
   const t=chamBanDo; chamBanDo=null;
   const w=fromMap(e);
-  if(!t.keo && (advancing || patrolling || lenhCham)){
+  if(!t.keo && noiCham) themDiemCham(...toTile(...w));
+  else if(!t.keo && (advancing || patrolling || lenhCham)){
     command(...toTile(...w),null);datLenhCham(false);
   }else [cam.x,cam.y]=w;
 }
@@ -1394,14 +1473,15 @@ for (const b of nutNhomCham) b.onclick = () => {
 
 // Physical keys (e.code), because Vietnamese input methods change what the letters produce.
 addEventListener('keydown', e => {
-  if ($('tech-guide')?.open) return;
+  if ($('tech-guide')?.open || $('econ').open) return;
   if (e.target.matches('input, select')) return;
   if (e.code === 'Enter' && room && !$('end').open && !e.target.matches('button, summary')) { $('chat').hidden = false; $('line').focus(); return; }
   if (!live || $('end').open || $('gift').open || e.ctrlKey || e.metaKey || e.altKey) return;
   const digit = e.code.match(/^Digit(\d)$/)?.[1];
   if (e.code.startsWith('Arrow')) { held.add(e.code); e.preventDefault(); }
   else if (e.repeat) return;
-  else if (e.code === 'Escape') { if (advancing || patrolling) aimAttack(false); else if (placing) placing = null; else choose([]); }
+  else if (e.code === 'Escape') { if (noiCham) datNoiCham(false); else if (advancing || patrolling) aimAttack(false); else if (placing) placing = null; else choose([]); }
+  else if (e.code === 'KeyI') $('econ-open').click();
   else if (e.code === 'Delete') send({ c: 'del', id: sel[0] });
   else if (e.code === 'F2' && !watching) {
     e.preventDefault();
@@ -1422,13 +1502,15 @@ addEventListener('keydown', e => {
   else use(commands().find(c => 'Key' + c.key === e.code), e.shiftKey);
 });
 addEventListener('keyup', e => held.delete(e.code));
-addEventListener('blur', () => { held.clear(); cham.clear(); chamBanDo=null; mouse.on = false; datLenhCham(false); datLuuNhom(false); });
+addEventListener('blur', () => { held.clear(); cham.clear(); chamBanDo=null; mouse.on = false; datLenhCham(false); datNoiCham(false); datLuuNhom(false); });
 
 // ---------- first screen ----------
 
 // A small village behind the menu.
 function scenery() {
   live = false;
+  datNoiCham(false);
+  if ($('econ').open) $('econ').close();
   cham.clear(); chamTruoc = null;
   players = [];
   me = 0;

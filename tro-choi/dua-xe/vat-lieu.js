@@ -19,6 +19,48 @@ function nhuaDuong(T){
   map.needsUpdate=true;
   return map;
 }
+// Nhựa vá không lặp đúng theo tấm ảnh 5.8 m; dùng tọa độ mặt đường chung
+// cho các ô bản đồ. Không thêm texture, lớp vẽ hay đối tượng trên đường.
+function vetNhua(m){
+  if(!m||hinhThap||m.userData.vet)return m;
+  m.userData.vet=true;
+  m.onBeforeCompile=s=>{
+    s.vertexShader="varying vec3 vNhua;\n"+s.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\nvNhua=(modelMatrix*vec4(transformed,1.0)).xyz;");
+    s.uniforms.matUot=kho.matUot??={value:0};
+    s.uniforms.anhTroi=kho.anhTroi??={value:new Pho3D.Color(0xabbdd0)};
+    s.fragmentShader="varying vec3 vNhua;uniform float matUot;uniform vec3 anhTroi;\n"+s.fragmentShader.replace("#include <map_fragment>",
+      `#include <map_fragment>
+        vec2 duong=(vNhua.xz+vec2(vNhua.z,-vNhua.x)*.29)*.071;
+        float cu=sin(duong.x*.85)*sin(duong.y*.77);
+        float lo=sin(duong.x*2.6+duong.y*1.7)*sin(duong.y*3.2-duong.x*.8);
+        float va=smoothstep(.49,.64,cu+lo*.45);
+        diffuseColor.rgb*=mix(vec3(.79,.83,.87),vec3(1.09,1.045,1.0),va*.8+.14*(1.+lo));
+        // Chỉ phản màu bầu trời ở góc nhìn sát mặt đường, không mô phỏng gương/phản chiếu vật thể.
+        if(matUot>.5){
+          vec3 Huong=normalize(cameraPosition-vNhua);
+          float goc=1.0-clamp(abs(Huong.y),0.0,1.0);
+          float longNuoc=smoothstep(.13,.59,cu+lo*.31);
+          diffuseColor.rgb=mix(diffuseColor.rgb*.66,anhTroi*.34,goc*goc*goc*(.16+.35*longNuoc));
+        }
+      `);
+  };
+  return m;
+}
+// Sơn đường đã mòn: giữ nguyên hình dạng, chỉ làm màu đứt hạt theo mặt vật liệu.
+function sonDuong(T){
+  if(hinhThap)return null;
+  return veTranh(T,256,256,g=>{
+    g.fillStyle="#eeeae0"; g.fillRect(0,0,256,256);
+    let hat=127;
+    const r=()=>((hat=Math.imul(hat,1664525)+1013904223|0)>>>0)/4294967296;
+    for(let i=0;i<6000;i++){
+      g.fillStyle=i%5?"rgba(65,59,52,.25)":"rgba(48,44,40,.40)";
+      g.fillRect(r()*256,r()*256,1+r()*2,1+r()*2);
+    }
+    g.globalAlpha=.12; g.drawImage(anhPho[1],0,0,256,256);
+  });
+}
 // Cỏ ảnh chụp thật (ghép liền 4 phía).
 function coThat(T){
   if(hinhThap) return mauTrungBinh(T,anhPho[5]);
@@ -43,11 +85,13 @@ function vetLon(m){
 function gachHe(T){
   if(hinhThap) return mauTrungBinh(T,anhPho[1]);
   return veTranh(T,512,512,g=>{
-    g.fillStyle="#565962";g.fillRect(0,0,512,512);
+    g.fillStyle="#676261";g.fillRect(0,0,512,512);
     for(let x=0;x<512;x+=64)for(let y=0;y<512;y+=64){
-      g.fillStyle=chon(["#a09f9b","#aba59f","#939295","#a7a69d"]);
+      const ox = x / 64, oy = y / 64;
+      g.fillStyle=["#a59d91","#afa694","#969590","#a19b8f","#aba498"][(ox*19+oy*37+ox*oy)%5];
       g.fillRect(x,y,62,62);
-      g.fillStyle="#d8d7d4";g.fillRect(x,y,62,1);
+      g.fillStyle="#ccc2b1";g.fillRect(x,y,62,1);
+      g.fillStyle="#8d8376";g.fillRect(x+61,y+1,1,61);g.fillRect(x+1,y+61,60,1);
     }
     g.globalAlpha=.16; g.drawImage(anhPho[1],0,0,512,512);
   });

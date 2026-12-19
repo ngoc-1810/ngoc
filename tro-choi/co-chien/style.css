@@ -255,3 +255,13 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 #batch[aria-pressed="true"] { color: #25190f; background: #efc776; }
 #queue { overflow-x: auto; }
 #queue button { flex-shrink: 0; }
+
+#econ { width:min(92vw,385px); max-height:calc(100dvh - 26px); overflow:auto; margin:auto; }
+#econ h2 { margin:0 0 8px; }
+#econ p { margin:6px 0; }
+#econ-jobs { display:grid; gap:5px; margin:10px 0; }
+#econ-jobs button { min-height:40px; display:flex; align-items:center; justify-content:space-between; text-align:left; }
+#econ-jobs button[aria-disabled=true] { opacity:.5; cursor:default; }
+#econ-jobs button b { color:#ffdb93; margin-inline-start:12px; }
+#touch-route[aria-pressed=true] { background:#efc879; color:#2d190b; }
+#touch-route:disabled { opacity:.5; }

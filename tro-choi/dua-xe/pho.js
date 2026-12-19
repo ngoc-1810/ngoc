@@ -243,9 +243,9 @@ function dungPho(THREE, bd) {
   lop((bd.cat || []).flatMap(p => dacDay(cap(p))), 0xd9c49a, nhieu("#ffffff", "#e6d3ac"), 4);
   lop(nuocPoly.flatMap(([p, d]) => dacDay(p, d)), 0x2c6184, nhieu("#c9dcea", "#ffffff"), 40);
   lop(nuocPoly.flatMap(([, d]) => d.flatMap(p => dacDay(p))), 0x4d6b3d);
-  lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2 + (d.he ?? 2.6)), []), 0xc2c1c2, ()=>gachHe(THREE), 3.8);
-  lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2 + .22), []), 0x989699);
-  lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2), []), 0xd8deef, ()=>nhuaDuong(THREE), 5.8);
+  lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2 + (d.he ?? 2.6)), []), 0xc9c3b9, ()=>gachHe(THREE), 3.8);
+  lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2 + .22), []), 0x777476);
+  vetNhua(lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2), []), 0xe1e0dc, ()=>nhuaDuong(THREE), 5.8)?.material);
   const vach = [], vang = [];
   const vachLe = (d,k) => (k / d.matCat.lan - .5) * (d.r-2*d.matCat.le);
   for (const d of duong) {
@@ -292,7 +292,8 @@ function dungPho(THREE, bd) {
       dai(vach,[p(7),p(9.6)],.22,false);
     }
   }
-  lop(vach, 0xc4c5c6,nhieu("#ededeb","#888888")); lop(vang, 0xe4b547);
+  const son = () => kho.son ??= sonDuong(THREE);
+  lop(vach, 0xd9d6cd, son, 3.6); lop(vang, 0xe2b248, son, 3.6);
 
   // Mặt cầu, hông bê tông và vạch làn theo cao độ. Không dùng lớp phố phẳng cho cầu.
   const matCau = (ten, mau, dinh, map, dung=false) => {
@@ -334,7 +335,8 @@ function dungPho(THREE, bd) {
       tamCau(keCau,q(u,o-.07,.055),q(u+2.7,o-.07,.055),q(u+2.7,o+.07,.055),q(u,o+.07,.055));
     }
   }
-  matCau("sanCau",0xe9eef5,san,()=>nhuaDuong(THREE));
+  matCau("sanCau",0xe2e0d8,san,()=>nhuaDuong(THREE));
+  vetNhua(kho.sanCau);
   matCau("hongCau",0xa8adb1,hong);
   matCau("keCau",0xf0eee5,keCau);
 

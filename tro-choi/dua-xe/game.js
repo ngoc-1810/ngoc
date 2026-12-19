@@ -376,6 +376,7 @@ function vaoDua(opts={}) {
   document.body.classList.toggle("co-tro", !!toi.xe.mon.troSang.sang);
   document.body.classList.toggle("co-con", !!toi.xe.con && cheDoLai()!=="auto");
   document.body.classList.toggle("duong-uot",!!chonLua.uot);
+  (kho.matUot??={value:0}).value=+!!chonLua.uot;
   trangThai = pho.lo.length ? "dem" : "dua"; capNhatHuong(); demNguoc = 3.6; gio = 0;
   Object.assign(toi, { boc: 0, bocDai: 0, bocNhat: 0, tocNhat: 0 });
   may.userData.huong = toi.huong;
@@ -926,20 +927,36 @@ function capNang(){
 // ---------- Trời ----------
 // chan: chân trời, cao: đỉnh trời, cam: ráng chiều; lop: độ sáng mặt đường, dem: độ sáng cửa sổ và biển hiệu.
 const TROI = {
-  ngay: { chan: "#c3d8e6", cao: "#2f74bd", cam: "#fff3d6", nang: [0xfff1d8, 2.9, -.5, .9, .35], vom: [0xd4e6fa, 0x8d8371, 2.1], lop: 1.45, dem: .05, den: 0 },
-  chieu: { chan: "#b28880", cao: "#173a6b", cam: "#ffb27c", nang: [0xffb27a, 2.1, -1, .55, .35], vom: [0xa9c6f0, 0x6a5240, 1.7], lop: .84, dem: 1, den: 1 },
-  dem: { chan: "#1d2a3d", cao: "#060d1c", cam: "#5a4438", nang: [0x8fb0e8, .45, -.6, .8, .3], vom: [0x6f8fc0, 0x4a4036, 1.15], lop: .62, dem: 1.25, den: 1 },
+  ngay: { chan: "#ccdbe2", cao: "#416c9e", cam: "#fff3d6", may: "#edf1f0", nang: [0xfff1d8, 2.9, -.5, .9, .35], vom: [0xd4e6fa, 0x8d8371, 2.1], lop: 1.45, dem: .05, den: 0 },
+  chieu: { chan: "#bb9b93", cao: "#324a75", cam: "#ffb27c", may: "#d4b7ae", nang: [0xffb27a, 2.1, -1, .55, .35], vom: [0xa9c6f0, 0x6a5240, 1.7], lop: .84, dem: 1, den: 1 },
+  dem: { chan: "#1d2a3d", cao: "#060d1c", cam: "#5a4438", may: "#253244", nang: [0x8fb0e8, .45, -.6, .8, .3], vom: [0x6f8fc0, 0x4a4036, 1.15], lop: .62, dem: 1.25, den: 1 },
 };
 function datTroi() {
   if (!troi) return;
-  const t = TROI[chonLua.troi], c = new THREE.Color(), [chan, cao, cam] = [t.chan, t.cao, t.cam].map(m => new THREE.Color(m)), p = troi.geometry.attributes.position, m = troi.geometry.attributes.color;
+  const t = TROI[chonLua.troi], c = new THREE.Color();
+  const [chan, cao, cam, mayTrang] = [t.chan, t.cao, t.cam, t.may].map(m => new THREE.Color(m));
+  const p = troi.geometry.attributes.position, m = troi.geometry.attributes.color;
+  const [,,sx,sy,sz] = t.nang, L = Math.hypot(sx,sy,sz);
+  const mem = (a,b,x) => { const v=kep((x-a)/(b-a),0,1);return v*v*(3-2*v); };
   for (let i = 0; i < p.count; i++) {
-    const y = kep(p.getY(i) / 400, 0, 1), tay = kep(-p.getX(i) / 400, 0, 1) ** 2 * kep(1 - y * 3, 0, 1) * kep(y * 14, 0, 1);
-    c.copy(chan).lerp(cao, Math.min(1, y * 1.7)).lerp(cam, tay * .9);
+    const x=p.getX(i)/400, y=kep(p.getY(i)/400,0,1), z=p.getZ(i)/400;
+    const huongNang=kep((x*sx+y*sy+z*sz)/L,0,1);
+    const tay = kep(-x, 0, 1) ** 2 * kep(1 - y * 3, 0, 1) * kep(y * 14, 0, 1);
+    c.copy(chan).lerp(cao, mem(0, .82, y)).lerp(cam, tay*(chonLua.troi==="chieu"?.62:.28));
+    if(doHoa!=="thap"){
+      // Mây nhiều tầng vẽ cùng nền trời; nội suy màu, không có lớp phủ riêng.
+      const a=x/(y+.47), b=z/(y+.47);
+      const tang=.52*Math.sin(a*3.7+b*1.7)+.26*Math.sin(b*7.4-a*3.2)+.13*Math.cos(a*17+b*3.5);
+      const may=mem(.13,.61,tang)*mem(.04,.18,y)*(1-.6*mem(.58,1,y));
+      const rang=chonLua.troi==="dem"?0:mem(.91,1,huongNang)*(.12+.33*huongNang**32);
+      c.lerp(mayTrang,may*(chonLua.troi==="dem"?.29:.76)).lerp(cam,rang);
+    }
     m.setXYZ(i, c.r, c.g, c.b);
   }
   m.needsUpdate = true;
-  canh.fog.color.copy(chan);
+  canh.fog.color.copy(chan).lerp(cam, chonLua.troi==="chieu"?.13:.035);
+  (kho.matUot??={value:0}).value=+!!chonLua.uot;
+  (kho.anhTroi??={value:new THREE.Color()}).value.copy(chan).lerp(cao,.38);
   nang.color.set(t.nang[0]); nang.intensity = t.nang[1]; nang.position.set(...t.nang.slice(2));
   nangG.color.set(t.vom[0]); nangG.groundColor.set(t.vom[1]); nangG.intensity = t.vom[2];
   kho.sangLop = t.lop; kho.sangBien = t.dem < .5 ? 0xffffff : 0xd9d9d9;
@@ -1093,7 +1110,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   bongNang=new THREE.Mesh(new THREE.PlaneGeometry(140,140).rotateX(-Math.PI/2),new THREE.ShadowMaterial({color:0x131e31,transparent:true,depthWrite:false}));
   bongNang.receiveShadow=true;bongNang.visible=false;bongNang.renderOrder=-2;
   canh.add(nang.target,bongNang);
-  const gT = new THREE.SphereGeometry(400, 32, 24);
+  const gT = new THREE.SphereGeometry(400, doHoa==="thap"?32:64, doHoa==="thap"?24:36);
   gT.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(gT.attributes.position.count * 3), 3));
   troi = new THREE.Mesh(gT, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }));
   troi.renderOrder = -100; troi.frustumCulled = false;
