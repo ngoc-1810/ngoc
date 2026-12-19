@@ -87,15 +87,32 @@ function vetLon(m){
 function gachHe(T){
   if(hinhThap) return mauTrungBinh(T,anhPho[1]);
   return veTranh(T,512,512,g=>{
-    g.fillStyle="#676261";g.fillRect(0,0,512,512);
+    let hat=0x51ca2;
+    const r=()=>((hat=Math.imul(hat,1664525)+1013904223|0)>>>0)/4294967296;
+    const gach=["#b8b1a5","#bdb2a2","#aeada5","#b7afa4","#bab4a8"];
+    g.fillStyle="#746d62";g.fillRect(0,0,512,512);
     for(let x=0;x<512;x+=64)for(let y=0;y<512;y+=64){
-      const ox = x / 64, oy = y / 64;
-      g.fillStyle=["#a59d91","#afa694","#969590","#a19b8f","#aba498"][(ox*19+oy*37+ox*oy)%5];
+      const cu=r()<.13, sua=r()<.045;
+      g.fillStyle=sua?"#a6a7a2":gach[Math.floor(r()*gach.length)];
       g.fillRect(x,y,62,62);
-      g.fillStyle="#ccc2b1";g.fillRect(x,y,62,1);
-      g.fillStyle="#8d8376";g.fillRect(x+61,y+1,1,61);g.fillRect(x+1,y+61,60,1);
+      const bong=g.createLinearGradient(x,y,x+58,y+63);
+      bong.addColorStop(0,"rgba(255,249,229,.20)");
+      bong.addColorStop(.55,"rgba(90,69,47,0)");
+      bong.addColorStop(1,cu?"rgba(76,62,44,.28)":"rgba(76,62,44,.11)");
+      g.fillStyle=bong;g.fillRect(x+1,y+1,60,60);
+      g.fillStyle="#d0c8b8";g.fillRect(x+1,y+1,59,1);
+      g.fillStyle="#918778";g.fillRect(x+61,y+1,1,61);g.fillRect(x+1,y+61,60,1);
+      // Hạt đá, vết sứt và mảng xi măng được vá ngay trong texture; không thêm hình 3D.
+      for(let i=0;i<30;i++){
+        g.fillStyle=i%3?"rgba(83,72,59,.19)":"rgba(247,237,213,.28)";
+        g.fillRect(x+3+r()*53,y+3+r()*53,1+r()*2,1+r()*2);
+      }
+      if(cu){
+        g.fillStyle="#827768";g.beginPath();g.moveTo(x+62,y+62);g.lineTo(x+48,y+62);
+        g.lineTo(x+58,y+56);g.lineTo(x+62,y+50);g.fill();
+      }
     }
-    g.globalAlpha=.16; g.drawImage(anhPho[1],0,0,512,512);
+    g.globalAlpha=.12;g.drawImage(anhPho[1],0,0,512,512);
   });
 }
 function phoViet(T){
