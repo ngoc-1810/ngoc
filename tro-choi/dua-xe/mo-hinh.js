@@ -159,6 +159,9 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   else if (xe.po === 7) ongPo(.03, .25, -.27, .44, .17, .049);
   else if (xe.po === 8) ongPo(.18, .26, -.33, .38, .16, .065);
   else if (xe.po === 9) ongPo(.2, .25, -.37, .32, .14, .055);
+  else if (xe.po === 14) { ongPo(.06, .27, -.34, .5, .16, .057); them(new THREE.TorusGeometry(.058 * lonPo, .008, 6, 16).rotateY(Math.PI / 2), den).position.set(-.32, .49, .2); } // slip-on dài, chụp đuôi carbon
+  else if (xe.po === 16) { ongPo(.1, .26, -.22, .4, .16, .068); them(new THREE.SphereGeometry(.068 * lonPo, 14, 8).scale(.35, 1, 1), bac).position.set(-.22, .4, .2); } // lon tròn mập, đầu bo nhôm
+  else if (xe.po === 18) ongPo(.16, .22, -.12, .3, .17, .075); // lon xe ga ngắn mập, đặt thấp
   else if (xe.po === 15) ongPo(.1, .3, -.25, .52, .17, .052); // lon tam giác ngắn hếch cao
   else if (xe.po === 17) { uon([[.15, .27, .1], [0, .22, .15], [-.15, .3, .17]], .026, bac); ongPo(-.12, .3, -.4, .45, .17, .055); }
   else if (xe.po === 3) { uon([[.1, .26, .15], [-.05, .24, .17], [-.16, .34, .18], [-.2, .42, .18]], .022, bac); ongPo(-.18, .4, -.4, .58, .16, .045); }
