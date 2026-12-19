@@ -188,20 +188,20 @@ function taoAmThanh() {
       const net=co?Math.exp(-Math.max(0,t-vuaNet)*9):0;
       const doi=co?Math.exp(-Math.max(0,t-vuaSangSo)*24):0;
       no.frequency.setTargetAtTime(Math.max(8,f+rung),t,.018);
-      com.frequency.setTargetAtTime(Math.max(24,f*(hai?3.04:xe.cvt?3.74:bon?6.02:xl===3?4.03:2.02+ma*.11)),t,.021);
+      com.frequency.setTargetAtTime(Math.max(24,f*(hai?3.04:xe.cvt?3.74:bon?6.02:xl===3?4.03:2.02+ma*.3)),t,.021);
       gCom.gain.setTargetAtTime((hai?.12:xe.cvt?.10:.13)+.065*ga+ma*.023,t,.045);
       cum.gain.setTargetAtTime(.39+ga*.40+tai*.14,t,.027);
       const nen=p.loc||(hai?1040:xe.cvt?570:bon?1060:650);
       const mauXe=xe.amHaiThi||1;
       nao.frequency.setTargetAtTime(kepAm((nen+ga*(920+hoi*1470)+tai*870+ma*105)*sac*mauXe,200,7700),t,.035);
-      coPo.frequency.setTargetAtTime(kepAm((p.formant||(hai?620:xe.cvt?277:365))+ma*42+ga*115+tai*77,124,1550),t,.057);
+      coPo.frequency.setTargetAtTime(kepAm((p.formant||(hai?620:xe.cvt?277:365))+ma*120+ga*115+tai*77,124,1550),t,.057);
       coPo.Q.setTargetAtTime(kepAm((p.congAm||.78)+hoi*.62+ga*.33,.5,3),t,.06);
       coPo.gain.setTargetAtTime(2+hoi*5.5,t,.06);
       amTram.gain.setTargetAtTime(tram+(xe.cvt?1:0)+(xl===2?1.85:0)-ma*.85,t,.047);
       tho.frequency.setTargetAtTime(520+ga*1400+tai*700+hoi*610,t,.04);
       lg.frequency.setTargetAtTime(270+Math.min(1150,v*15),t,.11);
       const limit=tua>gioiHan*.997&&ga>.86 ? .83+.17*Math.sin(t*64):1;
-      than.gain.setTargetAtTime(co ? Math.min(.27,.135*(p.to||1))*(.43+.57*ga+.13*tai+.10*net)*(1-.33*doi)*limit : 0,t,.032);
+      than.gain.setTargetAtTime(co ? Math.min(.4,.135*(p.to||1)*(.7+hoi*1.1))*(.43+.57*ga+.13*tai+.10*net)*(1-.33*doi)*limit : 0,t,.032);
       gTho.gain.setTargetAtTime(co ? (.009+hoi*.027)*(.13+ga*.80+tai*.25+net*.26) : 0,t,.058);
       gg.gain.setTargetAtTime(co ? Math.min(.105,v*v/8600) : 0,t,.099);
       const ds=TEP_TIENG_MAY[lopCu];
@@ -215,7 +215,9 @@ function taoAmThanh() {
       });
       if(co&&pop>.07&&gaCu-ga>.32&&tai>.46&&t-vuaNo>.32){
         vuaNo=t;
-        cu(240+130*hoi+100*Number(hai),.09,.10+pop*.24);
+        // Pô hở nổ lụp bụp nhiều phát khi nhả ga; pô càng thoáng nổ càng nhiều.
+        const phat=1+Math.round(pop*9*tai);
+        for(let k=0;k<phat;k++)setTimeout(()=>cu(200+130*hoi+100*Number(hai)+Math.random()*90,.06+Math.random()*.05,(.10+pop*.3)*(1-k/(phat+1))),k*(45+Math.random()*70));
       }
       gaCu=co?ga:0;
     },
