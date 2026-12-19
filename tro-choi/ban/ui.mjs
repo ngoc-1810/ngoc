@@ -80,12 +80,68 @@ function send(i) {
   }
 }
 const chosenCount = () => (canMulti ? Number($("count").value) || 2 : 2);
+const saveKey = "webshare.ban.solo.v1." + kind;
+let memorySave = null;
+function readSave() {
+  try {
+    const v = JSON.parse(memorySave ?? localStorage.getItem(saveKey));
+    const a = v?.state;
+    if (!a || a.kind !== kind || a.win !== null || !Number.isInteger(a.ply) || a.ply < 0 || a.ply >= 500 ||
+        !Number.isInteger(a.turn) || a.turn < 0 || a.turn >= a.count ||
+        !Number.isInteger(a.count) || a.count < 2 || a.count > (canMulti ? 4 : 2)) return null;
+    if (!Array.isArray(moves(a))) return null;
+    return v;
+  } catch { return null; }
+}
+function storeSave() {
+  memorySave = s.win === null ? JSON.stringify({ state:s, level:botLevel() }) : "null";
+  try {
+    if (s.win !== null) localStorage.removeItem(saveKey);
+    else localStorage.setItem(saveKey, memorySave);
+  } catch {}
+}
+function refreshResume() {
+  const v = readSave(), resume = $("resume");
+  resume.hidden = !v;
+  if (v) resume.textContent = "Tiếp tục ván · lượt " + (v.state.ply + 1);
+}
 $("solo").onclick = () => {
+  if (readSave() && !confirm("Bắt đầu ván mới sẽ thay ván đã lưu. Tiếp tục?")) return;
   s = start(kind, chosenCount());
+  me = 0;
   ready = true;
   render();
 };
-$("exit").onclick = () => location.reload();
+$("resume").onclick = () => {
+  const v = readSave();
+  if (!v) { refreshResume(); return; }
+  const level = $(isElo ? "elo" : "difficulty");
+  if ([...level.options].some(o => o.value === String(v.level))) level.value = String(v.level);
+  if (canMulti) $("count").value = String(v.state.count);
+  s = v.state;
+  me = 0;
+  ready = true;
+  render();
+};
+function lobby() {
+  clearTimeout(timer);
+  ready = false;
+  const socket = ws;
+  ws = null;
+  if (socket) socket.close();
+  s = null;
+  list = [];
+  $("match").hidden = true;
+  $("menu").hidden = false;
+  $("error").textContent = "";
+  pending(false);
+  refreshResume();
+  ($("resume").hidden ? $("solo") : $("resume")).focus();
+}
+$("exit").onclick = () => {
+  if (ws && !confirm("Rời phòng đang chơi?")) return;
+  lobby();
+};
 function pending(value) {
   for (const el of $("menu").querySelectorAll("button,input"))
     el.disabled = value;
@@ -145,14 +201,17 @@ $("join").onsubmit = (e) => {
   connect($("code").value);
 };
 pending(false);
+refreshResume();
 const board = $("board"),
   actions = $("actions");
 const mine = () => ready && s.win === null && s.turn === me;
 function render(code) {
   clearTimeout(timer);
   selected = [];
+  if (!ws) storeSave();
   $("menu").hidden = true;
   $("match").hidden = false;
+  $("exit").textContent = ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu";
   $("mode").textContent = ws ? "Mã phòng " + code : "Đấu với máy";
   $("status").textContent = !ready
     ? "Chờ bạn nhập mã…"
@@ -188,7 +247,11 @@ function render(code) {
   else if (s.pos || s.horses) race();
   else grid();
   if (s.win !== null)
-    button(actions, "Chọn ván mới", () => location.reload(), "primary");
+    button(actions, ws ? "Về menu" : "Chơi lại", () => {
+      if (ws) return lobby();
+      s = start(kind, s.count);
+      render();
+    }, "primary");
   else if (!ws && !mine())
     timer = setTimeout(() => {
       play(s, list[bot(list, botLevel())]);
@@ -238,10 +301,15 @@ function grid() {
           board.replaceChildren();
           actions.replaceChildren();
           grid();
+          board.children[idx]?.focus();
         }
       },
       "tile " + (v ? colors[side] : ""),
     );
+    const viTri = royal ? id : "Hàng " + (Math.floor(i / w)+1) + ", cột " + (i % w + 1);
+    const tenQuan = royal && v ? ({ k:"Vua",q:"Hậu",r:"Xe",b:"Tượng",n:"Mã",p:"Tốt" })[v.type] + (side?" đen":" trắng") : label;
+    tile.setAttribute("aria-label", [viTri, tenQuan || "Ô trống", targets.length ? "Có thể đi tới" : ""].filter(Boolean).join(", "));
+    tile.setAttribute("aria-pressed", String(selected[0] === id));
     if (v) {
       if (animal) {
         const disc = document.createElement("span");

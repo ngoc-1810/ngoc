@@ -325,7 +325,7 @@ function vaoDua(opts={}) {
   document.body.classList.toggle("co-tro", !!toi.xe.mon.troSang.sang);
   document.body.classList.toggle("co-con", !!toi.xe.con && cheDoLai()!=="auto");
   document.body.classList.toggle("duong-uot",!!chonLua.uot);
-  trangThai = pho.lo.length ? "dem" : "dua"; demNguoc = 3.6; gio = 0;
+  trangThai = pho.lo.length ? "dem" : "dua"; capNhatHuong(); demNguoc = 3.6; gio = 0;
   Object.assign(toi, { boc: 0, bocDai: 0, bocNhat: 0, tocNhat: 0 });
   may.userData.huong = toi.huong;
   danPho??=taoDanPho(THREE,canh,bongMo,quangDen);
@@ -354,7 +354,7 @@ function veGaraLai() {
   ketThucVa(toi);
   giaoThong?.bo?.();
   giaoThong=null;
-  trangThai = "gara";
+  trangThai = "gara"; boQuaXoay=false; capNhatHuong();
   updateDongHo(null,{},false);
   if(net<1){net=1;giat=0;coMan()}
   document.body.className = "gara";
@@ -700,29 +700,35 @@ function bayChim(t) {
 
 // Bảng đang che game thì game đứng lại; đang đua phòng thì không được dừng.
 const nhacXoay = $("xoay-ngang");
-const doc = matchMedia("(pointer: coarse) and (orientation: portrait) and (max-width: 600px)");
-const batNgang = $("bat-ngang");
-function capNhatHuong() {
-  if (!doc.matches) {
-    nhacXoay.close();
-    return;
-  }
-  for (const k in phim) phim[k] = 0;
-  batNgang.hidden = !document.fullscreenEnabled || !screen.orientation?.lock;
-  nhacXoay.showModal();
+const doc = matchMedia("(orientation: portrait) and (max-width: 650px) and (any-pointer: coarse)");
+const batNgang = $("bat-ngang"), thoatXoay = $("thoat-xoay"), giaiThichXoay = $("goi-y-xoay");
+let boQuaXoay=false, loiKhoaXoay=false;
+function nhanLaiPhim(){
+  for(const k in phim)phim[k]=0;
+  document.querySelectorAll('#nut .nhan').forEach(n=>n.classList.remove("nhan"));
 }
-nhacXoay.oncancel = e => e.preventDefault();
-batNgang.onclick = async () => {
-  try {
-    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+function capNhatHuong(){
+  const canXoay=doc.matches&&trangThai!=="gara"&&!boQuaXoay;
+  if(!canXoay){if(nhacXoay.open)nhacXoay.close();return;}
+  nhanLaiPhim();
+  batNgang.hidden=loiKhoaXoay||!document.fullscreenEnabled||!screen.orientation?.lock;
+  if(!nhacXoay.open)nhacXoay.showModal();
+}
+function boQuaHuong(){boQuaXoay=true;capNhatHuong();}
+nhacXoay.oncancel=e=>{e.preventDefault();boQuaHuong();};
+thoatXoay.onclick=boQuaHuong;
+batNgang.onclick=async()=>{
+  try{
+    if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
     await screen.orientation.lock("landscape");
-  } catch {
-    // Trình duyệt có thể chỉ cho phép xoay máy thủ công.
-    batNgang.hidden = true;
+  }catch{
+    loiKhoaXoay=true;batNgang.hidden=true;
+    giaiThichXoay.textContent="Trình duyệt không tự xoay được. Hãy tắt Khóa hướng dọc rồi xoay điện thoại.";
   }
 };
-doc.addEventListener("change", capNhatHuong);
-capNhatHuong();
+const doiHuong=()=>{boQuaXoay=false;nhanLaiPhim();capNhatHuong();};
+if(doc.addEventListener)doc.addEventListener("change",doiHuong);else doc.addListener(doiHuong);
+document.addEventListener("fullscreenchange",capNhatHuong);
 
 const dangMoHop = () => $("the-gioi").open ||
   (nhacXoay.open || $("huong-dan").open) && !globalThis.phongDua?.dangChoi();

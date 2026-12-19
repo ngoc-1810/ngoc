@@ -173,3 +173,25 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
   #top > * { flex-shrink:0; }
   #panel { grid-template-columns:minmax(160px,1fr) minmax(210px,1.6fr) auto; gap:5px; padding-inline:6px; }
 }
+
+/* Bảng lệnh và bản đồ riêng cho ngón tay, không làm hẹp giao diện chuột. */
+#touch-tools { display:none; }
+@media (any-pointer:coarse) and (max-width:1020px) {
+  #top { flex-wrap:nowrap; padding-top:max(4px, env(safe-area-inset-top)); }
+  #top button, #quick button { min-height:38px; }
+  #panel:not([hidden]) { height:auto; min-height:135px; max-height:44dvh; grid-template-columns:minmax(0,1fr) minmax(94px,32%); padding-bottom:max(6px,env(safe-area-inset-bottom)); }
+  #panel #info { display:none; }
+  #cmds { min-width:0; padding:5px; }
+  #touch-tools { display:flex; align-items:center; gap:4px; }
+  #touch-tools button { min-height:40px; flex:0 0 auto; }
+  #touch-order[aria-pressed=true] { color:#231608; background:#ffd875; }
+  #touch-help { min-width:0; font-size:11px; color:#ffdfa2; }
+  #buttons { min-height:42px; }
+  #buttons button { width:44px; height:44px; }
+  #tactics kbd, #buttons kbd { display:none; }
+  #radar { min-width:0; align-content:start; }
+  #map { width:100%; height:auto; aspect-ratio:2; }
+  #quick { flex-wrap:wrap; }
+  #quick button { width:calc(50% - 2px); padding:3px 1px; }
+  #hint { min-height:0; font-size:11px; }
+}

@@ -183,3 +183,15 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
 #xoay-ngang h2 { margin: 0; }
 #xoay-ngang p { line-height: 1.5; }
 #bat-ngang { width: 100%; min-height: 48px; }
+
+/* Màn ngang: tách bản đồ/đồng hồ khỏi hai vùng ngón cái và tránh tai thỏ. */
+#thoat-xoay { min-height: 44px; margin-top: .6rem; padding: .45rem 1rem; }
+@media(pointer:coarse) and (orientation:landscape) {
+  #nut { --w:clamp(2.65rem,15vh,4rem); --h:clamp(2.4rem,13vh,3.4rem); --g:.38rem;
+    --d:max(.6rem,env(safe-area-inset-bottom)); --t:max(.65rem,env(safe-area-inset-left)); --p:max(.65rem,env(safe-area-inset-right)); }
+  #cum-nut { left:max(.55rem,env(safe-area-inset-left)); top:calc(var(--tren) + 1.85rem); padding:.24rem; gap:.18rem; }
+  #cum-nut button { min-height:2.12rem; padding:.22rem .42rem; }
+  #ban-do { right:max(.65rem,env(safe-area-inset-right)); width:clamp(3.6rem,17vh,5.8rem); height:clamp(3.6rem,17vh,5.8rem); }
+  #hud #pho { left:max(.65rem,env(safe-area-inset-left)); max-width:27vw; overflow:hidden; text-overflow:ellipsis; }
+  body:not(.gara) #nhac { top:calc(var(--tren) + 4.3rem); max-width:25vw; }
+}

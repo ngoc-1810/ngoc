@@ -74,6 +74,8 @@ details {
   width: 100%;
   margin: 12px auto;
 }
+#menu > button[hidden] { display:none }
+#resume { border-color:#efbf6e; color:#ffe2a6 }
 #mark {
   font: 80px serif;
   color: #efbf6e;

@@ -31,6 +31,7 @@
         <option value="super">Siêu khó</option>
       </select>
       <button id="solo" class="primary" disabled>Chơi với máy</button>
+      <button id="resume" hidden>Tiếp tục ván đã lưu</button>
       <button id="host" disabled>Tạo phòng mời bạn</button>
       <form id="join">
         <input
@@ -51,7 +52,7 @@
         <span id="mode"></span><button id="exit">Rời bàn</button>
       </div>
       <h2 id="status" aria-live="polite"></h2>
-      <div id="note"></div>
+      <div id="note" role="status"></div>
       <div id="board"></div>
       <div id="actions"></div>
     </section>

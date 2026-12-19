@@ -94,10 +94,38 @@ const cacBuoc = item => el("ol", { className: "cac-buoc" }, ...item.cachLam.map(
   return li;
 }));
 
+const NHOM_GAME = [["", "Tất cả"], ["dua-xe", "Đua xe"], ["chien-thuat", "Chiến thuật"], ["ban", "Cờ & bài"], ["phan-xa", "Phản xạ"]];
+let nhomGame = "";
+const idGanDay = "webshare.game.ganday.v1";
+let gameGanDay = [];
+try { const a = JSON.parse(localStorage.getItem(idGanDay) || "[]"); if (Array.isArray(a)) gameGanDay = a.filter(k => typeof k === "string").slice(0, 3); } catch {}
+const linkChoi = (item, chu="Chơi ngay") => {
+  const a = el("a", { className:"button vao-game", href:item.link["Trình duyệt"], ariaLabel:chu+" "+item.ten }, chu);
+  a.addEventListener("click", () => {
+    gameGanDay = [item.id, ...gameGanDay.filter(id => id !== item.id)].slice(0,3);
+    try { localStorage.setItem(idGanDay, JSON.stringify(gameGanDay)); } catch {}
+  });
+  return a;
+};
 function the(item) {
   const bia = anhBia(item);
-  const card = el("a", { className: "card", href: diaChi(item) }, bia, el("h3", {}, item.ten), ...chuNho(item.nhan), ...nhanMay(item));
-  return card;
+  if(!item.nhomGame || !item.link?.["Trình duyệt"]) {
+    return el("a", { className:"card", href:diaChi(item) }, bia, el("h3", {},item.ten), ...chuNho(item.nhan), ...nhanMay(item));
+  }
+  return el("article",{className:"card the-game"},
+    el("a",{className:"game-xem",href:diaChi(item)},bia,el("h3",{},item.ten),...chuNho(item.nhan)),
+    el("div",{className:"game-nut"},linkChoi(item)));
+}
+function thanhGame(muc,so){
+  const f = el("div",{className:"game-loc",role:"group",ariaLabel:"Lọc thể loại game"});
+  for(const [k,ten] of NHOM_GAME){
+    const a=el("button",{type:"button",ariaPressed:String(k===nhomGame)},ten);
+    a.onclick=()=>{if(nhomGame===k)return;nhomGame=k;hienThi();$("game")?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});};
+    f.append(a);
+  }
+  const kq=el("p",{className:"game-dem sub",role:"status"},so+" game");
+  const ds=gameGanDay.map(id=>muc.danhSach.find(item=>item.id===id)).filter(item=>item?.link?.["Trình duyệt"]);
+  return el("div",{className:"game-cong-cu"},f,kq,...(!nhomGame&&!mayDangLoc&&!$("tim").value.trim()&&ds.length?[el("div",{className:"game-gan"},el("b",{},"Đã mở gần đây"),...ds.map(item=>linkChoi(item,item.ten)))]:[]));
 }
 
 const hang = item => el("a", { className: "row", href: diaChi(item) }, anhBia(item),
@@ -170,15 +198,20 @@ const theoDoiMuc = new IntersectionObserver(ds => {
 
 function hienThi() {
   const tu = boDau($("tim").value.trim());
-  const khop = (item, muc) => (tu || mayDangLoc)
-    ? boDau(`${item.ten} ${item.nhan || ""} ${muc.ten}`).includes(tu) && (!mayDangLoc || cacMay(item).includes(mayDangLoc))
-    : true;
+  const khop = (item, muc) => {
+    const tag = NHOM_GAME.find(([k])=>k===item.nhomGame)?.[1]||"";
+    const nd = boDau(`${item.ten} ${item.nhan || ""} ${muc.ten} ${tag} ${item.moTa||""}`);
+    return tu.split(/\s+/).every(v=>nd.includes(v)) && (!mayDangLoc || cacMay(item).includes(mayDangLoc));
+  };
   const khoi = [];
   for (const muc of cacMuc) {
-    const danhSach = muc.danhSach.filter(item => khop(item, muc));
-    if (muc.gioiThieu || (!danhSach.length && (tu || mayDangLoc || muc.danhSach.length))) continue;
+    const quaTim = muc.danhSach.filter(item => khop(item, muc));
+    const game=muc.id==="game"&&!muc.loi;
+    const danhSach=game&&nhomGame?quaTim.filter(item=>item.nhomGame===nhomGame):quaTim;
+    if (muc.gioiThieu || (!danhSach.length && !(game&&quaTim.length) && (tu || mayDangLoc || muc.danhSach.length))) continue;
     khoi.push(el("section", { id: muc.id, className: muc.kieu || "" },
-      el("div", { className: "dau-muc" }, ...(HINH_MUC[muc.id] ? [bieuTuong(HINH_MUC[muc.id])] : []), el("h2", {}, muc.ten), ...chuNho(muc.moTa)), noiDungMuc(muc, danhSach)));
+      el("div", { className: "dau-muc" }, ...(HINH_MUC[muc.id] ? [bieuTuong(HINH_MUC[muc.id])] : []), el("h2", {}, muc.ten), ...chuNho(muc.moTa)),
+      ...(game?[thanhGame(muc,danhSach.length)]:[]),noiDungMuc(muc, danhSach)));
   }
   if (!khoi.length) khoi.push(el("p", { className: "notice" }, "Không tìm thấy. Thử từ ngắn hơn, hoặc chọn lại Tất cả."));
   $("noi-dung").replaceChildren(...khoi);
@@ -211,7 +244,8 @@ function moChiTiet() {
   const chu = el("div", { className: "detail" }, el("h2", { id: "chi-tiet-ten" }, item.ten), ...chuNho(item.nhan));
   const nut = el("div", { className: "actions" });
   if (item.trangHuongDan) nut.append(nutLink("Mở trang AdGuard DNS", item.trangHuongDan, 0));
-  nut.append(...cacNut(item), nutGui(item));
+  const nutChinh=item.nhomGame&&item.link?.["Trình duyệt"] ? [linkChoi(item),...cacNut(item).slice(1)] : cacNut(item);
+  nut.append(...nutChinh, nutGui(item));
   chu.append(nut);
   if (item.moTa) chu.append(el("p", { className: "mo-ta-chi-tiet" }, item.moTa));
   if (item.anhThem) chu.append(el("div", { className: "shots", tabIndex: 0, role: "group", ariaLabel: "Ảnh chụp màn hình" },

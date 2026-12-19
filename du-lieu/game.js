@@ -6,12 +6,14 @@ themMuc({
 }, [
   {
     ten: "Cổ Chiến",
+    nhomGame: "chien-thuat",
     nhan: "Xây làng, dàn trận",
     anh: "co-chien.jpg",
-    moTa: "Khai thác, xây làng, đi từ đời Đồ Đá lên đời Đồ Sắt rồi dẫn quân đi đánh. Có 16 dân tộc, thuyền chiến và 3 mức máy. Cần máy tính có chuột.",
+    moTa: "Khai thác, xây làng, đi từ đời Đồ Đá lên đời Đồ Sắt rồi dẫn quân đi đánh. Có 16 dân tộc, thuyền chiến và 3 mức máy. Hỗ trợ cả chuột lẫn cảm ứng.",
     anhThem: ["co-chien-danh.jpg", "co-chien-bien.jpg"],
     cachLam: [
       "Chọn Chơi với máy hoặc Tạo phòng mời bạn. Chọn kiểu Tiền đồn để có sẵn bốn quân chiến đấu.",
+      "Điện thoại: chạm để chọn, dùng nút Ra lệnh để đi hoặc tương tác; kéo để xem bản đồ, chụm hai ngón để đổi độ thu phóng.",
       "F2 chọn toàn quân. Chọn đội hình, nhấn A rồi bấm vào đích để vừa đi vừa đánh. X dừng quân, Space xem nơi vừa báo động.",
       "Chọn nhà chính, nhấp phải lên cây hoặc mỏ để dân mới tự đi khai thác. Chọn trại lính và nhấp phải để đặt cờ tập kết.",
       "Bấm nhà chính để tạo thêm dân. Chọn dân, bấm chuột phải vào bụi quả, cây, mỏ để khai thác.",
@@ -24,14 +26,15 @@ themMuc({
   },
   {
     ten: "Đua xe phố Việt",
+    nhomGame: "dua-xe",
     nhan: "Đua xe máy 3D",
     anh: "pho-viet-sang.jpg",
-    moTa: "Chọn trong 39 xe từ Wave Alpha đến Panigale V4. Vuốt xem xe 360°, độ máy, thay phụ kiện rồi vào đua ở Bến Thành, Hồ Gươm, Cầu Rồng, hoặc đường thẳng 1 đến 20 km.",
+    moTa: "Chọn xe từ Wave Alpha đến Panigale V4, độ máy và phụ kiện rồi đua ở Bến Thành, Hồ Gươm, Cầu Rồng hoặc chạy tự do ở Biên Hòa. Trên điện thoại, xoay ngang để có thêm không gian lái.",
     anhThem: ["pho-viet-gara.jpg", "pho-viet-goc-lai.jpg", "pho-viet-khuya.jpg", "pho-viet-do.jpg", "pho-viet-may.jpg"],
     cachLam: [
       "Vuốt trên xe để xoay, vuốt dãy hình phía dưới để đổi xe. Chọn Tay đua để xem trang phục. Màu sơn và đồ độ được lưu riêng cho từng xe trong trình duyệt.",
       "Trong Đường đua, chọn Buổi sáng để chạy giữa phố đông, Chiều tối hoặc Đêm khuya để đường vắng hơn. Bản đồ thế giới cần kết nối mạng.",
-      "Đang chạy, nhấn C hoặc chạm nút camera để đổi giữa góc nhìn người lái và góc nhìn sau xe.",
+      "Đang chạy, nhấn C hoặc chạm nút camera để đổi giữa Mắt lái, Bám xe và Bao quát.",
       "Xe ga chỉ cần lên ga. Xe số: bấm lên số để từ N vào số 1. Xe côn tay và mô tô: bấm về số để vào số 1.",
       "Lên ga, đồng hồ chạm vạch đỏ thì lên số. Xe ì thì về số.",
       "Muốn bốc đầu thì giữ ga và nút bốc ở số 1. Bánh trước lên cao thì thả bớt ga, ghì lâu là lật.",
@@ -42,6 +45,7 @@ themMuc({
   },
   {
     ten: "HexGL",
+    nhomGame: "dua-xe",
     nhan: "Đua tàu tương lai",
     anh: "hexgl.jpg",
     moTa: "Lái tàu phản lực trên đường đua treo giữa mây. Đánh lái sớm trước khúc cua, chạm thành nhiều là nổ tàu.",
@@ -52,6 +56,7 @@ themMuc({
   },
   {
     ten: "Mindustry",
+    nhomGame: "chien-thuat",
     nhan: "Thủ thành, xây nhà máy",
     anh: "mindustry.jpg",
     moTa: "Đào quặng, kéo băng chuyền nuôi tháp súng rồi chặn từng đợt quân địch. Chọn Chơi ngay để chơi bản Classic trên web hoặc tải bản đầy đủ bên dưới.",
@@ -65,6 +70,7 @@ themMuc({
   },
   {
     ten: "Tower Game",
+    nhomGame: "phan-xa",
     nhan: "Xếp nhà cao tầng",
     anh: "tower.jpg",
     moTa: "Cần cẩu đung đưa, bạn chạm đúng lúc để thả từng tầng nhà. Lệch ba lần là thua.",
@@ -75,6 +81,7 @@ themMuc({
   },
   {
     ten: "Cờ vua",
+    nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-vua.svg",
     moTa: "Chiếu hết vua đối phương. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
@@ -82,6 +89,7 @@ themMuc({
   },
   {
     ten: "Cờ tướng",
+    nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-tuong.svg",
     moTa: "Điều xe, pháo, mã vượt sông. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
@@ -89,6 +97,7 @@ themMuc({
   },
   {
     ten: "Tiến lên miền Nam",
+    nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2–4 người",
     anh: "ban-bai.svg",
     moTa: "Đánh bài 2, 3 hoặc 4 người, ai hết 13 lá trước sẽ thắng. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
@@ -96,6 +105,7 @@ themMuc({
   },
   {
     ten: "Cờ cá ngựa",
+    nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2–4 người",
     anh: "ban-ngua.svg",
     moTa: "Đua bốn ngựa về đích trên đường vòng 28 ô (2, 3 hoặc 4 người). Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
@@ -103,6 +113,7 @@ themMuc({
   },
   {
     ten: "Cờ tỉ phú",
+    nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2–4 người",
     anh: "ban-dat.svg",
     moTa: "Mua đất, thu tiền thuê và làm giàu qua 20 địa danh và sự kiện (2, 3 hoặc 4 người). Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
@@ -110,6 +121,7 @@ themMuc({
   },
   {
     ten: "Cờ thú",
+    nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-thu.svg",
     moTa: "Dẫn đàn thú vượt sông và chiếm hang đối thủ. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",

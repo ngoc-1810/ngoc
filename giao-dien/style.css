@@ -420,3 +420,16 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 @media (prefers-reduced-motion: reduce) {
   * { transition-property: opacity, color, background-color, border-color, box-shadow !important; scroll-behavior: auto !important; }
 }
+
+/* Game: mở thẳng hoặc đọc luật riêng, không lồng link trong link. */
+.game-cong-cu { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin:0 0 1rem; }
+.game-loc { display:flex; flex-wrap:wrap; gap:.42rem; }
+.game-loc button { min-height:44px; border:1px solid var(--line); background:var(--raised); color:var(--text); border-radius:99px; padding:.45rem .8rem; font:inherit; font-size:.87rem; font-weight:600; cursor:pointer; }
+.game-loc button[aria-pressed="true"] { background:var(--sun); color:var(--on-sun); border-color:transparent; }
+.game-dem { margin:0; font-variant-numeric:tabular-nums; }
+.game-gan { flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .65rem; padding:.45rem 0; color:var(--muted); font-size:.87rem; }
+.game-gan .vao-game { background:var(--field); color:var(--text); min-height:40px; padding:.4rem .65rem; }
+.game-xem { display:block; color:inherit; text-decoration:none; }
+.game-xem:hover h3 { text-decoration:underline; text-underline-offset:3px; }
+.game-nut { margin:.55rem 0 0; }
+.game-nut .vao-game { min-height:44px; width:100%; justify-content:center; }
