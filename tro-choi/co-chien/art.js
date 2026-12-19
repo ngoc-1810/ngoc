@@ -1,7 +1,7 @@
 // All graphics are drawn by code, so the game ships no image files.
 import { N, BUILDINGS, UNITS } from './rules.js';
 
-export const TEAM = ['#2f6fd8', '#d4382c', '#3f9a3a', '#e0b52c', '#8a4bc2', '#e2762a', '#1fa3a3', '#93908a', '#c9a46a']; // the last one is for animals
+export const TEAM = ['#2f6fd8', '#d4382c', '#3f9a3a', '#e0b52c', '#8a4bc2', '#e2762a', '#1fa3a3', '#93908a', '#d85a9a', '#6c8b2c', '#c9a46a']; // the last one is for animals
 const R = 2; // sprites are drawn at double size to stay sharp when zoomed in
 const INK = '#2a1c10';
 

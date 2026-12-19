@@ -13,8 +13,8 @@ const POP_MAX = 50;
 const QUEUE_MAX = 10;
 const CARRY = 10;
 const COOLDOWN = 1.5; // game seconds between two blows
-const SEATS = 8;
-const WILD = 8; // owner number of animals and of artifacts nobody has found
+const SEATS = 10;
+const WILD = 10; // owner number of animals and of artifacts nobody has found
 const HOLD = 600; // game seconds to keep a wonder or all artifacts to win
 const CARGO = 10; // people on one transport
 
@@ -55,11 +55,11 @@ const UNITS = {
   scout: { name: 'Ngựa do thám', cls: 'cav', hp: 60, atk: 3, range: 0, speed: 2, los: 10, cost: { f: 100 }, time: 30, from: 'stable', age: 1, key: 'C' },
   chariot: { name: 'Xe ngựa', cls: 'cav', hp: 100, atk: 7, range: 0, speed: 2, los: 7, cost: { f: 40, w: 60 }, time: 40, from: 'stable', age: 2, key: 'Z', tech: 'wheel', bonus: { priest: 7 } },
   cavalry: { name: 'Kỵ binh', cls: 'cav', hp: 150, atk: 8, range: 0, speed: 2, los: 7, cost: { f: 70, g: 80 }, time: 40, from: 'stable', age: 2, key: 'D', bonus: { inf: 5 } },
-  elephant: { name: 'Voi chiến', cls: 'cav', hp: 600, atk: 15, range: 0, speed: 0.85, los: 6, area: 1, cost: { f: 170, g: 40 }, time: 50, from: 'stable', age: 3, key: 'F' },
+  elephant: { name: 'Voi chiến', cls: 'cav', hp: 600, atk: 15, range: 0, speed: 0.85, los: 6, area: 1, cost: { f: 170, g: 40 }, time: 50, from: 'stable', age: 3, key: 'F', bonus: { wall: 10, tower: 10 } },
 
-  hoplite: { name: 'Lính giáo', cls: 'hop', hp: 120, atk: 17, range: 0, speed: 0.9, los: 6, arm: 5, cost: { f: 60, g: 40 }, time: 36, from: 'academy', age: 2, key: 'C' },
-  catapult: { name: 'Máy ném đá', cls: 'siege', hp: 75, atk: 50, range: 10, near: 2, area: 1, speed: 0.8, los: 12, wait: 5, cost: { w: 180, g: 80 }, time: 60, from: 'siege', age: 2, key: 'C' },
-  ballista: { name: 'Nỏ lớn', cls: 'siege', hp: 55, atk: 40, range: 9, near: 2, speed: 0.8, los: 11, wait: 3, cost: { w: 100, g: 80 }, time: 50, from: 'siege', age: 3, key: 'Z' },
+  hoplite: { name: 'Lính giáo', cls: 'hop', hp: 120, atk: 17, range: 0, speed: 0.9, los: 6, arm: 5, cost: { f: 60, g: 40 }, time: 36, from: 'academy', age: 2, key: 'C', bonus: { cav: 5 } },
+  catapult: { name: 'Máy ném đá', cls: 'siege', hp: 75, atk: 50, range: 10, near: 2, area: 1, speed: 0.8, los: 12, wait: 5, cost: { w: 180, g: 80 }, time: 60, from: 'siege', age: 2, key: 'C', bonus: { wall: 30, tower: 25 } },
+  ballista: { name: 'Nỏ lớn', cls: 'siege', hp: 55, atk: 40, range: 9, near: 2, speed: 0.8, los: 11, wait: 3, cost: { w: 100, g: 80 }, time: 50, from: 'siege', age: 3, key: 'Z', bonus: { siege: 15, inf: 4 } },
   priest: { name: 'Thầy tu', cls: 'priest', hp: 25, atk: 0, range: 10, speed: 0.8, los: 12, faith: 0.2, cost: { g: 125 }, time: 50, from: 'temple', age: 2, key: 'C' },
 
   fishboat: { name: 'Thuyền cá', cls: 'ship', sea: true, hp: 45, atk: 0, range: 0, speed: 1.4, los: 5, cost: { w: 50 }, time: 30, from: 'dock', age: 0, key: 'C' },
@@ -1536,7 +1536,7 @@ const art = await (async () => {
 // All graphics are drawn by code, so the game ships no image files.
 
 
-const TEAM = ['#2f6fd8', '#d4382c', '#3f9a3a', '#e0b52c', '#8a4bc2', '#e2762a', '#1fa3a3', '#93908a', '#c9a46a']; // the last one is for animals
+const TEAM = ['#2f6fd8', '#d4382c', '#3f9a3a', '#e0b52c', '#8a4bc2', '#e2762a', '#1fa3a3', '#93908a', '#d85a9a', '#6c8b2c', '#c9a46a']; // the last one is for animals
 const R = 2; // sprites are drawn at double size to stay sharp when zoomed in
 const INK = '#2a1c10';
 

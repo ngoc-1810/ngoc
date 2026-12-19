@@ -12,9 +12,14 @@
     <section id="menu">
       <div id="mark"></div>
       <h1 id="title"></h1>
-      <p>Hai người · Chơi theo lượt</p>
-      <button id="solo" class="primary">Chơi với máy</button>
-      <button id="host">Tạo phòng mời bạn</button>
+      <p id="subtitle">Hai người · Chơi theo lượt</p>
+      <select id="count" aria-label="Số người chơi" hidden>
+        <option value="2">2 người</option>
+        <option value="3">3 người</option>
+        <option value="4">4 người</option>
+      </select>
+      <button id="solo" class="primary" disabled>Chơi với máy</button>
+      <button id="host" disabled>Tạo phòng mời bạn</button>
       <form id="join">
         <input
           required
@@ -24,7 +29,8 @@
           inputmode="numeric"
           pattern="[0-9]{8}"
           maxlength="8"
-        /><button>Vào phòng</button>
+          disabled
+        /><button disabled>Vào phòng</button>
       </form>
       <p id="error" role="alert"></p>
     </section>

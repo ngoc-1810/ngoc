@@ -1,5 +1,6 @@
 import {
   names,
+  multiKinds,
   range,
   card,
   start,
@@ -31,15 +32,20 @@ $("mark").textContent = {
   thu: "🐯",
 }[kind];
 $("title").textContent = document.title = names[kind];
+const canMulti = multiKinds.has(kind);
+if (canMulti) {
+  $("subtitle").textContent = "2–4 người · Chơi theo lượt";
+  $("count").hidden = false;
+}
 $("rules").textContent =
   {
     vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới.",
     tuong:
       "Đỏ đi trước. Chọn quân rồi chọn điểm đến. Mã bị cản chân, tượng không qua sông, pháo ăn qua một ngòi. Chiếu bí hoặc làm đối thủ hết nước để thắng.",
     thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
-    bai: "Bản 2 người, mỗi bên 13 lá. Người có lá thấp nhất phải đánh lá đó trong lượt đầu. Chọn lẻ, đôi, bộ ba, tứ quý, sảnh từ 3 lá hoặc từ 3 đôi thông (không dùng 2 trong dây). Đánh cùng kiểu lớn hơn hoặc bỏ lượt. Ba đôi thông chặt một heo, tứ quý chặt thêm đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý. Hết bài trước thắng. Không tính tới trắng hay thối.",
-    ngua: "Ván nhanh 28 ô. Tung 6 để ra quân và được tung tiếp. Chọn ngựa để đi theo chiều kim đồng hồ. Không vượt quân, đáp đúng ô đối thủ để đá về chuồng. Sau một vòng, đưa đủ bốn ngựa vào các ô nhà 1–4 bằng số bước chính xác. Nên đưa ngựa đầu vào ô 4 trước.",
-    dat: "Ván nhanh 20 ô. Mỗi bên có 1.200. Qua Xuất phát nhận 200. Mua đất khi dừng ở ô trống. Tiền thuê bằng nửa giá đất. Thuế mất 120, cơ hội nhận 180 hoặc mất 80. Hết 60 lượt so tiền và giá đất, âm tiền thua ngay.",
+    bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Người có lá thấp nhất phải đánh lá đó trong lượt đầu. Chọn lẻ, đôi, bộ ba, tứ quý, sảnh từ 3 lá hoặc từ 3 đôi thông (không dùng 2 trong dây). Đánh cùng kiểu lớn hơn hoặc bỏ lượt. Ba đôi thông chặt một heo, tứ quý chặt thêm đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý. Hết bài trước thắng. Không tính tới trắng hay thối.",
+    ngua: "Chơi 2, 3 hoặc 4 người. Ván nhanh 28 ô. Tung 6 để ra quân và được tung tiếp. Chọn ngựa để đi theo chiều kim đồng hồ. Không vượt quân, đáp đúng ô đối thủ để đá về chuồng. Sau một vòng, đưa đủ bốn ngựa vào các ô nhà 1–4 bằng số bước chính xác. Nên đưa ngựa đầu vào ô 4 trước.",
+    dat: "Chơi 2, 3 hoặc 4 người. Ván nhanh 20 ô. Mỗi bên có 1.200. Qua Xuất phát nhận 200. Mua đất khi dừng ở ô trống. Tiền thuê bằng nửa giá đất. Thuế mất 120, cơ hội nhận 180 hoặc mất 80. Hết 30 lượt mỗi người so tiền và giá đất, âm tiền thua ngay.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
 let s,
   me = 0,
@@ -49,7 +55,7 @@ let s,
   list = [],
   selected = [],
   timer;
-const colors = ["coral", "blue"];
+const colors = ["coral", "blue", "green", "amber"];
 function button(parent, label, fn, cls = "") {
   const el = document.createElement("button");
   el.textContent = label;
@@ -68,8 +74,9 @@ function send(i) {
     render();
   }
 }
+const chosenCount = () => (canMulti ? Number($("count").value) || 2 : 2);
 $("solo").onclick = () => {
-  s = start(kind);
+  s = start(kind, chosenCount());
   ready = true;
   render();
 };
@@ -101,7 +108,7 @@ async function connect(code) {
     }
     const url = new URL("/ban/ws", address);
     const socket = (ws = new WebSocket(url));
-    socket.onopen = () => socket.send(JSON.stringify({ kind, code }));
+    socket.onopen = () => socket.send(JSON.stringify({ kind, code, count: chosenCount() }));
     function fail(message) {
       if (socket !== ws) return;
       ws = null;
@@ -132,6 +139,7 @@ $("join").onsubmit = (e) => {
   e.preventDefault();
   connect($("code").value);
 };
+pending(false);
 const board = $("board"),
   actions = $("actions");
 const mine = () => ready && s.win === null && s.turn === me;
@@ -143,7 +151,7 @@ function render(code) {
   $("mode").textContent = ws ? "Mã phòng " + code : "Đấu với máy";
   $("status").textContent = !ready
     ? "Chờ bạn nhập mã…"
-    : s.win === 2
+    : s.win === (s.count || 2)
       ? "Hòa ván này"
       : s.win !== null
         ? s.win === me
@@ -152,7 +160,7 @@ function render(code) {
         : mine()
           ? "Lượt của bạn"
           : ws
-            ? "Lượt đối thủ"
+            ? "Lượt người chơi " + (s.turn + 1)
             : "Máy đang nghĩ…";
   $("note").textContent = !ready
     ? "Gửi mã trên cho bạn bè và mở cùng trò chơi."
@@ -244,14 +252,15 @@ function grid() {
   }
 }
 function cards() {
-  const other = s.hands[1 - me];
+  const count = s.count || s.hands.length;
+  const others = range(count)
+    .filter((p) => p !== me)
+    .map((p) => `Người ${p + 1}: ${s.hands[p].length ?? s.hands[p]} lá`)
+    .join(" · ");
   board.className = "cards";
   const title = document.createElement("p");
   title.textContent =
-    "Đối thủ còn " +
-    (other.length ?? other) +
-    " lá" +
-    (!s.ply && mine() ? " · Đánh kèm " + card(s.hands[me][0]) : "");
+    others + (!s.ply && mine() ? " · Đánh kèm " + card(s.hands[me][0]) : "");
   board.append(title);
   const hit = button(actions, "Đánh bài", () => {}, "primary");
   hit.disabled = true;
@@ -277,16 +286,20 @@ function cards() {
 }
 function race() {
   const land = !!s.pos,
+    count = s.count || (land ? s.pos.length : s.horses.length),
+    maxRounds = 30 * count,
     w = land ? 6 : 8;
   board.className = "ring";
   board.style.setProperty("--w", w);
   const center = document.createElement("div");
   center.className = "center";
-  for (const p of [me, 1 - me]) {
+  const order = [me, ...range(count).filter((p) => p !== me)];
+  for (const p of order) {
     const row = document.createElement("p");
     row.className = colors[p];
     row.textContent =
-      (p === me ? "Bạn" : "Đối thủ") +
+      (p === me ? "Bạn" : "Người " + (p + 1)) +
+      (s.out?.[p] ? " (phá sản)" : "") +
       " · " +
       (land
         ? s.money[p]
@@ -297,7 +310,7 @@ function race() {
   }
   center.append(
     land
-      ? "Lượt " + Math.min(60, s.round + 1) + "/60"
+      ? "Lượt " + Math.min(maxRounds, s.round + 1) + "/" + maxRounds
       : s.die
         ? "Xúc xắc · " + s.die
         : "28 ô · 4 ngựa",
@@ -314,14 +327,15 @@ function race() {
       ? towns[i]
       : i === 0
         ? "①"
-        : i === 14
+        : i === (count === 2 ? 14 : 7)
           ? "②"
           : String(i + 1);
     if (land && s.owner[i] >= 0) el.classList.add(colors[s.owner[i]]);
-    for (const p of [0, 1]) {
+    for (const p of range(count)) {
+      if (s.out?.[p]) continue;
       const here = land
         ? s.pos[p] === i
-        : s.horses[p].some((n) => n >= 0 && n < 28 && track(p, n) === i);
+        : s.horses[p].some((n) => n >= 0 && n < 28 && track(p, n, count) === i);
       if (here) {
         const pawn = document.createElement("b");
         pawn.className = colors[p];
@@ -342,9 +356,9 @@ function race() {
               ? "Mua · " + price(s.pos[me])
               : (s.horses[me][a] < 0
                   ? "Ra quân"
-                  : "Ô " + (track(me, s.horses[me][a]) + 1)) +
+                  : "Ô " + (track(me, s.horses[me][a], count) + 1)) +
                 " → " +
-                (n >= 28 ? "nhà " + (n - 27) : track(me, n) + 1);
+                (n >= 28 ? "nhà " + (n - 27) : track(me, n, count) + 1);
       if (
         typeof a === "number" &&
         s.horses[me][a] < 0 &&

@@ -63,7 +63,7 @@
     if(!pa)return;
     by("phong-ma").textContent=pa.code;
     const ds=pa.players||[], toi_=ds.find(x=>x.id===id), host=pa.hostId===id, lobby=pa.phase==="lobby";
-    by("phong-luat").textContent=`${tenDuong[pa.track]||"Đường đua"} · ${ds.length}/8 người · Lượt ${pa.round||1}/${pa.maxRounds||3}`;
+    by("phong-luat").textContent=`${tenDuong[pa.track]||"Đường đua"} · ${ds.length}/10 người · Lượt ${pa.round||1}/${pa.maxRounds||3}`;
     by("phong-san-sang").textContent=toi_?.ready?"Hủy sẵn sàng":"Sẵn sàng";
     by("phong-san-sang").disabled=!sanXong||!lobby;
     by("phong-bat-dau").hidden=!host||!lobby;

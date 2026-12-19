@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { names, start, moves, play } from "../tro-choi/ban/rules.mjs";
+import { names, multiKinds, start, moves, play } from "../tro-choi/ban/rules.mjs";
 const rooms = new Map();
 const send = (ws, data) => {
   if (ws.readyState === 1) ws.send(JSON.stringify(data));
@@ -17,7 +17,8 @@ export function table(ws) {
         p,
         state,
         revision: room.revision,
-        ready: room.players.length === 2,
+        ready: room.players.length === room.count,
+        count: room.count,
       });
     });
   }
@@ -36,7 +37,7 @@ export function table(ws) {
         const found = rooms.get(msg.code);
         if (!found || found.state.kind !== msg.kind)
           return error("Không tìm thấy mã trong trò này.");
-        if (found.players.length === 2) return error("Phòng đã đủ hai người.");
+        if (found.players.length === found.count) return error("Phòng đã đủ người.");
         room = found;
       } else {
         if (rooms.size >= 200) return error("Máy chủ đang đầy.");
@@ -44,7 +45,8 @@ export function table(ws) {
         do {
           code = String(randomInt(10000000, 100000000));
         } while (rooms.has(code));
-        room = { players: [], state: start(msg.kind), code, revision: 0 };
+        const count = multiKinds.has(msg.kind) ? Math.min(4, Math.max(2, Number(msg.count) || 2)) : 2;
+        room = { players: [], count, state: start(msg.kind, count), code, revision: 0 };
         rooms.set(code, room);
       }
       room.players.push(ws);
@@ -52,7 +54,7 @@ export function table(ws) {
     }
     const s = room.state;
     if (
-      room.players.length !== 2 ||
+      room.players.length !== room.count ||
       room.players[s.turn] !== ws ||
       msg.revision !== room.revision ||
       !Number.isInteger(msg.move)

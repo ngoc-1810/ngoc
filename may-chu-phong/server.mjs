@@ -3,7 +3,7 @@ import {randomInt, randomUUID} from 'node:crypto';
 import {WebSocketServer, WebSocket} from 'ws';
 import {pathToFileURL} from 'node:url';
 const TRACKS=new Set(['sai-gon','da-nang','ha-noi']);
-const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CP=4, SIZE=8, ROUNDS=3;
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CP=4, SIZE=10, ROUNDS=3;
 const DEFAULT_ORIGINS='https://ngoct1810.dpdns.org,https://ngoc-1810.github.io,http://localhost:8000,http://127.0.0.1:8000';
 const goodName=s=>typeof s==='string'?s.normalize('NFKC').trim().replace(/\s+/gu,' '):'';
 const nameOK=s=>s.length>=2&&s.length<=22&&/^[\p{L}\p{M}\p{N} _.-]+$/u.test(s);
@@ -90,7 +90,7 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
         r=/^[A-HJ-NP-Z2-9]{7}$/.test(code)&&rooms.get(code);
         if(!r)return error(p,'room_missing','Không tìm thấy mã phòng.');
         if(r.phase!=='lobby'||r.round>1)return error(p,'room_running','Giải đã bắt đầu. Bạn có thể vào khi mở giải mới.');
-        if(r.players.size>=SIZE)return error(p,'room_full','Phòng đã đủ 8 người.');
+        if(r.players.size>=SIZE)return error(p,'room_full','Phòng đã đủ 10 người.');
         if([...r.players.values()].some(q=>q.name.toLocaleLowerCase('vi')===name.toLocaleLowerCase('vi')))return error(p,'name_taken','Biệt danh này đã có trong phòng.');
       }
       return admit(p,r,name);

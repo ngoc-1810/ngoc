@@ -7,6 +7,7 @@ export const names = {
   dat: "Cờ tỉ phú",
   thu: "Cờ thú",
 };
+export const multiKinds = new Set(["bai", "ngua", "dat"]);
 export const towns =
   "Xuất phát|Hà Nội|Huế|Cơ hội|Hội An|Đà Lạt|Thuế|Phú Quốc|Sa Pa|Cơ hội|Hạ Long|Đà Nẵng|Thuế|Cần Thơ|Nha Trang|Cơ hội|Hải Phòng|Vũng Tàu|Thuế|Quy Nhơn".split(
     "|",
@@ -14,8 +15,9 @@ export const towns =
 export const price = (i) => 100 + 20 * i;
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
-export function start(kind) {
-  const s = { kind, turn: 0, win: null, note: "", ply: 0 };
+export function start(kind, rawCount = 2) {
+  const count = multiKinds.has(kind) ? Math.min(4, Math.max(2, Number(rawCount) || 2)) : 2;
+  const s = { kind, count, turn: 0, win: null, note: "", ply: 0 };
   if (kind === "vua") s.fen = new Chess().fen();
   if (kind === "tuong" || kind === "thu") {
     const top =
@@ -63,23 +65,20 @@ export function start(kind) {
       let j = rand(i + 1);
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
-    s.hands = [deck.slice(0, 13), deck.slice(13, 26)].map((h) =>
-      h.sort((a, b) => a - b),
+    s.hands = range(count).map((i) =>
+      deck.slice(i * 13, (i + 1) * 13).sort((a, b) => a - b),
     );
-    s.turn = +(s.hands[0][0] > s.hands[1][0]);
+    s.turn = s.hands.reduce((best, h, i) => (h[0] < s.hands[best][0] ? i : best), 0);
     s.table = [];
   }
-  if (kind === "ngua")
-    s.horses = [
-      [-1, -1, -1, -1],
-      [-1, -1, -1, -1],
-    ];
+  if (kind === "ngua") s.horses = range(count).map(() => [-1, -1, -1, -1]);
   if (kind === "dat")
     Object.assign(s, {
       round: 0,
-      pos: [0, 0],
-      money: [1200, 1200],
+      pos: range(count).fill(0),
+      money: range(count).fill(1200),
       owner: range(20).fill(-1),
+      out: range(count).fill(false),
     });
   return s;
 }
@@ -229,21 +228,23 @@ function beats(h, t) {
   if ((b === 2 && t[0] >= 48) || b === 36) return a === 4 || a >= 38;
   return a >= 38 && b === 4;
 }
-export const track = (p, n) => (n + 14 * p) % 28;
+export const track = (p, n, count = 2) => (n + (count === 2 ? 14 : 7) * p) % 28;
 function horseMoves(s) {
-  const p = s.turn,
+  const count = s.count || s.horses.length,
+    p = s.turn,
     h = s.horses[p],
-    enemy = s.horses[1 - p],
     a = [];
+  const enemyAt = (pos) =>
+    s.horses.some((eh, o) => o !== p && eh.some((ep) => ep >= 0 && ep < 28 && track(o, ep, count) === pos));
   h.forEach((v, i) => {
     const n = v < 0 ? 0 : v + s.die;
     if ((v < 0 && s.die !== 6) || n > 31 || h.includes(n)) return;
     for (let k = v + 1; k < n; k++)
-      if (h.includes(k) || (k < 28 && enemy.includes(track(1, k)))) return;
+      if (h.includes(k) || (k < 28 && enemyAt(track(p, k, count)))) return;
     a.push([
       i,
       n,
-      (n < 28 && enemy.includes(track(1, n)) ? 50 : 0) + (v < 0 ? 10 : n),
+      (n < 28 && enemyAt(track(p, n, count)) ? 50 : 0) + (v < 0 ? 10 : n),
     ]);
   });
   return a.length ? a : [["pass"]];
@@ -306,17 +307,22 @@ export function bot(list) {
   return index;
 }
 export function play(s, m) {
-  const p = s.turn,
-    o = 1 - p,
+  const count = s.count || 2,
+    p = s.turn,
     [a, b] = m;
-  let next = o;
+  const nextTurn = () => {
+    let k = (p + 1) % count;
+    while (s.out?.[k] && k !== p) k = (k + 1) % count;
+    return k;
+  };
+  let next = nextTurn();
   s.ply++;
   if (s.kind === "vua") {
     const c = chess(s);
     s.note = c.move({ from: a, to: b, promotion: m[3] }).san;
     s.fen = c.fen();
     if (c.isCheckmate()) s.win = p;
-    else if (c.isDraw()) s.win = 2;
+    else if (c.isDraw()) s.win = count;
   } else if (s.board) {
     const beast = s.kind === "thu";
     if (beast ? [3, 59].includes(b) : Math.abs(s.board[b]) === 5) s.win = p;
@@ -334,10 +340,16 @@ export function play(s, m) {
       return;
     }
     if (a !== "pass") {
-      const j = s.horses[o].indexOf(track(1, b));
-      if (b < 28 && j >= 0) {
-        s.horses[o][j] = -1;
-        s.note += " · Đá ngựa!";
+      if (b < 28) {
+        const dest = track(p, b, count);
+        for (let o = 0; o < count; o++) {
+          if (o === p) continue;
+          const j = s.horses[o].findIndex((ep) => ep >= 0 && ep < 28 && track(o, ep, count) === dest);
+          if (j >= 0) {
+            s.horses[o][j] = -1;
+            s.note += " · Đá ngựa!";
+          }
+        }
       }
       s.horses[p][a] = b;
       if (s.horses[p].every((n) => n >= 28)) s.win = p;
@@ -353,9 +365,9 @@ export function play(s, m) {
       let change = 0;
       if (towns[i] === "Thuế") change = -120;
       else if (towns[i] === "Cơ hội") change = rand(2) ? 180 : -80;
-      else if (s.owner[i] === o) {
+      else if (s.owner[i] >= 0 && s.owner[i] !== p) {
         change = -price(i) / 2;
-        s.money[o] -= change;
+        s.money[s.owner[i]] -= change;
       } else if (i && s.owner[i] === -1 && s.money[p] >= price(i)) {
         s.buy = true;
         return;
@@ -372,11 +384,17 @@ export function play(s, m) {
     }
     const worth = (k) =>
       s.money[k] + s.owner.reduce((n, v, i) => n + (v === k ? price(i) : 0), 0);
-    if (s.money[p] < 0) s.win = o;
-    else if (++s.round >= 60)
-      s.win = worth(0) === worth(1) ? 2 : +(worth(1) > worth(0));
+    if (s.money[p] < 0) {
+      if (s.out) s.out[p] = true;
+      const alive = range(count).filter((k) => !s.out?.[k]);
+      if (alive.length === 1) s.win = alive[0];
+    } else if (++s.round >= 30 * count) {
+      const alive = range(count).filter((k) => !s.out?.[k]);
+      const scores = alive.map((k) => [k, worth(k)]).sort((x, y) => y[1] - x[1]);
+      s.win = scores.length > 1 && scores[0][1] === scores[1][1] ? count : scores[0][0];
+    }
   }
   s.turn = next;
   if (s.board && s.win === null && !moves(s).length) s.win = p;
-  if (s.ply >= 500 && s.win === null) s.win = 2;
+  if (s.ply >= 500 && s.win === null) s.win = count;
 }
