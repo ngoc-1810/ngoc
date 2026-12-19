@@ -71,10 +71,64 @@ function taoDongHo(T,xe){
   let cu="";
   const kieu="system-ui, sans-serif";
   const text=(s,x,y,p,c,a="left")=>{b.fillStyle=c;b.textAlign=a;b.font=p+" "+kieu;b.fillText(String(s),x,y);};
+  // Kiểu đồng hồ theo đời xe ngoài đời: xe số phổ thông kim cơ, xe côn tay 150 LCD đen-trắng,
+  // xe ga đồng hồ tròn kim + LCD, PKL màn TFT màu, siêu mô tô TFT kiểu đua với vạch tua cong.
+  const kieuDH=xe.thi===2||!xe.lonMay&&!xe.con&&!xe.cvt?"kim":xe.cvt&&!xe.lonMay?"tron":!xe.lonMay?"lcd":xe.cs>90000?"dua":"tft";
+  const dial=(cx,cy,R,a0,a1,max,buoc,v,chu,mau,nen)=>{
+    b.fillStyle=nen;b.beginPath();b.arc(cx,cy,R+8,0,7);b.fill();
+    b.strokeStyle="#c9d2d8";b.lineWidth=3;b.beginPath();b.arc(cx,cy,R+6,0,7);b.stroke();
+    for(let i=0;i<=max;i+=buoc/2){const g=a0+(a1-a0)*i/max,dai=i%buoc?10:20;b.strokeStyle=mau;b.lineWidth=i%buoc?2:4;b.beginPath();b.moveTo(cx+Math.cos(g)*R,cy+Math.sin(g)*R);b.lineTo(cx+Math.cos(g)*(R-dai),cy+Math.sin(g)*(R-dai));b.stroke();
+      if(!(i%buoc))text(chu(i),cx+Math.cos(g)*(R-40),cy+Math.sin(g)*(R-40)+9,"700 24px",mau,"center");}
+    const g=a0+(a1-a0)*Math.min(1.03,v/max);b.strokeStyle="#ff5a2a";b.lineWidth=6;b.beginPath();b.moveTo(cx-Math.cos(g)*14,cy-Math.sin(g)*14);b.lineTo(cx+Math.cos(g)*(R-8),cy+Math.sin(g)*(R-8));b.stroke();
+    b.fillStyle="#222";b.beginPath();b.arc(cx,cy,13,0,7);b.fill();
+  };
+  const xiNhan=(k,y)=>{text(k.trai?"◀":"◁",25,y,"700 29px",k.trai?"#6efe9d":"#4c5a63");text(k.phai?"▶":"▷",742,y,"700 29px",k.phai?"#6efe9d":"#4c5a63","right");};
+  const mucXang=k=>parseInt(k.fuel)||0;
   function ve(k){
     const ma=JSON.stringify(k);
     if(ma===cu)return;
     cu=ma;
+    if(kieuDH==="kim"){ // mặt đồng hồ Wave/Dream: kim tốc độ 0-120, đồng hồ xăng E-F, đèn số N-1-2-3-4
+      b.fillStyle="#10151a";b.fillRect(0,0,768,356);
+      dial(300,200,150,Math.PI*.8,Math.PI*2.2,120,20,k.speed,i=>i,"#eef2f4","#161c22");
+      text("km/h",300,262,"700 20px","#9fb0ba","center");text(String(Math.floor(+k.trip*10)).padStart(5,"0"),300,300,"700 26px","#e8e8e8","center");
+      xiNhan(k,45);
+      const so=["N",1,2,3,4,5,6].slice(0,(xe.ti?.length||4)+1);
+      so.forEach((c,i)=>{const on=String(k.gear)===String(c);b.fillStyle=on?(c==="N"?"#3dff7a":"#ffb43a"):"#26303a";b.fillRect(500+i*42,70,34,34);text(c,517+i*42,97,"800 24px",on?"#111":"#6a7883","center");});
+      text("E",505,190,"800 26px","#ff6b5a");text("F",720,190,"800 26px","#eef2f4","right");
+      b.fillStyle="#26303a";b.fillRect(530,170,160,18);b.fillStyle=mucXang(k)<15?"#ff6b5a":"#eef2f4";b.fillRect(530,170,160*mucXang(k)/100,18);
+      text("⛽",610,230,"700 28px","#9fb0ba","center");
+      text(k.den==="Pha"?"≣D":"",560,300,"800 30px","#4b8bff");if(k.canhBao)text("!",700,300,"800 36px","#ff9154","center");
+    } else if(kieuDH==="lcd"||kieuDH==="tron"){ // LCD âm bản kiểu Exciter/Winner; xe ga có thêm vòng kim tốc độ
+      b.fillStyle="#0b0d0c";b.fillRect(0,0,768,356);
+      const nen=kieuDH==="lcd"?"#a9b9a4":"#0e1720",chu=kieuDH==="lcd"?"#141a14":"#9ff1ff";
+      if(kieuDH==="tron")dial(205,190,150,Math.PI*.75,Math.PI*2.25,160,20,k.speed,i=>i,"#e9f6ff","#121a22");
+      const x0=kieuDH==="tron"?395:30;
+      b.fillStyle=nen;b.fillRect(x0,60,740-x0,250);
+      xiNhan(k,45);
+      if(kieuDH==="lcd"){const n=k.rpm/Math.max(1,k.rpmMax)*24;for(let i=0;i<24;i++){b.fillStyle=i<n?chu:"#93a28f";b.fillRect(45+i*28,75,22,14+i*1.6);}
+        text(k.speed,300,235,"italic 800 110px",chu,"center");text("km/h",300,265,"700 22px",chu,"center");
+        text(k.gear,600,230,"800 96px",chu,"center");text("SỐ",600,130,"700 20px",chu,"center");}
+      else{text("D",450,150,"800 54px",chu);text(k.rpm>0?"READY":"",560,140,"700 22px",chu);}
+      text("ODO "+k.trip+" km",x0+20,298,"700 22px",chu);
+      for(let i=0;i<6;i++){b.fillStyle=i<Math.ceil(mucXang(k)/16.7)?chu:(kieuDH==="lcd"?"#93a28f":"#1f2b35");b.fillRect(x0+(kieuDH==="lcd"?520:190)+i*22,kieuDH==="lcd"?272:200,16,26);}
+      text("F",kieuDH==="lcd"?690:x0+330,kieuDH==="lcd"?268:190,"700 18px",chu);
+      text(k.temp,kieuDH==="lcd"?400:x0+30,kieuDH==="lcd"?298:240,"700 22px",chu);
+      if(k.canhBao)text("⚠",725,340,"700 26px","#ff9154","right");if(k.den==="Pha")text("≣D",40,340,"800 24px","#4b8bff");
+    } else if(kieuDH==="dua"){ // TFT siêu mô tô: vạch tua cong, số to giữa, đèn chớp sang số
+      b.fillStyle="#020304";b.fillRect(0,0,768,356);
+      const tl=k.rpm/Math.max(1,k.rpmMax);
+      for(let i=0;i<48;i++){const g=Math.PI*(1.05+i/47*.9),on=i/48<tl;b.strokeStyle=on?(i>40?"#ff2b2b":i>32?"#ffd23a":"#e8f4ff"):"#1b2430";b.lineWidth=16;b.beginPath();b.arc(384,330,300,g,g+.016);b.stroke();}
+      if(tl>.92){b.fillStyle="rgba(255,40,40,.9)";b.fillRect(0,0,768,14);} // đèn báo sang số
+      text(k.gear,384,240,"800 140px","#ffffff","center");
+      text(k.speed,120,250,"italic 800 70px","#e8f4ff","center");text("km/h",120,280,"700 20px","#8aa0b2","center");
+      text(k.rpm.toLocaleString("vi-VN"),650,250,"800 46px","#ffd23a","center");text("r/min",650,280,"700 20px","#8aa0b2","center");
+      xiNhan(k,45);
+      b.fillStyle="#0e151d";b.fillRect(12,296,744,52);
+      for(const [i,[l,v]] of [["TRIP",k.trip+" km"],["TEMP",k.temp],["FUEL",k.fuel],["BAT",k.pin+"%"]].entries()){const x=30+i*186;text(l,x,328,"700 16px","#8aa0b2");text(v,x+60,330,"700 24px","#edf8ff");}
+      if(k.canhBao)text("⚠",742,90,"700 34px","#ff9154","right");
+    } else {
+    b.fillStyle="#07111a";b.fillRect(0,0,768,356);
     b.fillStyle="#07111a";b.fillRect(0,0,768,356);
     b.strokeStyle="#4d6b81";b.lineWidth=2;b.strokeRect(7,7,754,342);
     text(k.trai?"◀":"◁",25,45,"700 29px",k.trai?"#6efe9d":"#637b89");
@@ -94,6 +148,7 @@ function taoDongHo(T,xe){
     b.fillStyle="#122331";b.fillRect(12,265,744,80);
     for(const [i,[l,v]] of [["CHẶNG",k.trip+" km"],["NHIỆT",k.temp],["XĂNG",k.fuel]].entries()){
       const x=35+i*246;text(l,x,292,"700 18px","#a7c6d6");text(v,x,331,"700 30px","#edf8ff");
+    }
     }
     map.needsUpdate=true;
   }

@@ -9,16 +9,18 @@ const caoPho = (x,z,h,truoc) => pho?.caoTai?.(x,z,h,truoc) ?? 0;
 const yXe = t => t.y ?? caoPho(t.x,t.z,t.huong);
 let nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen, chumDen, am;
 let trangThai = "gara", toi, doiThu = [], gio = 0, demNguoc = 0;
-let doHoa="auto", coMau=true, fps=60;
+let doHoa="auto", coMau=true, fps=60, tamMay="tb";
 try{
   const hoa=localStorage.getItem("phoviet.dohoa");
   if(["thap","auto","nhe","dep"].includes(hoa))doHoa=hoa;
   fps=+localStorage.getItem("phoviet.fps")||60;
+  tamMay=localStorage.getItem("phoviet.tam-may")||"tb";
   coMau=localStorage.getItem("phoviet.mau-va")!=="tat";
 }catch{}
 $("do-hoa").value=doHoa;
 $("hieu-ung-mau").checked=coMau;
-$("fps").value=fps;
+$("fps").value=fps;$("tam-may").value=tamMay;
+$("tam-may").onchange=e=>{tamMay=e.target.value;try{localStorage.setItem("phoviet.tam-may",tamMay);}catch{}};
 // Cỡ nút và ẩn nút phụ: màn điện thoại nhỏ, nút che mất đường.
 for (const [id, khoa, mac] of [["co-nut", "phoviet.conut", "vua"], ["gon-nut", "phoviet.gonnut", ""]]) {
   const o = $(id), dat = v => { document.body.dataset[id === "co-nut" ? "coNut" : "gonNut"] = v; try { localStorage.setItem(khoa, v); } catch {} };
@@ -186,6 +188,13 @@ function datXe(t, dt) {
   t.chui=(t.chui||0)+((dt&&!t.nga?kep(s.a*.0026,-.062,.02)*Math.max(0,1-s.goc*8):0)-(t.chui||0))*(dt?Math.min(1,dt*11):1);
   mh.yBanh??=mh.banh[1].position.y;mh.banh[1].position.y=mh.yBanh-Math.sin(t.chui)*mh.banh[1].position.x;
   mh.g.rotation.z = s.goc + Math.atan(doc) + t.chui;
+  if(mh.canTay?.length){ // tay côn, tay thắng, cần thắng chân nhúc nhích theo tay/chân người lái
+    const ta=t===toi, tr=ta?Math.max(phim.phanh?.9:0,phim.phanhTruoc||0):s.a<-2?.8:0, sa=ta?Math.max(phim.phanh?.7:0,phim.phanhSau||0):s.a<-3?.6:0;
+    const trai=t.xe.cvt?sa:kep(s.clutch||0,0,1), k=Math.min(1,dt*18);
+    mh.canTay[0].rotation.y+=(trai*.38-mh.canTay[0].rotation.y)*k;
+    mh.canTay[1].rotation.y+=(-tr*.38-mh.canTay[1].rotation.y)*k;
+    if(mh.canChan)mh.canChan.rotation.z+=(-sa*.35-mh.canChan.rotation.z)*k;
+  }
   mh.hau.color.set((t===toi?(phim.phanh||phim.phanhTruoc||phim.phanhSau):s.a < -2)?"#ff8c73":"#ff2419");
   if (t.gam && t.xe.mon.gam.doi) t.gam.material.color.setHSL(performance.now() / 4000 % 1, 1, .55);
   const pha=t===toi&&tinHieuPho.batDen(), loai=t.xe.mon.den, ham=yXe(t)<-.5, dien=t===toi?doSangDien(t.pin??1):1;
@@ -733,7 +742,8 @@ function datMay(dt, t) {
   if(nguoiLai){datMat(toi,may,doc,dt,t); may.position.y+=yXe(toi);}
   else{
     const y=yXe(toi), ham=y<-.7, xa=gocMay==="xa"&&!ham, v=toi.s.v;
-    let r=(xa?(doc?14:17):doc?5.4:4.5)+v*(xa?.062:.036);
+    const keo={gan:.72,tb:1,xa:1.4,ratXa:1.9}[tamMay]||1; // tầm máy quay người chọn
+    let r=((xa?(doc?14:17):doc?5.4:4.5)+v*(xa?.062:.036))*keo;
     u.chui=(u.chui||0)+((giamDong?0:kep(toi.s.a*.028,-.75,.3))-(u.chui||0))*Math.min(1,dt*7);
     r+=u.chui;
     const h=u.huong+gocXem.ngang*(xa?.85:1), c=Math.cos(h), n=Math.sin(h);
@@ -745,7 +755,7 @@ function datMay(dt, t) {
     }
     const x=toi.x+c*(.6-r)-n*hong,z=toi.z+n*(.6-r)+c*hong;
     const yDuong=ham?caoPho(x,z,u.huong,y):y, yCam=Math.abs(yDuong-y)<2?yDuong:y;
-    const cao=xa?(doc?7.1:8.4):ham?1.65:doc?2.25:1.9;
+    const cao=(xa?(doc?7.1:8.4):ham?1.65:doc?2.25:1.9)*(ham?1:.7+keo*.3);
     may.position.set(x+(Math.random()-.5)*rung,yCam+cao+(Math.random()-.5)*rung,z);
     const tien=xa?12:5;
     const hn=gocXem.ngang>3?h:u.huong; // đang nhìn sau: nhìn qua người lái về phía sau
