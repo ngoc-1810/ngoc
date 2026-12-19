@@ -8,6 +8,11 @@ KHU = {  # (vĩ độ nam, kinh độ tây, vĩ độ bắc, kinh độ đông)
     "Biên Hòa": (10.88, 106.78, 11.00, 106.92),
     "Vũng Tàu": (10.32, 107.05, 10.43, 107.15),
     "Đà Lạt": (11.90, 108.40, 11.98, 108.48),
+    "Thủ Dầu Một - Dĩ An - Thuận An": (10.88, 106.64, 11.02, 106.78),
+    "Long Khánh": (10.91, 107.21, 10.97, 107.27),
+    "Bảo Lộc": (11.52, 107.77, 11.58, 107.84),
+    "Phan Thiết - Mũi Né": (10.90, 108.05, 10.97, 108.30),
+    "La Gi - Hàm Tân": (10.63, 107.73, 10.70, 107.80),
 }
 # Đường Sài Gòn lên Đà Lạt: cao tốc, QL1 tới Dầu Giây rồi QL20 qua Bảo Lộc, Di Linh, Đức Trọng.
 TUYEN_DA_LAT = [(10.78, 106.70), (10.95, 106.82), (10.94, 107.14), (11.19, 107.35), (11.32, 107.50),
@@ -20,12 +25,17 @@ def o(lat, lon, z=14):
     n = 2 ** z
     return int((lon + 180) / 360 * n), int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
 
+# Ven biển Vũng Tàu - Hồ Tràm - La Gi - Phan Thiết (ĐT44A, ĐT719) và QL1 Dầu Giây - Phan Thiết.
+TUYEN_BIEN = [(10.40, 107.12), (10.49, 107.40), (10.53, 107.55), (10.66, 107.76), (10.82, 107.95), (10.93, 108.10)]
+TUYEN_QL1 = [(10.94, 107.14), (10.93, 107.26), (10.97, 107.53), (11.05, 107.80), (11.00, 108.00), (10.93, 108.10)]
+
 def cac_o():
     ds = set()
     for la0, lo0, la1, lo1 in KHU.values():
         x0, y1 = o(la0, lo0); x1, y0 = o(la1, lo1)
         ds |= {(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)}
-    for (a, b), (c, d) in zip(TUYEN_DA_LAT, TUYEN_DA_LAT[1:]):
+    for tuyen in (TUYEN_DA_LAT, TUYEN_BIEN, TUYEN_QL1):
+     for (a, b), (c, d) in zip(tuyen, tuyen[1:]):
         for i in range(41):
             x, y = o(a + (c - a) * i / 40, b + (d - b) * i / 40)
             ds |= {(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)}

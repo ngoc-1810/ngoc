@@ -73,7 +73,7 @@ function taoDongHo(T,xe){
   const text=(s,x,y,p,c,a="left")=>{b.fillStyle=c;b.textAlign=a;b.font=p+" "+kieu;b.fillText(String(s),x,y);};
   // Kiểu đồng hồ theo đời xe ngoài đời: xe số phổ thông kim cơ, xe côn tay 150 LCD đen-trắng,
   // xe ga đồng hồ tròn kim + LCD, PKL màn TFT màu, siêu mô tô TFT kiểu đua với vạch tua cong.
-  const kieuDH=xe.thi===2||!xe.lonMay&&!xe.con&&!xe.cvt?"kim":xe.cvt&&!xe.lonMay?"tron":!xe.lonMay?"lcd":xe.cs>90000?"dua":"tft";
+  const kieuDH=xe.kieuDongHo||(xe.thi===2||!xe.lonMay&&!xe.con&&!xe.cvt?"kim":xe.cvt&&!xe.lonMay?"tron":!xe.lonMay?"lcd":xe.cs>90000?"dua":"tft");
   const dial=(cx,cy,R,a0,a1,max,buoc,v,chu,mau,nen)=>{
     b.fillStyle=nen;b.beginPath();b.arc(cx,cy,R+8,0,7);b.fill();
     b.strokeStyle="#c9d2d8";b.lineWidth=3;b.beginPath();b.arc(cx,cy,R+6,0,7);b.stroke();

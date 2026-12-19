@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const giamDong = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const chonLua = { noi: Object.values(NOI).flat().find(n=>n.khu==="sai-gon"), xe: "v4", mau: 0, cuLy: 402, canh: "cao-toc", troi: "ngay", do: Object.fromEntries(Object.keys(DO).map(k => [k, 0])) };
-const DO_CHOI = ["canh","vien","heo","tem","yen","gu","ao","non","kinh","mam", "phuoc", "guong", "den", "gam", "vo", "phanh", "boThang", "bi", "troSang", "acQuy"]; // món chỉ để đẹp, còn lại là đồ máy
+const DO_CHOI = ["canh","vien","heo","tem","yen","gu","ao","non","kinh","mam", "phuoc", "guong", "den", "gam", "vo", "phanh", "boThang", "bi", "troSang", "acQuy", "dongHo", "binh"]; // món chỉ để đẹp, còn lại là đồ máy
 const phim = {}, kep = (v, a, b) => Math.max(a, Math.min(b, v)), goc = a => Math.atan2(Math.sin(a), Math.cos(a));
 const taoThe = (the, thuocTinh) => Object.assign(document.createElement(the), thuocTinh);
 let danPho, giaoThong, bongNang, chimPho, denHam, cuaNon;
@@ -573,7 +573,7 @@ function buocToi(dt) {
   const dichNhiet=38+(s.tat?0:33+ga*17+12*(s.tua/t.xe.cat))+Math.min(15,s.nhiet*11);
   t.nhietDongHo+=(dichNhiet-t.nhietDongHo)*dt*.055;
   // Xăng tính theo công suất máy đang ra (~0,45 L mỗi kWh), bình xe số 4,2 L, PKL 14 L; nhanh gấp 8 lần ngoài đời như ắc quy.
-  const binh=t.xe.binh||(t.xe.lonMay?14:4.2), xangCu=t.fuel;
+  const binh=t.xe.binh||4.2, xangCu=t.fuel;
   if(!s.tat)t.fuel=Math.max(0,t.fuel-t.xe.cs*(.05+ga*Math.min(1.2,s.tua/t.xe.csTua))*.34/3.6e6*8/binh*100*dt);
   if(!s.tat&&t.fuel<=0){s.tat=true;baoLai("Hết xăng! Dắt xe tới cây xăng");}
   const cay=pho.cayXang?.(t.x,t.z);

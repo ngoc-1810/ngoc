@@ -241,6 +241,19 @@ const DO = {
     {ten:"Trợ sáng bi mini",mau:"#f4f8ff",xa:1.8,rong:1.05,sang:1.8,w:40,moTa:"40 W · hai bi nhỏ, vừa xa vừa rộng."},
     {ten:"Kenzo trợ sáng · mô phỏng",mau:"#eef6ff",xa:2.5,rong:1.15,sang:2.8,w:60,moTa:"60 W · siêu sáng, nên lắp ắc quy lớn."}
   ] },
+  dongHo: { ten: "Đồng hồ", chon: [
+    {ten:"Theo xe",moTa:"Mặt đồng hồ zin của đời xe."},
+    {ten:"Đồng hồ kim độ",kieu:"kim",moTa:"Kim cơ kiểu xe số đời cũ, nhìn nhanh tốc độ."},
+    {ten:"LCD độ · mô phỏng kiểu Koso",kieu:"lcd",moTa:"Vạch tua, số to, báo xăng 6 nấc."},
+    {ten:"Đồng hồ xe ga tròn",kieu:"tron",moTa:"Vòng kim tốc độ cộng màn LCD."},
+    {ten:"TFT màu",kieu:"tft",moTa:"Màn màu đủ thông số."},
+    {ten:"TFT đua",kieu:"dua",moTa:"Vạch tua cong, đèn chớp báo sang số."},
+  ] },
+  binh: { ten: "Bình xăng", chon: [
+    {ten:"Zin"},
+    {ten:"Bình độ +1,5 L",binh:1.5,moTa:"Đi xa hơn, xe nặng thêm chút khi đầy."},
+    {ten:"Bình đua +3 L",binh:3,moTa:"Đủ cho chặng dài không ghé cây xăng."},
+  ] },
   acQuy: { ten: "Ắc quy", chon: [
     {ten:"Zin"},
     {ten:"5 Ah",ah:5,moTa:"Đèn mạnh được lâu hơn zin một chút."},
@@ -273,7 +286,7 @@ function rapXe(loai, do_ = {}) {
   xe.phanh = nhan("phanh"); xe.bamDuong = nhan("bamDuong");
   if (daChon.bi.sang) daChon.den = daChon.bi; // bi cầu thay chóa zin
   xe.mon = daChon;
-  xe.lonMay = XE_MAY_LON.has(loai); xe.ah = daChon.acQuy.ah || (xe.lonMay ? 8 : 3.5); xe.maxLong = xe.lonMay ? 12 : 20;
+  xe.lonMay = XE_MAY_LON.has(loai); xe.binh = (xe.lonMay ? 14 : xe.cvt ? 5.5 : 4.2) + (daChon.binh.binh || 0); xe.kieuDongHo = daChon.dongHo.kieu; xe.ah = daChon.acQuy.ah || (xe.lonMay ? 8 : 3.5); xe.maxLong = xe.lonMay ? 12 : 20;
   xe.baiMay = daChon.baiMay.baiMay;
   const day = cong("tua") * .6;
   xe.moTua = goc.moTua + day + cong("dich");
