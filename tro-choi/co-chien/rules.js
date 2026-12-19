@@ -206,6 +206,10 @@ export const CIVS = {
   macedon: civ('Macedonia', 'Máy bắn rẻ hơn 50%. Lính giáo +2 giáp chống tên. Quân đánh gần nhìn xa hơn.', [['siege', 'mul', { cost: 0.5 }], ['hop', 'add', { prc: 2 }], ['inf cav hop', 'add', { los: 3 }, 'melee']], 'chariot2 horsebow2 mono after siege3'),
   palmyra: civ('Palmyra', 'Dân làm nhanh hơn 20%, +1 giáp, nhưng tốn 75 thức ăn.', [['tree berry farm meat gold stone', 'mul', { v: 1.2 }], ['vill', 'add', { arm: 1, prc: 1 }], ['vill', 'mul', { cost: 1.5 }]], 'sword4 hop3 ballista2 elephant2 galley3'),
   rome: civ('La Mã', 'Nhà rẻ hơn 15%, chòi rẻ hơn 50%. Lính kiếm đánh nhanh hơn 33%.', [['bld', 'mul', { cost: 0.85 }], ['tower', 'mul', { cost: 0.6 }], ['swordsman', 'mul', { wait: 0.75 }]], 'chariotbow horsebow horsebow2 cavalry3 elephant2'),
+  daiviet: civ('Đại Việt', 'Lính giáo và voi +20% tốc độ. Chặt gỗ nhanh hơn 20%. Lính cung +1 sát thương.', [['hop elephant', 'mul', { speed: 1.2 }], ['tree', 'mul', { v: 1.2 }], ['bowman', 'add', { atk: 1 }]], 'chariot2 horsebow2 siege3'),
+  mongol: civ('Mông Cổ', 'Cung ngựa bắn nhanh hơn 25%, +2 tầm. Kỵ binh đi nhanh hơn 15%.', [['horsebow', 'mul', { wait: 0.75 }], ['horsebow', 'add', { range: 2 }], ['cavalry', 'mul', { speed: 1.15 }]], 'elephant elephant2 hop3 wall3'),
+  india: civ('Ấn Độ', 'Voi rẻ hơn 20%, +80 máu. Làm ruộng nhanh hơn 25%.', [['elephant', 'mul', { cost: 0.8 }], ['elephant', 'add', { hp: 80 }], ['farm', 'mul', { v: 1.25 }]], 'chariot2 cavalry3 ballista2'),
+  japan: civ('Nhật Bản', 'Lính kiếm đánh nhanh hơn 25%, +2 giáp. Đánh cá nhanh hơn 30%.', [['swordsman', 'mul', { wait: 0.8 }], ['swordsman', 'add', { arm: 2 }], ['fish', 'mul', { v: 1.3 }]], 'elephant elephant2 chariot2 horsebow2'),
 };
 const banned = (t, techs) => [...techs].some(k => CIVS[k]?.no.includes(t));
 
