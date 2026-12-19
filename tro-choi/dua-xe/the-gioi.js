@@ -146,7 +146,7 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
   }
 
   function docO(lop, tx, ty) {
-    const du = { duong: [], ten: [], nha: [], nuoc: [], xanh: [], cat: [], dan: [], bien: [], dongNai:O_DONG_NAI.has(tx+"|"+ty) }, gx = (tx - X0) * M, gz = (ty - Y0) * M, khung = [gx, gz, gx + M, gz + M];
+    const du = { duong: [], ten: [], nha: [], nuoc: [], xanh: [], cat: [], dan: [], bien: [], xang: [], dongNai:O_DONG_NAI.has(tx+"|"+ty) }, gx = (tx - X0) * M, gz = (ty - Y0) * M, khung = [gx, gz, gx + M, gz + M];
     const moi = (ten, ham) => { const l = lop[ten]; for (let i = 0; l && i < l.length; i++) { const f = l.feature(i); ham(f.properties, () => f.loadGeometry().map(v => v.map(q => [gx + q.x / f.extent * M, gz + q.y / f.extent * M])), f); } };
     const vung = (hinh, ham) => { // vòng ngoài và các lỗ của nó
       let v; for (const p of hinh()) { if (p.length > 3 && p[0][0] === p.at(-1)[0] && p[0][1] === p.at(-1)[1]) p.pop(); if (p.length < 3) continue; if (dienTich(p) > 0) { v = [p, []]; ham(v); } else v?.[1].push(p); }
@@ -169,7 +169,7 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
     moi("landcover", (p, hinh) => vung(hinh, v => { if (p.class === "sand") du.cat.push(v[0]); else if (/wood|grass|farmland|wetland/.test(p.class)) du.xanh.push([v[0], p.class === "wood" ? 1 : p.class === "grass" ? .5 : .08]); }));
     moi("park", (p, hinh, f) => { if (f.type === 3) vung(hinh, v => du.xanh.push([v[0], .6])); });
     moi("landuse", (p, hinh) => vung(hinh, v => { if (/pitch|cemetery|stadium/.test(p.class)) du.xanh.push([v[0], 0]); else if (/residential|commercial|retail|industrial|suburb|quarter|neighbourhood/.test(p.class)) du.dan.push(v[0]); }));
-    moi("poi", (p, hinh) => { const q = hinh()[0][0], ten = du.viet || !p["name:latin"] ? p.name : p["name:latin"]; if (ten && q[0] >= gx && q[0] < gx + M && q[1] >= gz && q[1] < gz + M && !/bus|gate|bollard|rail|entrance|toll/.test(p.class + p.subclass)) du.bien.push([q[0], q[1], ten.slice(0, 34), p.rank || 99]); });
+    moi("poi", (p, hinh) => { const q = hinh()[0][0]; if (p.class === "fuel" && q[0] >= gx && q[0] < gx + M && q[1] >= gz && q[1] < gz + M) du.xang.push([q[0], q[1], p.name || "Cây xăng"]); const ten = du.viet || !p["name:latin"] ? p.name : p["name:latin"]; if (ten && q[0] >= gx && q[0] < gx + M && q[1] >= gz && q[1] < gz + M && !/bus|gate|bollard|rail|entrance|toll/.test(p.class + p.subclass)) du.bien.push([q[0], q[1], ten.slice(0, 34), p.rank || 99]); });
     du.bien.sort((a, b) => a[3] - b[3]);
     du.gan = luoi(30); // các đoạn đường trong ô bản đồ, để nhà mới không đè lên đường
     for (const d of du.duong) for (let i = 1; i < d.p.length; i++) { const [a, b] = [d.p[i-1], d.p[i]], v = d.r/2 + 14; du.gan.them(Math.min(a[0], b[0]) - v, Math.min(a[1], b[1]) - v, Math.max(a[0], b[0]) + v, Math.max(a[1], b[1]) + v, [a, b, d]); }
@@ -318,7 +318,9 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
         if (c) { const mx = (c.a[0]+c.b[0])/2, mz = (c.a[1]+c.b[1])/2; let h = Math.atan2(c.b[1]-c.a[1], c.b[0]-c.a[0]), nx = -Math.sin(h), nz = Math.cos(h); if (nx*(rx-mx) + nz*(rz-mz) < 0) { h += Math.PI; nx = -nx; nz = -nz; } bien.push([mx + nx*.25, mz + nz*.25, h, Math.min(c.L, 9), 3.65, ten]); }
       }
     }
-    return { nen, duong: duong.map(d => [d.r * 10, 0, d.cau, d.mot, R(d.p), d.matCat?.he ?? (/motorway|trunk|track/.test(d.lop) ? (viet && d.lop === "trunk" ? 2.4 : 1) : d.r < 5 ? .3 : 2.6), d.tt ? doCaoTT : d.ham ? doCaoHam : cauVungTau(d) ? bacCau : null, d.ham, d.tt?TEN_HAM_THU_THIEM:null, d.matCat]), pho: [""], nha: nha.map(([c, p,,,,, loai]) => [c, R(p), loai]), nuoc: nuoc.map(([p, lo]) => [R(p), lo.map(R)]), xanh: xanh.map(([p]) => R(p)), cat: du.cat.map(cat).filter(p => p.length).map(R), cay: cay.map(v => v * 10), den, xeDau, bien, matTien, tay: !viet };
+    const xang = []; // cây xăng thật trên OSM: dời ra sát lề đường, mái chạy dọc đường
+    for (const [x, z, ten] of du.xang) { const [kc, rx, rz, h, d] = duongGan(du.gan.o(x, z), x, z); if (kc > 60 || !d) continue; const l = Math.hypot(x - rx, z - rz) || 1, o = d.r / 2 + 5; xang.push([rx + (x - rx) / l * o, rz + (z - rz) / l * o, 1, -h, ten]); }
+    return { xang, nen, duong: duong.map(d => [d.r * 10, 0, d.cau, d.mot, R(d.p), d.matCat?.he ?? (/motorway|trunk|track/.test(d.lop) ? (viet && d.lop === "trunk" ? 2.4 : 1) : d.r < 5 ? .3 : 2.6), d.tt ? doCaoTT : d.ham ? doCaoHam : cauVungTau(d) ? bacCau : null, d.ham, d.tt?TEN_HAM_THU_THIEM:null, d.matCat]), pho: [""], nha: nha.map(([c, p,,,,, loai]) => [c, R(p), loai]), nuoc: nuoc.map(([p, lo]) => [R(p), lo.map(R)]), xanh: xanh.map(([p]) => R(p)), cat: du.cat.map(cat).filter(p => p.length).map(R), cay: cay.map(v => v * 10), den, xeDau, bien, matTien, tay: !viet };
   }
 
   const viTri = (x, z) => [Math.floor((x / M + X0) * CHIA), Math.floor((z / M + Y0) * CHIA)], G0 = [Math.floor(X0 * CHIA), Math.floor(Y0 * CHIA)];
@@ -357,6 +359,7 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
     },
     chamNha(x, z) { for (const m of manh.values()) if (m.chamNha(x, z)) return true; return false; },
     chamNuoc(x, z) { for (const m of manh.values()) if (m.chamNuoc(x, z)) return true; return false; },
+    cayXang(x, z) { let tot = null; for (const m of manh.values()) for (const c of m.xang || []) { const kc = Math.hypot(c[0] - x, c[1] - z); if (!tot || kc < tot.kc) tot = { kc, ten: c[4], x: c[0], z: c[1] }; } return tot; },
     ngoai(x, z) { return !manh.has(viTri(x, z).join("|")); },
     tenPho(x, z) { // tên đường thật gần nhất
       const du = o.get(Math.floor(x / M + X0) + "|" + Math.floor(z / M + Y0))?.du; let tot = [16, ""];

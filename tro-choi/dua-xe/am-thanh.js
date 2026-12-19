@@ -224,6 +224,12 @@ function taoAmThanh() {
     // Tiếng lốp rít khi phanh gắt: muc từ 0 tới 1.
     rit(muc){gRit.gain.setTargetAtTime(muc*.5,ac.currentTime,.05);ritLoc.frequency.setTargetAtTime(1150+muc*500,ac.currentTime,.08);},
     tichTac(){cu(1050,.045,.11);},
+    vut(manh){ // xe nhanh vượt sát: tiếng gió + máy lướt qua, cao rồi trầm xuống (Doppler)
+      const b=ac.createBufferSource(),f=ac.createBiquadFilter(),k=ac.createGain(),t=ac.currentTime,to=Math.min(.9,.25+manh*.6);
+      b.buffer=dem;f.type="bandpass";f.Q.value=1.4;f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(380,t+.75);
+      k.gain.setValueAtTime(.001,t);k.gain.exponentialRampToValueAtTime(to,t+.18);k.gain.exponentialRampToValueAtTime(.001,t+.8);
+      b.connect(f).connect(k).connect(tong);b.start(0,Math.random()*.5,.85);
+    },
     coi(){
       const t=ac.currentTime,k=ac.createGain();k.gain.setValueAtTime(.001,t);
       k.gain.exponentialRampToValueAtTime(.13,t+.025);k.gain.exponentialRampToValueAtTime(.001,t+.21);k.connect(tong);

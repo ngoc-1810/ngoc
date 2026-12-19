@@ -197,7 +197,7 @@ function datXe(t, dt) {
     vet.rotation.z=Math.atan(doc);
     vet.material.color.set(m.mau).multiplyScalar(manh*m.sang**.9*dien*(ham?1.25:kho.sangDen??1)*Math.max(0,1-s.goc*2.5));
   };
-  sangDuong(t.den,loai,pha?95:48,pha?15:16,pha?.075:.062);
+  sangDuong(t.den,loai,pha?125:45,pha?14:18,pha?.08:.066); // cos ~40 m cắt ngang gọn, pha rọi xa hơn trăm mét
   if(t.roDen){
     const chieuDen=(d,m,sang,xa,rong,cao)=>{
       d.intensity=sang*m.sang*dien*(ham||chonLua.troi!=="ngay"?1:.34);
@@ -205,9 +205,9 @@ function datXe(t, dt) {
       d.distance=xa*m.xa;d.angle=rong*m.rong;
       d.target.position.set(d.distance*.6,cao,0);
     };
-    chieuDen(t.roDen,loai,pha?170:90,pha?130:70,pha?.22:.34,pha?1.2:-.1);
+    chieuDen(t.roDen,loai,pha?220:110,pha?200:60,pha?.2:.4,pha?1.5:-.45);
     if(t.roTro){
-      chieuDen(t.roTro,t.xe.mon.troSang,120,90,.3,.5);sangDuong(t.vetTro,t.xe.mon.troSang,70,17,.024);
+      chieuDen(t.roTro,t.xe.mon.troSang,140,75,.55,-.2);sangDuong(t.vetTro,t.xe.mon.troSang,55,28,.03); // trợ sáng: chùm rộng, rọi lề hai bên
       t.vetTro.visible=t.roTro.visible&&=tinHieuPho.batTro();
     }
   }
@@ -543,7 +543,7 @@ function buocToi(dt) {
   const cho=!!phim.clutch&&t.xe.con&&mode!=="auto", conDich=cho?1:0;
   const conCu=s.clutch;
   s.clutch+=(conDich-s.clutch)*Math.min(1,dt*(cho?19:5.6)*Math.min(1.45,1/t.xe.doi));
-  if (s.tat&&(cho||!s.so)&&(ga||phim.net||t.netCon>0)){s.tat=false;s.tua=1050;baoLai("Máy đã nổ");}
+  if (s.tat&&t.fuel>0&&t.pin>.04&&(cho||!s.so)&&(ga||phim.net||t.netCon>0)){s.tat=false;s.tua=1050;baoLai("Máy đã nổ");}
   if(di&&mode==="auto"){const cu=s.so;tuSo(s,t.xe);if(cu!==s.so&&cu)am?.so(true);}
   if (di&&tay&&!t.xe.eClutch&&!s.tat&&s.so&&s.v<.72&&!cho&&s.clutch<.38&&ga<.13){
     s.tre=(s.tre||0)+dt;
@@ -563,11 +563,27 @@ function buocToi(dt) {
   if(!di)s.so=giuSo;
   const dichNhiet=38+(s.tat?0:33+ga*17+12*(s.tua/t.xe.cat))+Math.min(15,s.nhiet*11);
   t.nhietDongHo+=(dichNhiet-t.nhietDongHo)*dt*.055;
-  if(!s.tat)t.fuel=Math.max(0,t.fuel-dt*(.00016+ga*.0013+s.v*.00024));
+  // Xăng tính theo công suất máy đang ra (~0,45 L mỗi kWh), bình xe số 4,2 L, PKL 14 L; nhanh gấp 8 lần ngoài đời như ắc quy.
+  const binh=t.xe.binh||(t.xe.lonMay?14:4.2), xangCu=t.fuel;
+  if(!s.tat)t.fuel=Math.max(0,t.fuel-t.xe.cs*(.05+ga*Math.min(1.2,s.tua/t.xe.csTua))*.34/3.6e6*8/binh*100*dt);
+  if(!s.tat&&t.fuel<=0){s.tat=true;baoLai("Hết xăng! Dắt xe tới cây xăng");}
+  const cay=pho.cayXang?.(t.x,t.z);
+  if(xangCu>=15&&t.fuel<15)baoLai(cay?`Sắp hết xăng · cây xăng gần nhất ${Math.round(cay.kc)} m`:"Sắp hết xăng");
+  if(cay&&cay.kc<14&&s.v<.6&&t.fuel<99.5){t.fuel=Math.min(100,t.fuel+dt*14);baoLai(`Đang đổ xăng · ${cay.ten} · ${Math.round(t.fuel)}%`);}
   const pinCu=t.pin;
   t.pin=buocDien(pinCu,t.xe,{pha:tinHieuPho.batDen(),tro:tinHieuPho.batTro(),no:!s.tat,tua:s.tua},dt);
   if(pinCu>=.2&&t.pin<.2)baoLai("Ắc quy yếu · tắt pha hoặc trợ sáng");
   if (loi) return nga("Lật xe!");
+  // Xe khác vượt sát mà nhanh hơn nhiều: nghe vút qua, xe mình bị luồng gió đẩy lắc (nhẹ thì lắc, cận quá thì té).
+  for(const b of doiThu){
+    const dx=b.x-t.x,dz=b.z-t.z,kc=Math.hypot(dx,dz),hon=b.s.v-s.v;
+    if(kc>4.5||hon<7){if(kc>9)b.vutQua=false;continue;}
+    if(b.vutQua)continue;b.vutQua=true;
+    am.vut?.(Math.min(1,hon/25));
+    const ngang=Math.abs(-n*dx+c*dz);
+    if(ngang<1.9&&hon>11){t.lacGio=Math.min(1,(hon-11)/18)*(1.9-ngang)/1.2*Math.sign(-n*dx+c*dz||1);baoLai("Bị xe vượt sát · xe lắc!");}
+  }
+  if(t.lacGio){t.huong=goc(t.huong-t.lacGio*Math.sin(performance.now()/70)*.9*dt);t.nghieng+=t.lacGio*.6*dt*(s.v<9?1:.4);t.lacGio*=Math.exp(-dt*2.2);if(Math.abs(t.lacGio)<.02)t.lacGio=0;else if(Math.abs(t.lacGio)>.75&&s.v<12)return nga("Bị gió xe vượt sát đẩy té!");}
   const lui=s.v<.1&&phanh&&!ga&&di&&!tay, v=lui?-1.2:s.v;
   const benCua = kep(1.12 - (t.xe.khoi - 150) / 530 + (t.xe.con ? .035 : 0), .78,1.17);
   const bam = bo.doBam*benCua*(d.kc>.45?.65:1);
@@ -1050,8 +1066,8 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
     canh.environment = pm.fromScene(troi, .04).texture; canh.environmentIntensity = .7;
     pm.dispose(); g.dispose();
   }
-  canh.fog = new THREE.FogExp2(0x8d9bb5, .0026);
-  may = new THREE.PerspectiveCamera(60, 1, .065, 1000);
+  canh.fog = new THREE.FogExp2(0x8d9bb5, {dep:.0011,auto:.0015,nhe:.002}[doHoa]||.0026); // ngoài đời trời trong nhìn xa cả cây số
+  may = new THREE.PerspectiveCamera(60, 1, .065, doHoa==="thap"?1000:2400);
   canh.add(nangG = new THREE.HemisphereLight(0xa9c6f0, 0x6a5240, 1.7), nang = new THREE.DirectionalLight(0xffb27a, 2.1));
   ve.shadowMap.enabled=true;
   ve.shadowMap.type=THREE.PCFSoftShadowMap;

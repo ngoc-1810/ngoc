@@ -512,6 +512,9 @@ function dungPho(THREE, bd) {
   // Xe máy dựng trên vỉa hè.
   if (bd.xeDau?.length) rai(dungChung(kho.hinh, "xeDau", () => gop([[new THREE.CylinderGeometry(.28, .28, .09, 10).rotateX(Math.PI / 2), "#15171a", -.6, .28, 0], [new THREE.CylinderGeometry(.28, .28, .09, 10).rotateX(Math.PI / 2), "#15171a", .6, .28, 0], [new THREE.BoxGeometry(.75, .3, .24), "#a9b0b6", -.35, .62, 0], [new THREE.BoxGeometry(.7, .1, .24), "#1b1d20", -.35, .82, 0], [new THREE.BoxGeometry(.5, .07, .28), "#22262a", .1, .36, 0], [new THREE.BoxGeometry(.1, .65, .34).rotateZ(.25), "#a9b0b6", .4, .68, 0], [new THREE.BoxGeometry(.2, .16, .26), "#a9b0b6", .34, 1.02, 0], [new THREE.BoxGeometry(.05, .05, .62), "#15171a", .28, 1.08, 0]])), loMau, bd.xeDau, true);
 
+  // Cây xăng: mái che, 2 cột, 2 trụ bơm, bảng giá.
+  if (bd.xang?.length) rai(dungChung(kho.hinh, "xang", () => gop([[new THREE.BoxGeometry(10, .5, 6.5), "#e8ecef", 0, 4.9, 0], [new THREE.BoxGeometry(10.1, .22, 6.6), "#1f5fb4", 0, 4.6, 0], [new THREE.BoxGeometry(.35, 4.5, .35), "#c9ced3", -2.5, 2.25, 0], [new THREE.BoxGeometry(.35, 4.5, .35), "#c9ced3", 2.5, 2.25, 0], [new THREE.BoxGeometry(.9, 1.7, .5), "#d8433f", -1.2, .85, 0], [new THREE.BoxGeometry(.9, 1.7, .5), "#d8433f", 1.2, .85, 0], [new THREE.BoxGeometry(.25, .9, .1), "#22262a", -1.2, 1.2, .3], [new THREE.BoxGeometry(.25, .9, .1), "#22262a", 1.2, 1.2, .3], [new THREE.BoxGeometry(.3, 6, .3), "#9aa1a8", 6.5, 3, 2.5], [new THREE.BoxGeometry(2.2, 2.6, .3), "#1f5fb4", 6.5, 7, 2.5], [new THREE.BoxGeometry(2, .6, .32), "#f2c230", 6.5, 7.9, 2.5], [new THREE.BoxGeometry(14, .06, 9), "#8d9196", 0, .03, 0]])), loMau, bd.xang);
+
   // Mặt tiền 3D mô phỏng ở các điểm đã đối chiếu tên. Gom hình để số draw call không tăng theo số quầy.
   if (bd.matTien?.length) {
     const ds=[];
@@ -574,7 +577,7 @@ function dungPho(THREE, bd) {
   const trong = (p, x, z) => { let t = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0]-p[i][0]) * (z-p[i][1]) / (p[j][1]-p[i][1]) + p[i][0]) t = !t; return t; };
   const o = (m, x, z) => m.get(Math.floor(x/O) * 4096 + Math.floor(z/O)) || [];
   const khu = {
-    nhom, nha, cua, lo: deu, vong: true, dau: 0, dai: deu.length * 4, duong, nuocPoly, ten: bd.ten,
+    xang: bd.xang || [], nhom, nha, cua, lo: deu, vong: true, dau: 0, dai: deu.length * 4, duong, nuocPoly, ten: bd.ten,
     // Con đường gần nhất: kc là khoảng cách tới mép đường, âm là đang ở trong lòng đường.
     tim(x, z, huong, truoc) {
       let tot = { kc: 1e9, diem: Infinity };
