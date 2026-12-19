@@ -1,8 +1,8 @@
 // Hướng +x, mặt đất x/z. "mot" là đường một chiều theo thứ tự điểm bản đồ.
 const NHIP_PHO = {
   ngay:  {xe:46, nguoi:46, den:false},
-  chieu: {xe:29, nguoi:26, den:true},
-  dem:   {xe:5,  nguoi:3,  den:true}
+  chieu: {xe:0,  nguoi:26, den:true},
+  dem:   {xe:0,  nguoi:3,  den:true}
 };
 function taoGiaoThong(khu,ve,buoi,ban){
   const muc=NHIP_PHO[buoi], xe=[], nguoi=[];
@@ -13,14 +13,75 @@ function taoGiaoThong(khu,ve,buoi,ban){
   const vai=[0xc96237,0xf8e6c8,0x108465,0x2860ae,0xdee4f0,0x344349,0x822b2b,0xe8ae41];
   const khoa=(x,z)=>Math.round(x*2)+"|"+Math.round(z*2);
   const cach=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-  const nut=new Map(),mau=[],he=[],cua=[];
+  const nut=new Map(),vaoNut=new Map(),mau=[],he=[],cua=[],den=[];
+  const cachGoc=(a,b)=>Math.abs(goc(a-b));
+  const cuaSo=16, chuKy=32; // 12 s xanh, 3 s vàng, 1 s đỏ toàn giao lộ
+  const cayDen=new Map(),idDen=new Set();
+  const caoXe=t=>t.r?.d.caoTai?.(t.x,t.z)??0;
+  const caoBan=()=>khu.caoTai?.(ban.x,ban.z,ban.huong)??0;
+  let nhomDen=null, taiDen=null, xDen=Infinity,zDen=Infinity;
+  function phaDen(t){
+    const n=((gio+t.lech+t.nhom*cuaSo)%chuKy+chuKy)%chuKy;
+    return n<12?2:n<15?1:0; // đỏ / vàng / xanh
+  }
+  function capNhatDen(){
+    if(typeof THREE==="undefined"||!khu.nhom)return;
+    if(!nhomDen){
+      nhomDen=new THREE.Group();khu.nhom.add(nhomDen);
+      const hop=(...a)=>new THREE.BoxGeometry(...a);
+      const mat=c=>new THREE.MeshBasicMaterial({color:c});
+      taiDen={
+        cot:new THREE.CylinderGeometry(.065,.09,3.7,8),dau:hop(.28,1.1,.34),
+        bong:new THREE.CircleGeometry(.112,16).rotateY(-Math.PI/2),vach:hop(.27,.018,1),
+        kim:mat(0x43505a),nhua:mat(0x182027),son:mat(0xf1f2e7),
+        bat:[mat(0xff433c),mat(0xffca38),mat(0x45fa83)],
+        tat:[mat(0x4a1517),mat(0x483913),mat(0x123d22)]
+      };
+    }
+    if(Math.hypot(ban.x-xDen,ban.z-zDen)>35){
+      xDen=ban.x;zDen=ban.z;
+      const ds=den.filter(d=>cach(d,ban)<135).sort((a,b)=>cach(a,ban)-cach(b,ban)).slice(0,32);
+      const can=new Set(ds.map(d=>d.id));
+      for(const [id,g] of cayDen)if(!can.has(id)){nhomDen.remove(g);cayDen.delete(id)}
+      for(const d of ds){
+        const c=taiDen;
+        let g=cayDen.get(d.id);
+        if(!g){
+          const rap=(h,m,x,y,z)=>{const a=new THREE.Mesh(h,m);a.position.set(x,y,z);g.add(a);return a};
+          g=new THREE.Group();nhomDen.add(g);cayDen.set(d.id,g);
+          const le=khu.tay?-1:1;
+          const w=d.rong, ben=le*(w/2+.9);
+          rap(c.cot,c.kim,0,1.85,ben);
+          rap(c.dau,c.nhua,-.02,3.64,ben);
+          g.userData.bong=[0,1,2].map(i=>rap(c.bong,c.tat[i],-.167,4.0-i*.35,ben));
+          const vach=rap(c.vach,c.son,0,.06,d.mot?0:le*w/4);
+          vach.scale.z=w*(d.mot?.9:.44);
+          g.position.set(d.x,0,d.z);g.rotation.y=-d.h;
+        }
+        g.userData.den=d;
+      }
+    }
+    for(const g of cayDen.values()){
+      const n=phaDen(g.userData.den);
+      for(let i=0;i<3;i++)g.userData.bong[i].material=i===n?taiDen.bat[i]:taiDen.tat[i];
+    }
+  }
+  function bo(){
+    if(!nhomDen)return;
+    khu.nhom.remove(nhomDen);cayDen.clear();
+    for(const o of Object.values(taiDen))for(const a of Array.isArray(o)?o:[o])a.dispose();
+    nhomDen=taiDen=null;xDen=zDen=Infinity;
+  }
   function duongMoi(){
-    nut.clear();mau.length=he.length=cua.length=0;
+    nut.clear();vaoNut.clear();idDen.clear();mau.length=he.length=cua.length=den.length=0;
+    xDen=zDen=Infinity;
     const them=(a,b,d,L)=>{
       const h=Math.atan2(b[1]-a[1],b[0]-a[0]),u=Math.cos(h),v=Math.sin(h);
-      const r={a,b,d,L,h,u,v,cuoi:khoa(...b)},k=khoa(...a);
+      const r={a,b,d,L,h,u,v,cuoi:khoa(...b),dau:khoa(...a)},k=r.dau;
       if(!nut.has(k))nut.set(k,[]);
       nut.get(k).push(r);
+      if(!vaoNut.has(r.cuoi))vaoNut.set(r.cuoi,[]);
+      vaoNut.get(r.cuoi).push(r);
       for(let i=0,n=Math.ceil(L/12);i<n;i++){
         const s=(i+.5)*L/n;
         mau.push({r,s,x:a[0]+u*s,z:a[1]+v*s});
@@ -44,6 +105,37 @@ function taoGiaoThong(khu,ve,buoi,ban){
         }
       }
     }
+    // Đây là đèn mô phỏng: chỉ đặt ở giao lộ có từ ba nhánh, hai luồng
+    // cắt nhau và đường đủ rộng. Không dừng xe trên cầu/đường chui.
+    const matDat=r=>!r.d.cau&&!r.d.ham&&r.d.r>=5.6;
+    for(const [k,di] of nut){
+      const a=(vaoNut.get(k)||[]).filter(matDat),b=di.filter(matDat),canh=[];
+      for(const h of [...a.map(r=>r.h+Math.PI),...b.map(r=>r.h)])
+        if(!canh.some(g=>cachGoc(g,h)<.48))canh.push(h);
+      if(canh.length<3||a.length<2)continue;
+      const gocChinh=a.reduce((m,r)=>r.d.r>m.d.r?r:m).h;
+      const nhom=r=>Math.abs(Math.cos(r.h-gocChinh))>.707?0:1;
+      if(!a.some(r=>nhom(r)===1))continue;
+      const lech=(Math.abs(Math.round(a[0].b[0]*1.9+a[0].b[1]*2.7))%cuaSo);
+      for(const r of a){
+        if(!b.some(t=>cachGoc(t.h,r.h)<2.2))continue;
+        const ngang=Math.max(0,...[...a,...b].filter(t=>nhom(t)!==nhom(r)).map(t=>t.d.r/2));
+        const l=Math.min(13,Math.max(4,ngang+1.75));
+        const d={id:k+"|"+Math.round(r.h*15),x:r.b[0]-r.u*l,z:r.b[1]-r.v*l,h:r.h,nhom:nhom(r),lech,rong:r.d.r,mot:r.d.mot};
+        if(!idDen.has(d.id)){idDen.add(d.id);den.push(d)}
+        // Vạch có thể nằm trên đoạn trước nếu dữ liệu chia đường thành nhiều đốt ngắn.
+        let p=r,s=r.L-l,ds=0;
+        while(p&&ds<12){
+          if(!p.den||s<p.den.s)p.den={d,s};
+          if(s>=-22) {
+            const h=(vaoNut.get(p.dau)||[]).find(q=>matDat(q)&&cachGoc(q.h,p.h)<.25&&(q.d===p.d||q.d.ten&&q.d.ten===p.d.ten));
+            if(!h||h===r)break;
+            s+=h.L;p=h;ds++;
+          }else break;
+          if(s-p.L>24)break;
+        }
+      }
+    }
     for(const o of khu.manh?.values()||[khu])for(const c of o.cua||[])cua.push(c);
   }
   duongMoi();
@@ -52,15 +144,21 @@ function taoGiaoThong(khu,ve,buoi,ban){
     let tot=-Infinity,chon=null;
     for(const b of nut.get(r.cuoi)||[]){
       const dot=b.u*r.u+b.v*r.v;
+      if(Math.abs((r.d.caoTai?.(...r.b)??0)-(b.d.caoTai?.(...b.a)??0))>2.5)continue;
       if(dot<-.52||(oto&&b.d.r<5.6))continue;
       const diem=dot+(b.d===r.d ? .55 : 0)+(b.d.ten&&b.d.ten===r.d.ten ? .23 : 0)+random()*.91;
       if(diem>tot){tot=diem;chon=b}
     }
     return chon;
   }
+  function leLan(r,t){
+    const {matCat:m,r:rong,mot}=r.d;
+    if(!m||!mot)return mot?(t.oto?-.19:.28)*rong:(t.oto?.19:.35)*rong;
+    const k=t.oto?Math.max(0,m.lan-2):m.lan-1;
+    return ((k+.5)/m.lan-.5)*(rong-2*m.le);
+  }
   function dich(r,s,t){
-    const rong=r.d.r;
-    const le=r.d.mot?(t.oto?-.19:.28)*rong:(t.oto?.19:.35)*rong;
+    const le=leLan(r,t);
     return [r.a[0]+r.u*s-r.v*le,r.a[1]+r.v*s+r.u*le];
   }
   function phiaTruoc(p){
@@ -131,8 +229,19 @@ function taoGiaoThong(khu,ve,buoi,ban){
     }
     t.x=l.x+t.s*l.u; t.z=l.z+t.s*l.v;
   }
+  const daiThan=t=>t.oto?2.2:1.02, rongThan=t=>t.oto?.91:.42;
+  function dungThan(a,b){
+    if(Math.abs(a.x-b.x)>5||Math.abs(a.z-b.z)>5||
+      Math.abs(caoXe(a)-caoXe(b))>2.5)return false;
+    const c=Math.cos(a.h),s=Math.sin(a.h),u=Math.cos(b.h),v=Math.sin(b.h),x=b.x-a.x,z=b.z-a.z;
+    const m=Math.abs(c*u+s*v),n=Math.abs(c*v-s*u);
+    const da=daiThan(a),db=daiThan(b),ra=rongThan(a),rb=rongThan(b);
+    return Math.abs(x*c+z*s)<da+db*m+rb*n+.08&&Math.abs(z*c-x*s)<ra+db*n+rb*m+.08&&
+      Math.abs(x*u+z*v)<db+da*m+ra*n+.08&&Math.abs(z*u-x*v)<rb+da*n+ra*m+.08;
+  }
   function lai(t,dt,doi){
     const {r,s,sau}=t,c=Math.cos(t.h),n=Math.sin(t.h);
+    const y=caoXe(t),yBan=caoBan();
     let toc=t.toc, can=Infinity;
     t.giuNe=Math.max(0,(t.giuNe||0)-dt);
     let ne=t.giuNe?t.dichNe:0;
@@ -141,9 +250,21 @@ function taoGiaoThong(khu,ve,buoi,ban){
       toc=Math.min(toc,Math.max(0,v+(kc-.87)*.72));
       can=Math.min(can,Math.max(0,kc-.18));
     }
+    const tin=r.den;
+    t.denDo=false;
+    if(tin){
+      const kc=tin.s-s-(t.oto?2.28:1.02);
+      const pha=phaDen(tin.d);
+      if(kc>=-.15&&(pha===0||pha===1&&kc>Math.max(.5,t.v*t.v/8))){
+        t.denDo=true;
+        toc=Math.min(toc,Math.sqrt(2*3.1*Math.max(0,kc-.24)));
+        can=Math.min(can,Math.max(0,kc-.22));
+      }
+    }
     if(!sau)toc=Math.min(toc,Math.max(0,(r.L-s)*.65));
     else if(r.L-s<11&&Math.cos(sau.h-r.h)<.84)toc=Math.min(toc,3.3);
     function nhuong(b,dua){
+      if(Math.abs(y-(dua?(khu.caoTai?.(b.x,b.z,b.huong)??0):caoXe(b)))>2.5)return;
       const x=b.x-t.x,z=b.z-t.z,truoc=x*c+z*n,ngang=Math.abs(x*n-z*c);
       if(truoc<=0||truoc>18||ngang>5)return;
       const g=(dua?b.huong:b.h)-t.h,doc=Math.cos(g);
@@ -151,7 +272,7 @@ function taoGiaoThong(khu,ve,buoi,ban){
       const rong=(t.oto?.96:.39)+(b.oto?.96:.39);
       const vb=dua?b.s.v:b.v;
       if(dua&&truoc<16&&ngang<rong+.65&&(doc<-.6||vb<1)){
-        const le=r.d.mot?(t.oto?-.19:.28)*r.d.r:(t.oto?.19:.35)*r.d.r;
+        const le=leLan(r,t);
         const bien=r.d.r/2-(t.oto?1.03:.48);
         const khoang=(b.x-r.a[0])*(-r.v)+(b.z-r.a[1])*r.u;
         const trai=khoang-rong-.45,phai=khoang+rong+.45;
@@ -166,7 +287,7 @@ function taoGiaoThong(khu,ve,buoi,ban){
         // Lách sang mép làn nếu gặp xe ngược hướng hoặc xe đứng tại vạch.
         const ben=x*n-z*c;
         const mucNe=(ben>0?1:-1)*(rong+.35-ngang);
-        const le=r.d.mot?(t.oto?-.19:.28)*r.d.r:(t.oto?.19:.35)*r.d.r;
+        const le=leLan(r,t);
         const bien=r.d.r/2-(t.oto?1.09:.53);
         ne=kep(mucNe,-bien-le,bien-le);
 
@@ -183,8 +304,8 @@ function taoGiaoThong(khu,ve,buoi,ban){
     // Giữ chỗ cho toàn thân xe người chơi kể cả khi cắt ngang ở ngã tư.
     const bx=ban.x+.57*Math.cos(ban.huong),bz=ban.z+.57*Math.sin(ban.huong);
     const dau=(bx-t.x)*r.u+(bz-t.z)*r.v;
-    if(dau>-4&&dau<16){
-      const le=r.d.mot?(t.oto?-.19:.28)*r.d.r:(t.oto?.19:.35)*r.d.r;
+    if(Math.abs(yBan-y)<2.5&&dau>-4&&dau<16){
+      const le=leLan(r,t);
       const khoang=(bz-r.a[1])*r.u-(bx-r.a[0])*r.v;
       const trong=(t.oto?1.57:1.02)+.75*Math.abs(Math.sin(ban.huong-r.h));
       const bien=r.d.r/2-(t.oto?1:.44);
@@ -196,6 +317,7 @@ function taoGiaoThong(khu,ve,buoi,ban){
         ne=t.dichNe=kep(diem,-bien,bien)-le;
       }
     }
+    const truoc={r:t.r,s:t.s,sau:t.sau,h:t.h,x:t.x,z:t.z,ne:t.ne,di:t.di,cuoi:t.cuoi};
     t.phanh=toc<t.v-.3;
     t.v+=kep(toc-t.v,-7*dt,2.1*dt);
     t.ne=(t.ne||0)+(ne-(t.ne||0))*Math.min(1,dt*3);
@@ -214,7 +336,7 @@ function taoGiaoThong(khu,ve,buoi,ban){
     t.z+=ds*n+(z+c*t.ne-t.z-ds*n)*mix;
     t.h+=goc(t.r.h-t.h)*mix;
     const dx=t.x-bx,dz=t.z-bz;
-    if(dx*dx+dz*dz<19){
+    if(Math.abs(yBan-caoXe(t))<2.5&&dx*dx+dz*dz<19){
       const u=Math.cos(t.h),v=Math.sin(t.h),along=dx*u+dz*v,side=dz*u-dx*v;
       const bao=(t.oto?1.4:.85)+.65*Math.abs(Math.sin(ban.huong-t.h));
       const nhich=bao-Math.abs(side);
@@ -223,8 +345,14 @@ function taoGiaoThong(khu,ve,buoi,ban){
         t.x-=v*a;t.z+=u*a;
       }
     }
+    // Kiểm tra thân xoay với SAT trước khi chốt bước, kể cả hai xe cắt ngang.
+    // Xe đã cập nhật và xe chưa cập nhật đều chiếm chỗ: không nhập chung vị trí.
+    if(xe.some(b=>b!==t&&dungThan(t,b))){
+      const denDo=t.denDo;Object.assign(t,truoc);
+      t.v=0;t.phanh=true;t.denDo=denDo;t.cho=Math.max(.1,t.cho||0)+dt;
+    }
   }
-  function capNhat(dt,doi,doiO=false,guong=false){
+  function capNhat(dt,doi=[],doiO=false,guong=false){
     gio+=dt;
     if(doiO)duongMoi();
     if(gio>=lan||doiO){
@@ -232,14 +360,19 @@ function taoGiaoThong(khu,ve,buoi,ban){
       lan=gio+.56;
       for(const ds of [xe,nguoi])for(let i=ds.length-1;i>=0;i--){
         const t=ds[i],d=cach(t,ban);
-        if(d>(ds===xe?163:117)||(d>49&&phiaTruoc(t)<-.28)||((t.cuoi||t.cho>7)&&(d>58||phiaTruoc(t)<0)))ds.splice(i,1);
+        if(d>(ds===xe?163:117)||(d>49&&phiaTruoc(t)<-.28)||((t.cuoi||t.cho>35&&!t.denDo)&&(d>58||phiaTruoc(t)<0)))ds.splice(i,1);
       }
       if(xe.length<muc.xe)themXe(dau);
       if(nguoi.length<muc.nguoi)themNguoi(dau);
     }
+    const n=Math.max(1,Math.ceil(dt/.055));
+    for(let i=0;i<n;i++)for(const t of xe)lai(t,dt/n,doi);
+    capNhatDen();
     ve.batDau();
     for(const t of xe){
-      lai(t,dt,doi);
+      const cao=t.r.d.caoTai,c=Math.cos(t.h),s=Math.sin(t.h);
+      t.y=caoXe(t);
+      t.doc=cao?Math.atan2(cao(t.x+c*1.1,t.z+s*1.1)-cao(t.x-c*1.1,t.z-s*1.1),2.2):0;
       const kc=cach(t,ban),dot=phiaTruoc(t);
       // Vật thể nằm giữa máy bám đuôi và người lái không được che cả khung hình.
       const che=!guong&&t.oto&&kc<6.6&&dot<-.48&&kc*Math.sqrt(Math.max(0,1-dot*dot))<1.83;
@@ -252,16 +385,16 @@ function taoGiaoThong(khu,ve,buoi,ban){
     ve.ketThuc();
   }
   // Mũi xe chạm xe khác: trừ tốc độ theo vận tốc tương đối, cho phép dắt lùi.
-  function canDuong(x,z,h){
+  function canDuong(x,z,h,y=caoBan()){
     const c=Math.cos(h),s=Math.sin(h);
     for(const b of xe){
       const dx=x-b.x,dz=z-b.z;
-      if(Math.abs(dx)>4||Math.abs(dz)>4||dx*c+dz*s>1.25)continue;
+      if(Math.abs(dx)>4||Math.abs(dz)>4||Math.abs(y-caoXe(b))>2.5||dx*c+dz*s>1.25)continue;
       const u=Math.cos(b.h),v=Math.sin(b.h);
       if(Math.abs(dx*u+dz*v)<(b.oto?2.28:1.01)&&Math.abs(dx*v-dz*u)<(b.oto?1.15:.58))
         return Math.max(0,b.v*(u*c+v*s));
     }
     return Infinity;
   }
-  return {xe,nguoi,capNhat,canDuong};
+  return {xe,nguoi,den,capNhat,canDuong,bo};
 }

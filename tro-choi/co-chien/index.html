@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Cổ Chiến | Ngọc Trần</title>
+  <link rel="icon" href="../../anh/logo/logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <header id="top" hidden>
+    <span title="Thức ăn"><img data-icon="f" alt="Thức ăn"><b id="f"></b></span>
+    <span title="Gỗ"><img data-icon="w" alt="Gỗ"><b id="w"></b></span>
+    <span title="Vàng"><img data-icon="g" alt="Vàng"><b id="g"></b></span>
+    <span title="Đá"><img data-icon="s" alt="Đá"><b id="s"></b></span>
+    <span title="Dân số / chỗ ở"><img data-icon="villager" alt="Dân số"><b id="pop"></b></span>
+    <strong id="age"></strong>
+    <button id="idle" title="Chọn dân đang rảnh (phím .)"></button>
+    <button id="pause">Tạm dừng</button>
+    <button id="save">Lưu</button>
+    <button id="quit">Đầu hàng</button>
+    <div id="speed" hidden><button data-n="0">Dừng</button><button data-n="1">1×</button><button data-n="2">2×</button><button data-n="4">4×</button><button data-n="8">8×</button></div>
+  </header>
+  <aside id="who" aria-label="Người chơi" hidden></aside>
+  <form id="chat" hidden>
+    <input id="line" maxlength="120" autocomplete="off" placeholder="Nhắn tin (Enter)" aria-label="Tin nhắn">
+    <label><input id="only" type="checkbox"> chỉ đội</label>
+  </form>
+
+  <p id="banner" role="status" hidden></p>
+  <div id="toasts" role="status"></div>
+
+  <footer id="panel" hidden>
+    <section id="info" aria-label="Đang chọn"></section>
+    <section id="cmds" aria-label="Lệnh">
+      <div id="buttons"></div>
+      <p id="hint"></p>
+    </section>
+    <canvas id="map" width="440" height="220" aria-label="Bản đồ nhỏ"></canvas>
+  </footer>
+
+  <main id="lobby">
+    <h1>Cổ Chiến</h1>
+    <a href="../../index.html">Về Web Ngọc Trần</a>
+    <p>Xây làng, lên đời, luyện quân. Tối đa 8 người hoặc máy, chia đội tuỳ ý.</p>
+    <div class="row">
+      <label>Tên <input id="name" maxlength="16" placeholder="Tên của bạn"></label>
+      <label>Dân tộc <select id="civ"></select></label>
+    </div>
+    <p id="about"></p>
+    <div id="start" class="row">
+      <button id="solo" class="big">Chơi với máy</button>
+      <button id="create" class="big">Tạo phòng mời bạn</button>
+    </div>
+    <div id="wait" hidden>
+      <div class="row" id="invite">
+        <input id="link" readonly aria-label="Link phòng">
+        <button id="copy">Chép link mời</button>
+      </div>
+      <table id="seats"></table>
+      <div class="row">
+        <label>Bản đồ <select id="map-kind"></select></label>
+        <label>Kiểu chơi <select id="mode"></select></label>
+        <label>Bắt đầu từ <select id="first-age"></select></label>
+      </div>
+      <div class="row">
+        <button id="bot">Thêm máy</button>
+        <button id="go" class="big">Bắt đầu</button>
+      </div>
+      <p id="status"></p>
+    </div>
+    <p id="error" role="alert"></p>
+    <details>
+      <summary>Cách chơi</summary>
+      <ul>
+        <li><b>Chuột trái</b>: chọn, kéo để chọn nhiều, nhấp đúp để chọn cùng loại.</li>
+        <li><b>Chuột phải</b>: đi, khai thác, xây tiếp, đánh.</li>
+        <li><b>Phím mũi tên</b> hoặc đưa chuột ra mép: cuộn màn hình. <b>Lăn chuột</b>: phóng to, thu nhỏ.</li>
+        <li><b>H</b>: về nhà chính. <b>Dấu chấm</b>: dân rảnh. <b>X</b>: dừng. <b>Delete</b>: phá bỏ.</li>
+        <li><b>Shift + số</b>: lưu nhóm quân. <b>Số</b>: gọi nhóm. <b>Shift</b> khi đặt nhà: đặt tiếp.</li>
+        <li><b>Tường</b>: kéo chuột để xây cả dãy. <b>Dân</b> bấm chuột phải vào nhà hỏng để sửa, vào thú để săn.</li>
+        <li><b>Thầy tu</b>: chuột phải vào địch để cải đạo, vào quân mình để chữa thương.</li>
+        <li>Nút có dấu ▲ là nghiên cứu, nâng cấp.</li>
+        <li>Kho lúa nhận thức ăn. Kho gỗ mỏ nhận gỗ, vàng, đá, thịt. Nhà chính nhận tất cả.</li>
+        <li><b>Thuyền chở quân</b>: chọn quân, chuột phải vào thuyền để lên. Sai thuyền vào đất liền để đổ quân.</li>
+        <li><b>Thuyền buôn</b>: chuột phải vào bến của người khác để đổi hàng lấy vàng.</li>
+        <li><b>Enter</b>: nhắn tin. Bấm tên người chơi ở góc phải để tặng tài nguyên.</li>
+        <li>Thắng khi đội khác mất hết quân và nhà, hoặc khi giữ Kỳ quan hay toàn bộ Cổ vật đủ lâu. Cổ vật theo người đứng gần nó.</li>
+      </ul>
+    </details>
+  </main>
+
+  <dialog id="end">
+    <h2 id="result"></h2>
+    <p id="why"></p>
+    <table id="score"></table>
+    <div class="row">
+      <button id="replay">Xem lại trận</button>
+      <button id="again" class="big">Về trang đầu</button>
+    </div>
+  </dialog>
+
+  <dialog id="gift">
+    <h2 id="gift-to"></h2>
+    <p>Mỗi lần 100. Người nhận được 75, hoặc đủ 100 sau khi nghiên cứu Đúc tiền.</p>
+    <div class="row"><button data-k="f">Thức ăn</button><button data-k="w">Gỗ</button><button data-k="g">Vàng</button><button data-k="s">Đá</button></div>
+    <form method="dialog"><button>Đóng</button></form>
+  </dialog>
+
+  <script>
+    const game = document.createElement('script');
+    if (location.protocol === 'file:') game.src = 'mot-file.js';
+    else { game.type = 'module'; game.src = 'client.js'; }
+    document.body.append(game);
+  </script>
+</body>
+</html>

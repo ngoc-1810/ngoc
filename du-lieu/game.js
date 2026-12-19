@@ -1,15 +1,31 @@
 // Mục GAME, trình bày kiểu thẻ ảnh. Ảnh để trong thư mục anh/game.
-// Game đứng đầu file là game nổi bật, ảnh phủ kín đầu trang. Cách thêm: xem du-lieu/README.md.
+// Game nào viết trước thì đứng trước. Cách thêm: xem du-lieu/README.md.
 themMuc({
   ten: "Game",
   moTa: "Chơi ngay trên trình duyệt, hoặc cài từ kho chính thức.",
 }, [
   {
+    ten: "Cổ Chiến",
+    nhan: "Xây làng, dàn trận",
+    anh: "co-chien.jpg",
+    moTa: "Khai thác, xây làng, đi từ đời Đồ Đá lên đời Đồ Sắt rồi dẫn quân đi đánh. Có 16 dân tộc, thuyền chiến và 3 mức máy. Cần máy tính có chuột.",
+    anhThem: ["co-chien-danh.jpg", "co-chien-bien.jpg"],
+    cachLam: [
+      "Bấm Chơi với máy, chọn bản đồ và độ khó, rồi bấm Bắt đầu.",
+      "Bấm nhà chính để tạo thêm dân. Chọn dân, bấm chuột phải vào bụi quả, cây, mỏ để khai thác.",
+      "Xây thêm nhà ở khi hết chỗ, xây nhà lính để luyện quân, lên đời ở nhà chính.",
+      "Bấm Lưu thì lần sau mở lại đúng link đó để chơi tiếp, trên cùng trình duyệt.",
+    ],
+    link: {
+      "Trình duyệt": "tro-choi/co-chien/index.html",
+    },
+  },
+  {
     ten: "Đua xe phố Việt",
     nhan: "Đua xe máy 3D",
-    anh: "pho-viet-gara.jpg",
-    moTa: "Chọn trong 39 xe từ Wave Alpha đến Panigale V4. Vuốt xem xe 360°, độ máy, thay phụ kiện rồi vào đua ở Bến Thành, Hồ Gươm hoặc Cầu Rồng.",
-    anhThem: ["pho-viet-sang.jpg", "pho-viet-goc-lai.jpg", "pho-viet-khuya.jpg", "pho-viet-do.jpg", "pho-viet-may.jpg"],
+    anh: "pho-viet-sang.jpg",
+    moTa: "Chọn trong 39 xe từ Wave Alpha đến Panigale V4. Vuốt xem xe 360°, độ máy, thay phụ kiện rồi vào đua ở Bến Thành, Hồ Gươm, Cầu Rồng, hoặc đường thẳng 1 đến 20 km.",
+    anhThem: ["pho-viet-gara.jpg", "pho-viet-goc-lai.jpg", "pho-viet-khuya.jpg", "pho-viet-do.jpg", "pho-viet-may.jpg"],
     cachLam: [
       "Vuốt trên xe để xoay, vuốt dãy hình phía dưới để đổi xe. Chọn Tay đua để xem trang phục. Màu sơn và đồ độ được lưu riêng cho từng xe trong trình duyệt.",
       "Trong Đường đua, chọn Buổi sáng để chạy giữa phố đông, Chiều tối hoặc Đêm khuya để đường vắng hơn. Bản đồ thế giới cần kết nối mạng.",

@@ -13,7 +13,7 @@
 
 Chưa có thư mục ảnh nào thì tự tạo đúng tên như trên.
 
-**Game đứng đầu `game.js` là game nổi bật**, ảnh của nó phủ kín đầu trang. Nên chọn ảnh chụp trong game, rộng từ 1600. Muốn đổi game nổi bật thì chuyển khối của game đó lên đầu file.
+Game nào viết trước trong `game.js` thì đứng trước trên web. Muốn đổi thứ tự thì chuyển cả khối của game đó lên hoặc xuống. Ảnh bìa nên là ảnh chụp trong game, khổ ngang 3:2.
 
 ## Thêm một game, app, mod
 
@@ -69,6 +69,10 @@ Link YouTube tự lấy ảnh bìa. Link TikTok thì thêm dòng `anh: "ten-anh.
 Nằm trong thư mục `tro-choi/dua-xe`. Muốn thêm chỗ chạy hay đường đua thì mở `noi.js`, đầu file có hướng dẫn. Muốn chỉnh xe thì mở `xe.js`: tỉ số từng số, nhông dĩa, công suất, cân nặng và các món độ đều ở đầu file. Sửa xong chạy `node xe.js` để xem tốc độ tối đa từng số.
 
 Bản đồ lấy từ OpenStreetMap, giấy phép ODbL, tải trực tiếp qua OpenFreeMap và tìm chỗ bằng Photon, nên phải giữ dòng ghi nguồn trong gara.
+
+## Game Cổ Chiến
+
+Nằm trong `tro-choi/co-chien`. Sửa game ở `D:\gameAOE` rồi chạy `node dua-len-webshare.mjs` tại đó. Chơi với bạn bè cần máy chủ, xem `may-chu-co-chien/README.md`.
 
 ## Nguồn ảnh mẫu
 

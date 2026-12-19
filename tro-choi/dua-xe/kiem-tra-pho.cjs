@@ -23,11 +23,10 @@ let truoc=[Infinity,Infinity];
 for(const buoi of ["ngay","chieu","dem"]){
   const t=taoGiaoThong(pho,ve,buoi,ban);
   t.capNhat(0,[]);
-  assert(t.xe.length<truoc[0]&&t.nguoi.length<truoc[1]);
+  assert(t.nguoi.length<truoc[1]);
   truoc=[t.xe.length,t.nguoi.length];
-  assert(t.xe.some(b=>b.oto)&&t.xe.some(b=>!b.oto));
-  if(buoi==="ngay")assert(t.nguoi.some(b=>b.nha));
-  if(buoi==="dem")assert(t.xe.length<=5&&t.nguoi.length<=3);
+  if(buoi==="ngay")assert(t.xe.some(b=>b.oto)&&t.xe.some(b=>!b.oto)&&t.nguoi.some(b=>b.nha));
+  if(buoi==="dem")assert(t.nguoi.length<=3);
   let chay=0,bo=0;
   for(let i=0;i<300;i++){
     t.capNhat(.1,[],i===125);
@@ -41,6 +40,7 @@ for(const buoi of ["ngay","chieu","dem"]){
       if(!b.dung)bo++;
     }
   }
-  assert(chay>0&&bo>0);
+  assert(bo>0);
+  assert(buoi==="ngay"?chay>0:t.xe.length===0); // buổi tối không có xe cộ
   console.log(buoi,truoc[0],"xe,",truoc[1],"người");
 }

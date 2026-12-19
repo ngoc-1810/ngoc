@@ -5,7 +5,9 @@
 const NOI = {
   "Chạy tự do trong nước": [
     { ten: "Ngã ba Vũng Tàu", phu: "Biên Hòa, Đồng Nai", toa: [10.90396, 106.84979] },
+    { ten: "Hầm chui Ngã tư Vũng Tàu", phu: "Xuống dốc QL51 → cầu Đồng Nai", toa: [10.90431, 106.84945], xuatPhatHam: true },
     { ten: "Bãi Sau", phu: "Vũng Tàu", toa: [10.33721, 107.09119] },
+    { ten: "Hầm Thủ Thiêm", phu: "Sài Gòn · Võ Văn Kiệt → Mai Chí Thọ", toa: [10.768171,106.702932], xuatPhatHam: true },
     { ten: "Phố đi bộ Nguyễn Huệ", phu: "Sài Gòn", toa: [10.7740, 106.7035] },
     { ten: "Landmark 81", phu: "Sài Gòn", toa: [10.7935, 106.7215] },
     { ten: "Hồ Xuân Hương", phu: "Đà Lạt", toa: [11.9405, 108.4430] },
@@ -32,6 +34,12 @@ const NOI = {
     { ten: "Đường 2 Tháng 9", phu: "Vũng Tàu", thang: true, moc: [[10.39346, 107.13044], [10.38085, 107.11076]] },
     { ten: "Sheikh Zayed", phu: "Dubai", thang: true, moc: [[25.22482, 55.28427], [25.19672, 55.26457]] },
     { ten: "Las Vegas Freeway", phu: "Nevada, Mỹ", thang: true, moc: [[36.08462, -115.18058], [36.12014, -115.1805]] },
+  ],
+  "Đường thử thẳng tắp": [
+    { ten: "1 km", phu: "Chạy không cần mạng", thu: 1000 },
+    { ten: "5 km", phu: "Thử ga đuôi", thu: 5000 },
+    { ten: "10 km", phu: "Giữ ga dài", thu: 10000 },
+    { ten: "20 km", phu: "Chạy bền", thu: 20000 },
   ],
   "Đua theo phố": [
     { ten: "Quốc lộ 51", phu: "Từ ngã ba Vũng Tàu", moc: [[10.90396, 106.84979], [10.8965, 106.8873]] },

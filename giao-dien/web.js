@@ -120,19 +120,15 @@ function noiDungMuc(muc, danhSach) {
   return el("div", { className: "grid" }, ...danhSach.map(the));
 }
 
-// Game đầu tiên có ảnh được đưa lên đầu trang.
-const noiBat = () => cacMuc[0]?.kieu === "the" && cacMuc[0].danhSach[0]?.anh ? cacMuc[0].danhSach[0] : null;
-
-function hienNoiBat() {
-  const item = noiBat();
-  if (!item) return;
-  const nen = el("div", { className: "nen" }, el("img", { src: item.anh, alt: "", fetchPriority: "high" }));
-  nen.dataset.id = item.id;
-  const nut = el("div", { className: "actions" });
-  nut.append(...cacNut(item).slice(0, 1), el("a", { className: "button light", href: diaChi(item) }, "Xem chi tiết"));
-  $("noi-bat").append(nen, el("div", { className: "wrap loi-gioi-thieu" },
-    ...chuNho(item.nhan), el("h2", { className: "ten-lon" }, item.ten), ...(item.moTa ? [el("p", {}, item.moTa)] : []), nut));
-}
+// Hình nhỏ cạnh tên mục, theo tên file trong du-lieu. Mục không có ở đây thì chỉ hiện chữ.
+const HINH_MUC = {
+  "game": "M7 8h10a5 5 0 0 1 4.8 6.4l-.6 2.1a2.3 2.3 0 0 1-3.9.9L15.5 15h-7l-1.8 2.4a2.3 2.3 0 0 1-3.9-.9l-.6-2.1A5 5 0 0 1 7 8ZM8 10v3M6.500 11.500h3M16 11.500h.01",
+  "mod": "M12 3l8 4.500v9L12 21l-8-4.500v-9ZM4 7.500l8 4.500 8-4.500M12 12v9",
+  "app": "M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z",
+  "video": "M4 5h16v14H4ZM10 9v6l5-3Z",
+  "shadowrocket": "M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6ZM9 12l2 2 4-4",
+  "meo-vat": "M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.5.500-.5 1.500-.5 3H9c0-1.500 0-2.500-.5-3Z",
+};
 
 // "Cờ vua" và "co vua" phải tìm ra như nhau.
 const boDau = chu => chu.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
@@ -163,13 +159,13 @@ function hienThi() {
   const tu = boDau($("tim").value.trim());
   const khop = (item, muc) => (tu || mayDangLoc)
     ? boDau(`${item.ten} ${item.nhan || ""} ${muc.ten}`).includes(tu) && (!mayDangLoc || cacMay(item).includes(mayDangLoc))
-    : item !== noiBat();
+    : true;
   const khoi = [];
   for (const muc of cacMuc) {
     const danhSach = muc.danhSach.filter(item => khop(item, muc));
     if (muc.gioiThieu || (!danhSach.length && (tu || mayDangLoc || muc.danhSach.length))) continue;
     khoi.push(el("section", { id: muc.id, className: muc.kieu || "" },
-      el("div", { className: "dau-muc" }, el("h2", {}, muc.ten), ...chuNho(muc.moTa)), noiDungMuc(muc, danhSach)));
+      el("div", { className: "dau-muc" }, ...(HINH_MUC[muc.id] ? [bieuTuong(HINH_MUC[muc.id])] : []), el("h2", {}, muc.ten), ...chuNho(muc.moTa)), noiDungMuc(muc, danhSach)));
   }
   if (!khoi.length) khoi.push(el("p", { className: "notice" }, "Không tìm thấy. Thử từ ngắn hơn, hoặc chọn lại Tất cả."));
   $("noi-dung").replaceChildren(...khoi);
@@ -292,14 +288,13 @@ if (typeof WEB === "undefined") {
   if (WEB.lienHe) Object.assign($("lien-he"), { href: WEB.lienHe, hidden: false });
   napDuLieu().then(() => {
     $("menu").append(...cacMuc.map(muc => el("a", { href: `#${muc.id}` }, muc.ten)));
-    hienNoiBat();
     hienBoLoc();
     hienGioiThieu();
     hienThi();
     if (matchMedia("(hover: hover)").matches) theoChuot();
     hienDan();
     $("tim").addEventListener("input", hienThi);
-    $("tim").addEventListener("focus", () => $("thanh").scrollIntoView());
+    $("tim").addEventListener("input", () => $("trang").scrollIntoView(), { once: true });
     addEventListener("hashchange", moChiTiet);
     moChiTiet();
   });

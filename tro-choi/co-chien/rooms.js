@@ -1,0 +1,202 @@
+// Lobbies and matches. The server runs this for everyone, local.js runs it inside the page for a match against computers.
+import { Game } from './sim.js';
+import { TICK, SEATS, CIVS, MODES, MAPS, AGES, LEVELS } from './rules.js';
+
+const GRACE = 60_000; // ms a player may stay disconnected before losing
+// shortcut: rooms live in this process's memory, move them out when one server is not enough
+const ROOMS_MAX = 100;
+
+const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+
+// code -> { code, seats, opts, game, log, over, paused, loaded, seen, replay, speed }
+// seats: [{ token, ws, left, name, civ, team, ai }], computers have ai and no token. A seat's place is its player number.
+const rooms = new Map();
+const send = (ws, m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
+const tell = (room, m) => room.seats.forEach(s => send(s.ws, m));
+const newCode = () => hex(4);
+const hostOf = room => room.seats.find(s => s.token);
+
+// ---------- saved matches and replays ----------
+
+// Set by whoever runs the rooms: read(code, kind) gives what write(code, kind, data) got, or nothing.
+export const store = { read() {}, write() {} };
+
+function restore(code) {
+  const saved = rooms.size < ROOMS_MAX && store.read(String(code), 'save');
+  if (!saved) return null;
+  const { game, ...rest } = saved;
+  const room = { ...rest, game: Game.load(game), paused: true, loaded: true, over: false, seen: Date.now() };
+  rooms.set(code, room);
+  return room;
+}
+
+// ---------- lobby ----------
+
+function lobby(room) {
+  const seats = room.seats.map(({ name, civ, team, ai }) => ({ name, civ, team, ai }));
+  room.seats.forEach((s, i) => send(s.ws, { k: 'lobby', seats, opts: room.opts, i, host: s === hostOf(room) }));
+}
+
+const text = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+const has = (table, k) => typeof k === 'string' && Object.hasOwn(table, k);
+const whole = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
+
+function dress(seat, m) {
+  if (m.name !== undefined) seat.name = text(m.name, 16) || seat.name;
+  if (has(CIVS, m.civ)) seat.civ = m.civ;
+  if (whole(m.team, SEATS)) seat.team = m.team;
+}
+
+const freeTeam = room => [...Array(SEATS).keys()].find(t => !room.seats.some(s => s.team === t));
+const anyCiv = () => { const all = Object.keys(CIVS); return all[Math.floor(Math.random() * all.length)]; };
+
+function arrange(room, seat, m) {
+  const host = seat === hostOf(room), other = room.seats[m.i];
+  if (m.c === 'me') dress(seat, m);
+  else if (!host) return;
+  else if (m.c === 'set') {
+    if (has(MODES, m.mode)) room.opts.mode = m.mode;
+    if (has(MAPS, m.map)) room.opts.map = m.map;
+    if (whole(m.age, AGES.length)) room.opts.age = m.age;
+  } else if (m.c === 'ai' && whole(m.level, LEVELS.length)) {
+    if (other) { if (other.token) return; other.ai = m.level; dress(other, m); }
+    else if (room.seats.length < SEATS) room.seats.push({ ai: m.level, name: `${LEVELS[m.level]} ${room.seats.length + 1}`, civ: anyCiv(), team: freeTeam(room) });
+  } else if (m.c === 'side' && other) dress(other, { team: m.team, civ: other.token ? undefined : m.civ });
+  else if (m.c === 'kick' && other && other !== seat) {
+    room.seats.splice(m.i, 1);
+    other.ws?.close(4001);
+  } else if (m.c === 'go') {
+    if (new Set(room.seats.map(s => s.team)).size < 2) return send(seat.ws, { k: 'say', from: -1, text: 'Cần ít nhất 2 đội. Thêm máy hoặc đổi đội.' });
+    room.game = new Game({ ...room.opts, players: room.seats.map(({ name, civ, team, ai }) => ({ name, civ, team, ai })) });
+    room.log = [];
+    return room.seats.forEach((s, p) => send(s.ws, room.game.memory(p)));
+  }
+  lobby(room);
+}
+
+// ---------- messages ----------
+
+function say(room, seat, m) {
+  const line = text(m.text, 120), from = room.seats.indexOf(seat), now = Date.now();
+  if (!line || now - (seat.said ?? 0) < 300) return;
+  seat.said = now;
+  for (const s of room.seats) if (!m.team || s.team === seat.team) send(s.ws, { k: 'say', from, name: seat.name, text: line, team: !!m.team });
+}
+
+function play(room, seat, m) {
+  const { game } = room, p = room.seats.indexOf(seat);
+  if (room.replay) { if (m.c === 'speed' && [0, 1, 2, 4, 8].includes(m.n)) room.speed = m.n; return; }
+  if (room.over) return;
+  if (m.c === 'pause') { room.paused = !room.paused; room.loaded = false; return tell(room, { k: 'say', from: -1, text: `${seat.name} ${room.paused ? 'tạm dừng' : 'cho chạy tiếp'}.` }); }
+  if (m.c === 'save') {
+    if (Date.now() - (room.savedAt ?? 0) < 5000) return;
+    room.savedAt = Date.now();
+    try {
+      store.write(room.code, 'save', { code: room.code, opts: room.opts, log: room.log, game: game.save(), seats: room.seats.map(({ ws, left, said, ...s }) => s) });
+      return tell(room, { k: 'say', from: -1, text: 'Đã lưu. Mở lại đúng link này để chơi tiếp.' });
+    } catch (err) { console.error('save', err); return send(seat.ws, { k: 'say', from: -1, text: 'Không lưu được trận.' }); }
+  }
+  if (!room.paused) input(room, p, m);
+}
+
+// Every order is written down, so the match can be played again later.
+function input(room, p, m) {
+  if (room.log.length < 300_000) room.log.push([room.game.tick, p, m]);
+  room.game.command(p, m);
+}
+
+// A new connection: anything with on('message' | 'close'), send, close and readyState.
+export function welcome(ws) {
+  let room, seat;
+  ws.on('close', () => {
+    if (seat?.ws !== ws) return;
+    seat.ws = null;
+    seat.left = Date.now();
+    if (!room.game && room.seats.filter(s => s.ws).length) { room.seats.splice(room.seats.indexOf(seat), 1); lobby(room); }
+  });
+  ws.on('message', raw => {
+    let m;
+    try { m = JSON.parse(raw); } catch { return ws.close(); }
+    if (!m || typeof m !== 'object') return ws.close();
+    if (seat) {
+      if (seat.ws !== ws || !room.seats.includes(seat)) return;
+      if (m.c === 'say') say(room, seat, m);
+      else if (room.game) play(room, seat, m);
+      else arrange(room, seat, m);
+      return;
+    }
+
+    if (m.c === 'create' || m.c === 'watch') {
+      if (rooms.size >= ROOMS_MAX) return send(ws, { k: 'err', m: 'Server đang quá nhiều phòng, thử lại sau.' });
+      const code = newCode();
+      room = { code, seats: [], opts: { mode: 'normal', map: 'land', age: 0 }, game: null, seen: Date.now() };
+      if (m.c === 'watch') {
+        const saved = store.read(String(m.room), 'replay');
+        if (!saved) { room = null; return send(ws, { k: 'err', m: 'Không tìm thấy trận để xem lại.' }); }
+        const { setup, log, ticks } = saved;
+        Object.assign(room, { game: new Game(setup), log, ticks, replay: true, speed: 1, next: 0 });
+        room.seats.push(seat = { ws });
+        rooms.set(code, room);
+        return send(ws, { ...room.game.memory(-1), ticks });
+      }
+      rooms.set(code, room);
+    } else room = rooms.get(m.room) ?? restore(m.room);
+    if (!room || room.replay) { room = null; return send(ws, { k: 'err', m: 'Phòng không tồn tại hoặc đã kết thúc.' }); }
+
+    seat = room.seats.find(s => s.token && s.token === m.token) ?? (room.loaded && room.seats.find(s => s.token && !s.ws));
+    if (!seat) {
+      const full = room.game ? 'Trận đã bắt đầu.' : room.seats.length >= SEATS && `Phòng đã đủ ${SEATS} người.`;
+      if (full) return send(ws, { k: 'err', m: full });
+      room.seats.push(seat = { token: hex(16), name: 'Người ' + (room.seats.length + 1), civ: anyCiv(), team: freeTeam(room) });
+      dress(seat, { name: m.name, civ: m.civ });
+    }
+    seat.ws?.close(4000); // the same player opened the room again elsewhere
+    seat.ws = ws;
+    room.over = false; // tell a returning player how it ended
+    send(ws, { k: 'room', room: room.code, token: seat.token });
+    if (room.game) send(ws, room.game.memory(room.seats.indexOf(seat)));
+    else lobby(room);
+    if (room.loaded && room.seats.every(s => !s.token || s.ws)) { room.loaded = false; room.paused = false; } // everyone is back
+  });
+}
+
+function advance(room) {
+  const { seats, game } = room, now = Date.now();
+  if (room.replay) {
+    for (let i = 0; i < room.speed && game.winner === null && game.tick < room.ticks; i++) {
+      for (; room.log[room.next]?.[0] === game.tick; room.next++) game.command(room.log[room.next][1], room.log[room.next][2]);
+      game.step();
+    }
+    if (room.speed) send(seats[0].ws, { ...game.view(-1), tick: game.tick });
+    return;
+  }
+  const away = seats.map(s => (!s.token || s.ws ? 0 : now - s.left));
+  if (room.paused) {
+    for (const s of seats) if (s.token && !s.ws) s.left = now; // nobody loses while the match stands still
+    if ((room.beat = (room.beat ?? 0) + 1) % 10 === 0) tell(room, { k: 'hold', wait: seats.filter(s => s.token && !s.ws).map(s => s.name) });
+    return;
+  }
+  away.forEach((ms, p) => { if (ms > GRACE && !game.players[p].out) input(room, p, { c: 'resign' }); });
+  game.step();
+  const gone = away.map((ms, p) => ({ p, left: Math.ceil((GRACE - ms) / 1000) })).filter((e, p) => away[p] && !game.players[p].out);
+  seats.forEach((s, p) => { if (s.ws) send(s.ws, { ...game.view(p), away: gone.length ? gone : undefined, tick: game.tick }); });
+  room.over = game.winner !== null; // only after everyone was told
+  if (room.over && !room.stored) {
+    room.stored = true;
+    store.write(room.code, 'replay', { setup: game.setup, log: room.log, ticks: game.tick });
+  }
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms) {
+    if (room.seats.some(s => s.ws)) room.seen = now;
+    else if (now - room.seen > (room.replay ? 0 : GRACE)) { rooms.delete(code); continue; }
+    if (!room.game || room.over) continue;
+    try { advance(room); } catch (err) {
+      console.error('room', code, err); // one broken match must not stop the others
+      room.seats.forEach(s => s.ws?.close());
+      rooms.delete(code);
+    }
+  }
+}, TICK * 1000);

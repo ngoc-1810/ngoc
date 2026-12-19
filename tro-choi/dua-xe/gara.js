@@ -68,9 +68,116 @@ function docXe(k){
   const a=hoSo[k];
   chonLua.xe=k;
   chonLua.mau=Number.isInteger(a?.mau)&&XE[k].mau[a.mau]?a.mau:0;
-  for(const [id,ds] of Object.entries(DO)){
-    const chiSo=a?.mon?.[id];
-    chonLua.do[id]=Number.isInteger(chiSo)&&ds.chon[chiSo]?chiSo:0;
+  for(const id of Object.keys(DO)){
+    let chiSo=a?.mon?.[id];
+    // Bản cũ để bi cầu và trợ sáng chung với chóa đèn: chuyển sang mục mới.
+    if(a?.mon&&a.mon.bi===undefined){
+      const cu=a.mon.den, [den,bi,tro]={4:[0,1,0],5:[0,2,0],6:[0,3,0],7:[0,0,1],8:[4,0,0],9:[5,0,0],10:[0,4,0],11:[0,5,0],12:[0,6,0]}[cu]||[cu,0,0];
+      chiSo={den,bi,troSang:tro}[id]??chiSo;
+    }
+    chonLua.do[id]=Number.isInteger(chiSo)&&hopLeDo(k,id,chiSo)?chiSo:0;
+  }
+}
+function locKhoXe(){
+  const tim=$("tim-xe"), nhom=$("loc-nhom-xe"), khoXe=$("p-xe");
+  const chuan=s=>s.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu,"").replace(/đ/g,"d").trim();
+  const daLoc=[...khoXe.querySelectorAll(":scope > fieldset")].map(f=>{
+    const ten=f.querySelector("legend").textContent;
+    nhom.add(taoThe("option",{value:ten,textContent:ten}));
+    return {f,ten,the:[...f.querySelectorAll("label")].map(l=>{
+      const i=l.querySelector("input"), x=XE[i.value];
+      l.classList.add("the-xe"); l.title=x.ten;
+      return {l,duLieu:chuan([x.ten,x.ghiChu,x.nhom,i.value].join(" "))};
+    })};
+  });
+  function ve(){
+    let tong=0;
+    const tu=chuan(tim.value).split(/\s+/).filter(Boolean);
+    for(const {f,ten,the} of daLoc){
+      let hien=0;
+      for(const {l,duLieu} of the){
+        l.hidden=!!nhom.value&&nhom.value!==ten || !tu.every(t=>duLieu.includes(t));
+        if(!l.hidden) hien++;
+      }
+      f.hidden=!hien;
+      tong+=hien;
+    }
+    $("dem-xe").textContent=tong+" xe";
+    $("kho-xe-trong").hidden=!!tong;
+  }
+  tim.addEventListener("input",ve); nhom.addEventListener("change",ve);
+  tim.addEventListener("keydown",e=>{if(e.key==="Enter")e.preventDefault()});
+  ve();
+}
+function capNhatDoMay(){
+  const f=document.querySelector('[data-mon="long"]');
+  if(!f) return;
+  const lon=XE_MAY_LON.has(chonLua.xe), max=lon?12:20;
+  f.querySelector("legend").textContent=`Trái, lòng xe · tối đa +${max}`;
+  for(const o of f.querySelectorAll("input")){
+    const i=Number(o.value), m=DO.long.chon[i], l=o.closest("label");
+    l.hidden=!hopLeDo(chonLua.xe,"long",i); o.disabled=l.hidden;
+    if(!l.hidden){
+      const ten=!lon&&m.tenNho||m.ten;
+      if(l.lastChild?.nodeValue!==ten) l.lastChild.nodeValue=ten;
+    }
+  }
+}
+const LAI_KEY="phoviet.lai.v1";
+let luaLai="so";
+try { const c=localStorage.getItem(LAI_KEY); if(["auto","so","con"].includes(c))luaLai=c; } catch {}
+function cheDoLai(){
+  const xe=XE[chonLua.xe];
+  return xe.cvt?"auto":luaLai==="con"&&!xe.con?"so":luaLai;
+}
+function capNhatCaiDatLai(){
+  const f=$("cai-dat-lai"); if(!f)return;
+  const xe=XE[chonLua.xe], cheDo=cheDoLai();
+  for(const o of f.querySelectorAll("input")){
+    o.checked=o.value===cheDo;
+    o.disabled=(!!xe.cvt&&o.value!=="auto")||(o.value==="con"&&!xe.con);
+  }
+  const co=xe.abs==="front"?"ABS bánh trước":xe.abs?(xe.cornering?"ABS theo góc nghiêng":"ABS hai bánh"):"không ABS";
+  const ly=xe.eClutch?"E-Clutch tự nhả côn, bạn vẫn đạp số":xe.quick?(xe.quick==="up"?"Quick Shift khi lên số":"Quick Shift lên/xuống số"):xe.con?"có chế độ côn tay":xe.cvt?"truyền động tự động":"côn tự động, sang số bằng chân";
+  $("ghi-chu-lai").textContent=`Mô phỏng mẫu này: ${ly} · ${co}.`;
+}
+function veCaiDatLai(){
+  if($("cai-dat-lai"))return;
+  const f=nhomO($("p-gara"),"cach-lai","Cách lái",[
+    ["auto","Tự động","Game sang số"],["so","Tự sang số","Không giữ côn"],["con","Côn tay","Tự bóp và nhả côn"]
+  ],cheDoLai(),v=>{
+    luaLai=v; try{localStorage.setItem(LAI_KEY,v)}catch{}
+    capNhatCaiDatLai();
+  });
+  f.id="cai-dat-lai";
+  f.append(taoThe("small",{id:"ghi-chu-lai"})); capNhatCaiDatLai();
+}
+function tangCuongGara(){
+  for(const f of $("cot").querySelectorAll("[data-mon]")){
+    const k=f.dataset.mon;
+    for(const o of f.querySelectorAll("input")){
+      const m=DO[k]?.chon[Number(o.value)], l=o.closest("label");
+      if(!m||!l||l.querySelector(".mon-mo-ta"))continue;
+      const g=[];
+      if(k!=="long"){
+        if(m.mo&&m.mo!==1)g.push(`${m.mo>1?"+":""}${Math.round(100*(m.mo-1))}% lực máy`);
+        if(m.phanh&&m.phanh!==1)g.push(`+${Math.round(100*(m.phanh-1))}% lực phanh`);
+        if(m.tua)g.push(`${m.tua>0?"+":""}${m.tua} vòng/phút`);
+        if(m.dich)g.push(m.dich>0?"khỏe ở tua cao":"khỏe ở tua thấp");
+        if(m.ga)g.push(`lên ga nhanh ×${m.ga}`);
+        if(m.bam)g.push(m.bam>0?"nhả côn tua cao, vọt hơn":"nhả côn êm");
+        if(m.doi)g.push(`sang số nhanh hơn ${Math.round(100*(1-m.doi))}%`);
+        if(m.vot)g.push(`đề pa khỏe hơn ${Math.round(100*(m.vot-1))}%`);
+        if(m.kg)g.push(`nhẹ hơn ${Math.round(100*(1-m.kg))}%`);
+        if(m.can)g.push(`bớt cản gió ${Math.round(100*(1-m.can))}%`);
+        if(m.ti)g.push(m.ti>1?`vọt hơn ${Math.round(100*(m.ti-1))}%`:`chạy nhanh, đề pa ì hơn`);
+        if(m.duoi)g.push(m.duoi<0?"bốc ga đầu, hụt ga đuôi":"ga đuôi dài, đề pa hiền");
+        if(k==="den")g.push(`${m.w} W`);
+        if(k==="po"&&m.to)g.push(m.to>=1.6?"Tiếng sáng, rõ":m.to<1?"Âm êm":"Âm trầm vừa");
+      }
+      const chu=m.moTa||g.join(" · ");
+      if(chu && k!=="long") l.append(taoThe("small",{className:"mon-mo-ta",textContent:chu}));
+    }
   }
 }
 function khoiPhuc(){
@@ -86,7 +193,7 @@ function doiXe(k){
   docXe(k);
   for(const [id,i] of Object.entries(chonLua.do))document.querySelector('[data-mon="'+id+'"] input[value="'+i+'"]').checked=true;
   document.querySelector('input[name=xe][value="'+k+'"]').checked=true;
-  veMau();rap();
+  capNhatCaiDatLai();veMau();rap();
 }
 function xeBen(buoc){
   const ds=Object.keys(XE);

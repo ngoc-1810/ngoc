@@ -76,19 +76,90 @@ function boMatTien(THREE) {
     for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) { const s = nn() < .3; o(g, s ? "#ffe7ba" : chon(["#4d7391", "#456882", "#5a829f"]), x * 32 + 2, y * 64 + 5, 28, 50); if (s) v.push([x, y]); }
     return g => v.forEach(([x, y]) => o(g, "#e9c88c", x * 32 + 2, y * 64 + 5, 28, 50));
   });
+  const chungCu=hai(1024,1024,g=>{
+    o(g,"#c8c4b8",0,0,O,O);o(g,"#a19f95",0,104,O,17);
+    const sang=nn()<.37, nau=sang?"#e9c69e":"#455967";
+    o(g,"#a5a59f",10,14,108,86);
+    for(const x of [15,46,77]){o(g,nau,x,24,27,56);o(g,"#323a40",x+13,25,2,55);}
+    o(g,"#30393d",7,72,113,2);
+    for(let x=8;x<123;x+=9)o(g,"#424c50",x,74,1.5,21);
+    o(g,"#e1ded1",3,94,121,6);o(g,"#e3e1da",0,0,7,128);o(g,"#e3e1da",121,0,7,128);
+    if(nn()<.37){o(g,"#647d52",95,65,12,10);o(g,"#a36e40",96,74,11,7);}
+    return g=>{if(sang)for(const x of [15,46,77])o(g,"#e9c69e",x,25,12,45);};
+  });
   const be = new THREE.MeshLambertMaterial({ vertexColors: true });
-  return { tren, ...phoViet(THREE), tang1tay: tiem(CHU_HIEU_TAY), kinh, lancan: be, mai: be };
+  return { tren, ...phoViet(THREE), tang1tay: tiem(CHU_HIEU_TAY), chungCu, kinh, lancan: be, mai: be };
+}
+
+function caoMatPho(bac, x, z) {
+  const [ax, az, ux, uz, l, h] = bac;
+  const t = Math.max(0, Math.min(1, ((x-ax)*ux + (z-az)*uz) / l));
+  const r = Math.min(t, 1-t, .20) / .20;
+  return h * r*r*(3-2*r);
 }
 
 function dungPho(THREE, bd) {
   const nhom = new THREE.Group(), cap = a => { const r = []; for (let i = 0; i < a.length; i += 2) r.push([a[i] / 10, a[i + 1] / 10]); return r; };
-  const duong = bd.duong.map(([r, t, cau, mot, p, he]) => ({ r: r / 10, ten: bd.pho[t], cau, mot, p: cap(p), he }));
+  const duong = bd.duong.map(([r, t, cau, mot, p, he, bac, ham, tenHam, matCat]) => ({
+    r:r/10,ten:tenHam||(ham?"Hầm chui Ngã tư Vũng Tàu":matCat?.ten||bd.pho[t]),cau,mot,matCat,p:cap(p),he:ham?0:he,ham:ham||0,tuongCao:tenHam?4.65:0,
+    caoTai:typeof bac==="function"?bac:bac?(x,z)=>caoMatPho(bac,x,z):null
+  }));
+
+  // Cắt lớp mặt đất theo các đoạn dốc lộ thiên; mái của phần đường kín vẫn nằm dưới đường mặt đất.
+  const ho=[];
+  for(const d of duong) if(d.ham && d.ham!==2) for(let i=1;i<d.p.length;i++){
+    const [a,b]=[d.p[i-1],d.p[i]], nx=b[0]-a[0], nz=b[1]-a[1], l=Math.hypot(nx,nz);
+    if(l<.02)continue;
+    const n=Math.ceil(l/4), w=d.r/2+.12, ux=nx/l, uz=nz/l;
+    for(let k=0;k<n;k++){
+      const x=k*l/n,y=(k+1)*l/n, m=(x+y)*.5;
+      if(d.caoTai(a[0]+ux*m,a[1]+uz*m)>-.06)continue;
+      const q=(u,v)=>[a[0]+ux*u-uz*v,a[1]+uz*u+ux*v];
+      const h=[q(x-.06,-w),q(y+.06,-w),q(y+.06,w),q(x-.06,w)];
+      ho.push({h, ax:Math.min(...h.map(p=>p[0])), bx:Math.max(...h.map(p=>p[0])), az:Math.min(...h.map(p=>p[1])), bz:Math.max(...h.map(p=>p[1]))});
+    }
+  }
+  function khoetMatDat(dinh){
+    if(!ho.length)return dinh;
+    const ra=[],ngoai=(p,c)=>{
+      let lop=[p];
+      for(const {h,ax,bx,az,bz} of c){
+        const ra=[];
+        for(const poly of lop){
+          if(poly.every(p=>p[0]<ax)||poly.every(p=>p[0]>bx)||poly.every(p=>p[1]<az)||poly.every(p=>p[1]>bz)){ra.push(poly);continue;}
+          let trong=poly;
+          for(let i=0;i<4&&trong.length;i++){
+            const a=h[i],b=h[(i+1)%4], dx=b[0]-a[0],dz=b[1]-a[1], next=[],ngoai=[];
+            const t=p=>dx*(p[1]-a[1])-dz*(p[0]-a[0]);
+            for(let j=0;j<trong.length;j++){
+              const p=trong[j],q=trong[(j+1)%trong.length], u=t(p),v=t(q);
+              (u>=0?next:ngoai).push(p);
+              if((u>=0)!==(v>=0)){const s=u/(u-v), x=[p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s];next.push(x);ngoai.push(x);}
+            }
+            if(ngoai.length>=3)ra.push(ngoai);
+            trong=next;
+          }
+        }
+        lop=ra;
+        if(!lop.length)break;
+      }
+      return lop;
+    };
+    for(let i=0;i<dinh.length;i+=6){
+      const p=[[dinh[i],dinh[i+1]],[dinh[i+2],dinh[i+3]],[dinh[i+4],dinh[i+5]]],xs=p.map(t=>t[0]),zs=p.map(t=>t[1]);
+      const ax=Math.min(...xs),bx=Math.max(...xs),az=Math.min(...zs),bz=Math.max(...zs),can=ho.filter(h=>h.ax<bx&&h.bx>ax&&h.az<bz&&h.bz>az);
+      if(!can.length){ra.push(...p[0],...p[1],...p[2]);continue;}
+      for(const q of ngoai(p,can))for(let k=1;k+1<q.length;k++)ra.push(...q[0],...q[k],...q[k+1]);
+    }
+    return ra;
+  }
 
   // Các lớp sát đất vẽ lần lượt theo thứ tự, không cần so độ sâu nên không bị nhấp nháy.
   let thuTu = -50;
   const nhieu = (a, b) => () => veTranh(THREE, 256, 256, g => { g.fillStyle = a; g.fillRect(0, 0, 256, 256); g.fillStyle = b; for (let i = 0; i < 2600; i++) { g.globalAlpha = Math.random() * .35; g.fillRect(Math.random() * 256, Math.random() * 256, ngau(1, 3), ngau(1, 3)); } });
   const lop = (dinh, mau, map, o = 7) => {
     const tt = thuTu++; // đếm cả lớp trống để mọi ô xếp lớp giống nhau
+    dinh=khoetMatDat(dinh);
     if (!dinh.length) return;
     const g = new THREE.BufferGeometry(), n = dinh.length / 2, pos = new Float32Array(n * 3), uv = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { pos[i*3] = dinh[i*2]; pos[i*3+2] = dinh[i*2+1]; uv[i*2] = dinh[i*2] / o; uv[i*2+1] = dinh[i*2+1] / o; }
@@ -115,20 +186,45 @@ function dungPho(THREE, bd) {
   lop((bd.cat || []).flatMap(p => dacDay(cap(p))), 0xd9c49a, nhieu("#ffffff", "#e6d3ac"), 4);
   lop(nuocPoly.flatMap(([p, d]) => dacDay(p, d)), 0x2c6184, nhieu("#c9dcea", "#ffffff"), 40);
   lop(nuocPoly.flatMap(([, d]) => d.flatMap(p => dacDay(p))), 0x4d6b3d);
-  lop(duong.reduce((ra, d) => dai(ra, d.p, d.r/2 + (d.he ?? 2.6)), []), 0xc2c1c2, ()=>gachHe(THREE), 3.8);
-  lop(duong.reduce((ra, d) => dai(ra, d.p, d.r/2 + .22), []), 0x989699);
-  lop(duong.reduce((ra, d) => dai(ra, d.p, d.r/2), []), 0xd8deef, ()=>nhuaDuong(THREE), 5.8);
+  lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2 + (d.he ?? 2.6)), []), 0xc2c1c2, ()=>gachHe(THREE), 3.8);
+  lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2 + .22), []), 0x989699);
+  lop(duong.reduce((ra, d) => d.caoTai ? ra : dai(ra, d.p, d.r/2), []), 0xd8deef, ()=>nhuaDuong(THREE), 5.8);
   const vach = [], vang = [];
+  const vachLe = (d,k) => (k / d.matCat.lan - .5) * (d.r-2*d.matCat.le);
   for (const d of duong) {
-    if (d.r < 7) continue;
-    const lan = d.mot ? Math.max(2, Math.round(d.r / 3.4)) : 2;
-    for (let i = 1; i < d.p.length; i++) {
-      const [ax, az] = d.p[i-1], [bx, bz] = d.p[i], L = Math.hypot(bx-ax, bz-az), tx = (bx-ax) / L, tz = (bz-az) / L;
-      for (let k = 1; k < lan; k++) { const o = (k / lan - .5) * d.r; for (let s = 2; s + 2.5 < L; s += 6.5) dai(d.mot ? vach : vang, [[ax + tx*s + tz*o, az + tz*s - tx*o], [ax + tx*(s+2.5) + tz*o, az + tz*(s+2.5) - tx*o]], .07, false); }
+    if (d.caoTai) continue;
+    const m=d.matCat;
+    if (!m && d.r < 7) continue;
+    const lan = m?.lan ?? (d.mot ? Math.max(2, Math.round(d.r / 3.4)) : 2);
+    for (let i=1, tong=0; i<d.p.length; i++) {
+      const [ax,az]=d.p[i-1],[bx,bz]=d.p[i],L=Math.hypot(bx-ax,bz-az);
+      if(L<.02)continue;
+      const tx=(bx-ax)/L,tz=(bz-az)/L;
+      const q=(t,o)=>[ax+tx*t-tz*o,az+tz*t+tx*o];
+      if(m && d.r>=6 && L>1)for(const c of [-1,1])
+        dai(vach,[q(.14,(d.r/2-.29)*c),q(L-.14,(d.r/2-.29)*c)],.057,false);
+      for(let k=1;k<lan;k++){
+        const o=m ? vachLe(d,k) : (k/lan-.5)*d.r, chuKy=m?9:6.5;
+        for(let z=(m ? -(tong%chuKy) : 2); z<L; z+=chuKy){
+          const a=Math.max(.14,z), b=Math.min(L-.14,z+(m?3.2:2.5));
+          if (b-a>.40) dai(d.mot?vach:vang,[q(a,o),q(b,o)],.066,false);
+        }
+      }
+      // Mũi tên rẽ trái chỉ ở đoạn OSM ghi làn trái riêng, không suy ra biển cấm.
+      if(m?.reTrai && i===d.p.length-1 && L>14){
+        const t=L-7.5;
+        for(let k=0;k<lan;k++)if(m.reTrai & (1<<k)){
+          const o=(vachLe(d,k)+vachLe(d,k+1))/2;
+          dai(vach,[q(t-1.36,o),q(t+.55,o)],.105,false);
+          dai(vach,[q(t+.55,o),q(t+.55,o-.95)],.105,false);
+          vach.push(...q(t+.55,o-1.22),...q(t+.20,o-.76),...q(t+.90,o-.76));
+        }
+      }
+      tong+=L;
     }
   }
-  // Vạch qua đường ở đầu đoạn phố lớn
-  for(const d of duong)if(d.r>=8&&!d.cau){
+  // Giữ vạch cũ ở các bản đồ khác. Không tự đặt vạch đi bộ trên quốc lộ có dữ liệu làn.
+  for(const d of duong)if(!d.matCat&&d.r>=8&&!d.cau&&!d.ham){
     const [a,b]=d.p;
     if(!b)continue;
     const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -140,6 +236,117 @@ function dungPho(THREE, bd) {
     }
   }
   lop(vach, 0xc4c5c6,nhieu("#ededeb","#888888")); lop(vang, 0xe4b547);
+
+  // Mặt cầu, hông bê tông và vạch làn theo cao độ. Không dùng lớp phố phẳng cho cầu.
+  const matCau = (ten, mau, dinh, map, dung=false) => {
+    if (!dinh.length) return;
+    const g=new THREE.BufferGeometry(), uv=dinh.flatMap((v,i)=>i%3===0?(dung?[(v+.78*dinh[i+2])/2.4,dinh[i+1]/2.4]:[v/5.8,dinh[i+2]/5.8]):[]);
+    g.setAttribute("position",new THREE.Float32BufferAttribute(dinh,3));
+    g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    g.computeVertexNormals();
+    const m=new THREE.Mesh(g,kho[ten]??=new THREE.MeshLambertMaterial({color:mau,map:map?.()||null,side:THREE.DoubleSide}));
+    m.receiveShadow=true; nhom.add(m);
+  };
+  const san=[], hong=[], keCau=[];
+  const tamCau=(ra,a,b,c,d)=>ra.push(...a,...b,...c,...a,...c,...d);
+  for(const d of duong) if(d.caoTai&&!d.ham) for(let i=1;i<d.p.length;i++){
+    const [ax,az]=d.p[i-1],[bx,bz]=d.p[i], L=Math.hypot(bx-ax,bz-az);
+    if(L<.05) continue;
+    const ux=(bx-ax)/L, uz=(bz-az)/L, n=Math.ceil(L/4), w=d.r/2+.16;
+    const q=(u,o,h=0)=>{
+      const x=ax+ux*u-uz*o,z=az+uz*u+ux*o;
+      return [x,d.caoTai(ax+ux*u,az+uz*u)+h,z];
+    };
+    for(let k=0;k<n;k++){
+      const a=k*L/n,b=(k+1)*L/n;
+      tamCau(san,q(a,-w,.035),q(b,-w,.035),q(b,w,.035),q(a,w,.035));
+      for(const c of [-w,w]){
+        tamCau(hong,q(a,c,-.50),q(b,c,-.50),q(b,c,.76),q(a,c,.76));
+        const le=c-Math.sign(c)*.16;
+        tamCau(hong,q(a,c,.76),q(b,c,.76),q(b,le,.76),q(a,le,.76));
+        tamCau(hong,q(a,le,.035),q(b,le,.035),q(b,le,.76),q(a,le,.76));
+      }
+    }
+    const m=d.matCat;
+    if(m)for(const c of [-1,1]){
+      const o=(d.r/2-.28)*c;
+      tamCau(keCau,q(0,o-.06,.055),q(L,o-.06,.055),q(L,o+.06,.055),q(0,o+.06,.055));
+    }
+    for(let k=1;k<(m?.lan??2);k++)for(let u=1;u+2.7<L;u+=6.5){
+      const o=m?vachLe(d,k):0;
+      tamCau(keCau,q(u,o-.07,.055),q(u+2.7,o-.07,.055),q(u+2.7,o+.07,.055),q(u,o+.07,.055));
+    }
+  }
+  matCau("sanCau",0xe9eef5,san,()=>nhuaDuong(THREE));
+  matCau("hongCau",0xa8adb1,hong);
+  matCau("keCau",0xf0eee5,keCau);
+
+  // Hầm: nhựa dốc, tường chắn, mái chỉ vẽ nhìn từ trong và tấm chỉ ghi độ sâu nhìn từ trên.
+  const sanHam=[], tuongHam=[], maiHam=[], cheHam=[], timHam=[], denHam=[], socHam=[], vienHam=[];
+  for(const d of duong) if(d.ham) for(let i=1;i<d.p.length;i++){
+    const [ax,az]=d.p[i-1],[bx,bz]=d.p[i],L=Math.hypot(bx-ax,bz-az);
+    if(L<.05)continue;
+    const ux=(bx-ax)/L,uz=(bz-az)/L,w=d.r/2,n=Math.ceil(L/3.5);
+    // Cắt lá chắn theo tiếp tuyến chung ở điểm nối để góc cua không lộ khe trời.
+    const doc=(x,z)=>{
+      const m=Math.hypot(x,z)||1, vx=x/m,vz=z/m, nil=Math.hypot(ux+vx,uz+vz)||1;
+      const nx=-(uz+vz)/nil,nz=(ux+vx)/nil, phu=Math.max(.8,nx*(-uz)+nz*ux);
+      return [nx/phu,nz/phu];
+    };
+    const p0=d.p[i-2],p1=d.p[i+1], A=p0?doc(ax-p0[0],az-p0[1]):[-uz,ux], B=p1?doc(p1[0]-bx,p1[1]-bz):[-uz,ux];
+    const q=(u,o,hang=0)=>{
+      const t=u/L, nx=A[0]+(B[0]-A[0])*t, nz=A[1]+(B[1]-A[1])*t;
+      const x=ax+ux*u+nx*o,z=az+uz*u+nz*o,c=d.caoTai(ax+ux*u,az+uz*u);
+      const mai=d.tuongCao?Math.min(-.36,c+d.tuongCao):-.36;
+      return [x,hang===1?(d.ham===2?mai:.07):hang===2?mai-.03:hang===3?mai-.02:c+(hang===4?.067:hang===5?0:.035),z];
+    };
+    for(let k=0;k<n;k++){
+      const a=k*L/n,b=(k+1)*L/n;
+      tamCau(sanHam,q(a,-w),q(b,-w),q(b,w),q(a,w));
+      for(const c of [-w,w]){
+        tamCau(tuongHam,q(a,c),q(b,c),q(b,c,1),q(a,c,1));
+        const trong=c-Math.sign(c)*.018, da=(u,h)=>{const m=q(u,trong),y=q(u,c,1)[1];m[1]+=Math.min(h,Math.max(0,y-m[1]-.04));return m;};
+        if(d.ham===2||q(a,c)[1]<-.4)
+          tamCau(socHam,da(a,.52),da(b,.52),da(b,.69),da(a,.69));
+        const le=c-Math.sign(c)*.19;
+        tamCau(vienHam,q(a,le-.035,4),q(b,le-.035,4),q(b,le+.035,4),q(a,le+.035,4));
+        if(d.ham!==2){
+          const e=c+Math.sign(c)*.18;
+          tamCau(tuongHam,q(a,c,1),q(b,c,1),q(b,e,1),q(a,e,1));
+        }
+      }
+      if(d.ham===2){
+        tamCau(maiHam,q(a,-w,2),q(b,-w,2),q(b,w,2),q(a,w,2));
+        tamCau(cheHam,q(a,w,3),q(b,w,3),q(b,-w,3),q(a,-w,3));
+      }
+    }
+    for(let u=1;u+2.4<L;u+=6.5)tamCau(timHam,q(u,-.07,4),q(u+2.4,-.07,4),q(u+2.4,.07,4),q(u,.07,4));
+    if(d.ham===2)for(let u=3;u+1.2<L;u+=13)for(const c of (w<2.6?[0]:[-w*.48,w*.48])){
+      const h=(p)=>[p[0],p[1]-.08,p[2]];
+      tamCau(denHam,h(q(u,c-.13,1)),h(q(u+1.2,c-.13,1)),h(q(u+1.2,c+.13,1)),h(q(u,c+.13,1)));
+    }
+  }
+  matCau("sanHam",0xadb1ba,sanHam,()=>nhuaDuong(THREE));
+  const menHam=()=>veTranh(THREE,128,128,g=>{
+    g.fillStyle="#b7b8ac";g.fillRect(0,0,128,128);
+    const ran=g.createLinearGradient(0,0,0,128);ran.addColorStop(0,"rgba(37,39,35,.15)");ran.addColorStop(.45,"rgba(255,255,244,.14)");ran.addColorStop(1,"rgba(44,45,40,.11)");
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+      const x=i*32,y=j*32;g.fillStyle=ran;g.fillRect(x+1,y+1,30,30);g.fillStyle="rgba(38,42,39,.19)";g.fillRect(x,y+31,32,1);g.fillRect(x+31,y,1,32);
+    }
+    for(let i=0;i<570;i++){g.fillStyle=i%2?"rgba(30,27,26,.09)":"rgba(240,238,225,.12)";g.fillRect((i*379)%128,(i*i*13+i*51)%128,1,1);}
+  });
+  matCau("tuongHam",0xe0dfd9,tuongHam,menHam,true);
+  matCau("socHam",0x486176,socHam);
+  matCau("vienHam",0xe3dfca,vienHam);
+  matCau("timHam",0xf3e7a0,timHam);
+  const matRieng=(ten,dinh,options,tt)=>{
+    if(!dinh.length)return;
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(dinh,3));
+    const m=new THREE.Mesh(g,kho[ten]??=new THREE.MeshBasicMaterial(options));m.renderOrder=tt;nhom.add(m);
+  };
+  matRieng("maiHam",maiHam,{color:0x626064,side:THREE.FrontSide},0);
+  matRieng("cheHam",cheHam,{colorWrite:false,side:THREE.FrontSide},-20);
+  matRieng("denHam",denHam,{color:0xffedd0,side:THREE.FrontSide},1);
 
   // Nhà: gom theo ô 160 m để máy chỉ vẽ phần đang nhìn thấy.
   const bo = kho.bo ??= boMatTien(THREE), khoi = new Map(), mauTuong = ["#f3e3b8", "#e9c576", "#c4ddcb", "#eccabb", "#f1efe8", "#c2d6e2", "#d4cfc6", "#f0d9a6"].map(c => new THREE.Color(c)), trang = new THREE.Color("#fff");
@@ -153,7 +360,7 @@ function dungPho(THREE, bd) {
   };
   const nha = [], cua=[];
   const tiem = bd.tay ? "tang1tay" : "tang1", mauMai = ["#9a4b35", "#8d8f92", "#6e7a86", "#b7aea0"].map(c => new THREE.Color(c));
-  for (const [cao, p0] of bd.nha) {
+  for (const [cao, p0, loai] of bd.nha) {
     let p = cap(p0), S = 0;
     p.forEach((b, i) => { const a = p.at(i - 1); S += a[0]*b[1] - b[0]*a[1]; });
     if (S < 0) p.reverse();
@@ -161,8 +368,20 @@ function dungPho(THREE, bd) {
     p.forEach((b, i) => {
       const a = p.at(i - 1), L = Math.hypot(b[0]-a[0], b[1]-a[1]); if (L < .3) return;
       const n = Math.max(1, Math.round(L / 4)), u = Math.floor(ngau(0, 16));
-      if (cao > 32) return tuong("kinh", a, b, 0, cao, 0, n / 8, 0, cao / 27, trang);
-      const dan=!bd.tay && cao<=22 && (u<8 || cao<9);
+      if (loai === "go") {
+        tuong("kinh",a,b,0,4.1,0,n/8,0,1,new THREE.Color("#a6dce0"));
+        tuong("lancan",a,b,4.1,4.55,0,1,0,1,new THREE.Color("#dd261d"));
+        tuong("lancan",a,b,4.55,cao,0,1,0,1,new THREE.Color("#eeece0"));
+        tuong("lancan",a,b,cao-.48,cao,0,1,0,1,new THREE.Color("#c62925"));
+        return;
+      }
+      if (cao > 22) {
+        // Cùng bản đồ nhưng không phải toà cao nào cũng có mặt kính. Đây là vật liệu mô phỏng, không nhãn.
+        const kinhCao = cao >= 64 || cao >= 42 && p.length<=5;
+        tuong(kinhCao?"kinh":"cuaNha",a,b,0,3.6,u/16,(u+n)/16,0,1,trang);
+        return tuong(kinhCao?"kinh":"chungCu",a,b,3.6,cao,u/8,(u+n)/8,hang,hang+Math.round((cao-3.6)/3.1)/8,mau);
+      }
+      const dan=!!bd.nen || !bd.tay && cao<=22 && (u<8 || cao<9);
       if(dan&&L>=3.2){
         const tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L;
         for(let t=0;t<L-3;t+=12){
@@ -174,7 +393,7 @@ function dungPho(THREE, bd) {
       tuong(bd.tay?"tren":dan?"lauNha":"nhaViet", a, b, 3.6, Math.max(cao, 6.8), u / 8, (u + n) / 8, hang, hang + tang / 8, mau);
     });
     // Mái: nhìn thấy khi đứng xa hoặc trên cao.
-    const tam = p.length < 40 ? dacDay(p) : [], mm = chon(mauMai), km = `mai|${Math.floor(p[0][0] / 160)}|${Math.floor(p[0][1] / 160)}`, qm = khoi.get(km) || khoi.set(km, { pos: [], nor: [], uv: [], col: [], idx: [] }).get(km), yM = cao > 32 ? cao : Math.max(cao, 6.8);
+    const tam = p.length < 64 || loai === "go" ? dacDay(p) : [], mm = loai === "go" ? new THREE.Color("#e6e9eb") : chon(mauMai), km = `mai|${Math.floor(p[0][0] / 160)}|${Math.floor(p[0][1] / 160)}`, qm = khoi.get(km) || khoi.set(km, { pos: [], nor: [], uv: [], col: [], idx: [] }).get(km), yM = cao > 32 ? cao : Math.max(cao, 6.8);
     for (let i = 0; i < tam.length; i += 6) { // ngửa mặt lên trời
       const n = qm.pos.length / 3, [ax, az, bx, bz, cx, cz] = tam.slice(i, i + 6), xuoi = (bx-ax) * (cz-az) - (cx-ax) * (bz-az) < 0;
       qm.pos.push(ax, yM, az, bx, yM, bz, cx, yM, cz); qm.idx.push(...(xuoi ? [n, n+1, n+2] : [n, n+2, n+1]));
@@ -184,7 +403,7 @@ function dungPho(THREE, bd) {
     nha.push({ p, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
   }
   const be = new THREE.Color("#d9dde2");
-  for (const d of duong) if (d.cau) for (let i = 1; i < d.p.length; i++) for (const s of [1, -1]) {
+  for (const d of duong) if (d.cau && !d.caoTai) for (let i = 1; i < d.p.length; i++) for (const s of [1, -1]) {
     const [ax, az] = d.p[i-1], [bx, bz] = d.p[i], L = Math.hypot(bx-ax, bz-az) || 1, o = (d.r/2 + 2.5) * s, nx = (bz-az) / L * o, nz = -(bx-ax) / L * o;
     // Game không có cao độ, nên cầu vượt trên cạn để trống lan can cho đường bên dưới đi qua; cầu qua nước mới có.
     for (let u = 0, k = bd.nen ? Math.ceil(L / 8) : 1; u < k; u++) {
@@ -246,15 +465,54 @@ function dungPho(THREE, bd) {
   // Xe máy dựng trên vỉa hè.
   if (bd.xeDau?.length) rai(dungChung(kho.hinh, "xeDau", () => gop([[new THREE.CylinderGeometry(.28, .28, .09, 10).rotateX(Math.PI / 2), "#15171a", -.6, .28, 0], [new THREE.CylinderGeometry(.28, .28, .09, 10).rotateX(Math.PI / 2), "#15171a", .6, .28, 0], [new THREE.BoxGeometry(.75, .3, .24), "#a9b0b6", -.35, .62, 0], [new THREE.BoxGeometry(.7, .1, .24), "#1b1d20", -.35, .82, 0], [new THREE.BoxGeometry(.5, .07, .28), "#22262a", .1, .36, 0], [new THREE.BoxGeometry(.1, .65, .34).rotateZ(.25), "#a9b0b6", .4, .68, 0], [new THREE.BoxGeometry(.2, .16, .26), "#a9b0b6", .34, 1.02, 0], [new THREE.BoxGeometry(.05, .05, .62), "#15171a", .28, 1.08, 0]])), loMau, bd.xeDau, true);
 
+  // Mặt tiền 3D mô phỏng ở các điểm đã đối chiếu tên. Gom hình để số draw call không tăng theo số quầy.
+  if (bd.matTien?.length) {
+    const ds=[];
+    for(const {x,z,h,w,kieu,coNha} of bd.matTien){
+      const them=(a,b,c,m,u,y,v,nghieng=0)=>{
+        const g=new THREE.BoxGeometry(a,b,c).rotateX(nghieng).translate(u,y,v).rotateY(-h);
+        ds.push([g,m,x,0,z]);
+      };
+      if(kieu==="cho"){
+        them(w,.15,3.25,"#a8a49a",0,.075,0);
+        them(w,.26,3.35,"#527066",0,2.94,0,.09);
+        for(let i=0;i<=4;i++)them(.11,2.9,.11,"#565e55",(i/4-.5)*w,1.45,1.45);
+        for(let i=0;i<4;i++){
+          const u=((i+.5)/4-.5)*w;
+          them(w/4-.21,.16,1.55,i%2?"#bd5843":"#567e72",u,2.69,.92,.10);
+          them(w/4-.57,.87,.70,"#6b5a47",u,.53,.87);
+          them(w/4-.54,.07,.77,"#c4a77e",u,.99,.87);
+          for(let k=0;k<4;k++)them(w*.041,.11,.47,["#d9a33f","#788151","#b54840","#b1b979"][(i+k)%4],u+(k-1.5)*w*.052,1.08,.87);
+        }
+        them(w,.85,.16,"#f1ddc2",0,3.46,1.56);
+      } else if(coNha){
+        // Khung cửa nổi trên mặt ngoài, còn footprint giữ nguyên.
+        const toy=kieu==="toyota", d=toy?3.48:2.56;
+        them(w,d,.055,toy?"#4d737e":"#2e414c",0,d/2,.065);
+        for(let i=0;i<=5;i++)them(.075,d,.075,toy?"#c5cbd0":"#8e9b9b",(i/5-.5)*w,d/2,.115);
+        them(w,.10,.18,"#c2c7c7",0,.24,.12);
+        them(w+.20,.12,.63,toy?"#bfc5c8":"#dd691c",0,d+.07,.28);
+        them(w, .86,.12,toy?"#dddcd8":"#cb581f",0,(toy?4.1:2.85)+.40,.154);
+      } else {
+        // Chỉ cọc biển tại POI khi bản đồ không mô tả mặt tiền.
+        them(.12,3.4,.12,"#636a69",-w*.36,1.7,.16);
+        them(.12,3.4,.12,"#636a69", w*.36,1.7,.16);
+        them(w,.78,.13,"#cf601e",0,3.24,.16);
+      }
+    }
+    const mat=kho.mauQuan??=new THREE.MeshLambertMaterial({vertexColors:true});
+    nhom.add(new THREE.Mesh(gop(ds),mat));
+  }
+
   // Biển hiệu mang tên địa điểm có thật trên bản đồ: [x, z, hướng, bề rộng, độ cao, tên].
   if (bd.bien?.length) {
-    const HANG = 16, pos = [], uv = [], idx = [], map = veTranh(THREE, 1024, 1024, g => bd.bien.forEach(([, , , , , ten], i) => {
-      const x = (i % 2) * 512, y = Math.floor(i / 2) * 64, nen = chon(["#b3231f", "#0c4f93", "#0f6b41", "#c9780c", "#4d2474", "#14222e", "#f4f2ec", "#f4f2ec"]);
-      g.fillStyle = nen; g.fillRect(x, y, 512, 64); g.fillStyle = nen === "#f4f2ec" ? chon(["#b3231f", "#0c4f93", "#14222e"]) : "#fff";
-      g.font = "700 38px 'Be Vietnam Pro', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ten, x + 256, y + 34, 488);
+    const HANG = 16, pos = [], uv = [], idx = [], map = veTranh(THREE, 1024, 1024, g => bd.bien.forEach(([, , , , , ten, loai], i) => {
+      const x = (i % 2) * 512, y = Math.floor(i / 2) * 64, nen = loai === "go" ? "#dc2526" : loai === "gianHang" ? "#223749" : loai==="cho" ? "#2f5146" : loai==="fpt" ? "#d8621a" : loai==="toyota" ? "#e1dfd8" : chon(["#b3231f", "#0c4f93", "#0f6b41", "#c9780c", "#4d2474", "#14222e", "#f4f2ec", "#f4f2ec"]);
+      g.fillStyle = nen; g.fillRect(x, y, 512, 64); g.fillStyle = loai==="toyota" ? "#bc191c" : nen === "#f4f2ec" ? chon(["#b3231f", "#0c4f93", "#14222e"]) : "#fff";
+      g.font = loai === "go" ? "900 46px Arial, sans-serif" : loai === "gianHang" ? "700 28px Arial, sans-serif" : "700 38px 'Be Vietnam Pro', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ten, x + 256, y + 34, 488);
     }), false);
-    bd.bien.forEach(([x, z, h, w, y], i) => {
-      const n = pos.length / 3, tx = Math.cos(h), tz = Math.sin(h), u = (i % 2) / 2, v = 1 - Math.floor(i / 2) / HANG, c = w / 8;
+    bd.bien.forEach(([x, z, h, w, y, , , dh], i) => {
+      const n = pos.length / 3, tx = Math.cos(h), tz = Math.sin(h), u = (i % 2) / 2, v = 1 - Math.floor(i / 2) / HANG, c = dh ?? w / 8;
       for (const [s, t] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { pos.push(x + tx*w/2*s, y + t*c, z + tz*w/2*s); uv.push(u + (s + 1) / 4, v - (1 - t) / HANG); }
       idx.push(n, n+1, n+2, n, n+2, n+3);
     });
@@ -271,11 +529,14 @@ function dungPho(THREE, bd) {
   const khu = {
     nhom, nha, cua, lo: deu, vong: true, dau: 0, dai: deu.length * 4, duong, nuocPoly, ten: bd.ten,
     // Con đường gần nhất: kc là khoảng cách tới mép đường, âm là đang ở trong lòng đường.
-    tim(x, z) {
-      let tot = { kc: 1e9 };
-      for (const [a, b, d] of o(oDuong, x, z)) { const dx = b[0]-a[0], dz = b[1]-a[1], t = Math.max(0, Math.min(1, ((x-a[0])*dx + (z-a[1])*dz) / (dx*dx + dz*dz || 1))), kc = Math.hypot(x-a[0]-dx*t, z-a[1]-dz*t) - d.r/2; if (kc < tot.kc) tot = { kc, d, x: a[0]+dx*t, z: a[1]+dz*t, huong: Math.atan2(dz, dx) }; }
+    tim(x, z, huong, truoc) {
+      let tot = { kc: 1e9, diem: Infinity };
+      for (const [a, b, d] of o(oDuong, x, z)) { const dx = b[0]-a[0], dz = b[1]-a[1], t = Math.max(0, Math.min(1, ((x-a[0])*dx + (z-a[1])*dz) / (dx*dx + dz*dz || 1))), tam = Math.hypot(x-a[0]-dx*t, z-a[1]-dz*t), kc = tam - d.r/2, h = Math.atan2(dz,dx),
+        diem = Number.isFinite(huong) ? tam + Math.abs(Math.sin(h-huong))*d.r*.85 + (kc > 1 ? 30 : 0) + (Number.isFinite(truoc)?Math.min(10,Math.abs(truoc-(d.caoTai?.(x,z)||0))*1.8):0) : kc;
+        if (diem < tot.diem) tot = { kc, diem, d, x: a[0]+dx*t, z: a[1]+dz*t, huong: h }; }
       return tot;
     },
+    caoTai(x,z,huong,truoc) { const t=this.tim(x,z,huong,truoc); return t.kc<=1 ? t.d?.caoTai?.(x,z)||0 : 0; },
     chamNha: (x, z) => o(oNha, x, z).some(n => x > n.x0 && x < n.x1 && z > n.z0 && z < n.z1 && trong(n.p, x, z)),
     chamNuoc: (x, z) => nuocPoly.some(([p, d]) => trong(p, x, z) && !d.some(q => trong(q, x, z))),
     ngoai: (x, z) => Math.abs(x) > bd.rong - 6 || Math.abs(z) > bd.cao - 6,

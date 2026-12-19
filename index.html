@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#04131f">
+<meta name="theme-color" content="#0057b8">
 <title>Ngọc Trần</title>
 <link rel="icon" href="anh/logo/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="anh/logo/logo-iphone.png">
@@ -20,25 +20,27 @@
 
 <div id="bia">
   <header class="wrap">
-    <img src="anh/logo/logo.svg" alt="" width="44" height="44">
-    <div>
-      <h1><a id="ten" href="./"></a></h1>
-      <p id="cau-gioi-thieu"></p>
-    </div>
-    <a id="lien-he" class="button light" target="_blank" rel="noopener" hidden>Liên hệ</a>
+    <img src="anh/logo/logo.svg" alt="" width="48" height="48">
+    <h1><a id="ten" href="./"></a></h1>
+    <a id="lien-he" class="button" target="_blank" rel="noopener" hidden>Liên hệ</a>
   </header>
-  <div id="noi-bat"></div>
-</div>
-
-<div id="trang">
-  <nav aria-label="Các mục"><div id="menu" class="wrap"></div></nav>
-  <div id="thanh" class="wrap">
-    <div id="loc" role="group" aria-label="Lọc theo máy"></div>
+  <div class="wrap mo-dau">
+    <p id="cau-gioi-thieu" class="ten-lon"></p>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20"/></svg>
       <input id="tim" type="search" placeholder="Tìm game, app, mod" aria-label="Tìm game, app, mod">
     </label>
   </div>
+  <svg class="song" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70C240 10 480 10 720 70S1200 130 1440 70 1920 10 2160 70 2640 130 2880 70V160H0Z"/>
+    <path d="M0 95C240 150 480 150 720 95S1200 40 1440 95 1920 150 2160 95 2640 40 2880 95V160H0Z"/>
+    <path d="M0 125C240 95 480 95 720 125S1200 155 1440 125 1920 95 2160 125 2640 155 2880 125V160H0Z"/>
+  </svg>
+</div>
+
+<div id="trang">
+  <nav aria-label="Các mục"><div id="menu" class="wrap"></div></nav>
+  <div id="loc" class="wrap" role="group" aria-label="Lọc theo máy"></div>
   <main id="noi-dung" class="wrap"></main>
 </div>
 

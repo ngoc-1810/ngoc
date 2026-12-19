@@ -1,0 +1,138 @@
+// Computer player. It gives the same orders a person could, through Game.command.
+import { N, UNITS, BUILDINGS, TECHS, WILD, AGES, QUEUE_MAX, refuse, shoreFits } from './rules.js';
+
+// By level: villagers wanted, soldiers in a wave, ticks between two thoughts about money, sides of the army.
+const LEVEL = [
+  { folk: [10, 13, 16, 18], wave: 6, pause: 6, calm: 5400 },
+  { folk: [13, 18, 22, 24], wave: 10, pause: 3, calm: 3000 },
+  { folk: [15, 22, 26, 28], wave: 14, pause: 1, calm: 1800 },
+];
+// Share of the villagers on each good, by age.
+const JOBS = [{ f: 0.6, w: 0.4 }, { f: 0.5, w: 0.35, g: 0.05, s: 0.1 }, { f: 0.45, w: 0.25, g: 0.25, s: 0.05 }, { f: 0.4, w: 0.25, g: 0.3, s: 0.05 }];
+const FROM = { f: ['berry', 'meat', 'farm', 'gazelle'], w: ['tree'], g: ['gold'], s: ['stone'] };
+const PLAN = [['barracks', 'pit', 'granary'], ['market', 'range', 'stable'], ['gov', 'temple', 'academy', 'siege'], []];
+
+export function think(g, p, level) {
+  const me = g.players[p], { folk, wave, pause, calm } = LEVEL[level];
+  if (me.mind.next > g.tick) return;
+  me.mind.next = g.tick + pause * 10;
+  const order = m => g.command(p, m);
+  const units = [...g.units.values()].filter(u => u.o === p), blds = [...g.blds.values()].filter(b => b.o === p);
+  const men = units.filter(u => u.t === 'villager'), tc = blds.find(b => b.t === 'tc' && b.p === 1) || blds.find(b => b.t !== 'farm');
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), near = (list, to) => list.reduce((a, b) => (a && dist(a, to) <= dist(b, to) ? a : b), null);
+  const can = t => !refuse(t, me, g.finished(p)), have = t => blds.filter(b => b.t === t).length;
+  if (!tc) return;
+
+  // ---------- defence ----------
+  const army = units.filter(u => u.t !== 'villager' && UNITS[u.t].atk && !UNITS[u.t].sea), navy = units.filter(u => UNITS[u.t].sea && UNITS[u.t].atk);
+  const rivals = [...g.units.values(), ...g.blds.values()].filter(e => e.o !== WILD && e.t !== 'artifact' && !g.allied(e.o, p));
+  const raid = rivals.filter(e => !e.w && dist(e, tc) < 14 && g.sees(p, e));
+  if (raid.length) {
+    const help = army.length ? army : men.slice(0, 5);
+    order({ c: 'act', ids: help.filter(u => u.order?.k !== 'attack').map(u => u.id), id: near(raid, tc).id, x: tc.x, y: tc.y });
+  }
+
+  // ---------- buildings ----------
+  // First free place close to a point, with a lane left open around it.
+  const site = (t, to) => {
+    const w = BUILDINGS[t].w, room = t === 'farm' ? 0 : 1;
+    for (let r = 2; r < 16; r++)
+      for (let k = 0; k < 8 * r; k++) {
+        const a = k < 2 * r ? -r + k : k < 4 * r ? r : k < 6 * r ? r - (k - 4 * r) : -r, b = k < 2 * r ? -r : k < 4 * r ? -r + (k - 2 * r) : k < 6 * r ? r : r - (k - 6 * r);
+        const x = Math.floor(to.x) + a, y = Math.floor(to.y) + b;
+        let ok = x > 0 && y > 0 && x + w < N && y + w < N && shoreFits(g.water, t, x, y);
+        for (let j = y - room; ok && j < y + w + room; j++)
+          for (let i = x - room; ok && i < x + w + room; i++) ok = !g.grid[j * N + i] && !!me.seen[j * N + i];
+        if (ok) return { x, y };
+      }
+    return null;
+  };
+  const raise = (t, to = tc) => {
+    if (!can(t)) return false;
+    const at = site(t, to), crew = at && near(men.filter(u => u.order?.k !== 'build'), at);
+    if (!crew) return to !== tc && raise(t);
+    order({ c: 'build', t, ids: [crew.id], ...at });
+    return true;
+  };
+  for (const b of blds.filter(v => v.p < 1 && !men.some(u => u.order?.id === v.id))) { // abandoned foundations
+    const u = near(men.filter(v => v.order?.k !== 'build'), b);
+    if (u) order({ c: 'act', ids: [u.id], id: b.id, x: b.x, y: b.y });
+  }
+  const open = blds.filter(b => b.p < 1).length, missing = PLAN.slice(0, me.age + 1).flat().find(t => !have(t) && can(t));
+  const known = t => [...g.res.values()].filter(r => r.t === t && me.seen[r.y * N + r.x]);
+  if (me.cap - me.pop < 3 + me.age && me.cap < 50 && !blds.some(b => b.t === 'house' && b.p < 1)) raise('house');
+  else if (open < 2) {
+    const berry = near(known('berry'), tc), wood = near(known('tree'), tc), gold = near(known('gold'), tc);
+    const farms = have('farm'), drop = good => blds.filter(b => BUILDINGS[b.t].drop?.includes(good));
+    const wet = g.setup.map !== 'land' && !have('dock') && me.seen.reduce((best, v, i) => { const e = { x: i % N, y: Math.floor(i / N) }; return v && g.water[i] && (!best || dist(e, tc) < dist(best, tc)) ? e : best; }, null);
+    const distant = (to, good) => to && Math.min(...drop(good).map(b => dist(b, to))) > 7;
+    const place = { granary: berry, pit: wood }[missing];
+    if (missing && raise(missing, place || tc)) return;
+    if (wet && raise('dock', wet)) return;
+    if (farms < Math.ceil(men.length * JOBS[me.age].f) - (berry ? 5 : 0) && raise('farm', blds.find(b => b.t === 'granary') || tc)) return;
+    if (distant(wood, 'w')) raise('pit', wood);
+    else if (me.age && distant(gold, 'g')) raise('pit', gold);
+    else if (me.age && me.w > 400 && have('barracks') < 2 + level) raise('barracks');
+    else if (level === 2 && me.age === 3 && can('wonder') && me.f > 1500) raise('wonder');
+  }
+
+  // ---------- villagers ----------
+  const share = Object.fromEntries(Object.entries(JOBS[me.age]).map(([k, v]) => [k, me[k] > 700 ? v / 4 : v])), busy = { f: 0, w: 0, g: 0, s: 0 };
+  for (const u of men) for (const k in FROM) if (u.order?.k === 'gather' && FROM[k].includes(u.order.t)) busy[k]++;
+  for (const u of men) if (u.order?.prey) busy.f++;
+  const taken = new Set(men.map(u => u.order?.id));
+  const send = u => {
+    for (const k of Object.keys(share).sort((a, b) => busy[a] / share[a] - busy[b] / share[b])) {
+      const spots = FROM[k].flatMap(t => (t === 'farm' ? blds.filter(b => b.t === 'farm' && b.p === 1 && !taken.has(b.id)) 
+        : t === 'gazelle' ? [...g.units.values()].filter(a => a.t === t && g.sees(p, a) && !me.age) : known(t)));
+      const to = near(spots.filter(s => dist(s, tc) < 30), u);
+      if (!to) continue;
+      order({ c: 'act', ids: [u.id], id: to.id, x: to.x, y: to.y });
+      taken.add(to.id);
+      busy[k]++;
+      return;
+    }
+  };
+  for (const u of men.filter(v => !v.order)) send(u);
+  // Once in a while move one worker from the fullest job to the emptiest.
+  if (g.tick % 200 < pause * 10 && men.length > 6) {
+    const over = Object.keys(busy).sort((a, b) => busy[b] - (share[b] || 0) * men.length - busy[a] + (share[a] || 0) * men.length)[0];
+    const u = men.find(v => v.order?.k === 'gather' && FROM[over].includes(v.order.t) && v.cn < 2);
+    if (u) send(u);
+  }
+
+  // ---------- money: villagers, then the next age, then upgrades and soldiers ----------
+  const done = blds.filter(b => b.p === 1 && b.queue.length < (level ? 2 : 1) && b.queue.length < QUEUE_MAX);
+  const ageing = blds.some(b => b.queue.includes('age')), aim = AGES[me.age + 1];
+  const saving = aim && !ageing && !missing && men.length >= folk[me.age] * 0.7 && me.age < 1 + level;
+  for (const b of done) {
+    if (b.t === 'tc' && !ageing) {
+      if (men.length >= folk[me.age] * 0.7 && me.age < 2 + level && can('age')) { order({ c: 'train', id: b.id, t: 'age' }); continue; }
+      if (men.length < folk[me.age] && can('villager') && !b.queue.length) { order({ c: 'train', id: b.id, t: 'villager' }); continue; }
+    }
+    if (saving && !raid.length) continue; // keep the food for the next age
+    const tech = Object.keys(TECHS).find(t => TECHS[t].at === b.t && can(t) && Object.entries(TECHS[t].cost).every(([k, n]) => me[k] > n * (3 - level * 0.5)));
+    if (tech && (level || g.rnd(4) === 0)) { order({ c: 'train', id: b.id, t: tech }); continue; }
+    const fish = units.filter(u => u.t === 'fishboat').length;
+    const kinds = Object.keys(UNITS).filter(t => UNITS[t].from === b.t && can(t) && (t === 'fishboat' ? fish < 3 : UNITS[t].atk && t !== 'villager' && t !== 'scout'));
+    // The last kinds are the strongest.
+    const cap = me.age ? 50 : raid.length ? 8 : 2;
+    if (kinds.length && army.length < cap && army.length + navy.length < 50 - folk[me.age]) order({ c: 'train', id: b.id, t: kinds[Math.max(g.rnd(kinds.length), g.rnd(kinds.length))] });
+  }
+
+  // ---------- fishing and attacks ----------
+  for (const u of units.filter(v => v.t === 'fishboat' && !v.order)) {
+    const to = near(known('fish'), u);
+    if (to) order({ c: 'act', ids: [u.id], id: to.id, x: to.x, y: to.y });
+  }
+  // shortcut: on islands only ships attack, teach it transports when people ask for a stronger sea game
+  const go = (list, size) => {
+    const idle = list.filter(u => !u.order);
+    if (idle.length < size || g.tick < calm) return;
+    const to = near(rivals.filter(e => e.w && e.t !== 'wall'), idle[0]) || near(rivals, idle[0]);
+    if (to) order({ c: 'act', ids: idle.map(u => u.id), id: to.id, x: to.x, y: to.y });
+  };
+  if (!raid.length && g.setup.map !== 'islands') go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
+  me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
+  go(navy, 3);
+}

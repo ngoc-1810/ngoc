@@ -40,8 +40,13 @@ body:not(.gara) #hud { display: block; }
 #hang small { font-size: 1.5rem; }
 #gio { left: 1.25rem; top: calc(var(--tren) + 3.25rem); font-weight: 600; font-variant-numeric: tabular-nums; }
 #ban-do { right: 1.25rem; top: var(--tren); width: 9.5rem; height: 9.5rem; border: 2px solid var(--vien); border-radius: 50%; background: var(--nen); }
-#goc-trai { left: 1.25rem; bottom: 1.25rem; display: flex; gap: .5rem; }
-#goc-trai button { background: var(--nen); }
+#cum-nut { left: 1.25rem; bottom: 1.25rem; display: grid; gap: .25rem; padding: .375rem; border: 1px solid var(--vien); border-radius: .875rem; background: var(--nen); }
+#goc-trai, #tin-hieu { display: flex; gap: .25rem; }
+#cum-nut button { flex: 1 0 auto; min-height: 2.5rem; padding: .25rem .625rem; font-size: .875rem; }
+#phim-lai { right: 1.25rem; bottom: 1.25rem; padding: .625rem .875rem; border: 1px solid var(--vien); border-radius: .875rem; background: var(--nen); font-size: .875rem; }
+#phim-lai summary { cursor: pointer; font-weight: 600; }
+#phim-lai div { display: grid; grid-template-columns: auto auto; gap: .5rem 1.25rem; margin-top: .625rem; }
+body:not(.co-con) .p-con, body:not(.co-tro) .p-tro, body[data-lai="auto"] .p-so { display: none; }
 .tu-do #hang, .tay-ga [data-phim="len"], .tay-ga [data-phim="ve"] { display: none; }
 .tu-do #gio { top: var(--tren); font-size: 1.25rem; }
 #lon { inset: 26% 0 auto; text-align: center; font: 700 clamp(3rem, 12vw, 7rem)/1 var(--so); pointer-events: none; }
@@ -64,6 +69,20 @@ dl { margin-block: 1rem 1.25rem; }
 dl div { display: flex; justify-content: space-between; gap: 1rem; padding-block: .5rem; border-top: 1px solid var(--vien); }
 dt { color: var(--mo); }
 dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+#huong-dan { width: min(44rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); box-sizing: border-box; overflow: auto; }
+#huong-dan h2 { margin: 0 0 .5rem; }
+#huong-dan dl { columns: 17rem 2; column-gap: 2rem; }
+#huong-dan dl div { break-inside: avoid; padding-block: .375rem; }
+#huong-dan dd { text-align: right; }
+#huong-dan form { position: sticky; bottom: -1.5rem; padding-block: .75rem; background: #08243a; }
+#huong-dan .chinh { width: 100%; }
+#huong-dan .dien-thoai { display: none; }
+@media (pointer: coarse) {
+  #huong-dan .may-tinh { display: none; }
+  #huong-dan .dien-thoai { display: block; }
+  #mo-huong-dan span { display: none; }
+  #mo-huong-dan::after { content: "?"; }
+}
 #ket-qua > div { display: flex; gap: .75rem; }
 #ket-qua button { flex: 1; }
 #the-gioi { width: min(64rem, calc(100% - 1.5rem)); height: min(48rem, calc(100% - 1.5rem)); max-height: none; padding: 1rem; }
@@ -89,7 +108,7 @@ dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   #nut [data-phim="keo"] { left: var(--t); bottom: calc(var(--d) + 4.75rem); }
   #nut [data-phim="len"] { right: var(--p); bottom: calc(var(--d) + 7rem); }
   #nut [data-phim="ve"] { right: calc(var(--p) + 5rem); bottom: calc(var(--d) + 4.75rem); }
-  #goc-trai { bottom: auto; top: calc(var(--tren) + 5.25rem); }
+  #phim-lai { display: none; }
   #ban-do { width: 6.5rem; height: 6.5rem; right: 1rem; }
   #dong-ho { width: 8.5rem; height: 8.5rem; right: 1rem; bottom: auto; top: calc(var(--tren) + 7.25rem); }
   #toc { font-size: 3rem; }
@@ -109,11 +128,11 @@ dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   #lon { top: 32%; }
 }
 
-#goc-trai #camera{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#goc-trai #camera{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 #camera svg{color:var(--bien)}
 @media(pointer:coarse){
- #goc-trai{gap:4px;left:10px}
- #goc-trai button{font-size:12px;padding-inline:8px}
+ #cum-nut{left:10px;bottom:auto}
+ #cum-nut button{font-size:12px;padding-inline:8px}
  #goc-trai #camera{gap:3px}
 }
 @media(pointer:coarse) and (max-width:370px){
@@ -121,9 +140,40 @@ dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
  #hud #pho{max-width:115px}
 }
 .tren-xe #dong-ho{display:none}
-@media(pointer:coarse) and (orientation:portrait){
- .tren-xe #nhac{bottom:auto;top:calc(var(--tren) + 8.6rem);font-size:.8125rem}
-}
 @media(pointer:fine){
- .tren-xe #nhac{bottom:auto;top:calc(var(--tren) + 3rem)}
+ body.tren-xe:not(.gara) #nhac{bottom:auto;top:calc(var(--tren) + 3rem)}
+}
+
+/* Bảng LCD mới không chồng đồng hồ tròn cũ. */
+body:not(.gara) #dong-ho { display:none; }
+body:not(.gara) #nhac { bottom: 7.4rem; }
+.duong-uot #man { filter:saturate(.79) contrast(.97); }
+#tuy-chon-hinh .mo-phong-mat-duong { display:block; margin:.6rem 0; }
+@media(pointer:coarse){
+ #nut { --w:clamp(2.85rem,14vw,4.4rem); --h:clamp(2.8rem,9vh,3.6rem); --g:.30rem; }
+ #nut button { width:var(--w); height:var(--h); border-radius:.65rem; padding:0 .18rem; line-height:1.04; font-size:.69rem; }
+ #nut [data-phim="trai"] { left:var(--t); bottom:var(--d); }
+ #nut [data-phim="phai"] { left:calc(var(--t) + var(--w) + var(--g)); bottom:var(--d); }
+ #nut [data-phim="net"] { left:calc(var(--t) + var(--w) + var(--g)); bottom:calc(var(--d) + var(--h) + var(--g)); }
+ #nut [data-phim="keo"] { left:var(--t); bottom:calc(var(--d) + var(--h) + var(--g)); }
+ #nut [data-phim="clutch"] { left:var(--t); width:calc(2 * var(--w) + var(--g)); bottom:calc(var(--d) + 2 * (var(--h) + var(--g))); }
+ #nut [data-phim="ga"] { right:var(--p); bottom:var(--d); height:calc(2 * var(--h) + var(--g)); }
+ #nut [data-phim="phanhSau"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:var(--d); }
+ #nut [data-phim="phanhTruoc"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:calc(var(--d) + var(--h) + var(--g)); }
+ #nut [data-phim="ve"] { right:calc(var(--p) + var(--w) + var(--g)); bottom:calc(var(--d) + 2 * (var(--h) + var(--g))); }
+ #nut [data-phim="len"] { right:var(--p); bottom:calc(var(--d) + 2 * (var(--h) + var(--g))); }
+ body[data-lai="auto"] #nut [data-phim="ve"],body[data-lai="auto"] #nut [data-phim="len"],
+ body:not(.co-con) #nut [data-phim="clutch"] { display:none; }
+ body:not(.gara) #nhac { bottom:calc(max(1.25rem, env(safe-area-inset-bottom)) + 12rem); }
+ #cum-nut { top:calc(var(--tren) + 8.4rem); }
+}
+@media(pointer:coarse) and (orientation:landscape){
+ #che-do { display:none; }
+ #nut { --h:clamp(2rem,12vh,3.5rem); }
+ body:not(.gara) #nhac { bottom:auto; top:calc(var(--tren) + 7.4rem); }
+ #cum-nut { top:calc(var(--tren) + 4.4rem); }
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-width:740px){
+ #cum-nut button{font-size:11px;padding-inline:5px}
+ body:not(.gara) #nhac { max-width:13rem; box-sizing:border-box; padding:.3rem .5rem; font-size:.75rem; }
 }
