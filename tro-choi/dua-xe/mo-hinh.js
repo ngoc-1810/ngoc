@@ -7,9 +7,10 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   const g = new THREE.Group(), V = (x, y, z = 0) => new THREE.Vector3(x, y, z), R = xe.banh / (xe.to || 1), TRUC = 1.22, ct = xe.con, ga = !!xe.cvt, pkl = xe.dang === "pkl", tran = xe.dang === "tran", to = xe.nhom === "Cao cấp" && xe.nang > 160;
   const them = (geo, m, cha = g) => { const o = new THREE.Mesh(geo, m); cha.add(o); return o; };
   const canTay = []; let canChan = null, banChan = null;
-  const hinh = (diem, day, m, bo = .02, cha = g) => {
-    const s = new THREE.Shape(diem.map(([x, y]) => new THREE.Vector2(x, y)));
-    return them(new THREE.ExtrudeGeometry(s, { depth: day, bevelSize: bo, bevelThickness: bo * 1.6, bevelSegments: 3, curveSegments: 4 }).translate(0, 0, -day / 2), m, cha);
+  const hinh = (diem, day, m, bo = .02, cha = g, tron = false) => {
+    const v = diem.map(([x, y]) => new THREE.Vector2(x, y)), s = new THREE.Shape();
+    if (tron) { s.moveTo(v[0].x, v[0].y); s.splineThru([...v.slice(1), v[0]]); } else s.setFromPoints(v); // tron: viền cong mềm như nhựa đúc
+    return them(new THREE.ExtrudeGeometry(s, { depth: day, bevelSize: bo, bevelThickness: bo * 1.6, bevelSegments: tron ? 6 : 3, curveSegments: tron ? 24 : 4 }).translate(0, 0, -day / 2), m, cha);
   };
   const ong = (a, b, r, m, cha = g, r2 = r) => { const d = b.clone().sub(a), o = them(new THREE.CylinderGeometry(r2, r, d.length(), 12), m, cha); o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return o; };
   const khop = (a, b, r, m, cha, r2 = r) => { ong(a, b, r, m, cha, r2); for (const [p, q] of [[a, r], [b, r2]]) them(new THREE.SphereGeometry(q, 12, 10), m, cha).position.copy(p); };
@@ -181,12 +182,12 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   // Dàn nhựa
   if (ga) { // xe ga: sàn để chân phẳng, yếm trước, cốp dưới yên
     const sh = xe.dang === "sh";
-    hinh(sh ? [[-.4, .74], [-.3, .84], [.1, .8], [.36, .76], [.42, .6], [.38, .4], [.2, .4], [-.02, .5], [-.22, .6]] : [[-.42, .84], [-.3, .88], [.08, .79], [.36, .74], [.43, .58], [.38, .38], [.18, .4], [-.04, .54], [-.26, .7]], .25, son, .045);
+    hinh(sh ? [[-.4, .74], [-.3, .84], [.1, .8], [.36, .76], [.42, .6], [.38, .4], [.2, .4], [-.02, .5], [-.22, .6]] : [[-.42, .84], [-.3, .88], [.08, .79], [.36, .74], [.43, .58], [.38, .38], [.18, .4], [-.04, .54], [-.26, .7]], .15, son, .075, g, true);
     hinh([[-.2, .64], [.05, .52], [.24, .4], [.4, .36], [.42, .46], [.22, .52], [.04, .62], [-.14, .7]], .33, den, .012);
     hinh(sh ? [[-.36, .85], [-.32, .91], [-.02, .91], [.06, .87], [.34, .87], [.44, .81], [.42, .76], [.1, .8]] : [[-.36, .89], [-.3, .96], [-.02, .93], [.06, .87], [.34, .86], [.44, .8], [.42, .75], [.08, .8]], .22, da, .03);
     hinh([[.34, .27], [.86, .27], [.92, .34], [.84, .37], [.4, .37]], .28, den, .02);
     hinh([[.32, .24], [.84, .24], [.95, .36], [.9, .37], [.8, .3], [.34, .32]], .34, son, .02);
-    hinh([[.84, .28], [.94, .32], [1.06, .56], [1.1, .78], [1.03, .98], [.95, 1.0], [.99, .78], [.94, .56], [.82, .38]], sh ? .33 : .3, son, .045);
+    hinh([[.84, .28], [.94, .32], [1.06, .56], [1.1, .78], [1.03, .98], [.95, 1.0], [.99, .78], [.94, .56], [.82, .38]], sh ? .24 : .21, son, .06, g, true);
     hinh([[.8, .36], [.9, .54], [.95, .78], [.91, .98], [.87, .96], [.9, .78], [.85, .56], [.76, .38]], .34, den, .02);
     if (sh) {
       hinh([[.86, 1.02], [1.02, .98], [1.08, 1.06], [1.02, 1.16], [.9, 1.18]], .2, son, .04);
