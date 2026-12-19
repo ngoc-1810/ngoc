@@ -154,6 +154,13 @@ export class Game {
       const tc = this.raise(o, 'tc', x - 1, y - 1);
       tc.p = 1;
       tc.hp = this.st(o, 'tc').hp;
+      if (mode === 'outpost') {
+        // The four tiles to the west are inside the clear starting area.
+        const house = this.raise(o, 'house', x - 4, y - 1);
+        house.p = 1;
+        house.hp = this.st(o, 'house').hp;
+        ['clubman', 'clubman', 'bowman', 'scout'].forEach((type, i) => this.spawn(o, type, tc, i + 3));
+      }
       for (let i = 0; i < 3; i++) this.spawn(o, 'villager', tc, i);
     });
     // Herds near the homes, dangerous animals and artifacts further out.
@@ -215,7 +222,15 @@ export class Game {
   }
 
   spawn(o, t, b, skip) {
-    return this.born(o, t, ...this.beside(b, skip, UNITS[t].sea));
+    const u = this.born(o, t, ...this.beside(b, skip, UNITS[t].sea));
+    if (b.rally) {
+      const { x, y, id } = b.rally;
+      const source = this.res.get(id);
+      if (source && (source.t === 'fish' ? t === 'fishboat' : t === 'villager')) {
+        this.give(u, { k: 'gather', id, t: source.t, x: source.x, y: source.y });
+      } else this.march([u], x, y);
+    }
+    return u;
   }
 
   born(o, t, x, y) {
@@ -617,12 +632,19 @@ export class Game {
         const e = nearest(this.units.values(), u.x, u.y, v => v.o !== WILD && v.t !== 'artifact' && !afloat(v), 4);
         if (e) this.give(u, { k: 'attack', id: e.id });
       }
+      // A temporary fight keeps the destination. A new explicit order replaces both.
+      if (o?.advance && this.tick >= u.nap && (this.tick + u.id) % 4 === 0) {
+        const enemy = this.foe(u, this.st(u.o, u.t).los);
+        if (enemy) this.give(u, { k: 'attack', id: enemy.id, auto: true, resume: o });
+      }
       // Idle soldiers look for a fight, and leave a building alone when someone shows up.
       if (u.o !== WILD && u.t !== 'villager' && this.st(u.o, u.t).atk && this.tick >= u.nap && (this.tick + u.id) % 5 === 0 && (!o || (o.auto && this.blds.has(o.id)))) {
         const e = this.foe(u, this.st(u.o, u.t).los);
-        if (e && (!o || !e.w)) this.give(u, { k: 'attack', id: e.id, auto: true });
+        if (e && (!o || !e.w)) this.give(u, { k: 'attack', id: e.id, auto: true, resume: o?.resume });
       }
-      if (u.order) this[u.order.k](u, u.order, dt);
+      const current = u.order;
+      if (current) this[current.k](u, current, dt);
+      if (!u.order && current?.resume) this.give(u, current.resume);
     }
     this.spread();
     this.look();
@@ -698,10 +720,17 @@ export class Game {
     const tile = v => Math.min(N - 1, Math.max(0, Math.floor(v)));
     const placed = Number.isFinite(m.x) && Number.isFinite(m.y), x = tile(m.x), y = tile(m.y);
 
-    if (m.c === 'move' && placed) {
+    if (m.c === 'rally') {
+      if (own?.o !== p || !own.w || own.p !== 1 || !Object.values(UNITS).some(d => d.from === own.t)) return;
+      if (m.clear) { delete own.rally; return; }
+      if (!placed) return;
+      const source = this.res.get(m.source);
+      own.rally = { x, y };
+      if (source && this.sees(p, source)) own.rally.id = source.id;
+    } else if (m.c === 'move' && placed) {
       const ashore = u => u.cargo.length && !this.water[idx(x, y)]; // a loaded transport sent to land unloads there
       for (const u of mine.filter(ashore)) this.give(u, { k: 'land', x: x + 0.5, y: y + 0.5, w: 0 });
-      this.march(mine.filter(u => !ashore(u)), x, y);
+      this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true);
     }
     else if (m.c === 'act' && placed) {
       const t = this.get(m.id);
@@ -759,17 +788,39 @@ export class Game {
   }
 
   // Send each unit to its own tile around the point.
-  march(all, x, y) {
-    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea);
+  march(all, x, y, shape, advance) {
+    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance);
   }
 
-  line(list, x, y, sea) {
-    const spots = [];
+  line(list, x, y, sea, shape, advance) {
+    if (!list.length) return;
+    const spots = [], used = new Set();
+    const add = (a, b) => {
+      if (this.open(a, b, sea) && !used.has(idx(a, b))) {
+        used.add(idx(a, b));
+        spots.push([a + 0.5, b + 0.5]);
+      }
+    };
+    // Face the direction of travel. Ranged units take the rear ranks.
+    if (list.length > 1 && (shape === 'line' || shape === 'loose')) {
+      const dx = x - list.reduce((n,u) => n + u.x, 0) / list.length;
+      const dy = y - list.reduce((n,u) => n + u.y, 0) / list.length;
+      const horizontal = Math.abs(dx) >= Math.abs(dy);
+      const sign = Math.sign(horizontal ? dx : dy) || 1;
+      const width = Math.min(10, Math.ceil(Math.sqrt(list.length * (shape === 'line' ? 3 : 1))));
+      const spacing = shape === 'loose' ? 2 : 1;
+      list.sort((a,b) => (this.st(a.o,a.t).range || 0) - (this.st(b.o,b.t).range || 0));
+      for (let i = 0; i < list.length; i++) {
+        const side = (i % width - Math.floor(width / 2)) * spacing;
+        const back = -Math.floor(i / width) * spacing * sign;
+        add(x + (horizontal ? back : side), y + (horizontal ? side : back));
+      }
+    }
     for (let r = 0; r < N && spots.length < list.length; r++)
       for (let b = y - r; b <= y + r; b++)
         for (let a = x - r; a <= x + r; a++)
-          if (Math.max(Math.abs(a - x), Math.abs(b - y)) === r && this.open(a, b, sea)) spots.push([a + 0.5, b + 0.5]);
-    list.forEach((u, i) => { if (spots[i]) this.give(u, { k: 'move', x: spots[i][0], y: spots[i][1], w: 0 }); });
+          if (Math.max(Math.abs(a - x), Math.abs(b - y)) === r) add(a, b);
+    list.forEach((u, i) => { if (spots[i]) this.give(u, { k: 'move', advance: !!(advance && u.t !== 'villager' && this.st(u.o,u.t).atk), x: spots[i][0], y: spots[i][1], w: 0 }); });
   }
 
   // ---------- what one player is allowed to know ----------
@@ -796,11 +847,11 @@ export class Game {
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
       u: show(this.units).map(u => ({
         id: u.id, o: u.o, t: u.t, x: round(u.x), y: round(u.y), hp: Math.ceil(u.hp), m: Math.ceil(this.st(u.o, u.t).hp), a: u.act, f: u.f, ...far(u),
-        ...(u.o === p && { c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
+        ...(u.o === p && { ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
       })),
       b: show(this.blds).map(b => ({
         id: b.id, o: b.o, t: b.t, x: b.x, y: b.y, hp: Math.ceil(b.hp), m: Math.ceil(this.st(b.o, b.t).hp), p: Math.floor(b.p * 100) / 100, ...far(b),
-        ...(b.o === p && { q: b.queue, qt: round(b.qt), n: b.n && Math.ceil(b.n) }),
+        ...(b.o === p && { rally: b.rally, q: b.queue, qt: round(b.qt), n: b.n && Math.ceil(b.n) }),
       })),
       r,
       e: this.events.filter(e => e.o === p || e.to === p || me.vis[idx(e.x, e.y)] || (e.k === 'shot' && me.vis[idx(e.tx, e.ty)])),

@@ -11,7 +11,9 @@ themMuc({
     moTa: "Khai thác, xây làng, đi từ đời Đồ Đá lên đời Đồ Sắt rồi dẫn quân đi đánh. Có 16 dân tộc, thuyền chiến và 3 mức máy. Cần máy tính có chuột.",
     anhThem: ["co-chien-danh.jpg", "co-chien-bien.jpg"],
     cachLam: [
-      "Bấm Chơi với máy, chọn bản đồ và độ khó, rồi bấm Bắt đầu.",
+      "Chọn Chơi với máy hoặc Tạo phòng mời bạn. Chọn kiểu Tiền đồn để có sẵn bốn quân chiến đấu.",
+      "F2 chọn toàn quân. Chọn đội hình, nhấn A rồi bấm vào đích để vừa đi vừa đánh. X dừng quân, Space xem nơi vừa báo động.",
+      "Chọn nhà chính, nhấp phải lên cây hoặc mỏ để dân mới tự đi khai thác. Chọn trại lính và nhấp phải để đặt cờ tập kết.",
       "Bấm nhà chính để tạo thêm dân. Chọn dân, bấm chuột phải vào bụi quả, cây, mỏ để khai thác.",
       "Xây thêm nhà ở khi hết chỗ, xây nhà lính để luyện quân, lên đời ở nhà chính.",
       "Bấm Lưu thì lần sau mở lại đúng link đó để chơi tiếp, trên cùng trình duyệt.",

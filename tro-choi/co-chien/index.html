@@ -35,6 +35,14 @@
   <footer id="panel" hidden>
     <section id="info" aria-label="Đang chọn"></section>
     <section id="cmds" aria-label="Lệnh">
+      <div id="tactics" hidden>
+        <button id="advance" title="Vừa tiến vừa đánh (A)">⚔ Tiến công <kbd>A</kbd></button>
+        <button id="halt">Dừng <kbd>X</kbd></button>
+        <select id="shape" aria-label="Đội hình">
+          <option value="compact">Cụm sát</option><option value="line">Hàng ngang</option><option value="loose">Giãn cách</option>
+        </select>
+      </div>
+      <div id="rally" hidden>⚑ Chuột phải đặt cờ tập kết <button id="clear-flag">Bỏ cờ</button></div>
       <div id="buttons"></div>
       <p id="hint"></p>
     </section>
@@ -64,6 +72,7 @@
         <input id="link" readonly aria-label="Link phòng">
         <button id="copy">Chép link mời</button>
       </div>
+      <p class="outpost-tip">Tiền đồn · Khởi đầu với 3 dân, 2 lính chùy, 1 cung thủ và 1 ngựa do thám.</p>
       <table id="seats"></table>
       <div class="row">
         <label>Bản đồ <select id="map-kind"></select></label>
@@ -81,6 +90,8 @@
       <summary>Cách chơi</summary>
       <ul>
         <li><b>Chuột trái</b>: chọn, kéo để chọn nhiều, nhấp đúp để chọn cùng loại.</li>
+        <li><b>F2</b> chọn toàn quân. Bấm <b>A</b> rồi nhấp điểm đến để đánh dọc đường. <b>X</b> dừng, <b>Space</b> xem nơi bị đánh.</li>
+        <li>Chọn nhà tạo quân rồi nhấp phải đặt cờ. Đặt cờ nhà chính vào cây hoặc mỏ để dân mới tự làm việc.</li>
         <li><b>Chuột phải</b>: đi, khai thác, xây tiếp, đánh.</li>
         <li><b>Phím mũi tên</b> hoặc đưa chuột ra mép: cuộn màn hình. <b>Lăn chuột</b>: phóng to, thu nhỏ.</li>
         <li><b>H</b>: về nhà chính. <b>Dấu chấm</b>: dân rảnh. <b>X</b>: dừng. <b>Delete</b>: phá bỏ.</li>

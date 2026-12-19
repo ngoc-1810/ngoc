@@ -20,6 +20,7 @@ export const GOODS = { f: 'thức ăn', w: 'gỗ', g: 'vàng', s: 'đá' };
 
 export const MODES = {
   normal: { name: 'Thường', stock: { f: 200, w: 200, g: 0, s: 150 } },
+  outpost: { name: 'Tiền đồn', stock: { f: 350, w: 300, g: 75, s: 150 } },
   rich: { name: 'Nhiều tài nguyên', stock: { f: 1000, w: 1000, g: 500, s: 500 } },
   death: { name: 'Tử chiến', stock: { f: 20000, w: 20000, g: 10000, s: 5000 } },
 };

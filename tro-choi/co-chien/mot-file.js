@@ -23,9 +23,11 @@ const GOODS = { f: 'thức ăn', w: 'gỗ', g: 'vàng', s: 'đá' };
 
 const MODES = {
   normal: { name: 'Thường', stock: { f: 200, w: 200, g: 0, s: 150 } },
+  outpost: { name: 'Tiền đồn', stock: { f: 350, w: 300, g: 75, s: 150 } },
   rich: { name: 'Nhiều tài nguyên', stock: { f: 1000, w: 1000, g: 500, s: 500 } },
   death: { name: 'Tử chiến', stock: { f: 20000, w: 20000, g: 10000, s: 5000 } },
 };
+
 const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo' };
 const LEVELS = ['Máy dễ', 'Máy vừa', 'Máy khó'];
 
@@ -571,6 +573,13 @@ class Game {
       const tc = this.raise(o, 'tc', x - 1, y - 1);
       tc.p = 1;
       tc.hp = this.st(o, 'tc').hp;
+      if (mode === 'outpost') {
+        // The four tiles to the west are inside the clear starting area.
+        const house = this.raise(o, 'house', x - 4, y - 1);
+        house.p = 1;
+        house.hp = this.st(o, 'house').hp;
+        ['clubman', 'clubman', 'bowman', 'scout'].forEach((type, i) => this.spawn(o, type, tc, i + 3));
+      }
       for (let i = 0; i < 3; i++) this.spawn(o, 'villager', tc, i);
     });
     // Herds near the homes, dangerous animals and artifacts further out.
@@ -632,7 +641,15 @@ class Game {
   }
 
   spawn(o, t, b, skip) {
-    return this.born(o, t, ...this.beside(b, skip, UNITS[t].sea));
+    const u = this.born(o, t, ...this.beside(b, skip, UNITS[t].sea));
+    if (b.rally) {
+      const { x, y, id } = b.rally;
+      const source = this.res.get(id);
+      if (source && (source.t === 'fish' ? t === 'fishboat' : t === 'villager')) {
+        this.give(u, { k: 'gather', id, t: source.t, x: source.x, y: source.y });
+      } else this.march([u], x, y);
+    }
+    return u;
   }
 
   born(o, t, x, y) {
@@ -1034,12 +1051,19 @@ class Game {
         const e = nearest(this.units.values(), u.x, u.y, v => v.o !== WILD && v.t !== 'artifact' && !afloat(v), 4);
         if (e) this.give(u, { k: 'attack', id: e.id });
       }
+      // A temporary fight keeps the destination. A new explicit order replaces both.
+      if (o?.advance && this.tick >= u.nap && (this.tick + u.id) % 4 === 0) {
+        const enemy = this.foe(u, this.st(u.o, u.t).los);
+        if (enemy) this.give(u, { k: 'attack', id: enemy.id, auto: true, resume: o });
+      }
       // Idle soldiers look for a fight, and leave a building alone when someone shows up.
       if (u.o !== WILD && u.t !== 'villager' && this.st(u.o, u.t).atk && this.tick >= u.nap && (this.tick + u.id) % 5 === 0 && (!o || (o.auto && this.blds.has(o.id)))) {
         const e = this.foe(u, this.st(u.o, u.t).los);
-        if (e && (!o || !e.w)) this.give(u, { k: 'attack', id: e.id, auto: true });
+        if (e && (!o || !e.w)) this.give(u, { k: 'attack', id: e.id, auto: true, resume: o?.resume });
       }
-      if (u.order) this[u.order.k](u, u.order, dt);
+      const current = u.order;
+      if (current) this[current.k](u, current, dt);
+      if (!u.order && current?.resume) this.give(u, current.resume);
     }
     this.spread();
     this.look();
@@ -1115,10 +1139,17 @@ class Game {
     const tile = v => Math.min(N - 1, Math.max(0, Math.floor(v)));
     const placed = Number.isFinite(m.x) && Number.isFinite(m.y), x = tile(m.x), y = tile(m.y);
 
-    if (m.c === 'move' && placed) {
+    if (m.c === 'rally') {
+      if (own?.o !== p || !own.w || own.p !== 1 || !Object.values(UNITS).some(d => d.from === own.t)) return;
+      if (m.clear) { delete own.rally; return; }
+      if (!placed) return;
+      const source = this.res.get(m.source);
+      own.rally = { x, y };
+      if (source && this.sees(p, source)) own.rally.id = source.id;
+    } else if (m.c === 'move' && placed) {
       const ashore = u => u.cargo.length && !this.water[idx(x, y)]; // a loaded transport sent to land unloads there
       for (const u of mine.filter(ashore)) this.give(u, { k: 'land', x: x + 0.5, y: y + 0.5, w: 0 });
-      this.march(mine.filter(u => !ashore(u)), x, y);
+      this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true);
     }
     else if (m.c === 'act' && placed) {
       const t = this.get(m.id);
@@ -1176,17 +1207,39 @@ class Game {
   }
 
   // Send each unit to its own tile around the point.
-  march(all, x, y) {
-    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea);
+  march(all, x, y, shape, advance) {
+    for (const sea of [false, true]) this.line(all.filter(u => afloat(u) === sea), x, y, sea, shape, advance);
   }
 
-  line(list, x, y, sea) {
-    const spots = [];
+  line(list, x, y, sea, shape, advance) {
+    if (!list.length) return;
+    const spots = [], used = new Set();
+    const add = (a, b) => {
+      if (this.open(a, b, sea) && !used.has(idx(a, b))) {
+        used.add(idx(a, b));
+        spots.push([a + 0.5, b + 0.5]);
+      }
+    };
+    // Face the direction of travel. Ranged units take the rear ranks.
+    if (list.length > 1 && (shape === 'line' || shape === 'loose')) {
+      const dx = x - list.reduce((n,u) => n + u.x, 0) / list.length;
+      const dy = y - list.reduce((n,u) => n + u.y, 0) / list.length;
+      const horizontal = Math.abs(dx) >= Math.abs(dy);
+      const sign = Math.sign(horizontal ? dx : dy) || 1;
+      const width = Math.min(10, Math.ceil(Math.sqrt(list.length * (shape === 'line' ? 3 : 1))));
+      const spacing = shape === 'loose' ? 2 : 1;
+      list.sort((a,b) => (this.st(a.o,a.t).range || 0) - (this.st(b.o,b.t).range || 0));
+      for (let i = 0; i < list.length; i++) {
+        const side = (i % width - Math.floor(width / 2)) * spacing;
+        const back = -Math.floor(i / width) * spacing * sign;
+        add(x + (horizontal ? back : side), y + (horizontal ? side : back));
+      }
+    }
     for (let r = 0; r < N && spots.length < list.length; r++)
       for (let b = y - r; b <= y + r; b++)
         for (let a = x - r; a <= x + r; a++)
-          if (Math.max(Math.abs(a - x), Math.abs(b - y)) === r && this.open(a, b, sea)) spots.push([a + 0.5, b + 0.5]);
-    list.forEach((u, i) => { if (spots[i]) this.give(u, { k: 'move', x: spots[i][0], y: spots[i][1], w: 0 }); });
+          if (Math.max(Math.abs(a - x), Math.abs(b - y)) === r) add(a, b);
+    list.forEach((u, i) => { if (spots[i]) this.give(u, { k: 'move', advance: !!(advance && u.t !== 'villager' && this.st(u.o,u.t).atk), x: spots[i][0], y: spots[i][1], w: 0 }); });
   }
 
   // ---------- what one player is allowed to know ----------
@@ -1213,11 +1266,11 @@ class Game {
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
       u: show(this.units).map(u => ({
         id: u.id, o: u.o, t: u.t, x: round(u.x), y: round(u.y), hp: Math.ceil(u.hp), m: Math.ceil(this.st(u.o, u.t).hp), a: u.act, f: u.f, ...far(u),
-        ...(u.o === p && { c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
+        ...(u.o === p && { ...(u.order?.k === 'gather' && { task: u.order.t }), ...((u.order?.advance || u.order?.resume) && { advancing: true }), c: u.ck, n: Math.floor(u.cn), idle: !u.order, ...(u.cargo.length && { load: u.cargo.map(v => v.t) }) }),
       })),
       b: show(this.blds).map(b => ({
         id: b.id, o: b.o, t: b.t, x: b.x, y: b.y, hp: Math.ceil(b.hp), m: Math.ceil(this.st(b.o, b.t).hp), p: Math.floor(b.p * 100) / 100, ...far(b),
-        ...(b.o === p && { q: b.queue, qt: round(b.qt), n: b.n && Math.ceil(b.n) }),
+        ...(b.o === p && { rally: b.rally, q: b.queue, qt: round(b.qt), n: b.n && Math.ceil(b.n) }),
       })),
       r,
       e: this.events.filter(e => e.o === p || e.to === p || me.vis[idx(e.x, e.y)] || (e.k === 'shot' && me.vis[idx(e.tx, e.ty)])),
@@ -2528,6 +2581,7 @@ let players = [], who = [], me = 0, stock = null, live = false, fresh = false, s
 
 // What the player is doing.
 const cam = { x: 0, y: N * 16, z: 1 }, mouse = { x: 0, y: 0, on: false }, held = new Set(), groups = {};
+let advancing = false, lastAlarm = null;
 let sel = [], placing = null, drag = null, fx = [], flash = null, alarmAt = -1e9;
 
 const get = id => units.get(id) || blds.get(id) || res.get(id);
@@ -2577,6 +2631,7 @@ let ws, room = null, token = null, over = false, watching = false, local = false
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 
 async function connect(hello) {
+  $('join').hidden = $('start').hidden = true;
   ws = local ? await (await openLocal()).localSocket(hello.room) : new WebSocket(SERVER);
   ws.onopen = () => send(hello);
   ws.onmessage = e => { const m = JSON.parse(e.data); ON[m.k](m); };
@@ -2597,7 +2652,9 @@ const ON = {
     ({ room, token } = m);
     sessionStorage.setItem(room, token); // per tab, so a reload returns to the same seat
     history.replaceState(null, '', (local ? '#may-' : '#') + room);
-    $('invite').hidden = local;
+    $('join').hidden = true;
+    $('room-number').hidden = $('invite').hidden = local;
+    $('room-code').textContent = room;
     $('link').value = location.href;
     $('start').hidden = true;
     $('chat').hidden = false;
@@ -2647,6 +2704,9 @@ const ON = {
     sel = [];
     fx = [];
     live = fresh = true;
+    aimAttack(false);
+    lastAlarm = null;
+    if (m.mode === 'outpost') toast('Tiền đồn · F2 chọn quân · A tiến công', false, 7000);
     $('lobby').hidden = $('chat').hidden = true;
     $('who').hidden = false;
     $('top').hidden = $('panel').hidden = false;
@@ -2661,6 +2721,7 @@ function fail(text) {
   history.replaceState(null, '', location.pathname);
   $('error').textContent = text;
   $('lobby').hidden = $('start').hidden = false;
+  $('join').hidden = !SERVER;
   $('wait').hidden = $('top').hidden = $('panel').hidden = $('who').hidden = $('chat').hidden = true;
   banner('');
   scenery();
@@ -2677,7 +2738,10 @@ function apply(s) {
   for (const u of s.u) {
     const was = units.get(u.id);
     [u.px, u.py] = was ? pos(was, now) : [u.x, u.y];
-    if (u.o === me && was && u.hp < was.hp) alarm(u);
+    if (was && u.hp < was.hp) {
+      if (u.o === me) alarm(u);
+      fx.push({ k: 'hit', x: u.x, y: u.y, at: now });
+    }
     if (u.o === me && !was && !fresh) SOUND.ready();
     units.set(u.id, u);
   }
@@ -2731,9 +2795,10 @@ const onScreen = e => { const [x, y] = iso(e.x, e.y); return Math.abs(x - cam.x)
 
 function alarm(e) {
   if (onScreen(e) || performance.now() - alarmAt < 8000) return;
+  lastAlarm = iso(e.x, e.y);
   alarmAt = performance.now();
   SOUND.alarm();
-  toast(defOf(e).name + ' đang bị tấn công!', true);
+  toast(defOf(e).name + ' bị đánh! Nhấn Space để xem.', true);
   fx.push({ k: 'ping', x: e.x, y: e.y, at: alarmAt });
 }
 
@@ -2834,9 +2899,20 @@ function drawBuilding(b) {
   if (h > 2) g.drawImage(s.c, 0, (s.c.height * (s.h - h)) / s.h, s.c.width, (s.c.height * h) / s.h, x - s.ax, y - s.ay + s.h - h, s.w, h);
 }
 
-const LASTS = { die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
+const LASTS = { hit: 300, die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
 function drawEffect(e, now) {
   const k = (now - e.at) / LASTS[e.k], [x, y] = iso(e.x, e.y);
+  if (e.k === 'hit') {
+    g.save();
+    g.globalAlpha = 1 - k;
+    g.translate(x, y - 16);
+    for (let i = 0; i < 6; i++) {
+      g.rotate(Math.PI / 3);
+      g.fillStyle = i % 2 ? '#ff8b38' : '#fff7bf';
+      g.fillRect(2 + k * 16, -1, 8 * (1 - k), 2);
+    }
+    g.restore();
+  }
   if (e.k === 'mark') ring(x, y, 18 * (1 - k), e.color);
   if (e.k === 'holy') for (const d of [0, 0.25]) ring(x, y - k * 40, 22 * Math.max(0, 1 - k + d), '#ffe680');
   if (e.k === 'shot') {
@@ -2918,6 +2994,15 @@ function draw(now) {
         g.fill();
       }
       const pace = u.a === 1 ? 1.5 * UNITS[u.t].speed : u.a ? 0.95 : 0.3;
+      if (u.a === 1 && !UNITS[u.t].sea && big > 1) {
+        for (let i = 0; i < 3; i++) {
+          const phase = (now / 460 + i / 3 + u.id * .17) % 1;
+          g.beginPath();
+          g.arc(x - u.f * (6 + phase * 14), y - phase * 5, 2 + phase * 4, 0, 7);
+          g.fillStyle = 'rgba(224,193,131,' + (1 - phase) * .42 + ')';
+          g.fill();
+        }
+      }
       blit(g, unit(u.t, u.o, u.a, Math.floor((now / 1000) * pace * FRAMES + u.id * 3) % FRAMES, u.f), x, y);
     }]);
   }
@@ -2933,6 +3018,32 @@ function draw(now) {
     diamond(0, 0, N, null, '#000'); // hide the thin seam along the edge of the map
   }
 
+  const home = blds.get(sel[0]);
+  if (home?.rally && home.o === me) {
+    const w = BUILDINGS[home.t].w;
+    const [x, y] = iso(home.rally.x + .5, home.rally.y + .5);
+    g.save();
+    g.strokeStyle = '#ffe39a';
+    g.lineWidth = 2;
+    g.setLineDash([6, 6]);
+    g.beginPath();
+    g.moveTo(...iso(home.x + w / 2, home.y + w / 2));
+    g.lineTo(x, y);
+    g.stroke();
+    g.setLineDash([]);
+    g.translate(x, y);
+    g.fillStyle = '#392414';
+    g.fillRect(-2,-44,4,44);
+    g.fillStyle = TEAM[me];
+    g.beginPath();
+    g.moveTo(0,-44);
+    g.lineTo(25,-40 + 2 * Math.sin(now / 160));
+    g.lineTo(0,-28);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
   for (const id of sel) {
     const e = get(id);
     if (!e?.hp) continue;
@@ -3047,6 +3158,21 @@ function hud() {
   $('pop').textContent = `${stock.pop}/${stock.cap}`;
   $('pop').className = stock.pop >= stock.cap && stock.cap < POP_MAX ? 'full' : '';
   $('age').textContent = AGES[stock.age].name;
+  const jobs = { f:0, w:0, g:0, s:0 };
+  for (const u of units.values()) {
+    const resource = RES[u.task]?.gives;
+    if (u.o === me && resource in jobs) jobs[resource]++;
+  }
+  for (const k of 'fwgs') {
+    const label = $(k).parentElement;
+    label.dataset.workers = jobs[k];
+    label.title = GOODS[k] + ' · ' + jobs[k] + ' đang khai thác';
+  }
+  $('tactics').hidden = !hasArmy();
+  if (advancing && $('tactics').hidden) aimAttack(false);
+  $('advance').setAttribute('aria-pressed', String(advancing));
+  $('rally').hidden = !production();
+  $('clear-flag').hidden = !blds.get(sel[0])?.rally;
   const idle = idlers().length;
   $('idle').textContent = 'Dân rảnh: ' + idle;
   $('idle').className = idle ? 'some' : '';
@@ -3067,6 +3193,7 @@ function hud() {
   $('work').hidden = !(e.p < 1 || now);
   $('work').value = e.p < 1 ? e.p : now ? e.qt / time : 0;
   $('more').textContent = [
+    e.advancing && 'Đang tiến công',
     e.hp && `Máu ${e.hp}/${e.m}`,
     d.atk > 0 && `Đánh ${d.atk}`,
     d.range > 0 && `Tầm ${d.range}`,
@@ -3085,7 +3212,31 @@ function nextIdle() {
   if (u) { choose([u.id]); lookAt(u); }
 }
 
+function production() {
+  const b = blds.get(sel[0]);
+  return !watching && sel.length === 1 && b?.o === me && b.p === 1 && Object.values(UNITS).some(d => d.from === b.t);
+}
+
+function hasArmy() {
+  return !watching && sel.some(id => {
+    const u = units.get(id);
+    return u?.o === me && u.t !== 'villager' && UNITS[u.t].atk;
+  });
+}
+
+function aimAttack(value) {
+  advancing = value;
+  cv.classList.toggle('aim', value);
+  $('advance').setAttribute('aria-pressed', String(value));
+  if (value) { placing = null; toast('Chọn đích tiến công · Esc để hủy'); }
+}
+$('advance').onclick = () => aimAttack(!advancing);
+$('halt').onclick = () => { aimAttack(false); send({ c: 'stop', ids: sel }); };
+$('clear-flag').onclick = () => send({ c: 'rally', id: sel[0], clear: true });
+$('shape').onchange = () => $('shape').blur();
+
 function choose(ids) {
+  aimAttack(false);
   sel = ids.slice(0, POP_MAX);
   placing = null;
   if (sel.length) SOUND.pick();
@@ -3151,13 +3302,21 @@ function pick(wx, wy) {
 }
 
 function command(tx, ty, target) {
+  if (production()) {
+    send({ c: 'rally', id: sel[0], x: tx, y: ty, source: target?.id });
+    SOUND.order();
+    return;
+  }
+  const advance = advancing;
+  aimAttack(false);
+  if (advance) target = null;
   const ids = sel.filter(id => units.get(id)?.o === me);
   if (!ids.length) return;
   if (ids.every(id => units.get(id).load)) target = null; // a loaded transport unloads where it is sent
-  send({ c: target ? 'act' : 'move', ids, id: target?.id, x: tx, y: ty });
+  send({ c: target ? 'act' : 'move', ids, advance, shape: $('shape').value, id: target?.id, x: tx, y: ty });
   SOUND.order();
   if (target) flash = { id: target.id, at: performance.now() };
-  else fx.push({ k: 'mark', x: tx, y: ty, color: '#fff3b0', at: performance.now() });
+  else fx.push({ k: 'mark', x: tx, y: ty, color: advance ? '#ff7054' : '#fff3b0', at: performance.now() });
 }
 
 function place(more) {
@@ -3180,6 +3339,7 @@ function wallLine([x0, y0], [x1, y1]) {
 
 cv.onpointerdown = e => {
   if (!live) return;
+  if (e.button === 0 && advancing) return command(...toTile(...toWorld(e.clientX, e.clientY)));
   if (e.button === 0 && placing === 'wall') {
     drag = { x: e.clientX, y: e.clientY, wall: ghostAt() };
     cv.setPointerCapture(e.pointerId);
@@ -3251,6 +3411,7 @@ const fromMap = e => {
 };
 $('map').onpointerdown = $('map').onpointermove = e => {
   const w = fromMap(e);
+  if (advancing && e.type === 'pointerdown') return command(...toTile(...w));
   if (e.buttons === 1) [cam.x, cam.y] = w;
   else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w));
 };
@@ -3263,10 +3424,18 @@ addEventListener('keydown', e => {
   const digit = e.code.match(/^Digit(\d)$/)?.[1];
   if (e.code.startsWith('Arrow')) { held.add(e.code); e.preventDefault(); }
   else if (e.repeat) return;
-  else if (e.code === 'Escape') { if (placing) placing = null; else choose([]); }
+  else if (e.code === 'Escape') { if (advancing) aimAttack(false); else if (placing) placing = null; else choose([]); }
   else if (e.code === 'Delete') send({ c: 'del', id: sel[0] });
+  else if (e.code === 'F2' && !watching) {
+    e.preventDefault();
+    const army = [...units.values()].filter(u => u.o === me && u.t !== 'villager' && UNITS[u.t].atk);
+    if (army.length) choose(army.map(u => u.id));
+    else toast('Chưa có quân chiến đấu');
+  }
   else if (e.code === 'Period') nextIdle();
-  else if (e.code === 'KeyX') send({ c: 'stop', ids: sel });
+  else if (e.code === 'KeyX') $('halt').click();
+  else if (e.code === 'KeyA' && hasArmy() && !sel.some(id => units.get(id)?.t === 'villager')) aimAttack(true);
+  else if (e.code === 'Space' && lastAlarm && !e.target.matches('button')) { e.preventDefault(); [cam.x,cam.y] = lastAlarm; }
   else if (e.code === 'KeyH') {
     const b = [...blds.values()].find(v => v.o === me && v.t === 'tc');
     if (b) { choose([b.id]); lookAt(b); }
@@ -3320,7 +3489,14 @@ function dressed() {
 }
 $('name').onchange = $('civ').onchange = dressed;
 dressed();
-$('create').hidden = !SERVER;
+$('join').hidden = $('create').hidden = !SERVER;
+$('join').onsubmit = e => {
+  e.preventDefault();
+  const code = $('code').value;
+  $('error').textContent = '';
+  local = false;
+  connect({ c: 'join', room: code, token: sessionStorage.getItem(code), ...self() });
+};
 $('create').onclick = $('solo').onclick = e => {
   $('error').textContent = '';
   local = e.currentTarget === $('solo');

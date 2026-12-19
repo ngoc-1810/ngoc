@@ -17,6 +17,7 @@ let players = [], who = [], me = 0, stock = null, live = false, fresh = false, s
 
 // What the player is doing.
 const cam = { x: 0, y: N * 16, z: 1 }, mouse = { x: 0, y: 0, on: false }, held = new Set(), groups = {};
+let advancing = false, lastAlarm = null;
 let sel = [], placing = null, drag = null, fx = [], flash = null, alarmAt = -1e9;
 
 const get = id => units.get(id) || blds.get(id) || res.get(id);
@@ -139,6 +140,9 @@ const ON = {
     sel = [];
     fx = [];
     live = fresh = true;
+    aimAttack(false);
+    lastAlarm = null;
+    if (m.mode === 'outpost') toast('Tiền đồn · F2 chọn quân · A tiến công', false, 7000);
     $('lobby').hidden = $('chat').hidden = true;
     $('who').hidden = false;
     $('top').hidden = $('panel').hidden = false;
@@ -170,7 +174,10 @@ function apply(s) {
   for (const u of s.u) {
     const was = units.get(u.id);
     [u.px, u.py] = was ? pos(was, now) : [u.x, u.y];
-    if (u.o === me && was && u.hp < was.hp) alarm(u);
+    if (was && u.hp < was.hp) {
+      if (u.o === me) alarm(u);
+      fx.push({ k: 'hit', x: u.x, y: u.y, at: now });
+    }
     if (u.o === me && !was && !fresh) SOUND.ready();
     units.set(u.id, u);
   }
@@ -224,9 +231,10 @@ const onScreen = e => { const [x, y] = iso(e.x, e.y); return Math.abs(x - cam.x)
 
 function alarm(e) {
   if (onScreen(e) || performance.now() - alarmAt < 8000) return;
+  lastAlarm = iso(e.x, e.y);
   alarmAt = performance.now();
   SOUND.alarm();
-  toast(defOf(e).name + ' đang bị tấn công!', true);
+  toast(defOf(e).name + ' bị đánh! Nhấn Space để xem.', true);
   fx.push({ k: 'ping', x: e.x, y: e.y, at: alarmAt });
 }
 
@@ -327,9 +335,20 @@ function drawBuilding(b) {
   if (h > 2) g.drawImage(s.c, 0, (s.c.height * (s.h - h)) / s.h, s.c.width, (s.c.height * h) / s.h, x - s.ax, y - s.ay + s.h - h, s.w, h);
 }
 
-const LASTS = { die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
+const LASTS = { hit: 300, die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
 function drawEffect(e, now) {
   const k = (now - e.at) / LASTS[e.k], [x, y] = iso(e.x, e.y);
+  if (e.k === 'hit') {
+    g.save();
+    g.globalAlpha = 1 - k;
+    g.translate(x, y - 16);
+    for (let i = 0; i < 6; i++) {
+      g.rotate(Math.PI / 3);
+      g.fillStyle = i % 2 ? '#ff8b38' : '#fff7bf';
+      g.fillRect(2 + k * 16, -1, 8 * (1 - k), 2);
+    }
+    g.restore();
+  }
   if (e.k === 'mark') ring(x, y, 18 * (1 - k), e.color);
   if (e.k === 'holy') for (const d of [0, 0.25]) ring(x, y - k * 40, 22 * Math.max(0, 1 - k + d), '#ffe680');
   if (e.k === 'shot') {
@@ -411,6 +430,15 @@ function draw(now) {
         g.fill();
       }
       const pace = u.a === 1 ? 1.5 * UNITS[u.t].speed : u.a ? 0.95 : 0.3;
+      if (u.a === 1 && !UNITS[u.t].sea && big > 1) {
+        for (let i = 0; i < 3; i++) {
+          const phase = (now / 460 + i / 3 + u.id * .17) % 1;
+          g.beginPath();
+          g.arc(x - u.f * (6 + phase * 14), y - phase * 5, 2 + phase * 4, 0, 7);
+          g.fillStyle = 'rgba(224,193,131,' + (1 - phase) * .42 + ')';
+          g.fill();
+        }
+      }
       blit(g, unit(u.t, u.o, u.a, Math.floor((now / 1000) * pace * FRAMES + u.id * 3) % FRAMES, u.f), x, y);
     }]);
   }
@@ -426,6 +454,32 @@ function draw(now) {
     diamond(0, 0, N, null, '#000'); // hide the thin seam along the edge of the map
   }
 
+  const home = blds.get(sel[0]);
+  if (home?.rally && home.o === me) {
+    const w = BUILDINGS[home.t].w;
+    const [x, y] = iso(home.rally.x + .5, home.rally.y + .5);
+    g.save();
+    g.strokeStyle = '#ffe39a';
+    g.lineWidth = 2;
+    g.setLineDash([6, 6]);
+    g.beginPath();
+    g.moveTo(...iso(home.x + w / 2, home.y + w / 2));
+    g.lineTo(x, y);
+    g.stroke();
+    g.setLineDash([]);
+    g.translate(x, y);
+    g.fillStyle = '#392414';
+    g.fillRect(-2,-44,4,44);
+    g.fillStyle = TEAM[me];
+    g.beginPath();
+    g.moveTo(0,-44);
+    g.lineTo(25,-40 + 2 * Math.sin(now / 160));
+    g.lineTo(0,-28);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
   for (const id of sel) {
     const e = get(id);
     if (!e?.hp) continue;
@@ -540,6 +594,21 @@ function hud() {
   $('pop').textContent = `${stock.pop}/${stock.cap}`;
   $('pop').className = stock.pop >= stock.cap && stock.cap < POP_MAX ? 'full' : '';
   $('age').textContent = AGES[stock.age].name;
+  const jobs = { f:0, w:0, g:0, s:0 };
+  for (const u of units.values()) {
+    const resource = RES[u.task]?.gives;
+    if (u.o === me && resource in jobs) jobs[resource]++;
+  }
+  for (const k of 'fwgs') {
+    const label = $(k).parentElement;
+    label.dataset.workers = jobs[k];
+    label.title = GOODS[k] + ' · ' + jobs[k] + ' đang khai thác';
+  }
+  $('tactics').hidden = !hasArmy();
+  if (advancing && $('tactics').hidden) aimAttack(false);
+  $('advance').setAttribute('aria-pressed', String(advancing));
+  $('rally').hidden = !production();
+  $('clear-flag').hidden = !blds.get(sel[0])?.rally;
   const idle = idlers().length;
   $('idle').textContent = 'Dân rảnh: ' + idle;
   $('idle').className = idle ? 'some' : '';
@@ -560,6 +629,7 @@ function hud() {
   $('work').hidden = !(e.p < 1 || now);
   $('work').value = e.p < 1 ? e.p : now ? e.qt / time : 0;
   $('more').textContent = [
+    e.advancing && 'Đang tiến công',
     e.hp && `Máu ${e.hp}/${e.m}`,
     d.atk > 0 && `Đánh ${d.atk}`,
     d.range > 0 && `Tầm ${d.range}`,
@@ -578,7 +648,31 @@ function nextIdle() {
   if (u) { choose([u.id]); lookAt(u); }
 }
 
+function production() {
+  const b = blds.get(sel[0]);
+  return !watching && sel.length === 1 && b?.o === me && b.p === 1 && Object.values(UNITS).some(d => d.from === b.t);
+}
+
+function hasArmy() {
+  return !watching && sel.some(id => {
+    const u = units.get(id);
+    return u?.o === me && u.t !== 'villager' && UNITS[u.t].atk;
+  });
+}
+
+function aimAttack(value) {
+  advancing = value;
+  cv.classList.toggle('aim', value);
+  $('advance').setAttribute('aria-pressed', String(value));
+  if (value) { placing = null; toast('Chọn đích tiến công · Esc để hủy'); }
+}
+$('advance').onclick = () => aimAttack(!advancing);
+$('halt').onclick = () => { aimAttack(false); send({ c: 'stop', ids: sel }); };
+$('clear-flag').onclick = () => send({ c: 'rally', id: sel[0], clear: true });
+$('shape').onchange = () => $('shape').blur();
+
 function choose(ids) {
+  aimAttack(false);
   sel = ids.slice(0, POP_MAX);
   placing = null;
   if (sel.length) SOUND.pick();
@@ -644,13 +738,21 @@ function pick(wx, wy) {
 }
 
 function command(tx, ty, target) {
+  if (production()) {
+    send({ c: 'rally', id: sel[0], x: tx, y: ty, source: target?.id });
+    SOUND.order();
+    return;
+  }
+  const advance = advancing;
+  aimAttack(false);
+  if (advance) target = null;
   const ids = sel.filter(id => units.get(id)?.o === me);
   if (!ids.length) return;
   if (ids.every(id => units.get(id).load)) target = null; // a loaded transport unloads where it is sent
-  send({ c: target ? 'act' : 'move', ids, id: target?.id, x: tx, y: ty });
+  send({ c: target ? 'act' : 'move', ids, advance, shape: $('shape').value, id: target?.id, x: tx, y: ty });
   SOUND.order();
   if (target) flash = { id: target.id, at: performance.now() };
-  else fx.push({ k: 'mark', x: tx, y: ty, color: '#fff3b0', at: performance.now() });
+  else fx.push({ k: 'mark', x: tx, y: ty, color: advance ? '#ff7054' : '#fff3b0', at: performance.now() });
 }
 
 function place(more) {
@@ -673,6 +775,7 @@ function wallLine([x0, y0], [x1, y1]) {
 
 cv.onpointerdown = e => {
   if (!live) return;
+  if (e.button === 0 && advancing) return command(...toTile(...toWorld(e.clientX, e.clientY)));
   if (e.button === 0 && placing === 'wall') {
     drag = { x: e.clientX, y: e.clientY, wall: ghostAt() };
     cv.setPointerCapture(e.pointerId);
@@ -744,6 +847,7 @@ const fromMap = e => {
 };
 $('map').onpointerdown = $('map').onpointermove = e => {
   const w = fromMap(e);
+  if (advancing && e.type === 'pointerdown') return command(...toTile(...w));
   if (e.buttons === 1) [cam.x, cam.y] = w;
   else if (e.type === 'pointerdown' && e.button === 2) command(...toTile(...w));
 };
@@ -756,10 +860,18 @@ addEventListener('keydown', e => {
   const digit = e.code.match(/^Digit(\d)$/)?.[1];
   if (e.code.startsWith('Arrow')) { held.add(e.code); e.preventDefault(); }
   else if (e.repeat) return;
-  else if (e.code === 'Escape') { if (placing) placing = null; else choose([]); }
+  else if (e.code === 'Escape') { if (advancing) aimAttack(false); else if (placing) placing = null; else choose([]); }
   else if (e.code === 'Delete') send({ c: 'del', id: sel[0] });
+  else if (e.code === 'F2' && !watching) {
+    e.preventDefault();
+    const army = [...units.values()].filter(u => u.o === me && u.t !== 'villager' && UNITS[u.t].atk);
+    if (army.length) choose(army.map(u => u.id));
+    else toast('Chưa có quân chiến đấu');
+  }
   else if (e.code === 'Period') nextIdle();
-  else if (e.code === 'KeyX') send({ c: 'stop', ids: sel });
+  else if (e.code === 'KeyX') $('halt').click();
+  else if (e.code === 'KeyA' && hasArmy() && !sel.some(id => units.get(id)?.t === 'villager')) aimAttack(true);
+  else if (e.code === 'Space' && lastAlarm && !e.target.matches('button')) { e.preventDefault(); [cam.x,cam.y] = lastAlarm; }
   else if (e.code === 'KeyH') {
     const b = [...blds.values()].find(v => v.o === me && v.t === 'tc');
     if (b) { choose([b.id]); lookAt(b); }

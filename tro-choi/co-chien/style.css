@@ -116,3 +116,14 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 #room-code { color: #ffdb8c; font: bold 24px monospace; letter-spacing: 2px; user-select: all; }
 #code { width: 10em; min-width: 0; text-align: center; }
 #start, #join, #invite { flex-wrap: wrap; }
+
+/* Điều quân */
+#view.aim { cursor: crosshair; }
+#tactics, #rally { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #ffe4a4; font-size: 14px; }
+#tactics button, #tactics select, #clear-flag { padding: 6px 9px; font-size: 14px; }
+#tactics kbd { color: #ffdf87; margin-left: 3px; }
+#advance[aria-pressed=true] { background: #8d2d18; outline: 2px solid #ffc853; }
+#top span[data-workers]::after { content: attr(data-workers); font: bold 12px system-ui; color: #ebc87a; border-left: 1px solid #967349; padding-left: 6px; }
+@media(max-width:1160px) { #top { gap: 8px; } #top span { min-width: 0; } }
+.outpost-tip { display: none; color: #ffdf94; font-size: 14px; margin: 6px 0; }
+#wait:has(#mode option[value="outpost"]:checked) .outpost-tip { display: block; }
