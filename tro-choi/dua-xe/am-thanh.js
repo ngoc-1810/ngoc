@@ -32,6 +32,14 @@ const MAU_PO = {
   "full system đường đua":[-4,1.82,.67,.43,.44],
   "ống tiêu giảm thanh":[7,.56,.10,0,.88]
 };
+// Màu âm mô phỏng: thân xung, tiếng ngân bầu pô và độ gằn khi nhả ga.
+// Đây không phải tần số đo trên các mẫu xe thật, cũng không phải clip riêng từng xe.
+const TIENG_HAI_THI = Object.freeze({
+  yaz:  { than:485, ngan:2040, ngam:960, lanh:.74, go:.092, loi:.055, doi:.14 },
+  xipo: { than:365, ngan:1360, ngam:660, lanh:.42, go:.078, loi:.073, doi:.19 },
+  rx:   { than:320, ngan:1050, ngam:540, lanh:.36, go:.070, loi:.080, doi:.21 },
+  nsr:  { than:565, ngan:2460, ngam:1150,lanh:.88, go:.086, loi:.045, doi:.12 },
+});
 const kepAm=(x,a,b)=>Math.max(a,Math.min(b,x));
 const maAm=s=>[...String(s)].reduce((h,k)=>((Math.imul(h,31)+k.charCodeAt(0))>>>0),7);
 function mauPoMay(p={}){
@@ -86,6 +94,36 @@ function taoAmThanh() {
   const on=ac.createBufferSource();on.buffer=dem;on.loop=true;
   on.connect(lg).connect(gg).connect(dongAm);on.connect(tho).connect(gTho).connect(dongAm);
   const ritLoc=loc("bandpass",1450,7),gRit=noi();gRit.gain.value=0;on.connect(ritLoc).connect(gRit).connect(dongAm);on.start();
+
+  // Một xung cho mỗi vòng trên từng máy 2T, thêm xung phản hồi ngắn của bầu pô.
+  // Mạch riêng để khi đổi về 4T chỉ còn đường âm 4T cũ.
+  const co2=ac.createOscillator(), g2=noi(), go2=noi(), ngan2=noi();
+  const body2=loc("bandpass",420,1.18), kim2=loc("bandpass",1750,2.25);
+  const khuyet2=ac.createOscillator(), gap2=noi(), chay2=ac.createGain();
+  khuyet2.setPeriodicWave(song([0,.78,.40,.13,.07]));
+  khuyet2.connect(gap2).connect(chay2.gain);
+  chay2.gain.value=.80;
+  co2.connect(chay2);
+  chay2.connect(body2).connect(go2).connect(g2);
+  chay2.connect(kim2).connect(ngan2).connect(g2);
+  g2.connect(dongAm);
+  co2.start();khuyet2.start();
+  const kho2=new Map();
+  function songHai(xe, mau) {
+    const k=xe.loai||xe.ten;
+    if(kho2.has(k))return kho2.get(k);
+    const a=new Float32Array(33), b=new Float32Array(33), dot=gocLuaMay(xe);
+    for(let j=1;j<a.length;j++){
+      const tan=j*2*Math.PI, day=tan*mau.loi, rieng=.96+.10*Math.cos(j*.55),
+        phanXa=mau.doi*j*2*Math.PI, luc=rieng/(1+(day*.31)**1.35);
+      for(const off of dot){
+        const pha=tan*off + Math.atan(day);
+        a[j]+=(Math.cos(pha)-.39*Math.cos(pha+phanXa))*luc/dot.length;
+        b[j]+=(Math.sin(pha)-.39*Math.sin(pha+phanXa))*luc/dot.length;
+      }
+    }
+    const w=ac.createPeriodicWave(a,b);kho2.set(k,w);return w;
+  }
 
   // Harmonics shift with cylinder spacing, without synthesizing a single even whine for every engine.
   const theoXe=new Map();
@@ -178,11 +216,12 @@ function taoAmThanh() {
       const t=ac.currentTime, co=!!dangChoi, ga=kepAm(s.ga||0,0,1), v=Math.abs(s.v||0), id=xe.loai||xe.ten;
       const tua=kepAm(s.tua||1300,650,23000), gioiHan=Math.max(3000,xe.cat||10500), tai=kepAm(tua/gioiHan,0,1);
       const p=xe.mon?.po||{}, [tram,sac,hoi,pop,mau]=mauPoMay(p);
-      if(id!==xeCu){xeCu=id;no.setPeriodicWave(songNo(xe));}
+      const hai=xe.thi===2, mau2=TIENG_HAI_THI[xe.kieuHaiThi]||TIENG_HAI_THI.rx;
+      if(id!==xeCu){xeCu=id;no.setPeriodicWave(songNo(xe));if(hai)co2.setPeriodicWave(songHai(xe,mau2));}
       xeCanMau=xe;
       const canLop= co?lopThuMay(xe):lopCu;
       if(canLop!==lopCu){lopCu=canLop;thayMau(canLop);}
-      const xl=Math.max(1,xe.xl||1), hai=xe.thi===2, f=tua/(hai?60:120);
+      const xl=Math.max(1,xe.xl||1), f=tua/(hai?60:120);
       const ma=(maAm(id)%15-7)/7, bon=xl>=4;
       const rung=(.24+(xl===1?.57:.08))*Math.sin(30*t)*(1-ga)*(xe.cvt?.61:1);
       const net=co?Math.exp(-Math.max(0,t-vuaNet)*9):0;
@@ -201,12 +240,25 @@ function taoAmThanh() {
       tho.frequency.setTargetAtTime(520+ga*1400+tai*700+hoi*610,t,.04);
       lg.frequency.setTargetAtTime(270+Math.min(1150,v*15),t,.11);
       const limit=tua>gioiHan*.997&&ga>.86 ? .83+.17*Math.sin(t*64):1;
-      than.gain.setTargetAtTime(co ? Math.min(.4,.135*(p.to||1)*(.7+hoi*1.1))*(.43+.57*ga+.13*tai+.10*net)*(1-.33*doi)*limit : 0,t,.032);
+      g2.gain.setTargetAtTime(co&&hai ? kepAm((p.to||1)*(.78+hoi*.42),.48,1.50)*(1-.27*doi)*limit : 0,t,.027);
+      if(hai){
+        const mo=kepAm(ga+net*.14,0,1), moBau=kepAm((tai-.33)*2.05,0,1), hep=kepAm((p.formant||650)/650,.58,1.6);
+        co2.frequency.setTargetAtTime(f+rung*(1-mo)*1.8,t,.018);
+        khuyet2.frequency.setTargetAtTime(f*(tai<.35?.5:.25),t,.043);
+        // Khi ga nhỏ/ngắt ga, nhịp gằn thưa; tải lớn làm chuỗi xung đều và đanh hơn.
+        gap2.gain.setTargetAtTime((.31+.14*(1-moBau))*(1-mo)**2,t,.043);
+        body2.frequency.setTargetAtTime((mau2.than+mo*160+moBau*120)*hep**.48,t,.041);
+        kim2.frequency.setTargetAtTime(kepAm((mau2.ngam+(mau2.ngan-mau2.ngam)*(.20+mo*.46+moBau*.34))*sac**.55,560,3440),t,.046);
+        kim2.Q.setTargetAtTime(1.7+mo*1.4+moBau*.85,t,.056);
+        go2.gain.setTargetAtTime(mau2.go*(1.22+mo*.65+moBau*.34),t,.039);
+        ngan2.gain.setTargetAtTime(mau2.lanh*(.044+.155*mo+.109*moBau)*(.83+.54*hoi)+net*.018,t,.039);
+      }
+      than.gain.setTargetAtTime(co ? Math.min(.4,.135*(p.to||1)*(.7+hoi*1.1))*(.43+.57*ga+.13*tai+.10*net)*(1-.33*doi)*limit*(hai?.74:1) : 0,t,.032);
       gTho.gain.setTargetAtTime(co ? (.009+hoi*.027)*(.13+ga*.80+tai*.25+net*.26) : 0,t,.058);
       gg.gain.setTargetAtTime(co ? Math.min(.105,v*v/8600) : 0,t,.099);
       const ds=TEP_TIENG_MAY[lopCu];
       loaiThu.forEach((l,i)=>{
-        const g=co&&l.nguon ? (i?(.014+.051*ga)*kepAm((tai-.24)*2.2,0,1):.105*(1-kepAm((tai-.18)*2.3,0,.93)))*mau : 0;
+        const g=co&&l.nguon ? (i?(.014+.051*ga)*kepAm((tai-.24)*2.2,0,1):.105*(1-kepAm((tai-.18)*2.3,0,.93)))*mau*(hai?.72:1) : 0;
         l.to.gain.setTargetAtTime(g,t,.075);
         if(l.nguon && ds){
           l.nguon.playbackRate.setTargetAtTime(kepAm(tua/ds[2+i],.76,1.94),t,.044);
