@@ -20,6 +20,7 @@ try{
 $("do-hoa").value=doHoa;
 $("hieu-ung-mau").checked=coMau;
 $("fps").value=fps;$("tam-may").value=tamMay;
+$("cai-dat").onclick=()=>{document.querySelector("[name=phan][value=gara]")?.click();const d=$("tuy-chon-hinh");d.open=true;d.scrollIntoView({block:"nearest"});};
 $("tam-may").onchange=e=>{tamMay=e.target.value;try{localStorage.setItem("phoviet.tam-may",tamMay);}catch{}};
 // Cỡ nút và ẩn nút phụ: màn điện thoại nhỏ, nút che mất đường.
 for (const [id, khoa, mac] of [["co-nut", "phoviet.conut", "vua"], ["gon-nut", "phoviet.gonnut", ""]]) {
