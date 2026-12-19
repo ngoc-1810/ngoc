@@ -852,6 +852,7 @@ function hud() {
     d.range > 0 && `Tầm ${d.range}`,
     e.load && `Chở ${e.load.length}/${CARGO}`,
     (d.arm || d.prc) && `Giáp ${d.arm || 0}/${d.prc || 0}`,
+    d.bonus && `Khắc ${Object.entries(d.bonus).map(([k, v]) => `${({ inf: 'bộ', arch: 'cung', cav: 'kỵ', siege: 'máy', priest: 'thầy tu', wall: 'tường', tower: 'chòi' }[k] || k)} +${v}`).join(', ')}`,
     e.c && e.n ? `Đang mang ${e.n} ${GOODS[e.c]}` : '',
     (res.has(e.id) || e.t === 'farm') && e.n ? `Còn ${e.n} ${GOODS[RES[e.t].gives]}` : '',
     e.p < 1 && 'Đang xây',
