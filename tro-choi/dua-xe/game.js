@@ -970,7 +970,9 @@ function datTroi() {
     if(khuya)tang1.emissiveIntensity=.24;
     pho?.nhom.traverse(o=>{if(o.userData.khanGia)o.visible=!khuya});
   }
-  if (kho.quang) kho.quang.opacity = t.den*.32;
+  kho.denPho = !!t.den;
+  if (kho.quang) kho.quang.visible = kho.denPho; // ban ngày bỏ lượt vẽ quầng sáng
+  kho.bong?.color.set(kho.denPho ? 0xffffff : 0x858a91);
   kho.hinh?.xeDau?.setDrawRange(0, t.den ? 0 : Infinity); // buổi tối không có xe đậu
   kho.sangDen = t.den ? 1 : .25; // đèn pha ban ngày mờ hẳn
 }

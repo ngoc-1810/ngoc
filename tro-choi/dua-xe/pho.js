@@ -504,6 +504,7 @@ function dungPho(THREE, bd) {
       if (nhuom === "la") im.setColorAt(i, laPho[loai]);
     });
     if (nhuom === true) ds.forEach((_, i) => im.setColorAt(i, new THREE.Color(chon(mauDoVat))));
+    else if (typeof nhuom === "function") ds.forEach((d, i) => im.setColorAt(i, nhuom(d)));
     im.castShadow = m === loMau || m === kho.la;
     im.computeBoundingSphere(); nhom.add(im); return im;
   };
@@ -527,9 +528,25 @@ function dungPho(THREE, bd) {
   for (let i = 0, s = 1; i < deu.length; i += 8, s = -s) { const [x, z, r, h] = deu[i], o = (r/2 + .8) * s; den.push([x - Math.sin(h)*o, z + Math.cos(h)*o, 1, -h + (s > 0 ? 0 : Math.PI)]); }
   const cot = dungChung(kho.hinh, "cot", () => gop([[new THREE.CylinderGeometry(.06, .1, 7.4, 6), "#59636d", 0, 3.7, 0], [new THREE.BoxGeometry(.07, .07, 1.7), "#59636d", 0, 7.3, -.8], [new THREE.BoxGeometry(.22, .1, .6), "#59636d", 0, 7.28, -1.6]]));
   rai(cot, loMau, den);
-  rai(dungChung(kho.hinh, "bong", () => new THREE.BoxGeometry(.2, .04, .55).translate(0, 7.2, -1.6)), kho.bong ??= new THREE.MeshBasicMaterial({ color: 0xffe1a8 }), den);
-  const tron = () => veTranh(THREE, 128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,205,130,.75)"); r.addColorStop(1, "rgba(255,190,110,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }, false);
-  rai(dungChung(kho.hinh, "quang", () => new THREE.PlaneGeometry(13, 13).rotateX(-Math.PI/2).translate(0, .02, -2.4)), kho.quang ??= new THREE.MeshBasicMaterial({ map: tron(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), den);
+  const mauDen = ["#ffe0a8", "#ffca81", "#dbe9ff", "#f1f4ff"].map(m => new THREE.Color(m));
+  // Phối đèn LED và đèn vàng theo cụm phố, giữ màu khi tải lại ô.
+  const anhDen = ([x, z]) => {
+    const h = Math.imul(Math.floor(x / 130), 0x45d9f3b) + Math.imul(Math.floor(z / 130), 0x27d4eb2d);
+    return mauDen[(h ^ h >>> 16) & 3];
+  };
+  rai(dungChung(kho.hinh, "bong", () => new THREE.BoxGeometry(.2, .04, .55).translate(0, 7.2, -1.6)),
+    kho.bong ??= new THREE.MeshBasicMaterial({ color: kho.denPho ? 0xffffff : 0x858a91 }), den, anhDen);
+  const tron = () => veTranh(THREE, 128, 128, g => {
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, "rgba(255,255,255,.86)");
+    r.addColorStop(.28, "rgba(255,255,255,.66)");
+    r.addColorStop(.68, "rgba(255,255,255,.21)");
+    r.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  }, false);
+  // Kéo vùng sáng theo lòng đường; vẫn dùng chung một texture và một lô vẽ.
+  rai(dungChung(kho.hinh, "quang", () => new THREE.PlaneGeometry(18, 11).rotateX(-Math.PI/2).translate(0, .02, -2.7)),
+    kho.quang ??= new THREE.MeshBasicMaterial({ map: tron(), visible: !!kho.denPho, opacity: .32, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), den, anhDen);
   if (!bd.tay) for (let i = 2; i < den.length; i++) { const a = den[i-2], b = den[i]; if (Math.hypot(a[0]-b[0], a[1]-b[1]) > 75 || (den[i][4] !== den[i-2][4])) continue; for (let w = 0; w < 4; w++) { const y = 5.6 + w*.28, v = ngau(.5, 1.1); let tr; for (let k = 0; k <= 8; k++) { const t = k/8, q = [a[0]+(b[0]-a[0])*t, y - v*4*t*(1-t), a[1]+(b[1]-a[1])*t]; if (tr) day.push(...tr, ...q); tr = q; } } }
   const gDay = new THREE.BufferGeometry(); gDay.setAttribute("position", new THREE.Float32BufferAttribute(day, 3));
   nhom.add(new THREE.LineSegments(gDay, kho.day ??= new THREE.LineBasicMaterial({ color: 0x14181d })));
