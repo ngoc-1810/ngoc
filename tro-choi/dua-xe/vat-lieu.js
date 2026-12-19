@@ -29,6 +29,17 @@ function coThat(T){
   map.needsUpdate=true;
   return map;
 }
+// Vệt đậm nhạt cỡ chục mét để cỏ nhìn xa không thành mảng phẳng do ảnh lặp.
+function vetLon(m){
+  if(!m||hinhThap||m.userData.vet)return m;
+  m.userData.vet=true;
+  m.onBeforeCompile=s=>{
+    s.vertexShader="varying vec2 vXZ;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvXZ=transformed.xz;");
+    s.fragmentShader="varying vec2 vXZ;\n"
+      +s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\nvec2 q=vXZ;float vn=.5+.3*sin(q.x/37.+2.*sin(q.y/29.))*sin(q.y/23.+2.*sin(q.x/53.))+.2*sin(q.x/11.+q.y/13.+3.*sin(q.y/7.));diffuseColor.rgb*=mix(vec3(.72,.76,.66),vec3(1.16,1.1,.88),vn);");
+  };
+  return m;
+}
 function gachHe(T){
   if(hinhThap) return mauTrungBinh(T,anhPho[1]);
   return veTranh(T,512,512,g=>{
