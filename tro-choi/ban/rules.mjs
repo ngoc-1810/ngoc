@@ -193,6 +193,18 @@ function pseudo(b, side, animal) {
   return out;
 }
 const qvalue = (v) => Math.abs(v);
+// Nhìn trước 1 nước của đối thủ: điểm = quân ăn được − quân có thể mất ngay sau đó; cờ thú cộng thêm khi tiến gần hang địch.
+function lookAhead(b, side, animal, list) {
+  const w = animal ? 7 : 9, den = side === 1 ? 3 : 59;
+  return list.map((m) => {
+    if (m[2] >= 100) return m;
+    const after = moved(b, m);
+    const risk = Math.max(0, ...pseudo(after, -side, animal).map((r) => Math.min(r[2], 99)));
+    const dist = (i) => Math.abs((i % w) - (den % w)) + Math.abs(Math.floor(i / w) - Math.floor(den / w));
+    const toward = animal ? (dist(m[0]) - dist(m[1])) * 0.15 : 0;
+    return [m[0], m[1], m[2] - 0.9 * risk + toward, ...m.slice(3)];
+  });
+}
 function moved(b, [i, j]) {
   const copy = b.slice();
   copy[j] = copy[i];
@@ -214,6 +226,18 @@ function type(h) {
   )
     return 30 + n;
   return 0;
+}
+// Máy Tiến lên: xả nhiều lá nhỏ trước, giữ heo và bom để chặt, chặn hết sức khi đối thủ sắp hết bài.
+function cardScore(s, p, set) {
+  const left = s.hands[p].length - set.length, danger = s.hands.some((h, k) => k !== p && !s.done?.includes(k) && h.length <= 2);
+  let v = set.length * 60 - set.at(-1);
+  if (!left) return 1e4;
+  if (danger) return v + set.at(-1) * 2;
+  const pigs = set.filter((c) => c >> 2 === 12).length, bomb = type(set) === 4 || type(set) >= 36;
+  const same = (r) => s.hands[p].filter((c) => c >> 2 === r).length;
+  if (set.length === 1 && same(set[0] >> 2) >= 2 && set[0] >> 2 < 12) v -= 200; // tách đôi
+  if (bomb && !s.table.some((c) => c >> 2 === 12)) v -= 300;
+  return v;
 }
 function beats(h, t) {
   const a = type(h),
@@ -259,29 +283,32 @@ export function moves(s) {
     case "vua":
       return chess(s)
         .moves({ verbose: true })
-        .map((m) => [
-          m.from,
-          m.to,
-          ({ q: 9, r: 5, n: 3, b: 3, p: 1 }[m.captured] || 0) +
-            (m.san.includes("#") ? 100 : m.san.includes("+") ? 0.6 : 0) +
-            (m.promotion === "q" ? 8 : 0),
-          m.promotion,
-        ]);
+        .map((m) => {
+          const c = chess(s), V = { q: 9, r: 5, n: 3, b: 3, p: 1 };
+          // trừ quân có thể bị ăn lại ngay sau nước này
+          c.move(m);
+          const risk = c.isCheckmate() ? 0 : Math.max(0, ...c.moves({ verbose: true }).map((r) => V[r.captured] || 0));
+          c.undo();
+          return [m.from, m.to,
+            (V[m.captured] || 0) - 0.9 * risk +
+              (m.san.includes("#") ? 100 : m.san.includes("+") ? 0.6 : 0) +
+              (m.promotion === "q" ? 8 : 0),
+            m.promotion];
+        });
     case "thu":
-      return pseudo(s.board, side, true);
+      return lookAhead(s.board, side, true, pseudo(s.board, side, true));
     case "tuong":
-      return pseudo(s.board, side, false).filter((m) => {
+      return lookAhead(s.board, side, false, pseudo(s.board, side, false).filter((m) => {
         const b = moved(s.board, m);
         return !pseudo(b, -side, false).some(([, j]) => b[j] === 5 * side);
-      });
+      }));
     case "bai": {
       const h = s.hands[p],
         a = s.table.length ? [["pass"]] : [];
       for (let mask = 1; mask < 1 << h.length; mask++) {
         if (!s.ply && !(mask & 1)) continue;
         const set = h.filter((_, i) => (mask >> i) & 1);
-        if (beats(set, s.table))
-          a.push(["play", set, set.length * 60 - set.at(-1)]);
+        if (beats(set, s.table)) a.push(["play", set, cardScore(s, p, set)]);
       }
       return a;
     }
