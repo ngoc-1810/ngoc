@@ -116,8 +116,8 @@
 }
 .cards-table .playing-card.red { color: #aa242b; }
 .cards-table .playing-card.table-card {
-  width: 36px;
-  height: 47px;
+  width: 46px;
+  height: 62px;
   margin-left: -7px;
   border-radius: 4px;
 }
@@ -146,7 +146,7 @@
 .cards-table .card-corner.br { bottom: 4px; right: 4px; transform: rotate(180deg); }
 .cards-table .card-rank { font-size: clamp(13px, 3.5vw, 18px); }
 .cards-table .card-suit { font-size: clamp(13px, 3.4vw, 18px); }
-.cards-table .table-card :is(.card-rank, .card-suit) { font-size: 10px; }
+.cards-table .table-card :is(.card-rank, .card-suit) { font-size: 12px; }
 .cards-table .table-card .card-corner { min-width: 9px; }
 .cards-table .table-card .card-corner.tl { top: 3px; left: 2px; }
 .cards-table .table-card .card-corner.br { bottom: 3px; right: 2px; }
@@ -173,6 +173,8 @@
 .cards-table .card-court svg { display: block; width: 100%; height: 100%; }
 .cards-table .table-card .card-art { font-size: 9px; }
 .cards-table .table-card .card-ace { font-size: 20px; }
+/* Lá bị lá sau đè: chỉ còn góc số, giấu hình giữa cho khỏi rối. */
+.cards-table .playing-card:not(:last-child) :is(.card-art, .card-corner.br) { visibility: hidden; }
 /* Keep generous visible strips on compact touchscreens. */
 @media (max-width: 367px) {
   .cards-table .cards-hand { --columns: 5; }
@@ -181,10 +183,13 @@
   .cards-table .cards-hand { --columns: 13; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
+  /* bàn bài trải hết cột trái, 13 lá một hàng như cầm bài thật */
+  #match > #board.cards-table { width: 100%; }
+  .cards-table .cards-hand { --columns: 13; --lap: 10px; }
   #board.cards-table { padding: 8px; border-radius: 14px; }
   .cards-table .table-center { min-height: 39px; margin-block: 5px 6px; padding: 4px; }
   .cards-table .playing-card { height: 55px; }
-  .cards-table .playing-card.table-card { height: 38px; }
+  .cards-table .playing-card.table-card { width: 40px; height: 54px; }
   .cards-table .card-rank, .cards-table .card-suit { font-size: 14px; }
   .cards-table .card-pips { font-size: 10px; }
   .cards-table .card-ace { font-size: 27px; }
