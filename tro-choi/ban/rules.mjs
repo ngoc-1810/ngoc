@@ -11,6 +11,7 @@ export const names = {
 export const multiKinds = new Set(["bai", "ngua", "dat"]);
 export const eloKinds = new Set(["vua", "tuong", "thu"]);
 import { startDat, datMoves, playDat } from "./ti-phu.mjs";
+import { startCards, playCards } from "./tien-len.mjs";
 export { towns, price } from "./ti-phu.mjs";
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
@@ -69,6 +70,7 @@ export function start(kind, rawCount = 2, map) {
     );
     s.turn = s.hands.reduce((best, h, i) => (h[0] < s.hands[best][0] ? i : best), 0);
     s.table = [];
+    startCards(s, count);
   }
   if (kind === "ngua") {
     s.horseRules = 2;
@@ -336,10 +338,8 @@ export function play(s, m) {
     s.board = moved(s.board, m);
     s.last = [a, b];
   } else if (s.hands) {
-    s.table = b || [];
-    s.note = b ? b.map(card).join(" ").replace(/T/g, "10") : "Bỏ lượt · mở vòng mới";
-    s.hands[p] = s.hands[p].filter((c) => !s.table.includes(c));
-    if (!s.hands[p].length) s.win = p;
+    if (!s.done) Object.assign(s, { lead: -1, passed: Array(count).fill(false), done: [], tally: Array(count).fill(0) }); // ván lưu theo luật cũ
+    next = playCards(s, b, b?.map(card).join(" ").replace(/T/g, "10"), (h, t) => t.length > 0 && type(h) !== type(t));
   } else if (s.horses) {
     if (a === "roll") {
       s.die = rand(6) + 1;

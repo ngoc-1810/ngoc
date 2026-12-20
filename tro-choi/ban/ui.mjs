@@ -55,7 +55,7 @@ $("rules").textContent =
     tuong:
       "Đỏ đi trước. Chọn quân rồi chọn điểm đến. Mã bị cản chân, tượng không qua sông, pháo ăn qua một ngòi. Chiếu bí hoặc làm đối thủ hết nước để thắng.",
     thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
-    bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Người có lá thấp nhất phải đánh lá đó trong lượt đầu. Chọn lẻ, đôi, bộ ba, tứ quý, sảnh từ 3 lá hoặc từ 3 đôi thông (không dùng 2 trong dây). Đánh cùng kiểu lớn hơn hoặc bỏ lượt. Ba đôi thông chặt một heo, tứ quý chặt thêm đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý. Hết bài trước thắng. Không tính tới trắng hay thối.",
+    bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Ván đầu ai có lá thấp nhất đánh trước và phải đánh kèm lá đó. Đánh lẻ, đôi, ba, tứ quý, sảnh từ 3 lá hoặc đôi thông (không dùng heo trong dây). Đánh cùng kiểu lớn hơn, hoặc bỏ lượt: đã bỏ thì ra khỏi vòng đó. Khi mọi người khác đều bỏ, người đánh cuối mở vòng mới. Ba đôi thông chặt một heo, tứ quý chặt đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý; bị chặt thì mất điểm heo (đen 1, đỏ 2) cho người chặt. Đánh tiếp tới khi xếp hạng hết: 4 người nhất +3, nhì +1, ba −1, bét −3 (3 người +2, 0, −2; 2 người +1, −1). Người bét còn heo trên tay bị thối heo. Tới trắng ngay khi chia: sảnh rồng, tứ quý heo, sáu đôi, năm đôi thông. Điểm cộng dồn khi bấm Chơi lại.",
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
     dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Hết tiền thì bán nhà nửa giá, vẫn âm là phá sản. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
@@ -271,7 +271,9 @@ function render(code) {
   if (s.win !== null)
     button(actions, ws ? "Về menu" : "Chơi lại", () => {
       if (ws) return lobby();
+      const tally = s.tally;
       s = start(kind, s.count, s.map);
+      if (tally && kind === "bai") s.tally = s.tally.map((v, k) => v + tally[k]); // điểm cộng dồn qua các ván
       render();
     }, "primary");
   feedback();
@@ -412,6 +414,9 @@ function grid() {
 }
 function cards() {
   const count = s.count || s.hands.length;
+  // luật ghi "Người k" theo số ghế; đổi sang tên đang hiện trên bàn (Bạn, Máy 1...)
+  const who = (k) => (k === me ? "Bạn" : ws ? "Người " + (k + 1) : "Máy " + k);
+  $("note").textContent = s.note.replace(/(Nhất|Nhì|Ba|Bét|Người) (\d)/g, (_, w, n) => (w === "Người" ? "" : w + " ") + who(n - 1));
   board.className = "cards-table";
   const opps = document.createElement("div");
   opps.className = "opponents";
@@ -421,7 +426,8 @@ function cards() {
     const n = s.hands[p].length ?? s.hands[p];
     const name = document.createElement("span");
     name.className = "seat-name";
-    name.textContent = `${ws ? "Người" : "Máy"} ${ws ? p + 1 : p} · ${n} lá`;
+    const rankAt = s.done?.indexOf(p) ?? -1;
+    name.textContent = `${ws ? "Người" : "Máy"} ${ws ? p + 1 : p} · ` + (rankAt >= 0 ? "Hết bài, thứ " + (rankAt + 1) : n + " lá" + (s.passed?.[p] ? " · Bỏ lượt" : "")) + (s.tally ? ` · ${s.tally[p] > 0 ? "+" : ""}${s.tally[p]} điểm` : "");
     const fan = document.createElement("span");
     fan.className = "mini-fan";
     fan.setAttribute("aria-hidden", "true");
@@ -461,7 +467,7 @@ function cards() {
   const controls = document.createElement("div");
   controls.className = "hand-title";
   const yours = document.createElement("span");
-  yours.textContent = "Bài của bạn · " + s.hands[me].length + " lá";
+  yours.textContent = "Bài của bạn · " + s.hands[me].length + " lá" + (s.tally ? ` · ${s.tally[me] > 0 ? "+" : ""}${s.tally[me]} điểm` : "");
   const picked = document.createElement("span");
   picked.setAttribute("role", "status");
   controls.append(yours, picked);
@@ -470,6 +476,7 @@ function cards() {
   hand.className = "cards-hand";
   const hit = button(actions, "Đánh bài", () => {}, "primary");
   hit.disabled = true;
+  hit.hidden = s.win !== null;
 
   for (const value of s.hands[me]) {
     const el = button(
