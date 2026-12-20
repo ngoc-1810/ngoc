@@ -18,6 +18,7 @@ import {
 import { Chess } from "./chess.mjs";
 import { quanCoVua } from "./quan-co-vua.mjs";
 import { cardFace, cardName } from "./bai-mat-la.mjs";
+import { sound, confetti, shake, muted, setMuted } from "./hieu-ung.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 const $ = (id) => document.getElementById(id);
@@ -273,12 +274,36 @@ function render(code) {
       s = start(kind, s.count, s.map);
       render();
     }, "primary");
-  else if (!ws && !mine())
+  feedback();
+  if (s.win === null && !ws && !mine())
     timer = setTimeout(() => {
       play(s, list[bot(list, botLevel())]);
       render();
     }, 550);
 }
+// Âm thanh + rung/pháo giấy theo nước vừa đi: so với lần vẽ trước để biết có ăn quân, tung xúc xắc hay hết ván.
+let fxPly = -1, fxWin = null, fxCount = 0;
+const pieceCount = () => s.fen ? s.fen.split(" ")[0].replace(/[^a-z]/gi, "").length : s.board ? s.board.filter(Boolean).length : s.horses ? s.horses.flat().filter((n) => n >= 0).length : 0;
+function feedback() {
+  const count = pieceCount(), fresh = s.ply !== fxPly;
+  if (fresh && fxPly >= 0 && s.ply > fxPly) {
+    if (s.win !== null && fxWin === null) {
+      if (s.win === me) { sound("win"); confetti(); }
+      else if (s.win !== (s.count || 2)) { sound("lose"); shake(board, 10); }
+    } else if (count < fxCount || /Đá ngựa|phá sản/.test(s.note)) { sound("capture"); shake(board); }
+    else if (/Xúc xắc|^\d \+ \d/.test(s.note)) sound("dice");
+    else if (s.hands) sound("card");
+    else if (/trả \d|lãnh|\+200/.test(s.note)) sound("money");
+    else sound("move");
+  }
+  fxPly = s.ply;
+  fxWin = s.win;
+  fxCount = count;
+}
+const muteBtn = $("mute");
+const showMute = () => { muteBtn.textContent = muted ? "🔇" : "🔊"; muteBtn.setAttribute("aria-label", muted ? "Bật tiếng" : "Tắt tiếng"); };
+muteBtn.onclick = () => { setMuted(!muted); showMute(); };
+showMute();
 // Vẽ lại cả bàn mỗi nước, nên nhớ lần vẽ trước để quân trượt và bài bay từ chỗ cũ sang.
 let shownPly = -1, handRects = new Map();
 const slide = (el, from, ms = 320) => {

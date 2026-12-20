@@ -337,7 +337,7 @@ export function play(s, m) {
     s.last = [a, b];
   } else if (s.hands) {
     s.table = b || [];
-    s.note = b ? b.map(card).join(" ") : "Bỏ lượt · mở vòng mới";
+    s.note = b ? b.map(card).join(" ").replace(/T/g, "10") : "Bỏ lượt · mở vòng mới";
     s.hands[p] = s.hands[p].filter((c) => !s.table.includes(c));
     if (!s.hands[p].length) s.win = p;
   } else if (s.horses) {
