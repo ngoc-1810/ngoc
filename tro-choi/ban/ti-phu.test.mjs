@@ -90,3 +90,12 @@ test("thẻ Ra tù miễn phí và thẻ bến xe gần nhất trả gấp đôi
   assert.equal(s.pos[0], 15);
   assert.equal(s.money[1], 1550);
 });
+test("đổ đôi hoặc 1-6 được đi tiếp, 2-5 thì không", async () => {
+  const { playDat } = await import("./ti-phu.mjs");
+  for (const [a, b, again] of [[0, 5, true], [5, 0, true], [2, 2, true], [1, 4, false]]) {
+    const s = start("dat", 2);
+    const seq = [a, b, 0];
+    playDat(s, ["roll"], () => seq.shift(), () => 1);
+    assert.equal(s.again, again);
+  }
+});

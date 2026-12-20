@@ -181,9 +181,9 @@ export function playDat(s, [a, b], rand, nextTurn) {
     s.buy = false;
     if (a === "buy") { s.owner[s.pos[p]] = p; pay(s, p, price(s.pos[p], s)); s.note += " · Đã mua"; }
   } else {
-    const d1 = rand(6) + 1, d2 = rand(6) + 1, sum = d1 + d2, double = d1 === d2;
+    const d1 = rand(6) + 1, d2 = rand(6) + 1, sum = d1 + d2, double = d1 === d2 || d1 * d2 === 6 && sum === 7; // luật cờ tỷ phú Việt: đôi hoặc 1-6 được đi tiếp
     s.dice = [d1, d2];
-    s.note = d1 + " + " + d2 + (double ? " (đôi)" : "");
+    s.note = d1 + " + " + d2 + (double ? (d1 === d2 ? " (đôi)" : " (1-6)") + " · được đi tiếp" : "");
     s.again = false;
     if (s.jail[p]) {
       if (!double && s.jail[p] < 3) { s.jail[p]++; s.note += " · Vẫn ở tù"; return end(s, p, nextTurn, count); }
