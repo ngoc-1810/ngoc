@@ -43,7 +43,7 @@ test("ở tù: nộp 50 để ra", () => {
 test("máy đấu máy luôn kết thúc, không lỗi", () => {
   let built = 0;
   for (let g = 0; g < 200; g++) {
-    const s = start("dat", 2 + (g % 3));
+    const s = start("dat", 2 + (g % 3), g % 2 ? "pho" : "tinh");
     while (s.win === null) {
       const list = moves(s);
       assert.ok(list.length, "còn nước đi");

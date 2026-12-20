@@ -67,6 +67,16 @@ const CHEST = [["Ngân hàng tính nhầm có lợi cho bạn", 200], ["Trả vi
   ["Hoàn thuế", 20], ["Vào tù ngay", "jail"], ["Tiến tới Xuất phát", "to:0"], ["Sinh nhật: mỗi người tặng bạn 10", "birthday"],
   ["Bán cổ phiếu", 50], ["Đóng bảo hiểm", -50]];
 
+// Thẻ bàn Đường phố: chữ chép từ ảnh bàn in (dịch từ bộ thẻ cờ tỷ phú cổ điển), lá nào ảnh mờ thì theo bộ cổ điển.
+const CHANCE_PHO = [["Được bầu làm giám đốc: trả mỗi người 50", "chairman"], ["Sửa chữa nhà: trả 25 mỗi nhà, 100 mỗi khách sạn", "repair:25:100"],
+  ["Nhà Bank lộn tiền: lãnh 50", 50], ["Vào tù: đi thẳng vào tù, không đi ngang ô Bắt đầu, không được lãnh 200", "jail"],
+  ["Bể giàn mái lợp: trả 15", -15], ["Gặp lại cố nhân: lãnh 150", 150], ["Tiến tới ô Bắt đầu", "to:0"], ["Đi tới Hậu Giang", "to:24"],
+  ["Đi tới Hoàng Văn Thụ", "to:11"], ["Đi tới bến xe gần nhất", "station"], ["Đi tới công ty gần nhất", "util"], ["Lùi lại 3 ô", "back3"],
+  ["Đi tới Bến xe Cần Giuộc", "to:5"], ["Đi tới Nguyễn Huệ", "to:39"]];
+const CHEST_PHO = [["Trả tiền sửa đường: 40 mỗi nhà, 115 mỗi khách sạn", "repair:40:115"], ["Đoạt giải Á hậu: lãnh 10", 10],
+  ["Nhà Bank lộn tiền: lãnh 200", 200], ["Tiến tới ô Bắt đầu", "to:0"], ["Trả tiền bác sĩ 50", -50], ["Bán cổ phiếu: lãnh 50", 50],
+  ["Vào tù", "jail"], ["Quỹ ngày lễ: lãnh 100", 100], ["Hoàn thuế thu nhập: lãnh 20", 20], ["Sinh nhật: mỗi người tặng 10", "birthday"],
+  ["Bảo hiểm nhân thọ: lãnh 100", 100], ["Trả viện phí 100", -100], ["Đóng học phí 50", -50], ["Phí tư vấn: lãnh 25", 25], ["Được thừa kế: lãnh 100", 100]];
 export function startDat(count, map) {
   const n = Array.from({ length: count });
   return { map: map === "pho" ? "pho" : "tinh", round: 0, pos: n.map(() => 0), money: n.map(() => START_MONEY), owner: SQUARES.map(() => -1), houses: SQUARES.map(() => 0),
@@ -121,7 +131,7 @@ function land(s, p, rand, sum) {
     return;
   }
   if (q.t === "chance" || q.t === "chest") {
-    const deck = q.t === "chance" ? CHANCE : CHEST, [text, act] = deck[rand(deck.length)];
+    const pho = s.map === "pho", deck = q.t === "chance" ? (pho ? CHANCE_PHO : CHANCE) : pho ? CHEST_PHO : CHEST, [text, act] = deck[rand(deck.length)];
     s.card = q.n + ": " + text;
     s.note += " · " + text;
     if (typeof act === "number") s.money[p] += act;
@@ -129,7 +139,11 @@ function land(s, p, rand, sum) {
     else if (act === "back3") { s.pos[p] = (i + 37) % 40; land(s, p, rand, sum); }
     else if (act === "station") moveTo(s, p, nextOf(i, "station"), rand, sum);
     else if (act.startsWith("to:")) moveTo(s, p, Number(act.slice(3)), rand, sum);
-    else if (act === "repair") pay(s, p, s.owner.reduce((n, o, j) => n + (o === p ? (s.houses[j] === 5 ? 100 : 25 * s.houses[j]) : 0), 0));
+    else if (act === "util") moveTo(s, p, nextOf(i, "util"), rand, sum);
+    else if (act.startsWith("repair")) {
+      const [, house = 25, hotel = 100] = act.split(":").map(Number);
+      pay(s, p, s.owner.reduce((n, o, j) => n + (o === p ? (s.houses[j] === 5 ? hotel : house * s.houses[j]) : 0), 0));
+    } else if (act === "chairman") s.out.forEach((gone, k) => { if (!gone && k !== p) pay(s, p, 50, k); });
     else if (act === "birthday") s.out.forEach((gone, k) => { if (!gone && k !== p) pay(s, k, 10, p); });
     return;
   }
