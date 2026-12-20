@@ -1105,7 +1105,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   canh.add(nangG = new THREE.HemisphereLight(0xa9c6f0, 0x6a5240, 1.7), nang = new THREE.DirectionalLight(0xffb27a, 2.1));
   ve.shadowMap.enabled=true;
   ve.shadowMap.type=THREE.PCFSoftShadowMap;
-  nang.shadow.mapSize.setScalar(cham.matches?768:1536);
+  nang.shadow.mapSize.setScalar(cham.matches?(doHoa==="dep"?1024:768):(doHoa==="dep"?3072:1536));
   Object.assign(nang.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:.5,far:170});
   nang.shadow.camera.updateProjectionMatrix();
   nang.shadow.bias=-.00022;
