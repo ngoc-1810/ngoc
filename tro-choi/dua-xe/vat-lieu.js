@@ -2,7 +2,9 @@
 const anhPho = [MAT_PHO,NHUA,KHAN_GIA,NHA_DAN,AO_DA,CO].map(src=>Object.assign(new Image(),{src}));
 const taiPho = Promise.all(anhPho.map(a=>a.decode()));
 // Đồ họa thấp: thay ảnh bằng một màu trung bình của ảnh, chỉ còn khối trơn.
-const hinhThap = (()=>{try{return localStorage.getItem("phoviet.dohoa")==="thap";}catch{return false;}})();
+// Chưa chọn thì điện thoại vào Đồ họa khối, máy tính vào Đồ họa chân thực.
+const DO_HOA_MAC = matchMedia("(pointer:coarse)").matches ? "thap" : "dep";
+const hinhThap = (()=>{try{return (localStorage.getItem("phoviet.dohoa")||DO_HOA_MAC)==="thap";}catch{return DO_HOA_MAC==="thap";}})();
 const mauTrungBinh = (T,anh) => veTranh(T,1,1,g=>{
   const c=Object.assign(document.createElement("canvas"),{width:32,height:32}).getContext("2d");
   c.drawImage(anh,0,0,32,32);

@@ -9,7 +9,7 @@ const caoPho = (x,z,h,truoc) => pho?.caoTai?.(x,z,h,truoc) ?? 0;
 const yXe = t => t.y ?? caoPho(t.x,t.z,t.huong);
 let nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen, chumDen, am;
 let trangThai = "gara", toi, doiThu = [], gio = 0, demNguoc = 0;
-let doHoa="auto", coMau=true, fps=60, tamMay="tb";
+let doHoa=DO_HOA_MAC, coMau=true, fps=60, tamMay="tb";
 try{
   const hoa=localStorage.getItem("phoviet.dohoa");
   if(["thap","auto","nhe","dep"].includes(hoa))doHoa=hoa;
