@@ -1,103 +1,127 @@
-import { price, towns } from "./rules.mjs";
+import { SQUARES, towns, price, houseCost, BAIL, TURNS_EACH } from "./ti-phu.mjs";
 
 const team = ["coral", "blue", "green", "amber"];
-const pieces = ["Xe", "Thuyền", "Khuy", "Mũ"];
-const tokenPath = [
-  "M3 14l2-5h13l3 5v4H3z M5 18v2m14-2v2M5 14h14",
-  "M12 3v13M11 4l-6 9h6m2-8 5 8h-5M3 16h18l-3 4H6z",
-  "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9 9h.01m6 0h.01m0 6h.01m-6 0h.01",
-  "M7 15V6c3 1 7 1 10 0v9m-14 0c-2 3 4 5 9 5s11-2 9-5z",
-];
-const art = {
-  start: "M3 18h17m-4-4 4 4-4 4M5 13V3m0 1 4-1 4 1v6l-4-1-4 1",
-  chance: "M6 4l12 0 2 2v14H4V6z M9 9c0-3 6-3 6 0 0 2-3 2-3 4m0 3h.01",
-  tax: "M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8m-8 4h8m-8 4h4",
-  hills: "M2 19l7-11 4 6 3-5 6 10z M14 4h.01",
-  bay: "M2 15h20m-20 4c3-2 5-2 8 0s5 2 8 0l4-1M5 15l4-7h4l4 7m-6-7V4",
-};
+const tokens = ["🚗", "🚢", "🎩", "🐕"];
+const icons = { go: "🏁", jail: "🔒", park: "🅿️", gojail: "👮", station: "🚂", chance: "❓", chest: "🎁", tax: "💰" };
+const pips = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+// Lần vẽ trước: bàn dựng lại mỗi nước, nhờ đó mới cho quân chạy từng ô và xúc xắc lăn.
+let lastPos = null, lastPly = -1, picked = -1;
+
 function tag(name, css, value) {
   const el = document.createElement(name);
   if (css) el.className = css;
   if (value != null) el.textContent = value;
   return el;
 }
-function icon(path, css) {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("class", css);
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const line = document.createElementNS(ns, "path");
-  line.setAttribute("d", path);
-  svg.append(line);
-  return svg;
+const owner = (p, me) => (p === me ? "Bạn" : "Người " + (p + 1));
+// Ô thứ i nằm ở đâu trên lưới 11×11: Xuất phát góc dưới phải, đi ngược chiều kim đồng hồ như bàn thật.
+const cell = (i) => {
+  const e = Math.floor(i / 10), k = i % 10;
+  return [[11 - k, 11], [1, 11 - k], [1 + k, 1], [11, 1 + k]][e];
+};
+function die(face) {
+  const d = tag("span", "tp-die");
+  for (let i = 0; i < 9; i++) d.append(tag("i", pips[face].includes(i) ? "dot" : ""));
+  return d;
 }
-function token(player) {
-  const el = tag("span", "property-token " + team[player]);
-  el.title = pieces[player];
-  el.append(icon(tokenPath[player], "property-symbol"));
-  return el;
+function detail(box, s, i, me) {
+  box.replaceChildren();
+  const q = SQUARES[i];
+  box.append(tag("strong", "tp-detail-name", (icons[q.t] || "") + " " + q.n));
+  if (q.t === "land") box.style.setProperty("--band", `var(--g${q.g})`);
+  else box.style.removeProperty("--band");
+  const line = (a, b) => { const r = tag("div", "tp-row"); r.append(tag("span", "", a), tag("b", "", b)); box.append(r); };
+  if (q.p) line("Giá", "$" + q.p);
+  if (q.t === "land") {
+    ["Thuê đất", "1 nhà", "2 nhà", "3 nhà", "4 nhà", "Khách sạn"].forEach((n, h) => line(n, "$" + q.r[h]));
+    line("Xây mỗi nhà", "$" + houseCost(i));
+  }
+  if (q.t === "station") line("Thuê", "25 · 50 · 100 · 200");
+  if (q.t === "util") line("Thuê", "4× hoặc 10× số xúc xắc");
+  if (q.t === "tax") line("Nộp", "$" + q.p);
+  if (s.owner[i] >= 0) line("Chủ", owner(s.owner[i], me) + (s.houses[i] ? (s.houses[i] === 5 ? " · khách sạn" : " · " + s.houses[i] + " nhà") : ""));
 }
 
-export function renderPropertyBoard(board, actions, state, me, list, canPlay, send, button) {
-  const { count = state.pos.length, pos, money, owner, out, turn } = state;
+export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, button) {
+  const { count, pos, money, out, turn } = s;
   board.className = "monopoly property-board";
   board.setAttribute("aria-label", "Bàn cờ tỉ phú Việt Nam");
   const center = tag("div", "property-center");
-  const mast = tag("div", "property-mast");
-  mast.append(tag("span", "property-eyebrow", "ĐỊA ỐC VIỆT NAM"), tag("strong", "property-title", "CỜ TỈ PHÚ"));
+  const logo = tag("strong", "property-title", "CỜ TỈ PHÚ");
   const players = tag("div", "property-players");
-  const order = [me, ...Array.from({ length: count }, (_, p) => p).filter((p) => p !== me)];
-  for (const p of order) {
-    const row = tag("div", "property-player" + (p === turn && state.win === null ? " current" : ""));
-    const identity = tag("div", "property-identity");
-    identity.append(tag("strong", "", p === me ? "Bạn" : "Người " + (p + 1)),
-      tag("small", "", out?.[p] ? "Phá sản" : towns[pos[p]]));
-    row.append(token(p), identity, tag("strong", "property-cash", "$" + money[p]));
+  for (let p = 0; p < count; p++) {
+    const row = tag("div", "property-player " + team[p] + (p === turn && s.win === null ? " current" : "") + (out[p] ? " broke" : ""));
+    const who = tag("div", "property-identity");
+    who.append(tag("strong", "", tokens[p] + " " + owner(p, me)),
+      tag("small", "", out[p] ? "Phá sản" : (s.jail[p] ? "🔒 Ở tù · " : "") + towns[pos[p]]));
+    row.append(who, tag("strong", "property-cash", "$" + money[p]));
     players.append(row);
   }
-  const lastRoll = /^([1-6]) bước/.exec(state.note)?.[1];
-  const foot = tag("div", "property-foot", "Lượt " + Math.min(30 * count, state.round + 1) + "/" + 30 * count);
-  if (lastRoll) {
-    const die = tag("span", "property-die", "⚀⚁⚂⚃⚄⚅"[Number(lastRoll) - 1]);
-    die.setAttribute("aria-label", "Xúc xắc " + lastRoll);
-    foot.prepend(die);
-  }
-  center.append(mast, players, foot);
+  const dice = tag("div", "tp-dice");
+  if (s.dice) dice.append(die(s.dice[0]), die(s.dice[1]));
+  const info = tag("div", "tp-detail");
+  const foot = tag("div", "property-foot", s.card || "Lượt " + Math.min(TURNS_EACH * count, s.round + 1) + "/" + TURNS_EACH * count + " · chạm ô để xem giá");
+  center.append(logo, players, dice, foot, info);
   board.append(center);
-  towns.forEach((name, i) => {
-    const edge = Math.floor(i / 5), k = i % 5;
-    const type = i === 0 ? "start" : name === "Thuế" ? "tax" : name === "Cơ hội" ? "chance" : "land";
-    const tile = tag("div", "property-tile " + type + " edge-" + edge + (k === 0 ? " corner" : ""));
-    tile.style.gridColumn = [k + 1, 6, 6 - k, 1][edge];
-    tile.style.gridRow = [1, k + 1, 6, 6 - k][edge];
+  if (picked >= 0) detail(info, s, picked, me);
+  else info.hidden = true;
+
+  SQUARES.forEach((q, i) => {
+    const [x, y] = cell(i), edge = Math.floor(i / 10);
+    const tile = tag("button", "property-tile " + q.t + " edge-" + edge + (i % 10 ? "" : " corner"));
+    tile.type = "button";
+    tile.style.gridColumn = x;
+    tile.style.gridRow = y;
     tile.dataset.stop = i;
-    if (type === "land") tile.append(tag("span", "property-band"));
-    if (type !== "land" || k === 0)
-      tile.append(icon(art[type] || (i === 5 ? art.hills : art.bay), "property-symbol tile-art"));
-    tile.append(tag("strong", "property-name", name));
-    if (type === "land" && owner[i] < 0) tile.append(tag("span", "property-price", "$" + price(i)));
-    if (type === "tax") tile.append(tag("span", "property-price", "−$120"));
-    if (type === "start") tile.append(tag("span", "property-price", "+$200/vòng"));
-    if (owner[i] >= 0) {
-      const claim = tag("span", "property-claim " + team[owner[i]]);
-      claim.title = owner[i] === me ? "Đất của bạn" : "Đất của người " + (owner[i] + 1);
-      claim.textContent = owner[i] === me ? "Bạn" : "N" + (owner[i] + 1);
-      tile.append(claim);
-    }
-    const onTile = order.filter((p) => pos[p] === i && !out?.[p]);
-    if (onTile.length) {
-      if (onTile.includes(me)) tile.classList.add("your-place");
-      const tokens = tag("div", "property-tokens");
-      for (const p of onTile) tokens.append(token(p));
-      tile.append(tokens);
+    tile.setAttribute("aria-label", q.n + (q.p ? ", giá " + q.p : ""));
+    tile.onclick = () => { picked = picked === i ? -1 : i; info.hidden = picked < 0; if (picked >= 0) detail(info, s, i, me); };
+    if (q.t === "land") {
+      const band = tag("span", "property-band");
+      band.style.background = `var(--g${q.g})`;
+      const h = s.houses[i];
+      if (h === 5) band.append(tag("i", "tp-hotel"));
+      else for (let n = 0; n < h; n++) band.append(tag("i", "tp-house"));
+      tile.append(band);
+    } else if (icons[q.t] || q.t === "util") tile.append(tag("span", "tile-art", icons[q.t] || (i === 12 ? "💡" : "🚰")));
+    tile.append(tag("span", "property-name", q.n));
+    if (q.p && s.owner[i] < 0) tile.append(tag("span", "property-price", "$" + q.p));
+    if (s.owner[i] >= 0) tile.append(tag("span", "property-claim " + team[s.owner[i]]));
+    const here = [...pos.keys()].filter((p) => pos[p] === i && !out[p]);
+    if (here.length) {
+      const box = tag("div", "property-tokens");
+      for (const p of here) {
+        const t = tag("span", "property-token " + team[p], tokens[p]);
+        t.dataset.p = p;
+        box.append(t);
+      }
+      tile.append(box);
     }
     board.append(tile);
   });
-  if (canPlay) list.forEach(([action], i) => {
-    const label = action === "roll" ? "Tung xúc xắc"
+
+  // Quân chạy qua từng ô (tối đa 12 bước); nhảy xa (vào tù, thẻ) thì bay thẳng.
+  const tiles = board.querySelectorAll(".property-tile");
+  for (const t of board.querySelectorAll(".property-token")) {
+    const p = Number(t.dataset.p), from = lastPos?.[p];
+    if (from == null || from === pos[p] || !t.animate) continue;
+    const end = t.getBoundingClientRect(), fx = end.x + end.width / 2, fy = end.y + end.height / 2;
+    const at = (j) => { const r = tiles[j].getBoundingClientRect(); return [r.x + r.width / 2 - fx, r.y + r.height / 2 - fy]; };
+    const steps = (pos[p] - from + 40) % 40, path = steps <= 12 ? Array.from({ length: steps }, (_, k) => (from + k) % 40) : [from];
+    const frames = path.flatMap((j) => { const [dx, dy] = at(j); return [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx}px,${dy - 10}px) scale(1.2)` }]; });
+    t.style.zIndex = 5;
+    t.animate([...frames, { transform: "none" }], { duration: 140 * path.length + 160, easing: "linear" }).onfinish = () => (t.style.zIndex = "");
+  }
+  if (s.dice && s.ply !== lastPly && /^\d \+ \d/.test(s.note) && dice.animate)
+    for (const d of dice.children) d.animate([{ transform: "translateY(-30px) rotate(-400deg) scale(.5)" }, { transform: "rotate(15deg) scale(1.1)", offset: .8 }, { transform: "none" }], { duration: 600, easing: "ease-out" });
+  lastPos = [...pos];
+  lastPly = s.ply;
+
+  if (canPlay) list.forEach(([action, at], i) => {
+    const label = action === "roll" ? (s.jail[turn] ? "Tung đôi để ra tù" : "Tung 2 xúc xắc")
       : action === "buy" ? "Mua " + towns[pos[me]] + " · $" + price(pos[me])
-      : "Bỏ qua";
-    button(actions, label, () => send(i), i === 0 ? "primary" : "");
+      : action === "bail" ? "Nộp $" + BAIL + " ra tù"
+      : action === "build" ? (s.houses[at] === 4 ? "🏨 Khách sạn " : "🏠 Nhà ") + towns[at] + " · $" + houseCost(at)
+      : "Không mua";
+    button(actions, label, () => send(i), i === 0 && action !== "build" ? "primary" : "");
   });
 }

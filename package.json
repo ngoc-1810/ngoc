@@ -8,7 +8,7 @@
   "scripts": {
     "build": "npm ci --prefix may-chu-co-chien && npm ci --prefix may-chu-phong",
     "start": "node server.mjs",
-    "test": "npm run check:offline && npm test --prefix may-chu-co-chien && npm test --prefix may-chu-phong && node --test catalogue.test.mjs site.test.mjs tro-choi/co-chien/offline.test.mjs tro-choi/ban/ngua.test.mjs && node tro-choi/dua-xe/kiem-tra-lai.cjs && node tro-choi/dua-xe/kiem-tra-pho.cjs",
+    "test": "npm run check:offline && npm test --prefix may-chu-co-chien && npm test --prefix may-chu-phong && node --test catalogue.test.mjs site.test.mjs tro-choi/co-chien/offline.test.mjs tro-choi/ban/ngua.test.mjs tro-choi/ban/ti-phu.test.mjs && node tro-choi/dua-xe/kiem-tra-lai.cjs && node tro-choi/dua-xe/kiem-tra-pho.cjs",
     "check:offline": "node tro-choi/co-chien/tao-ban-offline.mjs --check"
   }
 }

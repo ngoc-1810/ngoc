@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { start, moves, play, bot } from "./rules.mjs";
+import { SQUARES, rent, JAIL } from "./ti-phu.mjs";
+
+test("bàn 40 ô, 22 đất, 4 ga, 2 công ty", () => {
+  assert.equal(SQUARES.length, 40);
+  const n = (t) => SQUARES.filter((q) => q.t === t).length;
+  assert.deepEqual([n("land"), n("station"), n("util")], [22, 4, 2]);
+  assert.equal(SQUARES[JAIL].t, "jail");
+});
+test("tiền thuê: đủ nhóm gấp đôi, nhà theo bảng, ga và công ty", () => {
+  const s = start("dat", 2);
+  s.owner[1] = 0;
+  assert.equal(rent(s, 1, 7), 2);
+  s.owner[3] = 0;
+  assert.equal(rent(s, 1, 7), 4);
+  s.houses[1] = 5;
+  assert.equal(rent(s, 1, 7), 250);
+  s.owner[5] = s.owner[15] = 1;
+  assert.equal(rent(s, 5, 7), 50);
+  s.owner[12] = s.owner[28] = 1;
+  assert.equal(rent(s, 12, 7), 70);
+});
+test("chỉ xây khi đủ nhóm và xây đều", () => {
+  const s = start("dat", 2);
+  s.owner[1] = 0;
+  assert.equal(moves(s).some((m) => m[0] === "build"), false);
+  s.owner[3] = 0;
+  s.houses[1] = 1;
+  assert.deepEqual(moves(s).filter((m) => m[0] === "build").map((m) => m[1]), [3]);
+});
+test("ở tù: nộp 50 để ra", () => {
+  const s = start("dat", 2);
+  s.jail[0] = 1;
+  s.pos[0] = JAIL;
+  const i = moves(s).findIndex((m) => m[0] === "bail");
+  play(s, moves(s)[i]);
+  assert.equal(s.jail[0], 0);
+  assert.equal(s.money[0], 1450);
+  assert.equal(s.turn, 0);
+});
+test("máy đấu máy luôn kết thúc, không lỗi", () => {
+  let built = 0;
+  for (let g = 0; g < 200; g++) {
+    const s = start("dat", 2 + (g % 3));
+    while (s.win === null) {
+      const list = moves(s);
+      assert.ok(list.length, "còn nước đi");
+      play(s, list[bot(list, "hard")]);
+      assert.ok(s.ply < 20000);
+    }
+    built += s.houses.reduce((a, b) => a + b, 0);
+  }
+  assert.ok(built > 0, "có xây nhà");
+});

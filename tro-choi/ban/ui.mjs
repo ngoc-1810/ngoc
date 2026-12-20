@@ -55,7 +55,7 @@ $("rules").textContent =
     thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
     bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Người có lá thấp nhất phải đánh lá đó trong lượt đầu. Chọn lẻ, đôi, bộ ba, tứ quý, sảnh từ 3 lá hoặc từ 3 đôi thông (không dùng 2 trong dây). Đánh cùng kiểu lớn hơn hoặc bỏ lượt. Ba đôi thông chặt một heo, tứ quý chặt thêm đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý. Hết bài trước thắng. Không tính tới trắng hay thối.",
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
-    dat: "Chơi 2, 3 hoặc 4 người. Ván nhanh 20 ô. Mỗi bên có 1.200. Qua Xuất phát nhận 200. Mua đất khi dừng ở ô trống. Tiền thuê bằng nửa giá đất. Thuế mất 120, cơ hội nhận 180 hoặc mất 80. Hết 30 lượt mỗi người so tiền và giá đất, âm tiền thua ngay.",
+    dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi được tung tiếp, 3 lần đôi liền phải vào tù. Ở tù: tung ra đôi, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Hết tiền thì bán nhà nửa giá, vẫn âm là phá sản. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
 let s,
   me = 0,
@@ -91,7 +91,7 @@ function readSave() {
   try {
     const v = JSON.parse(memorySave ?? localStorage.getItem(saveKey));
     const a = v?.state;
-    if (!a || a.kind !== kind || a.win !== null || !Number.isInteger(a.ply) || a.ply < 0 || a.ply >= (a.horseRules === 2 ? HORSE_PLY_LIMIT : 500) ||
+    if (!a || a.kind !== kind || a.win !== null || !Number.isInteger(a.ply) || a.ply < 0 || a.ply >= (a.horseRules === 2 ? HORSE_PLY_LIMIT : a.kind === "dat" ? 1e5 : 500) || (a.kind === "dat" && a.owner?.length !== 40) ||
         !Number.isInteger(a.turn) || a.turn < 0 || a.turn >= a.count ||
         !Number.isInteger(a.count) || a.count < 2 || a.count > (canMulti ? 4 : 2)) return null;
     if (!Array.isArray(moves(a))) return null;

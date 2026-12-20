@@ -10,11 +10,8 @@ export const names = {
 };
 export const multiKinds = new Set(["bai", "ngua", "dat"]);
 export const eloKinds = new Set(["vua", "tuong", "thu"]);
-export const towns =
-  "Xuất phát|Hà Nội|Huế|Cơ hội|Hội An|Đà Lạt|Thuế|Phú Quốc|Sa Pa|Cơ hội|Hạ Long|Đà Nẵng|Thuế|Cần Thơ|Nha Trang|Cơ hội|Hải Phòng|Vũng Tàu|Thuế|Quy Nhơn".split(
-    "|",
-  );
-export const price = (i) => 100 + 20 * i;
+import { startDat, datMoves, playDat } from "./ti-phu.mjs";
+export { towns, price } from "./ti-phu.mjs";
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
 export function start(kind, rawCount = 2) {
@@ -77,14 +74,7 @@ export function start(kind, rawCount = 2) {
     s.horseRules = 2;
     s.horses = range(count).map(() => [-1, -1, -1, -1]);
   }
-  if (kind === "dat")
-    Object.assign(s, {
-      round: 0,
-      pos: range(count).fill(0),
-      money: range(count).fill(1200),
-      owner: range(20).fill(-1),
-      out: range(count).fill(false),
-    });
+  if (kind === "dat") Object.assign(s, startDat(count));
   return s;
 }
 export const river = (i) => i >= 21 && i < 42 && [1, 2, 4, 5].includes(i % 7);
@@ -296,7 +286,7 @@ export function moves(s) {
     case "ngua":
       return s.die ? (s.horseRules === 2 ? classicHorseMoves(s) : horseMoves(s)) : [["roll"]];
     case "dat":
-      return s.buy ? [["buy", null, 1], ["pass"]] : [["roll"]];
+      return datMoves(s);
   }
 }
 export function bot(list, level = 1200) {
@@ -372,45 +362,8 @@ export function play(s, m) {
     } else s.note += " · Không có nước";
     if (s.die === 6) next = p;
     s.die = 0;
-  } else {
-    if (a === "roll") {
-      const d = rand(6) + 1;
-      if (s.pos[p] + d >= 20) s.money[p] += 200;
-      const i = (s.pos[p] = (s.pos[p] + d) % 20);
-      s.note = d + " bước · " + towns[i];
-      let change = 0;
-      if (towns[i] === "Thuế") change = -120;
-      else if (towns[i] === "Cơ hội") change = rand(2) ? 180 : -80;
-      else if (s.owner[i] >= 0 && s.owner[i] !== p) {
-        change = -price(i) / 2;
-        s.money[s.owner[i]] -= change;
-      } else if (i && s.owner[i] === -1 && s.money[p] >= price(i)) {
-        s.buy = true;
-        return;
-      }
-      s.money[p] += change;
-      if (change) s.note += " " + (change > 0 ? "+" : "") + change;
-    } else {
-      s.buy = false;
-      if (a === "buy") {
-        s.owner[s.pos[p]] = p;
-        s.money[p] -= price(s.pos[p]);
-        s.note += " · Đã mua";
-      }
-    }
-    const worth = (k) =>
-      s.money[k] + s.owner.reduce((n, v, i) => n + (v === k ? price(i) : 0), 0);
-    if (s.money[p] < 0) {
-      if (s.out) s.out[p] = true;
-      const alive = range(count).filter((k) => !s.out?.[k]);
-      if (alive.length === 1) s.win = alive[0];
-    } else if (++s.round >= 30 * count) {
-      const alive = range(count).filter((k) => !s.out?.[k]);
-      const scores = alive.map((k) => [k, worth(k)]).sort((x, y) => y[1] - x[1]);
-      s.win = scores.length > 1 && scores[0][1] === scores[1][1] ? count : scores[0][0];
-    }
-  }
+  } else next = playDat(s, m, rand, nextTurn);
   s.turn = next;
   if (s.board && s.win === null && !moves(s).length) s.win = p;
-  if (s.ply >= 500 && s.win === null) s.win = count;
+  if (s.ply >= 500 && s.kind !== "dat" && s.win === null) s.win = count; // tỉ phú tự dừng theo số lượt
 }
