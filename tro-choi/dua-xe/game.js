@@ -836,7 +836,7 @@ document.addEventListener("fullscreenchange",capNhatHuong);
 
 const dangMoHop = () => $("the-gioi").open ||
   (nhacXoay.open || $("huong-dan").open) && !globalThis.phongDua?.dangChoi();
-let truoc = 0, du = 0, giat = 0, net = 1;
+let truoc = 0, giat = 0, net = 1;
 function khung(t) {
   requestAnimationFrame(khung);
   if (t - truoc < 1000 / fps - 2) return; // giới hạn khung/giây theo cài đặt cho đỡ nóng máy
@@ -859,10 +859,11 @@ function khung(t) {
       if ($("lon").textContent !== chu) { $("lon").textContent = chu; am.bip(chu === "ĐI!"); }
       if (demNguoc <= .6) { trangThai = "dua"; setTimeout(() => { if ($("lon").textContent === "ĐI!") $("lon").textContent = ""; }, 900); }
     }
-    for (du += dt; du >= 1 / 120; du -= 1 / 120) {
-      if (trangThai === "dua") gio = globalThis.phongDua?.dangChoi() ? phongDua.tinhGio() : gio + 1/120;
-      buocToi(1 / 120);
-      for (const d of doiThu) buocDoiThu(d, 1 / 120);
+    // Chia đều mỗi khung thành bước ~1/120 s: bước cố định làm khung lúc 1 lúc 3 bước, xe nhích giật.
+    for (let n = Math.max(1, Math.round(dt * 120)), b = dt / n, i = 0; i < n; i++) {
+      if (trangThai === "dua") gio = globalThis.phongDua?.dangChoi() ? phongDua.tinhGio() : gio + b;
+      buocToi(b);
+      for (const d of doiThu) buocDoiThu(d, b);
     }
     datXe(toi, dt);
     doiThu.forEach(d => datXe(d, dt));
@@ -886,7 +887,7 @@ function khung(t) {
   soiGuong(toi,t);
   // Máy yếu thì giảm độ nét cho đỡ giật. Làm trước khi vẽ: đổi cỡ sẽ xoá khung hình, vẽ sau mới không nháy đen.
   giat = that > Math.max(.03, 1.3 / fps) && that < .5 ? giat + 1 : Math.max(0, giat - .5);
-  if (doHoa==="auto" && giat > 50 && net > .5) { net *= .8; giat = 0; coMan(); }
+  if ((doHoa==="auto"||doHoa==="dep") && giat > 50 && net > .5) { net *= .8; giat = 0; coMan(); }
   ve.render(canh, may);
 }
 function ketThuc() {
@@ -901,7 +902,7 @@ function ketThuc() {
 }
 function coMan() {
   xem.daVe=null;
-  const ratio=doHoa==="thap"?.6:doHoa==="nhe"?.8:doHoa==="dep"?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.7)*net;
+  const ratio=doHoa==="thap"?.6:doHoa==="nhe"?.8:doHoa==="dep"?Math.min(devicePixelRatio,2)*net:Math.min(devicePixelRatio,1.7)*net;
   ve.setPixelRatio(ratio);
   ve.setSize(innerWidth, innerHeight, false);
   may.aspect = innerWidth / innerHeight;
