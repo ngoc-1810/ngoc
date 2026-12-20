@@ -178,7 +178,7 @@ function xepHang(t, i) {
 // Điểm thứ i trên đường đua: vòng kín thì quay lại đầu, đường một chiều thì dừng ở hai đầu.
 const diem = i => { const n = pho.lo.length; return pho.lo[pho.vong ? ((i % n) + n) % n : kep(i, 0, n - 1)]; };
 function datXe(t, dt) {
-  const { s, mh } = t, boc = s.goc > .03 || s.keoLuc > .1;
+  const { s, mh } = t;
   t.ngoai.position.set(t.x, yXe(t), t.z);
   t.ngoai.rotation.y = -t.huong;
   t.nghiengG.rotation.x = t.nghieng;
