@@ -28,6 +28,8 @@ function horse(el) {
   svg.append(eye);
   el.append(svg);
 }
+// Vị trí ngựa và mặt xúc xắc ở lần vẽ trước: bàn dựng lại mỗi lượt, nhờ đó mới cho ngựa chạy và xúc xắc lăn.
+let lastRects = new Map(), lastFace = 0;
 const pipPositions = [[], [4], [0,8], [0,4,8], [0,2,6,8], [0,2,4,6,8], [0,2,3,5,6,8]];
 export function renderHorseBoard({ board, actions, state, me, canMove, list, send }) {
   const { horses, die, turn, lastDie } = state;
@@ -68,6 +70,7 @@ export function renderHorseBoard({ board, actions, state, me, canMove, list, sen
       else pawn.onclick = () => send(move);
       pawn.setAttribute("aria-label", label);
       horse(pawn);
+      pawn.dataset.key = c + "-" + i;
       if (move >= 0) {
         pawn.classList.add("horse-can-move");
         const dest = choices[move][1];
@@ -86,6 +89,31 @@ export function renderHorseBoard({ board, actions, state, me, canMove, list, sen
     const mark = add(plaza, "span", "horse-emblem");
     horse(mark);
   }
+  const rects = new Map();
+  for (const pawn of board.querySelectorAll(".horse-pawn")) {
+    const now = pawn.getBoundingClientRect(), was = lastRects.get(pawn.dataset.key);
+    rects.set(pawn.dataset.key, now);
+    if (!was || (Math.abs(was.x - now.x) < 2 && Math.abs(was.y - now.y) < 2) || !pawn.animate) continue;
+    const dx = was.x - now.x, dy = was.y - now.y, k = was.width / now.width || 1;
+    pawn.style.zIndex = 5;
+    pawn.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(${k})` },
+      { transform: `translate(${dx / 2}px,${dy / 2 - now.height}px) scale(1.25)`, offset: .5 },
+      { transform: "none" },
+    ], { duration: 520, easing: "ease-in-out" }).onfinish = () => (pawn.style.zIndex = "");
+  }
+  lastRects = rects;
+  if (face) { // xúc xắc to cạnh nút, chỉ lăn khi vừa tung ra mặt mới
+    const big = add(actions, "span", "horse-die horse-die-big");
+    big.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 9; i++) add(big, "i", pipPositions[face]?.includes(i) ? "dot" : "");
+    if (die && die !== lastFace && big.animate) big.animate([
+      { transform: "rotate(-540deg) scale(.4)", offset: 0 },
+      { transform: "rotate(20deg) scale(1.15)", offset: .75 },
+      { transform: "none" },
+    ], { duration: 650, easing: "cubic-bezier(.2,.7,.3,1)" });
+  }
+  lastFace = die || 0;
   const roll = choices.findIndex(m => m[0] === "roll"), pass = choices.findIndex(m => m[0] === "pass");
   if (roll >= 0) add(actions, "button", "primary horse-action", "Tung xúc xắc").onclick = () => send(roll);
   else if (pass >= 0) add(actions, "button", "primary horse-action", "Không có nước · Bỏ lượt").onclick = () => send(pass);
