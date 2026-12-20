@@ -1041,6 +1041,16 @@ export function ground(water) {
     g.fillRect(-s, -s, 2 * s, 2 * s);
     g.restore();
   }
+  // Mảng đất trống lẫn trong cỏ, để nhìn xa không còn là một tấm thảm xanh đều.
+  const dat = rng(57);
+  for (let i = 0; i < N * N / 45; i++) {
+    const [cx, cy] = iso(dat() * N, dat() * N), n = 6 + Math.floor(dat() * 14), mau = ['122,98,58', '139,113,68', '108,90,56'][Math.floor(dat() * 3)];
+    for (let j = 0; j < n; j++) {
+      const x = cx + (dat() - .5) * 70, y = cy + (dat() - .5) * 30, s = 8 + dat() * 20, f = g.createRadialGradient(x, y, 0, x, y, s);
+      f.addColorStop(0, `rgba(${mau},.42)`); f.addColorStop(.6, `rgba(${mau},.22)`); f.addColorStop(1, `rgba(${mau},0)`);
+      g.save(); g.translate(x, y); g.scale(1, .5); g.translate(-x, -y); g.fillStyle = f; g.fillRect(x - s, y - s, 2 * s, 2 * s); g.restore();
+    }
+  }
   for (let i = 0; i < 70000; i++) {
     const [x, y] = iso(r() * N, r() * N);
     g.fillStyle = ['rgba(60,82,24,.45)', 'rgba(178,190,96,.4)', 'rgba(90,112,40,.5)', 'rgba(205,190,120,.28)'][Math.floor(r() * 4)];
