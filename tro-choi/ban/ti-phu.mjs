@@ -44,6 +44,13 @@ export const SQUARES = [
   L("TP. Hồ Chí Minh", 7, 400, 50, 200, 600, 1400, 1700, 2000),
 ];
 export const towns = SQUARES.map((q) => q.n);
+// Bản đồ "Đường phố Sài Gòn" như bàn cờ tỷ phú in xưa: cùng ô, cùng giá, chỉ đổi tên.
+const PHO = { 1: "Nguyễn Khuyến", 3: "Nguyễn Tri Phương", 5: "Bến xe Miền Đông", 6: "Lý Thường Kiệt", 8: "Ngô Gia Tự", 9: "Ba Tháng Hai",
+  11: "Hùng Vương", 13: "Trần Phú", 14: "An Dương Vương", 15: "Ga Sài Gòn", 16: "Võ Văn Tần", 18: "Nam Kỳ Khởi Nghĩa", 19: "Cách Mạng Tháng Tám",
+  21: "Điện Biên Phủ", 23: "Hai Bà Trưng", 24: "Trần Hưng Đạo", 25: "Bến Bạch Đằng", 26: "Nguyễn Thị Minh Khai", 27: "Pasteur", 29: "Lê Duẩn",
+  31: "Nguyễn Huệ", 32: "Lê Lợi", 34: "Đồng Khởi", 35: "Sân bay Tân Sơn Nhất", 37: "Tôn Đức Thắng", 39: "Nguyễn Tất Thành" };
+export const MAPS = { tinh: "Tỉnh thành Việt Nam", pho: "Đường phố Sài Gòn" };
+export const nameOf = (s, i) => (s.map === "pho" && PHO[i]) || towns[i];
 export const price = (i) => SQUARES[i].p || 0;
 export const houseCost = (i) => 50 * (Math.floor(i / 10) + 1);
 export const JAIL = 10, BAIL = 50, START_MONEY = 1500, TURNS_EACH = 40;
@@ -58,9 +65,9 @@ const CHEST = [["Ngân hàng tính nhầm có lợi cho bạn", 200], ["Trả vi
   ["Hoàn thuế", 20], ["Vào tù ngay", "jail"], ["Tiến tới Xuất phát", "to:0"], ["Sinh nhật: mỗi người tặng bạn 10", "birthday"],
   ["Bán cổ phiếu", 50], ["Đóng bảo hiểm", -50]];
 
-export function startDat(count) {
+export function startDat(count, map) {
   const n = Array.from({ length: count });
-  return { round: 0, pos: n.map(() => 0), money: n.map(() => START_MONEY), owner: SQUARES.map(() => -1), houses: SQUARES.map(() => 0),
+  return { map: map === "pho" ? "pho" : "tinh", round: 0, pos: n.map(() => 0), money: n.map(() => START_MONEY), owner: SQUARES.map(() => -1), houses: SQUARES.map(() => 0),
     out: n.map(() => false), jail: n.map(() => 0), dbl: 0, dice: null, buy: false, again: false, card: "" };
 }
 export function rent(s, i, sum) {
@@ -103,7 +110,7 @@ function moveTo(s, p, i, rand, sum) {
 // Xử lý ô vừa dừng. Trả true khi đang chờ người chơi quyết mua.
 function land(s, p, rand, sum) {
   const i = s.pos[p], q = SQUARES[i];
-  s.note += " · " + q.n;
+  s.note += " · " + nameOf(s, i);
   if (q.t === "gojail") return toJail(s, p);
   if (q.t === "tax") { pay(s, p, q.p); s.note += " −" + q.p; return; }
   if (q.t === "chance" || q.t === "chest") {
@@ -140,7 +147,7 @@ export function playDat(s, [a, b], rand, nextTurn) {
   if (a === "build") {
     s.houses[b]++;
     pay(s, p, houseCost(b));
-    s.note = (s.houses[b] === 5 ? "Xây khách sạn ở " : "Xây nhà ở ") + towns[b];
+    s.note = (s.houses[b] === 5 ? "Xây khách sạn ở " : "Xây nhà ở ") + nameOf(s, b);
     return p;
   }
   if (a === "bail") { pay(s, p, BAIL); s.jail[p] = 0; s.note = "Nộp " + BAIL + " ra tù"; return p; }

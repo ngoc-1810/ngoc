@@ -14,7 +14,7 @@ import { startDat, datMoves, playDat } from "./ti-phu.mjs";
 export { towns, price } from "./ti-phu.mjs";
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
-export function start(kind, rawCount = 2) {
+export function start(kind, rawCount = 2, map) {
   const count = multiKinds.has(kind) ? Math.min(4, Math.max(2, Number(rawCount) || 2)) : 2;
   const s = { kind, count, turn: 0, win: null, note: "", ply: 0 };
   if (kind === "vua") s.fen = new Chess().fen();
@@ -74,7 +74,7 @@ export function start(kind, rawCount = 2) {
     s.horseRules = 2;
     s.horses = range(count).map(() => [-1, -1, -1, -1]);
   }
-  if (kind === "dat") Object.assign(s, startDat(count));
+  if (kind === "dat") Object.assign(s, startDat(count, map));
   return s;
 }
 export const river = (i) => i >= 21 && i < 42 && [1, 2, 4, 5].includes(i % 7);

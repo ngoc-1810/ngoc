@@ -495,7 +495,8 @@ summary {
 .edge-3 > .property-band { inset: 0 auto 0 0; width: 2.1cqw; flex-direction: column; border-right-width: 1px; }
 .tp-house, .tp-hotel { display: block; width: 1.3cqw; height: 1.3cqw; background: #19a34a; border: 1px solid #0b3d1c; border-radius: 2px 2px 0 0; }
 .tp-hotel { width: 2.4cqw; background: #d22a2a; border-color: #5a0f0f; }
-.property-name { font: 700 clamp(6px, 1.75cqw, 12px)/1.05 system-ui; overflow-wrap: anywhere; }
+.property-name { font: 700 clamp(6px, 1.75cqw, 12px)/1.05 system-ui; overflow-wrap: normal; hyphens: none; }
+.property-name.long { font-size: clamp(5px, 1.4cqw, 10px); letter-spacing: -.02em; }
 .corner .property-name { font-size: clamp(7px, 2.1cqw, 14px); font-weight: 900; }
 .property-price { font: 600 clamp(6px, 1.55cqw, 11px)/1 system-ui; color: #36423a; }
 .tile-art { font-size: clamp(9px, 3.2cqw, 22px); line-height: 1; }

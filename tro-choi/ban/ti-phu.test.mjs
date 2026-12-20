@@ -54,3 +54,11 @@ test("máy đấu máy luôn kết thúc, không lỗi", () => {
   }
   assert.ok(built > 0, "có xây nhà");
 });
+test("bản đồ đường phố: có Nguyễn Tri Phương, Nguyễn Khuyến, Nguyễn Tất Thành", async () => {
+  const { nameOf } = await import("./ti-phu.mjs");
+  const s = start("dat", 2, "pho");
+  const all = Array.from({ length: 40 }, (_, i) => nameOf(s, i));
+  for (const n of ["Nguyễn Tri Phương", "Nguyễn Khuyến", "Nguyễn Tất Thành"]) assert.ok(all.includes(n));
+  assert.equal(nameOf(start("dat", 2), 39), "TP. Hồ Chí Minh");
+  assert.equal(start("dat", 2, "<script>").map, "tinh");
+});

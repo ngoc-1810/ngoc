@@ -44,6 +44,7 @@ if (canMulti) {
   $("subtitle").textContent = "2–4 người · Chơi theo lượt";
   $("count").hidden = false;
 }
+if (kind === "dat") $("map").hidden = false;
 if (isElo) $("elo").hidden = false;
 else $("difficulty").hidden = false;
 const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "hard");
@@ -112,7 +113,7 @@ function refreshResume() {
 }
 $("solo").onclick = () => {
   if (readSave() && !confirm("Bắt đầu ván mới sẽ thay ván đã lưu. Tiếp tục?")) return;
-  s = start(kind, chosenCount());
+  s = start(kind, chosenCount(), $("map").value);
   me = 0;
   ready = true;
   render();
@@ -177,7 +178,7 @@ async function connect(code) {
     const socket = (ws = new WebSocket(url));
     const timeout = setTimeout(() => fail("Máy chủ phòng chưa phản hồi. Thử lại hoặc chơi với máy."), 8000);
     socket.onopen = () => {
-      if (socket === ws) socket.send(JSON.stringify({ kind, code, count: chosenCount() }));
+      if (socket === ws) socket.send(JSON.stringify({ kind, code, count: chosenCount(), map: $("map").value }));
     };
     function fail(message) {
       if (socket !== ws) return;
@@ -269,7 +270,7 @@ function render(code) {
   if (s.win !== null)
     button(actions, ws ? "Về menu" : "Chơi lại", () => {
       if (ws) return lobby();
-      s = start(kind, s.count);
+      s = start(kind, s.count, s.map);
       render();
     }, "primary");
   else if (!ws && !mine())

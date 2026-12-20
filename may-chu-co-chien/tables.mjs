@@ -46,7 +46,7 @@ export function table(ws) {
           code = String(randomInt(10000000, 100000000));
         } while (rooms.has(code));
         const count = multiKinds.has(msg.kind) ? Math.min(4, Math.max(2, Number(msg.count) || 2)) : 2;
-        room = { players: [], count, state: start(msg.kind, count), code, revision: 0 };
+        room = { players: [], count, state: start(msg.kind, count, msg.map), code, revision: 0 };
         rooms.set(code, room);
       }
       room.players.push(ws);
