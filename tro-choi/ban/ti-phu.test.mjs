@@ -99,3 +99,13 @@ test("đổ đôi hoặc 1-6 được đi tiếp, 2-5 thì không", async () => 
     assert.equal(s.again, again);
   }
 });
+test("ở tù: tung đôi hoặc 1-6 thì ra tù, số khác thì ở lại", async () => {
+  const { playDat } = await import("./ti-phu.mjs");
+  for (const [a, b, freed] of [[0, 5, true], [5, 0, true], [3, 3, true], [1, 2, false]]) {
+    const s = start("dat", 2);
+    Object.assign(s, { jail: [1, 0], pos: [10, 0] });
+    const seq = [a, b, 0];
+    playDat(s, ["roll"], () => seq.shift(), () => 1);
+    assert.equal(s.jail[0] === 0, freed);
+  }
+});
