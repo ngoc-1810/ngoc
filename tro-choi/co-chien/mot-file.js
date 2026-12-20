@@ -3144,9 +3144,9 @@ function paintFog() {
   fogCtx.putImageData(fogData, 0, 0);
 }
 
-let dpr = 1;
+let dpr = 1, netVe = 1, veCham = 0; // net: máy vẽ không kịp thì tự hạ độ nét, tối thiểu 1 điểm ảnh CSS
 function resize() {
-  dpr = Math.min(devicePixelRatio, 2); // màn 3x vẽ gấp 2.25 lần điểm ảnh, nóng máy mà mắt không thấy khác
+  dpr = Math.max(Math.min(1, devicePixelRatio), Math.min(devicePixelRatio, 2) * netVe); // màn 3x vẽ gấp 2.25 lần điểm ảnh, nóng máy mà mắt không thấy khác
   cv.width = innerWidth * dpr;
   cv.height = innerHeight * dpr;
 }
@@ -3345,7 +3345,11 @@ function draw(now) {
   g.fillStyle = '#000'; // same as unexplored land
   g.fillRect(0, 0, cv.width, cv.height);
   g.setTransform(z, 0, 0, z, cv.width / 2 - cam.x * z, cv.height / 2 - cam.y * z);
-  g.drawImage(land, -N * 32, 0, N * 64, N * 32);
+  { // chỉ cắt phần mặt đất đang thấy: vẽ cả tấm bản đồ mỗi khung làm điện thoại tụt còn ~15 fps
+    const k = land.width / (N * 64), hw = innerWidth / 2 / cam.z + 2, hh = innerHeight / 2 / cam.z + 2;
+    const x0 = Math.max(-N * 32, cam.x - hw), x1 = Math.min(N * 32, cam.x + hw), y0 = Math.max(0, cam.y - hh), y1 = Math.min(N * 32, cam.y + hh);
+    if (x1 > x0 && y1 > y0) g.drawImage(land, (x0 + N * 32) * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, x0, y0, x1 - x0, y1 - y0);
+  }
 
   const halfW = innerWidth / 2 / cam.z + 110, halfH = innerHeight / 2 / cam.z + 130;
   const near = (x, y) => Math.abs(x - cam.x) < halfW && Math.abs(y - cam.y) < halfH;
@@ -3557,6 +3561,8 @@ $('fps').onchange = e => { fps = +e.target.value; try { localStorage.setItem('co
 function loop(now) {
   if (now - last < 1000 / fps - 2) return requestAnimationFrame(loop); // giới hạn khung/giây theo cài đặt cho đỡ nóng máy
   const dt = Math.min(0.1, (now - last) / 1000), step = (1000 * dt) / cam.z;
+  veCham = now - last > 1.4 * 1000 / fps && now - last < 500 ? veCham + 1 : Math.max(0, veCham - .5);
+  if (veCham > 45 && dpr > 1) { netVe *= .8; veCham = 0; resize(); }
   last = now;
   if (live) {
     const edge = (a, b, v, max) => (held.has(b) || (mouse.on && v > max - 6)) - (held.has(a) || (mouse.on && v < 6));
