@@ -44,7 +44,7 @@ function detail(box, s, i, me) {
 
 export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, button) {
   const { count, pos, money, out, turn } = s;
-  board.className = "monopoly property-board";
+  board.className = "monopoly property-board map-" + s.map;
   board.setAttribute("aria-label", "Bàn cờ tỉ phú Việt Nam");
   const center = tag("div", "property-center");
   const logo = tag("strong", "property-title", s.map === "pho" ? "CỜ TỶ PHÚ" : "CỜ TỈ PHÚ");

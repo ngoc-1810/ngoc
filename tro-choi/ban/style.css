@@ -462,6 +462,8 @@ summary {
   color: #1a221c;
   container-type: inline-size;
 }
+/* màu nhóm như bàn in: đỏ, xám, xanh lá, hồng, cam, vàng, xanh nhạt, xanh đậm */
+.property-board.map-pho { --g0: #e0262b; --g1: #9a9a9a; --g2: #1f9a52; --g3: #d4198a; --g4: #f0902a; --g5: #f4dc2a; --g6: #45b4e6; --g7: #1d3fa0; }
 .property-tile {
   position: relative;
   display: flex;

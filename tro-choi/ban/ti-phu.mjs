@@ -44,11 +44,12 @@ export const SQUARES = [
   L("TP. Hồ Chí Minh", 7, 400, 50, 200, 600, 1400, 1700, 2000),
 ];
 export const towns = SQUARES.map((q) => q.n);
-// Bản đồ "Đường phố Sài Gòn" như bàn cờ tỷ phú in xưa: cùng ô, cùng giá, chỉ đổi tên.
-const PHO = { 1: "Nguyễn Khuyến", 3: "Nguyễn Tri Phương", 5: "Bến xe Miền Đông", 6: "Lý Thường Kiệt", 8: "Ngô Gia Tự", 9: "Ba Tháng Hai",
-  11: "Hùng Vương", 13: "Trần Phú", 14: "An Dương Vương", 15: "Ga Sài Gòn", 16: "Võ Văn Tần", 18: "Nam Kỳ Khởi Nghĩa", 19: "Cách Mạng Tháng Tám",
-  21: "Điện Biên Phủ", 23: "Hai Bà Trưng", 24: "Trần Hưng Đạo", 25: "Bến Bạch Đằng", 26: "Nguyễn Thị Minh Khai", 27: "Pasteur", 29: "Lê Duẩn",
-  31: "Nguyễn Huệ", 32: "Lê Lợi", 34: "Đồng Khởi", 35: "Sân bay Tân Sơn Nhất", 37: "Tôn Đức Thắng", 39: "Nguyễn Tất Thành" };
+// Bản đồ "Đường phố Sài Gòn" chép theo bàn cờ tỷ phú in xưa (Bến xe, Nguyễn Tất Thành cạnh ô Vào tù): cùng luật, chỉ đổi tên.
+const PHO = { 0: "Bắt đầu", 1: "Tân Kỳ Tân Quý", 3: "Lũy Bán Bích", 5: "Bến xe Cần Giuộc", 6: "Quang Trung", 8: "Nguyễn Kiệm", 9: "Cộng Hòa",
+  10: "Thăm tù", 11: "Hoàng Văn Thụ", 12: "Công ty Điện lực", 13: "Trường Chinh", 14: "Lê Đại Hành", 15: "Bến xe Miền Đông",
+  16: "Nguyễn Tri Phương", 18: "Kha Vạn Cân", 19: "Phạm Thế Hiển", 20: "Bãi đậu xe miễn phí", 21: "Huỳnh Tấn Phát", 23: "Hùng Vương",
+  24: "Hậu Giang", 25: "Bến xe Chợ Lớn", 26: "An Dương Vương", 27: "Nguyễn Trãi", 28: "Công ty Cấp nước", 29: "Nguyễn Tất Thành",
+  31: "Hai Bà Trưng", 32: "Võ Thị Sáu", 34: "Lương Định Của", 35: "Bến xe Miền Tây", 37: "Lê Lợi", 38: "Thuế đặc biệt", 39: "Nguyễn Huệ" };
 export const MAPS = { tinh: "Tỉnh thành Việt Nam", pho: "Đường phố Sài Gòn" };
 export const nameOf = (s, i) => (s.map === "pho" && PHO[i]) || towns[i];
 export const price = (i) => SQUARES[i].p || 0;
