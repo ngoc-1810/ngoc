@@ -197,3 +197,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cards-table .playing-card { transition: none; }
 }
+/* Nỉ lõm xuống giữa bàn, lá bài dày và đổ bóng. */
+#board.cards-table { box-shadow: 0 8px 0 #2d1a10, 0 20px 35px #000b, inset 0 0 0 1px #b9966a, inset 0 0 60px #04190f; }
+.cards-table .table-center { box-shadow: inset 0 3px 10px #0007; }
+.cards-table .playing-card { box-shadow: 0 1px 0 #cfc3a8, 0 3px 0 #a89b80, 0 5px 8px #0009; }
+.cards-table .seat { box-shadow: 0 3px 0 #0a2a20, 0 6px 10px #0006; }

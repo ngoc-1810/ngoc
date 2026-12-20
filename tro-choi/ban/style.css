@@ -584,3 +584,6 @@ summary {
 @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   #match > .property-board { width: min(100%, calc(100dvh - 62px)); }
 }
+/* Chiều sâu chung cho bàn cờ lưới: quân đứng nổi, bàn có độ dày. */
+.grid { box-shadow: 0 7px 0 #00000055, 0 18px 28px #000a; }
+.grid .tile > :is(.chess-piece, .piece-glyph) { filter: drop-shadow(0 3px 2px #0008); }

@@ -326,6 +326,7 @@ export function play(s, m) {
   if (s.kind === "vua") {
     const c = chess(s);
     s.note = c.move({ from: a, to: b, promotion: m[3] }).san;
+    s.last = [a, b];
     s.fen = c.fen();
     if (c.isCheckmate()) s.win = p;
     else if (c.isDraw()) s.win = count;

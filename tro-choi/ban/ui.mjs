@@ -279,6 +279,16 @@ function render(code) {
       render();
     }, 550);
 }
+// Vẽ lại cả bàn mỗi nước, nên nhớ lần vẽ trước để quân trượt và bài bay từ chỗ cũ sang.
+let shownPly = -1, handRects = new Map();
+const slide = (el, from, ms = 320) => {
+  if (!el?.animate || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const to = el.getBoundingClientRect();
+  el.style.zIndex = 4;
+  el.animate([{ transform: `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${from.width / to.width || 1})` },
+    { transform: "translateY(-6px) scale(1.08)", offset: .8 }, { transform: "none" }],
+    { duration: ms, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = () => (el.style.zIndex = "");
+};
 function grid() {
   const royal = kind === "vua",
     animal = kind === "thu",
@@ -369,6 +379,11 @@ function grid() {
     if (targets.length) tile.classList.add("target");
     if (s.last?.includes(id)) tile.classList.add("last");
   }
+  if (s.last && s.ply !== shownPly) {
+    const at = (id) => [...board.children].find((t) => t.dataset.id === String(id));
+    slide(at(s.last[1])?.firstElementChild, at(s.last[0])?.getBoundingClientRect());
+  }
+  shownPly = s.ply;
 }
 function cards() {
   const count = s.count || s.hands.length;
@@ -409,12 +424,14 @@ function cards() {
     for (const value of s.table) {
       const el = document.createElement("span");
       el.className = "playing-card table-card" + (value % 4 >= 2 ? " red" : "");
+      el.dataset.card = value;
       cardFace(el, value);
       pile.append(el);
     }
     felt.append(pile);
   }
   board.append(felt);
+  const seatRect = opps.querySelector(".seat")?.getBoundingClientRect();
 
   const controls = document.createElement("div");
   controls.className = "hand-title";
@@ -450,9 +467,21 @@ function cards() {
     el.setAttribute("aria-label", cardName(value));
     el.setAttribute("aria-pressed", "false");
     el.disabled = !mine();
+    el.dataset.card = value;
     cardFace(el, value);
   }
   board.append(hand);
+  const fresh = s.ply !== shownPly;
+  if (fresh) {
+    // lá mới đánh bay từ tay mình hoặc từ ghế máy ra giữa bàn; đầu ván thì chia bài từ giữa bàn
+    board.querySelectorAll(".table-card").forEach((el, k) => setTimeout(() => slide(el, handRects.get(el.dataset.card) || seatRect, 380), k * 40));
+    if (!s.ply) {
+      const mid = felt.getBoundingClientRect();
+      hand.querySelectorAll(".playing-card").forEach((el, k) => el.animate?.([{ transform: `translate(${mid.x + mid.width / 2 - el.getBoundingClientRect().x}px,${mid.y - el.getBoundingClientRect().y}px) rotate(180deg) scale(.4)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, delay: k * 45, easing: "ease-out", fill: "backwards" }));
+    }
+  }
+  handRects = new Map([...hand.children].map((el) => [el.dataset.card, el.getBoundingClientRect()]));
+  shownPly = s.ply;
   if (mine() && list[0]?.[0] === "pass")
     button(actions, "Bỏ lượt", () => send(0));
 }
