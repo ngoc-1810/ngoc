@@ -121,7 +121,7 @@ const ON = {
     $('room-code').textContent = room;
     $('link').value = location.href;
     $('start').hidden = true;
-    $('chat').hidden = false;
+    $('chat').hidden = local; // chơi với máy thì không cần ô nhắn tin
     banner('');
   },
   lobby(m) {
@@ -247,6 +247,7 @@ function apply(s) {
   if (fresh) {
     const home = [...blds.values()].find(b => b.o === me && b.t === 'tc') || s.u.find(u => u.o === me) || s.b[0];
     if (home) lookAt(home);
+    cam.z = matchMedia('(any-pointer:coarse) and (max-height:520px)').matches ? .65 : 1; // điện thoại ngang thấp: lùi xa thấy đủ làng; không giữ độ phóng của cảnh nền
   } else {
     if (stock.age > old.age) { SOUND.age(); toast('Bạn đã lên ' + AGES[stock.age].name); }
     for (const t of stock.tech) if (!old.tech.has(t)) { SOUND.ready(); toast('Xong: ' + TECHS[t].name); }

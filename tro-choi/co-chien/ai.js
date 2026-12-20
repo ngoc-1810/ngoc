@@ -43,8 +43,8 @@ export function think(g, p, level) {
 
   // ---------- buildings ----------
   // First free place close to a point, with a lane left open around it.
-  const site = (t, to) => {
-    const w = BUILDINGS[t].w, room = t === 'farm' ? 0 : 1;
+  const site = (t, to, room = t === 'farm' ? 0 : 1) => {
+    const w = BUILDINGS[t].w;
     for (let r = 2; r < 16; r++)
       for (let k = 0; k < 8 * r; k++) {
         const a = k < 2 * r ? -r + k : k < 4 * r ? r : k < 6 * r ? r - (k - 4 * r) : -r, b = k < 2 * r ? -r : k < 4 * r ? -r + (k - 2 * r) : k < 6 * r ? r : r - (k - 6 * r);
@@ -58,7 +58,8 @@ export function think(g, p, level) {
   };
   const raise = (t, to = tc) => {
     if (!can(t)) return false;
-    const at = site(t, to), crew = at && near(men.filter(u => u.order?.k !== 'build'), at);
+    // Chật quá (đảo nhỏ, rừng dày) thì bỏ lối đi quanh nhà, không thì kẹt mãi ở đời 1.
+    const at = site(t, to) || site(t, to, 0), crew = at && near(men.filter(u => u.order?.k !== 'build'), at);
     if (!crew) return to !== tc && raise(t);
     order({ c: 'build', t, ids: [crew.id], ...at });
     return true;
@@ -75,8 +76,8 @@ export function think(g, p, level) {
     const farms = have('farm'), drop = good => blds.filter(b => BUILDINGS[b.t].drop?.includes(good));
     const wet = g.setup.map !== 'land' && !have('dock') && me.seen.reduce((best, v, i) => { const e = { x: i % N, y: Math.floor(i / N) }; return v && g.water[i] && (!best || dist(e, tc) < dist(best, tc)) ? e : best; }, null);
     const distant = (to, good) => to && Math.min(...drop(good).map(b => dist(b, to))) > 7;
-    const place = { granary: berry, pit: wood }[missing];
-    if (missing && raise(missing, place || tc)) return;
+    // Chỗ chật (đảo nhỏ) không đặt được nhà này thì thử nhà kế tiếp, khỏi kẹt mãi ở đời 1.
+    for (const t of PLAN.slice(0, me.age + 1).flat().filter(t => !have(t) && can(t))) if (raise(t, { granary: berry, pit: wood }[t] || tc)) return;
     if (wet && raise('dock', wet)) return;
     if (farms < Math.ceil(men.length * JOBS[me.age].f) - (berry ? 5 : 0) && raise('farm', blds.find(b => b.t === 'granary') || tc)) return;
     if (distant(wood, 'w')) raise('pit', wood);

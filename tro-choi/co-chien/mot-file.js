@@ -213,7 +213,7 @@ const CIVS = {
   rome: civ('La Mã', 'Nhà rẻ hơn 15%, chòi rẻ hơn 50%. Lính kiếm đánh nhanh hơn 33%.', [['bld', 'mul', { cost: 0.85 }], ['tower', 'mul', { cost: 0.6 }], ['swordsman', 'mul', { wait: 0.75 }]], 'chariotbow horsebow horsebow2 cavalry3 elephant2'),
   daiviet: civ('Đại Việt', 'Lính giáo và voi +20% tốc độ. Chặt gỗ nhanh hơn 20%. Lính cung +1 sát thương.', [['hop elephant', 'mul', { speed: 1.2 }], ['tree', 'mul', { v: 1.2 }], ['bowman', 'add', { atk: 1 }]], 'chariot2 horsebow2 siege3'),
   mongol: civ('Mông Cổ', 'Cung ngựa bắn nhanh hơn 25%, +2 tầm. Kỵ binh đi nhanh hơn 15%.', [['horsebow', 'mul', { wait: 0.75 }], ['horsebow', 'add', { range: 2 }], ['cavalry', 'mul', { speed: 1.15 }]], 'elephant elephant2 hop3 wall3'),
-  india: civ('Ấn Độ', 'Voi rẻ hơn 20%, +80 máu. Làm ruộng nhanh hơn 25%.', [['elephant', 'mul', { cost: 0.8 }], ['elephant', 'add', { hp: 80 }], ['farm', 'mul', { v: 1.25 }]], 'chariot2 cavalry3 ballista2'),
+  india: civ('Ấn Độ', 'Voi rẻ hơn 20%, +80 máu. Làm ruộng nhanh hơn 15%.', [['elephant', 'mul', { cost: 0.8 }], ['elephant', 'add', { hp: 80 }], ['farm', 'mul', { v: 1.15 }]], 'chariot2 cavalry3 ballista2'),
   japan: civ('Nhật Bản', 'Lính kiếm đánh nhanh hơn 25%, +2 giáp. Đánh cá nhanh hơn 30%.', [['swordsman', 'mul', { wait: 0.8 }], ['swordsman', 'add', { arm: 2 }], ['fish', 'mul', { v: 1.3 }]], 'elephant elephant2 chariot2 horsebow2'),
 };
 const banned = (t, techs) => [...techs].some(k => CIVS[k]?.no.includes(t));
@@ -329,8 +329,8 @@ function think(g, p, level) {
 
   // ---------- buildings ----------
   // First free place close to a point, with a lane left open around it.
-  const site = (t, to) => {
-    const w = BUILDINGS[t].w, room = t === 'farm' ? 0 : 1;
+  const site = (t, to, room = t === 'farm' ? 0 : 1) => {
+    const w = BUILDINGS[t].w;
     for (let r = 2; r < 16; r++)
       for (let k = 0; k < 8 * r; k++) {
         const a = k < 2 * r ? -r + k : k < 4 * r ? r : k < 6 * r ? r - (k - 4 * r) : -r, b = k < 2 * r ? -r : k < 4 * r ? -r + (k - 2 * r) : k < 6 * r ? r : r - (k - 6 * r);
@@ -344,7 +344,8 @@ function think(g, p, level) {
   };
   const raise = (t, to = tc) => {
     if (!can(t)) return false;
-    const at = site(t, to), crew = at && near(men.filter(u => u.order?.k !== 'build'), at);
+    // Chật quá (đảo nhỏ, rừng dày) thì bỏ lối đi quanh nhà, không thì kẹt mãi ở đời 1.
+    const at = site(t, to) || site(t, to, 0), crew = at && near(men.filter(u => u.order?.k !== 'build'), at);
     if (!crew) return to !== tc && raise(t);
     order({ c: 'build', t, ids: [crew.id], ...at });
     return true;
@@ -361,8 +362,8 @@ function think(g, p, level) {
     const farms = have('farm'), drop = good => blds.filter(b => BUILDINGS[b.t].drop?.includes(good));
     const wet = g.setup.map !== 'land' && !have('dock') && me.seen.reduce((best, v, i) => { const e = { x: i % N, y: Math.floor(i / N) }; return v && g.water[i] && (!best || dist(e, tc) < dist(best, tc)) ? e : best; }, null);
     const distant = (to, good) => to && Math.min(...drop(good).map(b => dist(b, to))) > 7;
-    const place = { granary: berry, pit: wood }[missing];
-    if (missing && raise(missing, place || tc)) return;
+    // Chỗ chật (đảo nhỏ) không đặt được nhà này thì thử nhà kế tiếp, khỏi kẹt mãi ở đời 1.
+    for (const t of PLAN.slice(0, me.age + 1).flat().filter(t => !have(t) && can(t))) if (raise(t, { granary: berry, pit: wood }[t] || tc)) return;
     if (wet && raise('dock', wet)) return;
     if (farms < Math.ceil(men.length * JOBS[me.age].f) - (berry ? 5 : 0) && raise('farm', blds.find(b => b.t === 'granary') || tc)) return;
     if (distant(wood, 'w')) raise('pit', wood);
@@ -2915,7 +2916,7 @@ const ON = {
     $('room-code').textContent = room;
     $('link').value = location.href;
     $('start').hidden = true;
-    $('chat').hidden = false;
+    $('chat').hidden = local; // chơi với máy thì không cần ô nhắn tin
     banner('');
   },
   lobby(m) {
@@ -3041,6 +3042,7 @@ function apply(s) {
   if (fresh) {
     const home = [...blds.values()].find(b => b.o === me && b.t === 'tc') || s.u.find(u => u.o === me) || s.b[0];
     if (home) lookAt(home);
+    cam.z = matchMedia('(any-pointer:coarse) and (max-height:520px)').matches ? .65 : 1; // điện thoại ngang thấp: lùi xa thấy đủ làng; không giữ độ phóng của cảnh nền
   } else {
     if (stock.age > old.age) { SOUND.age(); toast('Bạn đã lên ' + AGES[stock.age].name); }
     for (const t of stock.tech) if (!old.tech.has(t)) { SOUND.ready(); toast('Xong: ' + TECHS[t].name); }
