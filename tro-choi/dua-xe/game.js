@@ -378,6 +378,7 @@ function vaoDua(opts={}) {
   document.body.classList.toggle("duong-uot",!!chonLua.uot);
   (kho.matUot??={value:0}).value=+!!chonLua.uot;
   trangThai = pho.lo.length ? "dem" : "dua"; capNhatHuong(); demNguoc = 3.6; gio = 0;
+  pho.nhom.visible = true; ve.compile(canh, may); // dịch sẵn mọi shader lúc đếm ngược, khỏi khựng giữa đường
   Object.assign(toi, { boc: 0, bocDai: 0, bocNhat: 0, tocNhat: 0 });
   may.userData.huong = toi.huong;
   danPho??=taoDanPho(THREE,canh,bongMo,quangDen);
@@ -750,7 +751,7 @@ function datMay(dt, t) {
     const y=yXe(toi), ham=y<-.7, xa=gocMay==="xa"&&!ham, v=toi.s.v;
     const keo={gan:.72,tb:1,xa:1.4,ratXa:1.9}[tamMay]||1; // tầm máy quay người chọn
     let r=((xa?(doc?14:17):doc?5.4:4.5)+v*(xa?.062:.036))*keo;
-    u.chui=(u.chui||0)+((giamDong?0:kep(toi.s.a*.028,-.75,.3))-(u.chui||0))*Math.min(1,dt*7);
+    u.chui=(u.chui||0)+((giamDong?0:kep(toi.s.a*.075,-.75,.9))-(u.chui||0))*Math.min(1,dt*5); // ga mạnh: máy bị giật lùi như bị đẩy lưng
     r+=u.chui;
     const h=u.huong+gocXem.ngang*(xa?.85:1), c=Math.cos(h), n=Math.sin(h);
     const rung=giamDong||xa?0:Math.min(.025,v*.0007), hong=Math.min(1,toi.s.goc*1.6)*(xa?0:2.0);
@@ -767,7 +768,7 @@ function datMay(dt, t) {
     const hn=gocXem.ngang>3?h:u.huong; // đang nhìn sau: nhìn qua người lái về phía sau
     may.lookAt(toi.x+Math.cos(hn)*tien,y+(xa?1.15:1.45)+toi.s.goc*.5-gocXem.doc*tien,toi.z+Math.sin(hn)*tien);
     if(!giamDong&&!xa)may.rotateZ(toi.nghieng*.075);
-    may.fov=(xa?(doc?77:70):doc?66:56)+(giamDong?0:Math.min(xa?8:14,v*.38));
+    may.fov=(xa?(doc?77:70):doc?66:56)+(giamDong?0:Math.min(xa?8:14,v*.38)+Math.max(0,u.chui)*6);
   }
   may.updateProjectionMatrix();
   troi.position.copy(may.position);

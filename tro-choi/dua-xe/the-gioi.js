@@ -332,6 +332,13 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
     gieo(i * 73856093 ^ j * 19349663);
     const m = dungPho(THREE, gomManh(du, i - G0[0], j - G0[1])); Object.assign(m, { i, j });
     manh.set(k, m); nhom.add(m.nhom);
+    // Dịch shader mới ở nền rồi mới hiện mảnh: dịch ngay lúc vẽ làm đứng hình cả giây trên điện thoại.
+    if (typeof ve !== "undefined" && ve?.compile) {
+      const vl = ve.compile(m.nhom, may, canh), san = () => [...vl].every(x => ve.properties.get(x).currentProgram?.isReady?.() ?? true);
+      m.nhom.visible = false;
+      const cho = (n = 0) => san() || n > 40 ? (m.nhom.visible = true) : setTimeout(() => cho(n + 1), 50); // tối đa 2 s rồi hiện
+      cho();
+    }
     return true;
   }
   const can = (x, z, h) => { // các ô cần có, gần trước xa sau, nhìn thêm về phía trước
