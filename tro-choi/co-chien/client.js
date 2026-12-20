@@ -26,6 +26,7 @@ const pos = (u, now) => { const k = Math.min(1, (now - snapAt) / (TICK * 1000));
 const toWorld = (sx, sy) => [(sx - innerWidth / 2) / cam.z + cam.x, (sy - innerHeight / 2) / cam.z + cam.y];
 const toTile = (wx, wy) => [wx / 64 + wy / 32, wy / 32 - wx / 64];
 // How much larger than a person something is on screen.
+const UP = 1.3; // lính bộ, dân: vẽ to hơn sprite gốc cho dễ nhìn trên điện thoại
 const BIG = { cavalry: 1.6, scout: 1.6, horsebow: 1.6, chariot: 1.6, chariotbow: 1.6, elephant: 1.9, wildelephant: 1.7, catapult: 1.6, ballista: 1.6, fishboat: 1.8, tradeboat: 2.6, transport: 2.6, galley: 2.6, fireship: 2.6, catship: 2.6 };
 const ally = o => o === me || (!!players[o] && !!players[me] && players[o].team === players[me].team);
 const ringOf = o => (o === me ? '#f4f0dc' : o === WILD ? '#fff3b0' : ally(o) ? '#9fe08a' : '#ff6a55');
@@ -579,18 +580,18 @@ function draw(now) {
     else list.push([r.x + r.y + 1, () => blit(g, nature(r.t, r.id), x, y)]);
   }
   for (const u of units.values()) {
-    const [tx, ty] = pos(u, now), [x, y] = iso(tx, ty), big = BIG[u.t] || 1;
+    const [tx, ty] = pos(u, now), [x, y] = iso(tx, ty), big = BIG[u.t] || UP;
     if (!near(x, y)) continue;
     if (picked.has(u.id) || u.id === blink) ring(x, y, 12 * big, ringOf(u.o));
     list.push([tx + ty, () => {
       if (!UNITS[u.t].sea) {
         g.beginPath();
-        g.ellipse(x + 2, y, big > 1 ? 17 : 8, big > 1 ? 6 : 3.6, 0, 0, 7);
+        g.ellipse(x + 2, y, big > UP ? 17 : 10, big > UP ? 6 : 4.4, 0, 0, 7);
         g.fillStyle = 'rgba(15,12,2,.32)';
         g.fill();
       }
       const pace = u.a === 1 ? 1.5 * UNITS[u.t].speed : u.a ? 0.95 : 0.3;
-      if (u.a === 1 && !UNITS[u.t].sea && big > 1) {
+      if (u.a === 1 && !UNITS[u.t].sea && big > UP) {
         for (let i = 0; i < 3; i++) {
           const phase = (now / 460 + i / 3 + u.id * .17) % 1;
           g.beginPath();
@@ -600,7 +601,8 @@ function draw(now) {
         }
       }
       const phase = (now * .001 * pace + u.id * 3 / FRAMES) % 1;
-      blit(g, unit(u.t, u.o, u.a, Math.floor(phase * FRAMES), u.f, u.task), x, y);
+      const s = unit(u.t, u.o, u.a, Math.floor(phase * FRAMES), u.f, u.task), k = BIG[u.t] ? 1 : UP;
+      g.drawImage(s.c, x - s.ax * k, y - s.ay * k, s.w * k, s.h * k);
       if (u.t === 'villager' && u.a >= 2 && u.a <= 4) drawHarvest(u,x,y,phase);
     }]);
   }
@@ -608,12 +610,34 @@ function draw(now) {
   for (const [, paint] of list) paint();
   for (const e of fx) if (e.k !== 'die') drawEffect(e, now);
 
+  if (netVe === 1) { // bóng mây trôi; máy yếu (đã hạ độ nét) thì bỏ
+    g.save();
+    g.fillStyle = 'rgba(20,30,40,.13)';
+    for (let i = 0; i < 6; i++) {
+      const cx = ((now * .006 + i * 977) % (N * 90)) - N * 45, cy = (i * 613) % (N * 32);
+      g.beginPath();
+      g.ellipse(cx, cy, 260 + i * 37 % 140, 110 + i * 23 % 60, 0, 0, 7);
+      g.ellipse(cx + 150, cy + 40, 170, 80, 0, 0, 7);
+      g.fill();
+    }
+    g.restore();
+  }
   if (live) {
     g.save();
     g.transform(32, 16, -32, 16, 0, 0);
     g.drawImage(fog, 0, 0);
     g.restore();
     diamond(0, 0, N, null, '#000'); // hide the thin seam along the edge of the map
+  }
+  { // ngày đêm: một vòng 8 phút, đêm chỉ tối nhẹ để vẫn chơi được
+    const d = Math.sin(now / 480000 * 2 * Math.PI), a = Math.max(0, -d) * .3, dusk = Math.max(0, .35 - Math.abs(d)) * .4;
+    if (a + dusk > .01) {
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = a > dusk ? `rgba(18,28,70,${a})` : `rgba(160,70,20,${dusk})`;
+      g.fillRect(0, 0, cv.width, cv.height);
+      g.restore();
+    }
   }
 
   // Draw only the first unit's route to keep formations readable.
@@ -678,7 +702,7 @@ function draw(now) {
     if (!e?.hp) continue;
     if (UNITS[e.t]) {
       const [x, y] = iso(...pos(e, now));
-      bar(x, y - 8 - 32 * (BIG[e.t] || 1), 22, e.hp / e.m);
+      bar(x, y - 8 - 32 * (BIG[e.t] || UP), 22, e.hp / e.m);
     } else {
       const w = BUILDINGS[e.t].w, [x, y] = iso(e.x + w / 2, e.y + w / 2);
       bar(x, y - (e.t === 'farm' ? 20 : e.t === 'wall' ? 44 : e.t === 'wonder' ? 180 : e.t === 'tower' ? 120 : 84), w * 24, e.hp / e.m);
@@ -729,8 +753,12 @@ function drawMap(now) {
     mg.fillRect(r.x + .5 - size/2, r.y + .5 - size/2, size, size);
   }
   mg.drawImage(fog, 0, 0);
+  mg.globalCompositeOperation = 'lighter';
+  mg.fillStyle = '#26281e';
+  mg.fillRect(0, 0, N, N);
+  mg.globalCompositeOperation = 'source-over';
   for (const b of blds.values()) { mg.fillStyle = TEAM[b.o]; mg.fillRect(b.x, b.y, BUILDINGS[b.t].w, BUILDINGS[b.t].w); }
-  if (!resourceMap) for (const u of units.values()) { mg.fillStyle = '#fff'; mg.fillRect(u.x - 0.9, u.y - 0.9, 1.8, 1.8); mg.fillStyle = TEAM[u.o]; mg.fillRect(u.x - 0.6, u.y - 0.6, 1.2, 1.2); }
+  if (!resourceMap) for (const u of units.values()) { mg.fillStyle = '#fff'; mg.fillRect(u.x - 1.3, u.y - 1.3, 2.6, 2.6); mg.fillStyle = TEAM[u.o]; mg.fillRect(u.x - 0.9, u.y - 0.9, 1.8, 1.8); }
   const lead = units.get(sel[0]);
   if (lead?.o === me) {
     let x = lead.x, y = lead.y;
@@ -752,6 +780,9 @@ function drawMap(now) {
     const s = 3 + (((now - e.at) / 60) % 10);
     mg.strokeRect(e.x - s / 2, e.y - s / 2, s, s);
   }
+  mg.strokeStyle = '#d9b46a';
+  mg.lineWidth = 1.5 / k;
+  mg.strokeRect(0, 0, N, N);
   mg.setTransform(1, 0, 0, 1, 0, 0);
   const s = k / 32, w = innerWidth / cam.z, h = innerHeight / cam.z;
   mg.strokeStyle = '#fff';
@@ -1092,7 +1123,7 @@ function pick(wx, wy) {
   const now = performance.now();
   let best = null, close = 1e9;
   for (const u of units.values()) {
-    const [x, y] = iso(...pos(u, now)), big = BIG[u.t] || 1, dx = (wx - x) / big, dy = (wy - y + 16 * big) / big;
+    const [x, y] = iso(...pos(u, now)), big = BIG[u.t] || UP, dx = (wx - x) / big, dy = (wy - y + 16 * big) / big;
     if (Math.abs(dx) < 11 && Math.abs(dy) < 20 && Math.hypot(dx, dy) < close) { best = u; close = Math.hypot(dx, dy); }
   }
   if (best) return best;
