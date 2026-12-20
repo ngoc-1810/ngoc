@@ -120,6 +120,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
     const label = action === "roll" ? (s.jail[turn] ? "Tung đôi để ra tù" : "Tung 2 xúc xắc")
       : action === "buy" ? "Mua " + nameOf(s, pos[me]) + " · $" + price(pos[me], s)
       : action === "bail" ? "Nộp $" + BAIL + " ra tù"
+      : action === "free" ? "Dùng thẻ Ra tù miễn phí"
       : action === "build" ? (s.houses[at] === 4 ? "🏨 Khách sạn " : "🏠 Nhà ") + nameOf(s, at) + " · $" + houseCost(at)
       : "Không mua";
     button(actions, label, () => send(i), i === 0 && action !== "build" ? "primary" : "");

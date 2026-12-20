@@ -75,3 +75,18 @@ test("bàn Đường phố: công ty 200, thuế thu nhập 10% hoặc 200", asy
   assert.equal(s.pos[0], 4);
   assert.equal(s.money[0], 900); // 10% của 1000 rẻ hơn 200
 });
+test("thẻ Ra tù miễn phí và thẻ bến xe gần nhất trả gấp đôi", async () => {
+  const { playDat } = await import("./ti-phu.mjs");
+  const s = start("dat", 2, "pho");
+  Object.assign(s, { jail: [1, 0], pos: [10, 0], free: [1, 0] });
+  const i = moves(s).findIndex((m) => m[0] === "free");
+  play(s, moves(s)[i]);
+  assert.deepEqual([s.jail[0], s.free[0], s.money[0]], [0, 0, 1500]);
+  // ô 7 Cơ hội, rút lá "bến xe gần nhất" (vị trí 9 trong bộ) tới ô 15 của người 2: thuê 25 gấp đôi
+  Object.assign(s, { pos: [4, 0], turn: 0, jail: [0, 0] });
+  s.owner[15] = 1;
+  const seq = [0, 1, 9];
+  playDat(s, ["roll"], () => seq.shift(), () => 1);
+  assert.equal(s.pos[0], 15);
+  assert.equal(s.money[1], 1550);
+});

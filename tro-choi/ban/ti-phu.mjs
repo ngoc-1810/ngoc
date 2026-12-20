@@ -72,15 +72,15 @@ const CHANCE_PHO = [["Được bầu làm giám đốc: trả mỗi người 50"
   ["Nhà Bank lộn tiền: lãnh 50", 50], ["Vào tù: đi thẳng vào tù, không đi ngang ô Bắt đầu, không được lãnh 200", "jail"],
   ["Bể giàn mái lợp: trả 15", -15], ["Gặp lại cố nhân: lãnh 150", 150], ["Tiến tới ô Bắt đầu", "to:0"], ["Đi tới Hậu Giang", "to:24"],
   ["Đi tới Hoàng Văn Thụ", "to:11"], ["Đi tới bến xe gần nhất", "station"], ["Đi tới công ty gần nhất", "util"], ["Lùi lại 3 ô", "back3"],
-  ["Đi tới Bến xe Cần Giuộc", "to:5"], ["Đi tới Nguyễn Huệ", "to:39"]];
+  ["Đi tới Bến xe Cần Giuộc", "to:5"], ["Đi tới Nguyễn Huệ", "to:39"], ["Ra tù miễn phí: giữ thẻ này tới khi cần", "free"]];
 const CHEST_PHO = [["Trả tiền sửa đường: 40 mỗi nhà, 115 mỗi khách sạn", "repair:40:115"], ["Đoạt giải Á hậu: lãnh 10", 10],
   ["Nhà Bank lộn tiền: lãnh 200", 200], ["Tiến tới ô Bắt đầu", "to:0"], ["Trả tiền bác sĩ 50", -50], ["Bán cổ phiếu: lãnh 50", 50],
   ["Vào tù", "jail"], ["Quỹ ngày lễ: lãnh 100", 100], ["Hoàn thuế thu nhập: lãnh 20", 20], ["Sinh nhật: mỗi người tặng 10", "birthday"],
-  ["Bảo hiểm nhân thọ: lãnh 100", 100], ["Trả viện phí 100", -100], ["Đóng học phí 50", -50], ["Phí tư vấn: lãnh 25", 25], ["Được thừa kế: lãnh 100", 100]];
+  ["Bảo hiểm nhân thọ: lãnh 100", 100], ["Trả viện phí 100", -100], ["Đóng học phí 50", -50], ["Phí tư vấn: lãnh 25", 25], ["Được thừa kế: lãnh 100", 100], ["Ra tù miễn phí: giữ thẻ này tới khi cần", "free"]];
 export function startDat(count, map) {
   const n = Array.from({ length: count });
   return { map: map === "pho" ? "pho" : "tinh", round: 0, pos: n.map(() => 0), money: n.map(() => START_MONEY), owner: SQUARES.map(() => -1), houses: SQUARES.map(() => 0),
-    out: n.map(() => false), jail: n.map(() => 0), dbl: 0, dice: null, buy: false, again: false, card: "" };
+    out: n.map(() => false), jail: n.map(() => 0), free: n.map(() => 0), dbl: 0, dice: null, buy: false, again: false, card: "" };
 }
 export function rent(s, i, sum) {
   const q = SQUARES[i], o = s.owner[i], mine = (t) => SQUARES.filter((x, j) => x.t === t && s.owner[j] === o).length;
@@ -99,6 +99,7 @@ export function datMoves(s) {
   const p = s.turn, cash = s.money[p];
   if (s.buy) return [["buy", null, cash - price(s.pos[p], s) >= 100 ? 2 : -1], ["pass"]];
   const a = [["roll", null, 0]];
+  if (s.jail[p] && s.free?.[p]) a.push(["free", null, 2]);
   if (s.jail[p] && cash >= BAIL) a.push(["bail", null, s.jail[p] >= 2 ? 1 : -0.5]);
   for (let i = 0; i < 40; i++) if (canBuild(s, p, i)) a.push(["build", i, cash - houseCost(i) >= 300 ? 1.5 : -1]);
   return a;
@@ -121,7 +122,8 @@ function moveTo(s, p, i, rand, sum) {
 }
 // Xử lý ô vừa dừng. Trả true khi đang chờ người chơi quyết mua.
 function land(s, p, rand, sum) {
-  const i = s.pos[p], q = SQUARES[i];
+  const i = s.pos[p], q = SQUARES[i], mul = s.mul;
+  s.mul = "";
   s.note += " · " + nameOf(s, i);
   if (q.t === "gojail") return toJail(s, p);
   if (q.t === "tax") {
@@ -137,9 +139,11 @@ function land(s, p, rand, sum) {
     if (typeof act === "number") s.money[p] += act;
     else if (act === "jail") toJail(s, p);
     else if (act === "back3") { s.pos[p] = (i + 37) % 40; land(s, p, rand, sum); }
-    else if (act === "station") moveTo(s, p, nextOf(i, "station"), rand, sum);
+    else if (act === "free") s.free[p] = (s.free[p] || 0) + 1;
+    // thẻ "gần nhất" theo luật cổ điển: bến xe trả gấp đôi, công ty trả 10 lần số xúc xắc
+    else if (act === "station") { s.mul = "station"; moveTo(s, p, nextOf(i, "station"), rand, sum); }
     else if (act.startsWith("to:")) moveTo(s, p, Number(act.slice(3)), rand, sum);
-    else if (act === "util") moveTo(s, p, nextOf(i, "util"), rand, sum);
+    else if (act === "util") { s.mul = "util"; moveTo(s, p, nextOf(i, "util"), rand, sum); }
     else if (act.startsWith("repair")) {
       const [, house = 25, hotel = 100] = act.split(":").map(Number);
       pay(s, p, s.owner.reduce((n, o, j) => n + (o === p ? (s.houses[j] === 5 ? hotel : house * s.houses[j]) : 0), 0));
@@ -150,7 +154,7 @@ function land(s, p, rand, sum) {
   if (!buyable(i)) return;
   const o = s.owner[i];
   if (o === -1) { if (s.money[p] >= price(i, s)) s.buy = true; return; }
-  if (o !== p) { const r = rent(s, i, sum); pay(s, p, r, o); s.note += " · trả " + r; }
+  if (o !== p) { const r = mul === "station" ? 2 * rent(s, i, sum) : mul === "util" ? 10 * sum : rent(s, i, sum); pay(s, p, r, o); s.note += " · trả " + r; }
 }
 // Hết tiền: bán nhà nửa giá trước, vẫn âm thì phá sản, đất trả về ngân hàng.
 // shortcut: không có thế chấp, không trao đất cho chủ nợ; thêm khi cần luật đầy đủ.
@@ -171,6 +175,7 @@ export function playDat(s, [a, b], rand, nextTurn) {
     s.note = (s.houses[b] === 5 ? "Xây khách sạn ở " : "Xây nhà ở ") + nameOf(s, b);
     return p;
   }
+  if (a === "free") { s.free[p]--; s.jail[p] = 0; s.note = "Dùng thẻ Ra tù miễn phí"; return p; }
   if (a === "bail") { pay(s, p, BAIL); s.jail[p] = 0; s.note = "Nộp " + BAIL + " ra tù"; return p; }
   if (a === "buy" || a === "pass") {
     s.buy = false;
