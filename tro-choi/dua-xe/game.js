@@ -7,7 +7,7 @@ const taoThe = (the, thuocTinh) => Object.assign(document.createElement(the), th
 let danPho, giaoThong, bongNang, chimPho, denHam, cuaNon;
 const caoPho = (x,z,h,truoc) => pho?.caoTai?.(x,z,h,truoc) ?? 0;
 const yXe = t => t.y ?? caoPho(t.x,t.z,t.huong);
-let nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen, chumDen, am;
+let may2, nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen, chumDen, am;
 let trangThai = "gara", toi, doiThu = [], gio = 0, demNguoc = 0;
 let doHoa=DO_HOA_MAC, coMau=true, fps=60, tamMay="tb";
 try{
@@ -879,6 +879,7 @@ function khung(t) {
   am?.cap(toi.s, toi.xe, trangThai !== "gara" && !toi.nga && !document.hidden && !dangMoHop());
   am?.tiengPho(!document.hidden&&!dangMoHop()?giaoThong?.xe:[],toi);
   kho.nuoc?.map.offset.set(t / 60000, t / 90000);
+  if (may2) may2.rotation.y = t / 600000;
   datMay(dt, t);
   updateDongHo(toi,{...tinHieuPho.doc(),tripM:toi.di,fuel:toi.fuel,pin:toi.pin,temp:toi.nhietDongHo,
     highBeam:tinHieuPho.batDen(),light:true,engine:!toi.s.tat,muted:am?.im},true);
@@ -957,6 +958,7 @@ function datTroi() {
   }
   m.needsUpdate = true;
   canh.fog.color.copy(chan).lerp(cam, chonLua.troi==="chieu"?.13:.035);
+  if (may2) { may2.material.color.copy(chan).lerp(new THREE.Color(chonLua.troi === "ngay" ? "#fff" : cam), .85); may2.material.opacity = chonLua.troi === "dem" ? .35 : 1; }
   (kho.matUot??={value:0}).value=+!!chonLua.uot;
   (kho.anhTroi??={value:new THREE.Color()}).value.copy(chan).lerp(cao,.38);
   nang.color.set(t.nang[0]); nang.intensity = t.nang[1]; nang.position.set(...t.nang.slice(2));
@@ -1118,6 +1120,23 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   gT.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(gT.attributes.position.count * 3), 3));
   troi = new THREE.Mesh(gT, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }));
   troi.renderOrder = -100; troi.frustumCulled = false;
+  // Mây: một tấm trên đầu, vẽ sau trời trước mọi thứ khác, xoay chậm.
+  if (doHoa !== "thap") {
+    const tex = veTranh(THREE, 512, 512, g => {
+      for (let i = 0; i < 26; i++) {
+        const cx = 40 + Math.random() * 432, cy = 40 + Math.random() * 432;
+        for (let k = 0; k < 6; k++) {
+          const x = cx + (Math.random() - .5) * 70, y = cy + (Math.random() - .5) * 26, r = 14 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, "rgba(255,255,255,.4)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+      }
+      // mờ dần ra mép để không thấy cạnh tấm
+      g.globalCompositeOperation = "destination-in";
+      const m = g.createRadialGradient(256, 256, 50, 256, 256, 220); m.addColorStop(0, "#fff"); m.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = m; g.fillRect(0, 0, 512, 512);
+    }, false);
+    may2 = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(Math.PI / 2).translate(0, 160, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+    may2.renderOrder = -99; may2.frustumCulled = false; troi.add(may2);
+  }
   const toa = (a, b) => veTranh(THREE, 128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, a); r.addColorStop(1, b); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }, false);
   bongMo = toa("rgba(0,0,0,.9)", "rgba(0,0,0,0)");
   quangDen = toa("rgba(255,240,205,.55)", "rgba(255,240,205,0)");
