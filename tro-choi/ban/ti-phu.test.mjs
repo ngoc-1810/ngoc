@@ -64,3 +64,14 @@ test("bản đồ đường phố theo bàn in xưa", async () => {
   assert.equal(nameOf(start("dat", 2), 39), "TP. Hồ Chí Minh");
   assert.equal(start("dat", 2, "<script>").map, "tinh");
 });
+test("bàn Đường phố: công ty 200, thuế thu nhập 10% hoặc 200", async () => {
+  const { price, playDat } = await import("./ti-phu.mjs");
+  const s = start("dat", 2, "pho");
+  assert.equal(price(12, s), 200);
+  assert.equal(price(12, start("dat", 2)), 150);
+  Object.assign(s, { pos: [1, 0], money: [1000, 1500] });
+  const dice = [0, 1]; // rand trả 0 và 1 → xúc xắc 1 + 2, từ ô 1 tới ô 4
+  playDat(s, ["roll"], () => dice.shift(), () => 1);
+  assert.equal(s.pos[0], 4);
+  assert.equal(s.money[0], 900); // 10% của 1000 rẻ hơn 200
+});

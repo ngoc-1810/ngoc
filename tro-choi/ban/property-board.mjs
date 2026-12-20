@@ -31,14 +31,14 @@ function detail(box, s, i, me) {
   if (q.t === "land") box.style.setProperty("--band", `var(--g${q.g})`);
   else box.style.removeProperty("--band");
   const line = (a, b) => { const r = tag("div", "tp-row"); r.append(tag("span", "", a), tag("b", "", b)); box.append(r); };
-  if (q.p) line("Giá", "$" + q.p);
+  if (q.p && q.t !== "tax") line("Giá", "$" + price(i, s));
   if (q.t === "land") {
     ["Thuê đất", "1 nhà", "2 nhà", "3 nhà", "4 nhà", "Khách sạn"].forEach((n, h) => line(n, "$" + q.r[h]));
     line("Xây mỗi nhà", "$" + houseCost(i));
   }
   if (q.t === "station") line("Thuê", "25 · 50 · 100 · 200");
   if (q.t === "util") line("Thuê", "4× hoặc 10× số xúc xắc");
-  if (q.t === "tax") line("Nộp", "$" + q.p);
+  if (q.t === "tax") line("Nộp", s.map === "pho" && i === 4 ? "10% tài sản hoặc $200" : "$" + q.p);
   if (s.owner[i] >= 0) line("Chủ", owner(s.owner[i], me) + (s.houses[i] ? (s.houses[i] === 5 ? " · khách sạn" : " · " + s.houses[i] + " nhà") : ""));
 }
 
@@ -73,7 +73,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
     tile.style.gridColumn = x;
     tile.style.gridRow = y;
     tile.dataset.stop = i;
-    tile.setAttribute("aria-label", nameOf(s, i) + (q.p ? ", giá " + q.p : ""));
+    tile.setAttribute("aria-label", nameOf(s, i) + (q.p ? ", giá " + price(i, s) : ""));
     tile.onclick = () => { picked = picked === i ? -1 : i; info.hidden = picked < 0; if (picked >= 0) detail(info, s, i, me); };
     if (q.t === "land") {
       const band = tag("span", "property-band");
@@ -84,7 +84,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
       tile.append(band);
     } else if (icons[q.t] || q.t === "util") tile.append(tag("span", "tile-art", icons[q.t] || (i === 12 ? "💡" : "🚰")));
     tile.append(tag("span", "property-name" + (nameOf(s, i).length > 13 ? " long" : ""), nameOf(s, i)));
-    if (q.p && s.owner[i] < 0) tile.append(tag("span", "property-price", "$" + q.p));
+    if (q.p && s.owner[i] < 0) tile.append(tag("span", "property-price", s.map === "pho" && i === 4 ? "10% / $200" : "$" + price(i, s)));
     if (s.owner[i] >= 0) tile.append(tag("span", "property-claim " + team[s.owner[i]]));
     const here = [...pos.keys()].filter((p) => pos[p] === i && !out[p]);
     if (here.length) {
@@ -118,7 +118,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
 
   if (canPlay) list.forEach(([action, at], i) => {
     const label = action === "roll" ? (s.jail[turn] ? "Tung đôi để ra tù" : "Tung 2 xúc xắc")
-      : action === "buy" ? "Mua " + nameOf(s, pos[me]) + " · $" + price(pos[me])
+      : action === "buy" ? "Mua " + nameOf(s, pos[me]) + " · $" + price(pos[me], s)
       : action === "bail" ? "Nộp $" + BAIL + " ra tù"
       : action === "build" ? (s.houses[at] === 4 ? "🏨 Khách sạn " : "🏠 Nhà ") + nameOf(s, at) + " · $" + houseCost(at)
       : "Không mua";

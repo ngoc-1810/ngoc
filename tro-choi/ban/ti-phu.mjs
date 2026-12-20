@@ -52,7 +52,8 @@ const PHO = { 0: "Bắt đầu", 1: "Tân Kỳ Tân Quý", 3: "Lũy Bán Bích",
   31: "Hai Bà Trưng", 32: "Võ Thị Sáu", 34: "Lương Định Của", 35: "Bến xe Miền Tây", 37: "Lê Lợi", 38: "Thuế đặc biệt", 39: "Nguyễn Huệ" };
 export const MAPS = { tinh: "Tỉnh thành Việt Nam", pho: "Đường phố Sài Gòn" };
 export const nameOf = (s, i) => (s.map === "pho" && PHO[i]) || towns[i];
-export const price = (i) => SQUARES[i].p || 0;
+// Bàn in Đường phố: công ty giá 200, thuế thu nhập trả 10% tài sản hoặc 200.
+export const price = (i, s) => (s?.map === "pho" && SQUARES[i].t === "util" ? 200 : SQUARES[i].p || 0);
 export const houseCost = (i) => 50 * (Math.floor(i / 10) + 1);
 export const JAIL = 10, BAIL = 50, START_MONEY = 1500, TURNS_EACH = 40;
 const buyable = (i) => ["land", "station", "util"].includes(SQUARES[i].t);
@@ -86,13 +87,13 @@ const canBuild = (s, p, i) => {
 };
 export function datMoves(s) {
   const p = s.turn, cash = s.money[p];
-  if (s.buy) return [["buy", null, cash - price(s.pos[p]) >= 100 ? 2 : -1], ["pass"]];
+  if (s.buy) return [["buy", null, cash - price(s.pos[p], s) >= 100 ? 2 : -1], ["pass"]];
   const a = [["roll", null, 0]];
   if (s.jail[p] && cash >= BAIL) a.push(["bail", null, s.jail[p] >= 2 ? 1 : -0.5]);
   for (let i = 0; i < 40; i++) if (canBuild(s, p, i)) a.push(["build", i, cash - houseCost(i) >= 300 ? 1.5 : -1]);
   return a;
 }
-const worth = (s, k) => s.money[k] + s.owner.reduce((n, o, i) => n + (o === k ? price(i) + s.houses[i] * houseCost(i) : 0), 0);
+const worth = (s, k) => s.money[k] + s.owner.reduce((n, o, i) => n + (o === k ? price(i, s) + s.houses[i] * houseCost(i) : 0), 0);
 function pay(s, p, amount, to = -1) {
   s.money[p] -= amount;
   if (to >= 0) s.money[to] += amount;
@@ -113,7 +114,12 @@ function land(s, p, rand, sum) {
   const i = s.pos[p], q = SQUARES[i];
   s.note += " · " + nameOf(s, i);
   if (q.t === "gojail") return toJail(s, p);
-  if (q.t === "tax") { pay(s, p, q.p); s.note += " −" + q.p; return; }
+  if (q.t === "tax") {
+    const t = s.map === "pho" && i === 4 ? Math.min(200, Math.floor(worth(s, p) / 10)) : q.p; // tự chọn cách rẻ hơn như người chơi khôn
+    pay(s, p, t);
+    s.note += " −" + t;
+    return;
+  }
   if (q.t === "chance" || q.t === "chest") {
     const deck = q.t === "chance" ? CHANCE : CHEST, [text, act] = deck[rand(deck.length)];
     s.card = q.n + ": " + text;
@@ -129,7 +135,7 @@ function land(s, p, rand, sum) {
   }
   if (!buyable(i)) return;
   const o = s.owner[i];
-  if (o === -1) { if (s.money[p] >= price(i)) s.buy = true; return; }
+  if (o === -1) { if (s.money[p] >= price(i, s)) s.buy = true; return; }
   if (o !== p) { const r = rent(s, i, sum); pay(s, p, r, o); s.note += " · trả " + r; }
 }
 // Hết tiền: bán nhà nửa giá trước, vẫn âm thì phá sản, đất trả về ngân hàng.
@@ -154,7 +160,7 @@ export function playDat(s, [a, b], rand, nextTurn) {
   if (a === "bail") { pay(s, p, BAIL); s.jail[p] = 0; s.note = "Nộp " + BAIL + " ra tù"; return p; }
   if (a === "buy" || a === "pass") {
     s.buy = false;
-    if (a === "buy") { s.owner[s.pos[p]] = p; pay(s, p, price(s.pos[p])); s.note += " · Đã mua"; }
+    if (a === "buy") { s.owner[s.pos[p]] = p; pay(s, p, price(s.pos[p], s)); s.note += " · Đã mua"; }
   } else {
     const d1 = rand(6) + 1, d2 = rand(6) + 1, sum = d1 + d2, double = d1 === d2;
     s.dice = [d1, d2];
