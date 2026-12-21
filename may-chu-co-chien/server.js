@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { welcome, store } from '../tro-choi/co-chien/rooms.js';
 
-const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml' };
+const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml', wasm: 'application/wasm' };
 const FILES = ['index.html', 'style.css', 'cay-cong-nghe.css', 'cay-cong-nghe.js', 'client.js', 'art.js', 'rules.js', 'sim.js', 'ai.js', 'rooms.js', 'local.js', 'may-chu.js'];
 
 export const server = http.createServer(async (req, res) => {
@@ -17,12 +17,16 @@ export const server = http.createServer(async (req, res) => {
     'ban/', 'ban/index.html', 'ban/style.css', 'ban/ui.mjs', 'ban/rules.mjs',
     'ban/chess.mjs', 'ban/chess.LICENSE.txt', 'ban/quan-co-vua.mjs', 'ban/ban-co-tuong.svg',
     'ban/ngua.mjs', 'ban/ngua-ui.mjs', 'ban/ngua.css', 'ban/jungle.css', 'ban/jungle-pieces.mjs',
-    'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs',
+    'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/engine.mjs', 'ban/sw-coi.js',
+    'ban/engine/stockfish/stockfish-19-lite-single.js', 'ban/engine/stockfish/stockfish-19-lite-single.wasm',
+    'ban/engine/fairy/stockfish.js', 'ban/engine/fairy/stockfish.wasm', 'ban/engine/fairy/stockfish.worker.js', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs',
   ].includes(name)) {
     const path = name === 'ban/' ? 'ban/index.html' : name;
     try {
       const data = await readFile(new URL('../tro-choi/' + path, import.meta.url));
-      return res.writeHead(200, {'content-type': (TYPES[path.split('.').pop()] || 'text/plain') + '; charset=utf-8'}).end(data);
+      const ext = path.split('.').pop();
+      return res.writeHead(200, {'content-type': (TYPES[ext] || 'text/plain') + (ext === 'wasm' ? '' : '; charset=utf-8'),
+        'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp'}).end(data);
     } catch { return res.writeHead(404).end(); }
   }
   if (!FILES.includes(name)) return res.writeHead(404).end('Not found');

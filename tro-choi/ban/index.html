@@ -3,6 +3,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1, user-scalable=no" />
 <style>html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
+<script>
+// Bật cross-origin isolation qua service worker (cần cho AI VIP cờ tướng). Tải lại trang một lần khi worker vừa cài.
+if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureContext && !sessionStorage.getItem("coi-reload"))
+  navigator.serviceWorker.register("sw-coi.js").then(() => navigator.serviceWorker.ready).then(() => {
+    if (!navigator.serviceWorker.controller) { sessionStorage.setItem("coi-reload", "1"); location.reload(); }
+  }).catch(() => {});
+</script>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("contextmenu",e=>e.preventDefault());document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
   <title>Bàn chơi · Ngọc Trần</title>
   <link rel="stylesheet" href="style.css?v=ban-co-2" />

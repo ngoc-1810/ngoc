@@ -23,6 +23,7 @@ import { sound, confetti, shake, muted, setMuted, musicOn, setMusic } from "./hi
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 import { bestMove, deepKinds } from "./ai-co.mjs";
+import { engineMove } from "./engine.mjs";
 const $ = (id) => document.getElementById(id);
 const kind = new URLSearchParams(location.search).get("game") || "vua";
 if (!Object.hasOwn(names, kind)) {
@@ -343,10 +344,11 @@ function render(code) {
     else {
       $("note").textContent = "👑 AI VIP đang tính nước…";
       const ply = s.ply, state = s;
-      think(list, VIP_MS).then((r) => {
+      // Stockfish / Fairy-Stockfish; trình duyệt không chạy được thì dùng AI của web
+      engineMove(JSON.parse(JSON.stringify(s)), list, VIP_MS).catch(() => think(list, VIP_MS)).then((r) => {
         if (s !== state || s.ply !== ply || !r) return;
         const m = list[r.index];
-        hint = { ply, move: m, text: (kind === "vua" ? m[0] + " → " + m[1] : "đi quân sáng màu") + " · nhìn trước " + r.depth + " nước" };
+        hint = { ply, move: m, text: (kind === "vua" ? m[0] + " → " + m[1] : "đi quân sáng màu") + " · " + (r.engine || "AI web") + " · độ sâu " + r.depth };
         render();
       });
     }
