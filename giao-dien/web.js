@@ -138,6 +138,11 @@ function thanhGame(muc,so){
 const hang = item => el("a", { className: "row", href: diaChi(item) }, anhBia(item),
   el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan), ...nhanMay(item)), bieuTuong("M9 5l7 7-7 7"));
 
+const hangTai = item => el("a", { className: "row row-tai", href: diaChi(item) }, anhBia(item),
+  el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan),
+    ...(item.ngayUp ? [el("p", { className: "sub ngay-up" }, "Đăng " + item.ngayUp)] : [])),
+  el("span", { className: "button nut-tai" }, "TẢI VỀ"));
+
 const meo = item => el("a", { className: "row", href: diaChi(item) },
   el("div", {}, el("h3", {}, item.ten), ...chuNho(item.moTa)),
   bieuTuong("M9 5l7 7-7 7"));
@@ -166,6 +171,7 @@ function noiDungMuc(muc, danhSach) {
   if (!danhSach.length) return el("p", { className: "notice" }, "Chưa có gì ở mục này.");
   if (muc.kieu === "danh-sach") return el("div", { className: "rows" }, ...danhSach.map(hang));
   if (muc.kieu === "meo") return el("div", { className: "rows" }, ...danhSach.map(meo));
+  if (muc.kieu === "tai") return el("div", { className: "rows" }, ...danhSach.map(hangTai));
   return el("div", { className: "grid" }, ...danhSach.map(the));
 }
 
@@ -249,6 +255,7 @@ function moChiTiet() {
   if (item.tep) nut.append(...item.tep.map(nutTep));
   nut.append(...nutChinh, nutGui(item));
   chu.append(nut);
+  if (item.ngayUp) chu.append(el("p", { className: "sub ngay-up" }, "Đăng " + item.ngayUp));
   if (item.moTa) chu.append(el("p", { className: "mo-ta-chi-tiet" }, item.moTa));
   if (item.anhThem) chu.append(el("div", { className: "shots", tabIndex: 0, role: "group", ariaLabel: "Ảnh chụp màn hình" },
     ...item.anhThem.map((src, i) => el("img", { src, alt: `Ảnh chụp ${item.ten} ${i + 1}`, loading: "lazy", decoding: "async" }))));
