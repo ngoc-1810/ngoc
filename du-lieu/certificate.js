@@ -8,6 +8,7 @@ themMuc({
   {
     ten: "Yonsei Medical Center",
     nhan: "Enterprise · hết hạn 19/01/2027",
+    anh: "esign.svg",
     moTa: "Chứng chỉ doanh nghiệp (Enterprise) ký app iOS. Mật khẩu file .p12: AppleP12.com.",
     tep: [
       { ten: "Chứng chỉ .p12", file: "chung-chi/yonsei-medical-center.p12" },
