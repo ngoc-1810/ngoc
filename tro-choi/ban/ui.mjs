@@ -19,7 +19,7 @@ import {
 import { Chess } from "./chess.mjs";
 import { quanCoVua } from "./quan-co-vua.mjs";
 import { cardFace, cardName } from "./bai-mat-la.mjs";
-import { sound, confetti, shake, muted, setMuted } from "./hieu-ung.mjs";
+import { sound, confetti, shake, muted, setMuted, musicOn, setMusic } from "./hieu-ung.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 const $ = (id) => document.getElementById(id);
@@ -368,6 +368,12 @@ const muteBtn = $("mute");
 const showMute = () => { muteBtn.textContent = muted ? "🔇" : "🔊"; muteBtn.setAttribute("aria-label", muted ? "Bật tiếng" : "Tắt tiếng"); };
 muteBtn.onclick = () => { setMuted(!muted); showMute(); };
 showMute();
+const musicBtn = $("music");
+const showMusic = () => { musicBtn.textContent = "🎵"; musicBtn.classList.toggle("off", !musicOn); musicBtn.setAttribute("aria-pressed", musicOn); };
+musicBtn.onclick = () => { setMusic(!musicOn); showMusic(); };
+showMusic();
+// trình duyệt chỉ cho phát tiếng sau lần chạm đầu
+if (musicOn) addEventListener("pointerdown", () => setMusic(true), { once: true });
 // Vẽ lại cả bàn mỗi nước, nên nhớ lần vẽ trước để quân trượt và bài bay từ chỗ cũ sang.
 let shownPly = -1, handRects = new Map();
 const slide = (el, from, ms = 320) => {

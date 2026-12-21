@@ -62,3 +62,26 @@ export function shake(el, size = 6) {
   if (still() || !el?.animate) return;
   el.animate([0, -size, size, -size / 2, size / 2, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 380 });
 }
+// Nhạc nền tự sinh: vòng hợp âm I–vi–IV–V, rải nốt ngũ cung nhẹ. Mặc định tắt, bật bằng nút 🎵.
+export let musicOn = localStorage.getItem("ban.nhac") === "1";
+let beat = 0, loop = null, nextAt = 0;
+const CHORDS = [[261.6, 329.6, 392], [220, 261.6, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]];
+function scheduleMusic() {
+  const a = audio();
+  if (!a || !musicOn) return;
+  nextAt = Math.max(nextAt, a.currentTime + .05);
+  while (nextAt < a.currentTime + .6) {
+    const at = nextAt - a.currentTime, chord = CHORDS[Math.floor(beat / 8) % 4], step = beat % 8;
+    if (step === 0) tone(a, at, chord[0] / 2, 2.2, .07, "sine");
+    if (step % 2 === 0 || Math.random() < .3) tone(a, at, chord[(step * 2 + (beat >> 3)) % 3] * (step > 4 ? 2 : 1), .6, .035, "sine");
+    beat++;
+    nextAt += .32;
+  }
+}
+export function setMusic(v) {
+  musicOn = v;
+  localStorage.setItem("ban.nhac", v ? "1" : "0");
+  clearInterval(loop);
+  nextAt = 0;
+  if (v) loop = setInterval(scheduleMusic, 150);
+}
