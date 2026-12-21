@@ -265,7 +265,7 @@ function moChiTiet() {
     ...item.anhThem.map((src, i) => el("img", { src, alt: `Ảnh chụp ${item.ten} ${i + 1}`, loading: "lazy", decoding: "async" }))));
   if (item.cachLam) chu.append(el("h3", {}, "Cách làm"), cacBuoc(item));
 
-  const dau = item.kieu === "meo" ? [] : [anhBia(item)];
+  const dau = item.kieu === "meo" || item.kieu === "tai" ? [] : [anhBia(item)];
   $("chi-tiet-muc").textContent = muc ? muc.ten : "";
   $("chi-tiet-noi-dung").className = `wrap chi-tiet-than ${item.kieu}`;
   $("chi-tiet-noi-dung").replaceChildren(...dau, chu);
