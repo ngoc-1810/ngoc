@@ -36,22 +36,4 @@ themMuc({
       "Kiểm tra dòng DNS. Nếu hiện AdGuard DNS như hình thì máy đã chọn đúng. Nếu chưa, chạm DNS và chọn AdGuard DNS. Để tắt, chọn lại Tự động.",
     ],
   },
-  {
-    ten: "Giải nén file ZIP trên iPhone",
-    moTa: "Không cần cài thêm app nào.",
-    cachLam: [
-      "Mở app Tệp và tìm file ZIP vừa tải.",
-      "Chạm vào file ZIP.",
-      "iPhone tạo một thư mục cùng tên ngay bên cạnh, mở ra là thấy file.",
-    ],
-  },
-  {
-    ten: "Thêm web này ra màn hình chính",
-    moTa: "Lần sau mở web bằng một chạm, như mở app.",
-    cachLam: [
-      "Mở web bằng Safari.",
-      "Bấm nút Chia sẻ.",
-      "Chọn Thêm vào MH chính, rồi bấm Thêm.",
-    ],
-  },
 ]);
