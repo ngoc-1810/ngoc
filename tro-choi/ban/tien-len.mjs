@@ -17,7 +17,7 @@ const RANK_POINTS = { 2: [1, -1], 3: [2, 0, -2], 4: [3, 1, -1, -3] };
 export function startCards(s, count) {
   Object.assign(s, { lead: -1, passed: Array(count).fill(false), done: [], tally: Array(count).fill(0), chop: "" });
   const p = s.hands.findIndex((h) => instantWin(h));
-  if (p >= 0) {
+  if (p >= 0 && s.opt?.trang !== "0") {
     const pay = 3 * (count - 1);
     s.tally = s.tally.map((_, k) => (k === p ? pay : -3));
     s.win = p;
@@ -61,6 +61,11 @@ export function playCards(s, set, label, isChop) {
     if (!s.hands[p].length) {
       s.done.push(p);
       s.note += " · Hết bài, về thứ " + s.done.length;
+      if (s.opt?.ba === "1" && set.includes(0)) {
+        // luật 3 bích về cuối: tới bằng bộ có 3♠ bị phạt 2 điểm
+        s.tally[p] -= 2;
+        s.note += " · Về bằng 3♠, phạt 2 điểm";
+      }
     }
   }
   const left = [...Array(count).keys()].filter((k) => !s.done.includes(k));
@@ -76,7 +81,7 @@ function finish(s, last) {
   const pts = RANK_POINTS[count];
   s.done.forEach((k, i) => (s.tally[k] += pts[i]));
   // thối heo: người bét còn heo trên tay trả cho người nhất
-  const thoi = last != null ? pigCost(s.hands[last]) : 0;
+  const thoi = last != null && s.opt?.thoi !== "0" ? pigCost(s.hands[last]) : 0;
   if (thoi) {
     s.tally[last] -= thoi;
     s.tally[s.done[0]] += thoi;

@@ -15,9 +15,20 @@ import { startCards, playCards } from "./tien-len.mjs";
 export { towns, price } from "./ti-phu.mjs";
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
-export function start(kind, rawCount = 2, map) {
+// Tuỳ chọn luật: chỉ giữ khoá/giá trị hợp lệ vì phòng online nhận opt từ người chơi.
+export const OPTIONS = {
+  bai: { trang: ["1", "0"], thoi: ["1", "0"], ba: ["0", "1"] },
+  ngua: { ra: ["16", "6"], da: ["1", "0"] },
+  dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"] },
+  vua: { gio: ["0", "3", "5", "10"] },
+  tuong: { gio: ["0", "5", "10", "15"] },
+  thu: { gio: ["0", "3", "5", "10"] },
+};
+export const cleanOpt = (kind, opt = {}) =>
+  Object.fromEntries(Object.entries(OPTIONS[kind] || {}).map(([k, v]) => [k, v.includes(String(opt?.[k])) ? String(opt[k]) : v[0]]));
+export function start(kind, rawCount = 2, map, rawOpt) {
   const count = multiKinds.has(kind) ? Math.min(4, Math.max(2, Number(rawCount) || 2)) : 2;
-  const s = { kind, count, turn: 0, win: null, note: "", ply: 0 };
+  const s = { kind, count, turn: 0, win: null, note: "", ply: 0, opt: cleanOpt(kind, rawOpt) };
   if (kind === "vua") s.fen = new Chess().fen();
   if (kind === "tuong" || kind === "thu") {
     const top =
@@ -76,7 +87,7 @@ export function start(kind, rawCount = 2, map) {
     s.horseRules = 2;
     s.horses = range(count).map(() => [-1, -1, -1, -1]);
   }
-  if (kind === "dat") Object.assign(s, startDat(count, map));
+  if (kind === "dat") Object.assign(s, startDat(count, map, s.opt));
   return s;
 }
 export const river = (i) => i >= 21 && i < 42 && [1, 2, 4, 5].includes(i % 7);

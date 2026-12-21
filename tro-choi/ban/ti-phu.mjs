@@ -77,9 +77,9 @@ const CHEST_PHO = [["Trả tiền sửa đường: 40 mỗi nhà, 115 mỗi khá
   ["Nhà Bank lộn tiền: lãnh 200", 200], ["Tiến tới ô Bắt đầu", "to:0"], ["Trả tiền bác sĩ 50", -50], ["Bán cổ phiếu: lãnh 50", 50],
   ["Vào tù", "jail"], ["Quỹ ngày lễ: lãnh 100", 100], ["Hoàn thuế thu nhập: lãnh 20", 20], ["Sinh nhật: mỗi người tặng 10", "birthday"],
   ["Bảo hiểm nhân thọ: lãnh 100", 100], ["Trả viện phí 100", -100], ["Đóng học phí 50", -50], ["Phí tư vấn: lãnh 25", 25], ["Được thừa kế: lãnh 100", 100], ["Ra tù miễn phí: giữ thẻ này tới khi cần", "free"]];
-export function startDat(count, map) {
+export function startDat(count, map, opt = {}) {
   const n = Array.from({ length: count });
-  return { map: map === "pho" ? "pho" : "tinh", round: 0, pos: n.map(() => 0), money: n.map(() => START_MONEY), owner: SQUARES.map(() => -1), houses: SQUARES.map(() => 0),
+  return { map: map === "pho" ? "pho" : "tinh", round: 0, pos: n.map(() => 0), money: n.map(() => Number(opt.tien) || START_MONEY), turnsEach: Number(opt.luot) || TURNS_EACH, owner: SQUARES.map(() => -1), houses: SQUARES.map(() => 0),
     out: n.map(() => false), jail: n.map(() => 0), free: n.map(() => 0), dbl: 0, dice: null, buy: false, again: false, card: "" };
 }
 export function rent(s, i, sum) {
@@ -97,11 +97,18 @@ const canBuild = (s, p, i) => {
 };
 export function datMoves(s) {
   const p = s.turn, cash = s.money[p];
-  if (s.buy) return [["buy", null, cash - price(s.pos[p], s) >= 100 ? 2 : -1], ["pass"]];
+  if (s.buy) {
+    const i = s.pos[p], q = SQUARES[i], left = cash - price(i, s);
+    // đất giúp gom nhóm (hoặc chặn người khác gom) đáng giữ tiền ít hơn
+    const g = q.t === "land" ? group(q.g).filter((j) => j !== i).map((j) => s.owner[j]) : [];
+    const key = g.length && g.every((o) => o === g[0] && o >= 0);
+    return [["buy", null, left >= (key ? 0 : 150) ? 2 : left >= 60 ? 0.5 : -1], ["pass"]];
+  }
+  const late = s.round > (s.turnsEach || TURNS_EACH) * s.money.length / 2; // nửa sau ván: ở tù an toàn hơn đi lại
   const a = [["roll", null, 0]];
-  if (s.jail[p] && s.free?.[p]) a.push(["free", null, 2]);
-  if (s.jail[p] && cash >= BAIL) a.push(["bail", null, s.jail[p] >= 2 ? 1 : -0.5]);
-  for (let i = 0; i < 40; i++) if (canBuild(s, p, i)) a.push(["build", i, cash - houseCost(i) >= 300 ? 1.5 : -1]);
+  if (s.jail[p] && s.free?.[p]) a.push(["free", null, late ? -1 : 2]);
+  if (s.jail[p] && cash >= BAIL) a.push(["bail", null, late ? -0.5 : 1]);
+  for (let i = 0; i < 40; i++) if (canBuild(s, p, i)) a.push(["build", i, cash - houseCost(i) >= 200 ? 1.5 + (s.houses[i] === 2 ? 0.5 : 0) : -1]);
   return a;
 }
 const worth = (s, k) => s.money[k] + s.owner.reduce((n, o, i) => n + (o === k ? price(i, s) + s.houses[i] * houseCost(i) : 0), 0);
@@ -208,7 +215,7 @@ function end(s, p, nextTurn, count) {
   if (s.again && !s.out[p] && !s.jail[p]) return p;
   s.dbl = 0;
   s.again = false;
-  if (++s.round >= TURNS_EACH * count) {
+  if (++s.round >= (s.turnsEach || TURNS_EACH) * count) {
     const scores = alive.map((k) => [k, worth(s, k)]).sort((x, y) => y[1] - x[1]);
     s.win = scores[1] && scores[0][1] === scores[1][1] ? count : scores[0][0];
   }

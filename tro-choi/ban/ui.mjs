@@ -14,6 +14,7 @@ import {
   price,
   river,
   trap,
+  OPTIONS,
 } from "./rules.mjs";
 import { Chess } from "./chess.mjs";
 import { quanCoVua } from "./quan-co-vua.mjs";
@@ -46,6 +47,30 @@ if (canMulti) {
   $("count").hidden = false;
 }
 if (kind === "dat") $("map").hidden = false;
+// Tuỳ chọn luật: mỗi khoá trong OPTIONS thành một ô chọn, nhớ lựa chọn lần trước.
+const OPT_TEXT = {
+  trang: ["Tới trắng: có", "Tới trắng: không"], thoi: ["Thối heo: có", "Thối heo: không"],
+  ba: ["Về bằng 3♠: được", "Về bằng 3♠: phạt 2 điểm"],
+  ra: ["Ra quân: tung 1 hoặc 6", "Ra quân: chỉ tung 6"], da: ["Đá ngựa: có", "Đá ngựa: không"],
+  tien: (v) => "Tiền đầu ván: " + Number(v).toLocaleString("vi"), luot: (v) => v + " lượt mỗi người",
+  gio: (v) => (v === "0" ? "Không tính giờ" : "Đồng hồ: " + v + " phút mỗi bên"),
+};
+const optBox = document.createElement("div");
+optBox.id = "opts";
+$("map").after(optBox);
+const OPT_KEY = "ban.tuy-chon." + kind;
+let savedOpt = {};
+try { savedOpt = JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch {}
+for (const [k, vals] of Object.entries(OPTIONS[kind] || {})) {
+  const sel = document.createElement("select");
+  sel.dataset.opt = k;
+  sel.setAttribute("aria-label", "Tuỳ chọn luật");
+  vals.forEach((v, i) => sel.add(new Option(typeof OPT_TEXT[k] === "function" ? OPT_TEXT[k](v) : OPT_TEXT[k][i], v)));
+  if (vals.includes(savedOpt[k])) sel.value = savedOpt[k];
+  sel.onchange = () => localStorage.setItem(OPT_KEY, JSON.stringify(chosenOpt()));
+  optBox.append(sel);
+}
+const chosenOpt = () => Object.fromEntries([...optBox.querySelectorAll("select")].map((x) => [x.dataset.opt, x.value]));
 if (isElo) $("elo").hidden = false;
 else $("difficulty").hidden = false;
 const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "hard");
@@ -114,7 +139,7 @@ function refreshResume() {
 }
 $("solo").onclick = () => {
   if (readSave() && !confirm("Bắt đầu ván mới sẽ thay ván đã lưu. Tiếp tục?")) return;
-  s = start(kind, chosenCount(), $("map").value);
+  s = start(kind, chosenCount(), $("map").value, chosenOpt());
   me = 0;
   ready = true;
   render();
@@ -132,6 +157,7 @@ $("resume").onclick = () => {
 };
 function lobby(message = "") {
   clearTimeout(timer);
+  clockSide = null;
   ready = false;
   const socket = ws;
   ws = null;
@@ -179,7 +205,7 @@ async function connect(code) {
     const socket = (ws = new WebSocket(url));
     const timeout = setTimeout(() => fail("Máy chủ phòng chưa phản hồi. Thử lại hoặc chơi với máy."), 8000);
     socket.onopen = () => {
-      if (socket === ws) socket.send(JSON.stringify({ kind, code, count: chosenCount(), map: $("map").value }));
+      if (socket === ws) socket.send(JSON.stringify({ kind, code, count: chosenCount(), map: $("map").value, opt: chosenOpt() }));
     };
     function fail(message) {
       if (socket !== ws) return;
@@ -249,6 +275,7 @@ function render(code) {
   $("note").textContent = !ready
     ? "Gửi mã trên cho bạn bè và mở cùng trò chơi."
     : s.note;
+  $("clock")?.remove();
   board.replaceChildren();
   actions.replaceChildren();
   if (!ready) {
@@ -262,6 +289,7 @@ function render(code) {
     });
     return;
   }
+  showClock();
   list = mine() || !ws ? moves(s) : [];
   if (kind === "dat") renderPropertyBoard(board, actions, s, me, list, mine(), send, button);
   else if (s.hands) cards();
@@ -272,7 +300,7 @@ function render(code) {
     button(actions, ws ? "Về menu" : "Chơi lại", () => {
       if (ws) return lobby();
       const tally = s.tally;
-      s = start(kind, s.count, s.map);
+      s = start(kind, s.count, s.map, s.opt);
       if (tally && kind === "bai") s.tally = s.tally.map((v, k) => v + tally[k]); // điểm cộng dồn qua các ván
       render();
     }, "primary");
@@ -283,6 +311,40 @@ function render(code) {
       render();
     }, 550);
 }
+// Đồng hồ cờ: trừ thời gian bên vừa đi mỗi lần vẽ, hết giờ thì thua.
+// shortcut: chỉ tính giờ khi chơi với máy; phòng online cần máy chủ giữ giờ.
+let clockSide = null, clockAt = 0;
+const fmt = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+function showClock() {
+  const min = Number(s.opt?.gio) || 0;
+  if (!min || ws) { clockSide = null; return; }
+  s.clock ||= [min * 6e4, min * 6e4];
+  const now = Date.now();
+  if (clockSide !== null) s.clock[clockSide] -= now - clockAt;
+  clockSide = s.win === null ? s.turn : null;
+  clockAt = now;
+  const el = document.createElement("div");
+  el.id = "clock";
+  el.innerHTML = [1 - me, me].map((k) => `<span data-side="${k}">${k === me ? "Bạn" : "Máy"} ${fmt(s.clock[k])}</span>`).join("");
+  board.before(el);
+  tickClock();
+}
+function tickClock() {
+  const el = $("clock");
+  if (!el || clockSide === null || $("match").hidden) return;
+  const left = s.clock[clockSide] - (Date.now() - clockAt);
+  el.querySelectorAll("span").forEach((x) => x.classList.toggle("on", +x.dataset.side === clockSide));
+  el.querySelector(`[data-side="${clockSide}"]`).textContent = (clockSide === me ? "Bạn " : "Máy ") + fmt(left);
+  if (left <= 0) {
+    s.clock[clockSide] = 0;
+    s.win = 1 - clockSide;
+    s.note = "Hết giờ!";
+    clockSide = null;
+    s.ply++;
+    render();
+  }
+}
+setInterval(tickClock, 250);
 // Âm thanh + rung/pháo giấy theo nước vừa đi: so với lần vẽ trước để biết có ăn quân, tung xúc xắc hay hết ván.
 let fxPly = -1, fxWin = null, fxCount = 0;
 const pieceCount = () => s.fen ? s.fen.split(" ")[0].replace(/[^a-z]/gi, "").length : s.board ? s.board.filter(Boolean).length : s.horses ? s.horses.flat().filter((n) => n >= 0).length : 0;

@@ -590,3 +590,7 @@ summary {
 .grid { box-shadow: 0 7px 0 #00000055, 0 18px 28px #000a; }
 .grid .tile > :is(.chess-piece, .piece-glyph) { filter: drop-shadow(0 3px 2px #0008); }
 #mute { min-width: 40px; min-height: 36px; padding: 2px 8px; background: transparent; border: 1px solid #edc67955; border-radius: 8px; color: inherit; font-size: 18px; }
+#opts { display: contents; }
+#clock { display: flex; justify-content: center; gap: 12px; margin: 4px 0 8px; font: 600 1.05rem/1 ui-monospace, monospace; }
+#clock span { padding: 6px 12px; border-radius: 10px; background: rgba(0,0,0,.06); opacity: .6; }
+#clock span.on { opacity: 1; background: #1f6f4a; color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.2); }

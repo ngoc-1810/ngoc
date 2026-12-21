@@ -26,11 +26,18 @@ function enemyAt(s, p, progress) {
 
 export function classicHorseMoves(s) {
   const p = s.turn, d = s.die, team = s.horses[p], out = [];
+  const kick = s.opt?.da !== "0", L = HORSE_TRACK.length;
   const blocked = n => team.includes(n) || (n <= GATE && enemyAt(s, p, n));
+  // nguy hiểm: ngựa đối thủ đứng sau ô này 1–6 bước, tung trúng là bị đá
+  const danger = n => kick && n <= GATE && s.horses.some((t, o) => o !== p && t.some(m => {
+    if (m < 0 || m > GATE) return false;
+    const gap = (horseTrack(horseCorner(p, s.horses.length), n) - horseTrack(horseCorner(o, s.horses.length), m) + L) % L;
+    return gap >= 1 && gap <= 6;
+  }));
   team.forEach((v, i) => {
     let n;
     if (v < 0) {
-      if (d !== 1 && d !== 6) return;
+      if (d !== 6 && (d !== 1 || s.opt?.ra === "6")) return;
       n = 0;
     } else if (v < GATE) {
       n = v + d;
@@ -43,8 +50,10 @@ export function classicHorseMoves(s) {
       n = v + 1;
       if (n > GATE + 6 || d !== n - GATE) return;
     }
-    if (team.includes(n)) return;
-    out.push([i, n, (n <= GATE && enemyAt(s, p, n) ? 60 : 0) + (v < 0 ? 10 : n)]);
+    if (team.includes(n) || (!kick && n <= GATE && enemyAt(s, p, n))) return;
+    const score = (n <= GATE && enemyAt(s, p, n) ? 60 : 0) + (v < 0 ? 30 : n / 5) + (n > GATE ? 40 : 0)
+      + (v >= 0 && danger(v) ? 25 : 0) - (danger(n) ? 30 : 0);
+    out.push([i, n, score]);
   });
   return out.length ? out : [["pass"]];
 }
@@ -59,7 +68,7 @@ export function playClassicHorse(s, move, roll) {
   }
   if (a === "pass") s.note += " · Không có nước";
   else {
-    const capture = n <= GATE && enemyAt(s, p, n);
+    const capture = n <= GATE && s.opt?.da !== "0" && enemyAt(s, p, n);
     if (capture) {
       const [o, i] = capture;
       s.horses[o][i] = -1;

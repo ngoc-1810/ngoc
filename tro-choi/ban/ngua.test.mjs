@@ -54,3 +54,14 @@ test("ván lưu nhanh 28 ô giữ luật cũ", () => {
   assert.deepEqual(turn(s, 1, [-1,-1,-1,-1]), [["pass"]]);
   assert.deepEqual(turn(s, 6, [-1,-1,-1,-1]).map(m => m[1]), [0,0,0,0]);
 });
+
+test("tuỳ chọn luật: lọc giá trị lạ, chỉ tung 6 mới ra quân, tiền đầu ván", async () => {
+  const { start, moves, cleanOpt } = await import("./rules.mjs");
+  assert.deepEqual(cleanOpt("ngua", { ra: "9", x: 1 }), { ra: "16", da: "1" });
+  const s = start("ngua", 2, null, { ra: "6" });
+  s.die = 1;
+  assert.deepEqual(moves(s), [["pass"]]);
+  s.die = 6;
+  assert.ok(moves(s).some((m) => m[1] === 0));
+  assert.equal(start("dat", 2, "pho", { tien: "3000" }).money[0], 3000);
+});
