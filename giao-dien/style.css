@@ -451,4 +451,3 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 /* Mục Chứng chỉ: dòng có nút TẢI VỀ bên phải như CÀI ĐẶT */
 .row-tai .nut-tai { flex: none; padding: .5rem 1.1rem; font-size: .8rem; letter-spacing: .5px; pointer-events: none; }
 .row-tai:hover .nut-tai { background: var(--brand); color: #fff; }
-.ngay-up { font-size: .75rem; opacity: .75; }

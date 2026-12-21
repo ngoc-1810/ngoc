@@ -139,8 +139,7 @@ const hang = item => el("a", { className: "row", href: diaChi(item) }, anhBia(it
   el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan), ...nhanMay(item)), bieuTuong("M9 5l7 7-7 7"));
 
 const hangTai = item => el("a", { className: "row row-tai", href: diaChi(item) }, anhBia(item),
-  el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan),
-    ...(item.ngayUp ? [el("p", { className: "sub ngay-up" }, "Đăng " + item.ngayUp)] : [])),
+  el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan)),
   el("span", { className: "button nut-tai" }, "TẢI VỀ"));
 
 const meo = item => el("a", { className: "row", href: diaChi(item) },
@@ -255,7 +254,6 @@ function moChiTiet() {
   if (item.tep) nut.append(...item.tep.map(nutTep));
   nut.append(...nutChinh, nutGui(item));
   chu.append(nut);
-  if (item.ngayUp) chu.append(el("p", { className: "sub ngay-up" }, "Đăng " + item.ngayUp));
   if (item.moTa) chu.append(el("p", { className: "mo-ta-chi-tiet" }, item.moTa));
   if (item.anhThem) chu.append(el("div", { className: "shots", tabIndex: 0, role: "group", ariaLabel: "Ảnh chụp màn hình" },
     ...item.anhThem.map((src, i) => el("img", { src, alt: `Ảnh chụp ${item.ten} ${i + 1}`, loading: "lazy", decoding: "async" }))));
