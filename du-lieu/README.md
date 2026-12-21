@@ -5,6 +5,7 @@
 | Tên web, thông báo, nút Liên hệ, thứ tự các mục | `cau-hinh.js` | |
 | Game | `game.js` | `anh/game`, ảnh ngang, rộng từ 900 |
 | Shadowrocket | `shadowrocket.js` | Không dùng ảnh |
+| Chứng chỉ | `certificate.js` | File tải để trong thư mục `chung-chi` |
 | Mẹo vặt | `meo-vat.js` | Không dùng ảnh |
 | Giới thiệu | `gioi-thieu.js` | `anh/gioi-thieu` |
 

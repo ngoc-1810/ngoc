@@ -69,6 +69,8 @@ const diaChi = item => `#${encodeURIComponent(item.id)}`;
 const chuNho = chu => chu ? [el("p", { className: "sub" }, chu)] : [];
 const nutLink = (chu, link, phu) =>
   el("a", { className: phu ? "button light" : "button", href: link, target: "_blank", rel: "noopener" }, chu);
+// Nút tải file đính kèm (chứng chỉ): ép tải về thay vì mở trong trình duyệt.
+const nutTep = (tep, i) => el("a", { className: i ? "button light" : "button", href: tep.file, download: "" }, "Tải " + tep.ten);
 
 // link là chuỗi, hoặc ghi theo máy: { "iPhone": "...", "Android": "..." }.
 const cacMay = item => typeof item.link === "object" ? Object.keys(item.link) : [];
@@ -174,6 +176,7 @@ const HINH_MUC = {
   "app": "M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z",
   "shadowrocket": "M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6ZM9 12l2 2 4-4",
   "meo-vat": "M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.5.500-.5 1.500-.5 3H9c0-1.500 0-2.500-.5-3Z",
+  "certificate": "M6 3h9l3 3v6H6ZM9 7h6M9 10h6M12 12v6l-2.500-1.500L7 18v-6",
 };
 
 let mayDangLoc = "";
@@ -243,6 +246,7 @@ function moChiTiet() {
   const nut = el("div", { className: "actions" });
   if (item.trangHuongDan) nut.append(nutLink("Mở trang AdGuard DNS", item.trangHuongDan, 0));
   const nutChinh=item.nhomGame&&item.link?.["Trình duyệt"] ? [linkChoi(item),...cacNut(item).slice(1)] : cacNut(item);
+  if (item.tep) nut.append(...item.tep.map(nutTep));
   nut.append(...nutChinh, nutGui(item));
   chu.append(nut);
   if (item.moTa) chu.append(el("p", { className: "mo-ta-chi-tiet" }, item.moTa));
