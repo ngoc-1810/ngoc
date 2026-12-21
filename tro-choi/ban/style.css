@@ -601,3 +601,5 @@ summary {
   header #games { flex: 1; min-width: 0; }
   :is(#mute, #music) { min-width: 36px; padding: 2px 4px; }
 }
+.tile.hint { box-shadow: inset 0 0 0 4px #ffd34d, 0 0 14px #ffd34d; animation: nhap-nhay 1s ease-in-out infinite alternate; }
+@keyframes nhap-nhay { to { box-shadow: inset 0 0 0 4px #ffb300, 0 0 4px #ffb300; } }

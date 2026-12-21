@@ -84,7 +84,8 @@ $("rules").textContent =
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
     dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Hết tiền thì bán nhà nửa giá, vẫn âm là phá sản. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
-let history = [],
+let hint = null, // gợi ý nước đi: { ply, move }
+  history = [],
   s,
   me = 0,
   ws,
@@ -255,6 +256,8 @@ const mine = () => ready && s.win === null && s.turn === me;
 function render(code) {
   clearTimeout(timer);
   selected = [];
+  if (hint && hint.ply !== s?.ply) hint = null;
+  if (hint && !s.hands) selected = [hint.move[0]];
   if (!ws) storeSave();
   $("menu").hidden = true;
   $("match").hidden = false;
@@ -299,6 +302,15 @@ function render(code) {
   else if (s.horseRules === 2) renderHorseBoard({ board, actions, state: s, me, canMove: mine(), list, send });
   else if (s.pos || s.horses) race();
   else grid();
+  // Gợi ý: máy mức cao nhất chọn nước cho bạn (cờ: sáng ô đi và ô đến; bài: ghi lên dòng chú thích)
+  if (mine() && list.length && (s.hands || s.board || s.fen) && !hint) {
+    button(actions, "💡 Gợi ý", () => {
+      hint = { ply: s.ply, move: list[bot(list, isElo ? 2400 : "super")] };
+      render();
+    });
+  }
+  if (hint && s.hands)
+    $("note").textContent = "Gợi ý: " + (hint.move[0] === "pass" ? "bỏ lượt" : "đánh " + hint.move[1].map((c) => cardName(c)).join(", "));
   // Đi lại (chơi với máy): nhớ thế cờ mỗi lần tới lượt bạn, bấm thì quay về lượt trước của bạn.
   if (!ws && isElo && !Number(s.opt?.gio)) {
     const now = JSON.stringify(s);
@@ -488,6 +500,7 @@ function grid() {
     if (terrain) tile.classList.add(...terrain.classes);
     if (id === selected[0]) tile.classList.add("chosen");
     if (targets.length) tile.classList.add("target");
+    if (hint && hint.move[1] === id) tile.classList.add("hint");
     if (s.last?.includes(id)) tile.classList.add("last");
   }
   if (s.last && s.ply !== shownPly) {
