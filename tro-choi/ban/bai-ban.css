@@ -177,7 +177,7 @@
 .cards-table .playing-card:not(:last-child) :is(.card-art, .card-corner.br) { visibility: hidden; }
 /* Keep generous visible strips on compact touchscreens. */
 @media (max-width: 367px) {
-  .cards-table .cards-hand { --columns: 5; }
+  .cards-table .cards-hand { --columns: 7; --lap: 12px; }
 }
 @media (min-width: 650px) and (min-height: 501px) {
   .cards-table .cards-hand { --columns: 13; }

@@ -84,7 +84,8 @@ $("rules").textContent =
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
     dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Hết tiền thì bán nhà nửa giá, vẫn âm là phá sản. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
-let s,
+let history = [],
+  s,
   me = 0,
   ws,
   ready,
@@ -139,6 +140,7 @@ function refreshResume() {
 }
 $("solo").onclick = () => {
   if (readSave() && !confirm("Bắt đầu ván mới sẽ thay ván đã lưu. Tiếp tục?")) return;
+  history = [];
   s = start(kind, chosenCount(), $("map").value, chosenOpt());
   me = 0;
   ready = true;
@@ -150,6 +152,7 @@ $("resume").onclick = () => {
   const level = $(isElo ? "elo" : "difficulty");
   if ([...level.options].some(o => o.value === String(v.level))) level.value = String(v.level);
   if (canMulti) $("count").value = String(v.state.count);
+  history = [];
   s = v.state;
   me = 0;
   ready = true;
@@ -296,10 +299,23 @@ function render(code) {
   else if (s.horseRules === 2) renderHorseBoard({ board, actions, state: s, me, canMove: mine(), list, send });
   else if (s.pos || s.horses) race();
   else grid();
+  // Đi lại (chơi với máy): nhớ thế cờ mỗi lần tới lượt bạn, bấm thì quay về lượt trước của bạn.
+  if (!ws && isElo && !Number(s.opt?.gio)) {
+    const now = JSON.stringify(s);
+    if (mine() && history.at(-1) !== now) history.push(now);
+    if (history.length > (mine() ? 1 : 0) && (mine() || s.win !== null))
+      button(actions, "↶ Đi lại", () => {
+        if (mine()) history.pop();
+        s = JSON.parse(history.pop()); // render sẽ đẩy lại thế này vào history
+        clockSide = null;
+        render();
+      });
+  }
   if (s.win !== null)
     button(actions, ws ? "Về menu" : "Chơi lại", () => {
       if (ws) return lobby();
       const tally = s.tally;
+      history = [];
       s = start(kind, s.count, s.map, s.opt);
       if (tally && kind === "bai") s.tally = s.tally.map((v, k) => v + tally[k]); // điểm cộng dồn qua các ván
       render();
