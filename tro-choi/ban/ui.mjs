@@ -22,6 +22,7 @@ import { cardFace, cardName } from "./bai-mat-la.mjs";
 import { sound, confetti, shake, muted, setMuted, musicOn, setMusic } from "./hieu-ung.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
+import { bestMove, deepKinds } from "./ai-co.mjs";
 const $ = (id) => document.getElementById(id);
 const kind = new URLSearchParams(location.search).get("game") || "vua";
 if (!Object.hasOwn(names, kind)) {
@@ -53,6 +54,7 @@ const OPT_TEXT = {
   ba: ["Về bằng 3♠: được", "Về bằng 3♠: phạt 2 điểm"],
   ra: ["Ra quân: tung 1 hoặc 6", "Ra quân: chỉ tung 6"], da: ["Đá ngựa: có", "Đá ngựa: không"],
   tien: (v) => "Tiền đầu ván: " + Number(v).toLocaleString("vi"), luot: (v) => v + " lượt mỗi người",
+  liet: ["Liệt tốt: có", "Liệt tốt: không"],
   gio: (v) => (v === "0" ? "Không tính giờ" : "Đồng hồ: " + v + " phút mỗi bên"),
 };
 const optBox = document.createElement("div");
@@ -78,13 +80,46 @@ $("rules").textContent =
   {
     vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới.",
     tuong:
-      "Đỏ đi trước. Chọn quân rồi chọn điểm đến. Mã bị cản chân, tượng không qua sông, pháo ăn qua một ngòi. Chiếu bí hoặc làm đối thủ hết nước để thắng.",
+      "Đỏ đi trước. Chọn quân rồi chọn điểm đến. Mã bị cản chân, tượng không qua sông, pháo ăn qua một ngòi. Chiếu bí hoặc làm đối thủ hết nước để thắng. Luật liệt tốt (bật ở menu): tốt bên trái của mỗi bên đứng sẵn lên một bước, không đi được và không bị ăn, chỉ chắn đường như một quân cờ.",
     thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
     bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Ván đầu ai có lá thấp nhất đánh trước và phải đánh kèm lá đó. Đánh lẻ, đôi, ba, tứ quý, sảnh từ 3 lá hoặc đôi thông (không dùng heo trong dây). Đánh cùng kiểu lớn hơn, hoặc bỏ lượt: đã bỏ thì ra khỏi vòng đó. Khi mọi người khác đều bỏ, người đánh cuối mở vòng mới. Ba đôi thông chặt một heo, tứ quý chặt đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý; bị chặt thì mất điểm heo (đen 1, đỏ 2) cho người chặt. Đánh tiếp tới khi xếp hạng hết: 4 người nhất +3, nhì +1, ba −1, bét −3 (3 người +2, 0, −2; 2 người +1, −1). Người bét còn heo trên tay bị thối heo. Tới trắng ngay khi chia: sảnh rồng, tứ quý heo, sáu đôi, năm đôi thông. Điểm cộng dồn khi bấm Chơi lại.",
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
     dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Hết tiền thì bán nhà nửa giá, vẫn âm là phá sản. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
-let hint = null, // gợi ý nước đi: { ply, move }
+// Worker chạy AI; trình duyệt không hỗ trợ module worker thì tính ngay trên luồng chính.
+let worker = null, jobs = new Map(), jobId = 0;
+try {
+  worker = new Worker(new URL("./ai-worker.mjs", import.meta.url), { type: "module" });
+  worker.onmessage = ({ data }) => { jobs.get(data.id)?.(data.result); jobs.delete(data.id); };
+} catch {}
+const think = (list, ms) => {
+  const state = JSON.parse(JSON.stringify(s));
+  if (!worker) return Promise.resolve(bestMove(state, list, ms));
+  return new Promise((done) => { jobs.set(++jobId, done); worker.postMessage({ id: jobId, state, list, ms }); });
+};
+// Nút ẩn góc dưới phải: bấm 20 lần bật/tắt AI VIP chỉ đường (cờ vua, cờ tướng).
+const VIP_MS = 4000;
+let vip = localStorage.getItem("ban.ai-vip") === "1", taps = 0, tapTimer;
+if (deepKinds.has(kind)) {
+  const secret = document.createElement("button");
+  secret.id = "bi-mat";
+  secret.type = "button";
+  secret.setAttribute("aria-hidden", "true");
+  secret.tabIndex = -1;
+  secret.onclick = () => {
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => (taps = 0), 4000); // bấm liền tay, ngừng 4 giây thì đếm lại
+    if (++taps < 20) return;
+    taps = 0;
+    vip = !vip;
+    localStorage.setItem("ban.ai-vip", vip ? "1" : "0");
+    hint = null;
+    alert(vip ? "👑 Đã bật AI siêu VIP chỉ đường" : "Đã tắt AI VIP");
+    if (s && !$("match").hidden) render();
+  };
+  document.body.append(secret);
+}
+let hint = null, // nước AI VIP chỉ: { ply, move }
   history = [],
   s,
   me = 0,
@@ -257,7 +292,7 @@ function render(code) {
   clearTimeout(timer);
   selected = [];
   if (hint && hint.ply !== s?.ply) hint = null;
-  if (hint && !s.hands) selected = [hint.move[0]];
+  if (hint) selected = [hint.move[0]];
   if (!ws) storeSave();
   $("menu").hidden = true;
   $("match").hidden = false;
@@ -302,15 +337,20 @@ function render(code) {
   else if (s.horseRules === 2) renderHorseBoard({ board, actions, state: s, me, canMove: mine(), list, send });
   else if (s.pos || s.horses) race();
   else grid();
-  // Gợi ý: máy mức cao nhất chọn nước cho bạn (cờ: sáng ô đi và ô đến; bài: ghi lên dòng chú thích)
-  if (mine() && list.length && (s.hands || s.board || s.fen) && !hint) {
-    button(actions, "💡 Gợi ý", () => {
-      hint = { ply: s.ply, move: list[bot(list, isElo ? 2400 : "super")] };
-      render();
-    });
+  // AI VIP: tới lượt bạn thì tự tìm nước rất sâu và sáng ô đi, ô đến.
+  if (vip && deepKinds.has(kind) && mine() && list.length) {
+    if (hint) $("note").textContent = "👑 AI VIP chỉ: " + hint.text;
+    else {
+      $("note").textContent = "👑 AI VIP đang tính nước…";
+      const ply = s.ply, state = s;
+      think(list, VIP_MS).then((r) => {
+        if (s !== state || s.ply !== ply || !r) return;
+        const m = list[r.index];
+        hint = { ply, move: m, text: (kind === "vua" ? m[0] + " → " + m[1] : "đi quân sáng màu") + " · nhìn trước " + r.depth + " nước" };
+        render();
+      });
+    }
   }
-  if (hint && s.hands)
-    $("note").textContent = "Gợi ý: " + (hint.move[0] === "pass" ? "bỏ lượt" : "đánh " + hint.move[1].map((c) => cardName(c)).join(", "));
   // Đi lại (chơi với máy): nhớ thế cờ mỗi lần tới lượt bạn, bấm thì quay về lượt trước của bạn.
   if (!ws && isElo && !Number(s.opt?.gio)) {
     const now = JSON.stringify(s);
@@ -334,8 +374,11 @@ function render(code) {
     }, "primary");
   feedback();
   if (s.win === null && !ws && !mine())
-    timer = setTimeout(() => {
-      play(s, list[bot(list, botLevel())]);
+    timer = setTimeout(async () => {
+      const state = s, ply = s.ply, ms = deepKinds.has(kind) ? ({ 1400: 300, 1800: 800, 2200: 1500 })[botLevel()] : 0;
+      const r = ms ? await think(list, ms) : null; // máy mức cao: tìm nước sâu như tuyển thủ
+      if (s !== state || s.ply !== ply || s.win !== null) return;
+      play(s, list[r ? r.index : bot(list, botLevel())]);
       render();
     }, 550);
 }

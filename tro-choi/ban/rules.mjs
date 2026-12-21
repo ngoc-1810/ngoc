@@ -21,7 +21,7 @@ export const OPTIONS = {
   ngua: { ra: ["16", "6"], da: ["1", "0"] },
   dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"] },
   vua: { gio: ["0", "3", "5", "10"] },
-  tuong: { gio: ["0", "5", "10", "15"] },
+  tuong: { gio: ["0", "5", "10", "15"], liet: ["1", "0"] },
   thu: { gio: ["0", "3", "5", "10"] },
 };
 export const cleanOpt = (kind, opt = {}) =>
@@ -69,6 +69,11 @@ export function start(kind, rawCount = 2, map, rawOpt) {
       ...range(kind === "thu" ? 21 : 18).fill(0),
       ...top.reverse(),
     ];
+    if (kind === "tuong" && s.opt.liet === "1") {
+      // liệt tốt: tốt bên trái mỗi bên (nhìn từ phía người cầm) lên 1 bước rồi đứng im, không đi, không bị ăn
+      s.board[54] = 0; s.board[45] = 8;
+      s.board[35] = 0; s.board[44] = -8;
+    }
   }
   if (kind === "bai") {
     const deck = range(52);
@@ -92,7 +97,7 @@ export function start(kind, rawCount = 2, map, rawOpt) {
 }
 export const river = (i) => i >= 21 && i < 42 && [1, 2, 4, 5].includes(i % 7);
 export const trap = (i) => [2, 4, 10, 52, 58, 60].includes(i);
-function pseudo(b, side, animal) {
+export function pseudo(b, side, animal) {
   const w = animal ? 7 : 9,
     out = [];
   b.forEach((v, i) => {
@@ -104,6 +109,7 @@ function pseudo(b, side, animal) {
       let j = i + a + d * w;
       if (x + a < 0 || x + a >= w || j < 0 || j >= b.length || b[j] * side > 0)
         return;
+      if (!animal && Math.abs(b[j]) === 8) return; // tốt liệt: không ai ăn được
       if (animal) {
         if (j === (side === 1 ? 59 : 3) || (river(j) && p !== 1)) return;
         const q = Math.abs(b[j]);

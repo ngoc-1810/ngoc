@@ -17,7 +17,7 @@ export const server = http.createServer(async (req, res) => {
     'ban/', 'ban/index.html', 'ban/style.css', 'ban/ui.mjs', 'ban/rules.mjs',
     'ban/chess.mjs', 'ban/chess.LICENSE.txt', 'ban/quan-co-vua.mjs', 'ban/ban-co-tuong.svg',
     'ban/ngua.mjs', 'ban/ngua-ui.mjs', 'ban/ngua.css', 'ban/jungle.css', 'ban/jungle-pieces.mjs',
-    'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs',
+    'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs',
   ].includes(name)) {
     const path = name === 'ban/' ? 'ban/index.html' : name;
     try {
