@@ -252,8 +252,14 @@ function moChiTiet() {
   if (item.trangHuongDan) nut.append(nutLink("Mở trang AdGuard DNS", item.trangHuongDan, 0));
   const nutChinh=item.nhomGame&&item.link?.["Trình duyệt"] ? [linkChoi(item),...cacNut(item).slice(1)] : cacNut(item);
   if (item.tep) nut.append(...item.tep.map(nutTep));
-  nut.append(...nutChinh, nutGui(item));
+  nut.append(...nutChinh, ...(item.kieu === "tai" ? [] : [nutGui(item)]));
   chu.append(nut);
+  if (item.matKhau) {
+    const o = el("button", { className: "mat-khau", type: "button", title: "Bấm để chép mật khẩu" },
+      el("span", { className: "sub" }, "Mật khẩu"), el("code", {}, item.matKhau));
+    o.onclick = async () => { try { await navigator.clipboard.writeText(item.matKhau); o.classList.add("da-chep"); } catch {} };
+    chu.append(o);
+  }
   if (item.moTa) chu.append(el("p", { className: "mo-ta-chi-tiet" }, item.moTa));
   if (item.anhThem) chu.append(el("div", { className: "shots", tabIndex: 0, role: "group", ariaLabel: "Ảnh chụp màn hình" },
     ...item.anhThem.map((src, i) => el("img", { src, alt: `Ảnh chụp ${item.ten} ${i + 1}`, loading: "lazy", decoding: "async" }))));

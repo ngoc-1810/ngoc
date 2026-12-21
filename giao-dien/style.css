@@ -451,3 +451,11 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 /* Mục Chứng chỉ: dòng có nút TẢI VỀ bên phải như CÀI ĐẶT */
 .row-tai .nut-tai { flex: none; padding: .5rem 1.1rem; font-size: .8rem; letter-spacing: .5px; pointer-events: none; }
 .row-tai:hover .nut-tai { background: var(--brand); color: #fff; }
+
+/* Ô mật khẩu ở trang chi tiết cert: bấm để chép */
+.mat-khau { display: flex; align-items: center; gap: .6rem; width: 100%; margin-top: .75rem; padding: .7rem 1rem;
+  border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--card); cursor: pointer; text-align: left; }
+.mat-khau code { font-size: 1.05rem; font-weight: 700; letter-spacing: .3px; }
+.mat-khau .sub { flex: none; }
+.mat-khau::after { content: "Chép"; margin-left: auto; font-size: .8rem; color: var(--brand); }
+.mat-khau.da-chep::after { content: "Đã chép"; }
