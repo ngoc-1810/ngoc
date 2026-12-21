@@ -23,7 +23,8 @@ for (const kind of Object.keys(names)) {
     const a = new Peer(),
       b = new Peer(),
       extra = new Peer();
-    a.act({ kind });
+    // tắt tới trắng: bài chia ngẫu nhiên đôi khi tới trắng làm ván xong ngay, test đi nước sẽ hỏng
+    a.act({ kind, opt: { trang: "0" } });
     const code = a.data.code;
     assert.match(code, /^\d{8}$/);
     assert.equal(a.data.ready, false);
