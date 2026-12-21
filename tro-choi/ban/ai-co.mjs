@@ -24,7 +24,8 @@ const PST = {
       -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20],
 };
 function evalChess(c) {
-  let v = 0;
+  let v = 0, wMat = 0, bMat = 0;
+  const kings = {};
   for (let sq = 0; sq < 128; sq++) {
     if (sq & 0x88) { sq += 7; continue; }
     const p = c._board[sq];
@@ -32,14 +33,25 @@ function evalChess(c) {
     const row = sq >> 4, col = sq & 7;
     const s = CV[p.type] + PST[p.type][(p.color === "w" ? row : 7 - row) * 8 + col];
     v += p.color === "w" ? s : -s;
+    if (p.type === "k") kings[p.color] = [row, col];
+    else if (p.type !== "p") p.color === "w" ? (wMat += CV[p.type]) : (bMat += CV[p.type]);
+  }
+  // Tàn cuộc hơn quân: dồn vua địch ra mép và đưa vua mình lại gần để chiếu hết, khỏi đi lòng vòng hoà.
+  const lead = v > 0 ? "w" : "b", lose = lead === "w" ? "b" : "w";
+  if (Math.abs(v) > 300 && (lead === "w" ? bMat : wMat) <= 330 && kings.w && kings.b) {
+    const [r, f] = kings[lose], edge = Math.max(3 - r, r - 4) + Math.max(3 - f, f - 4);
+    const near = 14 - Math.abs(kings.w[0] - kings.b[0]) - Math.abs(kings.w[1] - kings.b[1]);
+    const mop = edge * 12 + near * 5;
+    v += lead === "w" ? mop : -mop;
   }
   return c._turn === "w" ? v : -v;
 }
 const orderChess = (ms) => ms.sort((a, b) => (b.captured ? CV[b.captured] * 10 - CV[b.piece] : 0) + (b.promotion ? 800 : 0)
   - (a.captured ? CV[a.captured] * 10 - CV[a.piece] : 0) - (a.promotion ? 800 : 0));
 
-function searchChess(fen, ms) {
+function searchChess(fen, ms, seen = [], maxDepth = 30) {
   const c = new Chess(fen), end = Date.now() + ms;
+  const past = new Set(seen.map((f) => new Chess(f)._hash));
   let nodes = 0;
   const tick = () => { if (++nodes % 2048 === 0 && Date.now() > end) throw new Timeout(); };
   function quiesce(alpha, beta, depth) {
@@ -56,26 +68,39 @@ function searchChess(fen, ms) {
     }
     return alpha;
   }
+  const tt = new Map(); // bảng nhớ thế cờ: hash -> { depth, value, flag (0 đúng, 1 cận dưới, 2 cận trên), move }
+  const key = (m) => m.from * 128 + m.to;
   function negamax(depth, alpha, beta, ply) {
     tick();
     const ms = c._moves({ legal: true });
     if (!ms.length) return c.inCheck() ? -MATE + ply : 0;
-    if (ply && (c._halfMoves >= 100 || c.isInsufficientMaterial())) return 0;
+    if (ply && (c._halfMoves >= 100 || c.isInsufficientMaterial() || c._getPositionCount(c._hash) >= 2 || past.has(c._hash))) return 0; // lặp thế cờ tính hoà
+    if (c.inCheck()) depth++; // đang bị chiếu: xét thêm một nước
     if (depth <= 0) return quiesce(alpha, beta, 6);
-    let best = -Infinity;
-    for (const m of orderChess(ms)) {
+    const h = c._hash, e = tt.get(h), a0 = alpha;
+    if (e && e.depth >= depth) {
+      if (e.flag === 0) return e.value;
+      if (e.flag === 1 && e.value > alpha) alpha = e.value;
+      if (e.flag === 2 && e.value < beta) beta = e.value;
+      if (alpha >= beta) return e.value;
+    }
+    orderChess(ms);
+    if (e?.move) { const k = ms.findIndex((m) => key(m) === e.move); if (k > 0) ms.unshift(...ms.splice(k, 1)); }
+    let best = -Infinity, bestKey = 0;
+    for (const m of ms) {
       c._makeMove(m);
       const v = -negamax(depth - 1, -beta, -alpha, ply + 1);
       c._undoMove();
-      if (v > best) best = v;
+      if (v > best) { best = v; bestKey = key(m); }
       if (v > alpha) alpha = v;
       if (alpha >= beta) break;
     }
+    tt.set(h, { depth, value: best, flag: best <= a0 ? 2 : best >= beta ? 1 : 0, move: bestKey });
     return best;
   }
   const sq = (n) => "abcdefgh"[n & 7] + (8 - (n >> 4));
   let root = orderChess(c._moves({ legal: true })), result = null;
-  for (let depth = 1; depth <= 30; depth++) {
+  for (let depth = 1; depth <= maxDepth; depth++) {
     try {
       let alpha = -Infinity, bestMove = null;
       const scored = [];
@@ -123,7 +148,8 @@ function make(b, [i, j]) {
   c[i] = 0;
   return c;
 }
-function searchXiangqi(board, side, ms) {
+function searchXiangqi(board, side, ms, seen = [], maxDepth = 30) {
+  const past = new Set(seen);
   const end = Date.now() + ms;
   let nodes = 0;
   const tick = () => { if (++nodes % 1024 === 0 && Date.now() > end) throw new Timeout(); };
@@ -144,6 +170,7 @@ function searchXiangqi(board, side, ms) {
   }
   function negamax(b, side, depth, alpha, beta, ply) {
     tick();
+    if (past.size && past.has(b.join() + side)) return 0; // lặp thế cờ: coi như hoà
     const ms = pseudo(b, side, false);
     if (ms.some(([, j]) => b[j] === -5 * side)) return MATE - ply;
     if (depth <= 0) return quiesce(b, side, alpha, beta, 5);
@@ -162,7 +189,7 @@ function searchXiangqi(board, side, ms) {
     return !pseudo(b, -side, false).some(([, j]) => b[j] === 5 * side);
   }));
   let result = null;
-  for (let depth = 1; depth <= 30 && root.length; depth++) {
+  for (let depth = 1; depth <= maxDepth && root.length; depth++) {
     try {
       let alpha = -Infinity, bestMove = null;
       const scored = [];
@@ -183,10 +210,10 @@ function searchXiangqi(board, side, ms) {
 }
 
 // Trả về { index trong danh sách moves(s), score (điểm, dương là lợi cho bên đang đi), depth } hoặc null.
-export function bestMove(s, list, ms = 1000) {
+export function bestMove(s, list, ms = 1000, maxDepth = 30) {
   let r = null;
-  if (s.kind === "vua") r = searchChess(s.fen, ms);
-  else if (s.kind === "tuong") r = searchXiangqi(s.board, s.turn ? -1 : 1, ms);
+  if (s.kind === "vua") r = searchChess(s.fen, ms, s.seen, maxDepth);
+  else if (s.kind === "tuong") r = searchXiangqi(s.board, s.turn ? -1 : 1, ms, s.seen, maxDepth);
   if (!r) return null;
   const index = list.findIndex((m) => m[0] === r.from && m[1] === r.to && (s.kind !== "vua" || (m[3] || undefined) === r.promotion));
   return index < 0 ? null : { index, score: r.score, depth: r.depth };

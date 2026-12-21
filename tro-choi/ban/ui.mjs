@@ -92,10 +92,10 @@ try {
   worker = new Worker(new URL("./ai-worker.mjs", import.meta.url), { type: "module" });
   worker.onmessage = ({ data }) => { jobs.get(data.id)?.(data.result); jobs.delete(data.id); };
 } catch {}
-const think = (list, ms) => {
+const think = (list, ms, depth = 30) => {
   const state = JSON.parse(JSON.stringify(s));
-  if (!worker) return Promise.resolve(bestMove(state, list, ms));
-  return new Promise((done) => { jobs.set(++jobId, done); worker.postMessage({ id: jobId, state, list, ms }); });
+  if (!worker) return Promise.resolve(bestMove(state, list, ms, depth));
+  return new Promise((done) => { jobs.set(++jobId, done); worker.postMessage({ id: jobId, state, list, ms, depth }); });
 };
 // Nút ẩn góc dưới phải: bấm 20 lần bật/tắt AI VIP chỉ đường (cờ vua, cờ tướng).
 const VIP_MS = 4000;
@@ -375,8 +375,9 @@ function render(code) {
   feedback();
   if (s.win === null && !ws && !mine())
     timer = setTimeout(async () => {
-      const state = s, ply = s.ply, ms = deepKinds.has(kind) ? ({ 1400: 300, 1800: 800, 2200: 1500 })[botLevel()] : 0;
-      const r = ms ? await think(list, ms) : null; // máy mức cao: tìm nước sâu như tuyển thủ
+      // máy mức cao: tìm nước sâu như tuyển thủ, giới hạn độ sâu để AI VIP (tính hết 4 giây) luôn nhìn xa hơn
+      const state = s, ply = s.ply, [ms, depth] = (deepKinds.has(kind) && ({ 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] })[botLevel()]) || [0];
+      const r = ms ? await think(list, ms, depth) : null;
       if (s !== state || s.ply !== ply || s.win !== null) return;
       play(s, list[r ? r.index : bot(list, botLevel())]);
       render();
@@ -476,7 +477,7 @@ function grid() {
     const terrain = animal ? jungleTerrain(i, river(i), trap(i)) : null;
     if (animal) label = jungleLabel(v);
     else if (!royal && v)
-      label = (side ? " 車馬象士將炮卒" : " 俥傌相仕帥砲兵")[Math.abs(v)];
+      label = (side ? " 車馬象士將炮卒卒" : " 俥傌相仕帥砲兵兵")[Math.abs(v)];
     const targets = choices.filter((m) => m[1] === id);
     const tile = button(
       board,
@@ -506,7 +507,7 @@ function grid() {
     const tenQuan = royal && v
       ? ({ k:"Vua",q:"Hậu",r:"Xe",b:"Tượng",n:"Mã",p:"Tốt" })[v.type] + (side ? " đen" : " trắng")
       : kind === "tuong" && v
-        ? ["", "Xe", "Mã", "Tượng", "Sĩ", "Tướng", "Pháo", "Tốt"][Math.abs(v)] + (side ? " đen" : " đỏ")
+        ? ["", "Xe", "Mã", "Tượng", "Sĩ", "Tướng", "Pháo", "Tốt", "Tốt liệt"][Math.abs(v)] + (side ? " đen" : " đỏ")
         : label;
     tile.setAttribute("aria-label", [viTri, terrain?.label, tenQuan || "Ô trống", targets.length ? "Có thể đi tới" : ""].filter(Boolean).join(", "));
     tile.setAttribute("aria-pressed", String(selected[0] === id));
@@ -517,7 +518,7 @@ function grid() {
         tile.append(quanCoVua(v.type, v.color));
       } else {
         const piece = document.createElement("span");
-        piece.className = "piece-glyph";
+        piece.className = "piece-glyph" + (Math.abs(v) === 8 ? " liet" : "");
         piece.textContent = label;
         tile.append(piece);
       }

@@ -605,3 +605,4 @@ summary {
 @keyframes nhap-nhay { to { box-shadow: inset 0 0 0 4px #ffb300, 0 0 4px #ffb300; } }
 /* Nút ẩn góc dưới phải (bấm 20 lần bật AI VIP) */
 #bi-mat { position: fixed; right: 0; bottom: 0; width: 56px; height: 56px; padding: 0; border: 0; background: transparent; opacity: 0; z-index: 50; }
+.piece-glyph.liet { filter: grayscale(.85) brightness(.9); opacity: .75; }

@@ -373,6 +373,7 @@ export function play(s, m) {
     const c = chess(s);
     s.note = c.move({ from: a, to: b, promotion: m[3] }).san;
     s.last = [a, b];
+    s.seen = [...(s.seen || []).slice(-60), s.fen]; // thế cờ đã qua, để AI tránh lặp nước thành hoà
     s.fen = c.fen();
     if (c.isCheckmate()) s.win = p;
     else if (c.isDraw()) s.win = count;
@@ -380,6 +381,7 @@ export function play(s, m) {
     const beast = s.kind === "thu";
     if (beast ? [3, 59].includes(b) : Math.abs(s.board[b]) === 5) s.win = p;
     s.board = moved(s.board, m);
+    if (!beast) s.seen = [...(s.seen || []).slice(-60), s.board.join() + (p ? 1 : -1)]; // để AI tránh lặp nước
     s.last = [a, b];
   } else if (s.hands) {
     if (!s.done) Object.assign(s, { lead: -1, passed: Array(count).fill(false), done: [], tally: Array(count).fill(0) }); // ván lưu theo luật cũ
