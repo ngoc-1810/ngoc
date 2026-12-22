@@ -4,8 +4,9 @@ export const QUAN = [0, 6];
 const own = (p) => (p ? [7, 8, 9, 10, 11] : [1, 2, 3, 4, 5]);
 const wrap = (i) => (i + 12) % 12;
 
-export function startOAQ() {
-  return { pits: [0, 5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5], quan: [1, 1], score: [0, 0] };
+// opt.non: ô quan còn quan mà chưa đủ bấy nhiêu dân là quan non, chưa được ăn.
+export function startOAQ(opt = {}) {
+  return { non: Number(opt.non) || 0, pits: [0, 5, 5, 5, 5, 5, 0, 5, 5, 5, 5, 5], quan: [1, 1], score: [0, 0] };
 }
 
 const has = (o, i) => o.pits[i] > 0 || (QUAN.includes(i) && o.quan[QUAN.indexOf(i)] > 0);
@@ -19,7 +20,7 @@ function refill(o, p) {
 }
 
 // Rải một nước, trả về số điểm ăn được. Không đổi lượt.
-// ghi: mảng nhận từng bước để diễn lại trên bàn: ["b", ô] bốc hết, ["r", ô] rải một sỏi, ["a", ô, điểm] ăn.
+// ghi: mảng nhận từng bước để diễn lại trên bàn: ["b", ô] bốc hết, ["r", ô] rải một sỏi, ["a", ô, điểm] ăn, ["n", ô] gặp quan non nên dừng.
 export function sow(o, p, from, dir, ghi) {
   let i = from, hand = o.pits[from], got = 0;
   o.pits[from] = 0;
@@ -37,6 +38,7 @@ export function sow(o, p, from, dir, ghi) {
     let e = next;
     while (!has(o, e) && has(o, wrap(e + dir))) {
       const c = wrap(e + dir), q = QUAN.indexOf(c);
+      if (q >= 0 && o.quan[q] && o.pits[c] < (o.non || 0)) { ghi?.push(["n", c]); break; }
       const an = o.pits[c] + (q >= 0 ? o.quan[q] * 10 : 0);
       got += an;
       ghi?.push(["a", c, an]);
@@ -51,7 +53,7 @@ export function sow(o, p, from, dir, ghi) {
 }
 
 const over = (o) => QUAN.every((i) => !has(o, i));
-const clone = (s) => ({ pits: s.pits.slice(), quan: s.quan.slice(), score: s.score.slice() });
+const clone = (s) => ({ non: s.non, pits: s.pits.slice(), quan: s.quan.slice(), score: s.score.slice() });
 
 function bestReply(o, p) {
   let best = 0;
@@ -86,7 +88,7 @@ export function playOAQ(s, [i, d]) {
   const got = sow(o, p, i, d, s.buoc);
   Object.assign(s, o);
   s.last = [i, i];
-  s.note = (lent ? "Rải lại 5 dân · " : "") + (got ? "Ăn " + got + " điểm" : "Không ăn được");
+  s.note = (lent ? "Rải lại 5 dân · " : "") + (got ? "Ăn " + got + " điểm" : "Không ăn được") + (s.buoc.at(-1)[0] === "n" ? " · Quan non, chưa ăn được quan" : "");
   // hai quan đã bị ăn mà thế bàn lặp lại (dân kẹt trong ô quan): dừng, chấm điểm, khỏi rải lại mãi
   const the = s.pits.join() + "/" + p, lap = !s.quan[0] && !s.quan[1] && s.daQua?.includes(the);
   if (!s.quan[0] && !s.quan[1]) s.daQua = [...(s.daQua || []), the];
@@ -201,7 +203,8 @@ export function renderOAQ({ board, actions, s, me, list, canMove, send, button, 
       } else {
         await ngu(ms(viec) * 0.55);
         if (luot !== lanVe) return;
-        if (viec === "r") { cam--; xem.pits[i]++; hx.tieng("soi"); }
+        if (viec === "n") hx.bayChu(o[i], "Quan non!", "mat");
+        else if (viec === "r") { cam--; xem.pits[i]++; hx.tieng("soi"); }
         else { xem.pits[i] = 0; const q = QUAN.indexOf(i); if (q >= 0) xem.quan[q] = 0; score[p] += n; hx.bayChu(o[i], "+" + n, "duoc"); hx.tieng(n >= 10 ? "win" : "capture"); diem(score); }
         ve(i, xem);
         o[i].animate?.([{ scale: 1.06 }, { scale: 1 }], 160);

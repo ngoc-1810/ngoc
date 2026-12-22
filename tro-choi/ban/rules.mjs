@@ -27,6 +27,7 @@ export const OPTIONS = {
   vua: { gio: ["0", "3", "5", "10"] },
   tuong: { gio: ["0", "5", "10", "15"], liet: ["1", "0"] },
   thu: { gio: ["0", "3", "5", "10"] },
+  oaq: { non: ["5", "0"] },
   caro: { co: ["15", "10", "3"], chan: ["1", "0"] },
 };
 export const cleanOpt = (kind, opt = {}) =>
@@ -99,7 +100,7 @@ export function start(kind, rawCount = 2, map, rawOpt) {
   }
   if (kind === "dat") Object.assign(s, startDat(count, map, s.opt));
   if (kind === "caro") Object.assign(s, startCaro(s.opt));
-  if (kind === "oaq") Object.assign(s, startOAQ());
+  if (kind === "oaq") Object.assign(s, startOAQ(s.opt));
   return s;
 }
 export const river = (i) => i >= 21 && i < 42 && [1, 2, 4, 5].includes(i % 7);

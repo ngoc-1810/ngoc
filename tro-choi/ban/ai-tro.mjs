@@ -131,7 +131,7 @@ export function oaqAI(s, ms, maxDepth) {
     for (const k of con) { const r = k.turn === t.turn ? tim(k, 0, al, be) : -tim(k, sau - 1, -be, -al); if (r > al) al = r; if (al >= be) break; }
     return al;
   };
-  let ds = oaqMoves(s, false).map((m) => [0, m, thuOAQ(s, m)]);
+  let ds = xao(oaqMoves(s, false)).map((m) => [0, m, thuOAQ(s, m)]); // xáo để các nước ngang điểm không lặp lại mỗi ván
   for (let sau = 1; sau <= maxDepth; sau++) {
     let al = -Infinity;
     const cham = [];

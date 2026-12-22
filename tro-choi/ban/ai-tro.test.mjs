@@ -52,3 +52,12 @@ test("tiến lên: các bộ sinh ra đều hợp luật, máy không nhìn bài
     }
   }
 });
+test("ô ăn quan: quan non chưa đủ 5 dân thì không ăn được, đủ thì ăn", () => {
+  const the = (dan, non) => ({ non, pits: [dan, 1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0], quan: [1, 1], score: [0, 0], turn: 0, win: null });
+  // ô 2 có 1 sỏi, rải ngược sang ô 1, ô 0 là quan kề; dùng ô 3 → 2, ô 1 trống, ăn ô 0
+  const choi = (dan, non) => { const s = the(dan, non); s.pits[1] = 0; s.pits[3] = 1; playOAQ(s, [3, -1]); return s; };
+  assert.equal(choi(4, 5).score[0], 0);
+  assert.match(choi(4, 5).note, /Quan non/);
+  assert.equal(choi(5, 5).score[0], 15);
+  assert.equal(choi(4, 0).score[0], 14);
+});

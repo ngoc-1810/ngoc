@@ -48,6 +48,7 @@ const OPT_TEXT = {
   ra: ["Ra quân khi tung", "1 hoặc 6", "Chỉ 6"], da: ["Đá ngựa", "Có", "Không"],
   tien: ["Tiền đầu ván", "1.500", "1.000", "2.000", "3.000"], luot: ["Số lượt mỗi người", "40", "20", "60"],
   liet: ["Liệt tốt", "Có", "Không"],
+  non: ["Quan non", "Có", "Không"],
   chan: ["Bị chặn 2 đầu", "Không thắng", "Vẫn thắng"],
   co: ["Cỡ bàn", "15×15", "10×10", "3×3"],
   gio: ["Đồng hồ (phút mỗi bên)", "Không"], // các mức còn lại hiện đúng số phút
@@ -86,7 +87,7 @@ for (const sel of optBox.querySelectorAll("select")) Sanh.nut(sel);
 optBox.classList.toggle("nhieu", optBox.querySelectorAll(".s-muc:not([hidden])").length > 3);
 const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
 // Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
-const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 2], super: [1500, 14] }, oaq: { hard: [250, 3], super: [600, 12] }, bai: { hard: [150], super: [700] } };
+const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] } };
 NGHI.tuong = NGHI.vua;
 $("rules").textContent = $("hd-luat").textContent =
   {
@@ -98,7 +99,7 @@ $("rules").textContent = $("hd-luat").textContent =
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
     dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Bấm Nhà đất để xây, bán nhà nửa giá, cầm đất lấy nửa giá (đất cầm không thu tiền, chuộc lại thêm 10%). Bấm Đổi đất để hỏi đổi hoặc mua đất của người khác, mỗi lượt một lần. Hết tiền thì tự bán nhà rồi cầm đất, vẫn âm là phá sản, đất về tay chủ nợ. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
     caro: "Chọn bàn 15×15, 10×10 hoặc 3×3 ở menu. X đi trước. Hai bên lần lượt đặt quân vào ô trống. Ai có 5 quân (bàn 3×3: 3 quân) liền hàng ngang, dọc hoặc chéo trước thì thắng. Luật chặn 2 đầu (chọn ở menu): hàng 5 mà cả hai đầu đều bị quân đối thủ chặn thì không tính thắng. Kín bàn thì hòa.",
-    oaq: "Mỗi bên có 5 ô dân (5 sỏi mỗi ô), hai đầu là 2 ô quan (mỗi quan 10 điểm). Tới lượt, chọn một ô dân bên mình còn sỏi và chọn chiều rải: bốc hết sỏi, rải mỗi ô một viên. Rải xong, ô kế tiếp còn sỏi thì bốc rải tiếp; nếu đó là ô quan thì mất lượt. Ô kế tiếp trống mà ô sau nó có sỏi thì ăn hết ô đó, cứ cách một ô trống lại ăn tiếp. Hết dân bên mình thì lấy 5 sỏi đã ăn rải lại (thiếu thì vay). Hai ô quan hết sạch thì dừng: dân còn bên nào thuộc bên đó, nhiều điểm hơn thắng.",
+    oaq: "Mỗi bên có 5 ô dân (5 sỏi mỗi ô), hai đầu là 2 ô quan (mỗi quan 10 điểm). Tới lượt, chọn một ô dân bên mình còn sỏi và chọn chiều rải: bốc hết sỏi, rải mỗi ô một viên. Rải xong, ô kế tiếp còn sỏi thì bốc rải tiếp; nếu đó là ô quan thì mất lượt. Ô kế tiếp trống mà ô sau nó có sỏi thì ăn hết ô đó, cứ cách một ô trống lại ăn tiếp. Hết dân bên mình thì lấy 5 sỏi đã ăn rải lại (thiếu thì vay). Luật Quan non (bật tắt ở menu): ô quan chưa đủ 5 dân thì chưa được ăn. Hai ô quan hết sạch, hoặc thế bàn lặp lại sau khi mất cả hai quan, thì dừng: dân còn bên nào thuộc bên đó, nhiều điểm hơn thắng.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
 // Worker chạy AI; trình duyệt không hỗ trợ module worker thì tính ngay trên luồng chính.
 let worker = null, jobs = new Map(), jobId = 0;
