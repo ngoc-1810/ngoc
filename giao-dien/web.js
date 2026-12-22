@@ -361,6 +361,9 @@ if (typeof WEB === "undefined") {
     $("menu").append(...cacMuc.map(muc => el("a", { href: `#${muc.id}` }, muc.ten)));
     hienBoLoc();
     hienDauTrang();
+    // Nút lên đầu trang: hiện khi đã cuộn qua phần đầu.
+    new IntersectionObserver(([e]) => { $("len-dau").hidden = e.isIntersecting; }).observe($("bia"));
+    $("len-dau").onclick = () => scrollTo({ top: 0 });
     hienGioiThieu();
     hienThi();
     if (matchMedia("(hover: hover)").matches) theoChuot();
