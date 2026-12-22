@@ -121,7 +121,7 @@
     }, bongCay);
     const dat = new T.Mesh(land.g, vatDat); dat.receiveShadow = hi; group.add(dat, nui);
     rung = D.rung(kho, group, [...loai.values(), ...da, ...daNho], { ngoai });
-    coXanh = D.co(kho, group, land, (i) => C.co.day * clamp(1 - land.W[i * 4 + 1] * 1.6, 0, 1) * (nguoc ? 0.35 + land.W[i * 4] : 1 - land.W[i * 4] * 0.55), { mau: C.co.mau, cao: C.co.cao, to: 0.72 });
+    coXanh = D.co(kho, group, land, (i) => C.co.day * clamp(1 - land.W[i * 4 + 1] * 1.6, 0, 1) * (nguoc ? 0.35 + land.W[i * 4] : 1 - land.W[i * 4] * 0.55), { ...C.co, to: 0.72 });
     apGiam();
     buildBase();
     scene.add(group);

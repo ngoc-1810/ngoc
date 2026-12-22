@@ -161,7 +161,7 @@
     bien = D.nuoc(kho, land);
     mapGroup.add(dat, bien, D.nuiXa(kho, vatDat, 1180, { dao: 170, dong: 110, doi: 140, hiem: 210, cat: 120, tuyet: 260 }[id], 2.6, true));
     rung = D.rung(kho, mapGroup, [...loai.values(), ...da, ...daNho]);
-    coXanh = D.co(kho, mapGroup, land, (i) => (land.H[i] > 1.9 ? D.smooth(0.74, 0.88, land.g.attributes.normal.getY(i)) * C.co.day * Math.max(0, 1 - land.W[i * 4 + 1] * 1.7) * (1 - land.W[i * 4] * 0.85) : 0), { mau: C.co.mau, cao: C.co.cao, to: 0.95 });
+    coXanh = D.co(kho, mapGroup, land, (i) => (land.H[i] > 1.9 ? D.smooth(0.74, 0.88, land.g.attributes.normal.getY(i)) * C.co.day * Math.max(0, 1 - land.W[i * 4 + 1] * 1.7) * (1 - land.W[i * 4] * 0.85) : 0), { ...C.co, to: 1.1, xa: 1.45 });
     apGiam();
     scene.add(mapGroup);
     // dựng sẵn chương trình vẽ (cả vật liệu cháy đen), khỏi khựng lúc bắn phát đầu
