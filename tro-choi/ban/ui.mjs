@@ -265,6 +265,10 @@ async function connect(code) {
       me = msg.p;
       ready = msg.ready;
       revision = msg.revision;
+      undoAsk = msg.undoAsk;
+      // Phòng online: máy chủ giữ giờ, máy này chỉ đếm lùi từ lúc nhận tin.
+      clockAt = Date.now();
+      clockSide = s.clock && ready && s.win === null ? s.turn : null;
       render(msg.code);
     };
   } catch {
@@ -365,6 +369,16 @@ function render(code) {
         render();
       });
   }
+  // Xin đi lại khi online: bên kia đồng ý thì máy chủ lùi về trước nước của bạn.
+  if (ws && ready && isElo && s.win === null) {
+    const say = (undo) => ws.send(JSON.stringify({ undo }));
+    if (undoAsk === me) actions.append("Đang chờ bạn kia cho đi lại…");
+    else if (undoAsk === 1 - me) {
+      actions.append("Bạn kia xin đi lại. ");
+      button(actions, "✔ Cho đi lại", () => say("yes"));
+      button(actions, "✖ Không", () => say("no"));
+    } else if (s.ply > (me === 0 ? 0 : 1)) button(actions, "↶ Xin đi lại", () => say("ask"));
+  }
   if (s.win !== null)
     button(actions, ws ? "Về menu" : "Chơi lại", () => {
       if (ws) return lobby();
@@ -387,29 +401,31 @@ function render(code) {
 }
 // Đồng hồ cờ: trừ thời gian bên vừa đi mỗi lần vẽ, hết giờ thì thua.
 // shortcut: chỉ tính giờ khi chơi với máy; phòng online cần máy chủ giữ giờ.
-let clockSide = null, clockAt = 0;
+let clockSide = null, clockAt = 0, undoAsk = null;
 const fmt = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 function showClock() {
   const min = Number(s.opt?.gio) || 0;
-  if (!min || ws) { clockSide = null; return; }
-  s.clock ||= [min * 6e4, min * 6e4];
-  const now = Date.now();
-  if (clockSide !== null) s.clock[clockSide] -= now - clockAt;
-  clockSide = s.win === null ? s.turn : null;
-  clockAt = now;
+  if (!min || (ws && !s.clock)) { clockSide = null; return; }
+  if (!ws) {
+    s.clock ||= [min * 6e4, min * 6e4];
+    const now = Date.now();
+    if (clockSide !== null) s.clock[clockSide] -= now - clockAt;
+    clockSide = s.win === null ? s.turn : null;
+    clockAt = now;
+  }
   const el = document.createElement("div");
   el.id = "clock";
-  el.innerHTML = [1 - me, me].map((k) => `<span data-side="${k}">${k === me ? "Bạn" : "Máy"} ${fmt(s.clock[k])}</span>`).join("");
+  el.innerHTML = [1 - me, me].map((k) => `<span data-side="${k}">${k === me ? "Bạn" : ws ? "Đối thủ" : "Máy"} ${fmt(s.clock[k])}</span>`).join("");
   board.before(el);
   tickClock();
 }
 function tickClock() {
   const el = $("clock");
   if (!el || clockSide === null || $("match").hidden) return;
-  const left = s.clock[clockSide] - (Date.now() - clockAt);
+  const left = Math.max(0, s.clock[clockSide] - (Date.now() - clockAt));
   el.querySelectorAll("span").forEach((x) => x.classList.toggle("on", +x.dataset.side === clockSide));
-  el.querySelector(`[data-side="${clockSide}"]`).textContent = (clockSide === me ? "Bạn " : "Máy ") + fmt(left);
-  if (left <= 0) {
+  el.querySelector(`[data-side="${clockSide}"]`).textContent = (clockSide === me ? "Bạn " : ws ? "Đối thủ " : "Máy ") + fmt(left);
+  if (left <= 0 && !ws) { // online: chờ máy chủ báo hết giờ
     s.clock[clockSide] = 0;
     s.win = 1 - clockSide;
     s.note = "Hết giờ!";

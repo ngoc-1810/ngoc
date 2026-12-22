@@ -84,3 +84,22 @@ test("Cờ thú · chuột chặn hổ nhảy sông", () => {
   s.board[22] = -1;
   assert.ok(!moves(s).some(([i, j]) => i === 15 && j === 43));
 });
+test("phòng cờ online: đồng hồ máy chủ và xin đi lại", () => {
+  const a = new Peer();
+  a.act({ kind: "vua", opt: { gio: "3" } });
+  const b = new Peer();
+  b.act({ kind: "vua", code: a.data.code });
+  assert.deepEqual(a.data.state.clock, [180000, 180000]);
+  const w = a.data.p === a.data.state.turn ? a : b, other = w === a ? b : a;
+  w.act({ move: 0, revision: w.data.revision });
+  const fen = w.data.state.fen;
+  other.act({ undo: "ask" }); // chưa đi nước nào: không được xin
+  assert.equal(w.data.undoAsk, null);
+  w.act({ undo: "ask" });
+  assert.equal(other.data.undoAsk, w.data.p);
+  other.act({ undo: "yes" });
+  assert.equal(w.data.undoAsk, null);
+  assert.notEqual(w.data.state.fen, fen);
+  assert.equal(w.data.state.turn, w.data.p);
+  a.close();
+});
