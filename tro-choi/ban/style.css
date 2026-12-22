@@ -606,3 +606,31 @@ summary {
 /* Nút ẩn góc dưới phải (bấm 20 lần bật AI VIP) */
 #bi-mat { position: fixed; right: 0; bottom: 0; width: 56px; height: 56px; padding: 0; border: 0; background: transparent; opacity: 0; z-index: 50; }
 .piece-glyph.liet { filter: grayscale(.85) brightness(.9); opacity: .75; }
+
+/* Cờ caro: giấy kẻ ô, X đỏ O xanh */
+#board.caro { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, 36rem); aspect-ratio: 1; margin: 0 auto; padding: 6px; border-radius: 14px; background: #fffdf6; box-shadow: 0 10px 30px rgb(0 0 0 / .25), inset 0 0 0 2px #e8dcc0; }
+.o-caro { display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-right: 1px solid #d6e4f0; border-bottom: 1px solid #d6e4f0; background: transparent; font: 700 clamp(.7rem, 3.6vw, 1.4rem)/1 system-ui, sans-serif; cursor: pointer; }
+.o-caro:hover:empty { background: #e9f5ff; }
+.o-caro.x { color: #e0313b; }
+.o-caro.o { color: #1677d8; }
+.o-caro.last { background: #fff1b8; animation: dat-quan .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes dat-quan { from { transform: scale(.3); } }
+
+/* Ô ăn quan: bàn gỗ, 2 ô quan hình bán nguyệt ở hai đầu */
+#board.oaq { display: grid; grid-template-columns: 1.3fr repeat(5, 1fr) 1.3fr; grid-template-rows: 1fr 1fr auto; gap: 6px; width: min(100%, 40rem); margin: 0 auto; padding: 12px; border-radius: 22px; background: linear-gradient(160deg, #c98a4b, #8a5426); box-shadow: 0 12px 30px rgb(0 0 0 / .3), inset 0 2px 0 rgb(255 255 255 / .25); }
+.oaq button { position: relative; display: grid; place-items: center; min-height: 4.5rem; padding: 4px; border: 0; border-radius: 12px; background: radial-gradient(circle at 50% 35%, #f3d2a2, #d9a66a); box-shadow: inset 0 3px 8px rgb(80 40 10 / .45); cursor: default; color: #3b2108; }
+.oaq .o-quan { grid-row: 1 / span 2; }
+.oaq .o-quan.trai { grid-column: 1; border-radius: 999px 12px 12px 999px; }
+.oaq .o-quan.phai { grid-column: 7; border-radius: 12px 999px 999px 12px; }
+.oaq .o-dan.duoi { grid-row: 2; }
+.oaq .co-the { cursor: pointer; outline: 2px dashed rgb(255 255 255 / .6); outline-offset: -4px; }
+.oaq .chon { outline: 3px solid #ffd84a; outline-offset: -3px; background: radial-gradient(circle at 50% 35%, #fff0c8, #f0c27a); }
+.oaq .last { box-shadow: inset 0 3px 8px rgb(80 40 10 / .45), 0 0 0 3px #7fd3ff; }
+.soi { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 3.6rem; }
+.soi i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8d9aa6 70%); box-shadow: 0 1px 1px rgb(0 0 0 / .4); }
+.quan-to { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d0, #c9871f 70%); box-shadow: 0 2px 4px rgb(0 0 0 / .45); }
+.oaq .dem { position: absolute; right: 6px; bottom: 3px; font-size: .7rem; font-weight: 700; opacity: .75; }
+.oaq-diem { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; color: #fff; font-weight: 700; }
+#board.caro > .o-caro { aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 0; border: 0; border-right: 1px solid #c9dced; border-bottom: 1px solid #c9dced; background: transparent; box-shadow: none; filter: none; }
+#board.caro > .o-caro:hover { background: #e9f5ff; }
+#board.caro > .o-caro.last { background: #fff1b8; }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<title>Cờ caro</title>
+<defs>
+<radialGradient id="bg" cy="40%" r="70%"><stop stop-color="#7ec8ff"/><stop offset="1" stop-color="#0b3e7a"/></radialGradient>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffef8"/><stop offset="1" stop-color="#f1e7cf"/></linearGradient>
+<pattern id="o" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0V34H0" fill="none" stroke="#bcd6ee" stroke-width="2"/></pattern>
+</defs>
+<rect width="600" height="400" fill="url(#bg)"/>
+<g transform="rotate(-8 300 180)">
+<rect x="140" y="40" width="320" height="260" rx="14" fill="url(#paper)" stroke="#e2d3ad" stroke-width="4"/>
+<rect x="150" y="50" width="300" height="240" fill="url(#o)"/>
+<g stroke="#e0313b" stroke-width="9" stroke-linecap="round">
+<path d="M196 106l18 18m0-18l-18 18M230 140l18 18m0-18l-18 18M264 174l18 18m0-18l-18 18M298 208l18 18m0-18l-18 18M332 242l18 18m0-18l-18 18"/>
+</g>
+<path d="M190 100L356 266" stroke="#ffcc33" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+<g fill="none" stroke="#1677d8" stroke-width="8">
+<circle cx="341" cy="115" r="11"/><circle cx="307" cy="149" r="11"/><circle cx="375" cy="183" r="11"/><circle cx="239" cy="217" r="11"/>
+</g>
+</g>
+<g text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="bold" fill="#fff4d5" stroke="#0b3e7a" stroke-width="6" paint-order="stroke"><text x="300" y="362">Cờ caro</text></g>
+</svg>

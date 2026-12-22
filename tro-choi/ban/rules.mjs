@@ -7,11 +7,15 @@ export const names = {
   ngua: "Cờ cá ngựa",
   dat: "Cờ tỉ phú",
   thu: "Cờ thú",
+  caro: "Cờ caro",
+  oaq: "Ô ăn quan",
 };
 export const multiKinds = new Set(["bai", "ngua", "dat"]);
 export const eloKinds = new Set(["vua", "tuong", "thu"]);
 import { startDat, datMoves, playDat } from "./ti-phu.mjs";
 import { startCards, playCards } from "./tien-len.mjs";
+import { startCaro, caroMoves, playCaro } from "./caro.mjs";
+import { startOAQ, oaqMoves, playOAQ } from "./o-an-quan.mjs";
 export { towns, price } from "./ti-phu.mjs";
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
@@ -23,6 +27,7 @@ export const OPTIONS = {
   vua: { gio: ["0", "3", "5", "10"] },
   tuong: { gio: ["0", "5", "10", "15"], liet: ["1", "0"] },
   thu: { gio: ["0", "3", "5", "10"] },
+  caro: { chan: ["1", "0"] },
 };
 export const cleanOpt = (kind, opt = {}) =>
   Object.fromEntries(Object.entries(OPTIONS[kind] || {}).map(([k, v]) => [k, v.includes(String(opt?.[k])) ? String(opt[k]) : v[0]]));
@@ -93,6 +98,8 @@ export function start(kind, rawCount = 2, map, rawOpt) {
     s.horses = range(count).map(() => [-1, -1, -1, -1]);
   }
   if (kind === "dat") Object.assign(s, startDat(count, map, s.opt));
+  if (kind === "caro") Object.assign(s, startCaro());
+  if (kind === "oaq") Object.assign(s, startOAQ());
   return s;
 }
 export const river = (i) => i >= 21 && i < 42 && [1, 2, 4, 5].includes(i % 7);
@@ -333,6 +340,10 @@ export function moves(s) {
       return s.die ? (s.horseRules === 2 ? classicHorseMoves(s) : horseMoves(s)) : [["roll"]];
     case "dat":
       return datMoves(s);
+    case "caro":
+      return caroMoves(s);
+    case "oaq":
+      return oaqMoves(s);
   }
 }
 export function bot(list, level = 1200) {
@@ -369,6 +380,12 @@ export function play(s, m) {
   let next = nextTurn();
   s.ply++;
   if (s.kind === "ngua" && s.horseRules === 2) return playClassicHorse(s, m, () => rand(6) + 1);
+  if (s.kind === "caro") return playCaro(s, m);
+  if (s.kind === "oaq") {
+    playOAQ(s, m);
+    if (s.ply >= 500 && s.win === null) s.win = 2;
+    return;
+  }
   if (s.kind === "vua") {
     const c = chess(s);
     s.note = c.move({ from: a, to: b, promotion: m[3] }).san;

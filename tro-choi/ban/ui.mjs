@@ -1,3 +1,5 @@
+import { renderCaro } from "./caro.mjs";
+import { renderOAQ } from "./o-an-quan.mjs";
 import { renderHorseBoard } from "./ngua-ui.mjs";
 import { HORSE_PLY_LIMIT } from "./ngua.mjs";
 import {
@@ -56,6 +58,7 @@ const OPT_TEXT = {
   ra: ["Ra quân: tung 1 hoặc 6", "Ra quân: chỉ tung 6"], da: ["Đá ngựa: có", "Đá ngựa: không"],
   tien: (v) => "Tiền đầu ván: " + Number(v).toLocaleString("vi"), luot: (v) => v + " lượt mỗi người",
   liet: ["Liệt tốt: có", "Liệt tốt: không"],
+  chan: ["Chặn 2 đầu: không tính thắng", "Chặn 2 đầu: vẫn thắng"],
   gio: (v) => (v === "0" ? "Không tính giờ" : "Đồng hồ: " + v + " phút mỗi bên"),
 };
 const optBox = document.createElement("div");
@@ -86,6 +89,8 @@ $("rules").textContent =
     bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Ván đầu ai có lá thấp nhất đánh trước và phải đánh kèm lá đó. Đánh lẻ, đôi, ba, tứ quý, sảnh từ 3 lá hoặc đôi thông (không dùng heo trong dây). Đánh cùng kiểu lớn hơn, hoặc bỏ lượt: đã bỏ thì ra khỏi vòng đó. Khi mọi người khác đều bỏ, người đánh cuối mở vòng mới. Ba đôi thông chặt một heo, tứ quý chặt đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý; bị chặt thì mất điểm heo (đen 1, đỏ 2) cho người chặt. Đánh tiếp tới khi xếp hạng hết: 4 người nhất +3, nhì +1, ba −1, bét −3 (3 người +2, 0, −2; 2 người +1, −1). Người bét còn heo trên tay bị thối heo. Tới trắng ngay khi chia: sảnh rồng, tứ quý heo, sáu đôi, năm đôi thông. Điểm cộng dồn khi bấm Chơi lại.",
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
     dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Hết tiền thì bán nhà nửa giá, vẫn âm là phá sản. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
+    caro: "Bàn 15×15, X đi trước. Hai bên lần lượt đặt quân vào ô trống. Ai có 5 quân liền hàng ngang, dọc hoặc chéo trước thì thắng. Luật chặn 2 đầu (chọn ở menu): hàng 5 mà cả hai đầu đều bị quân đối thủ chặn thì không tính thắng. Kín bàn thì hòa.",
+    oaq: "Mỗi bên có 5 ô dân (5 sỏi mỗi ô), hai đầu là 2 ô quan (mỗi quan 10 điểm). Tới lượt, chọn một ô dân bên mình còn sỏi và chọn chiều rải: bốc hết sỏi, rải mỗi ô một viên. Rải xong, ô kế tiếp còn sỏi thì bốc rải tiếp; nếu đó là ô quan thì mất lượt. Ô kế tiếp trống mà ô sau nó có sỏi thì ăn hết ô đó, cứ cách một ô trống lại ăn tiếp. Hết dân bên mình thì lấy 5 sỏi đã ăn rải lại (thiếu thì vay). Hai ô quan hết sạch thì dừng: dân còn bên nào thuộc bên đó, nhiều điểm hơn thắng.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
 // Worker chạy AI; trình duyệt không hỗ trợ module worker thì tính ngay trên luồng chính.
 let worker = null, jobs = new Map(), jobId = 0;
@@ -338,6 +343,8 @@ function render(code) {
   showClock();
   list = mine() || !ws ? moves(s) : [];
   if (kind === "dat") renderPropertyBoard(board, actions, s, me, list, mine(), send, button);
+  else if (kind === "caro") renderCaro({ board, s, list, canMove: mine(), send, button });
+  else if (kind === "oaq") renderOAQ({ board, actions, s, me, list, canMove: mine(), send, button });
   else if (s.hands) cards();
   else if (s.horseRules === 2) renderHorseBoard({ board, actions, state: s, me, canMove: mine(), list, send });
   else if (s.pos || s.horses) race();

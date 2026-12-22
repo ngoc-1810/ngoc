@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<title>Ô ăn quan</title>
+<defs>
+<radialGradient id="bg" cy="40%" r="70%"><stop stop-color="#ffd68a"/><stop offset="1" stop-color="#7a3d12"/></radialGradient>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#d69a5b"/><stop offset="1" stop-color="#8a5426"/></linearGradient>
+<radialGradient id="pit" cy="35%"><stop stop-color="#f6dcb2"/><stop offset="1" stop-color="#c98d50"/></radialGradient>
+<radialGradient id="soi" cx="35%" cy="30%"><stop stop-color="#fff"/><stop offset=".75" stop-color="#8d9aa6"/></radialGradient>
+<radialGradient id="quan" cx="35%" cy="30%"><stop stop-color="#fff6d0"/><stop offset=".75" stop-color="#c9871f"/></radialGradient>
+</defs>
+<rect width="600" height="400" fill="url(#bg)"/>
+<rect x="40" y="80" width="520" height="200" rx="100" fill="url(#wood)" stroke="#5c3412" stroke-width="5"/>
+<g fill="url(#pit)" stroke="#6b3c14" stroke-width="3">
+<path d="M70 180a90 90 0 0 1 70-88V268a90 90 0 0 1-70-88Z"/><path d="M530 180a90 90 0 0 0-70-88V268a90 90 0 0 0 70-88Z"/>
+<rect x="152" y="96" width="56" height="78" rx="10"/><rect x="214" y="96" width="56" height="78" rx="10"/><rect x="276" y="96" width="56" height="78" rx="10"/><rect x="338" y="96" width="56" height="78" rx="10"/><rect x="400" y="96" width="56" height="78" rx="10"/>
+<rect x="152" y="186" width="56" height="78" rx="10"/><rect x="214" y="186" width="56" height="78" rx="10"/><rect x="276" y="186" width="56" height="78" rx="10"/><rect x="338" y="186" width="56" height="78" rx="10"/><rect x="400" y="186" width="56" height="78" rx="10"/>
+</g>
+<circle cx="112" cy="180" r="22" fill="url(#quan)"/><circle cx="488" cy="180" r="22" fill="url(#quan)"/>
+<g fill="url(#soi)">
+<circle cx="170" cy="125" r="8"/><circle cx="188" cy="132" r="8"/><circle cx="178" cy="148" r="8"/><circle cx="242" cy="128" r="8"/><circle cx="246" cy="148" r="8"/><circle cx="296" cy="130" r="8"/><circle cx="312" cy="140" r="8"/><circle cx="304" cy="155" r="8"/><circle cx="366" cy="135" r="8"/><circle cx="428" cy="122" r="8"/><circle cx="432" cy="142" r="8"/><circle cx="418" cy="152" r="8"/>
+<circle cx="172" cy="215" r="8"/><circle cx="188" cy="230" r="8"/><circle cx="236" cy="220" r="8"/><circle cx="252" cy="236" r="8"/><circle cx="238" cy="243" r="8"/><circle cx="300" cy="222" r="8"/><circle cx="360" cy="218" r="8"/><circle cx="372" cy="234" r="8"/><circle cx="420" cy="225" r="8"/><circle cx="436" cy="238" r="8"/>
+</g>
+<g text-anchor="middle" font-family="Georgia,serif" font-size="48" font-weight="bold" fill="#fff4d5" stroke="#5c2a08" stroke-width="6" paint-order="stroke"><text x="300" y="356">Ô ăn quan</text></g>
+</svg>
