@@ -141,3 +141,15 @@ h1, h2, h3, p { margin: 0; }
 #actions .xx { margin: 0 8px; }
 .xx-ban { position: absolute; z-index: 12; inset: 0; margin: auto; width: fit-content; height: fit-content; pointer-events: none; }
 .xx-ban .xx { --s: 21cqw; }
+
+/* Phân tích ván cờ khi xem lại: phần sáng là cơ hội thắng của bên đi trước, chấm màu là nước sai, kéo để tới nước đó */
+#match:not(.xem-lai) #phan-tich { display: none; }
+.pt-khung { position: relative; height: 58px; margin-top: 6px; border: 1px solid var(--vien); border-radius: 10px; background: #26313c; }
+#pt-hinh { display: block; width: 100%; height: 100%; border-radius: 9px; }
+#pt-hinh .duoi { fill: #f4f1e8; } #pt-hinh .giua, #pt-hinh .day { fill: none; vector-effect: non-scaling-stroke; } #pt-hinh .giua { stroke: #8a97a3; stroke-dasharray: 3 4; } #pt-hinh .day { stroke: #14a0e6; stroke-width: 2.5; }
+#match:has([data-kind="tuong"]) #pt-hinh .duoi { fill: #e2705a; }
+#pt-cham i { position: absolute; width: 11px; height: 11px; margin: -5.5px; border: 2px solid #fff; border-radius: 50%; background: #f0b429; box-shadow: 0 1px 3px rgb(0 0 0 / .5); } #pt-cham i[data-muc="0"] { background: #e02f2f; } #pt-cham i[data-muc="1"] { background: #f0762b; }
+#pt-keo { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: none; } .pt-khung:has(:focus-visible) { outline: 3px solid var(--nhan); outline-offset: 2px; }
+#pt-chu { margin: 4px 0 0; color: var(--mo); font-size: .84rem; line-height: 1.3; }
+@media (max-height: 500px) { .pt-khung { height: 40px; margin-top: 3px; } #pt-chu { font-size: .74rem; } }
+#pt-keo { appearance: none; padding: 0; border: 0; min-height: 0; } #pt-keo::-webkit-slider-thumb { appearance: none; width: 1px; height: 1px; } #pt-keo::-moz-range-thumb { width: 1px; height: 1px; border: 0; } /* đầu kéo mỏng để bấm đúng chấm là tới đúng nước */

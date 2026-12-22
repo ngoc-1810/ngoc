@@ -25,6 +25,7 @@ import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 import { bestMove, deepKinds } from "./ai-co.mjs";
 import { engineMove, xqSq } from "./engine.mjs";
+import { cham } from "./phan-tich.mjs";
 import { THE, banTuong } from "./co-the.mjs";
 const $ = (id) => document.getElementById(id);
 const kind = new URLSearchParams(location.search).get("game") || "vua";
@@ -102,8 +103,8 @@ try {
   worker = new Worker(new URL("./ai-worker.mjs", import.meta.url), { type: "module" });
   worker.onmessage = ({ data }) => { jobs.get(data.id)?.(data.result); jobs.delete(data.id); };
 } catch {}
-const think = (list, ms, depth = 30) => {
-  const state = JSON.parse(JSON.stringify(s));
+const think = (list, ms, depth = 30, the = s) => {
+  const state = JSON.parse(JSON.stringify(the));
   if (!worker) return Promise.resolve(bestMove(state, list, ms, depth));
   return new Promise((done) => { jobs.set(++jobId, done); worker.postMessage({ id: jobId, state, list, ms, depth }); });
 };
@@ -116,7 +117,8 @@ if (deepKinds.has(kind)) {
   secret.type = "button";
   secret.setAttribute("aria-hidden", "true");
   secret.tabIndex = -1;
-  secret.onclick = () => {
+  secret.onclick = (e) => {
+    document.elementsFromPoint(e.clientX, e.clientY).find((x) => x !== secret)?.closest("button")?.click(); // nút ẩn đè lên nút khác thì nút kia vẫn ăn
     clearTimeout(tapTimer);
     tapTimer = setTimeout(() => (taps = 0), 4000); // bấm liền tay, ngừng 4 giây thì đếm lại
     if (++taps < 20) return;
@@ -581,7 +583,7 @@ function ketQua(ms, chu) {
     const [a, b, c] = thanhTich();
     $("kq-tt").textContent = ws || the ? "" : `Thắng ${a} · Thua ${b}` + (c ? " · Hoà " + c : "");
     $("kq-lai").hidden = !!ws;
-    $("kq-lai-xem").hidden = dien.length < 3;
+    $("kq-lai-xem").hidden = dien.length < 3; $("kq-lai-xem").textContent = deepKinds.has(kind) && worker && !the ? "Xem lại và phân tích" : "Xem lại từng nước";
     hop.hidden = false;
     (ws ? $("kq-menu") : $("kq-lai")).focus({ preventScroll: true });
   }, ms + 900);
@@ -596,17 +598,69 @@ function xemLai(i, chay = i === 0) {
   $("match").classList.add("xem-lai");
   for (const x of khung.querySelectorAll(".phong, .xx-ban")) x.remove();
   board.replaceChildren(); actions.replaceChildren(); dai();
+  if (deepKinds.has(kind) && worker && !the) phanTich();
+  const nen = pt?.kq.loi[i + 1] && pt.ds[i].tot; // nước kế là nước sai: sáng nước nên đi
+  if (nen) { hint = { ply: s.ply, move: nen }; selected = [nen[0]]; }
   const ms = veBan(); cho(0);
   actions.replaceChildren(); $("minh").hidden = true;
-  $("status").textContent = `Nước ${i}/${cuoi}`; $("note").textContent = doiTen(s.note || "");
+  $("status").textContent = `Nước ${i}/${cuoi}`;
+  const sai = pt?.kq.loi[i];
+  $("note").textContent = [sai && `${sai.ten} của ${BEN[kind][pt.ds[i - 1].turn]}. ◀ xem nước nên đi.`, nen && `Nên đi theo ô sáng${kind === "vua" ? `: ${nen[0]} → ${nen[1]}` : ""}.`].filter(Boolean).join(" ") || doiTen(s.note || "");
+  vePhanTich(i);
   const nut = (chu, ten, den, tat) => { const b = button(actions, chu, () => xemLai(den, false)); b.setAttribute("aria-label", ten); b.disabled = tat; };
   nut("⏮", "Về đầu ván", 0, i === 0); nut("◀", "Nước trước", Math.max(0, i - 1), i === 0);
   const c = button(actions, chay && i < cuoi ? "⏸" : "▶ Chạy", () => (chay && i < cuoi ? xemLai(i, false) : xemLai(i < cuoi ? i : 0, true)), "primary");
-  c.setAttribute("aria-label", chay && i < cuoi ? "Dừng" : "Tự chạy");
+  c.setAttribute("aria-label", chay && i < cuoi ? "Dừng" : "Tự chạy"); c.classList.toggle("dang-chay", chay && i < cuoi);
   nut("▶|", "Nước sau", Math.min(cuoi, i + 1), i === cuoi); nut("⏭", "Tới cuối ván", cuoi, i === cuoi);
   button(actions, "Xong", () => { clearTimeout(chayT); $("match").classList.remove("xem-lai"); s = JSON.parse(dien[cuoi][1]); ready = true; render(maPhong); });
   if (chay && i < cuoi) chayT = setTimeout(() => s === state && xemLai(i + 1, true), Math.max(650, ms + 250));
 }
+// Phân tích ván cờ vua, cờ tướng khi xem lại: worker chấm lần lượt từng thế, chỗ nghi sai thì tính lại sâu hơn.
+const BEN = { vua: ["Trắng", "Đen"], tuong: ["Đỏ", "Đen"] };
+let pt = null; // { cuoi: thế cuối của ván, ds: từng thế, kq: kết quả chấm, chay, xong }
+async function phanTich() {
+  const cuoi = dien.at(-1)[1];
+  if (pt?.cuoi !== cuoi) {
+    const ds = dien.map(([ply, chu]) => { const the = JSON.parse(chu); return { the, ply, turn: the.turn, win: the.win, muc: 0 }; });
+    pt = { cuoi, ds, kq: cham(ds) };
+  }
+  if (pt.chay || pt.xong) return;
+  const p = pt, con = () => pt === p && $("match").classList.contains("xem-lai"), ban = (t) => (kind === "vua" ? t.fen : String(t.board));
+  // lượt 1: nhìn nhanh cả ván. Lượt 2: tính kỹ hai thế trước và sau mỗi nước nghi sai.
+  const tinh = async (i, muc) => {
+    const d = p.ds[i];
+    if (d.win !== null || d.muc >= muc) return true;
+    const l = moves(d.the), r = await think(l, muc === 2 ? 1200 : 350, muc === 2 ? 6 : 4, d.the);
+    if (!r) return con();
+    Object.assign(d, { v: r.score, tot: l[r.index], muc });
+    if (p.ds[i + 1]) { const thu = JSON.parse(JSON.stringify(d.the)); play(thu, d.tot); p.ds[i + 1].trung = ban(thu) === ban(p.ds[i + 1].the); }
+    p.kq = cham(p.ds);
+    if (con()) vePhanTich();
+    return con();
+  };
+  p.chay = true;
+  let tiep = true;
+  for (let i = 0; tiep && i < p.ds.length; i++) tiep = await tinh(i, 1);
+  for (let i = 1; tiep && i < p.ds.length; i++) if (p.kq.loi[i]) tiep = (await tinh(i - 1, 2)) && (await tinh(i, 2));
+  p.chay = false; p.xong = tiep;
+  if (tiep) xemLai(nuocXem, !!actions.querySelector(".dang-chay")); // vẽ lại cho hiện lời nhắc của nước đang xem
+  else if (con()) phanTich(); // thoát ra rồi vào lại đúng lúc đang dở
+}
+let nuocXem = 0;
+function vePhanTich(i = nuocXem) {
+  nuocXem = i;
+  const el = $("phan-tich");
+  el.hidden = !pt || pt.cuoi !== dien.at(-1)?.[1];
+  if (el.hidden) return;
+  const { kq: { p, loi, dung }, ds } = pt, n = ds.length - 1, X = (k) => ((k / n) * 100).toFixed(2), Y = (v) => (40 - v * 40).toFixed(1);
+  const co = p.flatMap((v, k) => (v === null ? [] : [[k, v]])), xongMot = ds.filter((d) => d.muc || d.win !== null).length;
+  $("pt-hinh").innerHTML = (co.length ? `<path d="M${X(co[0][0])} 40${co.map(([k, v]) => `L${X(k)} ${Y(v)}`).join("")}L${X(co.at(-1)[0])} 40z" class="duoi"/>` : "")
+    + `<path d="M0 20H100" class="giua"/><path d="M${X(i)} 0V40" class="day"/>`;
+  $("pt-cham").replaceChildren(...Object.entries(loi).map(([k, l]) => { const c = document.createElement("i"); c.dataset.muc = l.muc; c.style.left = X(k) + "%"; c.style.top = 100 - p[k] * 100 + "%"; return c; }));
+  $("pt-keo").max = n; $("pt-keo").value = i;
+  $("pt-chu").textContent = pt.xong ? "Đi chuẩn: " + [0, 1].map((b) => `${BEN[kind][b]}${b === me ? " (bạn)" : ""} ${dung[b] ?? "–"}%`).join(" · ") : xongMot < ds.length ? `Đang chấm ${xongMot}/${ds.length} thế…` : "Đang xem kỹ nước nghi sai…";
+}
+$("pt-keo").oninput = (e) => xemLai(+e.target.value, false);
 $("kq-lai-xem").onclick = () => xemLai(0);
 $("kq-xem").onclick = () => ($("ket-qua").hidden = true);
 $("kq-menu").onclick = () => lobby();

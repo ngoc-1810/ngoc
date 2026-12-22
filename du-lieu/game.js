@@ -6,13 +6,15 @@ themMuc({
 }, [
   {
     ten: "Cổ Chiến",
+    moi: "2026-12-22",
     nhomGame: "chien-thuat",
     nhan: "Xây làng, dàn trận",
     anh: "co-chien.jpg",
-    moTa: "Khai thác, xây làng, đi từ đời Đồ Đá lên đời Đồ Sắt rồi dẫn quân đi đánh. Có 16 dân tộc, thuyền chiến và 3 mức máy. Hỗ trợ cả chuột lẫn cảm ứng.",
+    moTa: "Khai thác, xây làng, đi từ đời Đồ Đá lên đời Đồ Sắt rồi dẫn quân đi đánh. Chiến dịch 12 trận trong sử Việt, 20 dân tộc, thuyền chiến và 4 mức máy. Hỗ trợ cả chuột lẫn cảm ứng.",
     anhThem: ["co-chien-danh.jpg", "co-chien-bien.jpg"],
     cachLam: [
-      "Chọn Chơi với máy hoặc Tạo phòng mời bạn. Chọn kiểu Tiền đồn để có sẵn bốn quân chiến đấu.",
+      "Tab Chiến dịch: 12 trận từ Văn Lang tới Đống Đa, mỗi trận 3 sao, qua một màn thì mở màn kế.",
+      "Tab Dân tộc: chọn Chơi với máy hoặc Tạo phòng mời bạn. Chọn kiểu Tiền đồn để có sẵn bốn quân chiến đấu.",
       "Điện thoại: chạm để chọn, dùng nút Ra lệnh để đi hoặc tương tác; kéo để xem bản đồ, chụm hai ngón để đổi độ thu phóng.",
       "F2 chọn toàn quân. Chọn đội hình, nhấn A rồi bấm vào đích để vừa đi vừa đánh. P bật tuần tra qua lại; X dừng quân, Space xem nơi vừa báo động.",
       "Chọn nhà chính, nhấp phải lên cây hoặc mỏ để dân mới tự đi khai thác. Chọn trại lính và nhấp phải để đặt cờ tập kết.",

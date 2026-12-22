@@ -103,6 +103,7 @@ body:not([data-ban="go"]) .tuong { background: url("ban-co-tuong.svg") center / 
 .piece-glyph.viet::after { inset: 11%; }
 .tuong .tile.last::before, .thu .tile.last::before { content: ""; position: absolute; z-index: 0; inset: 1%; border: max(2px, .5cqw) solid #1f7fd0; border-radius: 22%; opacity: .75; }
 .tuong .tile.chosen { background: radial-gradient(circle, #ffd84ccc 45%, #ffd84c00 72%); }
+#board:has(.tile.hint) .tile.chosen { box-shadow: 0 0 0 4px #ffd34d, 0 0 14px #ffd34d; border-radius: 50%; }
 .tile.chosen > :first-child { translate: 0 -7%; scale: 1.08; }
 .tile > :first-child { transition: translate .12s, scale .12s; }
 .tile.target::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: rgb(12 110 74 / .62); box-shadow: 0 0 0 2px rgb(255 255 255 / .35); }
