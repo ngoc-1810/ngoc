@@ -12,9 +12,9 @@ test("màn chơi: mã không trùng, bản đồ, nhiệm vụ, phương tiện 
   }
 });
 test("chấm sao: thua không có sao, từng điều kiện tính riêng, sao dồn qua nhiều lần chơi", () => {
-  const m = C.MAN["loan-chien"][0]; // hạ 8, mất nhiều nhất 1 xe
-  assert.equal(C.cham(m, { thang: false, ha: 99, chet: 0 }), 0); assert.equal(C.cham(m, { thang: true, ha: 7, chet: 2 }), 1);
-  assert.equal(C.cham(m, { thang: true, ha: 8, chet: 2 }), 3); assert.equal(C.cham(m, { thang: true, ha: 2, chet: 1 }), 5); assert.equal(C.dem(3 | 5), 3);
+  const m = C.MAN["loan-chien"][0]; // hạ 5, mất nhiều nhất 2 xe
+  assert.equal(C.cham(m, { thang: false, ha: 99, chet: 0 }), 0); assert.equal(C.cham(m, { thang: true, ha: 4, chet: 3 }), 1);
+  assert.equal(C.cham(m, { thang: true, ha: 5, chet: 3 }), 3); assert.equal(C.cham(m, { thang: true, ha: 2, chet: 2 }), 5); assert.equal(C.dem(3 | 5), 3);
   assert.equal(C.tong("loan-chien", { lc1: 7, lc2: 1, cs1: 7 }), 4); assert.ok(C.mo("loan-chien", {}, 0)); assert.ok(!C.mo("loan-chien", {}, 1)); assert.ok(C.mo("loan-chien", { lc1: 1 }, 1));
 });
 test("trang bị: chưa đủ sao hay dữ liệu lạ thì về đồ gốc, không sửa số gốc của game", () => {

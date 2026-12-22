@@ -152,6 +152,27 @@
   }
   const DAU_DAN = { dau: 200, than: 100, tay: 40, chan: 40 }; // máu mất theo chỗ trúng (lính có 100)
 
+  // Đường đi ngắn nhất trên lưới n×n ô (chan[i] khác 0 là ô bị chặn) từ ô a tới ô b, trả về các chỗ rẽ.
+  // b bị chặn hoặc bị vây kín thì tới ô gần b nhất đi được.
+  function timDuong(chan, n, a, b) {
+    const truoc = new Int32Array(n * n).fill(-1), hang = [a], bx = b % n, bz = (b / n) | 0;
+    truoc[a] = a;
+    let gan = a, ganD = Infinity;
+    for (let i = 0; i < hang.length; i++) {
+      const c = hang[i], x = c % n, z = (c / n) | 0, d = (x - bx) ** 2 + (z - bz) ** 2;
+      if (d < ganD) { ganD = d; gan = c; }
+      if (c === b) break;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const u = x + dx, w = z + dz, k = w * n + u;
+        if (u < 0 || w < 0 || u >= n || w >= n || truoc[k] >= 0 || chan[k] || (dx && dz && (chan[z * n + u] || chan[w * n + x]))) continue;
+        truoc[k] = c; hang.push(k);
+      }
+    }
+    const duong = [];
+    for (let c = gan, huong = 0; c !== a; c = truoc[c]) { const h = truoc[c] - c; if (h !== huong) duong.push(c); huong = h; }
+    return duong.reverse();
+  }
+
   // Thể lực (chạy, nhảy) 0..100. Cạn thì bị mệt, phải nghỉ tới ngưỡng mới chạy lại được.
   function tickStamina(st, dt, sprinting) {
     if (sprinting && !st.winded) { st.v = Math.max(0, st.v - 16 * dt); st.rest = 0.8; if (st.v === 0) st.winded = true; }
@@ -170,7 +191,7 @@
     return d < BEAM.len && dx * b[0] + dy * b[1] + dz * b[2] > d * Math.cos(BEAM.half);
   }
 
-  const api = { nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, DAU_DAN, SUNG_CHINH, tickStamina, dan, duongDan, gocNang, QUI, taoGio, gioLuc, THOI_TIET, G };
+  const api = { timDuong, nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, DAU_DAN, SUNG_CHINH, tickStamina, dan, duongDan, gocNang, QUI, taoGio, gioLuc, THOI_TIET, G };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ChienSiSim = api;
 })(typeof self !== "undefined" ? self : this);

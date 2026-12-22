@@ -89,6 +89,15 @@ test("Chiến sĩ: mỗi súng chính một kiểu, đủ thông số", () => {
   assert.ok(S.WEAPONS.shotgun.vien > 1, "súng hoa cải bắn chùm");
 });
 
+test("Chiến sĩ: lính tìm đường vòng qua cửa rào, chỗ bị vây kín thì tới gần nhất", () => {
+  const n = 9, chan = new Uint8Array(n * n), o = (x, z) => z * n + x;
+  for (let x = 0; x < n; x++) if (x !== 7) chan[o(x, 4)] = 1; // rào ngang, cửa ở cột 7
+  const d = S.timDuong(chan, n, o(1, 1), o(1, 7));
+  assert.equal(d.at(-1), o(1, 7)); assert.ok(d.some((c) => c % n === 7), "đi qua cửa");
+  chan[o(7, 4)] = 1; assert.equal(Math.floor(S.timDuong(chan, n, o(1, 1), o(1, 7)).at(-1) / n), 3, "hết đường: đứng sát rào");
+  assert.deepEqual(S.timDuong(chan, n, o(1, 1), o(1, 1)), []);
+});
+
 test("Chiến sĩ: ban đêm khó bị thấy hơn, đèn pha soi trúng thì như ban ngày", () => {
   assert.ok(S.nightRange(80, false) < 80);
   assert.equal(S.nightRange(80, true), 80);

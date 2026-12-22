@@ -12,18 +12,18 @@
   const lc = (bd, cd, kho, gio, tt) => ({ "ban-do": bd, "che-do": cd, kho, gio, tt }), cs = (bd, nv, kho, gio, tt) => ({ "ban-do": bd, nv, kho, gio, tt });
   const MAN = {
     "loan-chien": [
-      ["lc1", "Đổ bộ", "Quân ta vừa lên đảo. Phá Sở chỉ huy địch ở bờ bên kia.", lc("dao", "can-cu", 0, "ngay", "quang"), [["ha", 8], ["chet", 1]]],
-      ["lc2", "Đồng cỏ hoàng hôn", "Chiếm và giữ ba cờ giữa cánh đồng trước khi trời tối.", lc("dong", "co", 0, "chieu", "quang"), [["ha", 10], ["tg", 720]]],
-      ["lc3", "Trinh sát trong sương", "Sương dày, chỉ xe nhẹ mới luồn qua được. Bắn chắc từng phát.", lc("doi", "can-cu", 0, "ngay", "suong"), [["chet", 2], ["trung", 30]], ["tank_nhe", "tank_tg"]],
-      ["lc4", "Làm chủ bầu trời", "Đường bộ bị chặn. Đánh hoàn toàn bằng máy bay.", lc("hiem", "can-cu", 1, "ngay", "quang"), [["ha", 12], ["chet", 3]], MAY_BAY],
+      ["lc1", "Đổ bộ", "Quân ta vừa lên đảo. Phá Sở chỉ huy địch ở bờ bên kia.", lc("dao", "can-cu", 0, "ngay", "quang"), [["ha", 5], ["chet", 2]]],
+      ["lc2", "Đồng cỏ hoàng hôn", "Chiếm và giữ ba cờ giữa cánh đồng trước khi trời tối.", lc("dong", "co", 0, "chieu", "quang"), [["ha", 5], ["tg", 720]]],
+      ["lc3", "Trinh sát trong sương", "Sương dày, chỉ xe nhẹ mới luồn qua được. Bắn chắc từng phát.", lc("doi", "can-cu", 0, "ngay", "suong"), [["chet", 3], ["trung", 30]], ["tank_nhe", "tank_tg"]],
+      ["lc4", "Làm chủ bầu trời", "Đường bộ bị chặn. Đánh hoàn toàn bằng máy bay.", lc("hiem", "can-cu", 1, "ngay", "quang"), [["ha", 8], ["chet", 4]], MAY_BAY],
       ["lc5", "Cờ trên cát", "Ba ốc đảo, ba lá cờ. Gọi không kích để mở đường.", lc("cat", "co", 1, "ngay", "quang"), [["kk", 1], ["tg", 720]]],
-      ["lc6", "Pháo đài tuyết", "Bão tuyết. Chỉ xe giáp dày mới trụ nổi.", lc("tuyet", "can-cu", 1, "ngay", "mua"), [["ha", 14], ["chet", 1]], ["tank_nang", "tank_td"]],
-      ["lc7", "Đêm trên đảo", "Đánh đêm, bật đèn mà đi. Đừng phí đạn.", lc("dao", "co", 1, "dem", "quang"), [["ha", 14], ["trung", 35]]],
-      ["lc8", "Mưa hoả tiễn", "Cả đội chỉ còn pháo tên lửa. Giữ khoảng cách, dội từ xa.", lc("dong", "can-cu", 1, "chieu", "mua"), [["ha", 15], ["chet", 2]], ["arty_tl"]],
+      ["lc6", "Pháo đài tuyết", "Bão tuyết. Chỉ xe giáp dày mới trụ nổi.", lc("tuyet", "can-cu", 1, "ngay", "mua"), [["ha", 8], ["chet", 2]], ["tank_nang", "tank_td"]],
+      ["lc7", "Đêm trên đảo", "Đánh đêm, bật đèn mà đi. Đừng phí đạn.", lc("dao", "co", 1, "dem", "quang"), [["ha", 7], ["trung", 35]]],
+      ["lc8", "Mưa hoả tiễn", "Cả đội chỉ còn pháo tên lửa. Giữ khoảng cách, dội từ xa.", lc("dong", "can-cu", 1, "chieu", "mua"), [["ha", 8], ["chet", 3]], ["arty_tl"]],
       ["lc9", "Giành đồi cao", "Địch đã mạnh hơn hẳn. Cướp cờ thật nhanh.", lc("doi", "co", 2, "ngay", "quang"), [["kk", 2], ["tg", 720]]],
-      ["lc10", "Cánh quạt trong đêm", "Trực thăng bay luồn hẻm núi giữa đêm sương.", lc("hiem", "can-cu", 2, "dem", "suong"), [["ha", 15], ["chet", 3]], ["heli"]],
-      ["lc11", "Bão cát thép", "Trận xe tăng lớn nhất trên sa mạc.", lc("cat", "can-cu", 2, "chieu", "quang"), [["ha", 18], ["chet", 2]], ["tank_nhe", "tank", "tank_nang", "tank_td"]],
-      ["lc12", "Trận cuối cùng", "Đêm, bão tuyết, địch dốc hết quân. Thắng là hết chiến dịch.", lc("tuyet", "co", 2, "dem", "mua"), [["ha", 22], ["chet", 3]]],
+      ["lc10", "Cánh quạt trong đêm", "Trực thăng bay luồn hẻm núi giữa đêm sương.", lc("hiem", "can-cu", 2, "dem", "suong"), [["ha", 15], ["chet", 4]], ["heli"]],
+      ["lc11", "Bão cát thép", "Trận xe tăng lớn nhất trên sa mạc.", lc("cat", "can-cu", 2, "chieu", "quang"), [["ha", 12], ["chet", 4]], ["tank_nhe", "tank", "tank_nang", "tank_td"]],
+      ["lc12", "Trận cuối cùng", "Đêm, bão tuyết, địch dốc hết quân. Thắng là hết chiến dịch.", lc("tuyet", "co", 2, "dem", "mua"), [["ha", 10], ["chet", 4]]],
     ],
     "chien-si": [
       ["cs1", "Bóng trong rừng", "Lẻn vào rừng, lấy tập tài liệu rồi quay ra.", cs("rung", "tai-lieu", 0, "ngay", "quang"), [["lo", 1], ["lo", 0]]],

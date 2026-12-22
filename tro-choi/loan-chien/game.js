@@ -365,7 +365,7 @@
   // ownerEnt: xe bắn ra viên đạn. visual: khách chỉ vẽ, máu do chủ phòng tính.
   let bans = 0, trungs = 0, lacT = 0; // số phát đã bắn, số phát trúng của mình
   function addShot(p, v, w, team, ownerEnt, visual) {
-    const tough = net ? 0.85 : team !== myTeam ? [0.6, 0.85, 1.1][level] : 1; // đạn của quân máy yếu hơn ở mức dễ
+    const tough = net ? 0.85 : team !== myTeam ? [0.6, 0.8, 0.9][level] : 1; // đạn của quân máy yếu hơn ở mức dễ
     const s = { x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, g: w.g, cg: S.chiuGio(w), kind: w.kind, ap: w.ap, dmg: w.dmg * (ownerEnt?.ai ? tough : 1), r: w.r, team, owner: ownerEnt, visual, life: w.kind === "gun" ? 1.4 : 30, trail: 0 };
     s.m = new T.Mesh(w.kind === "bomb" ? bombGeo : shotGeo, SHOT_MAT[w.kind]);
     if (w.kind === "gun") s.m.scale.set(0.3, 0.3, 9);
@@ -405,13 +405,14 @@
     const a = S.aimAngle(d, P.y - from.y, w.v, w.g, !!w.salvo); // pháo tên lửa bắn cầu vồng
     return V((dx / d) * Math.cos(a) * w.v, Math.sin(a) * w.v, (dz / d) * Math.cos(a) * w.v);
   }
-  const ERR = [0.07, 0.045, 0.028];
+  const ERR = [0.07, 0.05, 0.042];
   function aiShoot(e, t, w) {
     const from = muzzle(e), tp = t.pos.clone().add(V(0, BODY[t.type][1], 0));
-    tp.add(t.vel.clone().multiplyScalar(from.distanceTo(tp) / (w.v * 0.9)));
-    const err = (net ? 0.045 : e.team !== myTeam ? ERR[level] : 0.04) * (isAir(t.type) ? 0.5 : 1), d = from.distanceTo(tp);
+    const bayMat = (p) => (w.salvo ? (2 * velTo(from, p, w).y) / w.g : p.distanceTo(from) / (w.v * 0.93)); // cầu vồng bay lâu hơn nhiều so với bắn thẳng
+    tp.add(t.vel.clone().multiplyScalar(bayMat(tp)));
+    const err = (net ? 0.045 : e.team !== myTeam ? ERR[level] : 0.04) * (isAir(t.type) ? 0.5 : 1) * (e.at ? 0.6 : 1), d = from.distanceTo(tp);
     tp.x += (Math.random() - 0.5) * err * d; tp.z += (Math.random() - 0.5) * err * d; tp.y += (Math.random() - 0.5) * err * d * 0.5;
-    const bay = tp.distanceTo(from) / (w.v * 0.95), bu = 0.5 * S.chiuGio(w) * bay * bay; // bù gió như pháo thủ thật
+    const bay = bayMat(tp), bu = 0.5 * S.chiuGio(w) * bay * bay; // bù gió như pháo thủ thật
     tp.x -= gioNow[0] * bu; tp.z -= gioNow[1] * bu;
     fire(e, w, velTo(from, tp, w));
   }
@@ -441,6 +442,7 @@
     const killer = by?.owner ?? -1, ban = net?.host && net.peers.get(killer); if (ban && ban.team !== e.team) ban.ha = (ban.ha || 0) + 1;
     if (net?.host) events.push(["kill", TYPES.indexOf(e.type), e.team, killer, +e.pos.x.toFixed(1), +e.pos.y.toFixed(1), +e.pos.z.toFixed(1), r]);
     announceKill(e.type, e.team, killer);
+    if (e.at && killer === myId() && haCuoi) { kk.co = Math.min(2, kk.co + 1); haCuoi.phu = "Át chủ bài! Thêm 1 lượt không kích"; }
     if (e === me) meDown();
     if (e.type === "hq") end(1 - e.team);
   }
@@ -488,13 +490,14 @@
     if (s.kind === "gun") { if (!direct) puff(p, 0.8, water ? 0xffffff : 0xc9b58a, 0.35); }
     else boom(p, Math.max(3.4, s.r * 0.8), water);
     if (s.visual) { if (direct && s.owner === me && me && s.kind === "gun") trungDich(false); return; }
+    let mieng = !direct && s.owner === me && !!me; // mảnh nổ trúng địch cũng tính là một phát trúng
     for (const e of ents) {
       if (e.dead || e.team === s.team) continue;
       if (e === direct) { hitDirect(e, s); continue; }
       if (!s.r || isAir(e.type)) continue;
       const b = BODY[e.type], d = Math.hypot(e.pos.x - s.x, e.pos.y + b[1] - s.y, e.pos.z - s.z) - b[0];
       const n = S.blast(s.dmg, s.r, Math.max(0, d)) * (isGround(e.type) ? 0.7 : 1); // giáp xe đỡ bớt mảnh nổ
-      if (n > 0) damage(e, n, s.owner);
+      if (n > 0) { if (mieng) { mieng = false; trungs++; trungDich(false); } damage(e, n, s.owner); }
     }
   }
   function stepShots(dt) {
@@ -703,7 +706,11 @@
     const close = fl ? Math.hypot(goal.x - e.pos.x, goal.z - e.pos.z) < 10 : e.see && d < (aa ? 60 : arty ? 300 : 85); // bị đồi chắn thì đi tiếp, không đứng bắn vào đồi
     let want = yawOf(gx - e.pos.x, gz - e.pos.z), go = isAir(t.type) ? 0.5 : close ? 0 : 1;
     if (td && d < range && !isAir(t.type)) { want = aimAt; if (Math.abs(angDiff(aimAt, e.yaw)) > 0.25) go = 0; } // pháo chống tăng quay cả thân để ngắm
+    // sắp hỏng thì một lần thả khói, vừa bắn vừa lùi, ra được khỏi chỗ đánh thì tự vá
+    if (!e.luiT && e.hp < e.max * 0.4 && e.see) { e.luiT = now + 7; phunKhoi(e); }
     const f = fwd(e.yaw);
+    if (e.luiT > now) { want = aimAt; go = Math.abs(angDiff(aimAt, e.yaw)) > 1 || S.height(e.pos.x - f.x * 10, e.pos.z - f.z * 10) < 1.5 ? 0 : -0.8; }
+    else if (e.luiT && !e.daVa) { e.daVa = true; suaXong(e); }
     if (e.stuck > 0.6) e.detourT = now + 1.5;
     if (S.height(e.pos.x + f.x * 12, e.pos.z + f.z * 12) < 1.5 || now < e.detourT) want = e.yaw + (e.team ? -1.4 : 1.4);
     if (e.trackT <= now) e.yaw += clamp(angDiff(want, e.yaw), 1.1 * dt);
@@ -758,12 +765,17 @@
     for (const team of [0, 1]) {
       const alive = ents.filter((e) => e.team === team && !e.dead && e.ai && !isBuilding(e.type)).length;
       const enemy = !net && team !== myTeam;
-      const cap = enemy ? [9, 12, 15][level] : 10;
+      const cap = enemy ? [9, 10, 11][level] : 10;
       const list = [pickOf(S.TANKS, TANK_W), pickOf(S.TANKS, TANK_W)];
-      if (enemy && level === 2) list.push(pickOf(S.TANKS, TANK_W));
+      if (enemy && level === 2 && wave % 3 === 1) list.push(pickOf(S.TANKS, TANK_W));
       if (wave % 2 === 1) list.push(pickOf(S.PLANES, PLANE_W));
       if (wave % 3 === 0) list.push("tank_pk");
       for (const type of list.slice(0, Math.max(0, cap - alive))) spawn(type, team, ...spawnPoint(type, team));
+      if (enemy && wave % [8, 5, 5][level] === 0) { // xe át chủ bài: sơn vàng, trâu và bắn chuẩn hơn, hạ được thì có ngay một lượt không kích
+        const type = ["tank_nhe", "tank", "tank_nang", "tank_td"][(wave + level) % 4], e = spawn(type, team, ...spawnPoint(type, team), { son: window.HoSo?.sonMa("vang") });
+        e.at = true; e.hp = e.max *= 1.6;
+        say("Xe át chủ bài của địch ra trận! Hạ nó để có ngay một lượt không kích.");
+      }
     }
   }
 
@@ -1088,7 +1100,7 @@
       if (e.salvoQ && (e.salvoQ.t -= dt) <= 0) {
         const q = e.salvoQ;
         e.salvoing = true;
-        fire(e, q.w, q.vel.clone().multiplyScalar(0.97 + Math.random() * 0.06).add(V((Math.random() - 0.5) * 3, 0, (Math.random() - 0.5) * 3)));
+        fire(e, q.w, q.vel.clone().multiplyScalar(0.985 + Math.random() * 0.03).add(V((Math.random() - 0.5) * 3, 0, (Math.random() - 0.5) * 3)));
         e.salvoing = false;
         q.t = 0.2;
         if (--q.n <= 0) e.salvoQ = null;
@@ -1372,8 +1384,8 @@
       if (ta ? d > 350 || isBuilding(e.type) : !e.lo && e.type !== "hq") continue;
       const s = manHinh(V(0, isBuilding(e.type) ? (e.type === "hq" ? 27 : 13) : isAir(e.type) ? 3.5 : 5, 0).add(e.pos)); if (!s.truoc) continue;
       if (ta) { hx.globalAlpha = 0.75; muiTen(s.x, s.y, 4, "#6ec3ff"); hx.globalAlpha = 1; continue; }
-      muiTen(s.x, s.y, e === tieu.e ? 6 : 4.5, "#ff5a4a");
-      if (e === tieu.e || e.type === "hq") chu((e === tieu.e ? U[e.type].ten + " · " : "") + Math.round(d) + " m", s.x, s.y - 12 * k, 11, "#ffd9d3");
+      muiTen(s.x, s.y, e === tieu.e || e.at ? 6 : 4.5, e.at ? "#ffc93a" : "#ff5a4a");
+      if (e === tieu.e || e.type === "hq") chu((e === tieu.e ? (e.at ? "Át chủ bài · " : "") + U[e.type].ten + " · " : "") + Math.round(d) + " m", s.x, s.y - 12 * k, 11, "#ffd9d3");
       if (e === tieu.e) { const w = 46 * k; hx.fillStyle = "rgba(0,0,0,.55)"; hx.fillRect(s.x - w / 2, s.y - 30 * k, w, 4 * k); hx.fillStyle = "#ff6a55"; hx.fillRect(s.x - w / 2, s.y - 30 * k, w * lim(e.hp / e.max, 0, 1), 4 * k); }
     }
     if (tieu.roi) {

@@ -250,7 +250,7 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     m.traverse((o) => { if (!o.isMesh) return; o.material = o.name.includes("visor") ? KINHMU : vai; o.castShadow = o.receiveShadow = bong; o.frustumCulled = false; (o.name.endsWith("_gon") ? xa : gan).push(o); });
     g.add(m);
     const s = vuKhi ? sung(sungTen, son) : null; if (s) { s.matrixAutoUpdate = false; s.castShadow = bong; g.add(s); }
-    if (muDo) { const k = new T.Mesh(new T.SphereGeometry(0.168, 24, 12, 0, 6.2832, 0, 1.45), new T.MeshStandardMaterial({ color: 0xa81818, roughness: 0.9 })); k.scale.set(1, 0.72, 1.15); g.add(k); g.userData.mu = k; }
+    if (muDo) { const k = new T.Mesh(new T.SphereGeometry(0.168, 24, 12, 0, 6.2832, 0, 1.45), new T.MeshStandardMaterial({ color: muDo === true ? 0xa81818 : muDo, roughness: muDo === true ? 0.9 : 0.5 })); k.scale.set(1, 0.72, 1.15); g.add(k); g.userData.mu = k; }
     const W = [1, 0, 0], P0 = V(), R0 = new T.Quaternion(), S0 = V(), P1 = V(), R1 = new T.Quaternion(), inv = new T.Matrix4(), Ms = new T.Matrix4(), chan = [V(), V()];
     let ngam = 0, nam = 0, ngoi = 0, chet = 0, khap = 0, nhip = 0; // khap: đi khập khiễng vì què chân mx.setTime(Math.random() * 1.9);
     act[0].setEffectiveWeight(1);
