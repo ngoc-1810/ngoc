@@ -65,3 +65,16 @@ test("Loạn chiến: 3 điểm chiếm cờ nằm trên cạn ở mọi bản �
   }
   S.setMap("dao");
 });
+
+test("Loạn chiến: tháp pháo che chắn sở chỉ huy, trận kéo dài thì sát thương tăng", () => {
+  assert.ok(S.hqMult(4, 1) < 0.35);
+  assert.equal(S.hqMult(0, 18), 1);
+  assert.ok(S.hqMult(0, 30) > 2);
+});
+
+test("Loạn chiến: đồi núi chắn tầm nhìn", () => {
+  S.setMap("dao");
+  const at = (x, z, up) => ({ x, y: S.height(x, z) + up, z });
+  assert.equal(S.sees(at(-120, 0, 2.5), at(120, 0, 2.5)), false); // dãy núi giữa đảo
+  assert.equal(S.sees(at(-120, 0, 400), at(120, 0, 400)), true);
+});

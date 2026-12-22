@@ -2,7 +2,7 @@
 // Người chơi lái xe tăng hoặc máy bay, quân hai bên do máy điều khiển. Phá Sở chỉ huy địch để thắng.
 // Online: chủ phòng chạy cả trận và gửi ảnh chụp trận; khách tự lái xe của mình rồi gửi vị trí, lệnh bắn.
 (() => {
-  const T = window.Pho3D, S = window.LoanChienSim, U = S.UNITS;
+  const T = window.Pho3D, S = window.LoanChienSim, U = S.UNITS, NM = window.NheMay;
   const $ = (id) => document.getElementById(id);
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const touch = matchMedia("(pointer: coarse)").matches, hi = !touch; // máy tính: bật bóng đổ, nhiều chi tiết hơn
@@ -52,22 +52,16 @@
     return m;
   })();
   // Mây: cụm khối cầu dẹt, trôi chậm.
-  const clouds = new T.Group();
-  {
-    const mat = new T.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 }), geo = new T.IcosahedronGeometry(1, 1);
-    for (let i = 0; i < (hi ? 46 : 24); i++) {
-      const c = new T.Group();
-      for (let k = 0; k < 5; k++) {
-        const b = new T.Mesh(geo, mat);
-        b.scale.set(30 + Math.random() * 30, 12 + Math.random() * 8, 22 + Math.random() * 20);
-        b.position.set((k - 2) * 26 + Math.random() * 10, Math.random() * 8, Math.random() * 20);
-        c.add(b);
-      }
-      c.position.set((Math.random() - 0.5) * 2600, 230 + Math.random() * 120, (Math.random() - 0.5) * 1800);
-      clouds.add(c);
+  const CLOUDS = hi ? 46 : 24, clouds = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0xa9bccb, emissiveIntensity: 0.55, transparent: true, opacity: 0.92 }), CLOUDS * 5);
+  clouds.frustumCulled = false;
+  for (let i = 0; i < CLOUDS; i++) {
+    const cx = (Math.random() - 0.5) * 2600, cy = 230 + Math.random() * 120, cz = (Math.random() - 0.5) * 1800, m = new T.Matrix4();
+    for (let k = 0; k < 5; k++) {
+      m.makeScale(30 + Math.random() * 30, 12 + Math.random() * 8, 22 + Math.random() * 20).setPosition(cx + (k - 2) * 26 + Math.random() * 10, cy + Math.random() * 8, cz + Math.random() * 20);
+      clouds.setMatrixAt(i * 5 + k, m);
     }
-    scene.add(clouds);
   }
+  scene.add(clouds);
   // Biển có sóng: dời đỉnh mỗi khung hình, đổ bóng phẳng nên không phải tính lại pháp tuyến.
   const sea = new T.Mesh(new T.PlaneGeometry(2800, 2000, hi ? 110 : 60, hi ? 80 : 44).rotateX(-Math.PI / 2),
     new T.MeshPhongMaterial({ color: 0x1b7fc4, transparent: true, opacity: 0.86, shininess: 110, specular: 0xbfe3ff, flatShading: true }));
@@ -166,6 +160,7 @@
       for (const o of [wall, roof]) { o.castShadow = o.receiveShadow = hi; mapGroup.add(o); }
     }
     scene.add(mapGroup);
+    renderer.compile(scene, camera); // dựng sẵn chương trình vẽ, khỏi khựng lúc bắn phát đầu
     // Ảnh nền bản đồ nhỏ: tô màu theo độ cao.
     const ctx = mapBg.getContext("2d"), img = ctx.createImageData(180, 112), sx = 180 / (S.SIZE.w + 160), sz = 112 / (S.SIZE.d + 100);
     for (let py = 0; py < 112; py++) for (let px = 0; px < 180; px++) {
@@ -192,7 +187,20 @@
     tank_tg: [7, 4, 1.7, 2.2, 2.2, 3, 0.12],
     arty_tl: [7.5, 4.2, 1.4, 3.2, 3.4, 0.6, 0.08],
   };
+  const moulds = new Map(); // mỗi loại xe dựng và gộp một lần, các xe sau dùng chung hình
   function build(type, team) {
+    const key = type + team;
+    if (!moulds.has(key)) {
+      const m = makeModel(type, team);
+      if (m.turret) { m.turret.name = "thap"; NM.gop(T, m.turret); }
+      if (m.rotor) { m.rotor.name = "quat"; NM.gop(T, m.rotor); }
+      for (const p of m.props) { p.name = "chong"; NM.gop(T, p); }
+      moulds.set(key, NM.gop(T, m.g, [m.turret, m.rotor, ...m.props]));
+    }
+    const g = moulds.get(key).clone();
+    return { g, turret: g.getObjectByName("thap"), rotor: g.getObjectByName("quat"), props: g.children.filter((o) => o.name === "chong") };
+  }
+  function makeModel(type, team) {
     const g = new T.Group(), tc = TM[team], td = TD[team], props = [];
     g.rotation.order = "YXZ";
     let turret = null, gun = null, rotor = null;
@@ -275,13 +283,13 @@
       for (const [x, z] of [[-14, 10], [14, 10], [-14, -10], [14, -10]]) g.add(box(4, 1.4, 1.4, M.roof, x, 0.7, z)); // bao cát
     }
     g.traverse((o) => { if (o.isMesh) { o.castShadow = hi; o.receiveShadow = hi && U[type].loai === "nha"; } });
-    return { g, turret, gun, props, rotor };
+    return { g, turret, props, rotor };
   }
 
   // ---------- Thực thể ----------
   const BODY = { tank_nhe: [3.4, 1.4, 2.4], tank: [3.9, 1.6, 2.9], tank_nang: [4.6, 1.9, 3.4], tank_td: [4.3, 1.5, 2.9], tank_pk: [3.8, 1.6, 2.9], tank_tg: [3.6, 1.4, 2.7], arty_tl: [3.8, 1.5, 2.9], heli: [5.5, 0, 0], plane_tk: [5, 0, 0], plane: [5, 0, 0], plane_ck: [5.5, 0, 0], plane_no: [8.5, 0, 0], tower: [5, 4, 7.6], hq: [14, 5, 0] }; // [bán kính trúng, tâm cao, nòng cao]
   const isAir = (t) => U[t].loai === "bay", isGround = (t) => U[t].loai === "dat", isBuilding = (t) => U[t].loai === "nha";
-  let ents = [], shots = [], fx = [], me = null, pick = "tank", level = 1, playing = false, world = false, over = null, kills = 0, waveT = 0, wave = 0, respawnAt = 0, now = 0, nextId = 1, gen = 0, myTeam = 0;
+  let ents = [], shots = [], me = null, pick = "tank", level = 1, playing = false, world = false, over = null, kills = 0, waveT = 0, wave = 0, respawnAt = 0, now = 0, nextId = 1, gen = 0, myTeam = 0;
   const yawOf = (dx, dz) => Math.atan2(-dx, -dz);
   const fwd = (yaw, pitch = 0) => V(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
@@ -292,7 +300,7 @@
   function spawn(type, team, x, z, opt = {}) {
     const u = U[type], m = build(type, team), passes = S.map().passes, face = team ? Math.PI / 2 : -Math.PI / 2;
     const e = { id: opt.id ?? nextId++, type, team, ai: opt.ai ?? true, owner: opt.owner ?? -1, hp: u.hp, max: u.hp, yaw: face, pitch: 0, roll: 0,
-      speed: u.speed, cd: Math.random(), cd2: 0, pos: V(x, 0, z), vel: V(), ...m, aimYaw: face, climb: 0, stuck: 0, smokeT: 0, dustT: 0, trackT: 0, jamT: 0, burnT: 0,
+      speed: u.speed, cd: Math.random(), cd2: 0, pos: V(x, 0, z), vel: V(), ...m, aimYaw: face, climb: 0, stuck: 0, detourT: 0, seeT: 0, see: false, smokeT: 0, dustT: 0, trackT: 0, jamT: 0, burnT: 0,
       pass: passes[Math.floor(Math.random() * passes.length)] };
     e.pos.y = isAir(type) ? 95 : S.height(x, z);
     scene.add(e.g);
@@ -314,12 +322,11 @@
   function clearWorld() {
     for (const e of ents) scene.remove(e.g);
     for (const w of wrecks) scene.remove(w.g);
-    for (const d of debris) scene.remove(d.m);
     for (const f of flags) scene.remove(f.g);
     wrecks = []; debris = []; flags = [];
     for (const s of shots) scene.remove(s.m);
-    for (const f of fx) { scene.remove(f.m); f.m.material.dispose(); }
-    ents = []; shots = []; fx = []; me = null;
+    fx.clear();
+    ents = []; shots = []; me = null;
   }
   function setup() {
     clearWorld();
@@ -339,6 +346,7 @@
 
   // ---------- Âm thanh (tự tạo, không cần tệp) ----------
   let ac = null;
+  const noise = {};
   function sound(kind, at) {
     if (!ac) return;
     const d = at ? camera.position.distanceTo(at) : 0, vol = Math.max(0, 1 - d / 600) * (kind === "boom" ? 0.9 : kind === "ting" ? 0.35 : 0.22);
@@ -349,8 +357,12 @@
       o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.25);
       return;
     }
-    const len = kind === "boom" ? 1 : 0.14, b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), data = b.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** (kind === "boom" ? 2 : 4);
+    const long = kind === "boom", b = noise[long] ||= ac.createBuffer(1, ac.sampleRate * (long ? 1 : 0.14), ac.sampleRate);
+    if (!b.ready) {
+      const data = b.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** (long ? 2 : 4);
+      b.ready = true;
+    }
     const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     src.buffer = b; f.type = "lowpass"; f.frequency.value = kind === "boom" ? 480 : kind === "gun" ? 2800 : 1200; g.gain.value = vol;
     src.connect(f).connect(g).connect(ac.destination);
@@ -358,13 +370,7 @@
   }
 
   // ---------- Hiệu ứng ----------
-  const ball = new T.IcosahedronGeometry(1, 1);
-  function puff(p, r, color, life, rise = 0) {
-    const m = new T.Mesh(ball, new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
-    m.position.copy(p);
-    scene.add(m);
-    fx.push({ m, t: 0, life, r, rise });
-  }
+  const fx = NM.khoi(T, scene, hi ? 400 : 180), puff = fx.add;
   function boom(p, r, water) {
     if (water) { puff(p, r * 0.8, 0xffffff, 1, 7); puff(p, r * 0.5, 0xd9f1ff, 1.4, 12); return sound("boom", p); }
     puff(p, r, 0xffb13a, 0.4);
@@ -420,8 +426,14 @@
     fire(e, w, velTo(from, tp, w));
   }
 
+  let hinted = false;
   function damage(e, n, by) {
     if (e.dead || over !== null) return;
+    if (e.type === "hq" && by) {
+      const towers = ents.filter((o) => o.type === "tower" && o.team === e.team && !o.dead).length;
+      n *= S.hqMult(towers, wave);
+      if (by === me && towers && !hinted) { hinted = true; say("Sở chỉ huy còn tháp pháo che chắn, phá tháp trước!"); }
+    }
     e.hp -= n;
     if (e === me && n >= 2) flashHurt();
     if (e.hp <= 0) kill(e, by);
@@ -521,7 +533,8 @@
     const slope = ((hf - hb) / (2 * L)) * Math.sign(go || 1); // lên dốc thì chậm
     const sp = U[e.type].speed * go * Math.max(0.3, Math.min(1.15, 1 - slope * 1.3));
     const nx = e.pos.x + f.x * sp * dt, nz = e.pos.z + f.z * sp * dt;
-    const blocked = ents.some((o) => isBuilding(o.type) && !o.dead && Math.hypot(o.pos.x - nx, o.pos.z - nz) < BODY[o.type][0] + 2.5);
+    // lỡ bị đẩy sát nhà thì vẫn cho đi ra xa
+    const blocked = ents.some((o) => { if (!isBuilding(o.type) || o.dead) return false; const r = Math.hypot(o.pos.x - nx, o.pos.z - nz); return r < BODY[o.type][0] + 2.5 && r < Math.hypot(o.pos.x - e.pos.x, o.pos.z - e.pos.z); });
     if (S.height(nx, nz) > 0.8 && !blocked) { e.pos.x = nx; e.pos.z = nz; e.stuck = 0; } else if (go) e.stuck += dt;
     e.pos.y = S.height(e.pos.x, e.pos.z);
     const rx = -f.z, rz = f.x, hr = S.height(e.pos.x + rx * 2, e.pos.z + rz * 2), hl = S.height(e.pos.x - rx * 2, e.pos.z - rz * 2);
@@ -600,11 +613,13 @@
     if (route === "pass" && Math.sign(gx) !== Math.sign(e.pos.x) && Math.abs(e.pos.x) > 45) { gx = Math.sign(e.pos.x) * 30; gz = e.pass; }
     else if (route === "canyon" && Math.abs(goal.x - e.pos.x) > 140) { gx = e.pos.x + Math.sign(goal.x - e.pos.x) * 50; gz = S.canyonZ(e.pass, gx); }
     const range = aa ? (isAir(t.type) ? 280 : 110) : arty ? 420 : 190;
-    const close = fl ? Math.hypot(goal.x - e.pos.x, goal.z - e.pos.z) < 10 : d < (aa ? 60 : arty ? 300 : 85);
+    if (now > e.seeT) { e.seeT = now + 0.5; e.see = arty || isAir(t.type) || (d < range && S.sees(V(0, 2.5, 0).add(e.pos), V(0, BODY[t.type][1], 0).add(t.pos))); }
+    const close = fl ? Math.hypot(goal.x - e.pos.x, goal.z - e.pos.z) < 10 : e.see && d < (aa ? 60 : arty ? 300 : 85); // bị đồi chắn thì đi tiếp, không đứng bắn vào đồi
     let want = yawOf(gx - e.pos.x, gz - e.pos.z), go = isAir(t.type) ? 0.5 : close ? 0 : 1;
     if (td && d < range && !isAir(t.type)) { want = aimAt; if (Math.abs(angDiff(aimAt, e.yaw)) > 0.25) go = 0; } // pháo chống tăng quay cả thân để ngắm
     const f = fwd(e.yaw);
-    if (S.height(e.pos.x + f.x * 12, e.pos.z + f.z * 12) < 1.5 || e.stuck > 0.6) want = e.yaw + (e.team ? -1.4 : 1.4);
+    if (e.stuck > 0.6) e.detourT = now + 1.5;
+    if (S.height(e.pos.x + f.x * 12, e.pos.z + f.z * 12) < 1.5 || now < e.detourT) want = e.yaw + (e.team ? -1.4 : 1.4);
     if (e.trackT <= now) e.yaw += clamp(angDiff(want, e.yaw), 1.1 * dt);
     for (const o of ents) if (o !== e && !o.dead && o.team === e.team && isGround(o.type)) {
       const ox = e.pos.x - o.pos.x, oz = e.pos.z - o.pos.z, od = Math.hypot(ox, oz);
@@ -613,7 +628,7 @@
     moveGround(e, go, dt);
     turnTurret(e, aimAt, dt);
     const lined = Math.abs(angDiff(aimAt, e.aimYaw)) < 0.12;
-    if (e.cd <= 0 && d < range && t.hp > 0 && lined) { aiShoot(e, t, w); e.cd = w.cd * (aa ? 1.4 : 0.9 + Math.random() * 0.5); }
+    if (e.cd <= 0 && e.see && d < range && t.hp > 0 && lined) { aiShoot(e, t, w); e.cd = w.cd * (aa ? 1.4 : 0.9 + Math.random() * 0.5); }
   }
   function aiPlane(e, dt) {
     const u = U[e.type], hunter = e.type === "plane_tk" || e.type === "plane";
@@ -653,6 +668,7 @@
   const TANK_W = [3, 4, 2, 1.5, 2, 1, 0], PLANE_W = [2, 3, 2, 2, 1];
   function spawnWave() {
     wave++;
+    if (wave === 19) say("Tổng tấn công! Sở chỉ huy hai bên chịu sát thương mạnh hơn.");
     for (const team of [0, 1]) {
       const alive = ents.filter((e) => e.team === team && !e.dead && e.ai && !isBuilding(e.type)).length;
       const enemy = !net && team !== myTeam;
@@ -667,6 +683,7 @@
 
   // ---------- Người chơi ----------
   const keys = {};
+  const sens = NM.doNhay($("nhay"));
   let zoomed = false, zoomToggle = false;
   let lookYaw = -Math.PI / 2, lookPitch = -0.12, fireHeld = false, altHeld = false, altPressed = false, joy = { x: 0, y: 0 };
   addEventListener("keydown", (e) => {
@@ -686,7 +703,7 @@
   addEventListener("contextmenu", (e) => e.preventDefault());
   addEventListener("mousemove", (e) => {
     if (document.pointerLockElement !== canvas) return;
-    const k = 0.0024 / (zoomed && me && !isAir(me.type) ? ZOOM : 1);
+    const k = (0.0024 * sens()) / (zoomed && me && !isAir(me.type) ? ZOOM : 1);
     lookYaw -= e.movementX * k;
     lookPitch = Math.max(-1.2, Math.min(0.9, lookPitch - e.movementY * k));
   });
@@ -708,7 +725,7 @@
       if (t.identifier === joyId) joyAt(t);
       const l = looks.get(t.identifier);
       if (l) {
-        const k = 0.006 / (zoomed && me && !isAir(me.type) ? ZOOM : 1);
+        const k = (0.006 * sens()) / (zoomed && me && !isAir(me.type) ? ZOOM : 1);
         lookYaw -= (t.clientX - l[0]) * k;
         lookPitch = Math.max(-1.2, Math.min(0.9, lookPitch - (t.clientY - l[1]) * k));
         looks.set(t.identifier, [t.clientX, t.clientY]);
@@ -944,13 +961,23 @@
 
   // ---------- Vòng lặp ----------
   let last = performance.now(), mapT = 0;
+  // máy đuối: hạ độ nét dần, nấc cuối tắt bóng đổ
+  const ratio = renderer.getPixelRatio();
+  const tune = NM.tuChinh(3, (l) => {
+    renderer.setPixelRatio(ratio * [1, 0.8, 0.62, 0.5][l]);
+    if (l === 2) sun.castShadow = false;
+    resize();
+  });
+  NM.chayNgam((dt) => { if (world && net?.host) step(dt); });
   function frame(t) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (t - last) / 1000);
+    const raw = (t - last) / 1000, dt = Math.min(0.05, raw);
     last = t;
+    tune(raw, playing);
     waves(t / 1000);
-    clouds.position.x = ((t / 1000) * 3) % 400;
+    clouds.position.x = Math.sin(t / 150000) * 400;
     if (world && (net || (playing && over === null))) step(dt);
+    if (!me && camera.fov !== 62) { camera.fov = 62; camera.updateProjectionMatrix(); $("ngam").hidden = true; } // chết lúc đang nhìn ống ngắm
     if (!me) { // màn chờ hoặc đang chọn lại: camera bay vòng quanh đảo
       const a = t / 14000;
       camera.position.set(Math.sin(a) * 900, 260, Math.cos(a) * 640);
@@ -1021,6 +1048,7 @@
         if (e.dead) continue;
       }
       e.vel.copy(e.pos).sub(before).divideScalar(dt || 1);
+      e.g.visible = !(e === me && zoomed && !isAir(e.type)); // ngắm: ẩn xe mình kẻo nòng che ống kính
       e.g.position.copy(e.pos);
       e.g.rotation.set(e.pitch, e.yaw, e.roll);
       if (e.turret) e.turret.rotation.y = angDiff(e.aimYaw, e.yaw);
@@ -1032,15 +1060,7 @@
     }
     ents = ents.filter((e) => !e.dead);
     stepShots(dt);
-    for (const f of fx) {
-      f.t += dt;
-      const k = f.t / f.life;
-      f.m.scale.setScalar(f.r * (0.35 + k));
-      f.m.position.y += f.rise * dt;
-      f.m.material.opacity = Math.max(0, 1 - k);
-      if (k >= 1) { scene.remove(f.m); f.m.material.dispose(); f.dead = true; }
-    }
-    fx = fx.filter((f) => !f.dead);
+    fx.step(dt);
     for (const d of debris) {
       d.t -= dt;
       d.v.y -= S.G * dt;
@@ -1048,9 +1068,11 @@
       d.m.rotation.x += d.spin * dt; d.m.rotation.z += d.spin * 0.7 * dt;
       const gh = ground(d.m.position.x, d.m.position.z);
       if (d.m.position.y < gh) { d.m.position.y = gh; d.v.multiplyScalar(0.3); d.v.y = Math.abs(d.v.y); d.spin *= 0.5; }
-      if (d.t <= 0) { scene.remove(d.m); d.dead = true; }
     }
-    debris = debris.filter((d) => !d.dead);
+    debris = debris.filter((d) => d.t > 0);
+    debris.forEach((d, i) => { d.m.updateMatrix(); shards.setMatrixAt(i, d.m.matrix); });
+    shards.count = debris.length;
+    shards.instanceMatrix.needsUpdate = true;
     for (const w of wrecks) {
       w.t -= dt;
       if (w.t > 60 && (w.smokeT -= dt) <= 0) { puff(w.pos.clone().add(V((Math.random() - 0.5) * 2, w.big ? 8 : 3, (Math.random() - 0.5) * 2)), w.big ? 5 : 2, Math.random() < 0.25 ? 0xff7a2a : 0x2f2d2b, 2.2, 5); w.smokeT = w.big ? 0.25 : 0.4; }
@@ -1071,13 +1093,15 @@
 
   // ---------- Mảnh văng, xác xe ----------
   const burnt = new T.MeshLambertMaterial({ color: 0x26221f }), debrisGeo = new T.BoxGeometry(1, 1, 1);
+  const shards = new T.InstancedMesh(debrisGeo, burnt, 160);
+  shards.count = 0; shards.frustumCulled = false;
+  scene.add(shards);
   let debris = [], wrecks = [];
   function shrapnel(p, n, size) {
-    for (let k = 0; k < n; k++) {
-      const m = new T.Mesh(debrisGeo, k % 3 ? burnt : M.metal);
+    for (let k = 0; k < n && debris.length < 160; k++) {
+      const m = new T.Object3D();
       m.scale.set(size * (0.3 + Math.random()), size * (0.2 + Math.random() * 0.5), size * (0.3 + Math.random()));
       m.position.copy(p);
-      scene.add(m);
       debris.push({ m, v: V((Math.random() - 0.5) * 26, 8 + Math.random() * 16, (Math.random() - 0.5) * 26), spin: 4 + Math.random() * 8, t: 2.2 + Math.random() });
     }
   }
@@ -1088,6 +1112,7 @@
     if (e.turret && !isBuilding(e.type)) { e.turret.rotation.z = 0.35; e.turret.position.y += 0.4; }
     if (isBuilding(e.type)) e.g.scale.y = 0.45;
     scene.add(e.g);
+    e.g.visible = true; // có thể đang ẩn vì ngắm
     wrecks.push({ g: e.g, pos: e.pos.clone(), t: 90, smokeT: 0, big: isBuilding(e.type) });
     while (wrecks.length > 24) scene.remove(wrecks.shift().g);
   }
@@ -1150,7 +1175,7 @@
       $("me-phu").textContent = st.join(" · ");
       $("tam").classList.toggle("san", me.cd <= 0);
     }
-    $("dem").textContent = "· Hạ " + kills;
+    $("dem").textContent = "Hạ " + kills;
     $("co").hidden = !flags.length;
     if (flags.length) $("co").innerHTML = flags.map((f) => `<b class="${["xanh", "trung", "do"][f.own + 1]}">${f.name}</b>`).join("");
     if (zoomed && me && !isAir(me.type) && (rangeT -= dt) <= 0) { rangeT = 0.15; $("ngam-cu").textContent = Math.round(aimPoint().distanceTo(me.pos)) + " m"; }
@@ -1216,8 +1241,10 @@
     $("kho-o").hidden = $("bd-o").hidden = $("cd-o").hidden = world || guest;
     $("bd-mo").hidden = world || guest;
     $("online").hidden = world || !!net || !SERVER;
+    $("bo").hidden = !world || dead;
+    $("bo").textContent = net ? "Rời phòng" : "Bỏ trận, chọn lại";
     $("vao").textContent = dead ? "Hồi sinh" : me ? "Tiếp tục" : world ? "Vào trận" : net?.host ? "Bắt đầu trận" : net ? "Vào trận" : "Đấu với máy";
-    $("chon-mo").textContent = dead ? "Bạn bị hạ. Chọn phương tiện để quay lại trận." : me ? "Đang tạm dừng" + (net ? " (trận online vẫn tiếp diễn)." : ".") : "Chọn phương tiện, cùng quân ta phá Sở chỉ huy của địch ở đầu kia hòn đảo.";
+    $("chon-mo").textContent = dead ? "Bạn bị hạ. Chọn phương tiện để quay lại trận." : me ? "Đang tạm dừng" + (net ? " (trận online vẫn tiếp diễn)." : ".") : "Chọn phương tiện, cùng quân ta phá Sở chỉ huy của địch ở đầu kia bản đồ.";
     if (dead) {
       const tick = () => {
         const left = Math.ceil(respawnAt - performance.now() / 1000);
@@ -1276,6 +1303,7 @@
       $("touch").hidden = true;
     }, 1500);
   }
+  $("bo").onclick = () => (net ? location.reload() : $("lai").onclick());
   $("lai").onclick = () => {
     $("ket").hidden = true;
     clearWorld();

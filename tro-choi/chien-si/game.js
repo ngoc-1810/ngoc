@@ -1,7 +1,7 @@
 // Chiến sĩ: góc nhìn thứ nhất, lẻn vào căn cứ địch đặt C4 phá 3 mục tiêu.
 // Lính địch nhìn (theo tư thế, áo nguỵ trang, bụi cỏ) và nghe (tiếng chân, tiếng súng, tiếng nổ). Bắn thì lộ vị trí.
 (() => {
-  const T = window.Pho3D, S = window.ChienSiSim, W = S.WEAPONS;
+  const T = window.Pho3D, S = window.ChienSiSim, W = S.WEAPONS, NM = window.NheMay;
   const $ = (id) => document.getElementById(id);
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const touch = matchMedia("(pointer: coarse)").matches, hi = !touch;
@@ -54,6 +54,8 @@
   // grid: cây, bụi, cỏ, đá theo ô 16 m để tìm nhanh. boxes: nhà, hàng rào, thùng (solid = chặn đi, opaque = chặn tầm nhìn và đạn).
   const CELL = 16;
   let group = null, grid = new Map(), boxes = [], targets = [], guards = [], level = 1, outfit = "rung", primary = "rifle";
+  let night = false, mission = "pha", dense = hi, towers = [], lamps = [], beams = [], boss = null, pow = null, docs = null;
+  const EXIT = V(S.START.x, 0, S.START.z);
   const cellKey = (x, z) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
   function addItem(it) { const k = cellKey(it.x, it.z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(it); }
   function* near(x, z) {
@@ -75,11 +77,13 @@
   function buildWorld(mapId) {
     S.setMap(mapId);
     if (group) { scene.remove(group); group.traverse((o) => o.geometry?.dispose()); }
-    group = new T.Group(); grid = new Map(); boxes = []; targets = []; seed = 7;
+    group = new T.Group(); grid = new Map(); boxes = []; targets = []; towers = []; lamps = []; beams = []; seed = 7;
     const info = S.map(), P = info.pal;
-    paintSky(info.sky, info.fog);
-    scene.fog.color.set(info.fog);
-    scene.fog.near = mapId === "rung" ? 60 : 120; scene.fog.far = mapId === "rung" ? 380 : 650;
+    paintSky(night ? 0x060b18 : info.sky, night ? 0x141d2c : info.fog);
+    scene.fog.color.set(night ? 0x141d2c : info.fog);
+    scene.fog.near = night ? 40 : mapId === "rung" ? 60 : 120; scene.fog.far = night ? 330 : mapId === "rung" ? 380 : 650;
+    hemi.intensity = night ? 0.5 : 1; hemi.color.set(night ? 0x7f9ac8 : 0xdcefff);
+    sun.intensity = night ? 0.6 : 2; sun.color.set(night ? 0xa9c0ff : 0xfff0d6);
     hemi.groundColor.set(info.snow ? 0xa8b4bf : 0x5d6b3a);
     // Mặt đất
     const segs = hi ? 220 : 150, g = new T.PlaneGeometry(800, 800, segs, segs).rotateX(-Math.PI / 2);
@@ -104,7 +108,7 @@
     // Cây, bụi, cỏ cao, đá
     const free = (x, z) => Math.max(Math.abs(x - S.BASE.x) - 88, Math.abs(z - S.BASE.z) - 78) > 0 && Math.hypot(x - S.START.x, z - S.START.z) > 12 && Math.abs(z - roadZ(x)) > 5 && Math.max(Math.abs(x), Math.abs(z)) < S.HALF - 5;
     function scatter(n, geos, ok, scale, kind, r) {
-      const k = Math.round(n * (hi ? 1 : 0.5));
+      const k = Math.round(n * (dense ? 1 : 0.5));
       if (!k) return;
       const meshes = geos.map(([geo, m]) => new T.InstancedMesh(geo, m, k)), M4 = new T.Matrix4(), q = new T.Quaternion(), sc = V();
       let n2 = 0;
@@ -131,13 +135,15 @@
     scatter(mapId === "cat" ? 260 : 140, [[new T.DodecahedronGeometry(1.6, 0), mat(P.rock, { flatShading: true })]], () => true, () => 0.6 + rnd() * 1.5, "rock", 1.4);
     buildBase();
     scene.add(group);
+    renderer.compile(scene, camera);
   }
   const roadZ = (x) => Math.sin(x * 0.011) * 25;
 
   // Căn cứ địch: hàng rào có cổng và lỗ thủng, nhà, tháp canh, 3 mục tiêu.
   const FX = 80, FZ = 70;
   function buildBase() {
-    const bx = S.BASE.x, bz = S.BASE.z, y0 = S.height(bx, bz);
+    const bx = S.BASE.x, bz = S.BASE.z, y0 = S.height(bx, bz), world = group;
+    group = new T.Group(); // gom cả căn cứ vào một nhóm để gộp lại, vẽ ít lần
     const wall = mat(0xd6cdb5), roof = mat(0x5f5a52), dark = mat(0x2e3236), metal = mat(0x8a9196), wood = mat(0x8a6a44), sand = mat(0xb9a57a), red = mat(0xb8342c), olive = mat(0x5c6a3c);
     // hàng rào lưới: chặn đi, không chặn tầm nhìn. Cổng tây ở z ∈ [−6, 6], lỗ thủng phía nam và phía bắc.
     const fenceMat = new T.MeshLambertMaterial({ color: 0x9aa0a4, transparent: true, opacity: 0.55, side: T.DoubleSide });
@@ -184,13 +190,24 @@
       group.add(g);
       for (const [a, b] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]]) solid(x + a, y0, z + b, 0.4, 6, 0.4, true);
       solid(x, y0 + 5.8, z, 3.6, 0.4, 3.6, true);
+      for (let k = 0; k < 9; k++) g.add(box(0.7, 0.07, 0.07, metal, 0, 0.5 + k * 0.65, 1.6)); // thang
+      towers.push(V(x, y0, z));
+    }
+    // ban đêm: 3 cột đèn trong căn cứ, đứng gần là sáng như ban ngày
+    if (night) for (const [x, z] of [[-62, 0], [5, -5], [44, 20]]) {
+      const bulb = new T.Mesh(new T.SphereGeometry(0.3, 8, 6), new T.MeshBasicMaterial({ color: 0xffe6a8 })), l = new T.PointLight(0xffd890, 60, 28, 1.4);
+      bulb.position.set(bx + x, y0 + 5.2, bz + z); l.position.copy(bulb.position);
+      group.add(bulb, l, box(0.15, 5, 0.15, metal, bx + x, y0 + 2.5, bz + z));
+      lamps.push(V(bx + x, y0, bz + z));
     }
     // mục tiêu
     const target = (name, x, z, make) => {
       const g = make();
       g.position.set(x, y0, z);
       g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = hi; } });
-      group.add(g);
+      const dish = g.getObjectByName("dish");
+      if (dish) NM.gop(T, dish);
+      world.add(NM.gop(T, g, [dish]));
       solid(x, y0, z, 7, 4, 7, true);
       targets.push({ name, pos: V(x, y0 + 1.5, z), g, alive: true });
     };
@@ -216,6 +233,8 @@
       g.add(box(6.4, 0.25, 0.25, red, 0, 2.4, -2.2));
       return g;
     });
+    world.add(NM.gop(T, group));
+    group = world;
   }
 
   // Tầm nhìn từ a tới b có bị chắn không (đất, nhà, tán cây, bụi khi đường nhìn thấp).
@@ -321,23 +340,28 @@
   }
 
   // ---------- Hiệu ứng ----------
-  let fx = [], tracers = [];
-  const ball = new T.IcosahedronGeometry(1, 1);
-  function puff(p, r, color, life, rise = 0) {
-    const m = new T.Mesh(ball, new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false }));
-    m.position.copy(p);
-    scene.add(m);
-    fx.push({ m, t: 0, life, r, rise });
-  }
-  function tracer(a, b, color = 0xffe08a) {
-    const g = new T.BufferGeometry().setFromPoints([a, b]), l = new T.Line(g, new T.LineBasicMaterial({ color, transparent: true }));
+  let tracers = [];
+  const fx = NM.khoi(T, scene, hi ? 260 : 130), puff = fx.add, tracerMat = new T.LineBasicMaterial({ color: 0xffe08a, transparent: true });
+  function tracer(a, b) {
+    const g = new T.BufferGeometry().setFromPoints([a, b]), l = new T.Line(g, tracerMat);
     scene.add(l);
     tracers.push({ l, t: 0.07 });
   }
 
   // ---------- Lính địch ----------
-  const SKIN = mat(0xd5a173), UNI = mat(0x6d5c3c), HELM = mat(0x3d4a2c), GUN = mat(0x26292b), BOOT = mat(0x2a241c);
-  function soldierMesh() {
+  const SKIN = mat(0xd5a173), GUARD_UNI = mat(0x6d5c3c), HELM = mat(0x3d4a2c), GUN = mat(0x26292b), BOOT = mat(0x2a241c);
+  const moulds = new Map(); // mỗi kiểu lính dựng và gộp một lần rồi nhân bản
+  function soldierMesh(uni = GUARD_UNI, cap = HELM, armed = true) {
+    const key = uni.color.getHex() + "|" + cap.color.getHex() + armed;
+    if (!moulds.has(key)) {
+      const m = makeSoldier(uni, cap, armed);
+      for (const l of m.legs) { l.name = "chan"; NM.gop(T, l); }
+      moulds.set(key, NM.gop(T, m.g, m.legs));
+    }
+    const g = moulds.get(key).clone();
+    return { g, legs: g.children.filter((o) => o.name === "chan") };
+  }
+  function makeSoldier(UNI, cap, armed) {
     const g = new T.Group(), legs = [];
     for (const x of [-0.13, 0.13]) {
       const l = new T.Group(); l.position.set(x, 0.85, 0);
@@ -346,16 +370,16 @@
     }
     g.add(box(0.5, 0.62, 0.3, UNI, 0, 1.18, 0), box(0.52, 0.12, 0.32, mat(0x4a3e28), 0, 0.88, 0));
     const head = new T.Mesh(new T.SphereGeometry(0.17, 12, 8), SKIN); head.position.y = 1.62; head.castShadow = hi; g.add(head);
-    const helm = new T.Mesh(new T.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), HELM); helm.position.y = 1.66; g.add(helm);
+    const helm = new T.Mesh(new T.SphereGeometry(0.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), cap); helm.position.y = 1.66; g.add(helm);
     g.add(box(0.14, 0.5, 0.14, UNI, -0.3, 1.2, -0.1), box(0.14, 0.5, 0.14, UNI, 0.3, 1.2, -0.15));
-    g.add(box(0.08, 0.12, 0.9, GUN, 0.18, 1.2, -0.45), box(0.06, 0.18, 0.1, GUN, 0.18, 1.08, -0.3));
-    g.add(box(0.5, 0.06, 0.06, mat(0xb8342c), 0, 1.38, 0.0).translateX(-0.25).translateZ(-0.16)); // băng tay đỏ phía trước
+    if (armed) g.add(box(0.08, 0.12, 0.9, GUN, 0.18, 1.2, -0.45), box(0.06, 0.18, 0.1, GUN, 0.18, 1.08, -0.3));
+    if (UNI === GUARD_UNI && cap === HELM) g.add(box(0.5, 0.06, 0.06, mat(0xb8342c), 0, 1.38, 0.0).translateX(-0.25).translateZ(-0.16)); // băng tay đỏ phía trước
     return { g, legs };
   }
   function addGuard(x, z, path, opt = {}) {
-    const { g, legs } = soldierMesh(), y = opt.tower ? S.height(x, z) + 6.15 : S.height(x, z);
+    const { g, legs } = opt.boss ? soldierMesh(GUARD_UNI, mat(0xc02626)) : soldierMesh(), y = opt.tower ? S.height(x, z) + 6.15 : S.height(x, z);
     const e = { pos: V(x, y, z), yaw: opt.yaw ?? yawOf(-1, 0), g, legs, path: path || [V(x, 0, z)], wp: 0, tower: !!opt.tower, post: !!opt.post, state: "patrol", hp: 100, alive: true,
-      meter: 0, interest: null, lastKnown: null, t: Math.random() * 10, wait: 0, senseT: Math.random() * 0.1, shootCd: 1.5, burst: 0, stepT: 0, anim: 0, careful: false, marked: 0, fall: 0, sees: false, speed: 0, baseYaw: opt.yaw ?? 0 };
+      meter: 0, interest: null, lastKnown: null, t: Math.random() * 10, wait: 0, senseT: Math.random() * 0.1, shootCd: 1.5, burst: 0, stepT: 0, anim: 0, careful: false, marked: 0, fall: 0, target: P, sees: false, speed: 0, baseYaw: opt.yaw ?? 0 };
     g.position.copy(e.pos);
     group.add(g);
     guards.push(e);
@@ -382,35 +406,89 @@
       addGuard(bx - 20, bz + 62, [P(-20, 62), P(25, 63)]);
       addGuard(0, -80, [V(0, 0, -80), V(40, 0, -50), V(-30, 0, -40)]);
     }
+    boss = pow = docs = null;
+    const y0 = S.height(bx, bz);
+    if (mission === "am-sat") boss = addGuard(bx + 38, bz - 18, [P(38, -18), P(0, 28), P(-35, -4)], { boss: true });
+    if (mission === "cuu") {
+      const m = soldierMesh(mat(0xd98032), mat(0x2a1d14), false);
+      group.add(m.g);
+      pow = { ...m, pos: V(bx + 8, y0, bz + 24), yaw: 0, eye: 1.05, stance: "ngoi", move: "dung", outfit: "da", hp: 100, leader: null, anim: 0, speed: 0, stepT: 0 };
+      for (const [a, b] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) group.add(box(0.12, 2.4, 0.12, BOOT, bx + 8 + a, y0 + 1.2, bz + 24 + b));
+      group.add(box(2.9, 0.12, 2.9, BOOT, bx + 8, y0 + 2.4, bz + 24));
+      addGuard(bx + 8, bz + 19, null, { post: true, yaw: yawOf(0, -1) });
+    }
+    if (mission === "tai-lieu") {
+      docs = { pos: V(bx + 52, y0, bz + 5), by: null, m: box(0.55, 0.38, 0.14, mat(0x8a2f1d), bx + 52, y0 + 1.1, bz + 5) };
+      group.add(docs.m, box(1.5, 0.9, 0.8, BOOT, bx + 52, y0 + 0.45, bz + 5));
+      addGuard(bx + 47, bz + 8, null, { post: true, yaw: yawOf(-1, 0.4) });
+    }
+    if (night) for (const g of guards) if (g.tower) {
+      const L = S.BEAM.len, geo = new T.ConeGeometry(L * Math.tan(S.BEAM.half), L, 24, 6, true).translate(0, -L / 2, 0), gp = geo.attributes.position, col = [];
+      for (let i = 0; i < gp.count; i++) { const k = (1 + gp.getY(i) / L) ** 1.5; col.push(k, k * 0.95, k * 0.78); } // sáng ở đèn, tắt dần về cuối chùm
+      geo.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+      const cone = new T.Mesh(geo.rotateX(Math.PI / 2), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending, fog: false }));
+      cone.rotation.order = "YXZ";
+      group.add(cone);
+      const light = hi ? new T.SpotLight(0xfff2c8, 900, L * 1.3, S.BEAM.half, 0.35, 1.3) : null; // máy yếu: chỉ vẽ chùm sáng, không tính đèn thật
+      if (light) group.add(light, light.target);
+      beams.push({ g, cone, light });
+    }
+  }
+  function updateBeams() {
+    for (const b of beams) {
+      const on = b.g.alive, e = eye(b.g);
+      b.cone.visible = on; if (b.light) b.light.visible = on;
+      b.cone.position.copy(e); b.cone.rotation.set(S.BEAM.pitch, b.g.yaw, 0);
+      if (b.light) { b.light.position.copy(e); b.light.target.position.copy(e).add(V(...S.beamDir(b.g.yaw)).multiplyScalar(30)); }
+    }
+  }
+  // Người ở chỗ sáng: trong chùm đèn pha hoặc gần cột đèn.
+  function isLit(a) {
+    const p = actorPoint(a);
+    if (lamps.some((l) => Math.hypot(l.x - p.x, l.z - p.z) < 13)) return true;
+    return beams.some(({ g }) => { const e = eye(g); return g.alive && S.inBeam(e.x, e.y, e.z, g.yaw, p.x, p.y, p.z) && los(e, p); });
   }
 
   // ---------- Trạng thái trận ----------
   let playing = false, started = false, over = null, now = 0, alarm = false, alarmT = -99, alarms = 0, kills = 0, startT = 0;
   let shots = [], nades = [], c4s = [], bodies = [];
-  const P = { pos: V(), yaw: 0, pitch: 0, stance: "dung", eye: 1.62, hp: 100, st: { v: 100, rest: 0, winded: false }, br: { v: 100, tired: false }, slow: false, weapon: "rifle", ammo: {}, counts: {}, cd: 0, reloadT: 0, aiming: false, hurtT: -99, stepAcc: 0, move: "dung", moving: false, bob: 0, swing: 0, sway: [0, 0], breathT: 0 };
+  const P = { pos: V(), yaw: 0, pitch: 0, stance: "dung", eye: 1.62, hp: 100, st: { v: 100, rest: 0, winded: false }, br: { v: 100, tired: false }, slow: false, weapon: "rifle", ammo: {}, counts: {}, cd: 0, reloadT: 0, aiming: false, hurtT: -99, stepAcc: 0, move: "dung", moving: false, bob: 0, swing: 0, sway: [0, 0], breathT: 0, up: null, drag: null, respawnAt: 0 };
+  const mates = new Map(); // đồng đội online: id → người
+  const isHost = () => !net || net.host;
+  const actors = () => [P, ...mates.values()].filter((a) => a.hp > 0);
+  const actorPoint = (a) => a.pos.clone().setY(a.pos.y + Math.max(0.3, a.eye - 0.15));
   const SLOTS = () => [primary, "pistol", "knife", "grenade", "c4", "binoc"];
   const LEVEL_VIS = [0.8, 1, 1.2], DMG = [8, 11, 14];
 
-  function newMission() {
-    level = Number($("kho").value);
-    buildWorld($("ban-do").value);
+  function newMission(cfg = { m: $("ban-do").value, k: Number($("kho").value), nv: $("nv").value, dem: $("gio").value === "dem", day: hi }) {
+    level = cfg.k; mission = cfg.nv; night = cfg.dem; dense = cfg.day;
+    if (net?.host) { net.cfg = cfg; netSend({ t: "start", ...cfg }); }
+    buildWorld(cfg.m);
     spawnGuards();
-    shots = []; nades = []; for (const c of c4s) scene.remove(c.m); c4s = []; bodies = [];
-    for (const f of fx) scene.remove(f.m); fx = [];
+    EXIT.y = S.height(EXIT.x, EXIT.z);
+    nvg = false; vang = [];
+    for (const m of mates.values()) Object.assign(m, { drag: null, nades: W.grenade.count, c4: W.c4.count });
+    shots = []; for (const n of nades) scene.remove(n.m); nades = []; for (const c of c4s) scene.remove(c.m); c4s = []; bodies = [];
+    fx.clear();
     alarm = false; alarms = 0; kills = 0; over = null; now = 0; startT = 0;
-    Object.assign(P, { pos: V(S.START.x, 0, S.START.z), yaw: yawOf(1, 0), pitch: 0, stance: "dung", eye: 1.62, hp: 100, st: { v: 100, rest: 0, winded: false }, br: { v: 100, tired: false }, slow: false, weapon: primary, cd: 0, reloadT: 0, aiming: false, hurtT: -99 });
+    started = true;
+    revive();
+    say({ pha: "Nhiệm vụ: lẻn vào căn cứ phía đông, đặt C4 phá 3 mục tiêu.", "am-sat": "Nhiệm vụ: hạ chỉ huy đội mũ đỏ rồi quay về điểm rút.", cuu: "Nhiệm vụ: cởi trói tù binh rồi dẫn về điểm rút.", "tai-lieu": "Nhiệm vụ: lấy tài liệu mật rồi quay về điểm rút." }[mission]);
+  }
+  function revive() {
+    Object.assign(P, { id: net ? net.id : 0, pos: V(S.START.x, 0, S.START.z + (net ? net.id * 1.5 : 0)), yaw: yawOf(1, 0), pitch: 0, stance: "dung", eye: 1.62, hp: 100, st: { v: 100, rest: 0, winded: false }, br: { v: 100, tired: false }, slow: false, weapon: primary, cd: 0, reloadT: 0, aiming: false, hurtT: -99, up: null, drag: null, respawnAt: 0 });
     P.ammo = {};
     for (const k of ["rifle", "sniper", "pistol"]) P.ammo[k] = { mag: W[k].ammo, res: W[k].reserve };
     P.counts = { grenade: W.grenade.count, c4: W.c4.count };
     P.pos.y = S.height(P.pos.x, P.pos.z);
     setWeapon(primary);
-    started = true;
-    say("Nhiệm vụ: lẻn vào căn cứ phía đông, đặt C4 phá 3 mục tiêu.");
   }
 
   // ---------- Vũ khí trên tay ----------
   const view = new T.Group();
   camera.add(view);
+  const flash = new T.Mesh(new T.ConeGeometry(0.05, 0.16, 6).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9, fog: false }));
+  flash.visible = false;
   const sleeve = mat(0x4f6b35), glove = mat(0x2b2b28);
   function viewModel(w) {
     view.clear();
@@ -427,6 +505,7 @@
     g.scale.setScalar(0.6);
     g.position.set(0.2, -0.2, -0.42);
     g.name = "gun";
+    flash.position.set(0, 0.02, w === "sniper" ? -1.25 : -0.92); g.add(flash);
     view.add(g);
     view.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.renderOrder = 5; } });
   }
@@ -440,7 +519,7 @@
   // ---------- Tiếng động và bị phát hiện ----------
   // Lính trong bán kính nghe thấy: tiếng súng gần thì báo động, xa hơn hay tiếng chân thì nghi ngờ và đi kiểm tra.
   function hear(pos, radius, kind) {
-    if (!radius) return;
+    if (!radius || !isHost()) return;
     for (const g of guards) {
       if (!g.alive) continue;
       const d = g.pos.distanceTo(pos);
@@ -454,38 +533,42 @@
   function setAlert(g, pos, spread = true) {
     const was = g.state === "alert";
     g.state = "alert"; g.meter = 1; g.lastKnown = pos.clone(); g.t = 0; g.careful = true;
-    if (!alarm) { alarm = true; alarms++; say("Bạn đã bị phát hiện!"); siren(); }
+    if (!alarm) { alarm = true; alarms++; sayAll("Bạn đã bị phát hiện!"); siren(); }
     alarmT = now;
     if (!spread || was) return;
     for (const o of guards) if (o !== g && o.alive && o.state !== "alert" && o.pos.distanceTo(g.pos) < 70) { o.state = "alert"; o.meter = 1; o.lastKnown = pos.clone(); o.careful = true; o.t = 0; }
   }
   const eye = (g) => g.pos.clone().setY(g.pos.y + 1.6);
-  const playerPoint = () => P.pos.clone().setY(P.pos.y + Math.max(0.3, P.eye - 0.15));
   function sense(g, dt) {
     g.sees = false;
-    const e = eye(g), pp = playerPoint(), d = e.distanceTo(pp);
-    const range = S.seeRange(P.stance, P.move, outfit, coverAt(P.pos.x, P.pos.z, P.stance), g.careful || alarm) * LEVEL_VIS[level] * (g.tower ? 1.15 : 1);
-    if (d < Math.max(range, 3)) {
+    const e = eye(g);
+    let best = 0;
+    for (const a of pow?.leader ? [...actors(), pow] : actors()) {
+      const pp = actorPoint(a), d = e.distanceTo(pp);
+      let range = S.seeRange(a.stance, a.move, a.outfit || outfit, a.up ? 0.8 : coverAt(a.pos.x, a.pos.z, a.stance), g.careful || alarm) * LEVEL_VIS[level] * (g.tower ? 1.15 : 1);
+      if (d >= Math.max(range, 3)) continue;
+      if (night) range = S.nightRange(range, isLit(a));
+      if (d >= Math.max(range, 3)) continue;
       const to = yawOf(pp.x - e.x, pp.z - e.z), off = Math.abs(angDiff(to, g.yaw));
-      const close = d < 2.6 && !(P.stance === "nam" && P.move === "dung");
-      if ((off < 1.05 || (off < 1.5 && d < range * 0.6) || close) && los(e, pp)) {
-        g.sees = true;
-        g.meter += (close ? 1.4 : S.seeRate(d, range, off > 1.05)) * dt;
-        g.seenPos = P.pos.clone();
-      }
+      const close = d < 2.6 && !(a.stance === "nam" && a.move === "dung");
+      if (!(off < 1.05 || (off < 1.5 && d < range * 0.6) || close) || !los(e, pp)) continue;
+      const rate = close ? 1.4 : S.seeRate(d, range, off > 1.05);
+      if (rate > best) { best = rate; g.target = a; }
     }
+    if (best) { g.sees = true; g.meter += best * dt; }
     if (!g.sees && g.state !== "alert") g.meter = Math.max(0, g.meter - 0.1 * dt);
-    if (g.meter >= 1 && g.sees) setAlert(g, P.pos);
-    else if (g.sees && g.meter > 0.3 && g.state === "patrol") { g.state = "suspicious"; g.interest = P.pos.clone(); g.wait = 1.2; }
-    if (g.sees && g.state === "suspicious") g.interest = P.pos.clone();
-    if (g.sees && g.state === "alert") { g.lastKnown = P.pos.clone(); g.t = 0; }
+    if (g.meter >= 1 && g.sees) setAlert(g, g.target.pos);
+    else if (g.sees && g.meter > 0.3 && g.state === "patrol") { g.state = "suspicious"; g.interest = g.target.pos.clone(); g.wait = 1.2; }
+    if (g.sees && g.state === "suspicious") g.interest = g.target.pos.clone();
+    if (g.sees && g.state === "alert") { g.lastKnown = g.target.pos.clone(); g.t = 0; }
     // thấy xác đồng đội
     for (const b of bodies) {
       if (b.found) continue;
       const bp = b.pos.clone().setY(b.pos.y + 0.3), bd = e.distanceTo(bp);
-      if (bd < 40 && Math.abs(angDiff(yawOf(bp.x - e.x, bp.z - e.z), g.yaw)) < 1 && los(e, bp)) {
+      if (bd > 6 && coverAt(bp.x, bp.z, "nam") < 1) continue; // xác giấu trong bụi, cỏ
+      if (bd < (night ? 20 : 40) && Math.abs(angDiff(yawOf(bp.x - e.x, bp.z - e.z), g.yaw)) < 1 && los(e, bp)) {
         b.found = true;
-        say("Lính địch phát hiện xác đồng đội!");
+        sayAll("Lính địch phát hiện xác đồng đội!");
         setAlert(g, b.pos);
         for (const o of guards) o.careful = true;
       }
@@ -507,24 +590,33 @@
   const face = (g, p, dt, rate = 3.5) => { g.yaw += clamp(angDiff(yawOf(p.x - g.pos.x, p.z - g.pos.z), g.yaw), -rate * dt, rate * dt); };
   function guardShoot(g, dt) {
     if ((g.shootCd -= dt) > 0) return;
-    const from = eye(g).add(V(0, -0.35, 0)), pp = playerPoint(), d = from.distanceTo(pp);
-    if (d > 160) return;
-    const hit = Math.random() < S.hitChance(d, P.stance, P.moving, level);
+    const a = g.target, from = eye(g).add(V(0, -0.35, 0)), pp = actorPoint(a), d = from.distanceTo(pp);
+    if (d > 160 || a === pow || a.hp <= 0) return;
+    const hit = Math.random() < S.hitChance(d, a.stance, a.move !== "dung", level);
     const end = hit ? pp.clone() : pp.clone().add(V((Math.random() - 0.5) * 3, (Math.random() - 0.3) * 2, (Math.random() - 0.5) * 3));
     tracer(from.clone().add(V(-Math.sin(g.yaw) * 0.9, 0, -Math.cos(g.yaw) * 0.9)), end);
     puff(from.clone().add(V(-Math.sin(g.yaw) * 1, 0, -Math.cos(g.yaw) * 1)), 0.15, 0xffd27a, 0.06);
     play("shot", from, 0.8);
-    if (hit) hurt(DMG[level] * (0.8 + Math.random() * 0.4));
+    cast(["tr", ...xyz(from), ...xyz(end)]);
+    if (hit) hurtActor(a, DMG[level] * (0.8 + Math.random() * 0.4));
     if (++g.burst >= 4) { g.burst = 0; g.shootCd = 1.2 + Math.random(); } else g.shootCd = 0.3 + Math.random() * 0.35;
   }
   function updateGuard(g, dt) {
+    if (g.marked && g.marked < now) g.marked = 0;
+    if (!isHost() && g.to) { // khách: trượt mượt tới vị trí chủ phòng gửi
+      const k = Math.min(1, dt * 10);
+      g.pos.lerp(g.to.pos, k); g.yaw += angDiff(g.to.yaw, g.yaw) * k;
+      if (g.alive) return walkAnim(g, dt);
+    }
     if (!g.alive) {
-      if (g.fall < 1) { g.fall = Math.min(1, g.fall + dt * 2.5); g.g.rotation.x = -g.fall * Math.PI / 2; g.g.position.y = g.pos.y + 0.15 * g.fall; }
+      g.fall = Math.min(1, g.fall + dt * 2.5);
+      g.g.rotation.set(-g.fall * Math.PI / 2, g.yaw, 0);
+      g.g.position.set(g.pos.x, g.pos.y + 0.15 * g.fall, g.pos.z);
       return;
     }
+    if (!isHost()) return;
     g.t += dt;
     if ((g.senseT -= dt) <= 0) { sense(g, 0.1); g.senseT = 0.1; }
-    if (g.marked && g.marked < now) g.marked = 0;
     g.speed = 0;
     if (g.state === "patrol") {
       if (g.tower || g.post || g.path.length === 1) { g.yaw = g.baseYaw + Math.sin(g.t * 0.35) * (g.tower ? 1.3 : 0.8); if (!g.tower && !g.post) walk(g, g.path[0], 1.5, dt); }
@@ -538,7 +630,7 @@
         if (g.look > 5) { g.look = 0; g.state = "patrol"; g.meter = Math.min(g.meter, 0.2); }
       }
     } else if (g.state === "alert") {
-      if (g.sees) { face(g, P.pos, dt, 4); guardShoot(g, dt); }
+      if (g.sees) { face(g, g.target.pos, dt, 4); guardShoot(g, dt); }
       else if (!g.tower) {
         if (walk(g, g.lastKnown, 3.4, dt) && g.t > 6) { g.state = "search"; g.t = 0; g.searchTo = null; }
       } else if (g.t > 10) { g.state = "search"; g.t = 0; }
@@ -549,7 +641,10 @@
       } else g.yaw += dt * 0.8;
       if (g.t > 25) { g.state = "patrol"; g.meter = 0; }
     }
-    // tiếng chân và dáng đi
+    walkAnim(g, dt);
+  }
+  // tiếng chân và dáng đi
+  function walkAnim(g, dt) {
     if (g.speed > 0) {
       g.anim += dt * g.speed * 3.2;
       g.stepT += g.speed * dt;
@@ -563,27 +658,40 @@
   function killGuard(g, how) {
     g.alive = false; g.hp = 0; kills++;
     g.g.rotation.order = "YXZ";
-    bodies.push({ pos: g.pos.clone(), found: false });
-    say(how);
+    bodies.push({ pos: g.pos, found: false });
+    sayAll(how);
   }
-  function hitGuard(g, dmg, how) {
+  function hitGuard(g, dmg, how, by = P) {
     g.hp -= dmg;
+    if (by === P) hitMark(g.hp <= 0); else netSend({ t: "hit", to: by.id, k: g.hp <= 0 });
     play("hit", g.pos, 0.6);
     puff(g.pos.clone().setY(g.pos.y + 1.2), 0.25, 0x8a1c1c, 0.3);
     if (g.hp <= 0) killGuard(g, how);
-    else setAlert(g, P.pos);
+    else setAlert(g, by.pos);
+  }
+  function hitMark(kill) { // dấu X ở tâm ngắm khi bắn trúng, đỏ khi hạ được
+    const el = $("trung");
+    el.className = ""; void el.offsetWidth; el.className = kill ? "ha" : "co";
+  }
+  function hurtActor(a, n) {
+    if (a === P) return hurt(n);
+    a.hp -= n;
+    netSend({ t: "hurt", to: a.id, n: Math.round(n) });
   }
 
   // ---------- Người chơi ----------
   function hurt(n) {
-    if (over !== null) return;
+    if (over !== null || P.hp <= 0) return;
     P.hp -= n; P.hurtT = now;
     document.body.classList.remove("dau"); void document.body.offsetWidth; document.body.classList.add("dau");
-    if (P.hp <= 0) end(false);
+    if (P.hp > 0) return;
+    if (!net) return end(false);
+    P.hp = 0; P.stance = "nam"; P.move = "dung"; P.moving = P.aiming = false; P.up = null; P.respawnAt = now + 12;
+    say("Bạn đã hi sinh. Hồi sinh sau 12 giây nếu đồng đội còn sống.");
   }
   function fire() {
     const w = W[P.weapon];
-    if (P.cd > 0 || P.reloadT > 0) return;
+    if (P.cd > 0 || P.reloadT > 0 || P.hp <= 0) return;
     if (w.loai === "sung") {
       const a = P.ammo[P.weapon];
       if (a.mag <= 0) { play("click"); if (a.res > 0) reload(); P.cd = 0.3; return; }
@@ -592,8 +700,10 @@
       camera.getWorldDirection(dir);
       dir.x += (Math.random() - 0.5) * spread * 2; dir.y += (Math.random() - 0.5) * spread * 2; dir.z += (Math.random() - 0.5) * spread * 2;
       dir.normalize();
-      shots.push({ p: camera.position.clone(), v: dir.multiplyScalar(w.v), w, life: 2.5 });
-      P.pitch += w.kick * (P.aiming ? 0.6 : 1); P.kickT = 0.08;
+      shots.push({ p: camera.position.clone(), v: dir.multiplyScalar(w.v), w, life: 2.5, by: P });
+      if (!isHost()) netSend({ t: "shot", w: P.weapon, p: xyz(camera.position), v: xyz(dir) });
+      cast(["snd", P.weapon, ...xyz(P.pos), 0]);
+      P.pitch += w.kick * (P.aiming ? 0.6 : 1); P.kickT = 0.06;
       play(P.weapon === "pistol" ? "pistol" : P.weapon === "sniper" ? "sniper" : "shot", null, P.weapon === "pistol" ? 1 : 0.7);
       const heard = guards.some((g) => g.alive && g.pos.distanceTo(P.pos) < w.noise * 0.5);
       hear(P.pos, w.noise, "shot");
@@ -602,19 +712,22 @@
     } else if (w.loai === "dao") {
       P.cd = 0.6; P.swing = 0.3;
       play("knife");
-      const f = V(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
-      for (const g of guards) {
-        if (!g.alive) continue;
-        const d = V(g.pos.x - P.pos.x, 0, g.pos.z - P.pos.z), dist = d.length();
-        if (dist > 2.4 || Math.abs(g.pos.y - P.pos.y) > 1.5 || d.normalize().dot(f) < 0.6) continue;
-        const gf = V(-Math.sin(g.yaw), 0, -Math.cos(g.yaw)), behind = gf.dot(d) > 0.3; // địch quay lưng về phía mình
-        if (behind || g.state !== "alert") { killGuard(g, behind ? "Hạ gục bằng dao từ phía sau" : "Hạ gục bằng dao"); }
-        else hitGuard(g, 45, "Hạ gục bằng dao");
-        break;
-      }
+      if (isHost()) stab(P); else netSend({ t: "knife" });
     } else if (w.loai === "nem") throwNade();
     else if (w.loai === "bom") placeC4();
     else if (w.loai === "nhom" && P.aiming) markEnemies();
+  }
+  function stab(a) {
+    const f = V(-Math.sin(a.yaw), 0, -Math.cos(a.yaw));
+    for (const g of guards) {
+      if (!g.alive) continue;
+      const d = V(g.pos.x - a.pos.x, 0, g.pos.z - a.pos.z), dist = d.length();
+      if (dist > 2.4 || Math.abs(g.pos.y - a.pos.y) > 1.5 || d.normalize().dot(f) < 0.6) continue;
+      const gf = V(-Math.sin(g.yaw), 0, -Math.cos(g.yaw)), behind = gf.dot(d) > 0.3; // địch quay lưng về phía mình
+      if (behind || g.state !== "alert") { killGuard(g, behind ? "Hạ gục bằng dao từ phía sau" : "Hạ gục bằng dao"); }
+      else hitGuard(g, 45, "Hạ gục bằng dao", a);
+      return;
+    }
   }
   function reload() {
     const w = W[P.weapon], a = P.ammo[P.weapon];
@@ -627,29 +740,44 @@
     if (P.counts.grenade <= 0) return say("Hết lựu đạn");
     P.counts.grenade--; P.cd = 0.8;
     const d = V(); camera.getWorldDirection(d);
-    const m = new T.Mesh(new T.SphereGeometry(0.09, 8, 6), mat(0x4b5a32));
-    m.position.copy(camera.position);
-    scene.add(m);
-    nades.push({ p: camera.position.clone().add(d.clone().multiplyScalar(0.5)), v: d.multiplyScalar(19).add(V(0, 4, 0)), fuse: 3.2, m });
+    const p = camera.position.clone().add(d.clone().multiplyScalar(0.5)), v = d.multiplyScalar(19).add(V(0, 4, 0));
+    addNade(p, v);
+    if (!isHost()) netSend({ t: "nade", p: xyz(p), v: xyz(v) }); // shortcut: người chơi khác chỉ thấy vụ nổ, không thấy quả lựu đạn đang bay
     if (P.weapon === "grenade" && P.counts.grenade === 0) setWeapon(primary);
   }
-  function placeC4() {
-    if (P.counts.c4 <= 0) return say("Hết bom C4");
-    P.counts.c4--; P.cd = 0.8;
-    const m = new T.Group();
-    m.add(box(0.5, 0.18, 0.32, mat(0xc7b98a)), box(0.1, 0.05, 0.1, mat(0xd02020), 0.12, 0.12, 0));
-    const p = P.pos.clone().add(V(-Math.sin(P.yaw) * 0.8, 0, -Math.cos(P.yaw) * 0.8));
-    p.y = S.height(p.x, p.z) + 0.09;
+  function addNade(p, v) {
+    const m = new T.Mesh(new T.SphereGeometry(0.09, 8, 6), mat(0x4b5a32));
     m.position.copy(p);
     scene.add(m);
-    c4s.push({ p, m });
+    nades.push({ p, v, fuse: 3.2, m });
+  }
+  function addC4(p, by) {
+    const m = new T.Group();
+    m.add(box(0.5, 0.18, 0.32, mat(0xc7b98a)), box(0.1, 0.05, 0.1, mat(0xd02020), 0.12, 0.12, 0));
+    m.position.copy(p);
+    scene.add(m);
+    c4s.push({ p, m, by });
+  }
+  function c4Spot(a) {
+    const p = a.pos.clone().add(V(-Math.sin(a.yaw) * 0.8, 0, -Math.cos(a.yaw) * 0.8));
+    return p.setY(S.height(p.x, p.z) + 0.09);
+  }
+  function placeC4() {
+    if (P.hp <= 0) return;
+    if (P.counts.c4 <= 0) return say("Hết bom C4");
+    P.counts.c4--; P.cd = 0.8;
+    const p = c4Spot(P);
+    if (isHost()) addC4(p, P.id); else netSend({ t: "c4" });
     const near1 = targets.find((t) => t.alive && t.pos.distanceTo(p) < 9);
     say(near1 ? "Đã đặt C4 cạnh " + near1.name + ". Ra xa rồi bấm G để kích nổ." : "Đã đặt C4. Bấm G để kích nổ.");
   }
   function detonate() {
-    if (!c4s.length) return;
-    for (const c of c4s) { scene.remove(c.m); explode(c.p, 11, true); }
-    c4s = [];
+    if (isHost()) blast(P.id); else netSend({ t: "det" });
+  }
+  function blast(id) { // mỗi người chỉ kích nổ C4 của mình
+    const mine = c4s.filter((c) => c.by === id);
+    c4s = c4s.filter((c) => c.by !== id);
+    for (const c of mine) { scene.remove(c.m); explode(c.p, 11, true); }
   }
   function markEnemies() {
     const f = V(); camera.getWorldDirection(f);
@@ -661,19 +789,22 @@
     }
     if (n) say("Đã đánh dấu " + n + " lính địch");
   }
-  function explode(p, r, c4) {
+  function boomFx(p, r) {
     puff(p.clone().setY(p.y + 1), r * 0.6, 0xffb13a, 0.45);
     puff(p.clone().setY(p.y + 1), r * 0.35, 0xfff0a0, 0.25);
     for (let k = 0; k < 5; k++) puff(p.clone().add(V((Math.random() - 0.5) * r * 0.6, 1 + Math.random() * 2, (Math.random() - 0.5) * r * 0.6)), r * 0.4, 0x4a4743, 2 + Math.random(), 4);
     play("boom", p, 1);
+  }
+  function explode(p, r, c4) {
+    boomFx(p, r);
+    cast(["boom", ...xyz(p), r]);
     for (const g of guards) {
       if (!g.alive) continue;
       const d = g.pos.distanceTo(p);
       if (d < r * 0.45) killGuard(g, "Lính địch trúng bom nổ");
       else if (d < r) hitGuard(g, 110 * (1 - d / r), "Lính địch trúng bom nổ");
     }
-    const pd = P.pos.distanceTo(p);
-    if (pd < r) hurt(150 * (1 - pd / r));
+    for (const a of actors()) { const pd = a.pos.distanceTo(p); if (pd < r) hurtActor(a, 150 * (1 - pd / r)); }
     if (c4) for (const t of targets) if (t.alive && t.pos.distanceTo(p) < 9) destroyTarget(t);
     hear(p, c4 ? W.c4.noise : W.grenade.noise, "boom");
   }
@@ -683,11 +814,266 @@
     t.g.scale.y = 0.45;
     t.fireT = 40;
     say("Đã phá " + t.name + "!");
-    if (targets.every((x) => !x.alive)) setTimeout(() => end(true), 1800);
+    if (isHost() && mission === "pha" && targets.every((x) => !x.alive)) setTimeout(() => end(true), 1800);
+  }
+
+  // ---------- Tương tác (phím E): leo tháp, kéo xác, cởi trói, lấy tài liệu ----------
+  function useAt(a) {
+    const near2 = (p, r) => a.pos.distanceTo(p) < r;
+    if (a.drag) return { k: "tha", ten: "Thả xác" };
+    if (a.up) return { k: "xuong", ten: "Xuống tháp" };
+    if (pow && !pow.leader && near2(pow.pos, 2.4)) return { k: "coi", ten: "Cởi trói tù binh" };
+    if (docs && !docs.by && near2(docs.pos, 2.4)) return { k: "lay", ten: "Lấy tài liệu" };
+    const t = towers.find((p) => near2(p, 3));
+    if (t) return { k: "leo", ten: "Leo lên tháp", t };
+    const g = guards.find((x) => !x.alive && !x.tower && !x.heldBy && near2(x.pos, 2));
+    return g ? { k: "keo", ten: "Kéo xác", g } : null;
+  }
+  function use() {
+    const u = P.hp > 0 && useAt(P);
+    if (!u) return;
+    if (u.k === "leo") { P.up = u.t; P.pos.set(u.t.x, u.t.y + 6.15, u.t.z + 1); P.stance = "dung"; }
+    else if (u.k === "xuong") { P.pos.set(P.up.x + 2.6, 0, P.up.z); P.up = null; P.pos.y = S.height(P.pos.x, P.pos.z); }
+    else if (isHost()) doUse(P); else netSend({ t: "use" });
+  }
+  function dropBody(a) { if (a.drag?.heldBy) a.drag.heldBy = null; a.drag = null; }
+  function doUse(a) {
+    const u = useAt(a);
+    if (!u) return;
+    if (u.k === "tha") dropBody(a);
+    if (u.k === "keo") { a.drag = u.g; u.g.heldBy = a; }
+    if (u.k === "coi") { pow.leader = a; sayAll("Đã cứu tù binh! Dẫn về điểm rút."); }
+    if (u.k === "lay") { docs.by = a; docs.m.visible = false; sayAll("Đã lấy tài liệu! Quay về điểm rút."); }
+  }
+  const objDone = () => (mission === "am-sat" ? !!boss && !boss.alive : mission === "cuu" ? !!pow?.leader : mission === "tai-lieu" ? !!docs?.by : false);
+  function objectives() {
+    if (mission === "pha") return targets.map((t) => ({ name: t.name, pos: t.pos, h: 5, done: !t.alive }));
+    const o = [];
+    if (boss?.alive) o.push({ name: "Chỉ huy", pos: boss.pos, h: 2.8 });
+    if (pow) o.push({ name: "Tù binh", pos: pow.pos, h: 2.8 });
+    if (docs && !docs.by) o.push({ name: "Tài liệu mật", pos: docs.pos, h: 2 });
+    if (objDone()) o.push({ name: "Điểm rút", pos: EXIT, h: 3 });
+    return o;
+  }
+  // Chỉ chủ phòng (hoặc khi chơi một mình) chạy phần này.
+  function stepMission(dt) {
+    for (const a of [P, ...mates.values()]) {
+      if (!a.drag) continue;
+      if (a.hp <= 0) { dropBody(a); continue; }
+      a.drag.pos.set(a.pos.x + Math.sin(a.yaw) * 1.3, 0, a.pos.z + Math.cos(a.yaw) * 1.3);
+      a.drag.pos.y = S.height(a.drag.pos.x, a.drag.pos.z);
+      a.drag.yaw = a.yaw;
+    }
+    if (docs?.by && (docs.by.hp <= 0 || docs.by.gone)) { // người mang tài liệu gục: rơi tại chỗ
+      docs.pos.copy(docs.by.pos).setY(S.height(docs.by.pos.x, docs.by.pos.z));
+      docs.m.position.copy(docs.pos).setY(docs.pos.y + 0.2);
+      docs.m.visible = true; docs.by = null;
+      sayAll("Tài liệu bị rơi, quay lại nhặt!");
+    }
+    if (pow) {
+      const l = pow.leader;
+      pow.speed = 0; pow.move = "dung";
+      if (l && (l.hp <= 0 || l.gone)) pow.leader = null;
+      else if (l) {
+        pow.stance = l.stance === "dung" ? "dung" : "ngoi"; pow.eye = pow.stance === "dung" ? 1.62 : 1.05;
+        const d = Math.hypot(l.pos.x - pow.pos.x, l.pos.z - pow.pos.z);
+        if (d > 2.2) { walk(pow, l.pos, Math.min(6.5, d * 1.4), dt); pow.move = l.move === "dung" ? "di" : l.move; }
+      }
+    }
+    if (objDone()) {
+      if (Math.random() < dt * 5) puff(EXIT.clone().add(V(0, 1, 0)), 1.6, 0x4fd06a, 3, 5); // khói xanh ở điểm rút
+      const at = (p) => Math.hypot(p.x - EXIT.x, p.z - EXIT.z) < 12;
+      if (mission === "am-sat" ? actors().some((a) => at(a.pos)) : at((pow || docs.by).pos)) end(true);
+    }
+    if (net && P.hp <= 0 && [...mates.values()].every((m) => m.hp <= 0)) end(false);
+  }
+
+  // ---------- Online: chơi chung tối đa 4 người ----------
+  // Chủ phòng chạy lính địch, đạn, bom; khách gửi vị trí và hành động, nhận ảnh chụp trận mỗi 0,1 giây.
+  // Dùng chung máy chủ chuyển tin của Loạn chiến; tin "hi" có g = "cs" để không lẫn phòng hai game.
+  const SERVER = window.NGOC_ROOM_SERVER ? window.NGOC_ROOM_SERVER + "/loan-chien/ws" : "";
+  const ST = ["dung", "ngoi", "nam"], MV = ["dung", "cham", "di", "chay"], STATE = ["patrol", "suspicious", "alert", "search"];
+  let net = null, vang = [], snapT = 0, meT = 0, nvg = false;
+  const n1 = (v) => +v.toFixed(2), xyz = (p) => [n1(p.x), n1(p.y), n1(p.z)];
+  const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
+  const netSend = (m) => net?.ws.readyState === 1 && net.ws.send(JSON.stringify(m));
+  const cast = (e) => { if (net?.host) vang.push(e); };
+  const sayAll = (text) => { say(text); cast(["say", text]); };
+  function connect(join) {
+    if (net) return;
+    const info = $("phong-tin");
+    info.hidden = false;
+    if (!SERVER) { info.textContent = "Chưa có máy chủ phòng."; return; }
+    info.textContent = "Đang kết nối máy chủ phòng…";
+    const ws = new WebSocket(SERVER);
+    const timeout = setTimeout(() => { if (!net) { info.textContent = "Máy chủ chưa phản hồi. Máy chủ miễn phí có thể mất khoảng 1 phút để thức dậy, bấm lại nhé."; ws.close(); } }, 15000);
+    ws.onopen = () => ws.send(JSON.stringify(join ? { t: "join", code: $("ma").value.trim() } : { t: "create" }));
+    ws.onmessage = (ev) => {
+      let m;
+      try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.t === "error" || m.t === "closed") { clearTimeout(timeout); if (net) leaveRoom(m.error); else info.textContent = m.error; return; }
+      if (m.t === "room") {
+        clearTimeout(timeout);
+        net = { ws, host: m.host, id: m.id, code: m.code, cfg: null, ok: false };
+        $("online").hidden = true;
+        info.innerHTML = m.host ? `Mã phòng: <b></b> · gửi mã này cho bạn bè (tối đa 4 người)` : `Đã vào phòng <b></b>. Chọn súng, áo rồi chờ chủ phòng bắt đầu…`;
+        info.querySelector("b").textContent = m.code;
+        if (!m.host) {
+          netSend({ t: "hi", g: "cs", o: outfit });
+          setTimeout(() => { if (!net.ok) leaveRoom("Mã này không phải phòng Chiến sĩ, hoặc phòng đã đủ người."); }, 6000);
+        }
+        openPick(false);
+        return;
+      }
+      if (!net) return;
+      if (net.host) hostReceive(m); else guestReceive(m);
+    };
+    ws.onclose = () => { clearTimeout(timeout); if (net) leaveRoom("Mất kết nối với máy chủ phòng."); };
+  }
+  function leaveRoom(msg) { alert(msg); location.reload(); }
+  function addMate(id, o) {
+    const m = soldierMesh(mat(S.OUTFITS[o].mau), mat(S.OUTFITS[o].mau2));
+    scene.add(m.g);
+    const a = { ...m, id, outfit: o, pos: V(S.START.x, S.height(S.START.x, S.START.z), S.START.z), yaw: 0, stance: "dung", move: "dung", eye: 1.62, hp: 0, up: false, drag: null, speed: 0, anim: 0, stepT: 0, stepAcc: 0, nades: W.grenade.count, c4: W.c4.count, cdT: 0, last: V() };
+    a.last.copy(a.pos);
+    mates.set(id, a);
+    return a;
+  }
+  function dropMate(id) {
+    const a = mates.get(id);
+    if (!a) return;
+    dropBody(a); a.gone = true; scene.remove(a.g); mates.delete(id);
+  }
+  // Chủ phòng nhận tin của khách. Kiểm tra mọi số liệu khách gửi trước khi dùng.
+  function hostReceive(m) {
+    if (m.t === "left") { if (mates.has(m.id)) sayAll("Một đồng đội rời phòng"); dropMate(m.id); return; }
+    if (m.t !== "from") return;
+    const d = m.d || {};
+    let a = mates.get(m.id);
+    if (d.t === "hi" && !a) {
+      if (d.g !== "cs" || mates.size >= 3) return;
+      addMate(m.id, Object.hasOwn(S.OUTFITS, d.o) ? d.o : "rung");
+      netSend({ t: "ok", to: m.id });
+      if (started && over === null) netSend({ t: "start", to: m.id, ...net.cfg });
+      $("phong-tin").append(` · ${mates.size + 1} người`);
+      return say("Đồng đội mới vào phòng");
+    }
+    if (!a || !started || over !== null) return;
+    if (d.t === "me" && nums(d.p, 8)) {
+      const [x, y, z, yaw, st, mv, hp, up] = d.p, gy = S.height(x, z);
+      // hồi sinh hoặc mới vào trận thì được nhảy về điểm xuất phát, còn lại chặn nhảy cóc
+      if (a.hp <= 0 || a.pos.distanceTo(V(x, y, z)) < 15) a.pos.set(clamp(x, -S.HALF, S.HALF), clamp(y, gy - 1, gy + 8), clamp(z, -S.HALF, S.HALF));
+      Object.assign(a, { yaw, stance: ST[st] || "dung", move: MV[mv] || "dung", hp: Math.min(100, hp), up: !!up });
+      if (Object.hasOwn(S.OUTFITS, d.o) && d.o !== a.outfit) { a.outfit = d.o; }
+      a.eye = { dung: 1.62, ngoi: 1.05, nam: 0.38 }[a.stance];
+      return;
+    }
+    if (a.hp <= 0) return;
+    if (d.t === "shot" && Object.hasOwn(W, d.w) && W[d.w].loai === "sung" && nums(d.p, 3) && nums(d.v, 3)) {
+      const w = W[d.w];
+      if (a.cdT > now) return;
+      a.cdT = now + w.cd * 0.7;
+      const p = V(...d.p), v = V(...d.v).setLength(w.v);
+      if (p.distanceTo(a.pos) > 4) p.copy(actorPoint(a));
+      shots.push({ p, v, w, life: 2.5, by: a });
+      play(sndOf(d.w), a.pos, 1);
+      cast(["snd", d.w, ...xyz(a.pos), a.id]);
+      hear(a.pos, w.noise, "shot");
+    } else if (d.t === "knife" && !(a.cdT > now)) { a.cdT = now + 0.5; stab(a); }
+    else if (d.t === "nade" && a.nades > 0 && nums(d.p, 3) && nums(d.v, 3)) {
+      a.nades--;
+      const p = V(...d.p);
+      addNade(p.distanceTo(a.pos) > 4 ? actorPoint(a) : p, V(...d.v).clampLength(0, 25));
+    } else if (d.t === "c4" && a.c4 > 0) { a.c4--; addC4(c4Spot(a), a.id); }
+    else if (d.t === "det") blast(a.id);
+    else if (d.t === "use") { const u = useAt(a); if (u && u.k !== "leo" && u.k !== "xuong") doUse(a); }
+  }
+  const sndOf = (w) => (w === "pistol" || w === "sniper" ? w : "shot");
+  function hostSnapshot() {
+    const row = (a) => [a.id, ...xyz(a.pos), n1(a.yaw), ST.indexOf(a.stance), MV.indexOf(a.move), Math.ceil(a.hp), a.drag ? 1 : 0, a.outfit || outfit];
+    netSend({
+      t: "snap", g: guards.map((g) => [...xyz(g.pos), n1(g.yaw), STATE.indexOf(g.state), g.alive ? 1 : 0, n1(g.meter), n1(g.speed)]),
+      pl: [P, ...mates.values()].map(row), tg: targets.map((x) => (x.alive ? 1 : 0)), c4: c4s.map((c) => [...xyz(c.p), c.by]),
+      pw: pow && [...xyz(pow.pos), n1(pow.yaw), pow.leader ? 1 : 0, n1(pow.speed), ST.indexOf(pow.stance)], dc: docs && [...xyz(docs.pos), docs.by ? 1 : 0],
+      al: alarm, n: [kills, alarms], ev: vang, o: over,
+    });
+    vang = [];
+  }
+  function guestReceive(m) {
+    if (m.t === "ok") { net.ok = true; return; }
+    if (m.t === "start" && S.MAPS[m.m]) {
+      net.ok = true;
+      $("ket").hidden = true;
+      for (const id of [...mates.keys()]) dropMate(id);
+      newMission({ m: m.m, k: m.k, nv: m.nv, dem: m.dem, day: m.day });
+      P.hp = 0; // chưa bấm vào trận
+      openPick(false);
+      $("phong-tin").textContent = "Chủ phòng đã bắt đầu. Bấm Vào trận!";
+      return;
+    }
+    if (m.t === "hit") return hitMark(!!m.k);
+    if (m.t === "hurt" && Number.isFinite(m.n)) return hurt(m.n);
+    if (m.t !== "snap" || !started || over !== null || !Array.isArray(m.g) || m.g.length !== guards.length) return;
+    m.g.forEach(([x, y, z, yaw, st, alive, meter, speed], i) => {
+      const g = guards[i];
+      g.to = { pos: V(x, y, z), yaw };
+      g.state = STATE[st]; g.meter = meter; g.speed = speed;
+      if (!alive && g.alive) { g.alive = false; g.g.rotation.order = "YXZ"; }
+    });
+    const seen = new Set();
+    for (const [id, x, y, z, yaw, st, mv, hp, drag, o] of m.pl) {
+      if (id === net.id) { P.drag = drag ? true : null; continue; }
+      seen.add(id);
+      const a = mates.get(id) || addMate(id, S.OUTFITS[o] ? o : "rung");
+      Object.assign(a, { to: V(x, y, z), yaw, stance: ST[st], move: MV[mv], hp, drag: drag ? true : null });
+    }
+    for (const id of [...mates.keys()]) if (!seen.has(id)) dropMate(id);
+    m.tg.forEach((v, i) => { if (!v && targets[i].alive) destroyTarget(targets[i]); });
+    if (m.c4.length !== c4s.length) { for (const c of c4s) scene.remove(c.m); c4s = []; for (const [x, y, z, by] of m.c4) addC4(V(x, y, z), by); }
+    if (pow && m.pw) { const [x, y, z, yaw, free, sp, st] = m.pw; pow.to = V(x, y, z); Object.assign(pow, { yaw, leader: free || null, speed: sp, stance: ST[st] }); }
+    if (docs && m.dc) { const [x, y, z, by] = m.dc; docs.pos.set(x, y, z); docs.by = by || null; docs.m.visible = !by; }
+    if (m.al && !alarm) siren();
+    alarm = m.al; [kills, alarms] = m.n;
+    for (const e of m.ev) {
+      if (e[0] === "say") say(e[1]);
+      if (e[0] === "boom") boomFx(V(e[1], e[2], e[3]), e[4]);
+      if (e[0] === "snd" && e[5] !== net.id) play(sndOf(e[1]), V(e[2], e[3], e[4]), 1);
+      if (e[0] === "tr") { const f = V(e[1], e[2], e[3]); tracer(f, V(e[4], e[5], e[6])); play("shot", f, 0.8); }
+    }
+    if (m.o !== null) end(m.o);
+  }
+  // Dáng đứng, ngồi, nằm của đồng đội và tù binh.
+  function pose(a, dt) {
+    if (a.to) a.pos.lerp(a.to, Math.min(1, dt * 10));
+    const lying = a.stance === "nam" || a.hp <= 0;
+    walkAnim(a, dt);
+    a.g.rotation.order = "YXZ";
+    a.g.rotation.x = lying ? -Math.PI / 2 : 0;
+    a.g.scale.y = !lying && a.stance === "ngoi" ? 0.68 : 1;
+    if (lying) a.g.position.y += 0.2;
+  }
+  function updateMates(dt) {
+    for (const a of mates.values()) {
+      a.speed = 0;
+      pose(a, dt);
+      const moved = Math.min(3, a.pos.distanceTo(a.last));
+      a.last.copy(a.pos);
+      a.anim += moved * 3.2; a.stepAcc += moved;
+      const sw = Math.sin(a.anim) * (a.move === "dung" ? 0 : 0.6);
+      a.legs[0].rotation.x = sw; a.legs[1].rotation.x = -sw;
+      if (a.stepAcc > (a.move === "chay" ? 2.2 : 1.6)) { a.stepAcc = 0; const r = S.stepNoise(a.move, a.stance); if (r) { hear(a.pos, r, "step"); play("step", a.pos, 0.6); } }
+    }
+    if (pow) pose(pow, dt);
+  }
+  function stepNet(dt) {
+    if (!net) return;
+    if (net.host) { if ((snapT -= dt) <= 0) { snapT = 0.1; hostSnapshot(); } }
+    else if (P.in && (meT -= dt) <= 0) { meT = 1 / 15; netSend({ t: "me", o: outfit, p: [...xyz(P.pos), n1(P.yaw), ST.indexOf(P.stance), MV.indexOf(P.move), Math.ceil(P.hp), P.up ? 1 : 0] }); }
+    if (P.respawnAt && now > P.respawnAt) { revive(); say("Bạn đã hồi sinh"); }
   }
 
   // ---------- Điều khiển ----------
-  const keys = {};
+  const keys = {}, sens = NM.doNhay($("nhay"));
   let lookY = 0, lookP = 0, fireHeld = false, aimHeld = false, sprintHeld = false, joy = { x: 0, y: 0 };
   const toggleStance = (s) => { P.stance = P.stance === s ? "dung" : s; };
   addEventListener("keydown", (e) => {
@@ -702,9 +1088,14 @@
     if (e.code === "KeyR") reload();
     if (e.code === "KeyF") placeC4();
     if (e.code === "KeyG") detonate();
+    if (e.code === "KeyE") use();
+    if (e.code === "KeyN") toggleNvg();
     if (e.code === "KeyQ" && P.cd <= 0) throwNade();
     if (e.code === "Escape") pause();
   });
+  function toggleNvg() { if (!night) return say("Kính nhìn đêm chỉ dùng ban đêm"); nvg = !nvg; play("click"); }
+  $("goi-y").onclick = use;
+  $("t-dem").onclick = toggleNvg;
   addEventListener("keyup", (e) => (keys[e.code] = false));
   canvas.addEventListener("mousedown", (e) => {
     if (!playing) return;
@@ -717,7 +1108,7 @@
   addEventListener("wheel", (e) => { if (!playing) return; const s = SLOTS(), i = s.indexOf(P.weapon); setWeapon(s[(i + (e.deltaY > 0 ? 1 : 5)) % 6]); });
   addEventListener("mousemove", (e) => {
     if (document.pointerLockElement !== canvas) return;
-    const k = 0.0022 / zoomNow();
+    const k = (0.0022 * sens()) / zoomNow();
     lookY -= e.movementX * k; lookP -= e.movementY * k;
   });
   // cảm ứng
@@ -734,7 +1125,7 @@
     for (const t of e.changedTouches) {
       if (t.identifier === joyId) joyAt(t);
       const l = looks.get(t.identifier);
-      if (l) { const k = 0.005 / zoomNow(); lookY -= (t.clientX - l[0]) * k; lookP -= (t.clientY - l[1]) * k; looks.set(t.identifier, [t.clientX, t.clientY]); }
+      if (l) { const k = (0.005 * sens()) / zoomNow(); lookY -= (t.clientX - l[0]) * k; lookP -= (t.clientY - l[1]) * k; looks.set(t.identifier, [t.clientX, t.clientY]); }
     }
   }, { passive: true });
   addEventListener("touchend", (e) => {
@@ -761,13 +1152,13 @@
     const w = W[P.weapon];
     const ax = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, ay = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - joy.y;
     const len = Math.min(1, Math.hypot(ax, ay));
-    let sprint = (keys.ShiftLeft || keys.ShiftRight || sprintHeld) && ay > 0.3 && !P.st.winded && !P.aiming;
+    let sprint = (keys.ShiftLeft || keys.ShiftRight || sprintHeld) && ay > 0.3 && !P.st.winded && !P.aiming && !P.drag;
     if (sprint && P.stance !== "dung") P.stance = "dung";
     P.aiming = aimHeld && P.reloadT <= 0 && (w.loai === "sung" || w.loai === "nhom");
     const holding = P.aiming && w.scope && (keys.ShiftLeft || keys.ShiftRight);
     // tốc độ
     let sp = sprint ? 7 : P.slow ? 1.6 : 4.2;
-    sp *= { dung: 1, ngoi: 0.55, nam: 0.24 }[P.stance] * (P.aiming ? 0.6 : 1) * (P.st.winded ? 0.8 : 1);
+    sp *= { dung: 1, ngoi: 0.55, nam: 0.24 }[P.stance] * (P.aiming ? 0.6 : 1) * (P.st.winded ? 0.8 : 1) * (P.drag ? 0.5 : 1);
     if (len > 0.05) {
       const f = V(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), r = V(Math.cos(P.yaw), 0, -Math.sin(P.yaw));
       const mv = f.multiplyScalar(ay).add(r.multiplyScalar(ax));
@@ -775,17 +1166,18 @@
       mv.multiplyScalar(sp * dt);
       const before = P.pos.clone();
       P.pos.add(mv);
-      pushOut(P.pos, 0.4, P.pos.y);
+      if (P.up) { P.pos.x = clamp(P.pos.x, P.up.x - 1.3, P.up.x + 1.3); P.pos.z = clamp(P.pos.z, P.up.z - 1.3, P.up.z + 1.3); }
+      else pushOut(P.pos, 0.4, P.pos.y);
       const lim = S.HALF - 50;
       P.pos.x = clamp(P.pos.x, -lim, lim); P.pos.z = clamp(P.pos.z, -lim, lim);
       const nh = S.height(P.pos.x, P.pos.z);
-      if (nh - before.y > 1.2 * mv.length() + 0.4 && !onPlatform()) P.pos.copy(before); // dốc quá đứng thì không leo
+      if (nh - before.y > 1.2 * mv.length() + 0.4 && !P.up) P.pos.copy(before); // dốc quá đứng thì không leo
       const moved = P.pos.distanceTo(before);
       P.moving = moved > 0.001;
       P.stepAcc += moved;
       P.bob += moved * 2.2;
     } else P.moving = false;
-    P.pos.y = S.height(P.pos.x, P.pos.z);
+    P.pos.y = P.up ? P.up.y + 6.15 : S.height(P.pos.x, P.pos.z);
     P.move = !P.moving ? "dung" : sprint ? "chay" : P.slow ? "cham" : "di";
     const stride = sprint ? 2.2 : 1.6;
     if (P.stepAcc > stride) { P.stepAcc = 0; const r = S.stepNoise(P.move, P.stance); if (r) { hear(P.pos, r, "step"); play("step", null, 0.25); } }
@@ -804,19 +1196,18 @@
       a.mag += take; a.res -= take;
     }
     if (P.swing > 0) P.swing -= dt;
+    if (P.kickT > 0) P.kickT -= dt;
     if (now - P.hurtT > 7 && P.hp < 100) P.hp = Math.min(100, P.hp + 5 * dt);
     // rung tay khi ngắm: mệt, thở dốc, đang đi thì rung nhiều; nín thở thì đứng yên
     const amp = (P.aiming ? (w.scope ? 0.006 : 0.003) : 0.002) * (1 + (P.br.tired ? 3 : 0) + (P.st.winded ? 2 : 0) + (P.moving ? 1.2 : 0)) * { dung: 1, ngoi: 0.7, nam: 0.4 }[P.stance] * (holding ? 0.05 : 1);
     P.sway = [Math.sin(now * 1.3) * amp + Math.sin(now * 2.9) * amp * 0.5, Math.sin(now * 1.7 + 1) * amp * 0.8];
     // mắt mờ, loá khi nhắm quá lâu
     const blur = P.br.tired ? (P.aiming ? 4 : 1.2) : P.br.v < 25 && P.aiming ? 1.2 : 0;
-    canvas.style.filter = blur ? `blur(${blur}px) brightness(${1 + blur * 0.06})` : "";
+    canvas.style.filter = (nvg ? "grayscale(1) brightness(2.4) sepia(1) hue-rotate(55deg) saturate(3.5) " : "") + (blur ? `blur(${blur}px) brightness(${1 + blur * 0.06})` : "");
     $("loa").style.opacity = P.br.tired && P.aiming ? 0.55 : P.br.tired ? 0.15 : 0;
     if (P.br.tired && P.aiming && !P.warnEye) { say("Mắt mỏi, bị loá. Thôi ngắm để nghỉ!"); P.warnEye = true; }
     if (!P.br.tired) P.warnEye = false;
   }
-  const onPlatform = () => false;
-
   function updateCamera() {
     const zoom = zoomNow();
     camera.fov = 70 / zoom;
@@ -827,6 +1218,8 @@
     document.body.classList.toggle("ong", scoped);
     $("ong").classList.toggle("nhom", P.weapon === "binoc");
     view.visible = !scoped;
+    flash.visible = P.kickT > 0 && P.weapon !== "pistol";
+    if (flash.visible) flash.rotation.z = now * 97;
     const gun = view.getObjectByName("gun");
     if (gun) {
       const aimPos = P.aiming ? [0, -0.085, -0.36] : [0.2, -0.2, -0.42];
@@ -845,11 +1238,12 @@
       for (let i = 0; i < steps && !s.dead; i++) {
         s.v.y -= S.G * h;
         s.p.addScaledVector(s.v, h);
-        for (const g of guards) {
+        if (isHost()) for (const g of guards) {
           if (!g.alive || Math.abs(g.pos.x - s.p.x) > 1 || Math.abs(g.pos.z - s.p.z) > 1) continue;
           const zone = S.hitSoldier(s.p.x, s.p.y, s.p.z, g.pos.x, g.pos.y, g.pos.z);
-          if (zone) { s.dead = true; hitGuard(g, s.w.dmg * (zone === "head" ? s.w.head : 1), zone === "head" ? "Trúng đầu! Hạ gục" : "Hạ gục lính địch"); if (zone === "head") play("hit", g.pos, 1); break; }
+          if (zone) { s.dead = true; hitGuard(g, s.w.dmg * (zone === "head" ? s.w.head : 1), zone === "head" ? "Trúng đầu! Hạ gục" : "Hạ gục lính địch", s.by); if (zone === "head") play("hit", g.pos, 1); break; }
         }
+        if (Math.abs(s.p.x) > S.HALF || Math.abs(s.p.z) > S.HALF) s.dead = true; // bay ra ngoài bản đồ
         if (!s.dead && hardAt(s.p)) { s.dead = true; puff(s.p, 0.3, 0xb8a888, 0.4); if (s.p.distanceTo(P.pos) > 20) hear(s.p, 8, "step"); }
       }
       if (s.life <= 0) s.dead = true;
@@ -863,18 +1257,26 @@
       if (n.p.y < gh + 0.09) { n.p.y = gh + 0.09; n.v.multiplyScalar(0.35); n.v.y = Math.abs(n.v.y) * 0.3; }
       for (const b of boxes) if (inBox(b, n.p.x, n.p.y, n.p.z)) { n.v.x *= -0.3; n.v.z *= -0.3; n.p.addScaledVector(n.v, dt * 2); }
       n.m.position.copy(n.p);
-      if (n.fuse <= 0) { n.dead = true; scene.remove(n.m); explode(n.p, 10, false); }
+      if (n.fuse <= 0) { n.dead = true; scene.remove(n.m); if (isHost()) explode(n.p, 10, false); }
     }
     nades = nades.filter((n) => !n.dead);
   }
 
   // ---------- Vòng lặp ----------
   let last = performance.now(), hudT = 0;
+  const ratio = renderer.getPixelRatio();
+  const tune = NM.tuChinh(3, (l) => { // máy đuối: hạ độ nét dần, nấc 2 tắt bóng đổ
+    renderer.setPixelRatio(ratio * [1, 0.8, 0.62, 0.5][l]);
+    if (l === 2) sun.castShadow = false;
+    resize();
+  });
+  NM.chayNgam((dt) => { if (net?.host && started && over === null) step(dt); });
   function frame(t) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (t - last) / 1000);
+    const raw = (t - last) / 1000, dt = Math.min(0.05, raw);
     last = t;
-    if (playing && over === null) step(dt);
+    tune(raw, playing);
+    if ((playing || (net && started)) && over === null) step(dt); // online: mở bảng tạm dừng thì trận vẫn chạy
     else if (!started || !playing) { // màn chọn: bay vòng quanh căn cứ
       const a = t / 16000;
       camera.position.set(S.BASE.x + Math.sin(a) * 180, 70, S.BASE.z + Math.cos(a) * 180);
@@ -888,20 +1290,18 @@
   }
   function step(dt) {
     now += dt;
-    controlPlayer(dt);
+    if (playing && P.hp > 0) controlPlayer(dt);
+    if (P.hp <= 0) P.eye = 0.4;
     for (const g of guards) updateGuard(g, dt);
+    updateMates(dt);
+    updateBeams();
     stepShots(dt);
-    if (alarm && now - alarmT > 40 && guards.every((g) => !g.alive || g.state !== "alert")) { alarm = false; say("Địch đã thôi báo động, nhưng vẫn cảnh giác"); }
+    if (isHost()) stepMission(dt);
+    stepNet(dt);
+    if (over !== null) return;
+    if (isHost() && alarm && now - alarmT > 40 && guards.every((g) => !g.alive || g.state !== "alert")) { alarm = false; sayAll("Địch đã thôi báo động, nhưng vẫn cảnh giác"); }
     for (const tg of targets) if (!tg.alive && (tg.fireT -= dt) > 0 && Math.random() < dt * 8) puff(tg.pos.clone().add(V((Math.random() - 0.5) * 5, 1, (Math.random() - 0.5) * 5)), 1.5, Math.random() < 0.4 ? 0xff8a2a : 0x3a3633, 2, 5);
-    for (const f of fx) {
-      f.t += dt;
-      const k = f.t / f.life;
-      f.m.scale.setScalar(f.r * (0.4 + k));
-      f.m.position.y += f.rise * dt;
-      f.m.material.opacity = Math.max(0, 1 - k);
-      if (k >= 1) { scene.remove(f.m); f.m.material.dispose(); f.dead = true; }
-    }
-    fx = fx.filter((f) => !f.dead);
+    fx.step(dt);
     for (const r of tracers) if ((r.t -= dt) <= 0) { scene.remove(r.l); r.l.geometry.dispose(); r.dead = true; }
     tracers = tracers.filter((r) => !r.dead);
     updateCamera();
@@ -920,14 +1320,18 @@
     hx.clearRect(0, 0, Wd, H);
     hx.textAlign = "center";
     // mục tiêu
-    for (const tg of targets) {
-      const s = toScreen(tg.pos.clone().setY(tg.pos.y + 5)), d = Math.round(tg.pos.distanceTo(P.pos));
+    for (const a of mates.values()) {
+      const s = toScreen(a.pos.clone().setY(a.pos.y + 2.1));
+      if (s.front) { hx.font = `700 ${12 * k}px system-ui`; hx.fillStyle = a.hp > 0 ? "#7fd0ff" : "#ff8a80"; hx.fillText(a.hp > 0 ? "▼ Đồng đội" : "▼ Đã gục", s.x, s.y); }
+    }
+    for (const tg of objectives()) {
+      const s = toScreen(tg.pos.clone().setY(tg.pos.y + tg.h)), d = Math.round(tg.pos.distanceTo(P.pos));
       if (!s.front) continue;
       const x = clamp(s.x, 30 * k, Wd - 30 * k), y = clamp(s.y, 40 * k, H - 80 * k);
-      hx.fillStyle = tg.alive ? "rgba(255,210,70,.95)" : "rgba(120,220,120,.9)";
+      hx.fillStyle = !tg.done ? "rgba(255,210,70,.95)" : "rgba(120,220,120,.9)";
       hx.beginPath(); hx.moveTo(x, y - 8 * k); hx.lineTo(x + 7 * k, y); hx.lineTo(x, y + 8 * k); hx.lineTo(x - 7 * k, y); hx.fill();
       hx.font = `600 ${12 * k}px system-ui`;
-      hx.fillText(tg.alive ? (d < 150 ? `${tg.name} · ${d} m` : `${d} m`) : "✓", x, y - 12 * k); // xa thì chỉ ghi khoảng cách cho đỡ chồng chữ
+      hx.fillText(!tg.done ? (d < 150 ? `${tg.name} · ${d} m` : `${d} m`) : "✓", x, y - 12 * k); // xa thì chỉ ghi khoảng cách cho đỡ chồng chữ
     }
     for (const g of guards) {
       if (!g.alive) continue;
@@ -959,12 +1363,18 @@
     $("b-the").style.width = P.st.v + "%"; $("b-the").parentElement.classList.toggle("can", P.st.winded);
     $("b-tho").style.width = P.br.v + "%"; $("b-tho").parentElement.classList.toggle("can", P.br.tired);
     const cover = coverAt(P.pos.x, P.pos.z, P.stance) < 1;
-    $("tu-the").textContent = { dung: "Đứng", ngoi: "Ngồi", nam: "Nằm" }[P.stance] + (P.slow ? " · Đi chậm" : "") + (cover ? " · Đang ẩn nấp" : "") + (P.st.winded ? " · Mệt!" : "");
+    $("tu-the").textContent = { dung: "Đứng", ngoi: "Ngồi", nam: "Nằm" }[P.stance] + (P.slow ? " · Đi chậm" : "") + (P.up ? " · Trên tháp" : "") + (P.drag ? " · Đang kéo xác" : "") + (night ? (isLit(P) ? " · Bị đèn soi!" : " · Trong bóng tối") : "") + (cover ? " · Đang ẩn nấp" : "") + (P.st.winded ? " · Mệt!" : "");
     $("vk-ten").textContent = w.ten;
     $("vk-dan").textContent = a ? (P.reloadT > 0 ? "Đang nạp…" : `${a.mag} / ${a.res}`) : w.loai === "nem" ? "× " + P.counts.grenade : w.loai === "bom" ? "× " + P.counts.c4 : "";
-    $("vk-do").textContent = `Lựu đạn ${P.counts.grenade} · C4 ${P.counts.c4}${c4s.length ? " (đã đặt " + c4s.length + ", G nổ)" : ""}`;
+    const mine = c4s.filter((c) => c.by === P.id).length;
+    $("vk-do").textContent = `Lựu đạn ${P.counts.grenade} · C4 ${P.counts.c4}${mine ? " (đã đặt " + mine + ", G nổ)" : ""}`;
     const left = targets.filter((t) => t.alive).length;
-    $("muc").textContent = `Mục tiêu còn ${left}/3\nHạ ${kills} · Bị phát hiện ${alarms} lần`;
+    const viec = objDone() ? "Quay về điểm rút (khói xanh)" : { pha: `Mục tiêu còn ${left}/3`, "am-sat": "Hạ chỉ huy mũ đỏ", cuu: "Cởi trói tù binh", "tai-lieu": "Lấy tài liệu mật" }[mission];
+    const u = P.hp > 0 && useAt(P);
+    $("goi-y").hidden = !u && P.hp > 0;
+    $("goi-y").textContent = P.hp <= 0 ? `Hồi sinh sau ${Math.max(0, Math.ceil(P.respawnAt - now))} giây` : u ? (touch ? "" : "E · ") + u.ten : "";
+    $("t-dem").hidden = !night;
+    $("muc").textContent = `${viec}\nHạ ${kills} · Bị phát hiện ${alarms} lần`;
     $("bao").hidden = !alarm;
   }
   function say(text) {
@@ -1004,20 +1414,25 @@
     document.exitPointerLock?.();
     $("chon").hidden = false; $("hud").hidden = true; $("touch").hidden = true;
     canvas.style.filter = ""; $("loa").style.opacity = 0; document.body.classList.remove("ong");
-    for (const el of document.querySelectorAll("#chon h2, #sung, #ao, .hang-chon, #bd-mo")) el.hidden = paused;
-    $("vao").textContent = paused ? "Tiếp tục" : "Bắt đầu nhiệm vụ";
+    const guest = net && !net.host;
+    for (const el of document.querySelectorAll("#chon h2, #sung, #ao, .hang-chon, #bd-mo")) el.hidden = paused || (guest && el.matches(".hang-chon, #bd-mo"));
+    $("online").hidden = paused || !!net;
+    $("vao").textContent = paused ? "Tiếp tục" : guest ? "Vào trận" : "Bắt đầu nhiệm vụ";
+    $("vao").disabled = !!guest && !started;
+    $("bo").textContent = net ? "Rời phòng" : "Bỏ nhiệm vụ, chọn lại";
     $("bo").hidden = !paused;
-    $("chon-mo").innerHTML = paused ? "Đang tạm dừng." : "Lẻn vào căn cứ địch, đặt bom C4 phá <b>3 mục tiêu</b>: kho đạn, trạm radar, kho xăng. Bắn sẽ lộ vị trí, hãy ẩn nấp.";
+    $("chon-mo").textContent = paused ? (net ? "Trận online vẫn đang chạy, nhân vật của bạn đứng yên." : "Đang tạm dừng.") : "Lẻn vào căn cứ địch làm nhiệm vụ. Bắn sẽ lộ vị trí, hãy ẩn nấp.";
   }
   const bo = document.createElement("button");
   bo.id = "bo"; bo.type = "button"; bo.className = "ve"; bo.style.cssText = "border:0;background:none;cursor:pointer;display:block;margin:10px auto 0;font:inherit"; bo.textContent = "Bỏ nhiệm vụ, chọn lại"; bo.hidden = true;
   $("vao").after(bo);
-  bo.onclick = () => { started = false; for (const g of guards) group.remove(g.g); guards = []; openPick(false); };
+  bo.onclick = () => { if (net) return location.reload(); started = false; for (const g of guards) group.remove(g.g); guards = []; openPick(false); };
   function pause() { if (playing && over === null) openPick(true); }
   $("thoat").onclick = pause;
   $("vao").onclick = () => {
     initAudio();
-    if (!started || over !== null) newMission();
+    if (isHost() ? !started || over !== null : !P.in) { if (isHost()) newMission(); else revive(); }
+    P.in = true;
     $("chon").hidden = true; $("hud").hidden = false; $("touch").hidden = !touch;
     playing = true;
     last = performance.now();
@@ -1026,21 +1441,25 @@
   function end(win) {
     if (over !== null) return;
     over = win;
-    playing = false;
+    playing = false; P.in = false;
+    if (net?.host) hostSnapshot(); // báo kết quả cho khách
     document.exitPointerLock?.();
     canvas.style.filter = ""; $("loa").style.opacity = 0; document.body.classList.remove("ong");
     const m = Math.floor(now / 60), s = Math.floor(now % 60);
     const rank = alarms === 0 ? "Bóng ma (không bị phát hiện lần nào)" : alarms <= 1 ? "Sát thủ" : "Chiến binh";
     setTimeout(() => {
-      $("ket-ten").textContent = win ? "Hoàn thành nhiệm vụ!" : "Bạn đã hi sinh";
-      $("ket-mo").textContent = win ? `Thời gian ${m} phút ${s} giây · Hạ ${kills} lính · Bị phát hiện ${alarms} lần. Danh hiệu: ${rank}.` : `Phá được ${targets.filter((t) => !t.alive).length}/3 mục tiêu, hạ ${kills} lính. Thử nấp kỹ hơn, đi chậm và tránh bắn súng to.`;
+      $("ket-ten").textContent = win ? "Hoàn thành nhiệm vụ!" : net ? "Cả đội đã hi sinh" : "Bạn đã hi sinh";
+      $("ket-mo").textContent = win ? `Thời gian ${m} phút ${s} giây · Hạ ${kills} lính · Bị phát hiện ${alarms} lần. Danh hiệu: ${rank}.` : `${mission === "pha" ? `Phá được ${targets.filter((t) => !t.alive).length}/3 mục tiêu, hạ` : "Hạ"} ${kills} lính. Thử nấp kỹ hơn, đi chậm và tránh bắn súng to.`;
       $("ket").hidden = false; $("hud").hidden = true; $("touch").hidden = true;
     }, win ? 600 : 1200);
   }
+  $("tao").onclick = () => connect(false);
+  $("vao-phong").onclick = () => connect(true);
+  $("gio").onchange = () => { night = $("gio").value === "dem"; onMap(); };
   $("lai").onclick = () => { $("ket").hidden = true; started = false; openPick(false); };
   document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && playing && !touch) pause(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
-  window.chienSi = { P, get guards() { return guards; }, get targets() { return targets; }, get over() { return over; }, get alarm() { return alarm; }, step, fire, placeC4, detonate, setWeapon };
+  window.chienSi = { P, get guards() { return guards; }, get targets() { return targets; }, get over() { return over; }, get alarm() { return alarm; }, step, fire, placeC4, detonate, setWeapon, use, toggleNvg, get mates() { return mates; }, get net() { return net; }, get pow() { return pow; }, get docs() { return docs; }, get boss() { return boss; }, get towers() { return towers; } };
   requestAnimationFrame(frame);
 })();

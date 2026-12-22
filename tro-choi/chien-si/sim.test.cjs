@@ -46,3 +46,12 @@ test("Chiến sĩ: trúng đầu, trúng thân, trượt", () => {
   assert.equal(S.hitSoldier(0.6, 1, 0, 0, 0, 0), null);
   assert.ok(S.hitChance(20, "dung", false, 1) > S.hitChance(150, "nam", true, 1));
 });
+
+test("Chiến sĩ: ban đêm khó bị thấy hơn, đèn pha soi trúng thì như ban ngày", () => {
+  assert.ok(S.nightRange(80, false) < 80);
+  assert.equal(S.nightRange(80, true), 80);
+  assert.ok(S.inBeam(0, 8, 0, 0, 0, 1, -40), "đứng giữa chùm sáng");
+  assert.ok(!S.inBeam(0, 8, 0, 0, 0, 1, 40), "đứng sau đèn");
+  assert.ok(!S.inBeam(0, 8, 0, 0, 25, 1, -40), "lệch khỏi chùm sáng");
+  assert.ok(!S.inBeam(0, 8, 0, 0, 0, -10, -100), "ngoài tầm đèn");
+});

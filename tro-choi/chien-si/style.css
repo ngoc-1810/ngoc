@@ -71,23 +71,55 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 #touch { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 #joy { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: max(90px, calc(env(safe-area-inset-bottom) + 80px)); width: 124px; height: 124px; border-radius: 50%; background: rgb(255 255 255 / .12); border: 2px solid rgb(255 255 255 / .35); pointer-events: auto; }
 #joy i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; translate: -50% -50%; border-radius: 50%; background: rgb(255 255 255 / .55); }
-.cum { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(86px, calc(env(safe-area-inset-bottom) + 76px)); display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; }
-.cum button { height: 44px; border: 0; border-radius: 12px; background: rgb(0 0 0 / .45); color: #fff; font-size: .66rem; font-weight: 800; pointer-events: auto; }
-.cum .to { grid-row: span 2; height: 94px; background: rgb(200 40 40 / .8); font-size: .9rem; }
+/* Nút xếp vòng cung quanh ngón cái phải: BẮN to nhất ở góc, việc hay dùng ở gần. --x, --y: cách mép phải, mép dưới. */
+.cum button { position: absolute; right: calc(max(14px, env(safe-area-inset-right)) + var(--x)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--y)); width: 52px; height: 52px; padding: 0; border: 1px solid rgb(255 255 255 / .22); border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff; font-size: .6rem; font-weight: 800; line-height: 1.1; pointer-events: auto; touch-action: none; }
+.cum .to { width: 86px; height: 86px; background: rgb(200 40 40 / .8); font-size: .95rem; }
+#t-ban { --x: 0px; --y: 20px; }
+#t-ngam { --x: 98px; --y: 0px; width: 60px; height: 60px; background: rgb(8 119 181 / .75); font-size: .72rem; }
+#t-doi { --x: 98px; --y: 70px; }
+#t-chay { --x: 60px; --y: 122px; }
+#t-ngoi { --x: 0px; --y: 122px; }
+#t-nap { --x: 168px; --y: 4px; }
+#t-nam { --x: 160px; --y: 62px; }
+#t-cham { --x: 122px; --y: 128px; }
+.cum #t-c4, .cum #t-no { top: max(64px, calc(env(safe-area-inset-top) + 58px)); bottom: auto; width: 64px; height: 38px; border-radius: 10px; }
+#t-c4 { --x: 70px; }
+#t-no { --x: 0px; }
 .cum button.bat { background: rgb(79 138 42 / .9); }
 .cum button.giu { filter: brightness(1.4); }
 
+[hidden] { display: none !important; }
+#goi-y { position: absolute; left: 50%; bottom: 27%; translate: -50% 0; min-height: 40px; padding: 6px 18px; border: 1px solid rgb(255 255 255 / .5); border-radius: 999px; background: rgb(0 0 0 / .6); color: #ffe48a; font: 700 .95rem system-ui; pointer-events: auto; cursor: pointer; }
+#t-dem { position: absolute; right: calc(max(14px, env(safe-area-inset-right)) + 140px); top: max(64px, calc(env(safe-area-inset-top) + 58px)); height: 38px; padding: 0 12px; border: 1px solid rgb(255 255 255 / .4); border-radius: 10px; background: rgb(0 0 0 / .5); color: #9dff9d; font: 700 .72rem system-ui; pointer-events: auto; }
+.online { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; margin-top: 10px; }
+.online button, .online input { min-height: 44px; min-width: 0; padding: 0 14px; border: 1px solid #b9cfa8; border-radius: 12px; background: #fff; color: #24361c; font: 700 .9rem system-ui; }
+.phong-tin { margin: 0 0 10px; padding: 8px 10px; border-radius: 12px; background: #fff7dd; color: #6a4a00; font-weight: 600; }
+.phong-tin b { font-size: 1.15rem; letter-spacing: .12em; user-select: text; -webkit-user-select: text; }
+.nhay { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: .88rem; }
+.nhay input { width: 180px; }
+#trung { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; translate: -50% -50%; opacity: 0;
+  background: linear-gradient(45deg, transparent 46%, currentColor 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, currentColor 46% 54%, transparent 54%);
+  mask: radial-gradient(circle, transparent 5px, #000 6px); color: #fff; }
+#trung.co, #trung.ha { animation: trung .35s ease-out; }
+#trung.ha { color: #ff4a3d; }
+@keyframes trung { from { opacity: 1; scale: 1.25; } to { opacity: 0; scale: 1; } }
+.hop .chinh { position: sticky; bottom: 8px; z-index: 2; }
 @media (max-height: 460px) {
   .hop { padding: 12px; }
   .hop h1 { font-size: 1.5rem; }
   .the-chon small { display: none; }
-  #than { width: 170px; }
-  .cum { grid-template-columns: repeat(6, 50px); gap: 5px; bottom: max(64px, calc(env(safe-area-inset-bottom) + 58px)); }
+}
+/* Màn cảm ứng: tay trái cần đi, tay phải bắn; thông tin dồn lên trên và ra giữa để không nằm dưới ngón tay */
+@media (pointer: coarse) {
+  #thoat { bottom: auto; top: max(10px, env(safe-area-inset-top)); }
+  #than { bottom: auto; top: max(10px, env(safe-area-inset-top)); width: 168px; padding: 6px 8px; gap: 3px; font-size: .66rem; }
+  #tu-the { font-size: .7rem; }
+  #log { top: max(98px, calc(env(safe-area-inset-top) + 92px)); max-width: 34vw; font-size: .7rem; }
+  #muc { font-size: .74rem; padding: 4px 10px; }
+  #vu-khi { right: auto; left: 44%; translate: -50% 0; justify-items: center; padding: 4px 14px; }
+  #vk-ten { font-size: .78rem; }
+  #vk-dan { font-size: 1.1rem; }
   #vk-do { display: none; }
-  #vk-dan { font-size: 1.05rem; }
-  #vu-khi { padding: 5px 10px; }
-  .cum button { height: 36px; font-size: .6rem; }
-  .cum .to { height: 77px; }
-  #joy { width: 108px; height: 108px; bottom: max(104px, calc(env(safe-area-inset-bottom) + 98px)); }
-  #log { max-width: 40vw; font-size: .72rem; }
+  #joy { left: max(26px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom)); }
+  #goi-y { bottom: 84px; }
 }

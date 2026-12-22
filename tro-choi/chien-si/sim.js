@@ -109,7 +109,17 @@
     return br;
   }
 
-  const api = { HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, tickStamina, tickBreath, G };
+  // Ban đêm: lính chỉ nhìn được nửa tầm, trừ khi người chơi đứng trong vùng sáng.
+  const nightRange = (range, lit) => (lit ? range : range * 0.5);
+  // Đèn pha trên tháp: chùm sáng nghiêng xuống, chiếu xa 65 m.
+  const BEAM = { pitch: -0.17, half: 0.17, len: 65 };
+  const beamDir = (yaw) => [-Math.sin(yaw) * Math.cos(BEAM.pitch), Math.sin(BEAM.pitch), -Math.cos(yaw) * Math.cos(BEAM.pitch)];
+  function inBeam(ex, ey, ez, yaw, x, y, z) {
+    const dx = x - ex, dy = y - ey, dz = z - ez, d = Math.hypot(dx, dy, dz), b = beamDir(yaw);
+    return d < BEAM.len && dx * b[0] + dy * b[1] + dz * b[2] > d * Math.cos(BEAM.half);
+  }
+
+  const api = { nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, tickStamina, tickBreath, G };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ChienSiSim = api;
 })(typeof self !== "undefined" ? self : this);

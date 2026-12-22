@@ -135,7 +135,18 @@
   // Chế độ chiếm cờ: 3 điểm A, B, C giữa hai căn cứ (B nằm ở đèo/khúc cạn/hẻm giữa của bản đồ).
   const points = () => [[-300, 0], [0, cur.passes[Math.floor(cur.passes.length / 2)]], [300, 0]];
 
-  const api = { points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
+  // Sở chỉ huy được tháp pháo che chắn (mỗi tháp còn đứng giảm 18% sát thương). Trận kéo dài quá 18 đợt thì sát thương
+  // tăng dần cho trận khỏi giằng co mãi.
+  const hqMult = (towers, wave) => (1 - 0.18 * towers) * (1 + Math.max(0, wave - 18) * 0.12);
+
+  // Từ điểm a có thấy điểm b không, hay bị đồi núi chắn (a, b có x, y, z).
+  function sees(a, b) {
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 6);
+    for (let i = 1; i < n; i++) if (height(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n) > a.y + ((b.y - a.y) * i) / n) return false;
+    return true;
+  }
+
+  const api = { sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LoanChienSim = api;
 })(typeof self !== "undefined" ? self : this);
