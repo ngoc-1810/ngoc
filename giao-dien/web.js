@@ -106,16 +106,8 @@ const cacBuoc = item => el("ol", { className: "cac-buoc" }, ...item.cachLam.map(
 }));
 
 let nhomGame = "";
-const idGanDay = "webshare.game.ganday.v1";
-let gameGanDay = [];
-try { const a = JSON.parse(localStorage.getItem(idGanDay) || "[]"); if (Array.isArray(a)) gameGanDay = a.filter(k => typeof k === "string").slice(0, 3); } catch {}
 const linkChoi = (item, chu="Chơi ngay") => {
-  const a = el("a", { className:"button vao-game", href:item.link["Trình duyệt"], ariaLabel:chu+" "+item.ten }, chu);
-  a.addEventListener("click", () => {
-    gameGanDay = [item.id, ...gameGanDay.filter(id => id !== item.id)].slice(0,3);
-    try { localStorage.setItem(idGanDay, JSON.stringify(gameGanDay)); } catch {}
-  });
-  return a;
+  return el("a", { className:"button vao-game", href:item.link["Trình duyệt"], ariaLabel:chu+" "+item.ten }, chu);
 };
 function the(item) {
   const bia = anhBia(item);
@@ -134,8 +126,7 @@ function thanhGame(muc,so){
     f.append(a);
   }
   const kq=el("p",{className:"game-dem sub",role:"status"},so+" game");
-  const ds=gameGanDay.map(id=>muc.danhSach.find(item=>item.id===id)).filter(item=>item?.link?.["Trình duyệt"]);
-  return el("div",{className:"game-cong-cu"},f,kq,...(!nhomGame&&!mayDangLoc&&!$("tim").value.trim()&&ds.length?[el("div",{className:"game-gan"},el("b",{},"Đã mở gần đây"),...ds.map(item=>linkChoi(item,item.ten)))]:[]));
+  return el("div",{className:"game-cong-cu"},f,kq);
 }
 
 const hang = item => el("a", { className: "row", href: diaChi(item) }, anhBia(item),
@@ -188,10 +179,8 @@ const HINH_MUC = {
 };
 
 let mayDangLoc = "";
-// Đầu trang: số liệu từng mục và chồng ảnh game (máy tính mới hiện chồng ảnh).
+// Đầu trang: chồng ảnh game (máy tính mới hiện chồng ảnh).
 function hienDauTrang() {
-  $("so-lieu").replaceChildren(...cacMuc.filter(muc => muc.danhSach.length).map(muc =>
-    el("span", {}, el("b", {}, String(muc.danhSach.length)), " " + muc.ten.toLowerCase())));
   const anh = cacMuc.find(muc => muc.id === "game")?.danhSach.filter(item => item.anh).slice(0, 4) || [];
   $("trung-bay").replaceChildren(...anh.map(item => el("img", { src: item.anh, alt: "", decoding: "async" })));
 }
@@ -230,11 +219,6 @@ function hienThi() {
       el("div", { className: "dau-muc" }, ...(HINH_MUC[muc.id] ? [bieuTuong(HINH_MUC[muc.id])] : []), el("h2", {}, muc.ten), ...chuNho(muc.moTa)),
       ...(game?[thanhGame(muc,danhSach.length)]:[]),noiDungMuc(muc, danhSach)));
   }
-  const moi = cacMuc.flatMap(muc => muc.danhSach).filter(laMoi).sort((a, b) => b.moi.localeCompare(a.moi));
-  if (moi.length && !tu.length && !mayDangLoc)
-    khoi.unshift(el("section", { id: "moi-cap-nhat", className: "moi-cap-nhat" },
-      el("div", { className: "dau-muc" }, el("h2", {}, "Mới cập nhật")),
-      el("div", { className: "moi-hang" }, ...moi.map(item => el("a", { href: diaChi(item) }, anhBia(item), el("b", {}, item.ten))))));
   if (!khoi.length) khoi.push(el("p", { className: "notice" }, "Không tìm thấy. Thử từ ngắn hơn, hoặc chọn lại Tất cả."));
   $("noi-dung").replaceChildren(...khoi);
   theoDoiMuc.disconnect();
@@ -282,9 +266,8 @@ function moChiTiet() {
   if (item.cachLam) chu.append(el("h3", {}, "Cách làm"), cacBuoc(item));
   // Xem thêm: món khác cùng mục, cùng thể loại game đứng trước.
   const khac = muc.danhSach.filter(x => x !== item).sort((a, b) => (b.nhomGame === item.nhomGame) - (a.nhomGame === item.nhomGame)).slice(0, 6);
-  if (khac.length) chu.append(el("h3", {}, "Xem thêm"), khac.some(x => x.anh)
-    ? el("div", { className: "moi-hang" }, ...khac.map(x => el("a", { href: diaChi(x) }, anhBia(x), el("b", {}, x.ten))))
-    : el("div", { className: "rows" }, ...khac.map(meo)));
+  if (khac.some(x => x.anh)) chu.append(el("h3", {}, "Xem thêm"),
+    el("div", { className: "moi-hang" }, ...khac.map(x => el("a", { href: diaChi(x) }, anhBia(x), el("b", {}, x.ten)))));
 
   const dau = item.kieu === "meo" || item.kieu === "tai" ? [] : [anhBia(item)];
   $("chi-tiet-muc").textContent = muc ? muc.ten : "";
@@ -356,9 +339,6 @@ if (typeof WEB === "undefined") {
     $("menu").append(...cacMuc.map(muc => el("a", { href: `#${muc.id}` }, muc.ten)));
     hienBoLoc();
     hienDauTrang();
-    // Nút lên đầu trang: hiện khi đã cuộn qua phần đầu.
-    new IntersectionObserver(([e]) => { $("len-dau").hidden = e.isIntersecting; }).observe($("bia"));
-    $("len-dau").onclick = () => scrollTo({ top: 0 });
     hienGioiThieu();
     hienThi();
     if (matchMedia("(hover: hover)").matches) theoChuot();
