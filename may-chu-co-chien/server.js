@@ -15,7 +15,7 @@ export const server = http.createServer(async (req, res) => {
   const name = req.url.split('?')[0].slice(1) || 'index.html';
   if (name === 'ban') return res.writeHead(302, {location: '/ban/'}).end();
   if ([
-    'ban/', 'ban/index.html', 'ban/style.css', 'ban/ui.mjs', 'ban/rules.mjs',
+    'ban/', 'ban/index.html', 'ban/style.css', 'ban/khung.css', 'ban/tuy-chinh.mjs', 'ban/xuc-xac.mjs', 'ban/ui.mjs', 'ban/rules.mjs',
     'ban/chess.mjs', 'ban/chess.LICENSE.txt', 'ban/quan-co-vua.mjs', 'ban/ban-co-tuong.svg',
     'ban/ngua.mjs', 'ban/ngua-ui.mjs', 'ban/ngua.css', 'ban/jungle.css', 'ban/jungle-pieces.mjs',
     'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/engine.mjs', 'ban/sw-coi.js',

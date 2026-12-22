@@ -11,17 +11,16 @@ import {
   moves,
   bot,
   play,
-  track,
-  towns,
-  price,
   river,
+  pseudo,
   trap,
   OPTIONS,
 } from "./rules.mjs";
 import { Chess } from "./chess.mjs";
 import { quanCoVua } from "./quan-co-vua.mjs";
 import { cardFace, cardName } from "./bai-mat-la.mjs";
-import { sound, confetti, shake, muted, setMuted, musicOn, setMusic } from "./hieu-ung.mjs";
+import { sound, confetti, shake, bao, bayChu, nhacNen } from "./hieu-ung.mjs";
+import { cd, nhip, dungCaiDat } from "./tuy-chinh.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 import { bestMove, deepKinds } from "./ai-co.mjs";
@@ -35,14 +34,7 @@ if (!Object.hasOwn(names, kind)) {
 for (const [k, label] of Object.entries(names))
   $("games").add(new Option(label, k, false, k === kind));
 $("games").onchange = () => (location.search = "?game=" + $("games").value);
-$("mark").textContent = {
-  vua: "♛",
-  tuong: "帥",
-  bai: "♠",
-  ngua: "♞",
-  dat: "⌂",
-  thu: "🐯",
-}[kind];
+$("mark").src = "../../anh/game/ban-" + kind + ".svg";
 $("title").textContent = document.title = names[kind];
 const canMulti = multiKinds.has(kind);
 const isElo = eloKinds.has(kind);
@@ -122,7 +114,7 @@ if (deepKinds.has(kind)) {
     localStorage.setItem("ban.ai-vip", vip ? "1" : "0");
     hint = null;
     alert(vip ? "👑 Đã bật AI siêu VIP chỉ đường" : "Đã tắt AI VIP");
-    if (s && !$("match").hidden) render();
+    if (s && !$("match").hidden) render(maPhong);
   };
   document.body.append(secret);
 }
@@ -137,6 +129,9 @@ let hint = null, // nước AI VIP chỉ: { ply, move }
   selected = [],
   timer;
 const colors = ["coral", "blue", "green", "amber"];
+const ten = (p) => (p === me ? "Bạn" : ws ? (s.count > 2 ? "Người " + (p + 1) : "Bạn kia") : s.count > 2 ? "Máy " + p : "Máy");
+// Luật chơi ghi "Người k" theo số ghế; đổi sang tên đang hiện trên bàn.
+const doiTen = (chu) => chu.replace(/(Nhất|Nhì|Ba|Bét|Người) (\d)/g, (_, w, n) => (w === "Người" ? "" : w + " ") + ten(n - 1));
 function button(parent, label, fn, cls = "") {
   const el = document.createElement("button");
   el.textContent = label;
@@ -162,7 +157,7 @@ function readSave() {
   try {
     const v = JSON.parse(memorySave ?? localStorage.getItem(saveKey));
     const a = v?.state;
-    if (!a || a.kind !== kind || a.win !== null || !Number.isInteger(a.ply) || a.ply < 0 || a.ply >= (a.horseRules === 2 ? HORSE_PLY_LIMIT : a.kind === "dat" ? 1e5 : 500) || (a.kind === "dat" && a.owner?.length !== 40) ||
+    if (!a || a.kind !== kind || a.win !== null || !Number.isInteger(a.ply) || a.ply < 0 || a.ply >= (a.kind === "ngua" ? HORSE_PLY_LIMIT : a.kind === "dat" ? 1e5 : 500) || (a.kind === "dat" && a.owner?.length !== 40) || (a.kind === "ngua" && a.horseRules !== 2) ||
         !Number.isInteger(a.turn) || a.turn < 0 || a.turn >= a.count ||
         !Number.isInteger(a.count) || a.count < 2 || a.count > (canMulti ? 4 : 2)) return null;
     if (!Array.isArray(moves(a))) return null;
@@ -176,13 +171,30 @@ function storeSave() {
     else localStorage.setItem(saveKey, memorySave);
   } catch {}
 }
+// Thành tích đấu với máy trên máy này: [thắng, thua, hoà].
+const TT_KEY = "ban.thanh-tich." + kind;
+function thanhTich() {
+  try { const v = JSON.parse(localStorage.getItem(TT_KEY)); if (Array.isArray(v) && v.length === 3 && v.every(Number.isInteger)) return v; } catch {}
+  return [0, 0, 0];
+}
+// Bàn bài rộng ngang: trên điện thoại thì mở toàn màn hình và khoá ngang (Android). iPhone không cho, bàn dọc vẫn chơi được.
+async function xoayNgang() {
+  if (kind !== "bai" || !matchMedia("(pointer: coarse)").matches) return;
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.({ navigationUI: "hide" });
+    await screen.orientation?.lock?.("landscape");
+  } catch {}
+}
 function refreshResume() {
   const v = readSave(), resume = $("resume");
   resume.hidden = !v;
+  const [thang, thua, hoa] = thanhTich();
+  $("thanh-tich").textContent = thang + thua + hoa ? `Đấu với máy: thắng ${thang} · thua ${thua}` + (hoa ? " · hoà " + hoa : "") : "";
   if (v) resume.textContent = "Tiếp tục ván · lượt " + (v.state.ply + 1);
 }
 $("solo").onclick = () => {
   if (readSave() && !confirm("Bắt đầu ván mới sẽ thay ván đã lưu. Tiếp tục?")) return;
+  xoayNgang();
   history = [];
   s = start(kind, chosenCount(), $("map").value, chosenOpt());
   me = 0;
@@ -192,6 +204,7 @@ $("solo").onclick = () => {
 $("resume").onclick = () => {
   const v = readSave();
   if (!v) { refreshResume(); return; }
+  xoayNgang();
   const level = $(isElo ? "elo" : "difficulty");
   if ([...level.options].some(o => o.value === String(v.level))) level.value = String(v.level);
   if (canMulti) $("count").value = String(v.state.count);
@@ -212,6 +225,9 @@ function lobby(message = "") {
   list = [];
   $("match").hidden = true;
   $("menu").hidden = false;
+  document.body.classList.remove("dang-choi");
+  $("ket-qua").hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $("error").textContent = message;
   pending(false);
   refreshResume();
@@ -283,9 +299,10 @@ async function connect(code) {
     connecting = false;
   }
 }
-$("host").onclick = () => connect("");
+$("host").onclick = () => { xoayNgang(); connect(""); };
 $("join").onsubmit = (e) => {
   e.preventDefault();
+  xoayNgang();
   connect($("code").value);
 };
 pending(false);
@@ -297,21 +314,32 @@ if (kind === "ngua") {
   document.head.append(theme);
 }
 const board = $("board"),
-  actions = $("actions");
+  actions = $("actions"),
+  khung = $("khung-ban");
+khung.dataset.kind = kind;
 const mine = () => ready && s.win === null && s.turn === me;
+let maPhong, choT, ban = 0;
+// Bàn đang diễn hoạt cảnh: giấu nút và ô gợi ý, máy cũng đợi xong mới đi.
+function cho(ms) {
+  ban = performance.now() + ms;
+  clearTimeout(choT);
+  $("match").classList.toggle("cho", ms > 0);
+  if (ms > 0) choT = setTimeout(() => $("match").classList.remove("cho"), ms);
+}
 function render(code) {
   clearTimeout(timer);
-  selected = [];
+  maPhong = code;
+  if (kind !== "bai") selected = []; // bài: giữ các lá đang chọn sẵn trong lúc đợi lượt
   if (hint && hint.ply !== s?.ply) hint = null;
   if (hint) selected = [hint.move[0]];
   if (!ws) storeSave();
   $("menu").hidden = true;
   $("match").hidden = false;
-  $("exit").textContent = ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu";
-  const mode = ws ? "Mã phòng " + code : "Đấu với máy";
-  const sideNames = kind === "vua" ? ["Trắng", "Đen"] : kind === "tuong" ? ["Đỏ", "Đen"] : null;
-  $("mode").textContent = mode + (ready && sideNames ? " · Bạn cầm " + sideNames[me] : "");
-  $("status").textContent = !ready
+  document.body.classList.add("dang-choi");
+  $("ket-qua").hidden = true;
+  $("exit").setAttribute("aria-label", ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu");
+  $("mode").textContent = ws ? "Mã phòng " + code : names[kind].replace(" miền Nam", "") + (isElo ? " · Elo " + $("elo").value : "");
+  const luot = !ready
     ? "Chờ bạn nhập mã…"
     : s.win === (s.count || 2)
       ? "Hòa ván này"
@@ -322,15 +350,18 @@ function render(code) {
         : mine()
           ? "Lượt của bạn"
           : ws
-            ? "Lượt người chơi " + (s.turn + 1)
-            : "Máy đang nghĩ…";
+            ? "Lượt của " + ten(s.turn)
+            : ten(s.turn) + " đang nghĩ…";
+  $("status").textContent = luot;
+  $("status").dataset.luot = s.win === null && mine() ? "minh" : "";
   $("note").textContent = !ready
     ? "Gửi mã trên cho bạn bè và mở cùng trò chơi."
-    : s.note;
-  $("clock")?.remove();
+    : doiTen(s.note);
+  for (const x of khung.querySelectorAll(".phong, .xx-ban")) x.remove();
   board.replaceChildren();
   actions.replaceChildren();
   if (!ready) {
+    for (const id of ["doi", "minh"]) $(id).hidden = true;
     button(actions, "Sao chép mã", async (e) => {
       try {
         await navigator.clipboard.writeText(code);
@@ -338,18 +369,20 @@ function render(code) {
       } catch {
         $("note").textContent = "Chọn và sao chép mã ở đầu bàn.";
       }
-    });
+    }, "primary");
     return;
   }
+  dai();
   showClock();
   list = mine() || !ws ? moves(s) : [];
-  if (kind === "dat") renderPropertyBoard(board, actions, s, me, list, mine(), send, button);
-  else if (kind === "caro") renderCaro({ board, s, list, canMove: mine(), send, button });
-  else if (kind === "oaq") renderOAQ({ board, actions, s, me, list, canMove: mine(), send, button });
-  else if (s.hands) cards();
-  else if (s.horseRules === 2) renderHorseBoard({ board, actions, state: s, me, canMove: mine(), list, send });
-  else if (s.pos || s.horses) race();
-  else grid();
+  let ms = 0;
+  if (kind === "dat") ms = renderPropertyBoard(board, actions, s, me, list, mine(), send, button, ten, $("minh"));
+  else if (kind === "caro") renderCaro({ board, s, list, canMove: mine(), send, button, hint: hint?.move });
+  else if (kind === "oaq") ms = renderOAQ({ board, actions, s, me, list, canMove: mine(), send, button, hint: hint?.move, hx: { tieng: sound, bayChu, nhip }, diem });
+  else if (s.hands) ms = cards();
+  else if (s.horses) ms = renderHorseBoard({ board, actions, state: s, me, canMove: mine(), list, send, ten });
+  else ms = grid();
+  cho(ms);
   // AI VIP: tới lượt bạn thì tự tìm nước rất sâu và sáng ô đi, ô đến.
   if (vip && deepKinds.has(kind) && mine() && list.length) {
     if (hint) $("note").textContent = "👑 AI VIP chỉ: " + hint.text;
@@ -361,12 +394,12 @@ function render(code) {
         if (s !== state || s.ply !== ply || !r) return;
         const m = list[r.index];
         hint = { ply, move: m, text: (kind === "vua" ? m[0] + " → " + m[1] : "đi quân sáng màu") + " · " + (r.engine || "AI web") + " · độ sâu " + r.depth };
-        render();
+        render(maPhong);
       });
     }
   }
   // Đi lại (chơi với máy): nhớ thế cờ mỗi lần tới lượt bạn, bấm thì quay về lượt trước của bạn.
-  if (!ws && isElo && !Number(s.opt?.gio)) {
+  if (!ws && !canMulti && !Number(s.opt?.gio)) {
     const now = JSON.stringify(s);
     if (mine() && history.at(-1) !== now) history.push(now);
     if (history.length > (mine() ? 1 : 0) && (mine() || s.win !== null))
@@ -375,8 +408,9 @@ function render(code) {
         s = JSON.parse(history.pop()); // render sẽ đẩy lại thế này vào history
         clockSide = null;
         render();
-      });
+      }, "phu");
   }
+  if (!ws && GOI_Y.has(kind) && mine() && !hint) button(actions, "💡 Gợi ý", goiY, "phu");
   // Xin đi lại khi online: bên kia đồng ý thì máy chủ lùi về trước nước của bạn.
   if (ws && ready && isElo && s.win === null) {
     const say = (undo) => ws.send(JSON.stringify({ undo }));
@@ -387,16 +421,16 @@ function render(code) {
       button(actions, "✖ Không", () => say("no"));
     } else if (s.ply > (me === 0 ? 0 : 1)) button(actions, "↶ Xin đi lại", () => say("ask"));
   }
-  if (s.win !== null)
-    button(actions, ws ? "Về menu" : "Chơi lại", () => {
-      if (ws) return lobby();
-      const tally = s.tally;
-      history = [];
-      s = start(kind, s.count, s.map, s.opt);
-      if (tally && kind === "bai") s.tally = s.tally.map((v, k) => v + tally[k]); // điểm cộng dồn qua các ván
-      render();
-    }, "primary");
-  feedback();
+  if (s.win !== null) {
+    if (!ws) button(actions, "Chơi lại", choiLai, "primary");
+    ketQua(ms, luot);
+  }
+  feedback(ms);
+  // cá ngựa: không có nước nào thì tự chuyển lượt, khỏi bắt bấm
+  if (kind === "ngua" && mine() && list.length === 1 && list[0][0] === "pass") {
+    const state = s, ply = s.ply;
+    timer = setTimeout(() => { if (s === state && s.ply === ply) send(0); }, ms + 900);
+  }
   if (s.win === null && !ws && !mine())
     timer = setTimeout(async () => {
       // máy mức cao: tìm nước sâu như tuyển thủ, giới hạn độ sâu để AI VIP (tính hết 4 giây) luôn nhìn xa hơn
@@ -405,8 +439,102 @@ function render(code) {
       if (s !== state || s.ply !== ply || s.win !== null) return;
       play(s, list[r ? r.index : bot(list, botLevel())]);
       render();
-    }, 550);
+    }, Math.max(550, ms + 300));
 }
+function choiLai() {
+  const tally = s.tally;
+  history = [];
+  clockSide = null;
+  s = start(kind, s.count, s.map, s.opt);
+  if (tally && kind === "bai") s.tally = s.tally.map((v, k) => v + tally[k]); // điểm cộng dồn qua các ván
+  render();
+}
+// Gợi ý một nước tốt khi đấu với máy: cờ vua, cờ tướng tính sâu; các trò khác lấy nước máy mức khó nhất sẽ đi.
+const GOI_Y = new Set(["vua", "tuong", "thu", "caro", "oaq", "bai"]);
+async function goiY(e) {
+  const state = s, ply = s.ply;
+  e.target.disabled = true;
+  const r = deepKinds.has(kind) ? await think(list, 900, 4) : { index: bot(list, "super") };
+  if (s !== state || s.ply !== ply || !r || !mine()) return;
+  const m = list[r.index];
+  if (kind === "bai") return chonBai(m[1] || []);
+  hint = { ply, move: m };
+  render();
+}
+let ketT;
+// Thẻ kết quả hiện giữa bàn sau khi hoạt cảnh cuối diễn xong.
+function ketQua(ms, chu) {
+  clearTimeout(ketT);
+  const state = s;
+  ketT = setTimeout(() => {
+    if (s !== state || $("match").hidden) return;
+    const thang = s.win === me, hoa = s.win === (s.count || 2), hop = $("ket-qua");
+    hop.dataset.kq = thang ? "thang" : hoa ? "hoa" : "thua";
+    $("kq-hinh").textContent = thang ? "🏆" : hoa ? "🤝" : "💪";
+    $("kq-chu").textContent = chu;
+    $("kq-y").textContent = doiTen(s.note);
+    const [a, b, c] = thanhTich();
+    $("kq-tt").textContent = ws ? "" : `Thắng ${a} · Thua ${b}` + (c ? " · Hoà " + c : "");
+    $("kq-lai").hidden = !!ws;
+    hop.hidden = false;
+    (ws ? $("kq-menu") : $("kq-lai")).focus({ preventScroll: true });
+  }, ms + 900);
+}
+$("kq-lai").onclick = choiLai;
+$("kq-xem").onclick = () => ($("ket-qua").hidden = true);
+$("kq-menu").onclick = () => lobby();
+// Thanh tên hai bên của trò hai người: quân đang cầm, quân đã ăn, điểm, đồng hồ.
+const GIA = { vua: { p: 1, n: 3, b: 3, r: 5, q: 9 }, tuong: [0, 9, 4, 2, 2, 0, 5, 1, 0] };
+function quanNho(v, side) {
+  if (kind === "vua") return quanCoVua(v, side ? "b" : "w");
+  if (kind === "thu") return junglePiece(side ? -v : v);
+  return glyph(side ? -v : v);
+}
+function biAn(p) { // quân của bên kia mà bên p đã ăn
+  const q = 1 - p, dau = {}, con = {};
+  const dem = (o, ds) => ds.forEach((x) => (o[x] = (o[x] || 0) + 1));
+  if (kind === "vua") {
+    const chu = (fen) => [...fen.split(" ")[0]].filter((x) => (q ? /[a-z]/ : /[A-Z]/).test(x)).map((x) => x.toLowerCase());
+    dem(dau, chu(new Chess().fen()));
+    dem(con, chu(s.fen));
+    for (const k of "qrbn") if (con[k] > dau[k]) { con.p = (con.p || 0) + con[k] - dau[k]; con[k] = dau[k]; } // tốt đã phong cấp
+  } else {
+    const cua = (b) => b.filter((v) => (q ? v < 0 : v > 0)).map(Math.abs);
+    dem(dau, cua(banDau ||= start(kind, 2, null, s.opt).board));
+    dem(con, cua(s.board));
+  }
+  return Object.entries(dau).flatMap(([k, n]) => Array(Math.max(0, n - (con[k] || 0))).fill(kind === "vua" ? k : Number(k)));
+}
+let banDau;
+function dai() {
+  for (const [id, p] of [["doi", 1 - me], ["minh", me]]) {
+    const el = $(id);
+    el.hidden = canMulti;
+    if (canMulti) continue;
+    el.className = "dai" + (s.turn === p && s.win === null ? " luot" : "");
+    const mat = document.createElement("span"), chu = document.createElement("b"), an = document.createElement("span"), gio = document.createElement("span");
+    mat.className = "mat";
+    if (kind === "caro") mat.innerHTML = p ? "◯" : "✕", mat.classList.add(p ? "o" : "x");
+    else if (kind === "oaq") mat.textContent = p === me ? "🙂" : ws ? "😎" : "🤖";
+    else mat.append(quanNho({ vua: "k", tuong: 5, thu: 8 }[kind], p));
+    chu.textContent = ten(p) + ({ vua: [" · Trắng", " · Đen"], tuong: [" · Đỏ", " · Đen"], thu: [" · Đỏ", " · Lam"], caro: [" · X", " · O"] }[kind]?.[p] || "");
+    an.className = "an";
+    if (kind === "oaq") { an.classList.add("diem"); an.dataset.p = p; }
+    else if (kind !== "caro") {
+      const ds = biAn(p), gia = GIA[kind];
+      an.append(...ds.map((v) => quanNho(v, 1 - p)));
+      if (gia) {
+        const hon = ds.reduce((n, v) => n + gia[v], 0) - biAn(1 - p).reduce((n, v) => n + gia[v], 0);
+        if (hon > 0) { const h = document.createElement("small"); h.textContent = "+" + hon; an.append(h); }
+      }
+    }
+    gio.className = "gio";
+    gio.dataset.side = p;
+    gio.hidden = true;
+    el.replaceChildren(mat, chu, an, gio);
+  }
+}
+const diem = (ds) => { for (const e of document.querySelectorAll(".diem")) e.textContent = ds[e.dataset.p] + " điểm"; };
 // Đồng hồ cờ: trừ thời gian bên vừa đi mỗi lần vẽ, hết giờ thì thua.
 // shortcut: chỉ tính giờ khi chơi với máy; phòng online cần máy chủ giữ giờ.
 let clockSide = null, clockAt = 0, undoAsk = null;
@@ -421,18 +549,15 @@ function showClock() {
     clockSide = s.win === null ? s.turn : null;
     clockAt = now;
   }
-  const el = document.createElement("div");
-  el.id = "clock";
-  el.innerHTML = [1 - me, me].map((k) => `<span data-side="${k}">${k === me ? "Bạn" : ws ? "Đối thủ" : "Máy"} ${fmt(s.clock[k])}</span>`).join("");
-  board.before(el);
+  for (const e of document.querySelectorAll(".gio")) { e.hidden = false; e.textContent = fmt(s.clock[e.dataset.side]); }
   tickClock();
 }
 function tickClock() {
-  const el = $("clock");
-  if (!el || clockSide === null || $("match").hidden) return;
-  const left = Math.max(0, s.clock[clockSide] - (Date.now() - clockAt));
-  el.querySelectorAll("span").forEach((x) => x.classList.toggle("on", +x.dataset.side === clockSide));
-  el.querySelector(`[data-side="${clockSide}"]`).textContent = (clockSide === me ? "Bạn " : ws ? "Đối thủ " : "Máy ") + fmt(left);
+  if (!s || clockSide === null || $("match").hidden) return;
+  const left = Math.max(0, s.clock[clockSide] - (Date.now() - clockAt)), el = document.querySelector(`.gio[data-side="${clockSide}"]`);
+  if (!el) return;
+  el.textContent = fmt(left);
+  el.classList.toggle("gap", left < 20000);
   if (left <= 0 && !ws) { // online: chờ máy chủ báo hết giờ
     s.clock[clockSide] = 0;
     s.win = 1 - clockSide;
@@ -443,45 +568,57 @@ function tickClock() {
   }
 }
 setInterval(tickClock, 250);
-// Âm thanh + rung/pháo giấy theo nước vừa đi: so với lần vẽ trước để biết có ăn quân, tung xúc xắc hay hết ván.
-let fxPly = -1, fxWin = null, fxCount = 0;
-const pieceCount = () => s.fen ? s.fen.split(" ")[0].replace(/[^a-z]/gi, "").length : s.board ? s.board.filter(Boolean).length : s.horses ? s.horses.flat().filter((n) => n >= 0).length : 0;
-function feedback() {
-  const count = pieceCount(), fresh = s.ply !== fxPly;
-  if (fresh && fxPly >= 0 && s.ply > fxPly) {
+// Tiếng, rung, pháo giấy lúc hết ván. Tiếng của từng nước do mỗi bàn tự phát khớp với hoạt cảnh; caro và bài thì phát ở đây.
+let fxPly = -1, fxWin = null;
+function feedback(ms) {
+  if (s.ply !== fxPly && fxPly >= 0 && s.ply > fxPly) {
+    if (kind === "caro") sound("move");
+    else if (s.hands && s.note.startsWith("Bỏ lượt")) sound("nhac");
     if (s.win !== null && fxWin === null) {
-      if (s.win === me) { sound("win"); confetti(); }
-      else if (s.win !== (s.count || 2)) { sound("lose"); shake(board, 10); }
-    } else if (count < fxCount || /Đá ngựa|phá sản/.test(s.note)) { sound("capture"); shake(board); }
-    else if (/Xúc xắc|^\d \+ \d/.test(s.note)) sound("dice");
-    else if (s.hands) sound("card");
-    else if (/trả \d|lãnh|\+200/.test(s.note)) sound("money");
-    else sound("move");
+      const thang = s.win === me, hoa = s.win === (s.count || 2);
+      if (!ws) try { const t = thanhTich(); t[thang ? 0 : hoa ? 2 : 1]++; localStorage.setItem(TT_KEY, JSON.stringify(t)); } catch {}
+      if (!hoa) sound(thang ? "win" : "lose", (ms + 400) / 1000);
+      if (thang) setTimeout(confetti, ms + 500);
+      else if (!hoa) shake(khung, 10, ms + 300);
+    }
   }
   fxPly = s.ply;
   fxWin = s.win;
-  fxCount = count;
 }
-const muteBtn = $("mute");
-const showMute = () => { muteBtn.textContent = muted ? "🔇" : "🔊"; muteBtn.setAttribute("aria-label", muted ? "Bật tiếng" : "Tắt tiếng"); };
-muteBtn.onclick = () => { setMuted(!muted); showMute(); };
-showMute();
-const musicBtn = $("music");
-const showMusic = () => { musicBtn.textContent = "🎵"; musicBtn.classList.toggle("off", !musicOn); musicBtn.setAttribute("aria-pressed", musicOn); };
-musicBtn.onclick = () => { setMusic(!musicOn); showMusic(); };
-showMusic();
+// Bảng cài đặt: đổi màu thì chỉ đổi CSS, đổi kiểu quân hay ô gợi ý thì vẽ lại bàn.
+const hopCaiDat = $("cai-dat");
+dungCaiDat($("cd-ds"), kind, (k) => {
+  if (k === "nhac") nhacNen();
+  if (k === "am") sound("move");
+  if ((k === "chu" || k === "goi") && s && !$("match").hidden) render(maPhong);
+});
+for (const b of document.querySelectorAll(".mo-cai-dat")) b.onclick = () => hopCaiDat.showModal();
+$("cd-dong").onclick = () => hopCaiDat.close();
+hopCaiDat.onclick = (e) => { if (e.target === hopCaiDat) hopCaiDat.close(); };
 // trình duyệt chỉ cho phát tiếng sau lần chạm đầu
-if (musicOn) addEventListener("pointerdown", () => setMusic(true), { once: true });
-// Vẽ lại cả bàn mỗi nước, nên nhớ lần vẽ trước để quân trượt và bài bay từ chỗ cũ sang.
-let shownPly = -1, handRects = new Map();
-const slide = (el, from, ms = 320) => {
-  if (!el?.animate || !from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const to = el.getBoundingClientRect();
-  el.style.zIndex = 4;
-  el.animate([{ transform: `translate(${from.x - to.x}px,${from.y - to.y}px) scale(${from.width / to.width || 1})` },
-    { transform: "translateY(-6px) scale(1.08)", offset: .8 }, { transform: "none" }],
-    { duration: ms, easing: "cubic-bezier(.3,.7,.3,1)" }).onfinish = () => (el.style.zIndex = "");
-};
+addEventListener("pointerdown", nhacNen, { once: true });
+// Xoay máy: bàn bài xếp lại số hàng lá trên tay.
+matchMedia("(orientation: portrait)").addEventListener("change", () => { if (kind === "bai" && s && ready && !$("match").hidden) render(maPhong); });
+// Vẽ lại cả bàn mỗi nước, nên nhớ lần vẽ trước để quân trượt, quân bị ăn bay đi và bài bay từ tay ra bàn.
+let shownPly = -1, truocO = new Map(), vuaTha = false, vuaKeo = false;
+const giamO = (r) => [r.x + r.width / 2, r.y + r.height / 2];
+// Nhấc el từ chỗ cũ (khung chữ nhật from) sang chỗ hiện tại, hơi nhấc lên giữa đường.
+function slide(el, from, ms, tre = 0, xoay = 0) {
+  if (!el?.animate || !from || !ms) return;
+  const to = el.getBoundingClientRect(), [x, y] = giamO(to), [a, b] = giamO(from), k = from.width / to.width || 1;
+  const o = el.closest(".tile") || el;
+  o.style.zIndex = 6;
+  el.animate([{ transform: `translate(${a - x}px,${b - y}px) scale(${k}) rotate(${xoay}deg)` },
+    { transform: `translate(${(a - x) / 2}px,${(b - y) / 2 - to.height * 0.16}px) scale(${(k + 1) / 2 * 1.16}) rotate(${xoay / 2}deg)`, offset: 0.5 }, { transform: getComputedStyle(el).transform }],
+    { duration: ms, delay: tre, fill: "backwards", easing: "cubic-bezier(.35,.1,.25,1)" }).onfinish = () => (o.style.zIndex = "");
+}
+const HAN = [" 俥傌相仕帥砲兵兵", " 車馬象士將炮卒卒"], VIET = ["", "Xe", "Mã", "Tượng", "Sĩ", "Tướng", "Pháo", "Tốt", "Tốt"];
+function glyph(v) {
+  const p = document.createElement("span"), k = Math.abs(v), viet = cd.chu === "viet";
+  p.className = "piece-glyph" + (v < 0 ? " den" : " do") + (k === 8 ? " liet" : "") + (viet ? " viet" : "");
+  p.textContent = viet ? VIET[k] : HAN[+(v < 0)][k];
+  return p;
+}
 function grid() {
   const royal = kind === "vua",
     animal = kind === "thu",
@@ -489,345 +626,242 @@ function grid() {
   const c = royal ? new Chess(s.fen) : null;
   const pieces = c ? c.board().flat() : s.board;
   const key = (i) => (royal ? "abcdefgh"[i % 8] + (8 - Math.floor(i / 8)) : i);
+  const phe = s.turn ? -1 : 1;
+  const chieu = s.win === null && (royal ? c.isCheck() : kind === "tuong" && pseudo(s.board, -phe, false).some(([, j]) => s.board[j] === 5 * phe));
   board.className = "grid " + kind;
   board.style.setProperty("--w", w);
-  const choices = mine() ? list.filter((m) => m[0] === selected[0]) : [];
-  if (s.win === null && c?.isCheck())
-    $("note").textContent = s.note + " · Chiếu!";
+  if (chieu) $("note").textContent += " · Chiếu!";
+  const cuaMinh = (id) => mine() && list.some((m) => String(m[0]) === id);
+  const toSang = () => {
+    for (const t of board.querySelectorAll(".tile")) {
+      const den = selected.length && mine() && list.some((m) => m[0] === selected[0] && String(m[1]) === t.dataset.id);
+      t.classList.toggle("chosen", t.dataset.id === String(selected[0]));
+      t.classList.toggle("target", !!den && cd.goi);
+      t.setAttribute("aria-pressed", String(t.dataset.id === String(selected[0])));
+      t.setAttribute("aria-label", t.dataset.ten + (den ? ", Có thể đi tới" : ""));
+    }
+  };
+  const chon = (id) => { selected = String(selected[0]) === id || !id ? [] : [royal ? id : Number(id)]; if (selected.length) sound("cham"); toSang(); };
+  const diToi = (id, tha) => {
+    const targets = list.filter((m) => m[0] === selected[0] && String(m[1]) === id);
+    if (!mine() || !targets.length) return false;
+    vuaTha = tha;
+    if (targets.length === 1) send(list.indexOf(targets[0]));
+    else { // phong cấp: chọn quân ngay trên bàn
+      khung.querySelector(".phong")?.remove();
+      const h = document.createElement("div");
+      h.className = "phong";
+      for (const m of targets) button(h, "", () => send(list.indexOf(m))).append(quanCoVua(m[3], me ? "b" : "w"));
+      h.childNodes.forEach((b, i) => b.setAttribute("aria-label", "Phong " + { q: "Hậu", b: "Tượng", r: "Xe", n: "Mã" }[targets[i][3]]));
+      khung.append(h);
+    }
+    return true;
+  };
   for (const idx of range(pieces.length)) {
     const i = me ? pieces.length - 1 - idx : idx,
       v = pieces[i],
       id = key(i);
     const side = royal ? +(v?.color === "b") : +(v < 0);
-    let label = "";
     const terrain = animal ? jungleTerrain(i, river(i), trap(i)) : null;
-    if (animal) label = jungleLabel(v);
-    else if (!royal && v)
-      label = (side ? " 車馬象士將炮卒卒" : " 俥傌相仕帥砲兵兵")[Math.abs(v)];
-    const targets = choices.filter((m) => m[1] === id);
-    const tile = button(
-      board,
-      "",
-      () => {
-        if (!mine()) return;
-        if (targets.length > 1) {
-          actions.replaceChildren();
-          for (const m of targets)
-            button(
-              actions,
-              { q: "Hậu", b: "Tượng", r: "Xe", n: "Mã" }[m[3]],
-              () => send(list.indexOf(m)),
-            );
-        } else if (targets.length) send(list.indexOf(targets[0]));
-        else {
-          selected = selected[0] === id ? [] : [id];
-          board.replaceChildren();
-          actions.replaceChildren();
-          grid();
-          board.children[idx]?.focus();
-        }
-      },
-      "tile " + (v ? colors[side] : ""),
-    );
+    const tile = button(board, "", () => {
+      if (vuaKeo || !mine() || diToi(String(id), false)) return;
+      if (cuaMinh(String(id))) chon(String(id));
+      else {
+        if (v && (royal ? side === me : v * phe > 0)) { sound("sai"); tile.firstElementChild.animate?.([0, -4, 4, -2, 0].map((x) => ({ translate: x + "px" })), 240); } // quân mình nhưng không có nước đi
+        chon("");
+      }
+    }, "tile " + (v ? colors[side] : ""));
     const viTri = royal ? id : "Hàng " + (Math.floor(i / w)+1) + ", cột " + (i % w + 1);
     const tenQuan = royal && v
       ? ({ k:"Vua",q:"Hậu",r:"Xe",b:"Tượng",n:"Mã",p:"Tốt" })[v.type] + (side ? " đen" : " trắng")
       : kind === "tuong" && v
         ? ["", "Xe", "Mã", "Tượng", "Sĩ", "Tướng", "Pháo", "Tốt", "Tốt liệt"][Math.abs(v)] + (side ? " đen" : " đỏ")
-        : label;
-    tile.setAttribute("aria-label", [viTri, terrain?.label, tenQuan || "Ô trống", targets.length ? "Có thể đi tới" : ""].filter(Boolean).join(", "));
-    tile.setAttribute("aria-pressed", String(selected[0] === id));
-    if (v) {
-      if (animal) {
-        tile.append(junglePiece(v));
-      } else if (royal) {
-        tile.append(quanCoVua(v.type, v.color));
-      } else {
-        const piece = document.createElement("span");
-        piece.className = "piece-glyph" + (Math.abs(v) === 8 ? " liet" : "");
-        piece.textContent = label;
-        tile.append(piece);
-      }
-    }
+        : animal ? jungleLabel(v) : "";
+    tile.dataset.ten = [viTri, terrain?.label, tenQuan || "Ô trống"].filter(Boolean).join(", ");
+    if (v) tile.append(animal ? junglePiece(v) : royal ? quanCoVua(v.type, v.color) : glyph(v));
     if (royal) {
-      const col = i % 8,
-        row = Math.floor(i / 8);
-      if (idx % 8 === 0) {
-        const r = document.createElement("span");
-        r.className = "coord-rank";
-        r.textContent = String(8 - row);
-        tile.append(r);
-      }
-      if (idx >= 56) {
-        const f = document.createElement("span");
-        f.className = "coord-file";
-        f.textContent = "abcdefgh"[col];
-        tile.append(f);
-      }
+      const toaDo = (lop, chu) => { const r = document.createElement("span"); r.className = lop; r.textContent = chu; tile.append(r); };
+      if (idx % 8 === 0) toaDo("coord-rank", 8 - Math.floor(i / 8));
+      if (idx >= 56) toaDo("coord-file", "abcdefgh"[i % 8]);
     }
     tile.dataset.id = id;
     if (((i % w) + Math.floor(i / w)) % 2) tile.classList.add("dark");
     if (terrain) tile.classList.add(...terrain.classes);
-    if (id === selected[0]) tile.classList.add("chosen");
-    if (targets.length) tile.classList.add("target");
     if (hint && hint.move[1] === id) tile.classList.add("hint");
     if (s.last?.includes(id)) tile.classList.add("last");
+    if (chieu && v && (royal ? v.type === "k" && side === s.turn : v === 5 * phe)) tile.classList.add("chieu");
   }
-  if (s.last && s.ply !== shownPly) {
-    const at = (id) => [...board.children].find((t) => t.dataset.id === String(id));
-    slide(at(s.last[1])?.firstElementChild, at(s.last[0])?.getBoundingClientRect());
-  }
-  shownPly = s.ply;
-}
-function cards() {
-  const count = s.count || s.hands.length;
-  // luật ghi "Người k" theo số ghế; đổi sang tên đang hiện trên bàn (Bạn, Máy 1...)
-  const who = (k) => (k === me ? "Bạn" : ws ? "Người " + (k + 1) : "Máy " + k);
-  $("note").textContent = s.note.replace(/(Nhất|Nhì|Ba|Bét|Người) (\d)/g, (_, w, n) => (w === "Người" ? "" : w + " ") + who(n - 1));
-  board.className = "cards-table";
-  const opps = document.createElement("div");
-  opps.className = "opponents";
-  for (const p of range(count).filter((p) => p !== me)) {
-    const seat = document.createElement("div");
-    seat.className = "seat" + (s.turn === p && s.win === null ? " active-turn" : "");
-    const n = s.hands[p].length ?? s.hands[p];
-    const name = document.createElement("span");
-    name.className = "seat-name";
-    const rankAt = s.done?.indexOf(p) ?? -1;
-    name.textContent = `${ws ? "Người" : "Máy"} ${ws ? p + 1 : p} · ` + (rankAt >= 0 ? "Hết bài, thứ " + (rankAt + 1) : n + " lá" + (s.passed?.[p] ? " · Bỏ lượt" : "")) + (s.tally ? ` · ${s.tally[p] > 0 ? "+" : ""}${s.tally[p]} điểm` : "");
-    const fan = document.createElement("span");
-    fan.className = "mini-fan";
-    fan.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < Math.min(n, 5); i++) fan.append(document.createElement("i"));
-    seat.append(fan, name);
-    opps.append(seat);
-  }
-  board.append(opps);
+  toSang();
 
-  const felt = document.createElement("div");
-  felt.className = "table-center";
-  const hint = document.createElement("p");
-  hint.className = "table-hint";
-  hint.textContent = s.table.length
-    ? "Bài trên bàn"
-    : !s.ply && mine()
-      ? "Lượt đầu: đánh kèm " + cardName(s.hands[me][0])
-      : s.note || "Chưa có bài trên bàn";
-  felt.append(hint);
-  if (s.table.length) {
-    const pile = document.createElement("div");
-    pile.className = "cards-pile";
-    pile.setAttribute("role", "img");
-    pile.setAttribute("aria-label", s.table.map(cardName).join(", "));
-    for (const value of s.table) {
-      const el = document.createElement("span");
-      el.className = "playing-card table-card" + (value % 4 >= 2 ? " red" : "");
+  // Kéo thả: nhấc quân theo ngón tay hoặc chuột, thả vào ô đi được là đi.
+  board.onpointerdown = (e) => {
+    const tile = e.target.closest?.(".tile"), quan = tile?.firstElementChild;
+    if (e.button || !tile || !cuaMinh(tile.dataset.id) || $("match").classList.contains("cho")) return;
+    let keo = false, tren = null;
+    const di = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      const dx = ev.clientX - e.clientX, dy = ev.clientY - e.clientY;
+      if (!keo && Math.hypot(dx, dy) < 8) return;
+      if (!keo) { keo = true; if (String(selected[0]) !== tile.dataset.id) chon(tile.dataset.id); quan.classList.add("dang-keo"); tile.style.zIndex = 8; }
+      quan.style.transform = `translate(${dx}px,${dy - (ev.pointerType === "touch" ? tile.offsetHeight * 0.6 : 0)}px) scale(1.35)`; // chạm: nâng quân lên khỏi ngón tay
+      const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.(".tile");
+      if (o !== tren) { tren?.classList.remove("tren"); tren = o?.classList.contains("target") ? o : null; tren?.classList.add("tren"); }
+    };
+    const tha = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      removeEventListener("pointermove", di); removeEventListener("pointerup", tha); removeEventListener("pointercancel", tha);
+      if (!keo) return;
+      vuaKeo = true;
+      setTimeout(() => (vuaKeo = false)); // bỏ qua cú click đi kèm lúc thả tay
+      const o = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.(".tile");
+      if (ev.type === "pointerup" && o && diToi(o.dataset.id, true)) return;
+      tren?.classList.remove("tren");
+      quan.classList.remove("dang-keo");
+      quan.style.transform = tile.style.zIndex = "";
+    };
+    addEventListener("pointermove", di); addEventListener("pointerup", tha); addEventListener("pointercancel", tha);
+  };
+
+  let ms = 0;
+  if (s.last && s.ply === shownPly + 1) {
+    const at = (id) => board.querySelector(`.tile[data-id="${id}"]`), k = nhip();
+    const [a, b] = s.last, den = at(b), quan = den.firstElementChild, biAn = truocO.get(String(b)), nguoi = den.classList.contains("blue") ? 1 : 0;
+    ms = vuaTha ? 0 : 330 * k;
+    slide(quan, at(a).getBoundingClientRect(), ms);
+    if (royal && /^O-O/.test(s.note)) { // nhập thành: xe chạy theo vua
+      const h = b[1], [tu, toi] = b[0] === "g" ? ["h", "f"] : ["a", "d"];
+      slide(at(toi + h).firstElementChild, at(tu + h).getBoundingClientRect(), 330 * k, ms * 0.4);
+    }
+    if (biAn && k) { // quân bị ăn bay về khay của bên ăn
+      const ma = document.createElement("div"), khay = $(nguoi === me ? "minh" : "doi").querySelector(".an").getBoundingClientRect(), [x, y] = giamO(den.getBoundingClientRect());
+      ma.className = "bi-an";
+      ma.append(biAn);
+      den.append(ma);
+      den.style.zIndex = 5;
+      ma.animate([{ transform: "none" }, { transform: `translate(${(khay.x + 20 - x) / 2}px,${(khay.y - y) / 2 - 30}px) rotate(160deg) scale(1.1)`, offset: 0.45 }, { transform: `translate(${khay.x + 20 - x}px,${khay.y + khay.height / 2 - y}px) rotate(340deg) scale(.4)`, opacity: 0.4 }],
+        { duration: 520 * k, delay: ms * 0.85, fill: "both", easing: "ease-in" }).onfinish = () => { ma.remove(); den.style.zIndex = ""; };
+    }
+    sound(biAn ? "capture" : "move", ms * 0.0009);
+    if (biAn) shake(khung, 3, ms);
+    if (chieu) { sound("check", ms / 1000 + 0.12); bao(khung, royal ? "Chiếu!" : "Chiếu tướng!", ms); }
+  }
+  vuaTha = false;
+  truocO = new Map([...board.querySelectorAll(".tile")].filter((t) => t.matches(".coral, .blue")).map((t) => [t.dataset.id, t.firstElementChild]));
+  shownPly = s.ply;
+  return ms;
+}
+
+let truocBai = new Map(), chong = [], chonBai = () => {};
+const MAT_MAY = ["🦊", "🐼", "🐯", "🐨"];
+function cards() {
+  const count = s.hands.length, k = nhip(), moi = s.ply === shownPly + 1, chia = !s.ply && shownPly !== 0;
+  selected = selected.filter((v) => s.hands[me].includes(v));
+  board.className = "cards-table n" + count;
+  const diemCua = (p) => (s.tally ? `${s.tally[p] > 0 ? "+" : s.tally[p] < 0 ? "−" : ""}${Math.abs(s.tally[p])} điểm` : "");
+  const the = (lop, chu = "", ten = "span") => { const e = document.createElement(ten); e.className = lop; e.textContent = chu; return e; };
+  // Ghế theo chiều đánh: người kế tiếp ngồi bên phải.
+  const ghe = new Map();
+  range(count - 1).forEach((j) => {
+    const p = (me + 1 + j) % count, n = s.hands[p].length ?? s.hands[p], hang = s.done?.indexOf(p) ?? -1;
+    const seat = the("seat " + [["tren"], ["phai", "trai"], ["phai", "tren", "trai"]][count - 2][j] + (s.turn === p && s.win === null ? " active-turn" : ""), "", "div");
+    const fan = the("mini-fan");
+    fan.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < n; i++) { const la = document.createElement("i"); la.style.setProperty("--g", (i - (n - 1) / 2) * 5 + "deg"); fan.append(la); }
+    const ten1 = the("seat-name", ten(p));
+    ten1.append(the("", diemCua(p), "small"));
+    seat.append(the("seat-face", MAT_MAY[p]), ten1, fan, the("seat-so", hang >= 0 ? "Hết bài, thứ " + (hang + 1) : n + " lá"));
+    if (s.passed?.[p] && hang < 0) seat.append(the("seat-bo", "Bỏ lượt", "em"));
+    board.append(seat);
+    ghe.set(p, seat);
+  });
+
+  const felt = the("table-center", "", "div");
+  if (!s.table.length) chong = [];
+  else if (chong.at(-1)?.join() !== s.table.join()) chong = [...chong.slice(-2), s.table];
+  felt.append(the("table-hint", s.table.length ? (s.lead >= 0 ? "Bài của " + ten(s.lead) : "Bài trên bàn") : !s.ply && mine() ? "Lượt đầu: đánh kèm " + cardName(s.hands[me][0]) : s.win === null ? "Vòng mới, " + (mine() ? "bạn đánh gì cũng được" : ten(s.turn) + " đánh trước") : "", "p"));
+  chong.forEach((bo, j) => {
+    const cu = j < chong.length - 1, pile = the("cards-pile" + (cu ? " cu" : ""), "", "div");
+    pile.style.setProperty("--xoay", ((bo[0] * 7 + bo.length * 5) % 15) - 7 + "deg"); // mỗi bộ nằm nghiêng một kiểu, cố định theo lá
+    if (cu) pile.setAttribute("aria-hidden", "true");
+    else { pile.setAttribute("role", "img"); pile.setAttribute("aria-label", bo.map(cardName).join(", ")); }
+    pile.style.setProperty("--n", bo.length);
+    for (const value of bo) {
+      const el = the("playing-card table-card" + (value % 4 >= 2 ? " red" : ""));
       el.dataset.card = value;
       cardFace(el, value);
       pile.append(el);
     }
     felt.append(pile);
-  }
+  });
   board.append(felt);
-  const seatRect = opps.querySelector(".seat")?.getBoundingClientRect();
 
-  const controls = document.createElement("div");
-  controls.className = "hand-title";
-  const yours = document.createElement("span");
-  yours.textContent = "Bài của bạn · " + s.hands[me].length + " lá" + (s.tally ? ` · ${s.tally[me] > 0 ? "+" : ""}${s.tally[me]} điểm` : "");
-  const picked = document.createElement("span");
+  const cua = the("cua-minh" + (mine() ? " active-turn" : ""), "", "div"), picked = the("da-chon");
   picked.setAttribute("role", "status");
-  controls.append(yours, picked);
-  board.append(controls);
-  const hand = document.createElement("div");
-  hand.className = "cards-hand";
+  const dong = the("hand-title", "", "div");
+  dong.append(the("", `Bạn · ${s.hands[me].length} lá` + (s.tally ? " · " + diemCua(me) : "")), picked);
+  const hand = the("cards-hand", "", "div"), la = new Map();
   const hit = button(actions, "Đánh bài", () => {}, "primary");
-  hit.disabled = true;
   hit.hidden = s.win !== null;
-
-  for (const value of s.hands[me]) {
-    const el = button(
-      hand,
-      "",
-      () => {
-        if (!mine()) return;
-        const chosen = el.classList.toggle("card-picked");
-        el.setAttribute("aria-pressed", String(chosen));
-        selected = chosen
-          ? [...selected, value].sort((a, b) => a - b)
-          : selected.filter((v) => v !== value);
-        picked.textContent = selected.length ? "Đã chọn " + selected.length + " lá" : "";
-        const i = list.findIndex((m) => m[1]?.join() === selected.join());
-        hit.disabled = i < 0;
-        hit.onclick = () => send(i);
-      },
-      "playing-card" + (value % 4 >= 2 ? " red" : ""),
-    );
-    el.setAttribute("aria-label", cardName(value));
-    el.setAttribute("aria-pressed", "false");
-    el.disabled = !mine();
-    el.dataset.card = value;
-    cardFace(el, value);
-  }
-  board.append(hand);
-  const fresh = s.ply !== shownPly;
-  if (fresh) {
-    // lá mới đánh bay từ tay mình hoặc từ ghế máy ra giữa bàn; đầu ván thì chia bài từ giữa bàn
-    board.querySelectorAll(".table-card").forEach((el, k) => setTimeout(() => slide(el, handRects.get(el.dataset.card) || seatRect, 380), k * 40));
-    if (!s.ply) {
-      const mid = felt.getBoundingClientRect();
-      hand.querySelectorAll(".playing-card").forEach((el, k) => el.animate?.([{ transform: `translate(${mid.x + mid.width / 2 - el.getBoundingClientRect().x}px,${mid.y - el.getBoundingClientRect().y}px) rotate(180deg) scale(.4)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, delay: k * 45, easing: "ease-out", fill: "backwards" }));
-    }
-  }
-  handRects = new Map([...hand.children].map((el) => [el.dataset.card, el.getBoundingClientRect()]));
-  shownPly = s.ply;
-  if (mine() && list[0]?.[0] === "pass")
-    button(actions, "Bỏ lượt", () => send(0));
-}
-function race() {
-  const land = !!s.pos,
-    count = s.count || (land ? s.pos.length : s.horses.length),
-    maxRounds = 30 * count,
-    w = land ? 6 : 8;
-  board.className = "ring " + (land ? "monopoly" : "ludo");
-  board.style.setProperty("--w", w);
-  const center = document.createElement("div");
-  center.className = "center";
-
-  const logo = document.createElement("div");
-  logo.className = "board-logo";
-  logo.textContent = land ? "CỜ TỶ PHÚ" : "CỜ CÁ NGỰA";
-  center.append(logo);
-
-  if (!land && s.die) {
-    const dieBox = document.createElement("div");
-    dieBox.className = "dice-face";
-    dieBox.textContent = "⚀⚁⚂⚃⚄⚅"[s.die - 1] || String(s.die);
-    center.append(dieBox);
-  }
-
-  const playersBox = document.createElement("div");
-  playersBox.className = "players-box";
-  const order = [me, ...range(count).filter((p) => p !== me)];
-  for (const p of order) {
-    const row = document.createElement("div");
-    row.className = "player-card " + colors[p] + (s.turn === p ? " active-turn" : "");
-    const name = document.createElement("span");
-    name.className = "p-name";
-    name.textContent =
-      (p === me ? "Bạn" : "Người " + (p + 1)) +
-      (s.out?.[p] ? " (phá sản)" : "");
-    const stat = document.createElement("span");
-    stat.className = "p-stat";
-    stat.textContent = land
-      ? "$" + s.money[p]
-      : s.horses[p]
-          .map((n) => (n < 0 ? "○" : n >= 28 ? "⌂" + (n - 27) : "♞"))
-          .join(" ");
-    row.append(name, stat);
-    playersBox.append(row);
-  }
-  center.append(playersBox);
-
-  const roundInfo = document.createElement("div");
-  roundInfo.className = "round-info";
-  roundInfo.textContent = land
-    ? "Lượt " + Math.min(maxRounds, s.round + 1) + "/" + maxRounds
-    : s.die
-      ? "Xúc xắc: " + s.die
-      : "28 ô · 4 ngựa";
-  center.append(roundInfo);
-  board.append(center);
-
-  const tokens = ["🚗", "🎩", "🚢", "🐕"];
-  const corners = { 0: "🏁", 5: "🔒", 10: "🅿️", 15: "👮" };
-  for (let i = 0; i < 4 * (w - 1); i++) {
-    const edge = Math.floor(i / (w - 1)),
-      k = i % (w - 1);
-    const el = document.createElement("div");
-    el.style.gridColumn = [k + 1, w, w - k, 1][edge];
-    el.style.gridRow = [1, k + 1, w, w - k][edge];
-    el.className = "stop";
-    if (land) {
-      el.classList.add("edge-" + edge);
-      if (i % 5 === 0) {
-        el.classList.add("corner");
-        const icon = document.createElement("span");
-        icon.className = "corner-icon";
-        icon.textContent = corners[i] || "";
-        const lbl = document.createElement("span");
-        lbl.className = "stop-name";
-        lbl.textContent = towns[i];
-        el.append(icon, lbl);
-      } else {
-        const strip = document.createElement("span");
-        strip.className = "prop-strip grp-" + edge;
-        const lbl = document.createElement("span");
-        lbl.className = "stop-name";
-        lbl.textContent = towns[i];
-        const pr = document.createElement("span");
-        pr.className = "stop-price";
-        pr.textContent = "$" + price(i);
-        el.append(strip, lbl, pr);
-      }
-      if (s.owner[i] >= 0) {
-        el.classList.add("owned", colors[s.owner[i]]);
-      }
-    } else {
-      const startIdx =
-        i === 0
-          ? 0
-          : count === 2
-            ? i === 14
-              ? 1
-              : -1
-            : i % 7 === 0
-              ? i / 7
-              : -1;
-      if (startIdx >= 0 && startIdx < count) {
-        el.classList.add("start-tile", colors[startIdx]);
-        el.textContent = "★";
-      } else {
-        el.textContent = String(i + 1);
-      }
-    }
-    const pawns = document.createElement("div");
-    pawns.className = "pawns";
-    for (const p of range(count)) {
-      if (s.out?.[p]) continue;
-      const here = land
-        ? s.pos[p] === i
-        : s.horses[p].some((n) => n >= 0 && n < 28 && track(p, n, count) === i);
-      if (here) {
-        const pawn = document.createElement("b");
-        pawn.className = "pawn " + colors[p];
-        pawn.textContent = land ? tokens[p] || "●" : "♞";
-        pawns.append(pawn);
-      }
-    }
-    if (pawns.childNodes.length) el.append(pawns);
-    board.append(el);
-  }
-  if (mine())
-    list.forEach(([a, n], i) => {
-      let text =
-        a === "roll"
-          ? "Tung xúc xắc"
-          : a === "pass"
-            ? "Bỏ qua"
-            : a === "buy"
-              ? "Mua · " + price(s.pos[me])
-              : (s.horses[me][a] < 0
-                  ? "Ra quân"
-                  : "Ô " + (track(me, s.horses[me][a], count) + 1)) +
-                " → " +
-                (n >= 28 ? "nhà " + (n - 27) : track(me, n, count) + 1);
-      if (
-        typeof a === "number" &&
-        s.horses[me][a] < 0 &&
-        a !== s.horses[me].indexOf(-1)
-      )
-        return;
-      button(actions, text, () => send(i), i === 0 ? "primary" : "");
+  if (mine() && list[0]?.[0] === "pass") button(actions, "Bỏ lượt", () => send(0));
+  const capNhat = () => {
+    for (const [v, el] of la) { const co = selected.includes(v); el.classList.toggle("card-picked", co); el.setAttribute("aria-pressed", String(co)); }
+    const i = mine() ? list.findIndex((m) => m[1]?.join() === selected.join()) : -1;
+    hit.disabled = i < 0;
+    hit.onclick = () => { selected = []; send(i); };
+    picked.textContent = !selected.length ? "" : i >= 0 || !mine() ? "Đã chọn " + selected.length + " lá" : s.table.length ? "Bộ này không chặn được" : "Chưa thành bộ";
+  };
+  const lat = (v, bat) => { selected = (bat ? [...selected.filter((x) => x !== v), v] : selected.filter((x) => x !== v)).sort((a, b) => a - b); sound("cham"); capNhat(); };
+  chonBai = (ds) => { selected = [...ds]; if (!ds.length) $("note").textContent = "Gợi ý: nên bỏ lượt, giữ bài đẹp lại."; capNhat(); };
+  const bai = s.hands[me], hai = khung.clientWidth < 560 && bai.length > 7, giua = hai ? Math.ceil(bai.length / 2) : bai.length;
+  for (const hang of [bai.slice(0, giua), bai.slice(giua)]) {
+    if (!hang.length) continue;
+    const h = the("hang", "", "div");
+    h.style.setProperty("--n", hang.length);
+    hang.forEach((value, i) => {
+      const x = i - (hang.length - 1) / 2, goc = Math.min(2.4, 22 / hang.length);
+      const el = button(h, "", (e) => e.detail || lat(value, !selected.includes(value)), "playing-card" + (value % 4 >= 2 ? " red" : "")); // chuột và ngón tay đi đường pointerdown bên dưới
+      el.style.setProperty("--g", x * goc + "deg");
+      el.style.setProperty("--h", x * x * goc * 0.42 + "px");
+      el.setAttribute("aria-label", cardName(value));
+      el.dataset.card = value;
+      cardFace(el, value);
+      la.set(value, el);
     });
+    hand.append(h);
+  }
+  // Chạm một lá để chọn, vuốt ngang qua nhiều lá để chọn cả dãy.
+  hand.onpointerdown = (e) => {
+    const dau = e.target.closest?.(".playing-card");
+    if (!dau || e.button || s.win !== null) return;
+    const bat = !dau.classList.contains("card-picked"), qua = new Set();
+    const cham = (el) => { if (!el || qua.has(el) || !hand.contains(el)) return; qua.add(el); lat(Number(el.dataset.card), bat); };
+    cham(dau);
+    const di = (ev) => cham(document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.(".playing-card"));
+    const het = () => { removeEventListener("pointermove", di); removeEventListener("pointerup", het); removeEventListener("pointercancel", het); };
+    addEventListener("pointermove", di); addEventListener("pointerup", het); addEventListener("pointercancel", het);
+  };
+  cua.append(dong, hand);
+  board.append(cua);
+  capNhat();
+
+  let ms = 0;
+  if (moi && s.table.length && !s.note.startsWith("Bỏ lượt")) {
+    // lá mới đánh bay từ tay mình hoặc từ ghế người đánh ra giữa bàn
+    const tu = ghe.get(s.lead)?.querySelector(".mini-fan").getBoundingClientRect();
+    felt.querySelectorAll(".cards-pile:not(.cu) .table-card").forEach((el, j) => slide(el, truocBai.get(Number(el.dataset.card)) || tu, 360 * k, j * 35 * k, s.lead === me ? 0 : 140));
+    ms = k ? 360 * k + s.table.length * 35 * k : 0;
+    sound("card", ms * 0.0005);
+    if (s.chop) { bao(khung, "Chặt!", ms * 0.8); sound("capture", ms / 1000, 1.3); shake(board, 9, ms); }
+  } else if (chia && k) {
+    const [x, y] = giamO(felt.getBoundingClientRect());
+    [...la.values()].forEach((el, j) => {
+      const [a, b] = giamO(el.getBoundingClientRect());
+      el.animate?.([{ transform: `translate(${x - a}px,${y - b}px) rotate(180deg) scale(.5)`, opacity: 0 }, { transform: getComputedStyle(el).transform, opacity: 1 }], { duration: 320 * k, delay: j * 55 * k, fill: "backwards", easing: "cubic-bezier(.2,.7,.3,1)" });
+      sound("card", j * 0.055 * k, 0.45);
+    });
+    ms = (320 + 55 * la.size) * k;
+  }
+  truocBai = new Map([...la].map(([v, el]) => [v, el.getBoundingClientRect()]));
+  shownPly = s.ply;
+  return ms;
 }

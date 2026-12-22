@@ -19,22 +19,27 @@ function refill(o, p) {
 }
 
 // Rải một nước, trả về số điểm ăn được. Không đổi lượt.
-export function sow(o, p, from, dir) {
+// ghi: mảng nhận từng bước để diễn lại trên bàn: ["b", ô] bốc hết, ["r", ô] rải một sỏi, ["a", ô, điểm] ăn.
+export function sow(o, p, from, dir, ghi) {
   let i = from, hand = o.pits[from], got = 0;
   o.pits[from] = 0;
+  ghi?.push(["b", from]);
   for (let guard = 0; guard < 200; guard++) {
-    while (hand) { i = wrap(i + dir); o.pits[i]++; hand--; }
+    while (hand) { i = wrap(i + dir); o.pits[i]++; hand--; ghi?.push(["r", i]); }
     const next = wrap(i + dir);
     if (has(o, next)) {
       if (QUAN.includes(next)) break; // gặp ô quan còn quân: mất lượt
       hand = o.pits[next]; o.pits[next] = 0; i = next; // bốc ô kế tiếp rải tiếp
+      ghi?.push(["b", next]);
       continue;
     }
     // ô kế trống: ăn ô sau nó, rồi cứ cách một ô trống lại ăn tiếp
     let e = next;
     while (!has(o, e) && has(o, wrap(e + dir))) {
       const c = wrap(e + dir), q = QUAN.indexOf(c);
-      got += o.pits[c] + (q >= 0 ? o.quan[q] * 10 : 0);
+      const an = o.pits[c] + (q >= 0 ? o.quan[q] * 10 : 0);
+      got += an;
+      ghi?.push(["a", c, an]);
       o.pits[c] = 0;
       if (q >= 0) o.quan[q] = 0;
       e = wrap(c + dir);
@@ -75,7 +80,9 @@ export function playOAQ(s, [i, d]) {
   const p = s.turn;
   const o = clone(s);
   const lent = refill(o, p);
-  const got = sow(o, p, i, d);
+  s.goc = clone(o); // thế bàn trước khi rải, để máy người xem diễn lại từng bước
+  s.buoc = [];
+  const got = sow(o, p, i, d, s.buoc);
   Object.assign(s, o);
   s.last = [i, i];
   s.note = (lent ? "Rải lại 5 dân · " : "") + (got ? "Ăn " + got + " điểm" : "Không ăn được");
@@ -89,52 +96,118 @@ export function playOAQ(s, [i, d]) {
   s.turn = 1 - p;
 }
 
-let picked = null;
-export function renderOAQ({ board, actions, s, me, list, canMove, send, button }) {
+let picked = null, lanVe = 0, daDien = null;
+const ngu = (ms) => new Promise((xong) => setTimeout(xong, ms));
+// Sỏi xếp thành đống tròn: viên thứ k luôn nằm một chỗ, thêm viên mới không làm đống xáo lên.
+function dong(n) {
+  const box = document.createElement("span");
+  box.className = "soi";
+  box.setAttribute("aria-hidden", "true");
+  for (let k = 0; k < Math.min(n, 18); k++) {
+    const v = document.createElement("i"), r = 34 * Math.sqrt((k + 0.35) / 9), g = k * 2.4 + 0.5;
+    v.style.left = 50 + r * Math.cos(g) + "%";
+    v.style.top = 50 + r * Math.sin(g) + "%";
+    box.append(v);
+  }
+  return box;
+}
+// hx: đồ chơi của trình duyệt (tiếng, chữ bay, nhịp) do ui.mjs đưa vào; máy chủ phòng cũng dùng tệp này nên không import ở đầu.
+export function renderOAQ({ board, actions, s, me, list, canMove, send, button, hint, hx, diem }) {
+  const luot = ++lanVe;
   board.className = "oaq";
+  board.replaceChildren();
   const top = me ? [5, 4, 3, 2, 1] : [11, 10, 9, 8, 7], bottom = me ? [7, 8, 9, 10, 11] : [1, 2, 3, 4, 5];
   const [left, right] = me ? [6, 0] : [0, 6];
   if (!canMove || !list.some((m) => m[0] === picked)) picked = null;
-  const pebbles = (n) => {
-    const box = document.createElement("span");
-    box.className = "soi";
-    box.setAttribute("aria-hidden", "true");
-    for (let k = 0; k < Math.min(n, 12); k++) box.append(document.createElement("i"));
-    return box;
-  };
-  const cell = (i, cls) => {
-    const q = QUAN.indexOf(i), mineCell = list.some((m) => m[0] === i);
-    const t = button(board, "", () => {
-      if (!mineCell) return;
-      picked = picked === i ? null : i;
-      renderOAQ({ board: board.replaceChildren() || board, actions: actions.replaceChildren() || actions, s, me, list, canMove, send, button });
-    }, cls + (mineCell ? " co-the" : "") + (picked === i ? " chon" : "") + (s.last?.[0] === i ? " last" : ""));
-    if (q >= 0 && s.quan[q]) { const big = document.createElement("b"); big.className = "quan-to"; t.append(big); }
-    t.append(pebbles(s.pits[i]));
+  if (hint) picked = hint[0];
+  const o = [];
+  const ve = (i, xem) => {
+    const q = QUAN.indexOf(i), con = q >= 0 && xem.quan[q], t = o[i];
+    t.replaceChildren(dong(xem.pits[i]));
+    if (con) { const big = document.createElement("b"); big.className = "quan-to"; t.append(big); }
     const n = document.createElement("span");
     n.className = "dem";
-    n.textContent = s.pits[i] + (q >= 0 && s.quan[q] ? " +quan" : "");
+    n.textContent = xem.pits[i];
     t.append(n);
-    t.setAttribute("aria-label", (q >= 0 ? "Ô quan" : "Ô dân") + ", " + s.pits[i] + " sỏi" + (q >= 0 && s.quan[q] ? ", còn quan" : ""));
+    t.setAttribute("aria-label", (q >= 0 ? "Ô quan" : "Ô dân") + ", " + xem.pits[i] + " sỏi" + (con ? ", còn quan" : ""));
+  };
+  const cell = (i, cls, k = 0) => {
+    const mineCell = canMove && list.some((m) => m[0] === i);
+    o[i] = button(board, "", () => {
+      if (!mineCell) return;
+      picked = picked === i ? null : i;
+      hx.tieng("cham");
+      renderOAQ({ board, actions: actions.replaceChildren() || actions, s, me, list, canMove, send, button, hx, diem });
+    }, cls + (mineCell ? " co-the" : "") + (picked === i ? " chon" : ""));
+    o[i].style.setProperty("--k", k);
+    ve(i, s);
   };
   cell(left, "o-quan trai");
-  top.forEach((i) => cell(i, "o-dan tren"));
-  bottom.forEach((i) => cell(i, "o-dan duoi"));
+  top.forEach((i, k) => cell(i, "o-dan tren", k));
+  bottom.forEach((i, k) => cell(i, "o-dan duoi", k));
   cell(right, "o-quan phai");
-  const sc = document.createElement("p");
-  sc.className = "oaq-diem";
-  sc.textContent = `Bạn ${s.score[me]} điểm · Đối thủ ${s.score[1 - me]} điểm`;
-  board.append(sc);
+  diem(s.score);
   if (picked !== null) {
+    // hai mũi tên ngay cạnh ô đã chọn: chạm là rải về phía đó
+    const h = document.createElement("div");
+    h.className = "huong";
+    h.style.setProperty("--k", bottom.indexOf(picked));
     for (const d of [-1, 1]) {
       const k = list.findIndex((m) => m[0] === picked && m[1] === d);
-      // hàng dưới của người xem: +1 là sang phải
-      if (k >= 0) button(actions, d > 0 ? "Rải sang phải →" : "← Rải sang trái", () => { picked = null; send(k); }, "primary");
+      if (k >= 0) button(h, "", () => { picked = null; send(k); }, (d > 0 ? "toi" : "lui") + (hint?.[1] === d ? " nen" : "")).setAttribute("aria-label", d > 0 ? "Rải sang phải" : "Rải sang trái");
     }
+    board.append(h);
   } else if (canMove) {
-    const hint = document.createElement("p");
-    hint.className = "sub";
-    hint.textContent = "Chạm một ô dân bên bạn (hàng dưới) để chọn, rồi chọn chiều rải.";
-    actions.append(hint);
+    const p = document.createElement("p");
+    p.className = "nhac";
+    p.textContent = "Chạm một ô bên bạn, rồi chạm mũi tên chọn chiều rải.";
+    actions.append(p);
   }
+
+  // Diễn lại nước vừa đi: bốc sỏi lên tay, thả từng viên, ăn thì sỏi bay đi.
+  const nhip = hx.nhip(), ma = s.ply + "/" + (s.buoc || []).join("-");
+  if (!s.buoc?.length || !nhip || daDien === ma) return 0;
+  const moi = daDien !== null || s.ply === 1;
+  daDien = ma;
+  if (!moi) return 0; // vừa mở lại ván đã lưu: không diễn nước cũ
+  const xem = { pits: s.goc.pits.slice(), quan: s.goc.quan.slice() }, p = s.ply % 2 ? 0 : 1, score = s.goc.score.slice();
+  const buoc = Math.min(230, Math.max(75, 5200 / s.buoc.length)) * nhip, ms = (c) => (c === "r" ? buoc : buoc * 2);
+  const tay = document.createElement("div");
+  tay.className = "tay";
+  tay.style.transitionDuration = buoc * 0.8 + "ms";
+  board.append(tay);
+  for (let i = 0; i < 12; i++) ve(i, xem);
+  diem(score);
+  const toi = (i) => { const a = o[i].getBoundingClientRect(), b = board.getBoundingClientRect(); tay.style.translate = `${a.x - b.x + a.width / 2}px ${a.y - b.y + a.height / 2}px`; };
+  (async () => {
+    let cam = 0;
+    await ngu(30);
+    for (const [viec, i, n] of s.buoc) {
+      if (luot !== lanVe) return; // bàn đã vẽ lại cho nước khác
+      toi(i);
+      if (viec === "b") {
+        cam = xem.pits[i];
+        xem.pits[i] = 0;
+        ve(i, xem);
+        o[i].classList.add("last");
+        hx.tieng("nhac");
+      } else {
+        await ngu(ms(viec) * 0.55);
+        if (luot !== lanVe) return;
+        if (viec === "r") { cam--; xem.pits[i]++; hx.tieng("soi"); }
+        else { xem.pits[i] = 0; const q = QUAN.indexOf(i); if (q >= 0) xem.quan[q] = 0; score[p] += n; hx.bayChu(o[i], "+" + n, "duoc"); hx.tieng(n >= 10 ? "win" : "capture"); diem(score); }
+        ve(i, xem);
+        o[i].animate?.([{ scale: 1.06 }, { scale: 1 }], 160);
+      }
+      tay.replaceChildren(dong(cam));
+      tay.dataset.n = cam || "";
+      tay.hidden = !cam;
+      await ngu(ms(viec) * (viec === "b" ? 0.7 : 0.45));
+    }
+    if (luot !== lanVe) return;
+    tay.remove();
+    for (let i = 0; i < 12; i++) ve(i, s);
+    diem(s.score);
+  })();
+  return s.buoc.reduce((t, [c]) => t + ms(c), 60);
 }

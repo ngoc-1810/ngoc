@@ -93,15 +93,19 @@ const SVG = {
   x: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 10L30 30M30 10L10 30"/></svg>',
   o: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11"/></svg>',
 };
-export function renderCaro({ board, s, list, canMove, send, button }) {
+export function renderCaro({ board, s, list, canMove, send, button, hint }) {
   const n = size(s);
   board.className = "caro" + (n === 3 ? " ba" : "");
   board.style.setProperty("--n", n);
   s.cells.forEach((v, i) => {
     const k = canMove ? list.findIndex((m) => m[0] === i) : -1;
-    const cls = "o-caro" + (v ? (v > 0 ? " x" : " o") : "") + (s.last?.[0] === i ? " last" : "") + (s.line?.includes(i) ? " thang" : "") + (k >= 0 ? " trong" : "");
+    const cls = "o-caro" + (v ? (v > 0 ? " x" : " o") : "") + (s.last?.[0] === i ? " last" : "") + (s.line?.includes(i) ? " thang" : "") + (k >= 0 ? " trong" : "") + (hint?.[0] === i ? " hint" : "");
     const t = button(board, "", () => k >= 0 && send(k), cls);
     t.setAttribute("aria-label", `Hàng ${((i / n) | 0) + 1}, cột ${(i % n) + 1}, ${v ? (v > 0 ? "X" : "O") : "trống"}`);
     if (v) t.innerHTML = v > 0 ? SVG.x : SVG.o;
   });
+  if (s.line) { // nét gạch qua hàng thắng
+    const ds = s.line.slice().sort((a, b) => a - b), o = (i) => [(i % n) + 0.5, ((i / n) | 0) + 0.5], [x1, y1] = o(ds[0]), [x2, y2] = o(ds.at(-1)), d = 0.3 / Math.hypot(x2 - x1, y2 - y1);
+    board.insertAdjacentHTML("beforeend", `<svg class="gach" viewBox="0 0 ${n} ${n}" aria-hidden="true"><line pathLength="100" stroke-width=".16" x1="${x1 - (x2 - x1) * d}" y1="${y1 - (y2 - y1) * d}" x2="${x2 + (x2 - x1) * d}" y2="${y2 + (y2 - y1) * d}"/></svg>`);
+  }
 }

@@ -1,7 +1,5 @@
 .horse-board {
-  width: min(100%, 66dvh);
   aspect-ratio: 1;
-  margin: auto;
   display: grid;
   grid-template: repeat(15, minmax(0,1fr)) / repeat(15, minmax(0,1fr));
   container-type: inline-size;
@@ -87,7 +85,11 @@
 }
 .horse-board .horse-slot { position:relative; }
 .horse-board svg { width:95%; height:95%; overflow:visible; }
-.horse-board svg path { fill:currentColor; stroke:var(--edge); stroke-width:1.05; stroke-linejoin:round; filter:drop-shadow(0 3px 2px #39200c90); }
+.horse-board .sang { stop-color: color-mix(in srgb, var(--team), #fff 55%); } .horse-board .giua { stop-color: var(--team); } .horse-board .toi { stop-color: var(--edge); }
+.horse-board .horse-emblem { --team: #a06a36; }
+.horse-board svg .de { fill: var(--edge); stroke: #fff6; stroke-width: .6; }
+.horse-board svg .bong { fill: none; stroke: #fffb; stroke-width: 1.1; stroke-linecap: round; filter: none; }
+.horse-board svg path { stroke:var(--edge); stroke-width:1.05; stroke-linejoin:round; filter:drop-shadow(0 3px 2px #39200c90); }
 .horse-board svg circle { fill:#fff7e0; }
 .horse-board .horse-cell:has(.horse-pawn) :is(.horse-home-num,.horse-mark-label) { visibility:hidden; }
 .horse-board .horse-can-move { box-shadow:inset 0 0 0 2px #32734b; background:#faffd590; }
@@ -102,15 +104,8 @@
   background: radial-gradient(ellipse at 28% 20%,#ffe6a8,#ba8347);
 }
 .horse-board .horse-emblem { display:grid; place-items:center; width:78%; color:#754926; --edge:#5b341b; }
-:is(.horse-board, #actions) .horse-die {
-  width:78%; aspect-ratio:1; padding:12%;
-  display:grid; grid-template:repeat(3,1fr) / repeat(3,1fr); gap:9%;
-  border-radius:18%; background:#fffbec; box-shadow:0 2px 4px #4b2a12a0;
-}
-:is(.horse-board, #actions) .horse-die .dot { border-radius:50%; background:#342725; }
 #actions .horse-action { min-height:44px; }
-#actions .horse-die-big { width:56px; padding:9px; flex:0 0 auto; box-shadow:0 4px 0 #c9b98e, 0 8px 10px #0007; }
-@media (max-width:600px) { .horse-board { width:100%; } }
-@media (orientation: landscape) and (max-height:500px) and (pointer:coarse) {
-  #match > .horse-board { width:min(100%,calc(100dvh - 64px)); }
-}
+.horse-board .horse-can-move { cursor:pointer; animation: ngua-moi .5s ease-in-out infinite alternate; }
+@keyframes ngua-moi { to { translate: 0 -9%; } }
+.cho .horse-board .horse-can-move { animation:none; box-shadow:none; background:none; }
+.cho .horse-board .horse-can-land { outline:0; background:#fbf0d6; }

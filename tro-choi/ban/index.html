@@ -12,42 +12,46 @@ if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureContext
 </script>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("contextmenu",e=>e.preventDefault());document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
   <title>Bàn chơi · Ngọc Trần</title>
-  <link rel="stylesheet" href="style.css?v=ban-co-3" />
-  <link rel="stylesheet" href="jungle.css" />
+  <meta name="theme-color" content="#a9daf5" />
+  <link rel="stylesheet" href="khung.css?v=ban-4" />
+  <link rel="stylesheet" href="style.css?v=ban-4" />
+  <link rel="stylesheet" href="jungle.css?v=ban-4" />
+  <body>
   <header>
-    <b>✦ &nbsp; BÀN CHƠI</b
-    ><select id="games" aria-label="Chọn trò"></select
-    ><button id="music" type="button" aria-label="Nhạc nền"></button
-    ><button id="mute" type="button" aria-label="Tắt tiếng"></button>
+    <a href="../../index.html" aria-label="Về trang chủ">‹</a>
+    <select id="games" aria-label="Chọn trò"></select>
+    <button class="mo-cai-dat" type="button" aria-label="Cài đặt">⚙</button>
   </header>
   <main>
     <section id="menu">
-      <div id="mark"></div>
+      <img id="mark" alt="" width="320" height="200" />
       <h1 id="title"></h1>
       <p id="subtitle">Hai người · Chơi theo lượt</p>
-      <select id="count" aria-label="Số người chơi" hidden>
-        <option value="2">2 người</option>
-        <option value="3">3 người</option>
-        <option value="4">4 người</option>
-      </select>
-      <select id="map" aria-label="Bản đồ" hidden>
-        <option value="tinh">Bản đồ: Tỉnh thành Việt Nam</option>
-        <option value="pho">Bản đồ: Đường phố Sài Gòn</option>
-      </select>
-      <select id="elo" aria-label="Hệ số Elo máy" hidden>
-        <option value="600">Elo 600</option>
-        <option value="1000">Elo 1000</option>
-        <option value="1400" selected>Elo 1400</option>
-        <option value="1800">Elo 1800</option>
-        <option value="2200">Elo 2200</option>
-      </select>
-      <select id="difficulty" aria-label="Độ khó máy" hidden>
-        <option value="easy">Dễ</option>
-        <option value="hard" selected>Khó</option>
-        <option value="super">Siêu khó</option>
-      </select>
-      <button id="solo" class="primary" disabled>Chơi với máy</button>
+      <div id="chon-luat">
+        <select id="count" aria-label="Số người chơi" hidden>
+          <option value="2">2 người</option>
+          <option value="3">3 người</option>
+          <option value="4">4 người</option>
+        </select>
+        <select id="map" aria-label="Bản đồ" hidden>
+          <option value="tinh">Bản đồ: Tỉnh thành Việt Nam</option>
+          <option value="pho">Bản đồ: Đường phố Sài Gòn</option>
+        </select>
+        <select id="elo" aria-label="Hệ số Elo máy" hidden>
+          <option value="600">Elo 600</option>
+          <option value="1000">Elo 1000</option>
+          <option value="1400" selected>Elo 1400</option>
+          <option value="1800">Elo 1800</option>
+          <option value="2200">Elo 2200</option>
+        </select>
+        <select id="difficulty" aria-label="Độ khó máy" hidden>
+          <option value="easy">Dễ</option>
+          <option value="hard" selected>Khó</option>
+          <option value="super">Siêu khó</option>
+        </select>
+      </div>
       <button id="resume" hidden>Tiếp tục ván đã lưu</button>
+      <button id="solo" class="primary" disabled>Chơi với máy</button>
       <button id="host" disabled>Tạo phòng mời bạn</button>
       <form id="join">
         <input
@@ -62,21 +66,44 @@ if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureContext
         /><button disabled>Vào phòng</button>
       </form>
       <p id="error" role="alert"></p>
+      <p id="thanh-tich"></p>
     </section>
     <section id="match" hidden>
       <div class="bar">
-        <span id="mode"></span><button id="exit">Rời bàn</button>
+        <button id="exit" type="button" aria-label="Tạm dừng">‹</button>
+        <span id="mode"></span>
+        <button class="mo-cai-dat" type="button" aria-label="Cài đặt">⚙</button>
       </div>
-      <h2 id="status" aria-live="polite"></h2>
-      <div id="note" role="status"></div>
-      <div id="board"></div>
+      <div id="doi" hidden></div>
+      <div id="khung-ban">
+        <div id="board"></div>
+        <div id="ket-qua" role="dialog" aria-labelledby="kq-chu" hidden>
+          <span id="kq-hinh" aria-hidden="true"></span>
+          <h3 id="kq-chu"></h3>
+          <p id="kq-y"></p>
+          <p id="kq-tt"></p>
+          <button id="kq-lai" class="primary" type="button">Chơi lại</button>
+          <button id="kq-xem" type="button">Xem bàn</button>
+          <button id="kq-menu" type="button">Về menu</button>
+        </div>
+      </div>
+      <div id="minh" hidden></div>
+      <div id="loi-nhan">
+        <h2 id="status" aria-live="polite"></h2>
+        <div id="note" role="status"></div>
+      </div>
       <div id="actions"></div>
     </section>
+  </main>
+  <dialog id="cai-dat" aria-label="Cài đặt">
+    <div class="cd-dau"><b>Cài đặt</b><button id="cd-dong" type="button" aria-label="Đóng">✕</button></div>
+    <div id="cd-ds"></div>
     <details>
       <summary>Luật chơi</summary>
       <p id="rules"></p>
     </details>
-  </main>
-  <script type="module" src="ui.mjs?v=ban-co-3"></script>
+  </dialog>
+  <script type="module" src="ui.mjs?v=ban-4"></script>
   <script src="../ngon-ngu.js"></script>
+  </body>
 </html>

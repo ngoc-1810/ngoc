@@ -884,7 +884,8 @@
     if (!SERVER || net) return;
     const ws = new WebSocket(SERVER), team = Number($("phe").value), info = $("phong-tin");
     info.hidden = false;
-    info.textContent = "Đang kết nối máy chủ phòng…";
+    const CHO = "Đang kết nối máy chủ phòng…";
+    info.textContent = CHO;
     const timeout = setTimeout(() => { if (!net) { info.textContent = "Máy chủ chưa phản hồi. Máy chủ miễn phí có thể mất khoảng 1 phút để thức dậy, bấm lại nhé."; ws.close(); } }, 15000);
     ws.onopen = () => ws.send(JSON.stringify(join ? { t: "join", code: $("ma").value.trim(), team } : { t: "create" }));
     ws.onmessage = (ev) => {
@@ -906,7 +907,7 @@
       if (!net) return;
       if (net.host) hostReceive(m); else guestReceive(m);
     };
-    ws.onclose = () => { clearTimeout(timeout); if (net && net.ws === ws) leaveRoom("Mất kết nối với máy chủ phòng."); };
+    ws.onclose = () => { clearTimeout(timeout); if (net && net.ws === ws) leaveRoom("Mất kết nối với máy chủ phòng."); else if (info.textContent === CHO) info.textContent = "Không vào được máy chủ phòng. Kiểm tra mạng rồi bấm lại nhé."; };
   }
   function leaveRoom(msg) {
     alert(msg);

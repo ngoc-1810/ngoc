@@ -17,7 +17,7 @@
 }
 /* One continuous stream across each channel, with bank lines only at its edges. */
 .thu .tile.jungle-water {
-  background: url("anh/nuoc.webp") 0 0 / 100%; /* ảnh lặp khít nên cả khúc sông liền nhau */
+  background: url("anh/nuoc.webp") 0 0 / 100% 100%; /* ảnh lặp khít nên cả khúc sông liền nhau */
   box-shadow: none;
 }
 .thu .jungle-water-left { border-left: 2px solid #2d6260; }
@@ -48,7 +48,7 @@
   border-radius: 48% 48% 18% 18%;
   background: radial-gradient(ellipse at 50% 100%, #35291e 0 56%, #b18e58 60% 72%, var(--terrain-ink) 74%);
 }
-.thu .jungle-piece {
+.jungle-piece {
   --token-ink: #123d55;
   --token-rim: #295673;
   --token-fill: #e1eaf0;
@@ -66,17 +66,12 @@
   transform: translateY(-2px);
   pointer-events: none;
 }
-.thu .jungle-red { --token-ink: #6d261b; --token-rim: #9e4533; --token-fill: #f1d3b8; }
-.thu .jungle-face { font-size: clamp(20px, 8.5cqw, 52px); line-height: 1; filter: drop-shadow(0 1px 1px #0005); }
-.thu .jungle-rank {
+.jungle-red { --token-ink: #6d261b; --token-rim: #9e4533; --token-fill: #f1d3b8; }
+.jungle-face { font-size: clamp(20px, 8.5cqw, 52px); line-height: 1; filter: drop-shadow(0 1px 1px #0005); }
+.jungle-rank {
   position: absolute; right: -3%; bottom: -3%; display: grid; place-items: center;
   width: 36%; height: 36%; border-radius: 50%; border: 1px solid #f9ebd6;
   color: #fffdf5; background: var(--token-ink); font: 800 clamp(8px, 2.6cqw, 15px)/1 system-ui;
 }
-.thu .tile.chosen { outline: 2px solid #ffeb94; outline-offset: -3px; }
-.thu .tile.target::after { background: #143b2b; border: 1px solid #dceaaf; box-shadow: 0 1px 3px #162e24a0; }
-.thu .tile.target:not(:empty)::after { background: transparent; border: 3px solid #234936; }
-.thu .tile:focus-visible { outline: 3px solid #fff5b5; outline-offset: -3px; z-index: 1; }
-@media (orientation: portrait) and (max-width: 600px) {
-  #match > .grid.thu { width: min(100%, 50dvh); }
-}
+@media (prefers-reduced-motion: no-preference) { .thu .tile.jungle-water { animation: song 9s linear infinite; } }
+@keyframes song { to { background-position: 0 100%; } }
