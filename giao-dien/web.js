@@ -280,6 +280,10 @@ function moChiTiet() {
   if (item.anhThem) chu.append(el("div", { className: "shots", tabIndex: 0, role: "group", ariaLabel: "Ảnh chụp màn hình" },
     ...item.anhThem.map((src, i) => el("img", { src, alt: `Ảnh chụp ${item.ten} ${i + 1}`, loading: "lazy", decoding: "async" }))));
   if (item.cachLam) chu.append(el("h3", {}, "Cách làm"), cacBuoc(item));
+  // Xem thêm: món khác cùng mục, cùng thể loại game đứng trước.
+  const khac = muc.danhSach.filter(x => x !== item).sort((a, b) => (b.nhomGame === item.nhomGame) - (a.nhomGame === item.nhomGame)).slice(0, 6);
+  if (khac.length) chu.append(el("h3", {}, "Xem thêm"),
+    el("div", { className: "moi-hang" }, ...khac.map(x => el("a", { href: diaChi(x) }, anhBia(x), el("b", {}, x.ten)))));
 
   const dau = item.kieu === "meo" || item.kieu === "tai" ? [] : [anhBia(item)];
   $("chi-tiet-muc").textContent = muc ? muc.ten : "";
