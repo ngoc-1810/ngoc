@@ -124,7 +124,7 @@ function capNhatDoMay(){
   }
 }
 const LAI_KEY="phoviet.lai.v1";
-let luaLai="so";
+let luaLai=matchMedia("(pointer:coarse)").matches?"auto":"so"; // màn nhỏ: mặc định khỏi sang số cho đỡ nút
 try { const c=localStorage.getItem(LAI_KEY); if(["auto","so","con"].includes(c))luaLai=c; } catch {}
 function cheDoLai(){
   const xe=XE[chonLua.xe];
@@ -143,11 +143,11 @@ function capNhatCaiDatLai(){
 }
 function veCaiDatLai(){
   if($("cai-dat-lai"))return;
-  const f=nhomO($("p-gara"),"cach-lai","Cách lái",[
+  const f=nhomO($("tuy-chon-hinh"),"cach-lai","Cách lái",[
     ["auto","Tự động","Game sang số"],["so","Tự sang số","Không giữ côn"],["con","Côn tay","Tự bóp và nhả côn"]
   ],cheDoLai(),v=>{
     luaLai=v; try{localStorage.setItem(LAI_KEY,v)}catch{}
-    capNhatCaiDatLai();
+    capNhatCaiDatLai(); capNhatLop();
   });
   f.id="cai-dat-lai";
   f.append(taoThe("small",{id:"ghi-chu-lai"})); capNhatCaiDatLai();

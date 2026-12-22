@@ -70,9 +70,11 @@ function lopThuMay(xe){
   if(xe.xl===4 && xe.loai!=="v4" && xe.loai!=="r1")return "bon";
   return null;
 }
+let mucAm=.8;
+try{mucAm=Number(localStorage.getItem("phoviet.am")??80)/100}catch{}
 function taoAmThanh() {
   const ac = new (window.AudioContext || window.webkitAudioContext)(), tong = ac.createGain();
-  tong.gain.value=.52;
+  tong.gain.value=.65*mucAm;
   const dongAm=ac.createDynamicsCompressor();
   dongAm.threshold.value=-14;dongAm.knee.value=14;dongAm.ratio.value=3.2;
   dongAm.attack.value=.009;dongAm.release.value=.17;
@@ -210,7 +212,7 @@ function taoAmThanh() {
   let xeCu=null, gaCu=0, vuaNet=-10, vuaNo=-10, vuaSangSo=-10;
   let xeCanMau=null;
   return {
-    ac, tiengPho, tat(v) { tong.gain.setTargetAtTime(v?0:.52,ac.currentTime,.025); },
+    ac, tiengPho, tat(v) { tong.gain.setTargetAtTime(v?0:.65*mucAm,ac.currentTime,.025); },
     net() {
       const t=ac.currentTime;
       if(t-vuaNet<.12)return;

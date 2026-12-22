@@ -20,14 +20,22 @@ try{
 $("do-hoa").value=doHoa;
 $("hieu-ung-mau").checked=coMau;
 $("fps").value=fps;$("tam-may").value=tamMay;
-$("cai-dat").onclick=()=>{document.querySelector("[name=phan][value=gara]")?.click();const d=$("tuy-chon-hinh");d.open=true;d.scrollIntoView({block:"nearest"});};
+const moDung=()=>{if($("dung").open)return;nhanLaiPhim();$("dung").dataset.o=trangThai==="gara"?"gara":"dua";$("tua-dung").textContent=trangThai==="gara"||globalThis.phongDua?.dangChoi()?"Cài đặt":"Tạm dừng";$("tiep-tuc").textContent=trangThai==="gara"?"Xong":"Tiếp tục";$("dung").showModal();$("dung").scrollTop=0;};
+$("cai-dat").onclick=$("tam-dung").onclick=moDung;
+$("tiep-tuc").onclick=()=>$("dung").close();
+$("dung").onclick=e=>{const k=e.target.dataset.goi;if(k){$("dung").close();$(k).click();}else if(e.target===$("dung"))$("dung").close();};
+$("am-luong").value=Math.round(mucAm*100);
+$("am-luong").oninput=e=>{mucAm=e.target.value/100;if(am)am.im=false;am?.tat(false);try{localStorage.setItem("phoviet.am",e.target.value);}catch{}};
 $("tam-may").onchange=e=>{tamMay=e.target.value;try{localStorage.setItem("phoviet.tam-may",tamMay);}catch{}};
-// Cỡ nút và ẩn nút phụ: màn điện thoại nhỏ, nút che mất đường.
-for (const [id, khoa, mac] of [["co-nut", "phoviet.conut", "vua"], ["gon-nut", "phoviet.gonnut", ""]]) {
-  const o = $(id), dat = v => { document.body.dataset[id === "co-nut" ? "coNut" : "gonNut"] = v; try { localStorage.setItem(khoa, v); } catch {} };
-  let v = mac; try { v = localStorage.getItem(khoa) ?? mac; } catch {}
-  if (o.type === "checkbox") { o.checked = v === "1"; o.onchange = () => dat(o.checked ? "1" : ""); } else { o.value = v; o.onchange = () => dat(o.value); }
-  dat(o.type === "checkbox" ? (o.checked ? "1" : "") : o.value);
+// Cỡ nút và bộ nút gọn: màn điện thoại nhỏ, nút che mất đường.
+for (const [id, khoa, mac, ten] of [["co-nut", "phoviet.conut", "vua", "coNut"], ["bo-nut", "phoviet.bonut", "gon", "boNut"]]) {
+  const o = $(id), dat = () => { document.body.dataset[ten] = o.value; try { localStorage.setItem(khoa, o.value); } catch {} };
+  o.value = mac; try { o.value = localStorage.getItem(khoa) ?? mac; } catch {}
+  o.onchange = dat; dat();
+}
+function capNhatLop() { // đổi cách lái giữa đường cũng phải hiện đúng nút
+  document.body.dataset.lai = cheDoLai();
+  document.body.classList.toggle("co-con", !!toi?.xe.con && cheDoLai() !== "auto");
 }
 $("fps").onchange=e=>{fps=+e.target.value;try{localStorage.setItem("phoviet.fps",fps);}catch{}};
 $("do-hoa").onchange=e=>{const cu=doHoa;doHoa=e.target.value;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if((cu==="thap")!==(doHoa==="thap"))return location.reload();net=1;giat=0;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if(ve)coMan();};
@@ -372,9 +380,8 @@ function vaoDua(opts={}) {
   doiThu.forEach((t, i) => xepHang(t, i + 1));
   document.body.classList.toggle("tu-do", !pho.lo.length);
   document.body.classList.toggle("tay-ga", !!toi.xe.cvt);
-  document.body.dataset.lai=cheDoLai();
+  capNhatLop();
   document.body.classList.toggle("co-tro", !!toi.xe.mon.troSang.sang);
-  document.body.classList.toggle("co-con", !!toi.xe.con && cheDoLai()!=="auto");
   document.body.classList.toggle("duong-uot",!!chonLua.uot);
   (kho.matUot??={value:0}).value=+!!chonLua.uot;
   trangThai = pho.lo.length ? "dem" : "dua"; capNhatHuong(); demNguoc = 3.6; gio = 0;
@@ -836,7 +843,7 @@ if(doc.addEventListener)doc.addEventListener("change",doiHuong);else doc.addList
 document.addEventListener("fullscreenchange",capNhatHuong);
 
 const dangMoHop = () => $("the-gioi").open ||
-  (nhacXoay.open || $("huong-dan").open) && !globalThis.phongDua?.dangChoi();
+  (nhacXoay.open || $("huong-dan").open || $("dung").open) && !globalThis.phongDua?.dangChoi();
 let truoc = 0, giat = 0, net = 1;
 function khung(t) {
   requestAnimationFrame(khung);
@@ -1045,9 +1052,10 @@ $("mo-huong-dan").onclick = moHuongDan;
 const BAN_PHIM = { KeyW: "ga", ArrowUp: "ga", KeyS: "phanh", ArrowDown: "phanh", KeyJ:"phanhTruoc", KeyB:"phanhSau", ShiftLeft:"clutch", ShiftRight:"clutch", KeyG: "ghi", KeyA: "trai", ArrowLeft: "trai", KeyD: "phai", ArrowRight: "phai", Space: "keo" };
 addEventListener("keydown", e => {
   if (e.target?.matches?.("#tim-xe,#loc-nhom-xe")) return;
-  if (trangThai === "gara" || trangThai === "xong" || $("the-gioi").open || $("huong-dan").open || $("hop-phong").open || cuaNon?.dangMo) return;
+  if (trangThai === "gara" || trangThai === "xong" || $("the-gioi").open || $("huong-dan").open || $("dung").open || $("hop-phong").open || cuaNon?.dangMo) return;
   if (BAN_PHIM[e.code]) { if(am?.ac?.state==="suspended")am.ac.resume().catch(()=>{}); phim[BAN_PHIM[e.code]] = 1; e.preventDefault(); }
   else if (e.repeat) return;
+  else if (e.code === "KeyP" || e.code === "Escape") moDung();
   else if (e.code === "KeyC") doiGocLai();
   else if (e.code === "KeyV") dapNgang();
   else if (e.code === "KeyN" && !e.repeat) nupGio();
@@ -1077,7 +1085,8 @@ for (const n of document.querySelectorAll("#nut button")) {
   n.oncontextmenu = e => e.preventDefault();
 }
 $("nhac").onclick = () => { if (toi.lac > 26 && !globalThis.phongDua?.dangChoi()) veDuong(); };
-$("vao-dua").onclick = $("dua-lai").onclick = vaoDua;
+$("vao-dua").onclick = () => { if (doc.matches) batNgang.onclick(); vaoDua(); }; // điện thoại cầm dọc: tự xoay ngang nếu trình duyệt cho
+$("dua-lai").onclick = vaoDua;
 $("ve-gara").onclick = $("kq-gara").onclick = () => globalThis.phongDua?.trongPhong() ? phongDua.mo() : veGaraLai();
 $("ket-qua").addEventListener("cancel", veGaraLai);
 

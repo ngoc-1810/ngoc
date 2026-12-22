@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Cổ Chiến | Ngọc Trần</title>
   <link rel="icon" href="../../anh/logo/logo.svg">
-  <link rel="stylesheet" href="style.css?v=kinh-te-lo-trinh">
+  <link rel="stylesheet" href="style.css?v=cai-dat-1">
   <link rel="stylesheet" href="cay-cong-nghe.css">
   <script src="../ngon-ngu.js" defer></script>
 <style>html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
@@ -33,13 +33,8 @@
       <option value="4">4.0×</option>
       <option value="5">5.0×</option>
     </select>
-    <select id="fps" title="Khung hình mỗi giây: thấp thì đỡ nóng máy, cao thì mượt" aria-label="Khung hình mỗi giây">
-      <option value="24">24 fps</option><option value="30">30 fps</option><option value="60">60 fps</option><option value="90">90 fps</option><option value="120">120 fps</option>
-    </select>
     <button id="pause">Tạm dừng</button>
-    <button id="save">Lưu</button>
-    <button id="fullscreen" title="Toàn màn hình (F11)" aria-label="Toàn màn hình">⛶</button>
-    <button id="quit">Đầu hàng</button>
+    <button id="mo-cai-dat" title="Cài đặt" aria-label="Cài đặt">⚙</button>
     <div id="speed" hidden><button data-n="0">Dừng</button><button data-n="1">1×</button><button data-n="2">2×</button><button data-n="4">4×</button><button data-n="8">8×</button></div>
   </header>
   <aside id="who" aria-label="Người chơi" hidden></aside>
@@ -97,10 +92,22 @@
       <button id="tech-main" type="button" title="Cây công nghệ của Cổ Chiến">Công nghệ</button>
       <button id="econ-open" type="button" title="Tổng quan dân và việc đang làm">Kinh tế</button>
       <button id="map-mode" aria-pressed="false" title="Làm nổi bật tài nguyên trên bản đồ nhỏ">Tài nguyên</button>
-      <button id="mute" aria-pressed="false" aria-label="Tắt âm thanh" title="Tắt âm thanh">🔊</button>
     </div>
     </section>
   </footer>
+
+  <dialog id="cai-dat" aria-labelledby="cd-ten">
+    <h2 id="cd-ten">Cài đặt</h2>
+    <label>Âm lượng <input id="am" type="range" min="0" max="100" step="5"></label>
+    <label>Khung hình mỗi giây
+      <select id="fps" title="Thấp thì đỡ nóng máy, cao thì mượt">
+        <option value="24">24 fps</option><option value="30">30 fps</option><option value="60">60 fps</option><option value="90">90 fps</option><option value="120">120 fps</option>
+      </select></label>
+    <button id="fullscreen">Toàn màn hình</button>
+    <button id="save">Lưu trận</button>
+    <button id="quit">Đầu hàng</button>
+    <form method="dialog"><button class="big">Chơi tiếp</button></form>
+  </dialog>
 
   <dialog id="econ" aria-labelledby="econ-title">
     <h2 id="econ-title">Kinh tế làng</h2>
@@ -197,7 +204,7 @@
   <script>
     const game = document.createElement('script');
     if (location.protocol === 'file:') game.src = 'mot-file.js';
-    else { game.type = 'module'; game.src = 'client.js?v=kinh-te-lo-trinh'; }
+    else { game.type = 'module'; game.src = 'client.js?v=cai-dat-1'; }
     document.body.append(game);
   </script>
 </body>

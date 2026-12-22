@@ -30,7 +30,7 @@ header{background:#080c12b8;border-bottom:1px solid var(--vien)}
 #cot section,#zin,#bang,#cot details,#gara #zin{display:none}
 #gara[data-phan=gara] #p-gara,#gara[data-phan=ban-do] #p-ban-do,#gara[data-phan=xe] #p-xe,#gara[data-phan=may] #p-may,#gara[data-phan=choi] #p-choi,#p-noi{display:grid;gap:20px}
 #gara[data-phan=may] #bang:not([hidden]){display:table;margin-top:20px}
-#gara:is([data-phan=may],[data-phan=choi]) #zin,#gara[data-phan=ban-do] details,#gara[data-phan=gara] #tuy-chon-hinh{display:block;margin-top:18px}
+#gara:is([data-phan=may],[data-phan=choi]) #zin,#gara[data-phan=ban-do] details{display:block;margin-top:18px}
 #cot summary{cursor:pointer}
 #cot small,#cot a{color:var(--mo)}
 #cot label{border-radius:4px;font-size:13px;padding:7px 10px;background:#ffffff09;text-align:center}
@@ -158,7 +158,7 @@ footer{gap:3vw;background:linear-gradient(transparent,#07090fbd)}
 .loc-kho-xe :is(input,select):focus-visible,#p-xe label:has(:focus-visible){outline:2px solid var(--bien);outline-offset:2px}
 #kho-xe-trong{font-size:13px;color:var(--mo);margin:0}
 #cai-dat-lai{gap:6px}
-#cot #cai-dat-lai label{flex:1 0 28%;min-height:46px;padding:5px 7px;line-height:1.15;text-align:left}
+#cai-dat-lai label{flex:1 0 28%;min-height:46px;padding:5px 7px;line-height:1.15;text-align:left}
 #cai-dat-lai label:has(:disabled){opacity:.42;cursor:not-allowed}
 #cai-dat-lai label small,.mon-mo-ta{display:block;font-size:10px;line-height:1.3;margin-top:4px}
 #ghi-chu-lai{flex:1 0 100%;font-size:10px}

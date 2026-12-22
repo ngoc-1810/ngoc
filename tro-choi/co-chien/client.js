@@ -36,40 +36,49 @@ const finished = () => new Set([...blds.values()].filter(b => b.o === me && b.p 
 
 // ---------- sound ----------
 
-let audio, muted = false;
+let audio, volume = 80, noise;
 const lastSound = new Map();
-$('mute').onclick = () => {
-  muted = !muted;
-  const button = $('mute');
-  button.textContent = muted ? '🔇' : '🔊';
-  button.title = muted ? 'Bật âm thanh' : 'Tắt âm thanh';
-  button.setAttribute('aria-label', button.title);
-  button.setAttribute('aria-pressed', String(muted));
-};
+try { volume = Number(localStorage.getItem('coChien.am') ?? 80); } catch {}
+$('am').value = volume;
+$('am').oninput = e => { volume = +e.target.value; try { localStorage.setItem('coChien.am', volume); } catch {} };
+$('am').onchange = () => SOUND.pick();
 
 // Limit overlapping voices in large battles. Pan from the camera centre.
 function battleSound(kind, e) {
-  if (!audio || muted || !onScreen(e)) return;
+  if (!audio || !volume || !onScreen(e)) return;
   const t = audio.currentTime;
-  if (t - (lastSound.get(kind) ?? -1) < .085) return;
+  if (t - (lastSound.get(kind) ?? -1) < (kind === 'chop' || kind === 'mine' ? .38 : .085)) return;
   lastSound.set(kind,t);
   const pan = Math.max(-1, Math.min(1, (iso(e.x,e.y)[0] - cam.x) * cam.z * 2 / innerWidth));
   const notes = {
-    hit: [[185,55,.13,'triangle',.09],[1520,1140,.09,'sine',.028]],
-    shot: [[1350,380,.16,'triangle',.04],[310,125,.06,'sine',.06]],
+    hit: [[185,55,.13,'triangle',.09],[2350,2280,.22,'sine',.022],[3720,3650,.16,'sine',.014]],
+    shot: [[310,125,.06,'sine',.06]],
     rock: [[135,43,.38,'triangle',.14],[65,38,.4,'sine',.11]],
     die: [[205,65,.28,'triangle',.1],[105,42,.25,'sine',.08]],
+    chop: [[190,90,.07,'triangle',.05]],
+    mine: [[1900,1850,.12,'sine',.012]],
+  }, hiss = { // from Hz, to Hz, seconds, volume: steel, arrow, stones, body, axe, pick
+    hit: [5200,2600,.07,.12], shot: [3200,900,.2,.09], rock: [900,140,.55,.3], die: [700,200,.22,.1], chop: [1500,500,.06,.1], mine: [4200,2400,.04,.07],
   };
   for (const note of notes[kind]) beep(...note,0,pan);
+  gust(...hiss[kind],pan);
+}
+function gust(from, to, time, vol, pan) {
+  if (!noise) { noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const t = audio.currentTime, src = audio.createBufferSource(), f = audio.createBiquadFilter(), v = audio.createGain(), stereo = audio.createStereoPanner();
+  src.buffer = noise; f.type = 'bandpass'; f.Q.value = .8; stereo.pan.value = pan;
+  f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + time);
+  v.gain.setValueAtTime(vol * volume / 80, t); v.gain.exponentialRampToValueAtTime(.001, t + time);
+  src.connect(f).connect(v).connect(stereo).connect(audio.destination); src.start(t, Math.random() * .4, time);
 }
 addEventListener('pointerdown', () => { audio ??= new AudioContext(); });
 function beep(from, to, time, type = 'triangle', vol = 0.08, delay = 0, pan = 0) {
-  if (!audio || muted) return;
+  if (!audio || !volume) return;
   const t = audio.currentTime + delay, o = audio.createOscillator(), v = audio.createGain();
   o.type = type;
   o.frequency.setValueAtTime(from, t);
   o.frequency.exponentialRampToValueAtTime(to, t + time);
-  v.gain.setValueAtTime(vol, t);
+  v.gain.setValueAtTime(vol * volume / 80, t);
   v.gain.exponentialRampToValueAtTime(0.001, t + time);
   o.connect(v);
   if (pan && audio.createStereoPanner) {
@@ -603,7 +612,7 @@ function draw(now) {
       const phase = (now * .001 * pace + u.id * 3 / FRAMES) % 1;
       const s = unit(u.t, u.o, u.a, Math.floor(phase * FRAMES), u.f, u.task), k = BIG[u.t] ? 1 : UP;
       g.drawImage(s.c, x - s.ax * k, y - s.ay * k, s.w * k, s.h * k);
-      if (u.t === 'villager' && u.a >= 2 && u.a <= 4) drawHarvest(u,x,y,phase);
+      if (u.t === 'villager' && u.a >= 2 && u.a <= 4) { drawHarvest(u,x,y,phase); if (u.a < 4 && Math.random() < .06) battleSound(u.a === 2 ? 'chop' : 'mine', u); }
     }]);
   }
   list.sort((a, b) => a[0] - b[0]);
@@ -1078,7 +1087,8 @@ $('batch').onclick = () => {
   $('batch').textContent = on ? 'Luyện ×5' : 'Luyện ×1';
 };
 $('pause').onclick = () => send({ c: 'pause' });
-$('save').onclick = () => send({ c: 'save' });
+$('mo-cai-dat').onclick = () => { const lang = document.getElementById('lang-switch'); if (lang) $('fullscreen').before(lang); $('cai-dat').showModal(); };
+$('save').onclick = () => { $('cai-dat').close(); send({ c: 'save' }); };
 const fsBtn = $('fullscreen');
 if (fsBtn) {
   fsBtn.onclick = () => {
@@ -1086,8 +1096,7 @@ if (fsBtn) {
     else document.exitFullscreen?.().catch(() => {});
   };
   document.addEventListener('fullscreenchange', () => {
-    fsBtn.textContent = document.fullscreenElement ? '🗗' : '⛶';
-    fsBtn.title = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình (F11)';
+    fsBtn.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
   });
 }
 $('speed').onclick = e => { if (e.target.dataset.n) send({ c: 'speed', n: +e.target.dataset.n }); };
@@ -1115,7 +1124,7 @@ $('chat').onsubmit = e => {
   $('line').blur();
 };
 $('line').onkeydown = e => { if (e.key === 'Escape') { $('chat').hidden = live; $('line').blur(); } };
-$('quit').onclick = () => { if (confirm('Đầu hàng và kết thúc trận?')) send({ c: 'resign' }); };
+$('quit').onclick = () => { $('cai-dat').close(); if (confirm('Đầu hàng và kết thúc trận?')) send({ c: 'resign' }); };
 
 // ---------- mouse and keyboard ----------
 
@@ -1609,7 +1618,14 @@ $('seats').onchange = ({ target: t }) => {
 $('seats').onclick = e => { if (e.target.dataset.kick) send({ c: 'kick', i: +e.target.dataset.kick }); };
 $('map-kind').onchange = $('mode').onchange = $('first-age').onchange = () => send({ c: 'set', map: $('map-kind').value, mode: $('mode').value, age: +$('first-age').value });
 $('bot').onclick = () => send({ c: 'ai', level: 1 });
-$('go').onclick = () => send({ c: 'go' });
+$('go').onclick = async () => {
+  send({ c: 'go' });
+  if (!dtTouch.matches) return;
+  try { // phones: more room for the map when held sideways; iPhone refuses and keeps the hint
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    await screen.orientation.lock('landscape');
+  } catch {}
+};
 $('replay').onclick = () => { location.hash = (local ? 'may-' : '') + 'xem-' + room; location.reload(); };
 $('link').onfocus = () => $('link').select();
 $('copy').onclick = async () => {

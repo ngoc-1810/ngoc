@@ -265,3 +265,27 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 #econ-jobs button b { color:#ffdb93; margin-inline-start:12px; }
 #touch-route[aria-pressed=true] { background:#efc879; color:#2d190b; }
 #touch-route:disabled { opacity:.5; }
+
+/* Cài đặt, sảnh chờ vừa màn điện thoại */
+#cai-dat { margin: auto; width: min(340px, calc(100% - 28px)); padding: 20px 22px; background: #3b2716; color: var(--paper); border: 2px solid var(--edge); border-radius: 8px; }
+#cai-dat[open] { display: grid; gap: 12px; } #cai-dat h2 { text-align: center; color: #ffdb8c; }
+#cai-dat::backdrop { background: #0009; }
+#cai-dat label { justify-content: space-between; } #am { width: 150px; padding: 0; accent-color: #efc879; }
+#cai-dat > button, #cai-dat form button { width: 100%; min-height: 42px; }
+#cai-dat #lang-switch, #top > #lang-switch { font: inherit !important; } #top > #lang-switch { display: none; }
+#mo-cai-dat { font-size: 20px; line-height: 1; min-width: 42px; }
+#lobby { grid-template-columns: minmax(0, 1fr); } #lobby > *, #wait { min-width: 0; max-width: 100%; }
+@media (max-width: 600px) {
+  #lobby { padding: 16px 14px; } #lobby h1 { font-size: 40px; } #lobby .row { flex-wrap: wrap; }
+  #wait { width: 100%; } #wait .row:has(#map-kind) { display: grid; } #wait .row:has(#map-kind) label { justify-content: space-between; } #wait .row:has(#map-kind) select { width: 62%; }
+  #seats td { padding: 4px 3px; } #seats select { width: 100%; padding-inline: 4px; } #seats td:nth-child(2) { width: 34%; } #seats td:nth-child(4) { min-width: 66px; }
+  #rotate-tip { top: calc(env(safe-area-inset-top) + 152px); }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #lobby { gap: 7px; padding: 10px 22px; max-height: calc(100% - 14px); } #lobby h1 { font-size: 28px; } #lobby > p:first-of-type { display: none; } #about { min-height: 0; font-size: 14px; } #wait { gap: 7px; }
+}
+@media (any-pointer: coarse) and (max-width: 1020px) and (orientation: landscape) {
+  #panel:not([hidden]) { grid-template-columns: minmax(0, 1fr) auto; }
+  #radar { grid-template-columns: 104px 124px; gap: 6px; align-items: center; }
+  #quick button { min-height: 32px; }
+}
