@@ -345,22 +345,12 @@ function hienDan() {
   }
 }
 
-function hienThongBao() {
-  // Safari chặn bộ nhớ trang thì vẫn hiện thông báo, chỉ là không nhớ lần bấm X.
-  const nho = (...a) => { try { return a.length ? localStorage.setItem("da-an", a[0]) : localStorage.getItem("da-an"); } catch {} };
-  const khung = $("thong-bao");
-  if (!WEB.thongBao || nho() === WEB.thongBao) return;
-  khung.querySelector("p").textContent = WEB.thongBao;
-  khung.querySelector("button").onclick = () => { khung.hidden = true; nho(WEB.thongBao); };
-  khung.hidden = false;
-}
 
 if (typeof WEB === "undefined") {
   $("noi-dung").append(el("p", { className: "notice" }, "Không đọc được du-lieu/cau-hinh.js. Kiểm tra lại dấu phẩy và ngoặc kép ở chỗ vừa sửa."));
 } else {
   document.title = $("ten").textContent = WEB.ten;
   $("cau-gioi-thieu").textContent = WEB.gioiThieu;
-  hienThongBao();
   if (WEB.lienHe) Object.assign($("lien-he"), { href: WEB.lienHe, hidden: false });
   napDuLieu().then(() => {
     $("menu").append(...cacMuc.map(muc => el("a", { href: `#${muc.id}` }, muc.ten)));

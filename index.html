@@ -22,12 +22,26 @@
 <!-- Phông tải song song, không chặn trang hiện ra -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Saira+Condensed:wght@700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="giao-dien/style.css">
+<script src="du-lieu/cau-hinh.js"></script>
+<script>
+// Chạy ngay khi thanh thông báo vừa có trong trang, để trang không bị đẩy xuống sau khi hiện.
+function hienThongBao() {
+  // Safari chặn bộ nhớ trang thì vẫn hiện thông báo, chỉ là không nhớ lần bấm X.
+  const nho = (...a) => { try { return a.length ? localStorage.setItem("da-an", a[0]) : localStorage.getItem("da-an"); } catch {} };
+  const khung = document.getElementById("thong-bao");
+  if (typeof WEB !== "object" || !WEB.thongBao || nho() === WEB.thongBao) return;
+  khung.querySelector("p").textContent = WEB.thongBao;
+  khung.querySelector("button").onclick = () => { khung.hidden = true; nho(WEB.thongBao); };
+  khung.hidden = false;
+}
+</script>
 </head>
 <body>
 <div id="thong-bao" hidden>
   <p></p>
   <button aria-label="Ẩn thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div>
+<script>hienThongBao()</script>
 
 <div id="bia">
   <header class="wrap">
@@ -37,6 +51,7 @@
   </header>
   <div class="wrap mo-dau">
     <p id="cau-gioi-thieu" class="ten-lon"></p>
+    <script>document.getElementById("cau-gioi-thieu").textContent = typeof WEB === "object" ? WEB.gioiThieu : ""</script>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20"/></svg>
       <input id="tim" type="search" placeholder="Tìm game, mẹo" aria-label="Tìm game, mẹo">
@@ -73,7 +88,6 @@
   <main id="chi-tiet-noi-dung" class="wrap chi-tiet-than"></main>
 </div>
 
-<script src="du-lieu/cau-hinh.js"></script>
 <script src="giao-dien/web.js"></script>
 </body>
 </html>
