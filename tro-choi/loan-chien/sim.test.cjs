@@ -57,3 +57,11 @@ test("Loạn chiến: điểm trúng — giáp trước chặn, đuôi/hông y�
   assert.equal(S.hitZone("plane", "gun", 0, 5, 0, 0, 100, 0.001).kill, true, "gãy cánh");
   assert.equal(S.hitZone("plane", "gun", 0, 5, 0, 0, 100, 0.5).kill, undefined);
 });
+
+test("Loạn chiến: 3 điểm chiếm cờ nằm trên cạn ở mọi bản đồ", () => {
+  for (const id of Object.keys(S.MAPS)) {
+    S.setMap(id);
+    for (const [x, z] of S.points()) assert.ok(S.height(x, z) > 1.5, id + ": điểm (" + x + "," + z + ") trên cạn");
+  }
+  S.setMap("dao");
+});

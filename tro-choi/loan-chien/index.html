@@ -18,6 +18,8 @@
     <div class="bar dich"><b>Căn cứ địch</b><i></i></div>
   </div>
   <div id="tam" aria-hidden="true"></div>
+  <div id="ngam" hidden aria-hidden="true"><i></i><b id="ngam-cu"></b></div>
+  <div id="co" hidden></div>
   <canvas id="map" width="180" height="112" aria-label="Bản đồ nhỏ"></canvas>
   <div id="log" aria-live="polite"></div>
   <div id="me">
@@ -52,6 +54,12 @@
       <label class="kho" id="bd-o">Bản đồ
         <select id="ban-do"></select>
       </label>
+      <label class="kho" id="cd-o">Chế độ
+        <select id="che-do">
+          <option value="can-cu">Phá căn cứ</option>
+          <option value="co">Chiếm cờ A·B·C</option>
+        </select>
+      </label>
       <label class="kho" id="phe-o" hidden>Phe
         <select id="phe">
           <option value="0">Xanh</option>
@@ -69,8 +77,8 @@
     </div>
     <details>
       <summary>Cách điều khiển</summary>
-      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space bắn vũ khí phụ (tên lửa hoặc bom). Esc để mở bảng chọn.</p>
-      <p><b>Điện thoại:</b> cần điều khiển bên trái để đi, vuốt nửa phải màn hình để nhắm, nút BẮN và nút phụ (tên lửa/bom) ở góc phải. Xoay ngang máy để dễ chơi.</p>
+      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn, giữ chuột phải để nhìn qua ống ngắm phóng to (có số mét tới chỗ ngắm). Trực thăng: W/S tiến lùi, A/D bay ngang, nhìn lên/xuống hoặc E/Q để lên/xuống. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space bắn vũ khí phụ (tên lửa hoặc bom). Esc để mở bảng chọn.</p>
+      <p><b>Điện thoại:</b> cần điều khiển bên trái để đi, vuốt nửa phải màn hình để nhắm, nút BẮN và nút phụ ở góc phải (xe: bật/tắt ống ngắm, máy bay: tên lửa/bom). Chế độ Chiếm cờ: đứng trong vòng tròn của điểm A, B, C để chiếm, phe giữ nhiều điểm hơn làm Sở chỉ huy địch mất máu dần. Xoay ngang máy để dễ chơi.</p>
     </details>
     <a class="ve" href="../../index.html#game">← Về trang chủ</a>
   </div>

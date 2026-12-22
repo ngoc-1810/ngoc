@@ -73,17 +73,20 @@
     tank: { loai: "dat", ten: "Xe tăng chủ lực", mo: "Cân bằng giáp, tốc độ, hoả lực", hp: 170, speed: 16, armor: 0.6, weapon: { kind: "shell", v: 120, g: G, dmg: 44, r: 6, cd: 1.9 } },
     tank_nang: { loai: "dat", ten: "Xe tăng hạng nặng", mo: "Giáp trước rất dày, pháo to, chậm", hp: 280, speed: 10.5, armor: 0.35, weapon: { kind: "shell", v: 115, g: G, dmg: 75, r: 8.5, cd: 3.1 } },
     tank_td: { loai: "dat", ten: "Pháo chống tăng", mo: "Pháo xuyên cực mạnh, tháp chỉ xoay hẹp", hp: 190, speed: 14, armor: 0.45, traverse: 0.3, weapon: { kind: "shell", v: 150, g: G, dmg: 95, r: 6, cd: 3.4 } },
+    tank_tg: { loai: "dat", ten: "Xe thiết giáp", mo: "Nhanh nhất, pháo tự động 30 ly xuyên giáp mỏng", hp: 140, speed: 26, armor: 0.75, weapon: { kind: "gun", ap: true, v: 230, g: 0, dmg: 11, r: 0, cd: 0.22 } },
+    arty_tl: { loai: "dat", ten: "Pháo tên lửa", mo: "Phóng loạt 6 tên lửa cầu vồng, bắn rất xa", hp: 110, speed: 15, armor: 0.85, weapon: { kind: "rocket", v: 120, g: G, dmg: 38, r: 9, cd: 9, salvo: 6 } },
     tank_pk: { loai: "dat", ten: "Xe phòng không", mo: "Súng nhanh, khắc tinh máy bay", hp: 130, speed: 18, armor: 0.85, weapon: { kind: "gun", v: 250, g: 0, dmg: 7, r: 0, cd: 0.11 } },
     plane_tk: { loai: "bay", ten: "Tiêm kích đánh chặn", mo: "Nhanh nhất, pháo 20 ly săn máy bay", hp: 65, speed: 85, vmin: 45, vmax: 140, turn: 1.55, weapon: { kind: "gun", v: 300, g: 0, dmg: 11, r: 0, cd: 0.15 } },
     plane: { loai: "bay", ten: "Chiến đấu cơ", mo: "Linh hoạt, súng máy + tên lửa", hp: 80, speed: 70, vmin: 40, vmax: 115, turn: 1.75, weapon: { kind: "gun", v: 270, g: 0, dmg: 6, r: 0, cd: 0.08 }, alt: { kind: "rocket", v: 170, g: 2, dmg: 48, r: 7, cd: 1.8 }, phu: "TÊN LỬA" },
+    heli: { loai: "bay", ten: "Trực thăng tấn công", mo: "Bay lơ lửng, nhìn lên để bay cao, súng + tên lửa", hp: 115, speed: 25, vmin: 0, vmax: 55, turn: 1.6, heli: true, weapon: { kind: "gun", v: 260, g: 0, dmg: 7, r: 0, cd: 0.1 }, alt: { kind: "rocket", v: 160, g: 2, dmg: 42, r: 7, cd: 1.2 }, phu: "TÊN LỬA" },
     plane_ck: { loai: "bay", ten: "Cường kích", mo: "Bọc giáp, súng + bom diệt xe tăng", hp: 120, speed: 55, vmin: 35, vmax: 90, turn: 1.3, weapon: { kind: "gun", v: 260, g: 0, dmg: 5, r: 0, cd: 0.1 }, alt: { kind: "bomb", v: 0, g: G, dmg: 120, r: 15, cd: 2.8 }, phu: "BOM" },
     plane_no: { loai: "bay", ten: "Oanh tạc cơ", mo: "Chậm, to, bom cực lớn phá căn cứ", hp: 200, speed: 45, vmin: 32, vmax: 70, turn: 0.85, weapon: { kind: "gun", v: 240, g: 0, dmg: 3, r: 0, cd: 0.14 }, alt: { kind: "bomb", v: 0, g: G, dmg: 260, r: 26, cd: 5 }, phu: "BOM" },
     tower: { loai: "nha", ten: "Tháp pháo", hp: 340, speed: 0, weapon: { kind: "shell", v: 140, g: G, dmg: 24, r: 5, cd: 2.2 }, range: 170 },
     hq: { loai: "nha", ten: "Sở chỉ huy", hp: 1300, speed: 0 },
   };
-  const TANKS = ["tank_nhe", "tank", "tank_nang", "tank_td", "tank_pk"], PLANES = ["plane_tk", "plane", "plane_ck", "plane_no"];
+  const TANKS = ["tank_nhe", "tank", "tank_nang", "tank_td", "tank_tg", "arty_tl", "tank_pk"], PLANES = ["plane_tk", "plane", "heli", "plane_ck", "plane_no"];
   // Kích thước xe (để biết viên đạn trúng chỗ nào): [dài, cao nóc thân] / máy bay: [dài, bán kính thân].
-  const HULL = { tank_nhe: [6, 2.4], tank: [7.2, 2.6], tank_nang: [8.6, 3], tank_td: [8, 2.6], tank_pk: [7, 2.6], plane_tk: [10, 0.8], plane: [9.5, 0.85], plane_ck: [10, 1.05], plane_no: [14, 1.4] };
+  const HULL = { tank_nhe: [6, 2.4], tank: [7.2, 2.6], tank_nang: [8.6, 3], tank_td: [8, 2.6], tank_pk: [7, 2.6], tank_tg: [7, 2.4], arty_tl: [7.5, 2.6], heli: [12, 1.2], plane_tk: [10, 0.8], plane: [9.5, 0.85], plane_ck: [10, 1.05], plane_no: [14, 1.4] };
 
   // Viên đạn trúng trực tiếp thì trúng chỗ nào. Toạ độ điểm trúng so với xe: f = về phía mũi, r = sang phải, y = độ cao.
   // vf: thành phần vận tốc đạn theo hướng mũi xe (âm = bắn từ trước tới), vh: tốc độ ngang của đạn. rand: số ngẫu nhiên 0..1.
@@ -129,7 +132,10 @@
     return p.y <= Math.max(height(p.x, p.z), 0);
   }
 
-  const api = { height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
+  // Chế độ chiếm cờ: 3 điểm A, B, C giữa hai căn cứ (B nằm ở đèo/khúc cạn/hẻm giữa của bản đồ).
+  const points = () => [[-300, 0], [0, cur.passes[Math.floor(cur.passes.length / 2)]], [300, 0]];
+
+  const api = { points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LoanChienSim = api;
 })(typeof self !== "undefined" ? self : this);
