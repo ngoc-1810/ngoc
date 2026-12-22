@@ -28,6 +28,7 @@ if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureContext
       </header>
       <div class="s-goc">
         <button class="s-nut" type="button" data-s="ban" data-mo="choi-mang"><span>Chơi cùng bạn</span></button>
+        <button class="s-nut" type="button" id="mo-the" data-s="ghep" hidden><span>Cờ thế</span></button>
         <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan" aria-label="Luật chơi"></button>
         <button class="s-nut mo-cai-dat" type="button" data-s="cai" aria-label="Cài đặt"></button>
       </div>
@@ -92,6 +93,10 @@ if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureContext
             <button disabled>Vào phòng</button>
           </form>
         </div>
+      </dialog>
+      <dialog id="co-the" class="s-hop" aria-labelledby="ct-ten">
+        <header><h2 id="ct-ten">Cờ thế</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+        <div class="s-than"><p>Bạn đi trước. Chiếu bí trong đúng số nước ghi trên thế, máy sẽ chống đỡ hết sức.</p><div id="ct-ds"></div></div>
       </dialog>
       <dialog id="huong-dan" class="s-hop" aria-labelledby="hd-ten">
         <header><h2 id="hd-ten">Luật chơi</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>

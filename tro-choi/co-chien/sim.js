@@ -1,9 +1,9 @@
 // One match. The server owns the only real copy; browsers just draw what view() sends them.
 import {
-  N, setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, CARGO, COOLDOWN, HOLD, WILD, GOODS, MODES, UNITS, BUILDINGS, TECHS, RES,
+  N, setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, CARGO, COOLDOWN, HOLD, WILD, GOODS, MODES, WAVES, WAVE_FIRST, WAVE_GAP, WAVE_SIZE, UNITS, BUILDINGS, TECHS, RES,
   bag, stats, item, price, refuse, shoreFits, reveal,
 } from './rules.js';
-import { think } from './ai.js';
+import { think, raid } from './ai.js';
 
 const STANCES = new Set(['active','hold','passive']);
 const TOUCH = 0.8; // how close hands and clubs must be, in tiles
@@ -57,6 +57,12 @@ export class Game {
   // players: [{ name, civ, team, ai }], ai: level 0-2 for a computer player.
   constructor({ players = [{}, {}], mode = 'normal', map = 'land', age = 0, seed = Math.floor(Math.random() * 2 ** 31) } = {}) {
     this.setup = { players: players.map((p, i) => ({ name: 'Người ' + (i + 1), civ: '', team: i, ...p })), mode, map, age, seed };
+    if (mode === 'waves') { // máy đứng khác đội với mọi người chơi là giặc. Giặc chung một phe, bên giữ làng cũng chung một phe
+      const sides = new Set(this.setup.players.filter(p => !(p.ai >= 0)).map(p => p.team)), foes = this.setup.players.filter(p => p.ai >= 0 && !sides.has(p.team));
+      for (const p of foes) Object.assign(p, { horde: true, team: foes[0].team, name: 'Giặc' });
+      const lang = this.setup.players.filter(p => !p.horde);
+      for (const p of lang) p.team = lang[0].team;
+    }
     this.size = sizeFor(players.length, map);
     this.seed = seed;
     setSize(this.size);
@@ -90,8 +96,9 @@ export class Game {
     this.winner = null; // winning team
     this.relicTeam = null; // team holding every artifact, since tick relicAt
     this.relicAt = 0;
-    this.players = players.map(({ civ, team }) => ({
-      ...MODES[mode].stock, age, team, pop: 0, cap: 0, out: false, kills: 0, lost: 0, got: 0,
+    this.wave = 0; // đợt giặc đã tới, chỉ dùng cho Thủ thành
+    this.players = players.map(({ civ, team, horde }) => ({
+      ...MODES[mode].stock, age, team, pop: 0, cap: 0, out: false, kills: 0, lost: 0, got: 0, horde,
       tech: new Set(civ ? [civ] : []), stats: new Map(), mind: {},
       vis: new Uint8Array(N * N), seen: new Uint8Array(N * N), known: new Map(),
     }));
@@ -158,6 +165,7 @@ export class Game {
         if (at) clump(t, ...at, c);
       }
 
+    this.camps = homes; // chỗ giặc kéo ra trong Thủ thành
     homes.forEach(([x, y], o) => {
       const tc = this.raise(o, 'tc', x - 1, y - 1);
       tc.p = 1;
@@ -168,6 +176,15 @@ export class Game {
         house.p = 1;
         house.hp = this.st(o, 'house').hp;
         ['clubman', 'clubman', 'bowman', 'scout'].forEach((type, i) => this.spawn(o, type, tc, i + 3));
+      }
+      if (this.players[o].horde) return;
+      if (mode === 'waves') {
+        for (const [t, a, b] of [['house', x - 4, y - 1], ['house', x - 1, y + 3], ['tower', x + 3, y - 1]]) {
+          const b1 = this.raise(o, t, a, b);
+          b1.p = 1;
+          b1.hp = this.st(o, t).hp;
+        }
+        ['clubman', 'clubman', 'clubman', 'bowman', 'villager', 'villager', 'villager'].forEach((type, i) => this.spawn(o, type, tc, i + 3));
       }
       for (let i = 0; i < 3; i++) this.spawn(o, 'villager', tc, i);
     });
@@ -637,9 +654,10 @@ export class Game {
   step() {
     const dt = TICK * SPEED;
     setSize(this.size);
-    this.setup.players.forEach((s, p) => { if (s.ai >= 0 && this.winner === null && !this.players[p].out && (this.tick + p) % 10 === 0) think(this, p, s.ai); });
+    this.setup.players.forEach((s, p) => { if (s.ai >= 0 && this.winner === null && !this.players[p].out && (this.tick + p) % 10 === 0) (this.players[p].horde ? raid : think)(this, p, s.ai); });
     this.tick++;
     this.events = [];
+    if (this.nextWave() <= 0) this.assault();
     for (const p of this.players) p.pop = p.cap = 0;
     for (const u of this.units.values()) if (u.o !== WILD) this.players[u.o].pop += [u, ...u.cargo].reduce((n, v) => n + this.st(v.o, v.t).pop, 0);
     for (const b of this.blds.values()) if (b.p === 1) this.players[b.o].cap = Math.min(POP_MAX, this.players[b.o].cap + (BUILDINGS[b.t].pop || 0));
@@ -675,11 +693,29 @@ export class Game {
     if (this.winner === null) this.judge();
   }
 
+  // Game seconds until the next wave, Infinity when none will come.
+  nextWave() {
+    return this.wave < WAVES.length && this.players.some(p => p.horde) ? WAVE_FIRST + this.wave * WAVE_GAP - this.tick * TICK * SPEED : Infinity;
+  }
+
+  // Quân giặc hiện ra quanh trại của nó; người giữ được đợt trước thì được thưởng.
+  assault() {
+    const people = this.players.filter(p => !p.horde && !p.out), hordes = this.players.flatMap((p, o) => (p.horde ? [o] : []));
+    if (this.wave) for (const p of people) for (const [k, n] of Object.entries({ f: 80 + 20 * this.wave, w: 80 + 20 * this.wave, g: 30 * this.wave, s: 30 })) p[k] += n;
+    const force = WAVES[this.wave++];
+    for (const o of hordes) {
+      const size = WAVE_SIZE[this.setup.players[o].ai] * Math.max(1, people.length) / hordes.length;
+      const [x, y] = this.camps[o], camp = { x, y, w: 1 };
+      let i = 0;
+      for (const [t, n] of Object.entries(force)) for (let k = Math.max(1, Math.round(n * size)); k--;) this.born(o, t, ...this.beside(camp, i++));
+    }
+  }
+
   // An artifact follows whoever stands next to it while none of its owner's side is there.
   relics() {
     const all = [...this.units.values()].filter(u => u.t === 'artifact');
     for (const a of all) {
-      const by = ok => nearest(this.units.values(), a.x, a.y, v => v.o !== WILD && v.t !== 'artifact' && ok(v), 2.5);
+      const by = ok => nearest(this.units.values(), a.x, a.y, v => v.o !== WILD && v.t !== 'artifact' && !this.players[v.o].horde && ok(v), 2.5);
       const e = by(v => !this.allied(v.o, a.o));
       if (e && !by(v => this.allied(v.o, a.o))) { a.o = e.o; this.give(a, null); this.events.push({ k: 'holy', x: a.x, y: a.y, o: a.o }); }
     }
@@ -698,7 +734,8 @@ export class Game {
   judge() {
     const alive = new Set();
     for (const u of this.units.values()) if (!['artifact', 'fishboat', 'tradeboat'].includes(u.t)) alive.add(u.o);
-    for (const b of this.blds.values()) if (b.t !== 'farm' && b.t !== 'wall') alive.add(b.o);
+    for (const b of this.blds.values()) if (b.t !== 'farm' && b.t !== 'wall' && !this.players[b.o].horde) alive.add(b.o);
+    this.players.forEach((me, p) => { if (me.horde && this.wave < WAVES.length) alive.add(p); }); // phá trại rồi giặc vẫn còn kéo tới
     this.players.forEach((me, p) => { if (!me.out && !alive.has(p)) this.quit(p); });
     const teams = new Set(this.players.filter(me => !me.out).map(me => me.team));
     if (teams.size < 2) this.winner = [...teams][0] ?? -1; // -1: nobody is left
@@ -922,6 +959,7 @@ export class Game {
       k: 'snap',
       me: { f: Math.floor(me.f), w: Math.floor(me.w), g: Math.floor(me.g), s: Math.floor(me.s), tech: [...me.tech], age: me.age, pop: me.pop, cap: me.cap },
       who: this.players.map(({ age, out, kills, lost, got, tech }) => ({ age, out, kills, lost, got, tech: tech.size })),
+      ...(this.players.some(q => q.horde) && { wave: [this.wave, Number.isFinite(this.nextWave()) ? Math.ceil(this.nextWave() / SPEED) : null, [...this.units.values()].filter(u => this.players[u.o]?.horde).length] }),
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
       u: show(this.units).map(u => ({
         id: u.id, o: u.o, t: u.t, x: round(u.x), y: round(u.y), hp: Math.ceil(u.hp), m: Math.ceil(this.st(u.o, u.t).hp), a: u.act, f: u.f, ...far(u),

@@ -1,5 +1,5 @@
 import {
-  N, setSize, TICK, POP_MAX, SEATS, WILD, CARGO, GOODS, AGES, MODES, MAPS, LEVELS, UNITS, BUILDINGS, TECHS, CIVS, RES, NOT_OURS,
+  N, setSize, TICK, POP_MAX, SEATS, WILD, CARGO, GOODS, AGES, MODES, WAVES, MAPS, LEVELS, UNITS, BUILDINGS, TECHS, CIVS, RES, NOT_OURS,
   stats, item, price, refuse, shoreFits, reveal,
 } from './rules.js';
 import { SERVER } from './may-chu.js';
@@ -187,6 +187,8 @@ const ON = {
     aimAttack(false);
     lastAlarm = null;
     if (m.mode === 'outpost') toast('Tiền đồn · F2 chọn quân · A tiến công', false, 7000);
+    if (m.mode === 'waves') toast(`Giữ làng qua ${WAVES.length} đợt giặc. Xây nhà lính, chòi canh, tường đá.`, false, 9000);
+    dotGiac = null;
     $('lobby').hidden = $('chat').hidden = true;
     $('who').hidden = false;
     $('top').hidden = $('panel').hidden = false;
@@ -267,11 +269,18 @@ function apply(s) {
     });
   }
   who = s.who;
+  if (s.wave && dotGiac && s.wave[0] > dotGiac[0]) {
+    SOUND.alarm();
+    toast(`Giặc tới! Đợt ${s.wave[0]}/${WAVES.length}: ${Object.keys(WAVES[s.wave[0] - 1]).map(t => UNITS[t].name.toLowerCase()).join(', ')}.`, true, 7000);
+    if (s.wave[0] > 1 && !watching) toast('Giữ được đợt trước, làng được thưởng tài nguyên.', false, 6000);
+  }
+  dotGiac = s.wave;
   layMau();
   fresh = false;
   banner(s.away ? s.away.map(a => `${players[a.p].name} mất kết nối, thua sau ${a.left} giây nếu không quay lại.`).join(' ') : watching && s.win === null ? 'Đang xem lại' : '');
   const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   fill('who', players.map((p, i) => `<button data-p="${i}" class="${who[i].out ? 'out' : ''}" ${i === me || watching ? 'disabled' : ''}><i style="background:${TEAM[i]}"></i>${esc(p.name)} <small>đội ${p.team + 1} · đời ${who[i].age + 1}</small></button>`).join('')
+    + (s.wave ? `<p class="clock">${s.wave[0] ? `Đợt ${s.wave[0]}/${WAVES.length} · ${s.wave[2]} giặc` : `${WAVES.length} đợt giặc`}${s.wave[1] === null ? '' : ` · đợt ${s.wave[0] + 1} sau ${clock(s.wave[1])}`}</p>` : '')
     + s.clocks.map(c => `<p class="clock">Đội ${c.team + 1} ${c.k === 'wonder' ? 'giữ kỳ quan' : 'giữ đủ cổ vật'}: thắng sau ${clock(c.left)}</p>`).join('') + `<small>${clock(s.tick * TICK)}</small>`);
   paintFog();
   hud();
@@ -291,7 +300,7 @@ function alarm(e) {
 }
 
 // Biểu đồ sức mạnh từng người trong trận: lấy mẫu mỗi 5 giây, dài quá thì bỏ bớt một nửa.
-let mau = [], mauAt = 0, mauBuoc = 5000;
+let mau = [], mauAt = 0, mauBuoc = 5000, dotGiac = null;
 const sucManh = w => w.got / 10 + w.kills * 20 + (w.tech - 1) * 40 + w.age * 150;
 function layMau() {
   const now = performance.now();
@@ -315,7 +324,7 @@ function finish(team) {
   ws.close();
   const won = players[me]?.team === team;
   $('result').textContent = watching ? 'Hết trận' : won ? 'Chiến thắng' : 'Thất bại';
-  $('why').textContent = team < 0 ? 'Không còn ai sống sót.' : `Đội ${team + 1} thắng.`;
+  $('why').textContent = team < 0 ? 'Không còn ai sống sót.' : !dotGiac ? `Đội ${team + 1} thắng.` : players.find(p => p.team === team)?.horde ? `Làng thất thủ ở đợt ${dotGiac[0]}/${WAVES.length}.` : `Giữ được làng qua ${WAVES.length} đợt giặc.`;
   $('score').innerHTML = '<tr><th></th><th>Đời</th><th>Hạ</th><th>Mất</th><th>Khai thác</th><th>Nghiên cứu</th></tr>'
     + players.map((p, i) => `<tr><td><i style="background:${TEAM[i]}"></i> ${esc(p.name)}, ${CIVS[p.civ]?.name ?? ''}</td>${[who[i].age + 1, who[i].kills, who[i].lost, who[i].got, who[i].tech - 1].map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
   $('replay').hidden = watching;

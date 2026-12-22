@@ -18,7 +18,7 @@ export const server = http.createServer(async (req, res) => {
     'sanh.css', 'sanh.js', 'ho-so.css', 'ho-so.js', 'ban/', 'ban/index.html', 'ban/style.css', 'ban/khung.css', 'ban/sanh-ban.css', 'ban/tuy-chinh.mjs', 'ban/xuc-xac.mjs', 'ban/ui.mjs', 'ban/rules.mjs',
     'ban/chess.mjs', 'ban/chess.LICENSE.txt', 'ban/quan-co-vua.mjs', 'ban/ban-co-tuong.svg',
     'ban/ngua.mjs', 'ban/ngua-ui.mjs', 'ban/ngua.css', 'ban/jungle.css', 'ban/jungle-pieces.mjs',
-    'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/engine.mjs', 'ban/sw-coi.js',
+    'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/co-the.mjs', 'ban/engine.mjs', 'ban/sw-coi.js',
     'ban/engine/stockfish/stockfish-19-lite-single.js', 'ban/engine/stockfish/stockfish-19-lite-single.wasm',
     'ban/engine/fairy/stockfish.js', 'ban/engine/fairy/stockfish.wasm', 'ban/engine/fairy/stockfish.worker.js', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs', 'ban/caro.mjs', 'ban/o-an-quan.mjs',
   ].includes(name)) {

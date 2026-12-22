@@ -22,6 +22,7 @@ window.Sanh = (() => {
     cai: ve('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3" fill="currentColor"/><circle cx="9" cy="17" r="2.3" fill="currentColor"/>'),
     hoi: ve('<path d="M9 9a3.1 3.1 0 1 1 4.6 2.7c-1.1.6-1.6 1.3-1.6 2.5M12 18v.1" stroke-width="2.3"/>'),
     ghim: ve('<path d="M12 21.5s7-6.2 7-11.5a7 7 0 0 0-14 0c0 5.3 7 11.5 7 11.5z" fill="currentColor" fill-opacity=".28"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/>'),
+    ghep: ve('<path d="M4 9.2V5.4C4 4.6 4.6 4 5.4 4h3.4a2.2 2.2 0 1 1 4.2 0h3.6c.8 0 1.4.6 1.4 1.4V9a2.2 2.2 0 1 1 0 4.2v5.4c0 .8-.6 1.4-1.4 1.4H13a2.2 2.2 0 1 0-4.2 0H5.4c-.8 0-1.4-.6-1.4-1.4v-5.2a2.2 2.2 0 1 0 0-4.2z" fill="currentColor" fill-opacity=".32"/>'),
     cup: ve('<path d="M7 3.5h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.8c0 3 1.2 4.8 3.6 5.3M17 5h3.2c0 3-1.2 4.8-3.6 5.3M12 13.5V18M8 20.5h8"/>'),
     xoay: ve('<path d="M3 12c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4c-1 0-2-.1-2.9-.2M11.5 13l-2.7 2.7L11.5 18.4"/>'),
   };

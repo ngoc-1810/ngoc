@@ -58,3 +58,10 @@ body[data-tro="oaq"] { --c1: #96602c; --c2: #281505; }
 }
 @media (prefers-reduced-motion: reduce) { #s-giua > #khung-ban { animation: none; } }
 .hs-hop { --nhan: #ffcf73; }
+#menu .s-goc { justify-content: flex-end; } #menu .s-goc .s-nut { flex: none; white-space: nowrap; }
+.ct-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.ct-luoi button { min-height: 46px; border: 1px solid var(--vien); border-radius: 12px; background: rgb(255 255 255 / .06); font-weight: 700; }
+.ct-luoi button:hover { background: rgb(255 255 255 / .14); }
+.ct-luoi .xong { border-color: #58c98a; background: rgb(60 170 110 / .28); color: #bff5d5; }
+/* máy cầm dọc hẹp: luật chơi vẫn có trong Cài đặt, nhường chỗ cho nút Cờ thế */
+@media (max-width: 430px) { #menu:has(#mo-the:not([hidden])) [data-mo="huong-dan"] { display: none; } }

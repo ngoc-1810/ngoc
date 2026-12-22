@@ -1028,7 +1028,7 @@
         info.innerHTML = m.host ? `Mã phòng: <b></b> · gửi mã này cho bạn bè (tối đa 4 người)` : `Đã vào phòng <b></b>. Chọn súng, áo rồi chờ chủ phòng bắt đầu…`;
         info.querySelector("b").textContent = m.code;
         if (!m.host) {
-          netSend({ t: "hi", g: "cs", o: outfit });
+          netSend({ t: "hi", g: "cs", ...doMinh() });
           setTimeout(() => { if (!net.ok) leaveRoom("Mã này không phải phòng Chiến sĩ, hoặc phòng đã đủ người."); }, 6000);
         }
         openPick(false);
@@ -1040,11 +1040,21 @@
     ws.onclose = () => { clearTimeout(timeout); if (net) leaveRoom("Mất kết nối với máy chủ phòng."); else if (info.textContent === CHO) info.textContent = "Không vào được máy chủ phòng. Kiểm tra mạng rồi bấm lại nhé."; };
   }
   function leaveRoom(msg) { alert(msg); location.reload(); }
-  function addMate(id, o) {
-    const linh = hinh.linh({ mau: S.OUTFITS[o].mau, mau2: S.OUTFITS[o].mau2 });
+  // Áo, màu sơn và súng chính, để bạn cùng phòng thấy đúng đồ mình đang mang.
+  const doMinh = () => ({ o: outfit, s: window.HoSo?.son()?.ma, w: primary });
+  function macDo(a, { o, s, w }) {
+    o = Object.hasOwn(S.OUTFITS, o) ? o : "rung"; w = Object.hasOwn(W, w) && W[w].loai === "sung" ? w : "rifle";
+    const son = window.HoSo?.sonMa(s), khoa = [o, son?.ma, w].join();
+    if (a.doKhoa === khoa) return;
+    if (a.g) scene.remove(a.g);
+    const linh = hinh.linh({ mau: S.OUTFITS[o].mau, mau2: S.OUTFITS[o].mau2, sungTen: w, son });
     scene.add(linh.g);
-    const a = { linh, g: linh.g, id, outfit: o, pos: V(S.START.x, S.height(S.START.x, S.START.z), S.START.z), yaw: 0, stance: "dung", move: "dung", eye: 1.62, hp: 0, up: false, drag: null, speed: 0, anim: 0, stepT: 0, stepAcc: 0, nades: W.grenade.count, khoi: W.khoi.count, c4: W.c4.count, cdT: 0, last: V() };
+    Object.assign(a, { linh, g: linh.g, outfit: o, sonMa: son?.ma, sungChinh: w, doKhoa: khoa });
+  }
+  function addMate(id, d) {
+    const a = { id, pos: V(S.START.x, S.height(S.START.x, S.START.z), S.START.z), yaw: 0, stance: "dung", move: "dung", eye: 1.62, hp: 0, up: false, drag: null, speed: 0, anim: 0, stepT: 0, stepAcc: 0, nades: W.grenade.count, khoi: W.khoi.count, c4: W.c4.count, cdT: 0, last: V() };
     a.last.copy(a.pos);
+    macDo(a, d);
     mates.set(id, a);
     return a;
   }
@@ -1061,7 +1071,7 @@
     let a = mates.get(m.id);
     if (d.t === "hi" && !a) {
       if (d.g !== "cs" || mates.size >= 3) return;
-      addMate(m.id, Object.hasOwn(S.OUTFITS, d.o) ? d.o : "rung");
+      addMate(m.id, d);
       netSend({ t: "ok", to: m.id });
       if (started && over === null) netSend({ t: "start", to: m.id, ...net.cfg });
       $("phong-tin").append(` · ${mates.size + 1} người`);
@@ -1073,7 +1083,7 @@
       // hồi sinh hoặc mới vào trận thì được nhảy về điểm xuất phát, còn lại chặn nhảy cóc
       if (a.hp <= 0 || a.pos.distanceTo(V(x, y, z)) < 15) a.pos.set(clamp(x, -S.HALF, S.HALF), clamp(y, gy - 1, gy + 8), clamp(z, -S.HALF, S.HALF));
       Object.assign(a, { yaw, stance: ST[st] || "dung", move: MV[mv] || "dung", hp: Math.min(100, hp), up: !!up });
-      if (Object.hasOwn(S.OUTFITS, d.o) && d.o !== a.outfit) { a.outfit = d.o; }
+      macDo(a, d);
       a.eye = { dung: 1.62, ngoi: 1.05, nam: 0.38 }[a.stance];
       return;
     }
@@ -1100,7 +1110,7 @@
     else if (d.t === "use") { const u = useAt(a); if (u && u.k !== "leo" && u.k !== "xuong") doUse(a); }
   }
   function hostSnapshot() {
-    const row = (a) => [a.id, ...xyz(a.pos), n1(a.yaw), ST.indexOf(a.stance), MV.indexOf(a.move), Math.ceil(a.hp), a.drag ? 1 : 0, a.outfit || outfit];
+    const row = (a) => [a.id, ...xyz(a.pos), n1(a.yaw), ST.indexOf(a.stance), MV.indexOf(a.move), Math.ceil(a.hp), a.drag ? 1 : 0, ...(a === P ? Object.values(doMinh()) : [a.outfit, a.sonMa, a.sungChinh])];
     netSend({
       t: "snap", g: guards.map((g) => [...xyz(g.pos), n1(g.yaw), STATE.indexOf(g.state), g.alive ? 1 : 0, n1(g.meter), n1(g.speed), (g.queTay ? 1 : 0) + (g.queChan ? 2 : 0)]),
       pl: [P, ...mates.values()].map(row), tg: targets.map((x) => (x.alive ? 1 : 0)), c4: c4s.map((c) => [...xyz(c.p), c.by]),
@@ -1131,10 +1141,11 @@
       if (!alive) g.alive = false; else if (!g.alive && dot) goiDay(g, x, z); // đợt phản công mới: lính đứng dậy ở chỗ mới
     });
     const seen = new Set();
-    for (const [id, x, y, z, yaw, st, mv, hp, drag, o] of m.pl) {
+    for (const [id, x, y, z, yaw, st, mv, hp, drag, o, s, w] of m.pl) {
       if (id === net.id) { P.drag = drag ? true : null; continue; }
       seen.add(id);
-      const a = mates.get(id) || addMate(id, S.OUTFITS[o] ? o : "rung");
+      const a = mates.get(id) || addMate(id, { o, s, w });
+      macDo(a, { o, s, w });
       Object.assign(a, { to: V(x, y, z), yaw, stance: ST[st], move: MV[mv], hp, drag: drag ? true : null });
     }
     for (const id of [...mates.keys()]) if (!seen.has(id)) dropMate(id);
@@ -1176,7 +1187,7 @@
   function stepNet(dt) {
     if (!net) return;
     if (net.host) { if ((snapT -= dt) <= 0) { snapT = 0.1; hostSnapshot(); } }
-    else if (P.in && (meT -= dt) <= 0) { meT = 1 / 15; netSend({ t: "me", o: outfit, p: [...xyz(P.pos), n1(P.yaw), ST.indexOf(P.stance), MV.indexOf(P.move), Math.ceil(P.hp), P.up ? 1 : 0] }); }
+    else if (P.in && (meT -= dt) <= 0) { meT = 1 / 15; netSend({ t: "me", ...doMinh(), p: [...xyz(P.pos), n1(P.yaw), ST.indexOf(P.stance), MV.indexOf(P.move), Math.ceil(P.hp), P.up ? 1 : 0] }); }
     if (P.respawnAt && now > P.respawnAt) { revive(); say("Bạn đã hồi sinh"); }
   }
 

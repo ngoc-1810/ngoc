@@ -186,7 +186,7 @@ function xepHang(t, i) {
   datXe(t, 0);
 }
 // Điểm thứ i trên đường đua: vòng kín thì quay lại đầu, đường một chiều thì dừng ở hai đầu.
-const diem = i => { const n = pho.lo.length; return pho.lo[pho.vong ? ((i % n) + n) % n : kep(i, 0, n - 1)]; };
+const diem = (i, lo = pho.lo) => { const n = lo.length; return lo[pho.vong ? ((i % n) + n) % n : kep(i, 0, n - 1)]; };
 function datXe(t, dt) {
   const { s, mh } = t;
   t.ngoai.position.set(t.x, yXe(t), t.z);
@@ -380,7 +380,8 @@ function vaoDua(opts={}) {
   const mau = XE[chonLua.xe].mau;
   doiThu = online || !pho.lo.length ? [] : [.9, .95, .99].map((gioi, i) => Object.assign(taoTay(rapXe(chonLua.xe, chonLua.do), mau[(chonLua.mau + i + 1) % mau.length], ["#6b2d2d", "#2f5a3a", "#5a4a86"][i]), { gioi }));
   doiThu.forEach((t, i) => xepHang(t, i + 1));
-  dungMa(online);
+  dungMa(online); batGiao(false);
+  $("giao-hang").hidden = online || !!pho.lo.length || !pho.timDuong; $("dua-lai").textContent = "Đua lại";
   document.body.classList.toggle("tu-do", !pho.lo.length);
   document.body.classList.toggle("tay-ga", !!toi.xe.cvt);
   capNhatLop();
@@ -411,7 +412,7 @@ function doiNonTaiCho(i){
 function veGaraLai() {
   $("ket-qua").close();
   doiThu.forEach(boTay);
-  doiThu = []; boMa();
+  doiThu = []; boMa(); batGiao(false);
   am?.tiengPho();
   cuaNon?.bo();cuaNon=null;tinHieuPho.reset();
   ketThucVa(toi);
@@ -731,7 +732,7 @@ function veHud(dt) {
   toi.hang = 1 + doiThu.filter(truocToi).length;
   const hang = `${toi.hang}<small>/${doiThu.length + 1}</small>`;
   if ($("hang").innerHTML !== hang) $("hang").innerHTML = hang;
-  const chu = !pho.lo.length ? `${so1(toi.di / 1000)} km` : `${chuGio(gio)} <i>còn ${so1(Math.max(0, pho.dai - toi.qd) / 1000)} km</i>`;
+  const chu = GIAO.bat ? chuGiao() : !pho.lo.length ? `${so1(toi.di / 1000)} km` : `${chuGio(gio)} <i>còn ${so1(Math.max(0, pho.dai - toi.qd) / 1000)} km</i>`;
   if($("gio").innerHTML!==chu)$("gio").innerHTML=chu;
   if (pho.tenPho) { if ((luc += dt) > .3) { luc = 0; const ten = toi.d?.d?.ham && yXe(toi)<-.7 ? toi.d.d.ten : pho.tenPho(toi.x, toi.z); if (ten) dat("pho", ten); } }
   else if (toi.d?.kc < 6 && toi.d.d.ten) dat("pho", toi.d.d.ten);
@@ -746,6 +747,7 @@ function veHud(dt) {
   g.drawImage(nenBanDo, -(toi.x - nenBanDo.x0) * TL, -(toi.z - nenBanDo.z0) * TL);
   g.fillStyle = "#ffd66b";
   for (const t of doiThu) { g.beginPath(); g.arc((t.x - toi.x) * TL, (t.z - toi.z) * TL, 7, 0, 7); g.fill(); }
+  veGiao(g);
   if (XE_MA.xe) { g.fillStyle = "#8fdcff"; g.beginPath(); g.arc((XE_MA.xe.x - toi.x) * TL, (XE_MA.xe.z - toi.z) * TL, 6, 0, 7); g.fill(); }
   g.rotate(toi.huong); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(13, 0); g.lineTo(-9, 9); g.lineTo(-5, 0); g.lineTo(-9, -9); g.fill();
 }
@@ -786,14 +788,15 @@ function datMay(dt, t) {
 }
 let tranMuiTen, luaMuiTen=-1, nhatBanDo=-Infinity;
 function datMuiTen(t) { // mũi tên chỉ đường nằm trên mặt đường phía trước
-  muiTen.visible = trangThai !== "gara" && pho.lo.length > 0;
+  const lo = GIAO.lo || pho.lo;
+  muiTen.visible = trangThai !== "gara" && lo.length > 0;
   if (!muiTen.visible) return;
-  const dauMoi=Math.ceil(toi.i/3)*3;
+  const dauMoi=Math.ceil((GIAO.lo?GIAO.i:toi.i)/3)*3;
   if(dauMoi!==luaMuiTen){
     const M=tranMuiTen??=new THREE.Matrix4();
-    luaMuiTen=dauMoi;
+    luaMuiTen=dauMoi; muiTen.material.color.setHex(GIAO.lo ? 0xffa62b : 0x7cc7f7);
     for(let k=0;k<9;k++){
-      const p=diem(dauMoi+3+k*3);
+      const p=diem(dauMoi+3+k*3,lo);
       muiTen.setMatrixAt(k,M.makeRotationY(-p[3]).setPosition(p[0],.04+caoPho(p[0],p[1],p[3]),p[1]));
     }
     muiTen.instanceMatrix.needsUpdate=true;
@@ -880,6 +883,7 @@ function khung(t) {
     datXe(toi, dt);
     doiThu.forEach(d => datXe(d, dt));
     if (trangThai === "dua" && pho.lo.length && !globalThis.phongDua?.dangChoi()) { ghiMa(gio); chayMa(gio, dt); }
+    chayGiao(dt, t);
     veHud(dt);
     if (trangThai === "dua" && pho.lo.length && toi.qd >= pho.dai && !globalThis.phongDua?.dangChoi()) ketThuc();
     const doiO=pho.capNhat?.(toi.x, toi.z, toi.huong);
@@ -1078,6 +1082,7 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyT") tinHieuPho.dat("tro");
   else if (e.code === "KeyK") tinHieuPho.dat("coi");
   else if (e.code === "KeyF") cuaNon?.mo();
+  else if (e.code === "KeyO" && !$("giao-hang").hidden) $("giao-hang").click();
 });
 addEventListener("keyup", e => { if (BAN_PHIM[e.code]) phim[BAN_PHIM[e.code]] = 0; if (e.code === "KeyU") nhinSau(false); });
 addEventListener("blur", () => { am?.tiengPho(); if(toi)toi.netCon=0; for (const k in phim) phim[k] = 0; });
@@ -1093,7 +1098,8 @@ for (const n of document.querySelectorAll("#nut button")) {
 }
 $("nhac").onclick = () => { if (toi.lac > 26 && !globalThis.phongDua?.dangChoi()) veDuong(); };
 $("vao-dua").onclick = () => { if (doc.matches) batNgang.onclick(); vaoDua(); }; // điện thoại cầm dọc: tự xoay ngang nếu trình duyệt cho
-$("dua-lai").onclick = vaoDua;
+$("giao-hang").onclick = () => GIAO.bat ? hetCa() : batGiao(true);
+$("dua-lai").onclick = () => { if (pho.lo.length) return vaoDua(); $("ket-qua").close(); trangThai = "dua"; batGiao(true); }; // hết ca giao hàng thì đứng tại chỗ nhận ca mới
 $("ve-gara").onclick = $("kq-gara").onclick = () => globalThis.phongDua?.trongPhong() ? phongDua.mo() : veGaraLai();
 $("ket-qua").addEventListener("cancel", veGaraLai);
 

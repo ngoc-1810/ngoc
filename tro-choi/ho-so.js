@@ -102,7 +102,8 @@
     nut.replaceChildren(E("b", "", String(c.cap)), E("span", "", c.bac), thanh(c.tu / c.den), E("small", "", `Nhiệm vụ ${xong}/3`));
     nut.setAttribute("aria-label", `Hồ sơ: cấp ${c.cap}, ${c.bac}. Nhiệm vụ hôm nay ${xong}/3`);
   }
-  const son = () => { const m = doc().son; return m && m !== "goc" ? SON.find((s) => s.ma === m) : null; }; // null: màu gốc của game
+  const sonMa = (m) => (m && m !== "goc" && SON.find((s) => s.ma === m)) || null; // cũng dùng cho mã sơn người chơi khác gửi qua phòng, mã lạ thì về màu gốc
+  const son = () => sonMa(doc().son); // null: màu gốc của game
   const hex = (n) => "#" + n.toString(16).padStart(6, "0");
   function khoSon(h, c) {
     const ul = E("ul", "hs-son");
@@ -162,5 +163,5 @@
   }
   const cho = document.querySelector("[data-ho-so]") || document.querySelector(".s-thong");
   if (cho) { cho.prepend(nut); document.body.append(hop); veNut(); addEventListener("pageshow", veNut); }
-  root.HoSo = { ...api, ghi, doc, son };
+  root.HoSo = { ...api, ghi, doc, son, sonMa };
 })(typeof window === "undefined" ? globalThis : window);

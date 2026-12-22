@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { think } from '../tro-choi/co-chien/ai.js';
 import { Game } from '../tro-choi/co-chien/sim.js';
-import { stats } from '../tro-choi/co-chien/rules.js';
+import { stats, TICK, SPEED, WAVES, WAVE_FIRST, WAVE_GAP } from '../tro-choi/co-chien/rules.js';
 
 function field() {
   const game = new Game({ seed: 77 });
@@ -285,4 +285,38 @@ test('Huỷ theo vị trí và chỉ đặt lại tiến độ khi huỷ mục �
   g.command(0,{...cancel,index:0});
   assert.equal(b.qt,0);
   assert.deepEqual(b.queue,['age']);
+});
+test('Thủ thành: giặc kéo tới từng đợt, phá trại chưa thắng, qua hết các đợt mới thắng', () => {
+  const make = extra => new Game({ mode: 'waves', seed: 5, players: [{ civ: 'rome' }, { civ: 'greece', ai: 0 }, { civ: 'egypt', ai: 1, team: 5 }], ...extra });
+  const g = make(), foes = () => [...g.units.values()].filter(u => g.players[u.o]?.horde);
+  assert.deepEqual(g.players.map(p => !!p.horde), [false, true, true]);
+  assert.equal(g.players[1].team, g.players[2].team); // giặc không đánh nhau
+  g.step();
+  assert.equal(foes().length, 0);
+  for (const b of [...g.blds.values()]) if (g.players[b.o].horde) g.remove(b);
+  g.step();
+  assert.equal(g.winner, null);
+  const wood = g.players[0].w;
+  for (let k = 1; k <= WAVES.length; k++) {
+    g.tick = Math.ceil((WAVE_FIRST + (k - 1) * WAVE_GAP) / TICK / SPEED);
+    g.step();
+    assert.equal(g.wave, k);
+    assert.ok(foes().length >= Object.keys(WAVES[k - 1]).length);
+    for (let i = 0; i < 11; i++) g.step();
+    assert.ok(foes().every(u => u.order), 'giặc phải kéo đi, không đứng yên');
+    assert.equal(g.view(0).wave[0], k);
+    for (const u of foes()) g.remove(u);
+    assert.equal(g.winner, null);
+    g.step();
+  }
+  assert.ok(g.players[0].w > wood);
+  assert.equal(g.winner, 0);
+  // Máy cùng đội với người chơi là đồng minh, không phải giặc.
+  assert.equal(new Game({ mode: 'waves', seed: 5, players: [{}, { ai: 1, team: 0 }, { ai: 1 }] }).players[1].horde, undefined);
+  // Hai người vào phòng mặc định khác đội: vào trận phải thành đồng minh.
+  const doi = new Game({ mode: 'waves', seed: 5, players: [{}, {}, { ai: 1 }] }).players;
+  assert.equal(doi[0].team, doi[1].team); assert.notEqual(doi[0].team, doi[2].team); assert.ok(!doi[1].horde);
+  // Lưu rồi mở lại vẫn đúng đợt; ván khác kiểu không có giặc.
+  assert.equal(Game.load(g.save()).wave, WAVES.length);
+  assert.equal(new Game({ seed: 5, players: [{}, { ai: 1 }] }).nextWave(), Infinity);
 });

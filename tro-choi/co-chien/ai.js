@@ -13,6 +13,19 @@ const JOBS = [{ f: 0.6, w: 0.4 }, { f: 0.5, w: 0.35, g: 0.05, s: 0.1 }, { f: 0.4
 const FROM = { f: ['berry', 'meat', 'farm', 'gazelle'], w: ['tree'], g: ['gold'], s: ['stone'] };
 const PLAN = [['barracks', 'pit', 'granary'], ['market', 'range', 'stable'], ['gov', 'temple', 'academy', 'siege'], []];
 
+// Giặc trong kiểu Thủ thành: quân nào rảnh thì kéo tới nhà gần nhất, gặp ai trên đường thì đánh.
+export function raid(g, p) {
+  const idle = [...g.units.values()].filter(u => u.o === p && !u.order && UNITS[u.t].atk);
+  if (!idle.length) return;
+  const lead = idle[0], far = e => Math.hypot(e.x - lead.x, e.y - lead.y);
+  const goals = pool => [...pool.values()].filter(e => e.o !== WILD && e.t !== 'wall' && e.t !== 'artifact' && !UNITS[e.t]?.sea && !g.allied(e.o, p));
+  const to = [goals(g.blds), goals(g.units)].find(list => list.length)?.reduce((a, b) => (far(a) <= far(b) ? a : b));
+  if (!to) return;
+  const near = idle.filter(u => Math.hypot(u.x - to.x, u.y - to.y) < 8), rest = idle.filter(u => !near.includes(u));
+  if (near.length) g.command(p, { c: 'act', ids: near.map(u => u.id), id: to.id, x: to.x, y: to.y });
+  if (rest.length) g.command(p, { c: 'move', ids: rest.map(u => u.id), x: to.x, y: to.y, advance: true, shape: 'line' });
+}
+
 export function think(g, p, level) {
   const me = g.players[p], { folk, wave, pause, calm } = LEVEL[level];
   if (me.mind.next > g.tick) return;
@@ -158,7 +171,7 @@ export function think(g, p, level) {
         advance:true, shape:siege ? 'loose' : 'line' });
     } else order({ c:'act', ids:idle.map(u => u.id), id:to.id, x:to.x, y:to.y });
   };
-  if (!raid.length && g.setup.map !== 'islands') go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
+  if (!raid.length && g.setup.map !== 'islands' && g.setup.mode !== 'waves') go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
   go(navy, 3);
 }

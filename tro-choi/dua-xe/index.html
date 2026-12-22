@@ -70,7 +70,7 @@
   <p id="gio"></p>
   <p id="phong-hud" hidden></p>
   <div id="cum-nut">
-  <div id="goc-trai"><button id="tam-dung" type="button" title="Tạm dừng, cài đặt (P)" aria-label="Tạm dừng, cài đặt"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="ve-gara" type="button">Về gara</button><button id="ban-do-hud" type="button">Bản đồ</button><button id="mo-huong-dan" type="button" aria-label="Cách chơi"><span>Cách chơi</span></button><button id="camera" type="button" title="Đổi góc nhìn (C)" aria-label="Đổi góc nhìn (C)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span id="che-do">Góc 3</span></button></div>
+  <div id="goc-trai"><button id="tam-dung" type="button" title="Tạm dừng, cài đặt (P)" aria-label="Tạm dừng, cài đặt"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button id="giao-hang" type="button" title="Nhận đơn giao hàng (O)" aria-pressed="false" hidden>Giao hàng</button><button id="ve-gara" type="button">Về gara</button><button id="ban-do-hud" type="button">Bản đồ</button><button id="mo-huong-dan" type="button" aria-label="Cách chơi"><span>Cách chơi</span></button><button id="camera" type="button" title="Đổi góc nhìn (C)" aria-label="Đổi góc nhìn (C)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span id="che-do">Góc 3</span></button></div>
   <div id="tin-hieu" aria-label="Thiết bị chạy phố">
     <button type="button" data-th="-1" aria-label="Xi-nhan trái (Z)" aria-pressed="false" title="Xi-nhan trái · Z">←</button>
     <button type="button" data-th="1" aria-label="Xi-nhan phải (X)" aria-pressed="false" title="Xi-nhan phải · X">→</button>
@@ -105,6 +105,7 @@
   <p>Xe đang ở số N thì vào số 1 trước, game sẽ nhắc nút cần bấm. Giữ ga, hết tua thì lên số. Muốn khỏi đạp số: <b>Tạm dừng → Cách lái → Tự động</b>.</p>
   <dl class="may-tinh"><div><dt>Ga</dt><dd><kbd>W</kbd> <kbd>↑</kbd></dd></div><div><dt>Phanh</dt><dd><kbd>S</kbd> <kbd>↓</kbd></dd></div><div><dt>Rẽ trái, phải</dt><dd><kbd>A</kbd> <kbd>D</kbd> <kbd>←</kbd> <kbd>→</kbd></dd></div><div><dt>Lên số</dt><dd><kbd>E</kbd></dd></div><div><dt>Về số</dt><dd><kbd>Q</kbd></dd></div><div><dt>Bóp côn (xe côn tay)</dt><dd><kbd>Shift</kbd></dd></div><div><dt>Bốc đầu</dt><dd><kbd>Space</kbd></dd></div><div><dt>Đạp xe đối thủ bên cạnh</dt><dd><kbd>V</kbd></dd></div><div><dt>Ghì đầu xe khi đề pa (giữ)</dt><dd><kbd>G</kbd></dd></div><div><dt>Núp gió / ngồi thẳng</dt><dd><kbd>N</kbd></dd></div><div><dt>Nhìn phía sau (giữ)</dt><dd><kbd>U</kbd></dd></div><div><dt>Thắng trước, thắng sau</dt><dd><kbd>J</kbd> <kbd>B</kbd></dd></div><div><dt>Đổi góc nhìn</dt><dd><kbd>C</kbd></dd></div><div><dt>Xi-nhan trái, phải</dt><dd><kbd>Z</kbd> <kbd>X</kbd></dd></div><div><dt>Đèn cảnh báo</dt><dd><kbd>H</kbd></dd></div><div><dt>Cốt, pha</dt><dd><kbd>L</kbd></dd></div><div><dt>Đèn trợ sáng (nếu lắp)</dt><dd><kbd>T</kbd></dd></div><div><dt>Còi</dt><dd><kbd>K</kbd></dd></div><div><dt>Về đường đua</dt><dd><kbd>R</kbd></dd></div><div><dt>Đổi nón khi dừng ở quầy</dt><dd><kbd>F</kbd></dd></div><div><dt>Tắt, bật tiếng</dt><dd><kbd>M</kbd></dd></div></dl>
   <dl class="dien-thoai"><div><dt>◀ ▶</dt><dd>Rẽ trái, phải</dd></div><div><dt>Ga</dt><dd>Giữ để chạy</dd></div><div><dt>Thắng trước, Thắng sau</dt><dd>Giữ để phanh</dd></div><div><dt>Lên số, Về số</dt><dd>Chạm để đạp số</dd></div><div><dt>Bóp côn</dt><dd>Giữ, chỉ xe côn tay</dd></div><div><dt>Bốc</dt><dd>Giữ để bốc đầu</dd></div><div><dt>← → △</dt><dd>Xi-nhan, đèn cảnh báo</dd></div><div><dt>Đèn, Trợ</dt><dd>Cốt pha, trợ sáng</dd></div><div><dt>Nút máy ảnh</dt><dd>Đổi góc nhìn</dd></div></dl>
+  <p>Chạy tự do trên bản đồ thật thì bấm <b>Giao hàng</b> để nhận đơn: chạy theo mũi tên trên đường, tới cột sáng thì phanh lại. Trễ 3 đơn là hết ca.</p>
   <form method="dialog"><button class="chinh" autofocus>Đã hiểu, chạy thôi</button></form>
 </dialog>
 
@@ -179,7 +180,8 @@
 <script src="cua-hang.js"></script>
 <script src="tin-hieu.js"></script>
 <script src="xe-ma.js"></script>
-<script src="game.js?v=xe-ma-1"></script>
+<script src="giao-hang.js"></script>
+<script src="game.js?v=giao-hang-1"></script>
 <script src="../may-chu-phong.js"></script>
 <script src="phong-config.js"></script>
 <script src="phong.js"></script>

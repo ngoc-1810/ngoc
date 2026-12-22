@@ -27,7 +27,26 @@ const MODES = {
   outpost: { name: 'Tiền đồn', stock: { f: 350, w: 300, g: 75, s: 150 } },
   rich: { name: 'Nhiều tài nguyên', stock: { f: 1000, w: 1000, g: 500, s: 500 } },
   death: { name: 'Tử chiến', stock: { f: 20000, w: 20000, g: 10000, s: 5000 } },
+  waves: { name: 'Thủ thành', stock: { f: 700, w: 600, g: 150, s: 400 } },
 };
+// Thủ thành: máy khác đội là giặc, không xây nhà mà kéo quân tới từng đợt. Qua hết các đợt thì thắng.
+const WAVE_FIRST = 270; // game seconds before the first wave
+const WAVE_GAP = 110; // game seconds between two waves
+const WAVES = [
+  { clubman: 3 },
+  { clubman: 4, slinger: 1 },
+  { clubman: 4, axeman: 2, slinger: 2 },
+  { axeman: 5, bowman: 3 },
+  { axeman: 6, bowman: 4, scout: 2 },
+  { axeman: 6, bowman: 5, chariot: 2 },
+  { swordsman: 6, bowman: 5, cavalry: 1 },
+  { swordsman: 7, chariotbow: 3, cavalry: 2 },
+  { swordsman: 6, hoplite: 2, chariotbow: 4, cavalry: 2 },
+  { swordsman: 6, hoplite: 3, chariotbow: 4, cavalry: 3, catapult: 1 },
+  { hoplite: 5, horsebow: 4, cavalry: 4, catapult: 2 },
+  { hoplite: 6, horsebow: 6, elephant: 2, ballista: 2 },
+];
+const WAVE_SIZE = [0.5, 0.75, 1, 1.35]; // by level of the computer
 const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo', lakes: 'Hồ rải rác' };
 const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó', 'Máy ác mộng'];
 
@@ -280,7 +299,7 @@ function reveal(grid, e, los = e.l ?? (UNITS[e.t] || BUILDINGS[e.t]).los) {
     for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(N, cx + r); x++)
       if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) grid[y * N + x] = 1;
 }
-const __cc_rules = { setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, COOLDOWN, SEATS, WILD, HOLD, CARGO, GOODS, MODES, MAPS, LEVELS, AGES, UNITS, BUILDINGS, RES, bag, TECHS, CIVS, stats, price, item, NOT_OURS, refuse, shoreFits, reveal };
+const __cc_rules = { setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, COOLDOWN, SEATS, WILD, HOLD, CARGO, GOODS, MODES, WAVE_FIRST, WAVE_GAP, WAVES, WAVE_SIZE, MAPS, LEVELS, AGES, UNITS, BUILDINGS, RES, bag, TECHS, CIVS, stats, price, item, NOT_OURS, refuse, shoreFits, reveal };
 const __cc_may_chu = { SERVER: '' }; // Bản file:// chỉ chơi với máy.
 const __cc_ai = (() => {
 // ai.js
@@ -298,6 +317,19 @@ const LEVEL = [
 const JOBS = [{ f: 0.6, w: 0.4 }, { f: 0.5, w: 0.35, g: 0.05, s: 0.1 }, { f: 0.45, w: 0.25, g: 0.25, s: 0.05 }, { f: 0.4, w: 0.25, g: 0.3, s: 0.05 }];
 const FROM = { f: ['berry', 'meat', 'farm', 'gazelle'], w: ['tree'], g: ['gold'], s: ['stone'] };
 const PLAN = [['barracks', 'pit', 'granary'], ['market', 'range', 'stable'], ['gov', 'temple', 'academy', 'siege'], []];
+
+// Giặc trong kiểu Thủ thành: quân nào rảnh thì kéo tới nhà gần nhất, gặp ai trên đường thì đánh.
+function raid(g, p) {
+  const idle = [...g.units.values()].filter(u => u.o === p && !u.order && UNITS[u.t].atk);
+  if (!idle.length) return;
+  const lead = idle[0], far = e => Math.hypot(e.x - lead.x, e.y - lead.y);
+  const goals = pool => [...pool.values()].filter(e => e.o !== WILD && e.t !== 'wall' && e.t !== 'artifact' && !UNITS[e.t]?.sea && !g.allied(e.o, p));
+  const to = [goals(g.blds), goals(g.units)].find(list => list.length)?.reduce((a, b) => (far(a) <= far(b) ? a : b));
+  if (!to) return;
+  const near = idle.filter(u => Math.hypot(u.x - to.x, u.y - to.y) < 8), rest = idle.filter(u => !near.includes(u));
+  if (near.length) g.command(p, { c: 'act', ids: near.map(u => u.id), id: to.id, x: to.x, y: to.y });
+  if (rest.length) g.command(p, { c: 'move', ids: rest.map(u => u.id), x: to.x, y: to.y, advance: true, shape: 'line' });
+}
 
 function think(g, p, level) {
   const me = g.players[p], { folk, wave, pause, calm } = LEVEL[level];
@@ -444,16 +476,16 @@ function think(g, p, level) {
         advance:true, shape:siege ? 'loose' : 'line' });
     } else order({ c:'act', ids:idle.map(u => u.id), id:to.id, x:to.x, y:to.y });
   };
-  if (!raid.length && g.setup.map !== 'islands') go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
+  if (!raid.length && g.setup.map !== 'islands' && g.setup.mode !== 'waves') go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
   go(navy, 3);
 }
-return { think };
+return { raid, think };
 })();
 const __cc_sim = (() => {
 // sim.js
-const { setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, CARGO, COOLDOWN, HOLD, WILD, GOODS, MODES, UNITS, BUILDINGS, TECHS, RES, bag, stats, item, price, refuse, shoreFits, reveal } = __cc_rules;
-const { think } = __cc_ai;
+const { setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, CARGO, COOLDOWN, HOLD, WILD, GOODS, MODES, WAVES, WAVE_FIRST, WAVE_GAP, WAVE_SIZE, UNITS, BUILDINGS, TECHS, RES, bag, stats, item, price, refuse, shoreFits, reveal } = __cc_rules;
+const { think, raid } = __cc_ai;
 // One match. The server owns the only real copy; browsers just draw what view() sends them.
 
 const STANCES = new Set(['active','hold','passive']);
@@ -508,6 +540,12 @@ class Game {
   // players: [{ name, civ, team, ai }], ai: level 0-2 for a computer player.
   constructor({ players = [{}, {}], mode = 'normal', map = 'land', age = 0, seed = Math.floor(Math.random() * 2 ** 31) } = {}) {
     this.setup = { players: players.map((p, i) => ({ name: 'Người ' + (i + 1), civ: '', team: i, ...p })), mode, map, age, seed };
+    if (mode === 'waves') { // máy đứng khác đội với mọi người chơi là giặc. Giặc chung một phe, bên giữ làng cũng chung một phe
+      const sides = new Set(this.setup.players.filter(p => !(p.ai >= 0)).map(p => p.team)), foes = this.setup.players.filter(p => p.ai >= 0 && !sides.has(p.team));
+      for (const p of foes) Object.assign(p, { horde: true, team: foes[0].team, name: 'Giặc' });
+      const lang = this.setup.players.filter(p => !p.horde);
+      for (const p of lang) p.team = lang[0].team;
+    }
     this.size = sizeFor(players.length, map);
     this.seed = seed;
     setSize(this.size);
@@ -541,8 +579,9 @@ class Game {
     this.winner = null; // winning team
     this.relicTeam = null; // team holding every artifact, since tick relicAt
     this.relicAt = 0;
-    this.players = players.map(({ civ, team }) => ({
-      ...MODES[mode].stock, age, team, pop: 0, cap: 0, out: false, kills: 0, lost: 0, got: 0,
+    this.wave = 0; // đợt giặc đã tới, chỉ dùng cho Thủ thành
+    this.players = players.map(({ civ, team, horde }) => ({
+      ...MODES[mode].stock, age, team, pop: 0, cap: 0, out: false, kills: 0, lost: 0, got: 0, horde,
       tech: new Set(civ ? [civ] : []), stats: new Map(), mind: {},
       vis: new Uint8Array(N * N), seen: new Uint8Array(N * N), known: new Map(),
     }));
@@ -609,6 +648,7 @@ class Game {
         if (at) clump(t, ...at, c);
       }
 
+    this.camps = homes; // chỗ giặc kéo ra trong Thủ thành
     homes.forEach(([x, y], o) => {
       const tc = this.raise(o, 'tc', x - 1, y - 1);
       tc.p = 1;
@@ -619,6 +659,15 @@ class Game {
         house.p = 1;
         house.hp = this.st(o, 'house').hp;
         ['clubman', 'clubman', 'bowman', 'scout'].forEach((type, i) => this.spawn(o, type, tc, i + 3));
+      }
+      if (this.players[o].horde) return;
+      if (mode === 'waves') {
+        for (const [t, a, b] of [['house', x - 4, y - 1], ['house', x - 1, y + 3], ['tower', x + 3, y - 1]]) {
+          const b1 = this.raise(o, t, a, b);
+          b1.p = 1;
+          b1.hp = this.st(o, t).hp;
+        }
+        ['clubman', 'clubman', 'clubman', 'bowman', 'villager', 'villager', 'villager'].forEach((type, i) => this.spawn(o, type, tc, i + 3));
       }
       for (let i = 0; i < 3; i++) this.spawn(o, 'villager', tc, i);
     });
@@ -1088,9 +1137,10 @@ class Game {
   step() {
     const dt = TICK * SPEED;
     setSize(this.size);
-    this.setup.players.forEach((s, p) => { if (s.ai >= 0 && this.winner === null && !this.players[p].out && (this.tick + p) % 10 === 0) think(this, p, s.ai); });
+    this.setup.players.forEach((s, p) => { if (s.ai >= 0 && this.winner === null && !this.players[p].out && (this.tick + p) % 10 === 0) (this.players[p].horde ? raid : think)(this, p, s.ai); });
     this.tick++;
     this.events = [];
+    if (this.nextWave() <= 0) this.assault();
     for (const p of this.players) p.pop = p.cap = 0;
     for (const u of this.units.values()) if (u.o !== WILD) this.players[u.o].pop += [u, ...u.cargo].reduce((n, v) => n + this.st(v.o, v.t).pop, 0);
     for (const b of this.blds.values()) if (b.p === 1) this.players[b.o].cap = Math.min(POP_MAX, this.players[b.o].cap + (BUILDINGS[b.t].pop || 0));
@@ -1126,11 +1176,29 @@ class Game {
     if (this.winner === null) this.judge();
   }
 
+  // Game seconds until the next wave, Infinity when none will come.
+  nextWave() {
+    return this.wave < WAVES.length && this.players.some(p => p.horde) ? WAVE_FIRST + this.wave * WAVE_GAP - this.tick * TICK * SPEED : Infinity;
+  }
+
+  // Quân giặc hiện ra quanh trại của nó; người giữ được đợt trước thì được thưởng.
+  assault() {
+    const people = this.players.filter(p => !p.horde && !p.out), hordes = this.players.flatMap((p, o) => (p.horde ? [o] : []));
+    if (this.wave) for (const p of people) for (const [k, n] of Object.entries({ f: 80 + 20 * this.wave, w: 80 + 20 * this.wave, g: 30 * this.wave, s: 30 })) p[k] += n;
+    const force = WAVES[this.wave++];
+    for (const o of hordes) {
+      const size = WAVE_SIZE[this.setup.players[o].ai] * Math.max(1, people.length) / hordes.length;
+      const [x, y] = this.camps[o], camp = { x, y, w: 1 };
+      let i = 0;
+      for (const [t, n] of Object.entries(force)) for (let k = Math.max(1, Math.round(n * size)); k--;) this.born(o, t, ...this.beside(camp, i++));
+    }
+  }
+
   // An artifact follows whoever stands next to it while none of its owner's side is there.
   relics() {
     const all = [...this.units.values()].filter(u => u.t === 'artifact');
     for (const a of all) {
-      const by = ok => nearest(this.units.values(), a.x, a.y, v => v.o !== WILD && v.t !== 'artifact' && ok(v), 2.5);
+      const by = ok => nearest(this.units.values(), a.x, a.y, v => v.o !== WILD && v.t !== 'artifact' && !this.players[v.o].horde && ok(v), 2.5);
       const e = by(v => !this.allied(v.o, a.o));
       if (e && !by(v => this.allied(v.o, a.o))) { a.o = e.o; this.give(a, null); this.events.push({ k: 'holy', x: a.x, y: a.y, o: a.o }); }
     }
@@ -1149,7 +1217,8 @@ class Game {
   judge() {
     const alive = new Set();
     for (const u of this.units.values()) if (!['artifact', 'fishboat', 'tradeboat'].includes(u.t)) alive.add(u.o);
-    for (const b of this.blds.values()) if (b.t !== 'farm' && b.t !== 'wall') alive.add(b.o);
+    for (const b of this.blds.values()) if (b.t !== 'farm' && b.t !== 'wall' && !this.players[b.o].horde) alive.add(b.o);
+    this.players.forEach((me, p) => { if (me.horde && this.wave < WAVES.length) alive.add(p); }); // phá trại rồi giặc vẫn còn kéo tới
     this.players.forEach((me, p) => { if (!me.out && !alive.has(p)) this.quit(p); });
     const teams = new Set(this.players.filter(me => !me.out).map(me => me.team));
     if (teams.size < 2) this.winner = [...teams][0] ?? -1; // -1: nobody is left
@@ -1373,6 +1442,7 @@ class Game {
       k: 'snap',
       me: { f: Math.floor(me.f), w: Math.floor(me.w), g: Math.floor(me.g), s: Math.floor(me.s), tech: [...me.tech], age: me.age, pop: me.pop, cap: me.cap },
       who: this.players.map(({ age, out, kills, lost, got, tech }) => ({ age, out, kills, lost, got, tech: tech.size })),
+      ...(this.players.some(q => q.horde) && { wave: [this.wave, Number.isFinite(this.nextWave()) ? Math.ceil(this.nextWave() / SPEED) : null, [...this.units.values()].filter(u => this.players[u.o]?.horde).length] }),
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
       u: show(this.units).map(u => ({
         id: u.id, o: u.o, t: u.t, x: round(u.x), y: round(u.y), hp: Math.ceil(u.hp), m: Math.ceil(this.st(u.o, u.t).hp), a: u.act, f: u.f, ...far(u),
@@ -1481,6 +1551,11 @@ function arrange(room, seat, m) {
     other.ws?.close(4001);
   } else if (m.c === 'go') {
     if (new Set(room.seats.map(s => s.team)).size < 2) return send(seat.ws, { k: 'say', from: -1, text: 'Cần ít nhất 2 đội. Thêm máy hoặc đổi đội.' });
+    if (room.opts.mode === 'waves') {
+      const sides = new Set(room.seats.filter(s => s.token).map(s => s.team));
+      if (!room.seats.some(s => !s.token && !sides.has(s.team))) return send(seat.ws, { k: 'say', from: -1, text: 'Thủ thành cần ít nhất 1 máy khác đội làm giặc.' });
+      if (room.opts.map === 'islands') return send(seat.ws, { k: 'say', from: -1, text: 'Giặc đi bộ, không qua được Quần đảo. Chọn bản đồ khác nhé.' });
+    }
     room.game = new Game({ ...room.opts, players: room.seats.map(({ name, civ, team, ai }) => ({ name, civ, team, ai })) });
     room.log = [];
     return room.seats.forEach((s, p) => send(s.ws, room.game.memory(p)));
@@ -2806,7 +2881,7 @@ return { localSocket };
 })();
 (() => {
 // client.js
-const { setSize, TICK, POP_MAX, SEATS, WILD, CARGO, GOODS, AGES, MODES, MAPS, LEVELS, UNITS, BUILDINGS, TECHS, CIVS, RES, NOT_OURS, stats, item, price, refuse, shoreFits, reveal } = __cc_rules;
+const { setSize, TICK, POP_MAX, SEATS, WILD, CARGO, GOODS, AGES, MODES, WAVES, MAPS, LEVELS, UNITS, BUILDINGS, TECHS, CIVS, RES, NOT_OURS, stats, item, price, refuse, shoreFits, reveal } = __cc_rules;
 const { SERVER } = __cc_may_chu;
 const { TEAM, FRAMES, iso, blit, solid, building, site, nature, unit, ground, icon } = __cc_art;
 
@@ -2992,6 +3067,8 @@ const ON = {
     aimAttack(false);
     lastAlarm = null;
     if (m.mode === 'outpost') toast('Tiền đồn · F2 chọn quân · A tiến công', false, 7000);
+    if (m.mode === 'waves') toast(`Giữ làng qua ${WAVES.length} đợt giặc. Xây nhà lính, chòi canh, tường đá.`, false, 9000);
+    dotGiac = null;
     $('lobby').hidden = $('chat').hidden = true;
     $('who').hidden = false;
     $('top').hidden = $('panel').hidden = false;
@@ -3072,11 +3149,18 @@ function apply(s) {
     });
   }
   who = s.who;
+  if (s.wave && dotGiac && s.wave[0] > dotGiac[0]) {
+    SOUND.alarm();
+    toast(`Giặc tới! Đợt ${s.wave[0]}/${WAVES.length}: ${Object.keys(WAVES[s.wave[0] - 1]).map(t => UNITS[t].name.toLowerCase()).join(', ')}.`, true, 7000);
+    if (s.wave[0] > 1 && !watching) toast('Giữ được đợt trước, làng được thưởng tài nguyên.', false, 6000);
+  }
+  dotGiac = s.wave;
   layMau();
   fresh = false;
   banner(s.away ? s.away.map(a => `${players[a.p].name} mất kết nối, thua sau ${a.left} giây nếu không quay lại.`).join(' ') : watching && s.win === null ? 'Đang xem lại' : '');
   const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   fill('who', players.map((p, i) => `<button data-p="${i}" class="${who[i].out ? 'out' : ''}" ${i === me || watching ? 'disabled' : ''}><i style="background:${TEAM[i]}"></i>${esc(p.name)} <small>đội ${p.team + 1} · đời ${who[i].age + 1}</small></button>`).join('')
+    + (s.wave ? `<p class="clock">${s.wave[0] ? `Đợt ${s.wave[0]}/${WAVES.length} · ${s.wave[2]} giặc` : `${WAVES.length} đợt giặc`}${s.wave[1] === null ? '' : ` · đợt ${s.wave[0] + 1} sau ${clock(s.wave[1])}`}</p>` : '')
     + s.clocks.map(c => `<p class="clock">Đội ${c.team + 1} ${c.k === 'wonder' ? 'giữ kỳ quan' : 'giữ đủ cổ vật'}: thắng sau ${clock(c.left)}</p>`).join('') + `<small>${clock(s.tick * TICK)}</small>`);
   paintFog();
   hud();
@@ -3096,7 +3180,7 @@ function alarm(e) {
 }
 
 // Biểu đồ sức mạnh từng người trong trận: lấy mẫu mỗi 5 giây, dài quá thì bỏ bớt một nửa.
-let mau = [], mauAt = 0, mauBuoc = 5000;
+let mau = [], mauAt = 0, mauBuoc = 5000, dotGiac = null;
 const sucManh = w => w.got / 10 + w.kills * 20 + (w.tech - 1) * 40 + w.age * 150;
 function layMau() {
   const now = performance.now();
@@ -3120,7 +3204,7 @@ function finish(team) {
   ws.close();
   const won = players[me]?.team === team;
   $('result').textContent = watching ? 'Hết trận' : won ? 'Chiến thắng' : 'Thất bại';
-  $('why').textContent = team < 0 ? 'Không còn ai sống sót.' : `Đội ${team + 1} thắng.`;
+  $('why').textContent = team < 0 ? 'Không còn ai sống sót.' : !dotGiac ? `Đội ${team + 1} thắng.` : players.find(p => p.team === team)?.horde ? `Làng thất thủ ở đợt ${dotGiac[0]}/${WAVES.length}.` : `Giữ được làng qua ${WAVES.length} đợt giặc.`;
   $('score').innerHTML = '<tr><th></th><th>Đời</th><th>Hạ</th><th>Mất</th><th>Khai thác</th><th>Nghiên cứu</th></tr>'
     + players.map((p, i) => `<tr><td><i style="background:${TEAM[i]}"></i> ${esc(p.name)}, ${CIVS[p.civ]?.name ?? ''}</td>${[who[i].age + 1, who[i].kills, who[i].lost, who[i].got, who[i].tech - 1].map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
   $('replay').hidden = watching;

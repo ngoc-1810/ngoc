@@ -118,28 +118,30 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     },
   };
   const khuon = new Map(), khuonRoi = new Map(), timGop = (g) => g.children.find((o) => o.name === "gop");
-  function sung(ten) { // dựng một lần, nhân bản dùng chung hình
-    if (!khuon.has(ten)) { const g = new T.Group(); SUNG[ten](g); khuon.set(ten, timGop(D.gopVat(kho, g))); }
-    const m = khuon.get(ten).clone(); m.onBeforeRender = khuon.get(ten).onBeforeRender;
+  function phuSon(g, son) { // phủ màu lên phần nhựa và gỗ (vàng kim thì phủ cả thép)
+    const c = [son.mau, son.mau2].map((m) => new T.Color(m));
+    g.traverse((o) => {
+      const v = o.geometry?.attributes.aV, m = o.geometry?.attributes.color, p = o.geometry?.attributes.position; if (!v) return;
+      for (let i = 0; i < v.count; i++) if (son.kim || v.getY(i) < 0.5) {
+        const k = Math.sin(p.getZ(i) * 46 + p.getY(i) * 60) > 0.25 ? 1 : 0; // vệt đậm nhạt dọc thân súng
+        m.setXYZ(i, c[k].r, c[k].g, c[k].b); if (son.kim) { v.setY(i, 0.9); v.setZ(i, 0.3); }
+      }
+    });
+  }
+  function sung(ten, son) { // dựng một lần, nhân bản dùng chung hình
+    const khoa = ten + (son?.ma || "");
+    if (!khuon.has(khoa)) { const g = new T.Group(); SUNG[ten](g); const gop = timGop(D.gopVat(kho, g)); if (son) phuSon(gop, son); khuon.set(khoa, gop); }
+    const m = khuon.get(khoa).clone(); m.onBeforeRender = khuon.get(khoa).onBeforeRender;
     return m;
   }
   // Như sung() nhưng các phần cử động được để riêng: nhóm con tên "bang", "bom", "khoa".
-  function sungRoi(ten, son) { // son: màu sơn chọn trong hồ sơ, phủ lên phần nhựa và gỗ (vàng kim thì phủ cả thép)
+  function sungRoi(ten, son) { // son: màu sơn chọn trong hồ sơ
     const khoa = ten + (son?.ma || "");
     if (!khuonRoi.has(khoa)) {
       const g = new T.Group(); SUNG[ten](g);
       const con = g.children.filter((o) => o.isGroup && o.name);
       D.gopVat(kho, g, con); for (const c of con) D.gopVat(kho, c);
-      if (son) {
-        const c = [son.mau, son.mau2].map((m) => new T.Color(m));
-        g.traverse((o) => {
-          const v = o.geometry?.attributes.aV, m = o.geometry?.attributes.color, p = o.geometry?.attributes.position; if (!v) return;
-          for (let i = 0; i < v.count; i++) if (son.kim || v.getY(i) < 0.5) {
-            const k = Math.sin(p.getZ(i) * 46 + p.getY(i) * 60) > 0.25 ? 1 : 0; // vệt đậm nhạt dọc thân súng
-            m.setXYZ(i, c[k].r, c[k].g, c[k].b); if (son.kim) { v.setY(i, 0.9); v.setZ(i, 0.3); }
-          }
-        });
-      }
+      if (son) phuSon(g, son);
       khuonRoi.set(khoa, g);
     }
     const goc = khuonRoi.get(khoa), m = goc.clone(), A = [], B = [];
@@ -233,12 +235,12 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     tra(); return o;
   }
   // Một người lính. dang(dt, {toc, ngam, the, chet}) cập nhật tư thế mỗi khung hình.
-  function linh({ mau, mau2, ran, sungTen = "rifle", vuKhi = true, muDo = false }) {
+  function linh({ mau, mau2, ran, sungTen = "rifle", vuKhi = true, muDo = false, son }) {
     dangMau ??= tinhDang();
     const g = new T.Group(), m = NapGLTF.clone(GOC), X = xuong(m), mx = new T.AnimationMixer(m), act = BO.map((c) => { const a = mx.clipAction(c); a.play(); a.setEffectiveWeight(0); return a; }), vai = ao(mau, mau2, ran), gan = [], xa = [];
     m.traverse((o) => { if (!o.isMesh) return; o.material = o.name.includes("visor") ? KINHMU : vai; o.castShadow = o.receiveShadow = bong; o.frustumCulled = false; (o.name.endsWith("_gon") ? xa : gan).push(o); });
     g.add(m);
-    const s = vuKhi ? sung(sungTen) : null; if (s) { s.matrixAutoUpdate = false; s.castShadow = bong; g.add(s); }
+    const s = vuKhi ? sung(sungTen, son) : null; if (s) { s.matrixAutoUpdate = false; s.castShadow = bong; g.add(s); }
     if (muDo) { const k = new T.Mesh(new T.SphereGeometry(0.168, 24, 12, 0, 6.2832, 0, 1.45), new T.MeshStandardMaterial({ color: 0xa81818, roughness: 0.9 })); k.scale.set(1, 0.72, 1.15); g.add(k); g.userData.mu = k; }
     const W = [1, 0, 0], P0 = V(), R0 = new T.Quaternion(), S0 = V(), P1 = V(), R1 = new T.Quaternion(), inv = new T.Matrix4(), Ms = new T.Matrix4(), chan = [V(), V()];
     let ngam = 0, nam = 0, ngoi = 0, chet = 0, khap = 0, nhip = 0; // khap: đi khập khiễng vì què chân mx.setTime(Math.random() * 1.9);

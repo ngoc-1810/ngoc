@@ -24,7 +24,8 @@ import { cd, nhip, dungCaiDat } from "./tuy-chinh.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 import { bestMove, deepKinds } from "./ai-co.mjs";
-import { engineMove } from "./engine.mjs";
+import { engineMove, xqSq } from "./engine.mjs";
+import { THE, banTuong } from "./co-the.mjs";
 const $ = (id) => document.getElementById(id);
 const kind = new URLSearchParams(location.search).get("game") || "vua";
 if (!Object.hasOwn(names, kind)) {
@@ -177,6 +178,7 @@ function readSave() {
   } catch { return null; }
 }
 function storeSave() {
+  if (the) return; // giải cờ thế không đè lên ván đang lưu
   memorySave = s.win === null ? JSON.stringify({ state:s, level:botLevel() }) : "null";
   try {
     if (s.win !== null) localStorage.removeItem(saveKey);
@@ -214,6 +216,42 @@ $("solo").onclick = () => {
   ready = true;
   render();
 };
+// ---------- Cờ thế ----------
+let the = null; // { i, n, khoa: nước đầu đúng, sai } khi đang giải
+const THE_KEY = "ban.co-the." + kind;
+const daGiai = () => { try { const v = JSON.parse(localStorage.getItem(THE_KEY)); if (Array.isArray(v)) return new Set(v); } catch {} return new Set(); };
+const conNuoc = () => the.n - Math.floor((s.ply + 1) / 2); // số nước bạn còn được đi
+if (THE[kind]) {
+  $("mo-the").hidden = false;
+  $("mo-the").onclick = () => {
+    const xong = daGiai();
+    $("ct-ten").textContent = `Cờ thế · ${xong.size}/${THE[kind].length}`;
+    $("ct-ds").replaceChildren(...[1, 2, 3].flatMap((n) => {
+      const h = document.createElement("h3"), o = document.createElement("div");
+      h.textContent = `Chiếu bí trong ${n} nước`;
+      o.className = "ct-luoi";
+      THE[kind].forEach(([so], i) => {
+        if (so !== n) return;
+        const b = button(o, String(i + 1), () => { $("co-the").close(); moThe(i); }, xong.has(i) ? "xong" : "");
+        b.type = "button";
+        if (xong.has(i)) b.setAttribute("aria-label", `Thế ${i + 1}, đã giải`);
+      });
+      return [h, o];
+    }));
+    $("co-the").showModal();
+  };
+}
+function moThe(i) {
+  const [n, fen, khoa] = THE[kind][i];
+  the = { i, n, khoa, sai: false };
+  history = []; dien = []; hint = null; clockSide = null;
+  s = start(kind, 2, null, { liet: "0", gio: "0" });
+  if (kind === "vua") s.fen = fen; else s.board = banTuong(fen);
+  me = 0;
+  ready = true;
+  render();
+}
+const theSau = () => { const xong = daGiai(), n = THE[kind].length; for (let k = 1; k <= n; k++) if (!xong.has((the.i + k) % n)) return (the.i + k) % n; return (the.i + 1) % n; };
 $("resume").onclick = () => {
   const v = readSave();
   if (!v) { refreshResume(); return; }
@@ -236,7 +274,7 @@ function lobby(message = "") {
   const socket = ws;
   ws = null;
   if (socket) socket.close();
-  s = null;
+  s = the = null;
   list = []; dien = []; clearTimeout(chayT); $("match").classList.remove("xem-lai");
   $("match").hidden = true;
   $("menu").hidden = false;
@@ -401,7 +439,7 @@ function render(code) {
   document.body.classList.add("dang-choi");
   $("ket-qua").hidden = true;
   $("exit").setAttribute("aria-label", ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu");
-  $("mode").textContent = ws ? "Mã phòng " + code : names[kind].replace(" miền Nam", "") + (isElo ? " · Elo " + $("elo").value : "");
+  $("mode").textContent = ws ? "Mã phòng " + code : the ? `Cờ thế ${the.i + 1} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (isElo ? " · Elo " + $("elo").value : "");
   const luot = !ready
     ? "Chờ bạn nhập mã…"
     : s.win === (s.count || 2)
@@ -415,11 +453,12 @@ function render(code) {
           : ws
             ? "Lượt của " + ten(s.turn)
             : ten(s.turn) + " đang nghĩ…";
-  $("status").textContent = luot;
+  const hetNuoc = the && s.win === null && !mine() && conNuoc() < 1;
+  $("status").textContent = !the ? luot : hetNuoc ? "Hết nước, chưa chiếu bí" : s.win === me ? "Giải đúng!" : s.win !== null ? "Chưa đúng" : mine() ? `Chiếu bí trong ${conNuoc()} nước` : luot;
   $("status").dataset.luot = s.win === null && mine() ? "minh" : "";
   $("note").textContent = !ready
     ? "Gửi mã trên cho bạn bè và mở cùng trò chơi."
-    : doiTen(s.note);
+    : the?.sai && s.win === null ? "Nước vừa rồi chưa đúng, đối thủ thoát được. Bấm Đi lại để thử nước khác" : doiTen(s.note);
   for (const x of khung.querySelectorAll(".phong, .xx-ban")) x.remove();
   board.replaceChildren();
   actions.replaceChildren();
@@ -443,7 +482,7 @@ function render(code) {
   const ms = veBan();
   cho(ms);
   // AI VIP: tới lượt bạn thì tự tìm nước rất sâu và sáng ô đi, ô đến.
-  if (vip && deepKinds.has(kind) && mine() && list.length) {
+  if (vip && !the && deepKinds.has(kind) && mine() && list.length) {
     if (hint) $("note").textContent = "👑 AI VIP chỉ: " + hint.text;
     else {
       $("note").textContent = "👑 AI VIP đang tính nước…";
@@ -465,6 +504,7 @@ function render(code) {
       button(actions, "↶ Đi lại", () => {
         if (mine()) history.pop();
         s = JSON.parse(history.pop()); // render sẽ đẩy lại thế này vào history
+        if (the) the.sai = false;
         clockSide = null;
         render();
       }, "phu");
@@ -481,7 +521,7 @@ function render(code) {
     } else if (s.ply > (me === 0 ? 0 : 1)) button(actions, "↶ Xin đi lại", () => say("ask"));
   }
   if (s.win !== null) {
-    if (!ws) button(actions, "Chơi lại", choiLai, "primary");
+    if (!ws) button(actions, the ? (s.win === me ? "Thế sau" : "Thử lại") : "Chơi lại", choiLai, "primary");
     if (dien.length > 2) button(actions, "⏮ Xem lại", () => xemLai(0), "phu");
     ketQua(ms, luot);
   }
@@ -491,17 +531,20 @@ function render(code) {
     const state = s, ply = s.ply;
     timer = setTimeout(() => { if (s === state && s.ply === ply) send(0); }, ms + 900);
   }
-  if (s.win === null && !ws && !mine())
+  if (hetNuoc) button(actions, "Thử lại", () => moThe(the.i), "primary");
+  else if (s.win === null && !ws && !mine())
     timer = setTimeout(async () => {
       // máy mức cao: tìm nước sâu như tuyển thủ, giới hạn độ sâu để AI VIP (tính hết 4 giây) luôn nhìn xa hơn
-      const state = s, ply = s.ply, [ms, depth] = (deepKinds.has(kind) && ({ 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] })[botLevel()]) || [0];
+      const state = s, ply = s.ply, [ms, depth] = the ? [4000, 2 * conNuoc() + 1] : (deepKinds.has(kind) && ({ 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] })[botLevel()]) || [0];
       const r = ms ? await think(list, ms, depth) : null;
       if (s !== state || s.ply !== ply || s.win !== null) return;
+      if (the && r && r.score > -1e6 + 2 * conNuoc() + 1 && (r.depth >= depth || r.score < -9e5)) the.sai = true; // tìm đủ sâu mà không bị chiếu bí kịp số nước còn lại
       play(s, list[r ? r.index : bot(list, botLevel())]);
       render();
     }, Math.max(550, ms + 300));
 }
 function choiLai() {
+  if (the) return moThe(s.win === me ? theSau() : the.i);
   const tally = s.tally;
   history = [];
   clockSide = null;
@@ -514,7 +557,8 @@ const GOI_Y = new Set(["vua", "tuong", "thu", "caro", "oaq", "bai"]);
 async function goiY(e) {
   const state = s, ply = s.ply;
   e.target.disabled = true;
-  const r = deepKinds.has(kind) ? await think(list, 900, 4) : { index: bot(list, "super") };
+  const khoa = the && !s.ply ? list.findIndex((m) => (kind === "vua" ? m[0] + m[1] : xqSq(m[0]) + xqSq(m[1])) === the.khoa) : -1;
+  const r = khoa >= 0 ? { index: khoa } : the ? await think(list, 4000, 2 * conNuoc()) : deepKinds.has(kind) ? await think(list, 900, 4) : { index: bot(list, "super") };
   if (s !== state || s.ply !== ply || !r || !mine()) return;
   const m = list[r.index];
   if (kind === "bai") return chonBai(m[1] || []);
@@ -531,10 +575,11 @@ function ketQua(ms, chu) {
     const thang = s.win === me, hoa = s.win === (s.count || 2), hop = $("ket-qua");
     hop.dataset.kq = thang ? "thang" : hoa ? "hoa" : "thua";
     $("kq-hinh").textContent = thang ? "🏆" : hoa ? "🤝" : "💪";
-    $("kq-chu").textContent = chu;
-    $("kq-y").textContent = doiTen(s.note);
+    $("kq-chu").textContent = the ? (thang ? "Giải đúng!" : "Chưa đúng") : chu;
+    $("kq-y").textContent = the ? `Cờ thế ${the.i + 1} · đã giải ${daGiai().size}/${THE[kind].length}` : doiTen(s.note);
+    $("kq-lai").textContent = !the ? "Chơi lại" : thang ? "Thế sau" : "Thử lại";
     const [a, b, c] = thanhTich();
-    $("kq-tt").textContent = ws ? "" : `Thắng ${a} · Thua ${b}` + (c ? " · Hoà " + c : "");
+    $("kq-tt").textContent = ws || the ? "" : `Thắng ${a} · Thua ${b}` + (c ? " · Hoà " + c : "");
     $("kq-lai").hidden = !!ws;
     $("kq-lai-xem").hidden = dien.length < 3;
     hop.hidden = false;
@@ -658,9 +703,11 @@ function feedback(ms) {
     else if (s.hands && s.note.startsWith("Bỏ lượt")) sound("nhac");
     if (s.win !== null && fxWin === null) {
       const thang = s.win === me, hoa = s.win === (s.count || 2);
-      if (!ws) try { const t = thanhTich(); t[thang ? 0 : hoa ? 2 : 1]++; localStorage.setItem(TT_KEY, JSON.stringify(t)); } catch {}
+      const xong = the && daGiai(), moi = !the || (thang && !xong.has(the.i));
+      if (the && thang) try { localStorage.setItem(THE_KEY, JSON.stringify([...xong.add(the.i)])); } catch {}
+      if (!ws && !the) try { const t = thanhTich(); t[thang ? 0 : hoa ? 2 : 1]++; localStorage.setItem(TT_KEY, JSON.stringify(t)); } catch {}
       if (!hoa) sound(thang ? "win" : "lose", (ms + 400) / 1000);
-      HoSo.ghi({ game: "ban", thang }, ms + 900);
+      if (moi) HoSo.ghi({ game: "ban", thang }, ms + 900); // giải lại thế cũ thì không cộng điểm nữa
       if (thang) setTimeout(confetti, ms + 500);
       else if (!hoa) shake(khung, 10, ms + 300);
     }

@@ -23,7 +23,26 @@ export const MODES = {
   outpost: { name: 'Tiền đồn', stock: { f: 350, w: 300, g: 75, s: 150 } },
   rich: { name: 'Nhiều tài nguyên', stock: { f: 1000, w: 1000, g: 500, s: 500 } },
   death: { name: 'Tử chiến', stock: { f: 20000, w: 20000, g: 10000, s: 5000 } },
+  waves: { name: 'Thủ thành', stock: { f: 700, w: 600, g: 150, s: 400 } },
 };
+// Thủ thành: máy khác đội là giặc, không xây nhà mà kéo quân tới từng đợt. Qua hết các đợt thì thắng.
+export const WAVE_FIRST = 270; // game seconds before the first wave
+export const WAVE_GAP = 110; // game seconds between two waves
+export const WAVES = [
+  { clubman: 3 },
+  { clubman: 4, slinger: 1 },
+  { clubman: 4, axeman: 2, slinger: 2 },
+  { axeman: 5, bowman: 3 },
+  { axeman: 6, bowman: 4, scout: 2 },
+  { axeman: 6, bowman: 5, chariot: 2 },
+  { swordsman: 6, bowman: 5, cavalry: 1 },
+  { swordsman: 7, chariotbow: 3, cavalry: 2 },
+  { swordsman: 6, hoplite: 2, chariotbow: 4, cavalry: 2 },
+  { swordsman: 6, hoplite: 3, chariotbow: 4, cavalry: 3, catapult: 1 },
+  { hoplite: 5, horsebow: 4, cavalry: 4, catapult: 2 },
+  { hoplite: 6, horsebow: 6, elephant: 2, ballista: 2 },
+];
+export const WAVE_SIZE = [0.5, 0.75, 1, 1.35]; // by level of the computer
 export const MAPS = { land: 'Đất liền', coast: 'Biển giữa', islands: 'Quần đảo', lakes: 'Hồ rải rác' };
 export const LEVELS = ['Máy dễ', 'Máy khó', 'Máy siêu khó', 'Máy ác mộng'];
 

@@ -194,7 +194,7 @@
   // ---------- Mô hình phương tiện ----------
   const TEAM = [0x2f78d6, 0xcf3b31], TEAM_NAME = ["Xanh", "Đỏ"];
   const NONG0 = { tank_pk: 0.5, arty_tl: 0.42 }; // góc ngẩng nòng lúc chưa bắn
-  function build(type, team, son) { // son: màu sơn chọn trong hồ sơ, chỉ dùng cho xe của mình
+  function build(type, team, son) { // son: màu sơn người lái chọn trong hồ sơ
     const g = banSao(type + team + (son?.ma || ""), () => hinh.dung(type, team, son)), luoi = [];
     g.traverse((o) => { if (o.name === "gan" || o.name === "gon") luoi.push(o); });
     return { g, turret: g.getObjectByName("thap"), gun: g.getObjectByName("nong"), rotor: g.getObjectByName("quat"), props: g.children.filter((o) => o.name === "chong"), luoi, gunP: NONG0[type] || 0, gunA: NONG0[type] || 0, giat: 0 };
@@ -216,7 +216,7 @@
 
   function spawn(type, team, x, z, opt = {}) {
     const u = U[type], m = build(type, team, opt.son), passes = S.map().passes, face = team ? Math.PI / 2 : -Math.PI / 2;
-    const e = { id: opt.id ?? nextId++, type, team, ai: opt.ai ?? true, owner: opt.owner ?? -1, hp: u.hp, max: u.hp, yaw: face, pitch: 0, roll: 0,
+    const e = { id: opt.id ?? nextId++, type, team, ai: opt.ai ?? true, owner: opt.owner ?? -1, sonMa: opt.son?.ma ?? 0, hp: u.hp, max: u.hp, yaw: face, pitch: 0, roll: 0,
       speed: u.speed, cd: Math.random(), cd2: 0, pos: V(x, 0, z), vel: V(), ...m, aimYaw: face, climb: 0, stuck: 0, detourT: 0, seeT: 0, see: false, smokeT: 0, dustT: 0, trackT: 0, jamT: 0, burnT: 0,
       pass: passes[Math.floor(Math.random() * passes.length)] };
     e.pos.y = isAir(type) ? 95 : S.height(x, z);
@@ -956,7 +956,7 @@
     if (!peer || !world) return;
     const e = ents.find((x) => x.owner === id && !x.dead);
     if (d.t === "spawn" && !e && TYPES.includes(d.type) && !isBuilding(d.type) && over === null) {
-      spawn(d.type, peer.team, ...spawnPoint(d.type, peer.team), { ai: false, owner: id }).remote = true;
+      spawn(d.type, peer.team, ...spawnPoint(d.type, peer.team), { ai: false, owner: id, son: window.HoSo?.sonMa(d.s) }).remote = true;
     } else if (d.t === "me" && e && nums(d.p, 8)) {
       const [x, y, z, yaw, pitch, roll, aimYaw, speed] = d.p;
       if (Math.hypot(x - e.pos.x, z - e.pos.z) < 60) e.pos.set(x, y, z); // chặn nhảy cóc bất thường
@@ -979,7 +979,7 @@
   }
   function hostSnapshot() {
     const e = ents.map((x) => [x.id, TYPES.indexOf(x.type), x.team, +x.pos.x.toFixed(1), +x.pos.y.toFixed(1), +x.pos.z.toFixed(1), +x.yaw.toFixed(2), +x.pitch.toFixed(2), +x.roll.toFixed(2), +x.aimYaw.toFixed(2), Math.round(x.hp), x.owner,
-      (x.trackT > now ? 1 : 0) | (x.jamT > now ? 2 : 0) | (x.burnT > now ? 4 : 0)]);
+      (x.trackT > now ? 1 : 0) | (x.jamT > now ? 2 : 0) | (x.burnT > now ? 4 : 0), x.sonMa]);
     netSend({ t: "snap", g: gen, m: S.mapId(), c: mode, w: [gio, thoiTiet, +gioTran.huong.toFixed(2), gioTran.toc], f: flags.map((f) => +f.prog.toFixed(2)), e, s: newShots, x: events, o: over });
     newShots = []; events = [];
   }
@@ -1000,12 +1000,12 @@
     }
     const seen = new Set();
     for (const r of m.e) {
-      const [id, ti, team, x, y, z, yaw, pitch, roll, aimYaw, hp, owner, flags] = r, type = TYPES[ti];
+      const [id, ti, team, x, y, z, yaw, pitch, roll, aimYaw, hp, owner, flags, sonMa] = r, type = TYPES[ti];
       if (!type) continue;
       seen.add(id);
       let g = net.ghosts.get(id);
       if (!g) {
-        g = spawn(type, team, x, z, { id, ai: false, owner, son: owner === net.id ? window.HoSo?.son() : null });
+        g = spawn(type, team, x, z, { id, ai: false, owner, son: owner === net.id ? window.HoSo?.son() : window.HoSo?.sonMa(sonMa) });
         g.pos.set(x, y, z); g.yaw = yaw;
         net.ghosts.set(id, g);
         if (owner === net.id && !me) { me = g; lookYaw = yaw; lookPitch = isAir(type) ? 0 : -0.12; }
@@ -1523,7 +1523,7 @@
         if (!net || net.host) { me.ai = true; me.owner = -1; } else netSend({ t: "crash" });
         me = null;
       }
-      if (net && !net.host) netSend({ t: "spawn", type: pick }); // chủ phòng tạo xe, ảnh chụp kế tiếp giao xe cho mình
+      if (net && !net.host) netSend({ t: "spawn", type: pick, s: window.HoSo?.son()?.ma }); // chủ phòng tạo xe, ảnh chụp kế tiếp giao xe cho mình
       else {
         me = spawn(pick, myTeam, ...spawnPoint(pick, myTeam), { ai: false, owner: myId(), son: window.HoSo?.son() });
         lookYaw = me.yaw; lookPitch = isAir(pick) ? 0 : -0.12;

@@ -74,6 +74,11 @@ function arrange(room, seat, m) {
     other.ws?.close(4001);
   } else if (m.c === 'go') {
     if (new Set(room.seats.map(s => s.team)).size < 2) return send(seat.ws, { k: 'say', from: -1, text: 'Cần ít nhất 2 đội. Thêm máy hoặc đổi đội.' });
+    if (room.opts.mode === 'waves') {
+      const sides = new Set(room.seats.filter(s => s.token).map(s => s.team));
+      if (!room.seats.some(s => !s.token && !sides.has(s.team))) return send(seat.ws, { k: 'say', from: -1, text: 'Thủ thành cần ít nhất 1 máy khác đội làm giặc.' });
+      if (room.opts.map === 'islands') return send(seat.ws, { k: 'say', from: -1, text: 'Giặc đi bộ, không qua được Quần đảo. Chọn bản đồ khác nhé.' });
+    }
     room.game = new Game({ ...room.opts, players: room.seats.map(({ name, civ, team, ai }) => ({ name, civ, team, ai })) });
     room.log = [];
     return room.seats.forEach((s, p) => send(s.ws, room.game.memory(p)));

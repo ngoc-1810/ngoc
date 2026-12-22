@@ -49,6 +49,10 @@ body:not(.gara) #hud { display: block; }
 body:not(.co-con) .p-con, body:not(.co-tro) .p-tro, body[data-lai="auto"] .p-so { display: none; }
 .tu-do #hang, .tay-ga [data-phim="len"], .tay-ga [data-phim="ve"] { display: none; }
 .tu-do #gio { top: var(--tren); font-size: 1.25rem; }
+#giao-hang[hidden] { display: none; }
+#giao-hang { color: #ffd08a; white-space: nowrap; }
+#gio .gap { color: #ff8a80; }
+.tu-do #gio i { display: block; font-size: .8em; font-style: normal; opacity: .9; }
 #lon { inset: 26% 0 auto; text-align: center; font: 700 clamp(3rem, 12vw, 7rem)/1 var(--so); pointer-events: none; }
 #nhac { left: 50%; bottom: 1.5rem; translate: -50%; width: max-content; max-width: 92vw; padding: .5rem 1rem; border-radius: .625rem; background: var(--nen); font-weight: 600; text-align: center; pointer-events: none; }
 #nhac:empty { display: none; }
@@ -246,6 +250,10 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
   body[data-bo-nut="gon"] #nut [data-phim="ga"] { background:rgb(30 130 70 / .5); }
   body[data-bo-nut="gon"] #nut [data-phim].nhan { background:rgb(124 199 247 / .6); }
   body[data-bo-nut="gon"] #cum-nut { display:flex; }
-  body[data-bo-nut="gon"] :is(#goc-trai > :not(#tam-dung, #camera), #tin-hieu > :not([data-th="den"], [data-th="coi"])) { display:none; }
+  body[data-bo-nut="gon"] :is(#goc-trai > :not(#tam-dung, #camera, #giao-hang), #tin-hieu > :not([data-th="den"], [data-th="coi"])) { display:none; }
   #goc-trai #camera span { display:none; }
 }
+
+/* Đang giao hàng trên điện thoại: chỉ giữ giờ và số mét, bảng tốc độ nhích sang phải nhường nút Giao hàng. */
+@media (pointer:coarse) { .tu-do #gio i { display:none; } }
+@media (pointer:coarse) and (orientation:landscape) and (max-width:740px) { body.tu-do .pv-dh { left:calc(50% + 3.1rem); } }
