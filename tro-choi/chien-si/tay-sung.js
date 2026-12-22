@@ -25,7 +25,7 @@ window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
   function doiSung(w, mau, mau2) {
     khung.clear(); ten = w;
     sung = new T.Group(); sung.name = "gun";
-    const than = hinh.sungRoi(w), R = hinh.tay(w, mau, mau2, "Right"); L = hinh.tay(w, mau, mau2, "Left");
+    const than = hinh.sungRoi(w, window.HoSo?.son()), R = hinh.tay(w, mau, mau2, "Right"); L = hinh.tay(w, mau, mau2, "Left");
     bang = than.getObjectByName("bang"); bom = than.getObjectByName("bom"); khoa = than.getObjectByName("khoa");
     sung.add(than, R); if (L) sung.add(L);
     const d = hinh.DAT[w]; if (d.nong) { flash.position.set(...d.nong); sung.add(flash); }

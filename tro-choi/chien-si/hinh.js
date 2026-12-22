@@ -123,14 +123,25 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     return m;
   }
   // Như sung() nhưng các phần cử động được để riêng: nhóm con tên "bang", "bom", "khoa".
-  function sungRoi(ten) {
-    if (!khuonRoi.has(ten)) {
+  function sungRoi(ten, son) { // son: màu sơn chọn trong hồ sơ, phủ lên phần nhựa và gỗ (vàng kim thì phủ cả thép)
+    const khoa = ten + (son?.ma || "");
+    if (!khuonRoi.has(khoa)) {
       const g = new T.Group(); SUNG[ten](g);
       const con = g.children.filter((o) => o.isGroup && o.name);
       D.gopVat(kho, g, con); for (const c of con) D.gopVat(kho, c);
-      khuonRoi.set(ten, g);
+      if (son) {
+        const c = [son.mau, son.mau2].map((m) => new T.Color(m));
+        g.traverse((o) => {
+          const v = o.geometry?.attributes.aV, m = o.geometry?.attributes.color, p = o.geometry?.attributes.position; if (!v) return;
+          for (let i = 0; i < v.count; i++) if (son.kim || v.getY(i) < 0.5) {
+            const k = Math.sin(p.getZ(i) * 46 + p.getY(i) * 60) > 0.25 ? 1 : 0; // vệt đậm nhạt dọc thân súng
+            m.setXYZ(i, c[k].r, c[k].g, c[k].b); if (son.kim) { v.setY(i, 0.9); v.setZ(i, 0.3); }
+          }
+        });
+      }
+      khuonRoi.set(khoa, g);
     }
-    const goc = khuonRoi.get(ten), m = goc.clone(), A = [], B = [];
+    const goc = khuonRoi.get(khoa), m = goc.clone(), A = [], B = [];
     goc.traverse((o) => A.push(o)); m.traverse((o) => B.push(o)); B.forEach((o, i) => { o.onBeforeRender = A[i].onBeforeRender; });
     return m;
   }

@@ -20,6 +20,8 @@
       pal: { grass: 0x93b450, forest: 0x587f2e, rock: 0x9a8a6a, sand: 0xe0cb8c } },
     hiem: { ten: "Hẻm núi", mo: "Núi đá dựng đứng, 3 hẻm hẹp hiểm trở", passes: [-230, 0, 230], route: "canyon", trees: 0.55, snow: 82,
       pal: { grass: 0x7d9a4c, forest: 0x4f6f37, rock: 0x8f7461, sand: 0xd8c08a } },
+    cat: { ten: "Sa mạc", mo: "Cồn cát và núi đá đỉnh bằng, ít cây, bắn được rất xa", passes: [-190, 0, 190], route: "pass", trees: 0.1, nho: [206, 176, 118] },
+    tuyet: { ten: "Núi tuyết", mo: "Hai dãy núi tuyết kẹp một thung lũng, mỗi dãy có 3 đèo", passes: [-140, 0, 140], route: "pass", trees: 0.6, nho: [206, 216, 226] },
   };
   let cur = MAPS.dao, curId = "dao";
   const setMap = (id) => { cur = MAPS[id] || MAPS.dao; curId = MAPS[id] ? id : "dao"; };
@@ -44,6 +46,15 @@
       h += noise(x, z) * 0.5;
       const b = Math.sin(x * 0.028) * Math.cos(z * 0.033) + Math.sin(x * 0.017 + z * 0.021 + 2) * 0.8;
       h += Math.max(0, b) ** 1.5 * 22 * inland;
+    } else if (curId === "cat") {
+      h += noise(x, z) * 0.45 + (Math.sin(x * 0.034 + z * 0.012 + Math.sin(z * 0.017) * 1.6) * 0.5 + 0.5) ** 2 * 12 * inland;
+      let da = 66 * smooth((Math.sin(x * 0.021 + 2) * Math.cos(z * 0.024 + 1) - 0.35) / 0.22) * Math.exp(-((x / 260) ** 2)); // núi đỉnh bằng
+      for (const pz of cur.passes) da *= 1 - 0.96 * Math.exp(-(((z - pz) / 48) ** 2));
+      h += da * inland;
+    } else if (curId === "tuyet") {
+      let day = 110 * (Math.exp(-(((x - 175) / 62) ** 2)) + Math.exp(-(((x + 175) / 62) ** 2))) * (0.8 + 0.2 * Math.sin(z * 0.035));
+      for (const pz of cur.passes) day *= 1 - 0.95 * Math.exp(-(((z - pz) / 40) ** 2));
+      h += noise(x, z) * 0.7 + day * inland;
     } else { // hiem
       h += noise(x, z) * 0.6;
       let rock = 95 * smooth(0.55 + 0.45 * (Math.sin(x * 0.019 + 1) * Math.cos(z * 0.017) + 0.6 * Math.sin(z * 0.031 - x * 0.007)));

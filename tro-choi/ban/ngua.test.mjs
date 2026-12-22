@@ -65,3 +65,9 @@ test("tuỳ chọn luật: lọc giá trị lạ, chỉ tung 6 mới ra quân, t
   assert.ok(moves(s).some((m) => m[1] === 0));
   assert.equal(start("dat", 2, "pho", { tien: "3000" }).money[0], 3000);
 });
+
+test("cờ cá ngựa: 60 ván máy đấu máy đều có người thắng trước giới hạn nước", () => {
+  let h = 1; const rnd = () => ((h = (h * 48271) % 2147483647) / 2147483647), cu = Math.random; Math.random = rnd;
+  try { for (let v = 0; v < 60; v++) { const s = start("ngua"); let n = 0; while (s.win === null && n++ < 4000) play(s, moves(s).reduce((a, b) => ((b[2] || 0) > (a[2] || 0) ? b : a))); assert.ok(s.win === 0 || s.win === 1, `ván ${v}: win=${s.win} sau ${n} nước`); } }
+  finally { Math.random = cu; }
+});

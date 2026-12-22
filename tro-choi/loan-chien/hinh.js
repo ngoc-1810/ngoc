@@ -284,8 +284,8 @@ window.LoanChienHinh = (T, D, kho) => {
 
   // Bản gần và bản xa của cùng một phương tiện, mỗi phần chuyển động là một lưới tên "gan" (gần) hoặc "gon" (xa).
   // Nhóm con: "thap" (tháp pháo), "nong" (nòng, nằm trong tháp), "quat" (cánh quạt trực thăng), "chong" (chong chóng).
-  function dung(type, team) {
-    const C = PHE[team], lam = (ct) => {
+  function dung(type, team, son) { // son: sơn riêng, vạch màu phe vẫn giữ để nhận ra nhau
+    const kim = son?.kim ? { kim: 0.85, nham: 0.3 } : {}, C = son ? { ...PHE[team], son: vat(son.mau, son.kim ? "son" : "ran", kim), tron: vat(son.mau, "son", kim), dam: vat(son.mau2, "son") } : PHE[team], lam = (ct) => {
       const m = type === "hq" ? soChiHuy(C, ct) : type === "tower" ? thapPhao(C, ct) : type === "heli" ? trucThang(C, ct) : type.startsWith("plane") ? mayBay(type, C, ct) : xeTang(type, C, ct);
       const phan = [[m.turret, "thap"], [m.sung, "nong"], [m.rotor, "quat"], ...m.props.map((p) => [p, "chong"])].filter(([p]) => p);
       for (const [p, ten] of phan) p.name = ten;

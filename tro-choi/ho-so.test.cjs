@@ -18,3 +18,8 @@ test("cộng trận: điểm, huy hiệu, không tính trùng khoá, nhiệm v�
   let nv = 0; for (let i = 0; i < 30; i++) for (const game of Object.keys(H.GAME)) nv += H.cong(h, { game, thang: true, ha: 20, dau: 5 }).nv.length;
   assert.ok(nv <= 3 && nv + r.nv.length === 3); assert.ok(h.hh["da-tai"]);
 });
+test("sơn: chưa đủ cấp thì không giữ, mã chuyển máy đọc lại y nguyên, mã sai trả null", () => {
+  assert.equal(H.chuan({ xp: 0, son: "vang" }, "a").son, undefined); assert.equal(H.chuan({ xp: 200, son: "cat" }, "a").son, "cat");
+  const h = H.chuan(null, "2026-12-22"); H.cong(h, { game: "ban", thang: true }); assert.deepEqual(H.tuMa(" " + H.raMa(h) + "\n", "2026-12-22"), h);
+  for (const x of ["", "abc", btoa("5"), btoa("{}"), btoa('{"xp":"9"}')]) assert.equal(H.tuMa(x, "a"), null);
+});

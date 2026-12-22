@@ -41,6 +41,8 @@
     dong: { ...D.CANH.dong, lop: ["co", "dat", "soi", "da"], mau: [0xd4e6a0, 0xd8c4a2, 0xe8dcc2, 0xb9b4a8], thap: ["soi1", "soi2", "bach1", "tan1", "tan2"], nui: ["soi2", "tan2"], soCay: 2600 },
     doi: { ...doi, lop: ["co-kho", "la", "soi", "da"], mau: [0xdce4a4, 0xb6b08a, 0xeadbbc, 0xc4b498], dinh: 0x4585cc, chan: 0xd2dee6, dat: 0x6b6a3c, thap: ["soi2", "bach1", "soi1", "bach2", "tan1"], nui: ["soi1", "thong1", "tan1", "bach1"], soCay: 4600 },
     hiem: { ...doi, lop: ["co", "la", "soi", "da"], mau: [0xb8c88c, 0xa8a486, 0xe4cfb2, 0xcaa98c], dinh: 0x3f79bd, chan: 0xc4d4e4, dat: 0x665c46, thap: ["thong1", "bach1", "tan1", "thong3"], nui: ["thong2", "thong1", "thong3", "thong1"], soCay: 5200 },
+    cat: { ...D.CANH.cat, thap: ["co1", "keo", "co2", "kho"], nui: ["kho", "keo"], soCay: 260 },
+    tuyet: { ...D.CANH.tuyet, thap: ["thong2", "bach1", "thong1", "thong3"], nui: ["thong2", "thong1", "thong3"], soCay: 3000 },
   };
   const LANG = [[-380, 230], [-300, -260], [330, 250], [390, -230], [-520, 300], [520, -300], [-150, -380], [160, 380]];
   let mapGroup = null, builtMap = "", nhaCua = [], cayO = new Map(), nga = [];
@@ -79,7 +81,7 @@
     const dem = gio === "dem", [gan, xa] = { quang: dem ? [120, 1400] : gio === "chieu" ? [200, 2300] : [260, 2900], mua: dem ? [30, 700] : [50, 1000], suong: dem ? [10, 330] : [16, 440] }[thoiTiet];
     st.dat({ ...D.thoiTiet(CANH[S.mapId()], gio, thoiTiet), gan, xa });
     if (!dem) scene.environmentIntensity = 1.25;
-    hat.dat(thoiTiet === "mua" ? "mua" : { dao: "la", doi: "la", dong: "bui", hiem: "bui" }[S.mapId()]);
+    hat.dat(S.mapId() === "tuyet" ? "tuyet" : thoiTiet === "mua" ? "mua" : { dao: "la", doi: "la", dong: "bui", hiem: "bui", cat: "cat" }[S.mapId()]);
     if (dem) scene.add(denXe, denXe.target); else scene.remove(denXe, denXe.target);
   }
   function buildMap(id) {
@@ -138,9 +140,9 @@
       if (info.fields) return ruong(x, z)[1] < 3.2 ? a < 0.75 : cum(x, z) > 0.42 + a * 0.3;
       return cum(x, z) + D.smooth(12, 32, h) * 1.1 > a * 0.7 + 0.2;
     }, (x, z, h, a, b, c) => { const ds = h > 26 + a * 14 ? C.nui : C.thap; trongCay(ds[Math.floor(Math.max(0, Math.min(0.999, 0.5 + cum(z * 0.7 + 90, x * 0.7) * 0.75 + (b - 0.5) * 0.6)) * ds.length)], x, z, h, a, b, c); });
-    if (id !== "hiem") rai(300 * nhieu, (x, z, h) => h > 1 && h < 3.4 && trong(x, z, 6), (x, z, h, a, b, c) => trongCay(b < 0.7 ? "co1" : "co2", x, z, h, a, b, c));
+    if (id !== "hiem" && id !== "tuyet") rai(300 * nhieu, (x, z, h) => h > 1 && h < 3.4 && trong(x, z, 6), (x, z, h, a, b, c) => trongCay(b < 0.7 ? "co1" : "co2", x, z, h, a, b, c));
     rai(1500 * nhieu, (x, z, h) => h > 1.8 && h < ngon && trong(x, z, 5) && slopeAt(x, z) < 1.3 && !(info.fields && ruong(x, z)[1] > 5), (x, z, h, a, b, c) => them(C.bui[Math.floor(b * C.bui.length)], { x, y: h - 0.05, z, s: 0.95 + c * 0.8, ry: a * 6.28, mau: mauCay(c, a) }, { xa: 170 }));
-    rai(2600 * nhieu, (x, z, h) => h > 1.6 && h < ngon && trong(x, z, 4) && slopeAt(x, z) < 0.7, (x, z, h, a, b, c) => them("cocao", { x, y: h - 0.04, z, s: 0.85 + c * 0.6, ry: a * 6.28, mau: new T.Color(C.co.mau) }, { xa: 95, bong: false }));
+    rai(2600 * nhieu * Math.min(1, C.co.day * 1.5), (x, z, h) => h > 1.6 && h < ngon && trong(x, z, 4) && slopeAt(x, z) < 0.7, (x, z, h, a, b, c) => them("cocao", { x, y: h - 0.04, z, s: 0.85 + c * 0.6, ry: a * 6.28, mau: new T.Color(C.co.mau) }, { xa: 95, bong: false }));
     rai(60 * nhieu, (x, z, h) => h > 4 && trong(x, z, 9) && slopeAt(x, z) < 0.3 && cum(x, z) > 0.1, (x, z, h, a, b, c) => them("caydo", { x, y: h - 0.08, z, s: 0.55 + c * 0.35, ry: b * 6.28 }, { xa: 130 }));
 
     // Đá: dùng chung ảnh với vách núi nên rêu, cát, tuyết phủ lên mặt trên.
@@ -157,7 +159,7 @@
     }, bongCay, -14);
     const dat = new T.Mesh(land.g, vatDat); dat.receiveShadow = hi;
     bien = D.nuoc(kho, land);
-    mapGroup.add(dat, bien, D.nuiXa(kho, vatDat, 1180, { dao: 170, dong: 110, doi: 140, hiem: 210 }[id], 2.6, true));
+    mapGroup.add(dat, bien, D.nuiXa(kho, vatDat, 1180, { dao: 170, dong: 110, doi: 140, hiem: 210, cat: 120, tuyet: 260 }[id], 2.6, true));
     rung = D.rung(kho, mapGroup, [...loai.values(), ...da, ...daNho]);
     coXanh = D.co(kho, mapGroup, land, (i) => (land.H[i] > 1.9 ? D.smooth(0.74, 0.88, land.g.attributes.normal.getY(i)) * C.co.day * Math.max(0, 1 - land.W[i * 4 + 1] * 1.7) * (1 - land.W[i * 4] * 0.85) : 0), { mau: C.co.mau, cao: C.co.cao, to: 0.95 });
     apGiam();
@@ -168,7 +170,7 @@
     const ctx = mapBg.getContext("2d"), img = ctx.createImageData(180, 112), sx = 180 / (S.SIZE.w + 160), sz = 112 / (S.SIZE.d + 100);
     for (let py = 0; py < 112; py++) for (let px = 0; px < 180; px++) {
       const h = S.height((px - 90) / sx, (py - 56) / sz), o = (py * 180 + px) * 4;
-      const rgb = h < 0 ? [38, 90, 120] : h < 1.6 ? [206, 190, 146] : h > 45 ? [132, 126, 112] : [78 + h, 112 - h * 0.6, 58];
+      const rgb = h < 0 ? [38, 90, 120] : h < 1.6 ? [206, 190, 146] : h > 45 ? [132, 126, 112] : info.nho ? info.nho.map((v) => v - 22 + h * 0.9) : [78 + h, 112 - h * 0.6, 58];
       img.data.set([...rgb, 255], o);
     }
     ctx.putImageData(img, 0, 0);
@@ -192,8 +194,8 @@
   // ---------- Mô hình phương tiện ----------
   const TEAM = [0x2f78d6, 0xcf3b31], TEAM_NAME = ["Xanh", "Đỏ"];
   const NONG0 = { tank_pk: 0.5, arty_tl: 0.42 }; // góc ngẩng nòng lúc chưa bắn
-  function build(type, team) {
-    const g = banSao(type + team, () => hinh.dung(type, team)), luoi = [];
+  function build(type, team, son) { // son: màu sơn chọn trong hồ sơ, chỉ dùng cho xe của mình
+    const g = banSao(type + team + (son?.ma || ""), () => hinh.dung(type, team, son)), luoi = [];
     g.traverse((o) => { if (o.name === "gan" || o.name === "gon") luoi.push(o); });
     return { g, turret: g.getObjectByName("thap"), gun: g.getObjectByName("nong"), rotor: g.getObjectByName("quat"), props: g.children.filter((o) => o.name === "chong"), luoi, gunP: NONG0[type] || 0, gunA: NONG0[type] || 0, giat: 0 };
   }
@@ -213,7 +215,7 @@
   const ground = (x, z) => Math.max(S.height(x, z), 0);
 
   function spawn(type, team, x, z, opt = {}) {
-    const u = U[type], m = build(type, team), passes = S.map().passes, face = team ? Math.PI / 2 : -Math.PI / 2;
+    const u = U[type], m = build(type, team, opt.son), passes = S.map().passes, face = team ? Math.PI / 2 : -Math.PI / 2;
     const e = { id: opt.id ?? nextId++, type, team, ai: opt.ai ?? true, owner: opt.owner ?? -1, hp: u.hp, max: u.hp, yaw: face, pitch: 0, roll: 0,
       speed: u.speed, cd: Math.random(), cd2: 0, pos: V(x, 0, z), vel: V(), ...m, aimYaw: face, climb: 0, stuck: 0, detourT: 0, seeT: 0, see: false, smokeT: 0, dustT: 0, trackT: 0, jamT: 0, burnT: 0,
       pass: passes[Math.floor(Math.random() * passes.length)] };
@@ -1003,7 +1005,7 @@
       seen.add(id);
       let g = net.ghosts.get(id);
       if (!g) {
-        g = spawn(type, team, x, z, { id, ai: false, owner });
+        g = spawn(type, team, x, z, { id, ai: false, owner, son: owner === net.id ? window.HoSo?.son() : null });
         g.pos.set(x, y, z); g.yaw = yaw;
         net.ghosts.set(id, g);
         if (owner === net.id && !me) { me = g; lookYaw = yaw; lookPitch = isAir(type) ? 0 : -0.12; }
@@ -1426,12 +1428,14 @@
 
   // Phương tiện đang chọn đứng trước Sở chỉ huy; máy bay thì lượn ngay phía trên.
   function bayTrung() {
-    if (!hinh || world || trung?.loai === pick) return;
+    const son = window.HoSo?.son();
+    if (!hinh || world || (trung?.loai === pick && trung.son === son?.ma)) return;
     if (trung) scene.remove(trung.g);
     else for (const [type, dx, dz] of [["hq", -10, 0], ["tower", 45, -40], ["tower", 45, 40]]) { const n = build(type, 0), x = -S.BASE_X + dx; n.g.position.set(x, S.height(x, dz), dz); n.g.rotation.y = yawOf(1, 0); scene.add(n.g); nenTrung.push(n); }
-    trung = { ...build(pick, 0), loai: pick, t: 0 }; scene.add(trung.g); datNen();
+    trung = { ...build(pick, 0, son), loai: pick, son: son?.ma, t: 0 }; scene.add(trung.g); datNen();
   }
   let nenTrung = [];
+  addEventListener("hs-son", bayTrung);
   const datNen = () => { for (const n of nenTrung) n.g.position.y = S.height(n.g.position.x, n.g.position.z); }; // đổi bản đồ thì độ cao đất đổi theo
   function donTrung() { if (trung) scene.remove(trung.g); for (const n of nenTrung) scene.remove(n.g); trung = null; nenTrung = []; chop.color.set(0xffb468); Sanh.thoiMay(camera); }
   // Máy ảnh của sảnh: ngắm phương tiện, hoặc bay vòng quanh bản đồ khi đang chọn bản đồ hay đang chờ hồi sinh.
@@ -1521,7 +1525,7 @@
       }
       if (net && !net.host) netSend({ t: "spawn", type: pick }); // chủ phòng tạo xe, ảnh chụp kế tiếp giao xe cho mình
       else {
-        me = spawn(pick, myTeam, ...spawnPoint(pick, myTeam), { ai: false, owner: myId() });
+        me = spawn(pick, myTeam, ...spawnPoint(pick, myTeam), { ai: false, owner: myId(), son: window.HoSo?.son() });
         lookYaw = me.yaw; lookPitch = isAir(pick) ? 0 : -0.12;
         camera.position.copy(me.pos).add(V(30, 12, 0));
       }

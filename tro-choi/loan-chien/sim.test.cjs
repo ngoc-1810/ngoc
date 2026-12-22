@@ -30,6 +30,8 @@ test("Loạn chiến: mọi bản đồ có 2 căn cứ trên cạn, xe tăng đ
   }
   S.setMap("dao");
   assert.ok(S.height(0, 0) > 60, "đảo núi: giữa đảo là núi");
+  S.setMap("tuyet");
+  assert.ok(S.height(175, 260) > 45 && S.height(0, 260) < 30, "núi tuyết: hai dãy núi, giữa là thung lũng");
   S.setMap("dong");
   const riverMin = (z) => Math.min(...Array.from({ length: 40 }, (_, i) => S.height(-80 + i * 4, z)));
   assert.ok(riverMin(100) < 0 && riverMin(0) > 0, "đồng bằng: sông giữa, có khúc cạn");
