@@ -191,7 +191,13 @@
     return d < BEAM.len && dx * b[0] + dy * b[1] + dz * b[2] > d * Math.cos(BEAM.half);
   }
 
-  const api = { timDuong, nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, DAU_DAN, SUNG_CHINH, tickStamina, dan, duongDan, gocNang, QUI, taoGio, gioLuc, THOI_TIET, G };
+  // Chỗ đứng của đồng đội máy thứ i so với người dẫn đầu đang nhìn theo yaw: hai người chếch sau hai bên, người thứ ba sau cùng.
+  function doiHinh(i, yaw) {
+    const [phai, sau] = [[2.6, 2.8], [-2.6, 2.8], [0.4, 5.4]][i], c = Math.cos(yaw), s = Math.sin(yaw);
+    return [phai * c + sau * s, sau * c - phai * s];
+  }
+
+  const api = { timDuong, doiHinh, nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, DAU_DAN, SUNG_CHINH, tickStamina, dan, duongDan, gocNang, QUI, taoGio, gioLuc, THOI_TIET, G };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ChienSiSim = api;
 })(typeof self !== "undefined" ? self : this);

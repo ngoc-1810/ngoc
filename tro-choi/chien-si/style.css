@@ -78,6 +78,11 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #goi-y { left: 50%; bottom: auto; top: 57%; }
 }
 
+/* Nút lệnh đồng đội máy: đứng đúng chỗ nút mic (mic chỉ có khi chơi online, đồng đội máy chỉ có khi chơi một mình) */
+#lenh { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 50px); width: 42px; height: 42px; display: grid; place-items: center; align-content: center; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff; pointer-events: auto; cursor: pointer; }
+#lenh svg { width: 20px; height: 20px; } #lenh small { font: 700 9px/1 system-ui; } #lenh[aria-pressed="true"] { background: #b9770e; }
+@media (pointer: coarse) { #lenh { bottom: auto; top: var(--tren); left: calc(var(--trai) + 50px); } #hud:has(#lenh:not([hidden])) #log { margin-left: 50px; } }
+
 /* Máy quay theo đạn: ẩn hết bảng, thêm hai dải đen như phim */
 body.phim :is(#hud, #hud2, #touch, #ong) { visibility: hidden; }
 body.phim::before, body.phim::after { content: ""; position: fixed; left: 0; right: 0; height: 11vh; z-index: 5; background: #000; pointer-events: none; } body.phim::before { top: 0; } body.phim::after { bottom: 0; }

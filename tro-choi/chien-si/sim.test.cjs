@@ -106,3 +106,11 @@ test("Chiến sĩ: ban đêm khó bị thấy hơn, đèn pha soi trúng thì nh
   assert.ok(!S.inBeam(0, 8, 0, 0, 25, 1, -40), "lệch khỏi chùm sáng");
   assert.ok(!S.inBeam(0, 8, 0, 0, 0, -10, -100), "ngoài tầm đèn");
 });
+
+test("Chiến sĩ: đồng đội máy luôn đứng phía sau người dẫn đầu, không ai trùng chỗ", () => {
+  for (const yaw of [0, 1, -2, Math.PI]) {
+    const cho = [0, 1, 2].map((i) => S.doiHinh(i, yaw));
+    for (const [x, z] of cho) assert.ok(x * -Math.sin(yaw) + z * -Math.cos(yaw) < -2, "sau lưng ít nhất 2 m");
+    for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) assert.ok(Math.hypot(cho[a][0] - cho[b][0], cho[a][1] - cho[b][1]) > 2);
+  }
+});
