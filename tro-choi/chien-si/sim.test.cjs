@@ -25,7 +25,7 @@ test("Chiến sĩ: nằm im trong bụi với áo hợp màu thì gần mới b�
   S.setMap("doi");
 });
 
-test("Chiến sĩ: chạy lâu thì mệt, nhắm lâu thì mờ mắt, nghỉ mới hồi", () => {
+test("Chiến sĩ: chạy lâu thì mệt, nghỉ mới chạy lại được", () => {
   const st = { v: 100, rest: 0, winded: false };
   for (let i = 0; i < 80; i++) S.tickStamina(st, 0.1, true);
   assert.equal(st.winded, true);
@@ -33,11 +33,26 @@ test("Chiến sĩ: chạy lâu thì mệt, nhắm lâu thì mờ mắt, nghỉ m
   assert.equal(st.winded, true, "vừa dừng chưa hồi");
   for (let i = 0; i < 40; i++) S.tickStamina(st, 0.1, false);
   assert.equal(st.winded, false);
-  const br = { v: 100, tired: false };
-  for (let i = 0; i < 130; i++) S.tickBreath(br, 0.1, true, false, true);
-  assert.equal(br.tired, true);
-  for (let i = 0; i < 40; i++) S.tickBreath(br, 0.1, false);
-  assert.equal(br.tired, false);
+});
+
+test("Chiến sĩ: đạn càng xa càng rơi, dạt theo chiều gió, súng tỉa dạt ít nhất", () => {
+  const { rifle, sniper, smg } = S.WEAPONS;
+  const a = S.duongDan(rifle, 100, 5), b = S.duongDan(rifle, 300, 5);
+  assert.ok(a.y < 0 && b.y < a.y * 4, "rơi nhanh dần theo quãng đường");
+  assert.ok(a.x > 0 && b.x > a.x * 5, "dạt nhanh dần theo quãng đường");
+  assert.ok(Math.abs(S.duongDan(rifle, 300, 0).x) < 1e-9, "lặng gió thì không dạt");
+  assert.ok(Math.abs(S.duongDan(rifle, 300, -5).x + b.x) < 1e-6, "gió ngược chiều thì dạt ngược lại");
+  assert.ok(S.duongDan(sniper, 300, 5).x < b.x && b.x < S.duongDan(smg, 300, 5).x);
+  for (const q of S.QUI) assert.ok(Math.abs(S.duongDan(sniper, q, 0, 0, S.gocNang(sniper, q)).y) < 0.01, "quy tâm " + q);
+});
+
+test("Chiến sĩ: gió đổi nhẹ theo thời gian, giống nhau trên mọi máy", () => {
+  let k = 0.1;
+  for (const map in S.MAPS) for (const tt in S.THOI_TIET) {
+    const g = S.taoGio(() => (k = (k * 7.3) % 1), map, tt);
+    assert.ok(Number.isFinite(g.huong) && g.toc <= 14, map + tt + g.toc);
+    for (let t = 0; t < 200; t += 7) { const [x, z] = S.gioLuc(g, t); assert.ok(Math.hypot(x, z) <= Math.max(0, g.toc) * 1.35 + 1e-9); assert.deepEqual([x, z], S.gioLuc({ ...g }, t)); }
+  }
 });
 
 test("Chiến sĩ: đạn trúng đầu, thân, tay, chân hay trượt", () => {

@@ -24,6 +24,15 @@
     cat: { lop: ["cat", "dat", "soi", "da"], mau: [0xffffff, 0xffe9c4, 0xf4dfba, 0xe6c79c], dinh: 0x3f7fc4, chan: 0xe2d6c0, dat: 0x9a7b4c, xa: 1000, cay: ["co1", "co2", "keo", "co1", "kho"], bui: ["bui3", "bui2"], co: { mau: 0xe8d49a, day: 0.1 } },
     tuyet: { lop: ["tuyet", "la", "soi", "da"], mau: [0xffffff, 0xa0a498, 0xd6d8de, 0xa8aab0], dinh: 0x7f9dbc, chan: 0xd3dde6, dat: 0xaab4be, am: 0xfff0e0, xa: 760, mayDay: true, nang: 3.4, tuyet: 1, cay: ["thong2", "thong1", "thong3", "thong1", "bach1", "kho"], bui: ["bui2", "bui1"], co: { mau: 0xc8c4a0, day: 0.12 } },
   };
+  // Buổi trong ngày và thời tiết: sửa màu trời, nắng, tầm sương của một cảnh. gio: ngay | chieu | dem. tt: quang | mua | suong.
+  function thoiTiet(C, gio, tt) {
+    const o = { ...C, dem: gio === "dem" };
+    if (gio === "dem") Object.assign(o, { gan: 20, xa: 560 });
+    if (gio === "chieu") Object.assign(o, { dinh: 0x3f6296, chan: 0xf0ae78, am: 0xffa65c, nang: (C.nang ?? 4.6) * 0.86, phoi: 1.02, xa: (C.xa ?? 700) * 0.8 });
+    if (tt === "mua") Object.assign(o, { mayDay: true, phu: 1, uot: 1, gan: 8, xa: Math.min(o.xa ?? 700, 420) }, gio === "dem" ? {} : gio === "chieu" ? { dinh: 0x59626f, chan: 0xb39c8a, am: 0xe8c3a0, nang: 1.5 } : { dinh: 0x67747f, chan: 0x9ca8b0, am: 0xd6dee6, nang: 1.7, phoi: 1.25 });
+    if (tt === "suong") Object.assign(o, { gan: 3, xa: gio === "dem" ? 170 : 200 }, gio === "ngay" ? { dinh: 0x9db0bd, chan: 0xc9d2d4, am: 0xfff0da, nang: 2.5 } : {});
+    return o;
+  }
   function chonMuc() {
     let v = "auto";
     try { v = localStorage.getItem("ngoc.do-hoa") || "auto"; } catch { /* chế độ riêng tư */ }
@@ -157,7 +166,7 @@
         // ánh trời cho lá và cỏ (vật liệu nhẹ không đọc ảnh môi trường)
         o.troiMau.copy(u.uDinh.value).multiplyScalar(0.55).add(u.uChan.value.clone().multiplyScalar(0.5)).multiplyScalar(dem ? 2.2 : 0.92); { const l = o.troiMau.r * 0.3 + o.troiMau.g * 0.6 + o.troiMau.b * 0.1; o.troiMau.lerp(new T.Color(l, l, l * 0.92), dem ? 0.2 : 0.55); }
         o.datMau.copy(u.uDat.value).multiplyScalar(0.6).add(u.uChan.value.clone().multiplyScalar(0.2));
-        G.uTuyet.value = cfg.tuyet || 0; G.uTroi.value.copy(o.troiMau); G.uHat.value.copy(o.datMau);
+        G.uTuyet.value = cfg.tuyet || 0; G.uUot.value = cfg.uot || 0; G.uTroi.value.copy(o.troiMau); G.uHat.value.copy(o.datMau);
       },
       // Khung bóng đổ đi theo người chơi, bám lưới điểm ảnh của bóng để viền bóng không rung.
       theo(p, r) {
@@ -171,11 +180,11 @@
       },
     };
     const X = new T.Vector3(), Y = new T.Vector3();
-    G.uTroi.value = new T.Color(); G.uHat.value = new T.Color();
+    G.uTroi.value = new T.Color(); G.uHat.value = new T.Color(); G.uHuong.value ??= new T.Vector2();
     return o;
   }
   // Giá trị chung cho mọi vật liệu ở đây: giờ (gió), ánh trời, đất hắt, tầm ảnh chụp, vị trí người.
-  const G = { uGio: { value: 0 }, uTroi: { value: null }, uHat: { value: null }, uXa: { value: 60 }, uTuyet: { value: 0 }, uTam: { value: null }, uGan: { value: 0 } }; // uGan: lá gần ống kính hơn mức này (m) thì mờ đi
+  const G = { uGio: { value: 0 }, uTroi: { value: null }, uHat: { value: null }, uXa: { value: 60 }, uTuyet: { value: 0 }, uTam: { value: null }, uGan: { value: 0 }, uHuong: { value: null }, uUot: { value: 0 } }; // uGan: lá gần ống kính hơn mức này (m) thì mờ đi
 
   // ---------- Đất ----------
   // Bốn lớp: 0 nền, 1 dưới tán cây, 2 đường, 3 vách đá (tự hiện ở chỗ dốc). Trọng số ở đỉnh: aW = (lớp 1, lớp 2, lớp 3, bóng nướng sẵn).
@@ -194,7 +203,7 @@
     return kho.dat.get(khoa);
   }
   const DAT_GLSL = `
-    uniform sampler2DArray uM, uP; uniform vec3 uS[4]; uniform vec4 uCo; varying vec3 vWP; varying vec3 vWN; varying vec4 vW;
+    uniform sampler2DArray uM, uP; uniform vec3 uS[4]; uniform vec4 uCo; uniform float uUot; varying vec3 vWP; varying vec3 vWN; varying vec4 vW;
     vec3 gN; float gR; float gH;
     void lop(int i, vec2 uv, float w, float xa, inout vec3 c, inout vec2 n, inout float h){
       if (w < 0.012) return; vec3 a = texture(uM, vec3(uv, float(i))).rgb; vec4 p = vec4(0.5);
@@ -225,6 +234,7 @@
       #ifdef BO_NUOC
         { float u = 1.0 - smoothstep(0.25, 1.3, vWP.y); c *= 1.0 - 0.45 * u; gR -= 0.35 * u; } // cát ướt sát mép nước
       #endif
+      c *= 1.0 - 0.28 * uUot; gR = mix(gR, max(gR - 0.2 - 0.3 * m2, 0.5), uUot);
       gH = h; return c;
     }`;
   function vatDat(kho, lop, o = {}) {
@@ -232,7 +242,7 @@
     const s = (o.mau || [0xffffff, 0xffffff, 0xffffff, 0xffffff]).map((v) => { const k = new T.Color(v); return new T.Vector3(k.r, k.g, k.b); });
     m.defines = { ...(muc.phap ? { PHAP: 1 } : {}), ...(o.tang ? { TANG: 1 } : {}), ...(o.dinhTuyet ? { DINH_TUYET: o.dinhTuyet.toFixed(1) } : {}), ...(o.boNuoc ? { BO_NUOC: 1 } : {}), DA_CO: (o.da || 0.14).toFixed(3) };
     m.onBeforeCompile = (h) => {
-      Object.assign(h.uniforms, { uM: lop.uM, uP: lop.uP, uS: { value: s }, uTroi: G.uTroi, uHat: G.uHat, uCo: { value: new T.Vector4(o.co || 0.3, o.nham ?? 0.97, 0.92, o.phuTren ?? 1) } });
+      Object.assign(h.uniforms, { uM: lop.uM, uP: lop.uP, uS: { value: s }, uTroi: G.uTroi, uHat: G.uHat, uUot: G.uUot, uCo: { value: new T.Vector4(o.co || 0.3, o.nham ?? 0.97, 0.92, o.phuTren ?? 1) } });
       h.vertexShader = h.vertexShader.replace("#include <common>", `#include <common>\n varying vec3 vWP; varying vec3 vWN; varying vec4 vW; ${o.tang ? "" : "attribute vec4 aW;"}`)
         .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>\n mat3 mw = mat3(modelMatrix)${o.tang ? " * mat3(instanceMatrix)" : ""}; vWN = ${o.tang ? "normalize(mw * (objectNormal / vec3(dot(mw[0], mw[0]), dot(mw[1], mw[1]), dot(mw[2], mw[2]))))" : "mw * objectNormal"};`)
         .replace("#include <begin_vertex>", `#include <begin_vertex>\n vWP = (modelMatrix * ${o.tang ? "instanceMatrix * " : ""}vec4(position, 1.0)).xyz; vW = ${o.tang ? "vec4(0.0, 0.0, 0.0, 1.0)" : "aW"};`);
@@ -315,8 +325,8 @@
   }
 
   // ---------- Cây ----------
-  const LA_VERT = `attribute vec4 aC; attribute vec3 aT; varying vec2 vU; varying float vL; varying float vAO; varying vec3 vT; varying float vMo; varying vec3 vN2; uniform float uGio, uGan; uniform vec3 uTam;
-    vec3 gio(vec3 p, vec3 goc, float la, float cao){ float t = uGio, ph = goc.x * 0.13 + goc.z * 0.17; float b = cao * cao * 0.0011; p.x += (sin(t * 0.9 + ph) + 0.5 * sin(t * 2.1 + ph * 2.0)) * b; p.z += cos(t * 0.75 + ph) * b * 0.7;
+  const LA_VERT = `attribute vec4 aC; attribute vec3 aT; varying vec2 vU; varying float vL; varying float vAO; varying vec3 vT; varying float vMo; varying vec3 vN2; uniform float uGio, uGan; uniform vec3 uTam; uniform vec2 uHuong;
+    vec3 gio(vec3 p, vec3 goc, float la, float cao, vec3 w){ float t = uGio, ph = goc.x * 0.13 + goc.z * 0.17; float b = cao * cao * 0.0011, giat = 0.6 + 0.4 * sin(t * 1.1 + goc.x * 0.05 + goc.z * 0.04); p += w * giat * (b * 0.11 + la * 0.016); p.x += (sin(t * 0.9 + ph) + 0.5 * sin(t * 2.1 + ph * 2.0)) * b; p.z += cos(t * 0.75 + ph) * b * 0.7;
       p += la * 0.045 * vec3(sin(t * 3.1 + p.x * 2.0 + p.y + ph), sin(t * 3.7 + p.z * 2.3 + ph), cos(t * 2.9 + p.x * 1.7 + p.y)); return p; }`;
   // Lấy mẫu lá: nhoè theo mức thu nhỏ nhưng vẫn giữ độ phủ của tán.
   const LA_FRAG = `uniform sampler2DArray uCay; uniform vec3 uTroi, uHat; uniform float uTuyet; varying vec2 vU; varying float vL; varying float vAO; varying vec3 vT; varying float vMo; varying vec3 vN2;
@@ -326,10 +336,10 @@
     const { T, muc } = kho, m = new T.MeshLambertMaterial({ side: T.DoubleSide, alphaTest: 0.42 });
     m.alphaToCoverage = muc.hau && muc.msaa > 0;
     m.onBeforeCompile = (h) => {
-      Object.assign(h.uniforms, { uCay: { value: kho.cay }, uGio: G.uGio, uTroi: G.uTroi, uHat: G.uHat, uTuyet: G.uTuyet, uTam: G.uTam, uGan: G.uGan, ...(m.userData.u || {}) });
+      Object.assign(h.uniforms, { uCay: { value: kho.cay }, uGio: G.uGio, uTroi: G.uTroi, uHat: G.uHat, uTuyet: G.uTuyet, uTam: G.uTam, uGan: G.uGan, uHuong: G.uHuong, ...(m.userData.u || {}) });
       let v = h.vertexShader.replace("#include <common>", "#include <common>\n" + (kieu === "anh" ? ANH_VERT : kieu === "co" ? LA_VERT + CO_VERT : LA_VERT));
       if (kieu === "anh") v = v.replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(0.0, 1.0, 0.0);").replace("#include <begin_vertex>", ANH_THAN);
-      else v = v.replace("#include <begin_vertex>", `${kieu === "co" ? CO_THAN : "vec3 goc = (modelMatrix * instanceMatrix)[3].xyz; vec3 transformed = gio(position, goc, aC.y / 255.0, position.y); vT = aT; vMo = uGan > 0.0 ? smoothstep(uGan * 0.82, uGan, length((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz - uTam)) : 1.0;"}
+      else v = v.replace("#include <begin_vertex>", `${kieu === "co" ? CO_THAN : "vec3 goc = (modelMatrix * instanceMatrix)[3].xyz; vec3 transformed = gio(position, goc, aC.y / 255.0, position.y, vec3(uHuong.x, 0.0, uHuong.y) * mat3(instanceMatrix) / dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz)); vT = aT; vMo = uGan > 0.0 ? smoothstep(uGan * 0.82, uGan, length((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz - uTam)) : 1.0;"}
         vU = uv; vL = aC.z; vAO = aC.x / 255.0; vN2 = normalize(mat3(modelMatrix) * ${kieu === "co" ? "" : "mat3(instanceMatrix) * "}normal.xyz);`);
       h.vertexShader = v;
       h.fragmentShader = h.fragmentShader.replace("#include <common>", "#include <common>\n" + LA_FRAG + (kieu === "anh" ? "\nuniform sampler2D uA, uB; varying vec2 vR;" : ""))
@@ -464,7 +474,7 @@
   const CO_THAN = `float L = uO.w * 2.0; vec2 xz = mod(aB.xy * L - uTam.xz, L) - uO.w + uTam.xz; vec2 g = (xz - uO.x) / uO.y; ivec2 g0 = ivec2(floor(g)); vec2 f = g - vec2(g0);
     vec2 h = mix(mix(oDat(g0), oDat(g0 + ivec2(1, 0)), f.x), mix(oDat(g0 + ivec2(0, 1)), oDat(g0 + ivec2(1, 1)), f.x), f.y); float dd = length(xz - uTam.xz);
     float to = step(aB.w * 0.9 + 0.05, h.y) * (1.0 - smoothstep(uO.w * 0.72, uO.w * 0.98, dd)) * uCoK.x * (0.62 + 0.75 * fract(aB.w * 7.31)); float ca = cos(aB.z), sa = sin(aB.z);
-    vec3 goc = vec3(xz.x, h.x, xz.y), transformed = position * to; transformed.y *= uCoK.y; transformed = gio(transformed, goc, aC.y / 255.0 * 1.3, 0.0); transformed = vec3(transformed.x * ca + transformed.z * sa, transformed.y, transformed.z * ca - transformed.x * sa) + goc; transformed.y -= 0.03;
+    vec3 goc = vec3(xz.x, h.x, xz.y), transformed = position * to; transformed.y *= uCoK.y; transformed = gio(transformed, goc, aC.y / 255.0 * 1.3, 0.0, vec3(uHuong.x * ca - uHuong.y * sa, 0.0, uHuong.x * sa + uHuong.y * ca)); transformed = vec3(transformed.x * ca + transformed.z * sa, transformed.y, transformed.z * ca - transformed.x * sa) + goc; transformed.y -= 0.03;
     if (to < 0.02) transformed = vec3(0.0, -9999.0, 0.0); vT = uCoMau * (0.78 + 0.5 * fract(aB.w * 3.7)); vMo = 1.0;`;
   function co(kho, cha, dat, matDo, o = {}) { // dat: kết quả luoiDat; matDo(i) 0..1 tại đỉnh i; o: {hinh: [tên], mau, to, cao, nhieu}
     const { T, muc } = kho, n = dat.n, D = new Float32Array(n * n * 2), ds = [];
@@ -578,22 +588,22 @@
   // ---------- Khói, lửa, bụi ----------
   // Cùng cách gọi với NheMay.khoi: add(vị trí, bán kính, màu, giây sống, tốc độ bay lên). Màu sáng rực là lửa (tự phát sáng), còn lại là khói ăn nắng.
   function khoi(kho, scene, max) {
-    const { T } = kho, q = new T.InstancedBufferGeometry(), aP = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4), aM = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4), aX = new T.InstancedBufferAttribute(new Float32Array(max * 2), 2);
+    const { T } = kho, q = new T.InstancedBufferGeometry(), aP = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4), aM = new T.InstancedBufferAttribute(new Float32Array(max * 4), 4), aX = new T.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     q.setAttribute("position", new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); q.setIndex([0, 1, 2, 0, 2, 3]);
     for (const [k, a] of [["aP", aP], ["aM", aM], ["aX", aX]]) { a.setUsage(T.DynamicDrawUsage); q.setAttribute(k, a); }
     q.instanceCount = 0;
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
       uniforms: { ...T.UniformsUtils.clone(T.UniformsLib.fog), uK: { value: kho.khoi }, uTroi: G.uTroi, uNang: { value: new T.Color(1, 1, 1) } },
-      vertexShader: `attribute vec4 aP, aM; attribute vec2 aX; varying vec2 vU; varying vec4 vM; varying float vN; varying vec2 vS; uniform vec3 uTroi;
+      vertexShader: `attribute vec4 aP, aM; attribute vec3 aX; varying float vC; varying vec2 vU; varying vec4 vM; varying float vN; varying vec2 vS; uniform vec3 uTroi;
         #include <fog_pars_vertex>
         void main(){ vec4 mvPosition = viewMatrix * vec4(aP.xyz, 1.0); float a = aX.x, c = cos(a), s = sin(a); vec2 p = vec2(position.x * c - position.y * s, position.x * s + position.y * c); mvPosition.xy += p * aP.w; mvPosition.z += aP.w * 0.35;
-          vU = position.xy * 0.5 + 0.5; vM = aM; vN = aX.y; vS = p; gl_Position = projectionMatrix * mvPosition; vec4 gan = projectionMatrix * vec4(mvPosition.xy, min(mvPosition.z + aP.w * 0.8, -0.1), 1.0); gl_Position.z = gan.z / gan.w * gl_Position.w; // kéo độ sâu lại gần mắt, khỏi bị mặt đất cắt thành vệt thẳng
+          vC = (aP.y - aX.z) / aP.w + p.y * 0.9; vU = position.xy * 0.5 + 0.5; vM = aM; vN = aX.y; vS = p; gl_Position = projectionMatrix * mvPosition; vec4 gan = projectionMatrix * vec4(mvPosition.xy, min(mvPosition.z + aP.w * 0.8, -0.1), 1.0); gl_Position.z = gan.z / gan.w * gl_Position.w; // kéo độ sâu lại gần mắt, khỏi bị mặt đất cắt thành vệt thẳng
           #include <fog_vertex>
         }`,
-      fragmentShader: `uniform sampler2D uK; uniform vec3 uTroi, uNang; varying vec2 vU; varying vec4 vM; varying float vN; varying vec2 vS;
+      fragmentShader: `uniform sampler2D uK; uniform vec3 uTroi, uNang; varying vec2 vU; varying vec4 vM; varying float vN, vC; varying vec2 vS;
         #include <common>
         #include <fog_pars_fragment>
-        void main(){ vec4 t = texture2D(uK, vU); float a = t.a * vM.a; if (a < 0.004) discard; vec3 sun = normalize((viewMatrix * vec4(${vec(NANG)}, 0.0)).xyz); vec3 n = normalize(vec3(vS, 0.75)); float l = max(dot(n, sun) * 0.6 + 0.4, 0.0);
+        void main(){ vec4 t = texture2D(uK, vU); float a = t.a * vM.a * smoothstep(-0.08, 0.38, vC); /* tan dần sát mặt đất */ if (a < 0.004) discard; vec3 sun = normalize((viewMatrix * vec4(${vec(NANG)}, 0.0)).xyz); vec3 n = normalize(vec3(vS, 0.75)); float l = max(dot(n, sun) * 0.6 + 0.4, 0.0);
           vec3 c = mix(vM.rgb * t.r * (uNang * l * 1.1 + uTroi * 1.3), vM.rgb * mix(vec3(0.75, 0.16, 0.03), vec3(1.0, 0.95, 0.8), smoothstep(0.35, 0.95, t.r)) * 4.2, vN); gl_FragColor = vec4(c, a);
           #include <fog_fragment>
           gl_FragColor.rgb *= a; gl_FragColor.a = a * (1.0 - vN * 0.85);
@@ -603,18 +613,73 @@
     const mesh = new T.Mesh(q, m); mesh.frustumCulled = false; mesh.renderOrder = 8; scene.add(mesh);
     const c = new T.Color(); let ds = [];
     return {
-      get count() { return ds.length; }, nang: m.uniforms.uNang.value,
+      gio: { x: 0, z: 0 }, nen: null /* (x, z) => độ cao đất */, get count() { return ds.length; }, nang: m.uniforms.uNang.value,
       add(p, r, color, life, rise = 0) {
         if (ds.length >= max) ds.shift();
         c.set(color); const lua = c.r > 0.75 && c.g > 0.2 && c.b < 0.5 ? 1 : 0;
-        ds.push({ x: p.x, y: p.y, z: p.z, r, life, rise, t: 0, cr: c.r, cg: c.g, cb: c.b, a: Math.random() * 6.3, w: (Math.random() - 0.5) * 0.7, lua });
+        ds.push({ n: this.nen ? this.nen(p.x, p.z) : -1e4, x: p.x, y: p.y, z: p.z, r, life, rise, t: 0, cr: c.r, cg: c.g, cb: c.b, a: Math.random() * 6.3, w: (Math.random() - 0.5) * 0.7, lua });
       },
       step(dt) {
         ds = ds.filter((f) => (f.t += dt) < f.life);
-        ds.forEach((f, i) => { const k = f.t / f.life; f.y += f.rise * dt; f.x += dt * f.rise * 0.12; f.a += f.w * dt; aP.setXYZW(i, f.x, f.y, f.z, f.r * (0.55 + 1.25 * Math.sqrt(k))); aM.setXYZW(i, f.cr, f.cg, f.cb, (1 - k) * Math.min(1, 0.35 + k * 6) * (f.lua ? 1 : 0.85)); aX.setXY(i, f.a, f.lua * (1 - k * 0.6)); });
+        ds.forEach((f, i) => { const k = f.t / f.life; f.y += f.rise * dt; const g = dt * Math.min(1, k * 2.5) * (f.lua ? 0.12 : 0.55); f.x += this.gio.x * g + dt * f.rise * 0.06; f.z += this.gio.z * g; f.a += f.w * dt; aP.setXYZW(i, f.x, f.y, f.z, f.r * (0.55 + 1.25 * Math.sqrt(k))); aM.setXYZW(i, f.cr, f.cg, f.cb, (1 - k) * Math.min(1, 0.35 + k * 6) * (f.lua ? 1 : 0.85)); aX.setXYZ(i, f.a, f.lua * (1 - k * 0.6), f.n); });
         q.instanceCount = ds.length; mesh.visible = ds.length > 0; aP.needsUpdate = aM.needsUpdate = aX.needsUpdate = true;
       },
       clear() { ds = []; q.instanceCount = 0; },
+    };
+  }
+
+  // ---------- Mưa, tuyết, bụi, lá bay ----------
+  // Hạt nằm trong khối vuông trượt theo mắt, vị trí tính trong shader nên CPU chỉ gửi vài con số mỗi khung.
+  const HAT = { // so: phần số hạt, L: cạnh khối, to: cỡ, dai: vệt dài (giây bay), roi: tốc độ rơi, gio: ăn gió, xoay
+    mua: { so: 1, L: 18, to: 0.007, dai: 0.028, roi: 11, gio: 0.75, mau: 0xc4d2de, mo: 0.42 }, tuyet: { so: 0.8, L: 22, to: 0.022, dai: 0, roi: 1.1, gio: 0.8, mau: 0xffffff, mo: 0.95 },
+    cat: { so: 0.45, L: 26, to: 0.016, dai: 0.02, roi: 0.12, gio: 1.1, mau: 0xe8cfa0, mo: 0.6 }, la: { so: 0.045, L: 30, to: 0.055, dai: 0, roi: 0.55, gio: 0.6, mau: 0xb49a48, mo: 1, xoay: 1 }, bui: { so: 0.12, L: 16, to: 0.008, dai: 0, roi: 0.03, gio: 0.25, mau: 0xfff2cf, mo: 0.55 },
+  };
+  function hatBay(kho, scene) {
+    const { T, muc } = kho, max = { cao: 3200, vua: 2000, nhe: 700 }[muc.ten], q = new T.InstancedBufferGeometry(), B = new Float32Array(max * 4);
+    for (let i = 0; i < B.length; i++) B[i] = Math.random();
+    q.setAttribute("position", new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); q.setIndex([0, 1, 2, 0, 2, 3]); q.setAttribute("aB", new T.InstancedBufferAttribute(B, 4));
+    const U = { ...T.UniformsUtils.clone(T.UniformsLib.fog), uTroi: G.uTroi, uT: { value: new T.Vector3() }, uV: { value: new T.Vector3() }, uK: { value: new T.Vector4() }, uM: { value: new T.Vector4() }, uGio: { value: 0 } };
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, side: T.DoubleSide, uniforms: U,
+      vertexShader: `attribute vec4 aB; uniform vec3 uT, uV; uniform vec4 uK; uniform float uGio; varying vec2 vU; varying float vA;
+        #include <fog_pars_vertex>
+        void main(){ vec3 d = uT * (0.75 + 0.5 * aB.w) + vec3(sin(uGio * (0.6 + aB.w) + aB.x * 40.0), 0.0, cos(uGio * (0.5 + aB.w) + aB.y * 40.0)) * 0.35 * uK.w; vec3 p = mod(aB.xyz * uK.x + d - cameraPosition, uK.x) - uK.x * 0.5 + cameraPosition;
+          vec4 mvPosition = viewMatrix * vec4(p, 1.0); float xa = -mvPosition.z; vU = position.xy; vA = smoothstep(uK.x * 0.5, uK.x * 0.32, length(p - cameraPosition)) * smoothstep(1.3, 3.2, xa);
+          vec3 v = (viewMatrix * vec4(uV * uK.z, 0.0)).xyz; float to = uK.y * (0.6 + 0.8 * aB.w);
+          if (uK.z > 0.0) { vec2 h = normalize(v.xy + vec2(1e-5, 0.0)); mvPosition.xyz += v * position.y * 0.5; mvPosition.xy += vec2(-h.y, h.x) * position.x * max(to, xa * 0.0011); }
+          else { float a = uGio * (aB.w * 5.0 - 2.5) + aB.x * 9.0, c = cos(a), s = sin(a), g = abs(cos(uGio * (1.0 + aB.y * 3.0) + aB.z * 9.0)); vec2 e = position.xy * vec2(1.0, uK.w > 0.5 && uK.y > 0.04 ? g * 0.6 : 1.0); mvPosition.xy += vec2(e.x * c - e.y * s, e.x * s + e.y * c) * max(to, xa * 0.0009); }
+          gl_Position = projectionMatrix * mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform vec4 uM; uniform vec3 uTroi; varying vec2 vU; varying float vA;
+        #include <common>
+        #include <fog_pars_fragment>
+        void main(){ float a = uM.w * vA * (1.0 - smoothstep(0.55, 1.0, dot(vU, vU) * 0.75)); if (a < 0.01) discard; gl_FragColor = vec4(uM.rgb * (uTroi * 1.7 + 0.06), a);
+          #include <fog_fragment>
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` });
+    const mesh = new T.Mesh(q, m); mesh.frustumCulled = false; mesh.renderOrder = 9; mesh.visible = false; scene.add(mesh);
+    let k = null, bat = true;
+    return {
+      dat(kieu) { k = HAT[kieu] || null; mesh.visible = bat && !!k; if (!k) return; q.instanceCount = Math.round(max * k.so); U.uK.value.set(k.L, k.to, k.dai, kieu === "mua" || kieu === "cat" ? 0 : 1); const c = new T.Color(k.mau); U.uM.value.set(c.r, c.g, c.b, k.mo); },
+      set bat(v) { bat = v; mesh.visible = v && !!k; },
+      step(dt) { if (!k) return; const h = G.uHuong.value; U.uV.value.set(h.x * k.gio, -k.roi, h.y * k.gio); U.uT.value.addScaledVector(U.uV.value, dt); U.uGio.value += dt; },
+    };
+  }
+
+  // ---------- Vết đạn ----------
+  // Lỗ đạn dán lên tường, đất: vòng nhớ cố định, đầy thì vết cũ nhất nhường chỗ.
+  function vetDan(kho, scene, max = 48) {
+    const { T } = kho, c = document.createElement("canvas"), n = (c.width = c.height = 64), x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    for (const [a, m] of [[0, "rgba(8,7,6,1)"], [0.2, "rgba(16,14,12,1)"], [0.27, "rgba(120,112,100,.85)"], [0.42, "rgba(70,62,52,.5)"], [1, "rgba(60,52,44,0)"]]) g.addColorStop(a, m);
+    x.fillStyle = g; x.fillRect(0, 0, n, n);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+    const mesh = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), max);
+    mesh.count = 0; mesh.frustumCulled = false; scene.add(mesh);
+    const Z = new T.Vector3(0, 0, 1), Q = new T.Quaternion(), M = new T.Matrix4(), S = new T.Vector3(), P = new T.Vector3(), N = new T.Vector3(); let i = 0;
+    return {
+      them(p, nx, ny, nz, to = 0.11) { N.set(nx, ny, nz).normalize(); mesh.setMatrixAt(i, M.compose(P.copy(p).addScaledVector(N, 0.012), Q.setFromUnitVectors(Z, N), S.setScalar(to * (0.8 + Math.random() * 0.5)))); i = (i + 1) % max; mesh.count = Math.min(max, mesh.count + 1); mesh.instanceMatrix.needsUpdate = true; },
+      don() { mesh.count = i = 0; },
     };
   }
 
@@ -674,5 +739,5 @@
     };
   }
 
-  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hauKy, smooth };
+  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hatBay, vetDan, thoiTiet, hauKy, smooth };
 });

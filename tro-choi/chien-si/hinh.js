@@ -8,6 +8,8 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
   const ray = (g, z0, z1, y) => { for (let z = z0; z > z1; z -= 0.0105) g.add(hop(0.021, 0.006, 0.0055, DEN, 0, y, z, 0.001)); };
   const coSung = (m, x = 0) => tam([[0.004, 0], [0.036, 0], [0.012, -0.105], [-0.03, -0.1]], 0.028, m, x, 0.006); // tay cầm
   const coCo = (g, z = -0.035) => { g.add(hop(0.005, 0.003, 0.055, DEN, 0, -0.034, z, 0.001), hop(0.005, 0.03, 0.003, DEN, 0, -0.02, z - 0.027, 0.001), hop(0.004, 0.02, 0.006, XAM, 0, -0.014, z + 0.004, 0.001)); };
+  // Phần cử động được của súng (băng đạn, ốp bơm, khoá nòng): gom vào nhóm có tên để tay người chơi kéo riêng.
+  const roi = (g, ten, ...m) => { const b = new T.Group(); b.name = ten; b.add(...m); g.add(b); };
   const SUNG = {
     rifle(g) {
       g.add(tam([[-0.065, 0.02], [0.105, 0.02], [0.105, -0.035], [0.045, -0.035], [0.04, -0.004], [-0.05, -0.002]], 0.026, THEP)); // thân dưới
@@ -16,7 +18,7 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
       for (let i = 0; i < 6; i++) for (const s of [-1, 1]) g.add(hop(0.006, 0.012, 0.028, DEN, s * 0.0235, 0.034, -0.16 - i * 0.045, 0.002));
       ray(g, 0.06, -0.41, 0.0615); g.add(hop(0.022, 0.005, 0.48, THEP, 0, 0.057, -0.175, 0.001));
       g.add(ong(0.0085, 0.0095, 0.17, THEP, 0, 0.034, -0.5), ong(0.0125, 0.0125, 0.05, DEN, 0, 0.034, -0.6, 10), hop(0.018, 0.03, 0.02, THEP, 0, 0.045, -0.44, 0.003));
-      g.add(tam([[0.052, -0.03], [0.098, -0.03], [0.118, -0.11], [0.15, -0.172], [0.108, -0.19], [0.075, -0.12]], 0.022, DEN, 0, 0.004)); // băng đạn cong
+      roi(g, "bang", tam([[0.052, -0.03], [0.098, -0.03], [0.118, -0.11], [0.15, -0.172], [0.108, -0.19], [0.075, -0.12]], 0.022, DEN, 0, 0.004)); // băng đạn cong
       g.add(coSung(DEN)); coCo(g, -0.045);
       g.add(ong(0.0145, 0.0145, 0.16, THEP, 0, 0.03, 0.14), tam([[-0.115, 0.05], [-0.26, 0.052], [-0.268, -0.075], [-0.235, -0.075], [-0.2, 0.004], [-0.115, 0.01]], 0.034, CAT, 0, 0.005), hop(0.036, 0.13, 0.012, DEN, 0, -0.011, 0.268, 0.004));
       // kính ngắm chấm đỏ
@@ -25,14 +27,15 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     ak(g) {
       g.add(hop(0.034, 0.05, 0.24, THEP, 0, 0.02, -0.04, 0.005), hop(0.03, 0.02, 0.2, THEP, 0, 0.05, -0.03, 0.008), hop(0.036, 0.045, 0.17, GO, 0, 0.022, -0.25, 0.01), hop(0.03, 0.025, 0.15, GO, 0, 0.058, -0.24, 0.01));
       g.add(ong(0.009, 0.01, 0.3, THEP, 0, 0.028, -0.47), ong(0.008, 0.008, 0.16, THEP, 0, 0.055, -0.38, 8), ong(0.013, 0.012, 0.05, THEP, 0, 0.028, -0.63, 8), hop(0.012, 0.05, 0.014, THEP, 0, 0.06, -0.57, 0.002), hop(0.014, 0.02, 0.05, THEP, 0, 0.068, -0.14, 0.002));
-      g.add(tam([[0.06, -0.01], [0.115, -0.01], [0.135, -0.09], [0.185, -0.17], [0.14, -0.2], [0.085, -0.12]], 0.026, THEP, 0, 0.004), coSung(GO)); coCo(g, -0.04);
+      roi(g, "bang", tam([[0.06, -0.01], [0.115, -0.01], [0.135, -0.09], [0.185, -0.17], [0.14, -0.2], [0.085, -0.12]], 0.026, THEP, 0, 0.004)); g.add(coSung(GO)); coCo(g, -0.04);
       g.add(tam([[-0.07, 0.035], [-0.29, 0.02], [-0.3, -0.1], [-0.27, -0.1], [-0.07, -0.012]], 0.036, GO, 0, 0.007));
     },
     sniper(g) {
       g.add(tam([[0.33, 0.012], [0.33, -0.022], [0.12, -0.038], [0.06, -0.036], [0.04, -0.012], [0.0, -0.012], [-0.022, -0.105], [-0.062, -0.1], [-0.052, -0.02], [-0.12, -0.03], [-0.3, -0.085], [-0.31, 0.035], [-0.16, 0.05], [-0.1, 0.02]], 0.044, OLIVE, 0, 0.008));
       g.add(ong(0.0165, 0.0165, 0.24, THEP, 0, 0.034, -0.04), ong(0.011, 0.016, 0.62, THEP, 0, 0.034, -0.46), ong(0.0175, 0.0175, 0.075, DEN, 0, 0.034, -0.8, 10), hop(0.04, 0.012, 0.012, DEN, 0, 0.034, -0.79, 0.002), hop(0.04, 0.012, 0.012, DEN, 0, 0.034, -0.815, 0.002));
-      g.add(hop(0.05, 0.13, 0.014, DEN, 0, -0.025, 0.312, 0.004), hop(0.03, 0.05, 0.075, DEN, 0, -0.05, -0.085, 0.004), hop(0.036, 0.02, 0.13, DEN, 0, 0.062, 0.2, 0.008)); coCo(g, -0.02);
-      const kh = ong(0.0055, 0.0055, 0.07, XAM, 0.035, 0.022, 0.05, 8); kh.rotation.set(0, 0, -1.1); g.add(kh); const nb = new T.Mesh(new T.SphereGeometry(0.0125, 10, 8), DEN); nb.position.set(0.066, 0.006, 0.05); g.add(nb);
+      g.add(hop(0.05, 0.13, 0.014, DEN, 0, -0.025, 0.312, 0.004), hop(0.036, 0.02, 0.13, DEN, 0, 0.062, 0.2, 0.008)); coCo(g, -0.02);
+      roi(g, "bang", hop(0.03, 0.05, 0.075, DEN, 0, -0.05, -0.085, 0.004));
+      const kh = ong(0.0055, 0.0055, 0.07, XAM, 0.035, 0.022, 0.05, 8); kh.rotation.set(0, 0, -1.1); const nb = new T.Mesh(new T.SphereGeometry(0.0125, 10, 8), DEN); nb.position.set(0.066, 0.006, 0.05); roi(g, "khoa", kh, nb);
       // kính ngắm lớn
       g.add(ong(0.0165, 0.0165, 0.2, DEN, 0, 0.09, -0.05), ong(0.03, 0.0175, 0.05, DEN, 0, 0.09, -0.17), ong(0.03, 0.03, 0.06, DEN, 0, 0.09, -0.222), ong(0.0175, 0.022, 0.03, DEN, 0, 0.09, 0.062), ong(0.022, 0.022, 0.05, DEN, 0, 0.09, 0.1), ong(0.026, 0.026, 0.002, KINH, 0, 0.09, -0.2525), ong(0.019, 0.019, 0.002, KINH, 0, 0.09, 0.1255));
       const nut = tru(0.012, 0.013, 0.03, DEN); nut.position.set(0, 0.112, -0.04); const nut2 = tru(0.012, 0.013, 0.03, DEN); nut2.rotation.z = Math.PI / 2; nut2.position.set(0.026, 0.09, -0.04); g.add(nut, nut2);
@@ -46,14 +49,14 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
       g.add(ong(0.0085, 0.0085, 0.05, THEP, 0, 0.04, -0.345), ong(0.0125, 0.0125, 0.022, DEN, 0, 0.04, -0.372, 10));
       const vong = new T.Mesh(new T.TorusGeometry(0.0135, 0.0025, 8, 18), THEP); vong.position.set(0, 0.092, -0.318); g.add(vong, hop(0.003, 0.018, 0.004, XAM, 0, 0.086, -0.318, 0.001), hop(0.012, 0.028, 0.012, THEP, 0, 0.066, -0.318, 0.002)); // đầu ruồi trong vòng
       const tr = tru(0.011, 0.011, 0.02, THEP); tr.rotation.z = Math.PI / 2; tr.position.set(0, 0.071, 0.075); g.add(tr, hop(0.024, 0.012, 0.03, THEP, 0, 0.062, 0.075, 0.003)); for (const e of [-1, 1]) g.add(hop(0.004, 0.014, 0.012, THEP, e * 0.0075, 0.085, 0.075, 0.001)); // khe ngắm
-      g.add(tam([[0.08, 0.004], [0.122, 0.004], [0.136, -0.08], [0.168, -0.155], [0.132, -0.17], [0.098, -0.085]], 0.021, THEP, 0, 0.003), hop(0.028, 0.022, 0.05, THEP, 0, 0.004, -0.1, 0.003)); // băng cong
+      roi(g, "bang", tam([[0.08, 0.004], [0.122, 0.004], [0.136, -0.08], [0.168, -0.155], [0.132, -0.17], [0.098, -0.085]], 0.021, THEP, 0, 0.003)); g.add(hop(0.028, 0.022, 0.05, THEP, 0, 0.004, -0.1, 0.003)); // băng cong
       g.add(coSung(DEN)); coCo(g, -0.045);
       g.add(tam([[-0.11, 0.056], [-0.29, 0.052], [-0.3, -0.075], [-0.268, -0.078], [-0.2, -0.004], [-0.11, 0.004]], 0.033, DEN, 0, 0.007), hop(0.034, 0.128, 0.01, DEN, 0, -0.011, 0.302, 0.004));
     },
     shotgun(g) {
       g.add(hop(0.035, 0.062, 0.21, THEP, 0, 0.018, -0.07, 0.009), hop(0.004, 0.026, 0.07, XAM, 0.0165, 0.026, -0.075, 0.001));
       g.add(ong(0.0115, 0.0125, 0.52, THEP, 0, 0.036, -0.43), ong(0.0128, 0.0128, 0.42, THEP, 0, 0.007, -0.38), ong(0.0145, 0.0145, 0.03, THEP, 0, 0.007, -0.595, 12), hop(0.026, 0.044, 0.01, THEP, 0, 0.022, -0.575, 0.003), hop(0.005, 0.004, 0.005, VO, 0, 0.05, -0.68, 0.001));
-      g.add(ong(0.0225, 0.0225, 0.17, GO, 0, 0.008, -0.32, 14)); for (let i = 0; i < 7; i++) g.add(ong(0.0236, 0.0236, 0.006, GO, 0, 0.008, -0.262 - i * 0.02, 14)); // ốp bơm có rãnh
+      roi(g, "bom", ong(0.0225, 0.0225, 0.17, GO, 0, 0.008, -0.32, 14), ...Array.from({ length: 7 }, (_, i) => ong(0.0236, 0.0236, 0.006, GO, 0, 0.008, -0.262 - i * 0.02, 14))); // ốp bơm có rãnh
       g.add(tam([[0.035, 0.036], [0.035, -0.014], [-0.01, -0.03], [-0.055, -0.052], [-0.1, -0.05], [-0.29, -0.1], [-0.3, 0.022], [-0.11, 0.024], [-0.05, 0.034]], 0.036, GO, 0, 0.008), hop(0.037, 0.126, 0.018, DEN, 0, -0.04, 0.304, 0.006)); coCo(g, -0.03);
       const DO = vat(0x9a1c16, "nhua"); for (let i = 0; i < 5; i++) { const v = tru(0.0098, 0.0098, 0.05, DO, 10), k = tru(0.0101, 0.0101, 0.014, VO, 10); v.position.set(-0.03, 0.026, -0.018 - i * 0.0225); k.position.set(-0.03, 0.002, -0.018 - i * 0.0225); g.add(v, k); } g.add(hop(0.006, 0.03, 0.125, DEN, -0.02, 0.018, -0.063, 0.002)); // đạn dự trữ gài hông
     },
@@ -61,7 +64,7 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
       g.add(hop(0.033, 0.046, 0.25, THEP, 0, 0.018, -0.06, 0.005), hop(0.03, 0.02, 0.21, THEP, 0, 0.047, -0.045, 0.008), hop(0.037, 0.046, 0.25, GO, 0, 0.022, -0.31, 0.011), hop(0.03, 0.022, 0.23, GO, 0, 0.055, -0.3, 0.009));
       for (let i = 0; i < 6; i++) for (const e of [-1, 1]) g.add(hop(0.003, 0.008, 0.024, DEN, e * 0.0185, 0.032, -0.215 - i * 0.036, 0.001));
       g.add(ong(0.0082, 0.0105, 0.36, THEP, 0, 0.026, -0.61), ong(0.0125, 0.0115, 0.075, THEP, 0, 0.026, -0.82, 10), ong(0.0075, 0.0075, 0.12, THEP, 0, 0.052, -0.47, 8), hop(0.012, 0.045, 0.014, THEP, 0, 0.055, -0.73, 0.002), hop(0.02, 0.04, 0.02, THEP, 0, 0.038, -0.53, 0.003));
-      g.add(tam([[0.055, -0.004], [0.12, -0.004], [0.128, -0.07], [0.07, -0.082]], 0.027, THEP, 0, 0.004)); coCo(g, -0.036);
+      roi(g, "bang", tam([[0.055, -0.004], [0.12, -0.004], [0.128, -0.07], [0.07, -0.082]], 0.027, THEP, 0, 0.004)); coCo(g, -0.036);
       g.add(tam([[0.012, 0], [-0.05, 0.004], [-0.066, -0.1], [-0.018, -0.108]], 0.032, GO, 0, 0.007), tam([[-0.045, 0.034], [-0.3, 0.02], [-0.3, -0.012], [-0.06, 0.0]], 0.032, GO, 0, 0.007), tam([[-0.04, -0.078], [-0.3, -0.098], [-0.3, -0.07], [-0.05, -0.052]], 0.03, GO, 0, 0.007), tam([[-0.27, 0.024], [-0.312, 0.022], [-0.318, -0.105], [-0.272, -0.098]], 0.034, GO, 0, 0.007), hop(0.034, 0.128, 0.008, DEN, 0, -0.041, 0.319, 0.003)); // báng rỗng
       g.add(ong(0.0145, 0.0145, 0.16, DEN, 0, 0.094, -0.05), ong(0.0205, 0.0155, 0.05, DEN, 0, 0.094, -0.15), ong(0.0205, 0.0205, 0.045, DEN, 0, 0.094, -0.195), ong(0.017, 0.0145, 0.03, DEN, 0, 0.094, 0.045), ong(0.019, 0.019, 0.055, DEN, 0, 0.094, 0.085), ong(0.0175, 0.0175, 0.002, KINH, 0, 0.094, -0.2185), ong(0.016, 0.016, 0.002, KINH, 0, 0.094, 0.1135));
       const n = tru(0.011, 0.012, 0.028, DEN); n.position.set(0, 0.118, -0.05); g.add(n, hop(0.012, 0.045, 0.09, DEN, -0.017, 0.07, -0.045, 0.004), hop(0.03, 0.024, 0.032, DEN, -0.012, 0.075, -0.1, 0.004));
@@ -72,12 +75,13 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
       for (let i = 0; i < 6; i++) { const v = ong(0.0175, 0.0175, 0.006, THEP, 0, 0.034, -0.27 - i * 0.03, 12); g.add(v); }
       g.add(hop(0.03, 0.012, 0.012, THEP, 0.03, 0.058, -0.26, 0.002), hop(0.022, 0.02, 0.1, GO, 0.05, 0.06, -0.24, 0.008)); // quai xách
       for (const e of [-1, 1]) { g.add(ong(0.006, 0.006, 0.28, XAM, e * 0.02, -0.02, -0.42, 8), hop(0.018, 0.01, 0.03, XAM, e * 0.02, -0.022, -0.275, 0.003)); } // chân chống gập
-      g.add(hop(0.078, 0.1, 0.16, OLIVE, 0.0, -0.075, -0.13, 0.008), hop(0.082, 0.012, 0.164, OLIVE, 0, -0.03, -0.13, 0.004), hop(0.03, 0.014, 0.004, XAM, 0, -0.05, -0.212, 0.002)); // hộp 100 viên
+      roi(g, "bang", hop(0.078, 0.1, 0.16, OLIVE, 0.0, -0.075, -0.13, 0.008), hop(0.082, 0.012, 0.164, OLIVE, 0, -0.03, -0.13, 0.004), hop(0.03, 0.014, 0.004, XAM, 0, -0.05, -0.212, 0.002)); // hộp 100 viên
       for (let i = 0; i < 6; i++) { const a = i / 5, v = ong(0.0032, 0.0056, 0.052, VO, 0.036 + Math.sin(a * 2.4) * 0.014, -0.02 + a * 0.07, -0.13, 8); g.add(v); } // dây đạn
       g.add(tam([[0.012, -0.004], [-0.045, 0.0], [-0.062, -0.1], [-0.016, -0.106]], 0.032, GO, 0, 0.007)); coCo(g, -0.036);
       g.add(tam([[-0.075, 0.042], [-0.3, 0.03], [-0.3, 0.0], [-0.075, 0.002]], 0.036, GO, 0, 0.007), tam([[-0.1, 0.008], [-0.3, -0.088], [-0.3, -0.056], [-0.16, 0.008]], 0.034, GO, 0, 0.006), tam([[-0.272, 0.034], [-0.31, 0.032], [-0.316, -0.095], [-0.276, -0.086]], 0.038, GO, 0, 0.007), hop(0.038, 0.13, 0.008, DEN, 0, -0.03, 0.317, 0.003));
     },
     pistol(g) {
+      roi(g, "bang", tam([[0.006, -0.004], [0.036, -0.004], [0.01, -0.102], [-0.028, -0.102]], 0.02, THEP, 0, 0.003), tam([[0.014, -0.1], [-0.036, -0.1], [-0.038, -0.11], [0.012, -0.11]], 0.027, DEN, 0, 0.002));
       g.add(hop(0.026, 0.032, 0.178, THEP, 0, 0.026, -0.05, 0.004), hop(0.024, 0.02, 0.15, DEN, 0, 0.001, -0.055, 0.003), tam([[0.01, 0.0], [0.046, 0.0], [0.018, -0.1], [-0.034, -0.1]], 0.027, DEN, 0, 0.005)); coCo(g, -0.062);
       for (let i = 0; i < 5; i++) g.add(hop(0.0275, 0.022, 0.003, DEN, 0, 0.026, 0.015 + i * 0.006, 0.0005));
       g.add(ong(0.0165, 0.0165, 0.17, DEN, 0, 0.026, -0.225, 16), ong(0.0172, 0.0172, 0.012, XAM, 0, 0.026, -0.146, 16), hop(0.004, 0.008, 0.006, XAM, 0, 0.046, -0.13, 0.001), hop(0.018, 0.008, 0.008, DEN, 0, 0.046, 0.032, 0.001), hop(0.004, 0.01, 0.03, XAM, 0.0135, 0.03, -0.05, 0.001));
@@ -91,6 +95,15 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
       const c = tru(0.012, 0.014, 0.022, XAM); c.position.y = 0.044; const r = new T.Mesh(new T.TorusGeometry(0.012, 0.0015, 6, 16), XAM); r.position.set(0.02, 0.052, 0);
       g.add(c, r, hop(0.011, 0.004, 0.03, OLIVE, 0, 0.056, 0.008, 0.001), tam([[-0.02, 0.055], [-0.036, 0.03], [-0.038, -0.018], [-0.034, -0.018], [-0.032, 0.028], [-0.018, 0.05]], 0.011, OLIVE, 0, 0.001));
     },
+    khoi(g) { // lựu đạn khói: ống sơn xám có vạch xanh
+      const than = tru(0.03, 0.03, 0.115, vat(0x6f7a78, "son", { co: 6 }), 20), vach = tru(0.0305, 0.0305, 0.02, vat(0x3f8f5a, "son"), 20); vach.position.y = 0.02;
+      const c = tru(0.012, 0.014, 0.022, XAM); c.position.y = 0.068; const r = new T.Mesh(new T.TorusGeometry(0.012, 0.0015, 6, 16), XAM); r.position.set(0.02, 0.074, 0);
+      g.add(than, vach, c, r, hop(0.011, 0.004, 0.03, OLIVE, 0, 0.079, 0.008, 0.001), hop(0.011, 0.075, 0.004, OLIVE, 0, 0.042, 0.034, 0.001));
+    },
+    bang(g) { // cuộn băng và túi cứu thương
+      const TR = vat(0xe9e4d6, "vai", { co: 6 }), cuon = tru(0.032, 0.032, 0.05, TR, 22), loi = tru(0.01, 0.01, 0.052, DEN, 12); cuon.rotation.z = loi.rotation.z = Math.PI / 2;
+      g.add(cuon, loi, hop(0.046, 0.002, 0.09, TR, 0, -0.031, -0.04, 0.0005));
+    },
     c4(g) {
       const B = vat(0xb7ad8c, "vai", { co: 4 }), BD = vat(0x23251f, "nhua");
       for (const x of [-0.052, 0, 0.052]) g.add(hop(0.05, 0.04, 0.17, B, x, 0, 0, 0.006));
@@ -103,10 +116,22 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
       g.add(hop(0.035, 0.02, 0.05, DEN, 0, 0.004, -0.02, 0.004));
     },
   };
-  const khuon = new Map();
+  const khuon = new Map(), khuonRoi = new Map(), timGop = (g) => g.children.find((o) => o.name === "gop");
   function sung(ten) { // dựng một lần, nhân bản dùng chung hình
-    if (!khuon.has(ten)) { const g = new T.Group(); SUNG[ten](g); khuon.set(ten, D.gopVat(kho, g).children[0]); }
+    if (!khuon.has(ten)) { const g = new T.Group(); SUNG[ten](g); khuon.set(ten, timGop(D.gopVat(kho, g))); }
     const m = khuon.get(ten).clone(); m.onBeforeRender = khuon.get(ten).onBeforeRender;
+    return m;
+  }
+  // Như sung() nhưng các phần cử động được để riêng: nhóm con tên "bang", "bom", "khoa".
+  function sungRoi(ten) {
+    if (!khuonRoi.has(ten)) {
+      const g = new T.Group(); SUNG[ten](g);
+      const con = g.children.filter((o) => o.isGroup && o.name);
+      D.gopVat(kho, g, con); for (const c of con) D.gopVat(kho, c);
+      khuonRoi.set(ten, g);
+    }
+    const goc = khuonRoi.get(ten), m = goc.clone(), A = [], B = [];
+    goc.traverse((o) => A.push(o)); m.traverse((o) => B.push(o)); B.forEach((o, i) => { o.onBeforeRender = A[i].onBeforeRender; });
     return m;
   }
 
@@ -145,6 +170,7 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     c4: { R: [[0.12, -0.05, 0.09], [-0.35, 0.05, -0.9], [-0.7, 0.7, 0], [0.6, 0.6]], L: [[-0.12, -0.05, 0.09], [0.35, 0.05, -0.9], [0.7, 0.7, 0], [0.6, 0.6]] },
     binoc: { R: [[0.075, -0.05, 0.05], [-0.25, 0.45, -0.85], [-1, 0.2, 0], [0.9, 0.9]], L: [[-0.075, -0.05, 0.05], [0.25, 0.45, -0.85], [1, 0.2, 0], [0.9, 0.9]] },
   };
+  NAM.khoi = NAM.grenade; NAM.bang = { R: NAM.grenade.R, L: [[-0.055, -0.045, 0.05], [0.35, 0.35, -0.85], [0.8, 0.5, 0.2], [0.8, 0.8]] };
   NAM.ak = NAM.smg = NAM.lmg = NAM.rifle; NAM.dmr = { R: NAM.sniper.R, L: [[-0.045, -0.045, -0.22], ...NAM.rifle.L.slice(1)] };
   NAM.shotgun = { R: [[0.03, -0.035, 0.085], ...NAM.sniper.R.slice(1)], L: [[-0.045, -0.055, -0.24], ...NAM.rifle.L.slice(1)] };
   // Đặt hai tay lên món đồ có ma trận thế giới Ms.
@@ -262,23 +288,25 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     pistol: { thuong: [0.075, -0.135, -0.43], ngam: [0, -0.0505, -0.42], nong: [0, 0.026, -0.32] }, knife: { thuong: [0.17, -0.17, -0.4], ngam: [0.17, -0.17, -0.4] },
     grenade: { thuong: [0.16, -0.15, -0.4], ngam: [0.16, -0.15, -0.4] }, c4: { thuong: [0.03, -0.2, -0.42], ngam: [0.03, -0.2, -0.42] }, binoc: { thuong: [0.02, -0.17, -0.34], ngam: [0, -0.06, -0.2] },
   };
+  DAT.khoi = DAT.grenade; DAT.bang = { thuong: [0.03, -0.19, -0.4], ngam: [0.03, -0.19, -0.4] };
   const tayMem = new Map();
-  function tay(ten, mau, mau2) { // hai cánh tay đã tạo dáng cầm món đồ, đóng băng thành lưới tĩnh theo toạ độ món đồ
-    if (!tayMem.has(ten)) {
+  function tay(ten, mau, mau2, ben) { // một cánh tay (ben: Right, Left) đã tạo dáng cầm món đồ, đóng băng thành lưới tĩnh theo toạ độ món đồ
+    if (ben === "Left" && !NAM[ten].L) return null;
+    if (!tayMem.has(ten + ben)) {
       const g = NapGLTF.clone(GOC), X = xuong(g), mx = new T.AnimationMixer(g); mx.clipAction(BO[0]).play(); mx.setTime(0); g.updateMatrixWorld(true);
       const mat = X.Head.getWorldPosition(V()).add(V(0, 0.09, -0.1)), Ms = new T.Matrix4().makeTranslation(mat.add(V(...DAT[ten].thuong)));
       camDo(X, Ms, ten, { R: V(0.9, -1, 0.35), L: V(-0.9, -1, 0.2) }); g.updateMatrixWorld(true);
       let me = null; g.traverse((o) => { if (o.isMesh && o.name === "vanguard_Mesh") me = o; });
-      const G = me.geometry, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, ben = NAM[ten].L ? /^(Left|Right)(Arm|ForeArm|Hand)/ : /^Right(Arm|ForeArm|Hand)/, laTay = me.skeleton.bones.map((b) => ben.test(b.name.replace(/^mixamorig:?/, ""))), moi = new Map(), P = [], U = [], I = [], inv = Ms.clone().invert(), v = V();
+      const G = me.geometry, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, loc = new RegExp(`^${ben}(Arm|ForeArm|Hand)`), laTay = me.skeleton.bones.map((b) => loc.test(b.name.replace(/^mixamorig:?/, ""))), moi = new Map(), P = [], U = [], I = [], inv = Ms.clone().invert(), v = V();
       const dung = (i) => { let w = 0; for (let k = 0; k < 4; k++) if (laTay[si.getComponent(i, k)]) w += sw.getComponent(i, k); return w > 0.6; }, ix = G.index;
       for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; if (!t.every(dung)) continue; for (const j of t) { if (!moi.has(j)) { moi.set(j, P.length / 3); v.fromBufferAttribute(G.attributes.position, j); me.applyBoneTransform(j, v); v.applyMatrix4(me.matrixWorld).applyMatrix4(inv); P.push(v.x, v.y, v.z); U.push(G.attributes.uv.getX(j), G.attributes.uv.getY(j)); } I.push(moi.get(j)); } }
       const h = new T.BufferGeometry(); h.setAttribute("position", new T.Float32BufferAttribute(P, 3)); h.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); h.setIndex(I); h.computeVertexNormals();
       // hàn pháp tuyến ở chỗ đỉnh bị tách vì vân ảnh, nếu không cánh tay có đường gãy
       const N = h.attributes.normal, gom = new Map(); for (let i = 0; i < N.count; i++) { const k = P.slice(i * 3, i * 3 + 3).map((e) => Math.round(e * 5000)).join(); (gom.get(k) || gom.set(k, []).get(k)).push(i); }
       for (const l of gom.values()) if (l.length > 1) { v.set(0, 0, 0); for (const i of l) v.add(A.fromBufferAttribute(N, i)); v.normalize(); for (const i of l) N.setXYZ(i, v.x, v.y, v.z); }
-      tayMem.set(ten, h);
+      tayMem.set(ten + ben, h);
     }
-    const m = new T.Mesh(tayMem.get(ten), ao(mau, mau2, 0.75)); m.receiveShadow = bong;
+    const m = new T.Mesh(tayMem.get(ten + ben), ao(mau, mau2, 0.75)); m.receiveShadow = bong;
     return m;
   }
   // Ảnh chụp nghiêng của món đồ (nền trong) cho thẻ chọn súng và thanh vũ khí.
@@ -293,5 +321,5 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     x.putImageData(d, 0, 0);
     return v.toDataURL();
   }
-  return { ...N, sung, anh, linh, tay, ao, DAT };
+  return { ...N, sung, sungRoi, anh, linh, tay, ao, DAT, NAM };
 };

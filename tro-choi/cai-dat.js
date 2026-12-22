@@ -1,8 +1,9 @@
 // Bảng cài đặt chung cho game 3D: đồ hoạ, độ nhạy, nút bấm. Nhớ trên máy, đổi là thấy ngay; riêng mức đồ hoạ phải tải lại trang.
 // Cần muc (mức đồ hoạ đang chạy), doi() gọi sau mỗi lần đổi, dangChoi() cho biết đang giữa trận.
-window.CaiDat = (el, { muc, doi, dangChoi }) => {
+// them: công tắc riêng của từng game, dạng [khoá, tên, giải thích, mặc định].
+window.CaiDat = (el, { muc, doi, dangChoi, them = [] }) => {
   const touch = matchMedia("(pointer: coarse)").matches;
-  const v = { net: 100, bong: true, co: true, tia: true, sang: 100, fps: false, nhay: 100, nhayNgam: 100, giuNgam: false, nut: 100 };
+  const v = { net: 100, bong: true, co: true, tia: true, sang: 100, fps: false, nhay: 100, nhayNgam: 100, giuNgam: false, nut: 100, am: 80, amNen: 70, rung: true, hat: true, fps30: false, banTrai: true, ...Object.fromEntries(them.map(([k, , , m]) => [k, m])) };
   const doc = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; // chế độ riêng tư có thể chặn
   const ghi = (k, x) => { try { localStorage.setItem(k, x); } catch { /* không nhớ được thì thôi */ } };
   v.nhay = 100 * (Number(doc("ngoc.do-nhay")) || 1);
@@ -21,7 +22,7 @@ window.CaiDat = (el, { muc, doi, dangChoi }) => {
     i.setAttribute("role", "switch"); l.append(i);
     i.onchange = () => { v[k] = i.checked; xong(); };
   }
-  function ap() { document.documentElement.style.setProperty("--k", v.nut / 100); bang.hidden = !v.fps; }
+  function ap() { document.documentElement.style.setProperty("--k", v.nut / 100); bang.hidden = !v.fps; document.body.classList.toggle("khong-trai", !v.banTrai); window.Tieng?.amLuong(v.am / 100, v.amNen / 100); }
 
   nhom("Đồ hoạ");
   { const l = hang("Mức đồ hoạ", { cao: "Đang chạy: Siêu đẹp", vua: "Đang chạy: Đẹp", nhe: "Đang chạy: Nhẹ" }[muc.ten]), s = document.createElement("select"); let cu = doc("ngoc.do-hoa") || "auto";
@@ -33,15 +34,26 @@ window.CaiDat = (el, { muc, doi, dangChoi }) => {
   if (muc.bong) bat("bong", "Bóng đổ");
   bat("co", "Cỏ");
   if (muc.ao || muc.tia) bat("tia", "Tia nắng, bóng khe");
+  bat("hat", "Hạt mưa, tuyết, bụi bay");
+  bat("fps30", "Giới hạn 30 khung hình", "Đỡ nóng máy, đỡ tốn pin");
   bat("fps", "Hiện số khung hình (FPS)");
+  nhom("Âm thanh");
+  keo("am", "Âm lượng", 0, 100);
+  keo("amNen", "Tiếng gió, mưa, chim", 0, 100);
+  if (them.length) nhom("Lối chơi");
+  for (const [k, ten, mo] of them) bat(k, ten, mo);
   nhom("Điều khiển");
   keo("nhay", "Độ nhạy nhìn", 30, 250);
   keo("nhayNgam", "Độ nhạy khi ngắm", 30, 250);
-  if (touch) { bat("giuNgam", "Giữ nút để ngắm", "Tắt: chạm một lần để ngắm, chạm lần nữa để thôi"); keo("nut", "Cỡ nút", 75, 120); }
+  if (touch) { bat("giuNgam", "Giữ nút để ngắm", "Tắt: chạm một lần để ngắm, chạm lần nữa để thôi"); keo("nut", "Cỡ nút", 75, 120); bat("banTrai", "Nút bắn bên trái"); if (navigator.vibrate) bat("rung", "Rung khi bắn, trúng đạn"); }
 
   const bang = Object.assign(document.createElement("div"), { id: "fps", hidden: true });
   document.body.append(bang);
   ap();
+  v.lac = (ms) => { if (touch && v.rung) navigator.vibrate?.(ms); };
+  // Bỏ bớt khung khi giới hạn 30 FPS: trả về true thì khung này không vẽ. t: giờ của requestAnimationFrame.
+  let cho = 0;
+  v.bo = (t) => { if (!v.fps30) return false; if (t < cho - 3) return true; cho = Math.max(cho + 1000 / 30, t); return false; };
   let t = 0, n = 0;
   v.khung = (dt) => { t += dt; n++; if (t >= 0.5) { bang.textContent = Math.round(n / t) + " FPS"; t = n = 0; } }; // gọi mỗi khung hình
   return v;

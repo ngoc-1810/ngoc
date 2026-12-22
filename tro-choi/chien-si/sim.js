@@ -70,22 +70,66 @@
 
   // ---------- Vũ khí ----------
   const G = 9.8;
-  // spread: [độ lệch khi bắn không ngắm, khi ngắm] (radian). noise: bán kính tiếng nổ (m). zoom: độ phóng khi ngắm. toc: hệ số tốc độ đi khi cầm. vien: số viên mỗi phát.
+  // spread: [độ lệch khi bắn không ngắm, khi ngắm] (radian). can: lực cản không khí (1/m), càng lớn đạn càng mau chậm và càng dạt gió. qui: cự ly quy tâm (m), mặc định 100. noise: bán kính tiếng nổ (m). zoom: độ phóng khi ngắm. toc: hệ số tốc độ đi khi cầm. vien: số viên mỗi phát.
   const WEAPONS = {
-    rifle: { ten: "M4A1", mo: "Súng trường, êm, dễ bắn", loai: "sung", ammo: 30, reserve: 120, cd: 0.08, auto: true, v: 880, spread: [0.028, 0.004], zoom: 1.7, noise: 240, reload: 2.2, kick: 0.011, toc: 1 },
-    ak: { ten: "AKM", mo: "Súng trường, tầm xa, giật mạnh", loai: "sung", ammo: 30, reserve: 90, cd: 0.1, auto: true, v: 715, spread: [0.034, 0.006], zoom: 1.5, noise: 270, reload: 2.5, kick: 0.02, toc: 0.98 },
-    smg: { ten: "MP5", mo: "Tiểu liên, nhẹ, tiếng nhỏ", loai: "sung", ammo: 30, reserve: 150, cd: 0.075, auto: true, v: 400, spread: [0.02, 0.009], zoom: 1.4, noise: 110, reload: 1.9, kick: 0.008, toc: 1.1 },
-    shotgun: { ten: "M870", mo: "Hoa cải, 9 viên một phát, bắn gần", loai: "sung", ammo: 7, reserve: 28, cd: 0.9, v: 400, spread: [0.05, 0.034], zoom: 1.2, noise: 260, reload: 3, kick: 0.05, toc: 1, vien: 9 },
-    dmr: { ten: "SVD", mo: "Bắn tỉa liên tục, kính 4×", loai: "sung", ammo: 10, reserve: 40, cd: 0.3, v: 830, spread: [0.05, 0.0012], zoom: 4, noise: 300, reload: 2.8, scope: true, kick: 0.03, toc: 0.94 },
-    sniper: { ten: "AWM", mo: "Bắn tỉa, kính 6×, rất chuẩn", loai: "sung", ammo: 5, reserve: 25, cd: 1.25, v: 920, spread: [0.06, 0.0005], zoom: 6, noise: 330, reload: 3, scope: true, kick: 0.05, toc: 0.9 },
-    lmg: { ten: "PKM", mo: "Đại liên 100 viên, nặng, rất ồn", loai: "sung", ammo: 100, reserve: 200, cd: 0.085, auto: true, v: 825, spread: [0.05, 0.009], zoom: 1.4, noise: 330, reload: 4.8, kick: 0.015, toc: 0.8 },
-    pistol: { ten: "Súng ngắn giảm thanh", loai: "sung", ammo: 12, reserve: 48, cd: 0.2, v: 330, spread: [0.03, 0.01], zoom: 1.3, noise: 16, reload: 1.6, kick: 0.02, toc: 1.1 },
+    rifle: { ten: "M4A1", mo: "Súng trường, êm, dễ bắn", loai: "sung", ammo: 30, reserve: 120, cd: 0.08, auto: true, v: 880, spread: [0.028, 0.004], zoom: 1.7, can: 0.0013, noise: 240, reload: 2.2, kick: 0.011, toc: 1 },
+    ak: { ten: "AKM", mo: "Súng trường, tầm xa, giật mạnh", loai: "sung", ammo: 30, reserve: 90, cd: 0.1, auto: true, v: 715, spread: [0.034, 0.006], zoom: 1.5, can: 0.00132, noise: 270, reload: 2.5, kick: 0.02, toc: 0.98 },
+    smg: { ten: "MP5", mo: "Tiểu liên, nhẹ, tiếng nhỏ", loai: "sung", ammo: 30, reserve: 150, cd: 0.075, auto: true, v: 400, spread: [0.02, 0.009], zoom: 1.4, qui: 50, can: 0.0023, noise: 110, reload: 1.9, kick: 0.008, toc: 1.1 },
+    shotgun: { ten: "M870", mo: "Hoa cải, 9 viên một phát, bắn gần", loai: "sung", ammo: 7, reserve: 28, cd: 0.9, v: 400, spread: [0.05, 0.034], zoom: 1.2, qui: 30, can: 0.0095, noise: 260, reload: 3, kick: 0.05, toc: 1, vien: 9 },
+    dmr: { ten: "SVD", mo: "Bắn tỉa liên tục, kính 4×", loai: "sung", ammo: 10, reserve: 40, cd: 0.3, v: 830, spread: [0.05, 0.0012], zoom: 4, can: 0.00098, noise: 300, reload: 2.8, scope: true, kick: 0.03, toc: 0.94 },
+    sniper: { ten: "AWM", mo: "Bắn tỉa, kính 6×, rất chuẩn", loai: "sung", ammo: 5, reserve: 25, cd: 1.25, v: 920, spread: [0.06, 0.0005], zoom: 6, can: 0.00058, noise: 330, reload: 3, scope: true, kick: 0.05, toc: 0.9 },
+    lmg: { ten: "PKM", mo: "Đại liên 100 viên, nặng, rất ồn", loai: "sung", ammo: 100, reserve: 200, cd: 0.085, auto: true, v: 825, spread: [0.05, 0.009], zoom: 1.4, can: 0.00105, noise: 330, reload: 4.8, kick: 0.015, toc: 0.8 },
+    pistol: { ten: "Súng ngắn giảm thanh", loai: "sung", ammo: 12, reserve: 48, cd: 0.2, v: 330, spread: [0.03, 0.01], zoom: 1.3, qui: 25, can: 0.0017, noise: 16, reload: 1.6, kick: 0.02, toc: 1.1 },
     knife: { ten: "Dao găm", loai: "dao" },
     grenade: { ten: "Lựu đạn", loai: "nem", count: 3, noise: 300 },
+    khoi: { ten: "Lựu đạn khói", loai: "nem", count: 2, noise: 20 },
     c4: { ten: "Bom C4", loai: "bom", count: 4, noise: 420 },
     binoc: { ten: "Ống nhòm", loai: "nhom", zoom: 4 },
+    bang: { ten: "Băng cứu thương", loai: "bang", count: 3, reload: 3.5, hoi: 70 },
   };
   const SUNG_CHINH = ["rifle", "ak", "smg", "shotgun", "dmr", "sniper", "lmg"];
+
+  // ---------- Đường đạn: rơi theo trọng lực, chậm dần vì lực cản, dạt theo gió ----------
+  // gio: [x, z] m/s, hướng gió thổi tới. p, v: {x, y, z}, sửa tại chỗ. h: giây.
+  const ROI = 2; // rơi nhanh gấp đôi đời thật, cùng lý do với gió
+  const GIO_K = 4; // gió đẩy đạn mạnh gấp bốn đời thật, vì bản đồ chỉ 800 m: để thật thì khó nhận ra
+  function dan(p, v, can, gio, h) {
+    const ux = v.x - gio[0] * GIO_K, uz = v.z - gio[1] * GIO_K, k = can * Math.hypot(ux, v.y, uz) * h;
+    v.x -= ux * k; v.y -= v.y * k + G * ROI * h; v.z -= uz * k;
+    p.x += v.x * h; p.y += v.y * h; p.z += v.z * h;
+  }
+  // Đạn bắn thẳng về trước, nâng nòng goc radian, tới quãng d thì lệch bao nhiêu: x (sang phải theo gió ngang), y (so với đường ngắm), t (giây bay).
+  function duongDan(w, d, ngang = 0, doc = 0, goc = 0) {
+    const p = { x: 0, y: 0, z: 0 }, v = { x: 0, y: w.v * Math.sin(goc), z: -w.v * Math.cos(goc) }, h = Math.min(0.01, 5 / w.v);
+    let t = 0, a = { x: 0, y: 0, z: 0 };
+    while (-p.z < d && t < 4) { a = { ...p }; dan(p, v, w.can, [ngang, -doc], h); t += h; }
+    const k = p.z === a.z ? 0 : clamp01((d + a.z) / (a.z - p.z));
+    return { x: a.x + (p.x - a.x) * k, y: a.y + (p.y - a.y) * k, t: t - h * (1 - k) };
+  }
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  // Góc nâng nòng để đạn cắt đúng tâm ngắm ở quãng qui (m).
+  const nang = {};
+  function gocNang(w, qui) {
+    const k = w.ten + qui;
+    if (nang[k] === undefined) { let g = 0; for (let i = 0; i < 4; i++) g -= duongDan(w, qui, 0, 0, g).y / qui; nang[k] = g; }
+    return nang[k];
+  }
+  const QUI = [100, 200, 300, 400]; // các cự ly quy tâm của kính ngắm
+
+  // Gió của trận: {huong: radian, toc: m/s}. Rừng chắn gió, núi tuyết và sa mạc lộng gió.
+  function taoGio(ngau, map = id, tt = "quang") {
+    const k = { rung: 0.55, dong: 1.05, doi: 1, cat: 1.25, tuyet: 1.35 }[map] ?? 1;
+    return { huong: ngau() * Math.PI * 2, toc: Math.round((0.8 + ngau() * 6.5 + (tt === "mua" ? 2 : tt === "suong" ? -3 : 0)) * k * 10) / 10 };
+  }
+  // Gió giật: lúc mạnh lúc yếu, đổi hướng nhẹ theo giờ trận (giống nhau trên mọi máy trong phòng).
+  function gioLuc(g, t) {
+    const s = Math.max(0, g.toc) * (1 + 0.22 * Math.sin(t * 0.31 + g.huong) + 0.12 * Math.sin(t * 0.83)), a = g.huong + 0.16 * Math.sin(t * 0.17 + 1);
+    return [Math.sin(a) * s, -Math.cos(a) * s];
+  }
+  // Thời tiết: hệ số tầm nhìn và tầm nghe của lính.
+  const THOI_TIET = {
+    quang: { ten: "Quang đãng", nhin: 1, nghe: 1 }, mua: { ten: "Mưa", nhin: 0.78, nghe: 0.6, mo: "Mưa át tiếng chân, lính nhìn kém hơn" }, suong: { ten: "Sương mù", nhin: 0.55, nghe: 1, mo: "Tầm nhìn ngắn cho cả hai bên" },
+  };
 
   // Lính địch bắn trúng bạn với xác suất này mỗi phát.
   function hitChance(dist, stance, moving, level) {
@@ -107,18 +151,12 @@
   }
   const DAU_DAN = { dau: 200, than: 100, tay: 40, chan: 40 }; // máu mất theo chỗ trúng (lính có 100)
 
-  // Thể lực (chạy) và hơi thở (ngắm), 0..100. Cạn thì bị mệt, phải nghỉ tới ngưỡng mới dùng lại được.
+  // Thể lực (chạy, nhảy) 0..100. Cạn thì bị mệt, phải nghỉ tới ngưỡng mới chạy lại được.
   function tickStamina(st, dt, sprinting) {
     if (sprinting && !st.winded) { st.v = Math.max(0, st.v - 16 * dt); st.rest = 0.8; if (st.v === 0) st.winded = true; }
     else if ((st.rest -= dt) <= 0) st.v = Math.min(100, st.v + 14 * dt);
     if (st.winded && st.v >= 30) st.winded = false;
     return st;
-  }
-  function tickBreath(br, dt, aiming, holding, scoped) {
-    if (aiming) { br.v = Math.max(0, br.v - (holding ? 25 : scoped ? 8 : 4) * dt); if (br.v === 0) br.tired = true; }
-    else br.v = Math.min(100, br.v + 18 * dt);
-    if (br.tired && br.v >= 60) br.tired = false;
-    return br;
   }
 
   // Ban đêm: lính chỉ nhìn được nửa tầm, trừ khi người chơi đứng trong vùng sáng.
@@ -131,7 +169,7 @@
     return d < BEAM.len && dx * b[0] + dy * b[1] + dz * b[2] > d * Math.cos(BEAM.half);
   }
 
-  const api = { nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, DAU_DAN, SUNG_CHINH, tickStamina, tickBreath, G };
+  const api = { nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, DAU_DAN, SUNG_CHINH, tickStamina, dan, duongDan, gocNang, QUI, taoGio, gioLuc, THOI_TIET, G };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ChienSiSim = api;
 })(typeof self !== "undefined" ? self : this);
