@@ -75,9 +75,9 @@ export function start(kind, rawCount = 2, map, rawOpt) {
       ...top.reverse(),
     ];
     if (kind === "tuong" && s.opt.liet === "1") {
-      // liệt tốt: tốt bên trái mỗi bên (nhìn từ phía người cầm) lên 1 bước rồi đứng im, không đi, không bị ăn
+      // liệt tốt: hai con tốt cùng cột ngoài cùng (trái của đỏ, phải của đen) lên 1 bước, đứng đối mặt, không đi, không bị ăn
       s.board[54] = 0; s.board[45] = 8;
-      s.board[35] = 0; s.board[44] = -8;
+      s.board[27] = 0; s.board[36] = -8;
     }
   }
   if (kind === "bai") {
