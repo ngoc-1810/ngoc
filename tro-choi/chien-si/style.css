@@ -1,0 +1,93 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a16; color: #fff; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#c, #hud2 { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#c { transition: filter .25s; }
+#hud2 { z-index: 1; pointer-events: none; }
+[hidden] { display: none !important; }
+button, select { font: inherit; }
+
+/* Mắt mỏi khi nhắm lâu: loá trắng */
+#loa { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgb(255 255 240 / .9), rgb(255 255 255 / .35) 60%, rgb(255 255 255 / .1)); transition: opacity .3s; }
+/* Kính ngắm súng tỉa và ống nhòm */
+#ong { position: fixed; inset: 0; z-index: 1; pointer-events: none; display: none; background: radial-gradient(circle at 50% 50%, transparent 0 min(38vh, 38vw), #000 calc(min(38vh, 38vw) + 2px)); }
+#ong::before, #ong::after { content: ""; position: absolute; left: 50%; top: 50%; background: #000; }
+#ong::before { width: min(76vh, 76vw); height: 1.5px; translate: -50% -50%; }
+#ong::after { width: 1.5px; height: min(76vh, 76vw); translate: -50% -50%; }
+#ong.nhom { background: radial-gradient(ellipse 30vw 34vh at 32% 50%, transparent 98%, #000 100%), radial-gradient(ellipse 30vw 34vh at 68% 50%, transparent 98%, #000 100%); background-blend-mode: multiply; }
+#ong.nhom::before, #ong.nhom::after { display: none; }
+body.ong #ong { display: block; }
+body.ong #tam { display: none; }
+
+/* Bảng chọn và kết thúc */
+.lop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 30%, rgb(70 100 50 / .55), rgb(10 16 8 / .88)); overflow-y: auto; }
+.hop { width: min(100%, 600px); padding: 20px; border-radius: 20px; background: rgb(250 251 247 / .97); color: #1f2a17; box-shadow: 0 20px 60px rgb(0 0 0 / .45); text-align: center; }
+.hop h1 { margin: 0 0 6px; font-size: 2.2rem; color: #3f6b22; }
+.hop h2 { margin: 10px 0 6px; font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; color: #5d7050; text-align: left; }
+.mo { margin: 0 0 8px; color: #4b5b40; }
+.the-chon { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.the-chon button { display: grid; gap: 2px; padding: 9px; border: 2px solid #dfe6d6; border-radius: 14px; background: #f4f7f0; color: inherit; cursor: pointer; text-align: left; }
+.the-chon button small { color: #5c6b52; font-size: .78rem; }
+.the-chon button[aria-pressed="true"] { border-color: #4f8a2a; background: #e9f3df; box-shadow: 0 6px 16px rgb(79 138 42 / .25); }
+.the-chon .mau { width: 100%; height: 16px; border-radius: 6px; }
+.the-chon .hop-hop { color: #2f7d1e; font-weight: 700; }
+.hang-chon { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 12px 0 4px; font-weight: 600; }
+.hang-chon select { margin-left: 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid #c8d4bb; background: #fff; color: inherit; }
+.bd-mo { margin: 4px 0 10px; font-size: .85rem; color: #5b6a50; }
+.chinh { width: 100%; min-height: 50px; border: 0; border-radius: 99px; background: #4f8a2a; color: #fff; font-weight: 700; font-size: 1.1rem; cursor: pointer; box-shadow: 0 8px 20px rgb(79 138 42 / .35); }
+details { margin-top: 12px; text-align: left; font-size: .88rem; color: #3e4c34; }
+summary { cursor: pointer; font-weight: 700; }
+.ve { display: inline-block; margin-top: 12px; color: #3f6b22; font-weight: 600; text-decoration: none; }
+
+/* Trong trận */
+#hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; text-shadow: 0 1px 2px rgb(0 0 0 / .7); }
+#tam { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; translate: -50% -50%; }
+#tam::before, #tam::after { content: ""; position: absolute; background: rgb(255 255 255 / .85); box-shadow: 0 0 0 1px rgb(0 0 0 / .3); }
+#tam::before { left: 50%; top: 0; width: 2px; height: 100%; translate: -50% 0; }
+#tam::after { top: 50%; left: 0; height: 2px; width: 100%; translate: 0 -50%; }
+#tam.ngam { width: 6px; height: 6px; }
+#bao { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; translate: -50% 0; padding: 4px 16px; border-radius: 99px; background: rgb(200 30 30 / .85); font-weight: 800; letter-spacing: .1em; animation: nhay 1s infinite; }
+@keyframes nhay { 50% { opacity: .55; } }
+#muc { position: absolute; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); padding: 6px 12px; border-radius: 12px; background: rgb(0 0 0 / .4); font-size: .85rem; text-align: right; white-space: pre-line; }
+#log { position: absolute; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); display: grid; gap: 4px; max-width: 48vw; font-size: .82rem; }
+#log span { padding: 3px 8px; border-radius: 8px; background: rgb(0 0 0 / .45); animation: mo-dan 4.5s forwards; }
+@keyframes mo-dan { 80% { opacity: 1; } to { opacity: 0; } }
+#than { position: absolute; left: max(62px, calc(env(safe-area-inset-left) + 56px)); bottom: max(12px, env(safe-area-inset-bottom)); display: grid; gap: 4px; width: 210px; padding: 8px 10px; border-radius: 12px; background: rgb(0 0 0 / .38); font-size: .72rem; }
+.dong { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 6px; }
+.bar { position: relative; height: 7px; border-radius: 99px; background: rgb(0 0 0 / .45); overflow: hidden; }
+.bar i { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; }
+.mau i { background: #5fd36a; }
+.the i { background: #f2c94c; }
+.tho i { background: #7fc8ff; }
+.bar.can i { background: #ff5a4a; }
+#tu-the { font-size: .78rem; }
+#vu-khi { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); display: grid; justify-items: end; padding: 8px 12px; border-radius: 12px; background: rgb(0 0 0 / .38); }
+#vk-dan { font-size: 1.4rem; font-weight: 800; }
+#vk-do { font-size: .75rem; opacity: .85; }
+#thoat { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff; pointer-events: auto; cursor: pointer; }
+body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 140px rgb(255 0 0 / .6); animation: dau .5s forwards; }
+@keyframes dau { to { box-shadow: inset 0 0 140px rgb(255 0 0 / 0); } }
+
+/* Cảm ứng */
+#touch { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+#joy { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: max(90px, calc(env(safe-area-inset-bottom) + 80px)); width: 124px; height: 124px; border-radius: 50%; background: rgb(255 255 255 / .12); border: 2px solid rgb(255 255 255 / .35); pointer-events: auto; }
+#joy i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; translate: -50% -50%; border-radius: 50%; background: rgb(255 255 255 / .55); }
+.cum { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(86px, calc(env(safe-area-inset-bottom) + 76px)); display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; }
+.cum button { height: 44px; border: 0; border-radius: 12px; background: rgb(0 0 0 / .45); color: #fff; font-size: .66rem; font-weight: 800; pointer-events: auto; }
+.cum .to { grid-row: span 2; height: 94px; background: rgb(200 40 40 / .8); font-size: .9rem; }
+.cum button.bat { background: rgb(79 138 42 / .9); }
+.cum button.giu { filter: brightness(1.4); }
+
+@media (max-height: 460px) {
+  .hop { padding: 12px; }
+  .hop h1 { font-size: 1.5rem; }
+  .the-chon small { display: none; }
+  #than { width: 170px; }
+  .cum { grid-template-columns: repeat(6, 50px); gap: 5px; bottom: max(64px, calc(env(safe-area-inset-bottom) + 58px)); }
+  #vk-do { display: none; }
+  #vk-dan { font-size: 1.05rem; }
+  #vu-khi { padding: 5px 10px; }
+  .cum button { height: 36px; font-size: .6rem; }
+  .cum .to { height: 77px; }
+  #joy { width: 108px; height: 108px; bottom: max(104px, calc(env(safe-area-inset-bottom) + 98px)); }
+  #log { max-width: 40vw; font-size: .72rem; }
+}

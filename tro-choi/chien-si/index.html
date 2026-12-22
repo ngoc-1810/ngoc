@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#24361c">
+<title>Chiến sĩ</title>
+<meta name="description" content="Chiến sĩ: hoá thân thành đặc công lẻn vào căn cứ địch, chọn súng trường hoặc súng tỉa, áo nguỵ trang, dao, lựu đạn, bom C4. Game 3D chơi ngay trên trình duyệt.">
+<link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="hud2" aria-hidden="true"></canvas>
+<div id="loa" aria-hidden="true"></div>
+<div id="ong" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="tam" aria-hidden="true"></div>
+  <div id="bao" hidden>BÁO ĐỘNG!</div>
+  <div id="muc"></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="than">
+    <div class="dong"><span>Máu</span><div class="bar mau"><i id="b-mau"></i></div></div>
+    <div class="dong"><span>Thể lực</span><div class="bar the"><i id="b-the"></i></div></div>
+    <div class="dong"><span>Hơi thở</span><div class="bar tho"><i id="b-tho"></i></div></div>
+    <small id="tu-the"></small>
+  </div>
+  <div id="vu-khi"><b id="vk-ten"></b><span id="vk-dan"></span><small id="vk-do"></small></div>
+  <button id="thoat" type="button" aria-label="Tạm dừng">❚❚</button>
+</div>
+
+<div id="touch" hidden>
+  <div id="joy"><i></i></div>
+  <div class="cum">
+    <button id="t-ban" type="button" class="to">BẮN</button>
+    <button id="t-ngam" type="button">NGẮM</button>
+    <button id="t-doi" type="button">ĐỔI</button>
+    <button id="t-nap" type="button">NẠP</button>
+    <button id="t-ngoi" type="button">NGỒI</button>
+    <button id="t-nam" type="button">NẰM</button>
+    <button id="t-chay" type="button">CHẠY</button>
+    <button id="t-cham" type="button">ĐI CHẬM</button>
+    <button id="t-c4" type="button">ĐẶT C4</button>
+    <button id="t-no" type="button">KÍCH NỔ</button>
+  </div>
+</div>
+
+<div id="chon" class="lop">
+  <div class="hop">
+    <h1>Chiến sĩ</h1>
+    <p class="mo" id="chon-mo">Lẻn vào căn cứ địch, đặt bom C4 phá <b>3 mục tiêu</b>: kho đạn, trạm radar, kho xăng. Bắn sẽ lộ vị trí, hãy ẩn nấp.</p>
+    <h2>Súng chính</h2>
+    <div id="sung" class="the-chon"></div>
+    <h2>Áo nguỵ trang</h2>
+    <div id="ao" class="the-chon"></div>
+    <div class="hang-chon">
+      <label>Bản đồ <select id="ban-do"></select></label>
+      <label>Độ khó
+        <select id="kho">
+          <option value="0">Dễ</option>
+          <option value="1" selected>Thường</option>
+          <option value="2">Khó</option>
+        </select>
+      </label>
+    </div>
+    <p id="bd-mo" class="bd-mo"></p>
+    <button id="vao" class="chinh" type="button">Bắt đầu nhiệm vụ</button>
+    <details>
+      <summary>Cách điều khiển</summary>
+      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. W/A/S/D đi, chuột trái bắn, chuột phải ngắm, Shift chạy (khi ngắm súng tỉa thì Shift là nín thở cho tâm đứng yên). C ngồi, Z nằm, V bật đi chậm (không có tiếng chân), R nạp đạn. Phím 1–6 hoặc lăn chuột đổi vũ khí: súng chính, súng ngắn giảm thanh, dao, lựu đạn, bom C4, ống nhòm. F đặt C4, G kích nổ, Q ném lựu đạn nhanh. Esc tạm dừng.</p>
+      <p><b>Mẹo:</b> đâm dao từ phía sau là hạ ngay không tiếng động. Ống nhòm bấm vào lính để đánh dấu. Ném lựu đạn ra xa để đánh lạc hướng. Lính thấy xác đồng đội sẽ báo động. Đeo tai nghe để nghe tiếng chân địch từ hướng nào.</p>
+      <p><b>Điện thoại:</b> xoay ngang. Cần bên trái để đi, vuốt nửa phải để nhìn, các nút ở góc phải.</p>
+    </details>
+    <a class="ve" href="../../index.html#game">← Về trang chủ</a>
+  </div>
+</div>
+
+<div id="ket" class="lop" hidden>
+  <div class="hop">
+    <h1 id="ket-ten"></h1>
+    <p id="ket-mo" class="mo"></p>
+    <button id="lai" class="chinh" type="button">Chơi lại</button>
+    <a class="ve" href="../../index.html#game">← Về trang chủ</a>
+  </div>
+</div>
+
+<script src="../dua-xe/lib/three.js"></script>
+<script src="sim.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

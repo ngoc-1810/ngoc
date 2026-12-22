@@ -26,6 +26,22 @@ themMuc({
     },
   },
   {
+    ten: "Chiến sĩ",
+    moi: "2026-12-22",
+    nhomGame: "chien-thuat",
+    nhan: "Đặc công 3D",
+    anh: "chien-si.jpg",
+    moTa: "Hoá thân thành đặc công lẻn vào căn cứ địch, đặt bom C4 phá kho đạn, trạm radar, kho xăng. Chọn súng trường hoặc súng tỉa, áo nguỵ trang hợp địa hình. Bắn sẽ lộ vị trí, chạy lâu thì mệt, ngắm lâu thì mờ mắt. Có 5 bản đồ: đồi núi, đồng bằng, rừng rậm, sa mạc, núi tuyết.",
+    cachLam: [
+      "Chọn súng chính, áo nguỵ trang (áo ghi Hợp bản đồ này là ẩn tốt nhất), bản đồ, độ khó rồi bấm Bắt đầu nhiệm vụ.",
+      "Máy tính: W/A/S/D đi, chuột trái bắn, chuột phải ngắm, Shift chạy (khi ngắm súng tỉa thì Shift là nín thở). C ngồi, Z nằm, V đi chậm không tiếng chân, R nạp đạn.",
+      "Phím 1–6 đổi súng chính, súng ngắn giảm thanh, dao, lựu đạn, C4, ống nhòm. F đặt C4, G kích nổ, Q ném lựu đạn.",
+      "Nấp trong bụi, nằm trong cỏ cao để khó bị thấy. Đâm dao từ phía sau là hạ ngay không tiếng động. Lính thấy xác đồng đội sẽ báo động.",
+      "Đeo tai nghe để nghe tiếng chân địch từ hướng nào. Vết chân trên màn hình cũng chỉ hướng địch đang đi gần bạn.",
+    ],
+    link: { "Trình duyệt": "tro-choi/chien-si/index.html" },
+  },
+  {
     ten: "Loạn chiến",
     moi: "2026-12-22",
     nhomGame: "chien-thuat",
