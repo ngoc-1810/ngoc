@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const giamDong = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const chonLua = { noi: Object.values(NOI).flat().find(n=>n.khu==="sai-gon"), xe: "v4", mau: 0, cuLy: 402, canh: "cao-toc", troi: "ngay", do: Object.fromEntries(Object.keys(DO).map(k => [k, 0])) };
+const DO_ZIN = Object.fromEntries(Object.keys(DO).map(k => [k, 0]));
 const DO_CHOI = ["canh","vien","heo","tem","yen","gu","ao","non","kinh","mam", "phuoc", "guong", "den", "gam", "vo", "phanh", "boThang", "bi", "troSang", "acQuy", "dongHo", "binh"]; // món chỉ để đẹp, còn lại là đồ máy
 const phim = {}, kep = (v, a, b) => Math.max(a, Math.min(b, v)), goc = a => Math.atan2(Math.sin(a), Math.cos(a));
 const taoThe = (the, thuocTinh) => Object.assign(document.createElement(the), thuocTinh);
@@ -67,18 +68,18 @@ function nhomO(cha, ten, chu, ds, dang, doi) {
 }
 function veGara() {
   dieuKhienSan();
-  oChon($("phan"), "phan", [["gara","Gara"],["xe","Kho xe"],["may","Độ máy"],["choi","Đồ chơi"],["ban-do","Đường đua"]], "gara", k => {
+  oChon($("phan"), "phan", [["gara","Gara"],["su-nghiep","Sự nghiệp"],["xe","Kho xe"],["may","Độ máy"],["choi","Đồ chơi"],["ban-do","Đường đua"]], "gara", k => {
     $("gara").dataset.phan=k;
     $("cot").scrollTop=0;
     if(k==="xe") document.querySelector("[name=xe]:checked").scrollIntoView({block:"nearest"});
   });
   const noi = Object.values(NOI).flat();
   for (const [chu, ds] of Object.entries(NOI).reverse()) {
-    const f = nhomO($("p-noi"), "noi", chu, ds.map(n => [noi.indexOf(n), n.ten, n.phu]), noi.indexOf(chonLua.noi), i => { if(globalThis.phongDua?.trongPhong()){document.querySelectorAll("[name=noi]").forEach(o=>o.checked=noi[+o.value]===chonLua.noi);phongDua.mo();return;} chonLua.noi = noi[i]; doiKhu(); });
+    const f = nhomO($("p-noi"), "noi", chu, ds.map(n => [noi.indexOf(n), n.ten, n.phu]), noi.indexOf(chonLua.noi), i => { if(globalThis.phongDua?.trongPhong()){document.querySelectorAll("[name=noi]").forEach(o=>o.checked=noi[+o.value]===chonLua.noi);phongDua.mo();return;} boChang(); chonLua.noi = noi[i]; doiKhu(); });
     if (ds[0].thang) nhomO(f, "cuLy", "Cự ly", [[402, "402 m"], [1000, "1.000 m"], [2000, "2.000 m"]], chonLua.cuLy, v => { chonLua.cuLy = v; if (chonLua.noi.thang) doiKhu(); });
-    if (ds[0].thu) nhomO(f, "canh", "Cảnh hai bên", [["cao-toc", "Cao tốc"], ["bien", "Ven biển"], ["sa-mac", "Sa mạc"]], chonLua.canh, v => { chonLua.canh = v; if (chonLua.noi.thu) doiKhu(); });
+    if (ds[0].thu) nhomO(f, "canh", "Cảnh hai bên", [["cao-toc", "Cao tốc"], ["bien", "Ven biển"], ["sa-mac", "Sa mạc"]], chonLua.canh, v => { boChang(); chonLua.canh = v; if (chonLua.noi.thu) doiKhu(); });
   }
-  nhomO($("p-troi"), "troi", "Trời", [["ngay", "Buổi sáng", "Đông đúc"], ["chieu", "Chiều tối", "Không xe cộ"], ["dem", "Đêm khuya", "Không xe cộ"]], chonLua.troi, k => { chonLua.troi = k; datTroi(); });
+  nhomO($("p-troi"), "troi", "Trời", [["ngay", "Buổi sáng", "Đông đúc"], ["chieu", "Chiều tối", "Không xe cộ"], ["dem", "Đêm khuya", "Không xe cộ"]], chonLua.troi, k => { boChang(); chonLua.troi = k; datTroi(); });
   const nhom = {};
   for (const [k, x] of Object.entries(XE)) (nhom[x.nhom] ??= []).push([k, x.ten, x.ghiChu]);
   for (const [chu, ds] of Object.entries(nhom)) nhomO($("p-xe"), "xe", chu, ds, chonLua.xe, doiXe);
@@ -89,7 +90,7 @@ function veGara() {
   const matDuong=taoThe("label");matDuong.className="mo-phong-mat-duong";
   const uot=taoThe("input",{type:"checkbox",id:"mat-duong-uot",checked:chonLua.uot||false});
   try{uot.checked=chonLua.uot=localStorage.getItem("phoviet.duonguot")==="co"}catch{}
-  uot.onchange=()=>{chonLua.uot=uot.checked;try{localStorage.setItem("phoviet.duonguot",uot.checked?"co":"khong")}catch{}};
+  uot.onchange=()=>{const v=uot.checked;boChang();uot.checked=chonLua.uot=v;try{localStorage.setItem("phoviet.duonguot",uot.checked?"co":"khong")}catch{}};
   matDuong.append(uot," Trời mưa, đường ướt (trơn hơn)");$("tuy-chon-hinh").append(matDuong);
   if (typeof locKhoXe === "function") locKhoXe();
   if (typeof capNhatDoMay === "function") capNhatDoMay();
@@ -284,7 +285,7 @@ async function doiKhu() {
     }
   } catch (e) {
     console.error(e);
-    if (so === luot) { setTimeout(()=>{if(so===luot && pho)$("tai").textContent=""},4500); if(pho){chonLua.noi=pho.noi;document.querySelectorAll("[name=noi]").forEach(o=>o.checked=Object.values(NOI).flat()[o.value]===pho.noi)} $("tai").textContent = e.boQua ? "Đã hủy tải để tiết kiệm dữ liệu di động." : e.khongDuong ? "Chỗ này không có đường cho xe chạy. Chọn chỗ khác nhé." : "Không tải được bản đồ. Kiểm tra mạng rồi chọn lại, hoặc chọn Hồ Gươm, Cầu Rồng, Bến Thành."; $("vao-dua").disabled = !pho; }
+    if (so === luot) { setTimeout(()=>{if(so===luot && pho)$("tai").textContent=""},4500); if(pho){chonLua.noi=pho.noi;boChang();document.querySelectorAll("[name=noi]").forEach(o=>o.checked=Object.values(NOI).flat()[o.value]===pho.noi)} $("tai").textContent = e.boQua ? "Đã hủy tải để tiết kiệm dữ liệu di động." : e.khongDuong ? "Chỗ này không có đường cho xe chạy. Chọn chỗ khác nhé." : "Không tải được bản đồ. Kiểm tra mạng rồi chọn lại, hoặc chọn Hồ Gươm, Cầu Rồng, Bến Thành."; $("vao-dua").disabled = !pho; }
     return;
   }
   if (so !== luot) { moi.bo ? moi.bo() : boPho(moi.nhom); return; }
@@ -360,6 +361,8 @@ function veBanDo() {
 function vaoDua(opts={}) {
   const online=opts.phong===true;
   if(!online&&globalThis.phongDua?.trongPhong()){phongDua.mo();return;}
+  if(online)boChang();
+  const man=SN.man, doiChieu=man&&hopXe(); // chặng sự nghiệp: chỉ cho nhóm xe của chặng
   giaoThong?.bo?.();ketThucVa(toi);cuaNon?.bo();cuaNon=null;tinHieuPho.reset();
   canh.add(toi.ngoai);
   toi.mh.nguoi.visible=toi.den.visible=true;
@@ -378,7 +381,10 @@ function vaoDua(opts={}) {
     datXe(toi,0);
   }
   const mau = XE[chonLua.xe].mau;
-  doiThu = online || !pho.lo.length ? [] : [.9, .95, .99].map((gioi, i) => Object.assign(taoTay(rapXe(chonLua.xe, chonLua.do), mau[(chonLua.mau + i + 1) % mau.length], ["#6b2d2d", "#2f5a3a", "#5a4a86"][i]), { gioi }));
+  doiThu = online || !pho.lo.length ? [] : (man?.dat.gioi ?? [.9, .95, .99]).map((gioi, i) => {
+    const k = man?.dat.doi[i], ms = k ? XE[k].mau : mau; // đối thủ sự nghiệp đi xe riêng, để zin
+    return Object.assign(taoTay(rapXe(k ?? chonLua.xe, k ? DO_ZIN : chonLua.do), ms[((k ? 0 : chonLua.mau) + i + 1) % ms.length], ["#6b2d2d", "#2f5a3a", "#5a4a86"][i]), { gioi });
+  });
   doiThu.forEach((t, i) => xepHang(t, i + 1));
   dungMa(online); batGiao(false);
   $("giao-hang").hidden = online || !!pho.lo.length || !pho.timDuong; $("dua-lai").textContent = "Đua lại";
@@ -390,7 +396,8 @@ function vaoDua(opts={}) {
   (kho.matUot??={value:0}).value=+!!chonLua.uot;
   trangThai = pho.lo.length ? "dem" : "dua"; capNhatHuong(); demNguoc = 3.6; gio = 0;
   pho.nhom.visible = true; ve.compile(canh, may); // dịch sẵn mọi shader lúc đếm ngược, khỏi khựng giữa đường
-  Object.assign(toi, { boc: 0, bocDai: 0, bocNhat: 0, tocNhat: 0 });
+  Object.assign(toi, { boc: 0, bocDai: 0, bocNhat: 0, tocNhat: 0, soNga: 0 });
+  if (doiChieu) toi.canhBao = { chu: `Chặng này chỉ cho ${loaiXe(man)}, đã đổi sang ${XE[chonLua.xe].ten}`, den: performance.now() + 5000 };
   may.userData.huong = toi.huong;
   danPho??=taoDanPho(THREE,canh,bongMo,quangDen);
   giaoThong=online||pho.noi.thu?null:taoGiaoThong(pho,danPho,chonLua.troi,toi);
@@ -488,7 +495,7 @@ function nga(chu) {
   const mh=khoiHinhVa(), h=t.huong, c=Math.cos(h), n=Math.sin(h), v=Math.min(24,t.s.v);
   t.va={mh,h,banDau:[t.x,t.z],y:yXe(t),x:t.x+c*1.2,z:t.z+n*1.2,doc:0,t:0,manh:doManh,
     dx:c*Math.max(3,v*.48)-n*1.5,dz:n*Math.max(3,v*.48)+c*1.5};
-  t.nga = 4.4; t.mh.nguoi.visible=false; mh.mu.visible=mh.kinh.visible=!doManh;
+  t.nga = 4.4; t.soNga = (t.soNga || 0) + 1; t.mh.nguoi.visible=false; mh.mu.visible=mh.kinh.visible=!doManh;
   canh.add(mh.nhom);
   am.nga();
   $("lon").textContent = chu;
@@ -682,13 +689,19 @@ function buocDoiThu(t, dt) {
   const choang = (t.choang = Math.max(0, (t.choang || 0) - dt)) > 0;
   tienXe(s, t.xe, { nup: s.v > 20, ga: !choang && !t.xong && s.v < muon ? t.gioi : 0, phanh: choang ? .5 : t.xong || s.v > muon + 1 ? .75 : 0 }, dt);
   s.goc = Math.min(s.goc, .3);
-  // Đối thủ cùng hàng nối đuôi nhau thay vì xuyên xe ở vạch hoặc sau góc cua.
-  for(const b of doiThu) if(b!==t&&b.le*t.le>0){
-    const gap=b.qd-t.qd;
-    if(gap>0&&gap<9) s.v=Math.min(s.v,Math.max(0,b.s.v+(gap-3.15)*2),Math.max(0,gap-2.7)/dt);
+  // Kẹt sau xe chậm hơn (kể cả xe mình): bên cạnh trống thì lách sang vượt, không thì nối đuôi.
+  const bien = le => le * kep(p[2] / 7, .4, 1.2);
+  const xe = [...doiThu.filter(b => b !== t && !b.xong).map(b => [b.qd - t.qd, b.le, b.s.v]), [toi.qd - t.qd, (-(toi.x - p[0]) * Math.sin(p[3]) + (toi.z - p[1]) * Math.cos(p[3])) / kep(p[2] / 7, .4, 1.2), toi.s.v]];
+  t.leDich ??= t.le;
+  for (const [gap, le, v] of xe) {
+    if (gap <= 0 || gap > 4 + s.v * .8 || Math.abs(le - t.le) > 1.2) continue;
+    const ben = t.leDich > 0 ? -1.5 : 1.5;
+    if (Math.abs(t.le - t.leDich) < .2 && v < muon - 1 && !xe.some(([g, l]) => Math.abs(l - ben) < 1.2 && g > -4 && g < gap + 5)) t.leDich = ben;
+    if (gap < 9) s.v = Math.min(s.v, Math.max(0, v + (gap - 3.15) * 2), Math.max(0, gap - 2.7) / dt);
   }
+  t.le += kep(t.leDich - t.le, -2.2 * dt, 2.2 * dt);
   t.qd += s.v * dt;
-  const h = p[3] + goc(q[3] - p[3]) * u, quay = goc(h - t.huong) / dt, le = t.le * kep(p[2] / 7, .4, 1.2);
+  const h = p[3] + goc(q[3] - p[3]) * u, quay = goc(h - t.huong) / dt, le = bien(t.le);
   t.huong = h;
   t.x = p[0] + (q[0] - p[0]) * u - Math.sin(h) * le;
   t.z = p[1] + (q[1] - p[1]) * u + Math.cos(h) * le;
@@ -927,7 +940,10 @@ function ketThuc() {
   $("nhac").textContent = "";
   $("ket-qua").querySelector("h2").textContent = toi.hang === 1 ? "Về nhất!" : `Về thứ ${toi.hang}`;
   const kl = luuMa(gio), lech = Math.abs(gio - kl.cu);
-  globalThis.HoSo?.ghi({ game: "dua-xe", thang: toi.hang === 1, kl: kl.moi && kl.cu > 0 }, 500);
+  const [sao, saoMoi] = SN.man ? ketChang() : [[], 0], ke = SN.man && changKe();
+  $("kq-sao").hidden = !SN.man; $("kq-sao").replaceChildren(...sao);
+  $("kq-ke").hidden = !ke; $("dua-lai").classList.toggle("chinh", !ke);
+  globalThis.HoSo?.ghi({ game: "dua-xe", thang: toi.hang === 1, kl: kl.moi && kl.cu > 0, sao: saoMoi }, 500);
   $("ket-qua").querySelector("dl").innerHTML = [["Thời gian", chuGio(gio)], ["Kỷ lục của bạn", !kl.cu ? "Lượt đầu, đã lưu xe ma" : kl.moi ? `Mới! Nhanh hơn ${lech.toFixed(2)} giây` : `${chuGio(kl.cu)} (chậm hơn ${lech.toFixed(2)} giây)`], ["Tốc độ cao nhất", `${Math.round(toi.tocNhat)} km/h`], ["Bốc đầu lâu nhất", toi.bocNhat ? `${so1(toi.bocNhat)} giây` : "Chưa bốc"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
   $("ket-qua").showModal();
 }

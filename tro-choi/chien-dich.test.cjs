@@ -11,6 +11,15 @@ test("màn chơi: mã không trùng, bản đồ, nhiệm vụ, phương tiện 
     for (const m of mon) { const t = C.moTa(m); if (t.length) assert.ok(t.some((x) => !x.tot), m.ten + " phải có mặt trái"); }
   }
 });
+test("Đua xe: 12 chặng, đường và xe có thật, chặng nào cũng có xe để chạy", () => {
+  const doc = (f, ra) => require("node:vm").runInNewContext(require("node:fs").readFileSync(__dirname + "/dua-xe/" + f, "utf8") + ";" + ra, {}), XE = doc("xe.js", "XE"), noi = Object.values(doc("noi.js", "NOI")).flat(), ds = C.MAN["dua-xe"];
+  assert.equal(new Set(ds.map((m) => m.id)).size, 12);
+  for (const { id, dat: d, chi, dk } of ds) {
+    assert.ok(noi.some((n) => n.khu === d.noi || n.thu === d.noi), id); assert.equal(dk.length, 3); assert.ok(["ngay", "chieu", "dem"].includes(d.troi)); assert.equal(d.gioi.length, 3);
+    for (const x of d.doi) assert.ok(XE[x], x); for (const c of chi) assert.ok(XE[c] || Object.values(XE).some((x) => x.nhom === c), c);
+  }
+  assert.equal(C.cham(ds[0], { thang: true, hang: 2, nga: 2 }), 5); assert.equal(C.cham(ds[0], { thang: false, hang: 3, nga: 0 }), 0); assert.equal(C.cham(ds[1], { thang: true, hang: 1, toc: 94 }), 3);
+});
 test("chấm sao: thua không có sao, từng điều kiện tính riêng, sao dồn qua nhiều lần chơi", () => {
   const m = C.MAN["loan-chien"][0]; // hạ 5, mất nhiều nhất 2 xe
   assert.equal(C.cham(m, { thang: false, ha: 99, chet: 0 }), 0); assert.equal(C.cham(m, { thang: true, ha: 4, chet: 3 }), 1);

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#04131f">
 <link rel="icon" href="../../anh/logo/logo.svg">
 <link rel="stylesheet" href="style.css?v=tam-dung-1">
-<link rel="stylesheet" href="gara.css?v=tam-dung-1">
+<link rel="stylesheet" href="gara.css?v=su-nghiep-1">
 <link rel="stylesheet" href="phong.css?v=tam-dung-1">
 <link rel="stylesheet" href="../ho-so.css">
 <script src="../ngon-ngu.js" defer></script>
@@ -35,6 +35,7 @@
       <div id="thong-so" aria-live="polite"></div>
       <fieldset id="chon-mau"><legend>Màu sơn</legend></fieldset>
     </section>
+    <section id="p-su-nghiep" aria-label="Sự nghiệp"></section>
     <section id="p-ban-do"><button id="mo-ban-do" type="button">Mở bản đồ thế giới</button><div id="p-troi"></div><div id="p-noi"></div></section>
   <section id="p-xe" aria-label="Kho xe">
     <div class="loc-kho-xe">
@@ -131,7 +132,7 @@
   </div>
 </dialog>
 
-<dialog id="ket-qua"><h2></h2><dl></dl><div><button id="dua-lai" class="chinh">Đua lại</button><button id="kq-gara">Về gara</button></div></dialog>
+<dialog id="ket-qua"><h2></h2><p id="kq-sao" hidden></p><dl></dl><div><button id="kq-ke" class="chinh" hidden>Chặng tiếp</button><button id="dua-lai" class="chinh">Đua lại</button><button id="kq-gara">Về gara</button></div></dialog>
 
 <dialog id="hop-phong" aria-labelledby="tua-phong">
   <header><div><small>ĐUA CÙNG BẠN BÈ</small><h2 id="tua-phong">Phòng đua</h2></div><button id="dong-phong" type="button" aria-label="Đóng">✕</button></header>
@@ -162,6 +163,7 @@
 <script src="lib/map-tile.js"></script>
 <script src="mat-pho.js"></script>
 <script src="../ho-so.js"></script>
+<script src="../chien-dich.js"></script>
 <script src="gara.js?v=tam-dung-1"></script>
 <script src="noi.js"></script>
 <script src="xe.js"></script>
@@ -182,7 +184,8 @@
 <script src="xe-ma.js"></script>
 <script src="giao-hang.js"></script>
 <script src="../do-hoa.js"></script>
-<script src="game.js?v=hau-ky-1"></script>
+<script src="game.js?v=su-nghiep-1"></script>
+<script src="su-nghiep.js"></script>
 <script src="../may-chu-phong.js"></script>
 <script src="phong-config.js"></script>
 <script src="phong.js"></script>

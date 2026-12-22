@@ -1,15 +1,19 @@
-// Chiến dịch 3 sao và trang bị mở bằng sao, dùng chung cho Loạn chiến và Chiến sĩ. Sao và đồ đã lắp nằm trong hồ sơ (ho-so.js).
+// Chiến dịch 3 sao và trang bị mở bằng sao, dùng chung cho Loạn chiến và Chiến sĩ. Đua xe chỉ dùng bảng màn và cách chấm (sảnh riêng ở dua-xe/su-nghiep.js). Sao và đồ đã lắp nằm trong hồ sơ (ho-so.js).
 // Mỗi màn: đặt sẵn bản đồ, chế độ, độ khó…; sao 1 = thắng, sao 2 và 3 = hai điều kiện phụ. Qua một màn thì mở màn kế.
 (function (root) {
-  // Điều kiện phụ: [chữ, đạt chưa]. kq là kết quả trận: { thang, ha, chet, tg, trung, kk, dau, lo }.
+  // Điều kiện phụ: [chữ, đạt chưa]. kq là kết quả trận: { thang, ha, chet, tg, trung, kk, dau, lo }, Đua xe: { thang, hang, tg, nga, boc, toc }.
   const DK = {
-    ha: (n) => [`Hạ từ ${n} mục tiêu`, (k) => k.ha >= n], chet: (n) => [`Mất nhiều nhất ${n} xe`, (k) => k.chet <= n], tg: (n) => [`Xong trong ${n / 60} phút`, (k) => k.tg <= n],
+    ha: (n) => [`Hạ từ ${n} mục tiêu`, (k) => k.ha >= n], chet: (n) => [`Mất nhiều nhất ${n} xe`, (k) => k.chet <= n], tg: (n) => [`Xong trong ${n / 60 | 0} phút${n % 60 ? ` ${n % 60} giây` : ""}`, (k) => k.tg <= n],
     trung: (n) => [`Bắn trúng từ ${n}%`, (k) => k.trung >= n], kk: (n) => [`Gọi ${n} lượt không kích`, (k) => k.kk >= n], dau: (n) => [`Trúng đầu ${n} lính`, (k) => k.dau >= n],
+    nhat: () => ["Về nhất", (k) => k.hang === 1], nga: (n) => [n ? `Té nhiều nhất ${n} lần` : "Không té lần nào", (k) => k.nga <= n], boc: (n) => [`Bốc đầu liền ${n} giây`, (k) => k.boc >= n], toc: (n) => [`Chạm ${n} km/h`, (k) => k.toc >= n],
     lo: (n) => (n ? [`Bị phát hiện nhiều nhất ${n} lần`, (k) => k.lo <= n] : ["Không bị phát hiện lần nào", (k) => k.lo === 0]),
   };
   const MAY_BAY = ["plane_tk", "plane", "heli", "plane_ck", "plane_no"];
-  // [mã, tên, mô tả, thiết lập, hai điều kiện phụ, chỉ cho dùng (bỏ trống là tuỳ chọn)]
+  // [mã, tên, mô tả, thiết lập, hai điều kiện phụ, chỉ cho dùng (bỏ trống là tuỳ chọn; Đua xe: tên nhóm xe hoặc mã xe)]
   const lc = (bd, cd, kho, gio, tt) => ({ "ban-do": bd, "che-do": cd, kho, gio, tt }), cs = (bd, nv, kho, gio, tt) => ({ "ban-do": bd, nv, kho, gio, tt });
+  // Đua xe: nơi (mã khu, hoặc số mét đường thẳng), cảnh đường thẳng, trời, đường ướt, xe và tay nghề ba đối thủ
+  const dx = (noi, canh, troi, uot, doi, gioi) => ({ noi, canh, troi, uot, doi, gioi });
+  const VUA = ["zx25", "mt03", "r3", "ninja400", "cb500f"], GA_LON = ["sh350", "xmax"], SIEU = ["s1000rr", "zx10", "r1", "v4", "h2"];
   const MAN = {
     "loan-chien": [
       ["lc1", "Đổ bộ", "Quân ta vừa lên đảo. Phá Sở chỉ huy địch ở bờ bên kia.", lc("dao", "can-cu", 0, "ngay", "quang"), [["ha", 5], ["chet", 2]]],
@@ -35,12 +39,26 @@
       ["cs7", "Sương che lối", "Đêm sương dày: bạn khó thấy địch, địch cũng khó thấy bạn.", cs("dong", "tai-lieu", 1, "dem", "suong"), [["lo", 0], ["tg", 600]]],
       ["cs8", "Đánh giáp lá cà", "Chỉ được mang súng bắn gần. Áp sát mà đánh.", cs("doi", "pha", 1, "chieu", "quang"), [["ha", 8], ["tg", 900]], ["shotgun", "smg"]],
       ["cs9", "Ốc đảo giam người", "Cứu tù binh ngay dưới ánh đèn pha.", cs("cat", "cuu", 1, "dem", "quang"), [["lo", 1], ["ha", 5]]],
-      ["cs10", "Săn trong bão tuyết", "Gió mạnh, đạn dạt. Tính kỹ rồi hãy bóp cò.", cs("tuyet", "am-sat", 2, "ngay", "mua"), [["dau", 3], ["lo", 1]], ["sniper", "dmr", "rifle"]],
+      ["cs10", "Săn trong bão tuyết", "Gió mạnh, đạn dạt. Tính kỹ rồi hãy bóp cò.", cs("tuyet", "am-sat", 1, "ngay", "mua"), [["dau", 3], ["lo", 1]], ["sniper", "dmr", "rifle"]],
       ["cs11", "Đêm mưa phá trại", "Tiếng mưa át tiếng chân. Phá ba mục tiêu mà không ai hay.", cs("rung", "pha", 2, "dem", "mua"), [["lo", 0], ["tg", 900]]],
       ["cs12", "Chốt chặn cuối", "Năm đợt, địch tinh nhuệ. Không lùi một bước.", cs("doi", "thu", 2, "chieu", "quang"), [["dau", 10], ["trung", 30]]],
     ],
+    "dua-xe": [
+      ["dx1", "Vòng mở màn", "Chiều vắng quanh Bến Thành. Làm quen cua và phanh.", dx("sai-gon", "", "chieu", 0, ["dream", "wave", "sirius"], [0.74, 0.8, 0.86]), [["nhat", 0], ["nga", 2]], ["Xe số"]],
+      ["dx2", "Một cây số ven biển", "Đường thẳng tắp. Đề pa tốt là thắng.", dx(1000, "bien", "ngay", 0, ["scoopy", "vision", "lead"], [0.8, 0.88, 0.94]), [["nhat", 0], ["toc", 95]], ["Xe ga"]],
+      ["dx3", "Dọc sông Hàn", "Đường hẹp, cua liên tục. Phanh sớm hơn bạn nghĩ.", dx("da-nang", "", "chieu", 0, ["wave", "rsx", "future"], [0.78, 0.84, 0.9]), [["nhat", 0], ["nga", 1]], ["Xe số"]],
+      ["dx4", "Hai thì gào", "Xe hai thì trên đường sa mạc. Bốc đầu cho khán giả xem.", dx(1000, "sa-mac", "chieu", 0, ["rx135", "xipo", "yaz"], [0.86, 0.92, 0.97]), [["nhat", 0], ["boc", 5]], ["Xe 2 thì"]],
+      ["dx5", "Chợ sáng đông xe", "Bến Thành giờ sáng, phố đầy xe cộ. Lách cho khéo.", dx("sai-gon", "", "ngay", 0, ["winner", "ex150", "raider"], [0.66, 0.72, 0.78]), [["nhat", 0], ["nga", 1]], ["Côn tay"]],
+      ["dx6", "Hồ Gươm đêm", "Đêm Hà Nội vắng, chạy với đồng hồ.", dx("ha-noi", "", "dem", 0, ["ab125", "va125", "ab160"], [0.82, 0.88, 0.93]), [["nhat", 0], ["tg", 150]], ["Xe ga"]],
+      ["dx7", "Phố ướt", "Mưa ở Đà Nẵng. Phanh gấp là trượt bánh.", dx("da-nang", "", "chieu", 1, ["winner", "exciter", "satria"], [0.8, 0.86, 0.92]), [["nhat", 0], ["nga", 0]], ["Côn tay"]],
+      ["dx8", "Năm cây số", "Giữ ga dài trên cao tốc. Nhớ núp gió.", dx(5000, "cao-toc", "ngay", 0, ["mt03", "r3", "ninja400"], [0.9, 0.95, 0.99]), [["nhat", 0], ["toc", 165]], VUA],
+      ["dx9", "Tay ga hạng nặng", "Hai chiếc ga ba trăm phân khối so găng quanh Bến Thành.", dx("sai-gon", "", "dem", 0, ["xmax", "sh350", "sh350"], [0.8, 0.85, 0.9]), [["nhat", 0], ["tg", 205]], GA_LON],
+      ["dx10", "Hà Nội giờ cao điểm", "Mưa sáng, phố đông. Chậm mà chắc vẫn thắng.", dx("ha-noi", "", "ngay", 1, ["exciter", "winner", "raider"], [0.6, 0.66, 0.72]), [["nhat", 0], ["nga", 0]], ["Côn tay"]],
+      ["dx11", "Bay trên sa mạc", "Năm cây số cho những chiếc nhanh nhất.", dx(5000, "sa-mac", "chieu", 0, ["r1", "s1000rr", "v4"], [0.87, 0.9, 0.93]), [["nhat", 0], ["toc", 280]], SIEU],
+      ["dx12", "Vua phố Việt", "Đêm mưa, siêu mô tô, ba tay đua giỏi nhất. Chặng cuối.", dx("sai-gon", "", "dem", 1, ["zx10", "v4", "h2"], [0.8, 0.85, 0.9]), [["nhat", 0], ["nga", 0]], SIEU],
+    ],
   };
-  for (const g in MAN) MAN[g] = MAN[g].map(([id, ten, mo, dat, phu, chi], i) => ({ id, so: i + 1, ten, mo, dat, chi, dk: [["Thắng trận", (k) => !!k.thang], ...phu.map(([d, n]) => DK[d](n))] }));
+  for (const g in MAN) MAN[g] = MAN[g].map(([id, ten, mo, dat, phu, chi], i) => ({ id, so: i + 1, ten, mo, dat, chi, dk: [[g === "dua-xe" ? "Về trong hai người đầu" : "Thắng trận", (k) => !!k.thang], ...phu.map(([d, n]) => DK[d](n))] }));
 
   // Trang bị: mỗi ô chọn một món, món nào cũng được này mất kia. he: hệ số nhân, dat: gán thẳng, sao: tổng sao cần có.
   const DO = {

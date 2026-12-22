@@ -350,7 +350,7 @@
   }
   function spawnGuards() {
     guards = [];
-    boss = pow = docs = null; dot = null;
+    boss = pow = docs = null; dot = vien = null;
     if (mission === "thu") return taoDot();
     const bx = S.BASE.x, bz = S.BASE.z, P = (x, z) => V(bx + x, 0, bz + z);
     const towers = level === 0 ? [[-1, -1], [1, 1]] : [[-1, -1], [1, -1], [-1, 1], [1, 1]];
@@ -392,6 +392,7 @@
       group.add(dungNhom(docs.m), dungNhom(ban));
       addGuard(bx + 47, bz + 8, null, { post: true, yaw: yawOf(-1, 0.4) });
     }
+    if (level) { const dau = guards.length; quanDuPhong(level === 1 ? 3 : 5); vien = { ds: guards.slice(dau), t: 0 }; }
     if (night) for (const g of guards) if (g.tower) {
       const L = S.BEAM.len, geo = new T.ConeGeometry(L * Math.tan(S.BEAM.half), L, 24, 6, true).translate(0, -L / 2, 0), gp = geo.attributes.position, col = [];
       for (let i = 0; i < gp.count; i++) { const k = (1 + gp.getY(i) / L) ** 1.5; col.push(k, k * 0.95, k * 0.78); } // sáng ở đèn, tắt dần về cuối chùm
@@ -412,11 +413,30 @@
   const SO_DOT = 5, CUA = [[-80, 0, -1, 0], [17.5, 70, 0, 1], [-28, -70, 0, -1]];
   function taoDot() {
     dot = { so: 0, cho: 12 };
-    for (let i = 0; i < 12; i++) { const g = addGuard(S.BASE.x, S.BASE.z, [V(S.BASE.x, 0, S.BASE.z)]); g.alive = false; g.hp = 0; g.g.visible = false; g.lay = true; }
+    quanDuPhong(12);
+  }
+  function quanDuPhong(n) { // lính nằm sẵn, chưa hiện: hai máy online luôn có cùng số lính
+    for (let i = 0; i < n; i++) { const g = addGuard(S.BASE.x, S.BASE.z, [V(S.BASE.x, 0, S.BASE.z)]); g.alive = false; g.hp = 0; g.g.visible = false; g.lay = g.chuaRa = true; }
   }
   function goiDay(g, x, z) { // cho lính đã gục đứng dậy ở chỗ mới
-    Object.assign(g, { alive: true, hp: g.L.hp, stance: "dung", vong: null, nup: null, nupT: 0, queTay: false, queChan: false, lay: false, heldBy: null, meter: 1, state: "alert", t: 0, sees: false, marked: 0, nem: level ? 1 : 0, shootCd: 1, burst: 0, to: null });
+    Object.assign(g, { alive: true, hp: g.L.hp, stance: "dung", vong: null, nup: null, nupT: 0, queTay: false, queChan: false, lay: false, heldBy: null, chuaRa: false, meter: 1, state: "alert", t: 0, sees: false, marked: 0, nem: level ? 1 : 0, shootCd: 1, burst: 0, to: null });
     g.pos.set(x, S.height(x, z), z); g.g.visible = true;
+  }
+  // Bị phát hiện ở mức thường và khó: 25 giây sau có một tốp viện binh vào cổng xa bạn nhất. Mỗi trận một lần.
+  let vien = null;
+  function stepVien() {
+    if (!vien) return;
+    if (!vien.t) { if (alarm) { vien.t = now + 25; sayAll("Địch gọi viện binh! 25 giây nữa tới."); } return; }
+    if (now < vien.t) return;
+    const xa = ([ex, ez]) => Math.min(...actors().map((a) => Math.hypot(S.BASE.x + ex - a.pos.x, S.BASE.z + ez - a.pos.z))), [ex, ez, nx, nz] = [...CUA].sort((a, b) => xa(b) - xa(a))[0];
+    const noi = guards.find((g) => g.alive && g.state === "alert" && g.lastKnown)?.lastKnown || V(S.BASE.x, 0, S.BASE.z);
+    vien.ds.forEach((g, i) => vaoCua(g, ex, ez, nx, nz, 30 + i * 4, (i % 2 ? 1 : -1) * 4, noi.clone()));
+    sayAll(`${vien.ds.length} lính viện binh đã tới!`); siren(); vien = null;
+  }
+  function vaoCua(g, ex, ez, nx, nz, xa, ngang, toi) { // từ ngoài căn cứ chạy qua cổng rồi mới toả ra
+    goiDay(g, S.BASE.x + ex + nx * xa + nz * ngang, S.BASE.z + ez + nz * xa + nx * ngang);
+    g.yaw = yawOf(-nx, -nz); g.lastKnown = toi;
+    g.duong = [V(S.BASE.x + ex + nx * 5, 0, S.BASE.z + ez + nz * 5), V(S.BASE.x + ex - nx * 7, 0, S.BASE.z + ez - nz * 7)];
   }
   function stepDot(dt) {
     if (guards.some((g) => g.alive)) { if (guards.filter((g) => g.alive).length <= 3) for (const g of guards) if (g.alive) g.marked = now + 1; return; }
@@ -425,10 +445,8 @@
     dot.so++; dot.cho = 18; bodies = [];
     const n = Math.min(12, Math.round(2.5 + dot.so * 1.7) - (level ? 0 : 1) + (level > 1 ? 1 : 0));
     for (let i = 0; i < n; i++) {
-      const [ex, ez, nx, nz] = CUA[(i + dot.so) % 3], xa = 48 + Math.random() * 35, ngang = (Math.random() - 0.5) * 50, g = guards[i];
-      goiDay(g, S.BASE.x + ex + nx * xa + nz * ngang, S.BASE.z + ez + nz * xa + nx * ngang);
-      g.yaw = yawOf(-nx, -nz); g.lastKnown = V(S.BASE.x + (Math.random() - 0.5) * 50, 0, S.BASE.z + (Math.random() - 0.5) * 40);
-      g.duong = [V(S.BASE.x + ex + nx * 5, 0, S.BASE.z + ez + nz * 5), V(S.BASE.x + ex - nx * 7, 0, S.BASE.z + ez - nz * 7)];
+      const [ex, ez, nx, nz] = CUA[(i + dot.so) % 3], xa = 48 + Math.random() * 35, ngang = (Math.random() - 0.5) * 50;
+      vaoCua(guards[i], ex, ez, nx, nz, xa, ngang, V(S.BASE.x + (Math.random() - 0.5) * 50, 0, S.BASE.z + (Math.random() - 0.5) * 40));
     }
     sayAll(`Đợt ${dot.so}/${SO_DOT}: ${n} lính đang tràn vào!`); siren();
     cast(["dan"]); tiepTe();
@@ -1038,7 +1056,7 @@
   }
   // Chỉ chủ phòng (hoặc khi chơi một mình) chạy phần này.
   function stepMission(dt) {
-    if (dot) stepDot(dt);
+    if (dot) stepDot(dt); else stepVien();
     for (const a of [P, ...mates.values()]) {
       if (!a.drag) continue;
       if (a.hp <= 0) { dropBody(a); continue; }
@@ -1213,7 +1231,7 @@
       const g = guards[i];
       g.to = { pos: V(x, y, z), yaw };
       g.state = STATE[st]; g.meter = meter; g.speed = speed; g.queTay = !!(que & 1); g.queChan = !!(que & 2); g.stance = que & 4 ? "ngoi" : "dung";
-      if (!alive) g.alive = false; else if (!g.alive && dot) goiDay(g, x, z); // đợt phản công mới: lính đứng dậy ở chỗ mới
+      if (!alive) g.alive = false; else if (!g.alive && (dot || g.chuaRa)) goiDay(g, x, z); // đợt phản công mới, viện binh: lính đứng dậy ở chỗ mới
     });
     const seen = new Set();
     for (const [id, x, y, z, yaw, st, mv, hp, drag, o, s, w] of m.pl) {
