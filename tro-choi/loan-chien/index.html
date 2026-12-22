@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0b5fa8">
 <title>Loạn chiến</title>
-<meta name="description" content="Loạn chiến: lái xe tăng, máy bay, tàu ngầm hoặc pháo binh đánh chiếm căn cứ địch trên đảo, chơi 3D ngay trên trình duyệt.">
+<meta name="description" content="Loạn chiến: lái xe tăng hoặc máy bay đánh chiếm căn cứ địch trên đảo, đấu với máy hoặc mở phòng chơi cùng bạn bè, 3D ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -39,19 +39,38 @@
   <div class="hop">
     <h1>Loạn chiến</h1>
     <p class="mo" id="chon-mo">Chọn phương tiện, cùng quân ta phá <b>Sở chỉ huy</b> của địch ở đầu kia hòn đảo.</p>
+    <div class="nhom-tab" role="tablist"><button type="button" data-loai="dat" aria-pressed="true">Xe tăng</button><button type="button" data-loai="bay" aria-pressed="false">Máy bay</button></div>
     <div id="loai"></div>
-    <label class="kho">Độ khó
-      <select id="kho">
-        <option value="0">Dễ</option>
-        <option value="1" selected>Thường</option>
-        <option value="2">Khó</option>
-      </select>
-    </label>
-    <button id="vao" class="chinh" type="button">Vào trận</button>
+    <div class="hang-chon">
+      <label class="kho" id="kho-o">Độ khó
+        <select id="kho">
+          <option value="0">Dễ</option>
+          <option value="1" selected>Thường</option>
+          <option value="2">Khó</option>
+        </select>
+      </label>
+      <label class="kho" id="bd-o">Bản đồ
+        <select id="ban-do"></select>
+      </label>
+      <label class="kho" id="phe-o" hidden>Phe
+        <select id="phe">
+          <option value="0">Xanh</option>
+          <option value="1">Đỏ</option>
+        </select>
+      </label>
+    </div>
+    <p id="bd-mo" class="bd-mo"></p>
+    <p id="phong-tin" class="phong-tin" hidden></p>
+    <button id="vao" class="chinh" type="button">Đấu với máy</button>
+    <div id="online" class="online">
+      <button id="tao" type="button">Tạo phòng</button>
+      <input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng">
+      <button id="vao-phong" type="button">Vào phòng</button>
+    </div>
     <details>
       <summary>Cách điều khiển</summary>
-      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space thả bom. Tàu ngầm: C hoặc chuột phải để lặn/nổi (đang lặn thì không ai bắn trúng nhưng không bắn được). Esc để tạm dừng.</p>
-      <p><b>Điện thoại:</b> cần điều khiển bên trái để đi, vuốt nửa phải màn hình để nhắm, nút BẮN và nút phụ (Bom/Lặn) ở góc phải. Xoay ngang máy để dễ chơi.</p>
+      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space bắn vũ khí phụ (tên lửa hoặc bom). Esc để mở bảng chọn.</p>
+      <p><b>Điện thoại:</b> cần điều khiển bên trái để đi, vuốt nửa phải màn hình để nhắm, nút BẮN và nút phụ (tên lửa/bom) ở góc phải. Xoay ngang máy để dễ chơi.</p>
     </details>
     <a class="ve" href="../../index.html#game">← Về trang chủ</a>
   </div>
@@ -66,6 +85,7 @@
   </div>
 </div>
 
+<script src="../may-chu-phong.js"></script>
 <script src="../dua-xe/lib/three.js"></script>
 <script src="sim.js"></script>
 <script src="game.js"></script>

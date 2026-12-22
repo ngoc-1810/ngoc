@@ -23,7 +23,7 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
   httpServer.on('upgrade',(req,socket,head)=>{
     const origin=req.headers.origin;
     if(!allow.has(origin))return reject(socket,'403 Forbidden');
-    if(gameUpgrade && ['/', '/co-chien/ws', '/ban/ws'].includes(req.url))return gameUpgrade(req,socket,head);
+    if(gameUpgrade && ['/', '/co-chien/ws', '/ban/ws', '/loan-chien/ws'].includes(req.url))return gameUpgrade(req,socket,head);
     if(req.url!=='/ws')return reject(socket,'404 Not Found');
     const ip=req.socket.remoteAddress||'?';
     if(peers.size>=400||(remotes.get(ip)||0)>=96)return reject(socket,'503 Service Unavailable');

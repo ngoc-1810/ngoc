@@ -2,31 +2,58 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const S = require("./sim.js");
 
-test("Loạn chiến: hai căn cứ trên cạn, biển sát bờ bắc cho tàu ngầm", () => {
-  for (const x of [-S.BASE_X, S.BASE_X]) {
-    assert.ok(S.height(x, S.BASE_Z) > 5, "căn cứ trên cạn");
-    assert.ok(S.height(x, -165) < -3, "biển trước căn cứ đủ sâu");
+// Lưới 10 m: xe đi được nếu ô trên cạn và không dốc quá 1.6 (tức ~58°).
+function groundPath(fromX, toX) {
+  const step = 10, key = (i, j) => i * 1000 + j, start = [Math.round(fromX / step), 0], goal = Math.round(toX / step);
+  const seen = new Set([key(...start)]), queue = [start];
+  while (queue.length) {
+    const [i, j] = queue.shift();
+    if (i === goal && j === 0) return true;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const a = i + di, b = j + dj, k = key(a, b);
+      if (seen.has(k) || Math.abs(b) > 50 || Math.abs(a) > 90) continue;
+      const h0 = S.height(i * step, j * step), h1 = S.height(a * step, b * step);
+      if (h1 < 0.8 || Math.abs(h1 - h0) / step > 1.6) continue;
+      seen.add(k);
+      queue.push([a, b]);
+    }
   }
-  assert.ok(S.height(0, 0) > 20, "giữa đảo có đồi");
-  assert.ok(S.height(500, 0) < 0, "ngoài đảo là biển");
+  return false;
+}
+
+test("Loạn chiến: mọi bản đồ có 2 căn cứ trên cạn, xe tăng đi được từ căn cứ này sang căn cứ kia", () => {
+  for (const id of Object.keys(S.MAPS)) {
+    S.setMap(id);
+    for (const x of [-S.BASE_X, S.BASE_X]) assert.ok(S.height(x, S.BASE_Z) > 5, id + ": căn cứ trên cạn");
+    assert.ok(S.height(960, 0) < 0, id + ": ngoài đảo là biển");
+    assert.ok(groundPath(-S.BASE_X + 60, S.BASE_X - 60), id + ": có đường bộ giữa 2 căn cứ");
+  }
+  S.setMap("dao");
+  assert.ok(S.height(0, 0) > 60, "đảo núi: giữa đảo là núi");
+  S.setMap("dong");
+  const riverMin = (z) => Math.min(...Array.from({ length: 40 }, (_, i) => S.height(-80 + i * 4, z)));
+  assert.ok(riverMin(100) < 0 && riverMin(0) > 0, "đồng bằng: sông giữa, có khúc cạn");
+  S.setMap("dao");
 });
 
-test("Loạn chiến: góc bắn tính ra đúng điểm rơi (thấp cho xe tăng, cầu vồng cho pháo)", () => {
-  for (const [u, d, high] of [["tank", 250, false], ["arty", 500, true]]) {
-    const w = S.UNITS[u].weapon, a = S.aimAngle(d, 0, w.v, w.g, high);
+test("Loạn chiến: góc bắn tính ra đúng điểm rơi", () => {
+  for (const [u, d] of [["tank", 250], ["tank_nang", 300]]) {
+    const w = S.UNITS[u].weapon, a = S.aimAngle(d, 0, w.v, w.g, false);
     const p = { x: 0, y: 0.01, z: 0, vx: Math.cos(a) * w.v, vy: Math.sin(a) * w.v, vz: 0, g: w.g };
     while (p.y > 0) { p.vy -= p.g * 0.002; p.x += p.vx * 0.002; p.y += p.vy * 0.002; }
     assert.ok(Math.abs(p.x - d) < 3, `${u}: rơi ở ${p.x.toFixed(1)} thay vì ${d}`);
-    assert.equal(a > Math.PI / 4, high);
   }
-});
-
-test("Loạn chiến: ngư lôi đụng bờ thì nổ, sát thương nổ giảm theo khoảng cách", () => {
-  const t = { kind: "torpedo", x: S.BASE_X, y: -0.4, z: -170, vx: 0, vy: 0, vz: 42, g: 0 };
-  let n = 0;
-  while (!S.stepShot(t, 0.05) && n++ < 400);
-  assert.ok(t.z > -140 && t.z < -120, "nổ ở bờ: z = " + t.z.toFixed(1));
-  assert.ok(Math.abs(S.BASE_Z - 18 - t.z) < S.UNITS.sub.weapon.r, "Sở chỉ huy sát bờ nằm trong tầm nổ");
   assert.ok(S.blast(100, 10, 0) > S.blast(100, 10, 8));
   assert.equal(S.blast(100, 10, 11), 0);
+});
+
+test("Loạn chiến: điểm trúng — giáp trước chặn, đuôi/hông yếu, kho đạn chết ngay, đứt xích", () => {
+  const front = S.hitZone("tank_nang", "shell", 4, 0, 2, -100, 100, 0.9);
+  const rear = S.hitZone("tank_nang", "shell", -4, 0, 2, 100, 100, 0.9);
+  assert.ok(front.mult < 0.5 && rear.mult > 1, "giáp trước dày, đuôi yếu");
+  assert.equal(S.hitZone("tank", "shell", 0, 2, 3.2, 0, 100, 0.01).kill, true, "trúng tháp có thể nổ kho đạn");
+  assert.equal(S.hitZone("tank", "shell", 0, 2, 0.8, 0, 100, 0.9).eff, "xich", "trúng thấp bên hông đứt xích");
+  assert.ok(S.hitZone("tank_nang", "gun", 0, 2, 2, 0, 100, 0.5).mult < 0.1, "súng máy không làm gì được xe tăng nặng");
+  assert.equal(S.hitZone("plane", "gun", 0, 5, 0, 0, 100, 0.001).kill, true, "gãy cánh");
+  assert.equal(S.hitZone("plane", "gun", 0, 5, 0, 0, 100, 0.5).kill, undefined);
 });

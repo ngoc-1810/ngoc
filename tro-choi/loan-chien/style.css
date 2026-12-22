@@ -65,3 +65,21 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #loai small { display: none; }
   #map { width: 140px; height: 87px; }
 }
+
+.nhom-tab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; padding: 4px; border-radius: 99px; background: #e6f2fb; }
+.nhom-tab button { min-height: 38px; border: 0; border-radius: 99px; background: transparent; color: #0c2a43; font-weight: 700; cursor: pointer; }
+.nhom-tab button[aria-pressed="true"] { background: #0877b5; color: #fff; }
+#loai { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.hang-chon { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.online { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; margin-top: 10px; }
+.online button, .online input { min-height: 44px; padding: 0 14px; border: 1px solid #b9d7ee; border-radius: 12px; background: #fff; color: #0c2a43; font-weight: 700; }
+.online input { min-width: 0; font-weight: 600; letter-spacing: .1em; }
+.online button { cursor: pointer; }
+.phong-tin { margin: 0 0 10px; padding: 8px 10px; border-radius: 12px; background: #fff7dd; color: #6a4a00; font-weight: 600; }
+.phong-tin b { font-size: 1.15rem; letter-spacing: .12em; user-select: text; -webkit-user-select: text; }
+#me .ten-nguoi { font-size: .75rem; opacity: .8; }
+.bd-mo { margin: 4px 0 10px; font-size: .85rem; color: #4a6378; }
+#loai { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+#loai button { padding: 9px 8px; }
+#loai .icon { font-size: 1.25rem; }
+#loai button b { font-size: .95rem; }

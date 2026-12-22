@@ -1,4 +1,5 @@
 import {table} from './tables.mjs';
+import { upgradeLoanChien } from './loan-chien.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, rmSync, writeFileSync } from 'node:fs';
@@ -76,6 +77,7 @@ setInterval(() => {
 }, 20_000);
 
 export function upgradeGame(req, socket, head) {
+  if (req.url === '/loan-chien/ws') return upgradeLoanChien(req, socket, head);
   wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
 }
 
