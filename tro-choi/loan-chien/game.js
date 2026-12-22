@@ -916,6 +916,7 @@
 
   // ---------- Online ----------
   const SERVER = window.NGOC_ROOM_SERVER ? window.NGOC_ROOM_SERVER + "/loan-chien/ws" : "";
+  let mic = null; // lọc tin của mic (../mic.js)
   let net = null, newShots = [], events = [], snapT = 0, meT = 0;
   const netSend = (m) => net?.ws.readyState === 1 && net.ws.send(JSON.stringify(m));
   function connect(join) {
@@ -934,12 +935,13 @@
         clearTimeout(timeout);
         net = { ws, host: m.host, id: m.id, code: m.code, peers: new Map(), ghosts: new Map(), gen: -1 };
         myTeam = team;
+        mic = window.Mic.phongChu({ id: m.id, host: m.host, doi: team, gui: netSend });
         openPick(false);
         info.innerHTML = m.host ? `Mã phòng: <b>${m.code}</b> · gửi mã này cho bạn bè (tối đa 8 người)` : `Đã vào phòng <b>${m.code}</b>. Chờ chủ phòng bắt đầu trận…`;
         $("vao").disabled = !m.host;
         return;
       }
-      if (!net) return;
+      if (!net || mic(m)) return;
       if (net.host) hostReceive(m); else guestReceive(m);
     };
     ws.onclose = () => { clearTimeout(timeout); if (net && net.ws === ws) leaveRoom("Mất kết nối với máy chủ phòng."); else if (info.textContent === CHO) info.textContent = "Không vào được máy chủ phòng. Kiểm tra mạng rồi bấm lại nhé."; };

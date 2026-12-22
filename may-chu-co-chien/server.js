@@ -15,7 +15,7 @@ export const server = http.createServer(async (req, res) => {
   const name = req.url.split('?')[0].slice(1) || 'index.html';
   if (name === 'ban') return res.writeHead(302, {location: '/ban/'}).end();
   if ([
-    'sanh.css', 'sanh.js', 'ho-so.css', 'ho-so.js', 'ban/', 'ban/index.html', 'ban/style.css', 'ban/khung.css', 'ban/sanh-ban.css', 'ban/tuy-chinh.mjs', 'ban/xuc-xac.mjs', 'ban/ui.mjs', 'ban/rules.mjs',
+    'sanh.css', 'sanh.js', 'mic.css', 'mic.js', 'ho-so.css', 'ho-so.js', 'ban/', 'ban/index.html', 'ban/style.css', 'ban/khung.css', 'ban/sanh-ban.css', 'ban/tuy-chinh.mjs', 'ban/xuc-xac.mjs', 'ban/ui.mjs', 'ban/rules.mjs',
     'ban/chess.mjs', 'ban/chess.LICENSE.txt', 'ban/quan-co-vua.mjs', 'ban/ban-co-tuong.svg',
     'ban/ngua.mjs', 'ban/ngua-ui.mjs', 'ban/ngua.css', 'ban/jungle.css', 'ban/jungle-pieces.mjs',
     'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/co-the.mjs', 'ban/engine.mjs', 'ban/sw-coi.js',
@@ -58,7 +58,7 @@ store.write = (code, kind, data) => {
   }
 };
 
-const wss = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: true });
+const wss = new WebSocketServer({ noServer: true, maxPayload: 8192, perMessageDeflate: true });
 wss.on('connection', (ws, req) => {
   ws.alive = true;
   ws.on('pong', () => { ws.alive = true; });

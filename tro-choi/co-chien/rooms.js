@@ -95,6 +95,12 @@ function say(room, seat, m) {
   for (const s of room.seats) if (!m.team || s.team === seat.team) send(s.ws, { k: 'say', from, name: seat.name, text: line, team: !!m.team });
 }
 
+// Mic: chuyển lời chào nối tiếng (WebRTC) cho đúng một đồng đội.
+function mic(room, seat, m) {
+  const from = room.seats.indexOf(seat), team = i => (room.game?.players ?? room.seats)[i]?.team;
+  if (whole(m.to, room.seats.length) && m.to !== from && team(m.to) === team(from)) send(room.seats[m.to].ws, { k: 'mic', from, d: m.d });
+}
+
 function play(room, seat, m) {
   const { game } = room, p = room.seats.indexOf(seat);
   if (room.replay) { if (m.c === 'speed' && [0, 1, 2, 4, 8].includes(m.n)) room.speed = m.n; return; }
@@ -134,6 +140,7 @@ export function welcome(ws) {
     if (seat) {
       if (seat.ws !== ws || !room.seats.includes(seat)) return;
       if (m.c === 'say') say(room, seat, m);
+      else if (m.c === 'mic') mic(room, seat, m);
       else if (room.game) play(room, seat, m);
       else arrange(room, seat, m);
       return;
@@ -216,4 +223,4 @@ setInterval(() => {
       rooms.delete(code);
     }
   }
-}, TICK * 1000);
+}, TICK * 1000).unref?.();

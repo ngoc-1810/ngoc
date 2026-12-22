@@ -185,6 +185,7 @@
   .s-kho .s-anh, .s-kho .s-anh img { height: 38px; } .s-kho .s-anh svg { width: 25px; height: 25px; } .s-kho .s-anh svg[viewBox="0 0 64 56"] { width: 42px; height: 37px; } .s-kho b { font-size: .86rem; } .s-kho .s-nen b { font-size: 1rem; }
   .s-kho small { display: none; } .s-kho i { top: 3px; right: 3px; font-size: .6rem; padding: 0 5px; }
   .s-do { height: 40px; margin-top: 7px; padding: 0 10px; font-size: .78rem; }
+  .sanh:not(.dung):has(#phong-tin:not([hidden])) :is(.s-noi, #s-mo, .hs-nut) { display: none !important; } /* có dòng mã phòng thì nhường chỗ */
   .s-vao { gap: 5px; } .s-noi { font-size: .76rem; } .s-noi svg { width: 16px; height: 16px; }
   .sanh .chinh { min-height: 50px; font-size: 1.35rem; } .phong-tin { padding: 6px 10px; font-size: .76rem; } .phong-tin b { font-size: 1.2rem; }
   .s-khi-dung h2 { margin: 0; font-size: 1.6rem; } .sanh.dung .s-vao { width: min(520px, 100%); } 

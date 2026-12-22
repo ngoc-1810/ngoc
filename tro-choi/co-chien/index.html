@@ -7,6 +7,7 @@
   <link rel="icon" href="../../anh/logo/logo.svg">
   <link rel="stylesheet" href="../sanh.css">
   <link rel="stylesheet" href="../ho-so.css">
+  <link rel="stylesheet" href="../mic.css">
   <link rel="stylesheet" href="style.css?v=sanh-1">
   <link rel="stylesheet" href="cay-cong-nghe.css">
   <script src="../ngon-ngu.js" defer></script>
@@ -35,6 +36,7 @@
       <option value="4">4.0×</option>
       <option value="5">5.0×</option>
     </select>
+    <button type="button" data-mic hidden></button>
     <button id="pause">Tạm dừng</button>
     <button id="mo-cai-dat" title="Cài đặt" aria-label="Cài đặt">⚙</button>
     <div id="speed" hidden><button data-n="0">Dừng</button><button data-n="1">1×</button><button data-n="2">2×</button><button data-n="4">4×</button><button data-n="8">8×</button></div>
@@ -43,6 +45,7 @@
   <form id="chat" hidden>
     <input id="line" maxlength="120" autocomplete="off" placeholder="Nhắn tin (Enter)" aria-label="Tin nhắn">
     <label><input id="only" type="checkbox"> chỉ đội</label>
+    <button type="button" data-mic hidden></button>
   </form>
 
   <p id="banner" role="status" hidden></p>
@@ -231,12 +234,13 @@
   </dialog>
 
   <script src="../sanh.js"></script>
+  <script src="../mic.js"></script>
   <script src="../ho-so.js"></script>
   <script src="cay-cong-nghe.js"></script>
   <script>
     const game = document.createElement('script');
     if (location.protocol === 'file:') game.src = 'mot-file.js';
-    else { game.type = 'module'; game.src = 'client.js?v=sanh-1'; }
+    else { game.type = 'module'; game.src = 'client.js?v=mic-1'; }
     document.body.append(game);
   </script>
 </body>

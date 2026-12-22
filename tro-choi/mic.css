@@ -1,0 +1,13 @@
+/* Nút mic và dòng báo ai đang nói (mic.js) */
+[data-mic][hidden] { display: none; }
+[data-mic] svg { width: 1.35em; height: 1.35em; flex: none; vertical-align: middle; }
+[data-mic][aria-pressed="true"] .gach { display: none; }
+[data-mic][aria-pressed="false"] svg { opacity: .8; }
+#mic-noi { position: fixed; z-index: 60; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 62px); translate: -50% 0; max-width: min(88vw, 440px); padding: 6px 14px; border-radius: 14px; background: rgb(8 14 20 / .82); color: #fff; font: 600 .86rem/1.35 "Be Vietnam Pro", system-ui, sans-serif; text-align: center; pointer-events: none; }
+#mic-noi:empty { display: none; }
+.s-goc [data-mic][aria-pressed="true"] { background: #1f9d55; }
+/* Nút tròn trong trận */
+#mic { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 50px); width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff; font-size: 16px; pointer-events: auto; cursor: pointer; }
+#mic[hidden] { display: none; }
+#mic[aria-pressed="true"] { background: #1f9d55; }
+@media (pointer: coarse) { #mic { bottom: auto; top: var(--tren); left: calc(var(--trai) + 50px); } #hud:has(#mic:not([hidden])) #log { margin-left: 50px; } }

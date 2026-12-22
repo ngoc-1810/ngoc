@@ -8,6 +8,7 @@
 <meta name="description" content="Chiến sĩ: hoá thân thành đặc công lẻn vào căn cứ địch, chọn súng trường hoặc súng tỉa, áo nguỵ trang, dao, lựu đạn, bom C4. Game 3D chơi ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../cam-ung.css">
+<link rel="stylesheet" href="../mic.css">
 <link rel="stylesheet" href="../sanh.css">
 <link rel="stylesheet" href="../ho-so.css">
 <link rel="stylesheet" href="style.css">
@@ -30,6 +31,7 @@
   <div id="vu-khi"><b id="vk-ten"></b><span id="vk-dan"></span><small id="vk-do"></small></div>
   <button id="goi-y" type="button" hidden></button>
   <button id="thoat" type="button" aria-label="Tạm dừng">❚❚</button>
+  <button id="mic" type="button" data-mic hidden></button>
 </div>
 
 <div id="touch" hidden>
@@ -60,6 +62,7 @@
   </nav>
   <div class="s-goc">
     <button id="mo-mang" class="s-nut" type="button" data-s="ban" data-mo="choi-mang"><span>Chơi cùng bạn</span></button>
+    <button class="s-nut" type="button" data-mic hidden><span></span></button>
     <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan" aria-label="Cách chơi"></button>
     <button class="s-nut" type="button" data-s="cai" data-mo="cai-dat" aria-label="Cài đặt"></button>
   </div>
@@ -161,6 +164,7 @@
         <dt><kbd>Q</kbd><kbd>H</kbd></dt><dd>Ném lựu đạn nhanh, băng bó nhanh</dd>
         <dt><kbd>F</kbd><kbd>G</kbd></dt><dd>Đặt C4, kích nổ</dd>
         <dt><kbd>N</kbd></dt><dd>Kính nhìn đêm</dd>
+        <dt><kbd>B</kbd></dt><dd>Bật, tắt mic nói với đồng đội khi chơi online</dd>
         <dt><kbd>Esc</kbd></dt><dd>Tạm dừng</dd>
       </dl>
     </div>
@@ -195,6 +199,7 @@
 <script src="../may-chu-phong.js"></script>
 <script src="../nhe-may.js"></script>
 <script src="../cam-ung.js"></script>
+<script src="../mic.js"></script>
 <script src="../tieng.js"></script>
 <script src="../sanh.js"></script>
 <script src="../ho-so.js"></script>

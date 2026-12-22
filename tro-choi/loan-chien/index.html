@@ -8,6 +8,7 @@
 <meta name="description" content="Loạn chiến: lái xe tăng hoặc máy bay đánh chiếm căn cứ địch trên đảo, đấu với máy hoặc mở phòng chơi cùng bạn bè, 3D ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../cam-ung.css">
+<link rel="stylesheet" href="../mic.css">
 <link rel="stylesheet" href="../sanh.css">
 <link rel="stylesheet" href="../ho-so.css">
 <link rel="stylesheet" href="style.css">
@@ -33,6 +34,7 @@
     <small id="me-phu"></small>
   </div>
   <button id="thoat" type="button" aria-label="Tạm dừng">❚❚</button>
+  <button id="mic" type="button" data-mic hidden></button>
 </div>
 
 <div id="touch" hidden>
@@ -60,6 +62,7 @@
   </nav>
   <div class="s-goc">
     <button id="mo-mang" class="s-nut" type="button" data-s="ban" data-mo="choi-mang"><span>Chơi cùng bạn</span></button>
+    <button class="s-nut" type="button" data-mic hidden><span></span></button>
     <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan" aria-label="Cách chơi"></button>
     <button class="s-nut" type="button" data-s="cai" data-mo="cai-dat" aria-label="Cài đặt"></button>
   </div>
@@ -158,6 +161,7 @@
         <dt><kbd>R</kbd></dt><dd>Sửa xe, phải đứng yên 4 giây</dd>
         <dt><kbd>G</kbd></dt><dd>Phun khói che mắt địch</dd>
         <dt><kbd>T</kbd></dt><dd>Gọi không kích vào chỗ đang ngắm. Cứ hạ 3 mục tiêu được 1 lượt</dd>
+        <dt><kbd>B</kbd></dt><dd>Bật, tắt mic nói với đồng đội khi chơi online</dd>
         <dt><kbd>Esc</kbd></dt><dd>Tạm dừng, đổi phương tiện</dd>
       </dl>
       <h3>Máy bay</h3>
@@ -192,6 +196,7 @@
 <script src="../tieng.js"></script>
 <script src="sim.js"></script>
 <script src="../cam-ung.js"></script>
+<script src="../mic.js"></script>
 <script src="../sanh.js"></script>
 <script src="../ho-so.js"></script>
 <script src="../chien-dich.js"></script>

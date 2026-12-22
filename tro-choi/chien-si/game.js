@@ -1005,6 +1005,7 @@
   // Dùng chung máy chủ chuyển tin của Loạn chiến; tin "hi" có g = "cs" để không lẫn phòng hai game.
   const SERVER = window.NGOC_ROOM_SERVER ? window.NGOC_ROOM_SERVER + "/loan-chien/ws" : "";
   const ST = ["dung", "ngoi", "nam"], MV = ["dung", "cham", "di", "chay"], STATE = ["patrol", "suspicious", "alert", "search"];
+  let mic = null; // lọc tin của mic (../mic.js)
   let net = null, vang = [], snapT = 0, meT = 0, nvg = false;
   const n1 = (v) => +v.toFixed(2), xyz = (p) => [n1(p.x), n1(p.y), n1(p.z)];
   const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
@@ -1028,6 +1029,7 @@
       if (m.t === "room") {
         clearTimeout(timeout);
         net = { ws, host: m.host, id: m.id, code: m.code, cfg: null, ok: false };
+        mic = window.Mic.phongChu({ id: m.id, host: m.host, doi: 0, gui: netSend });
         info.innerHTML = m.host ? `Mã phòng: <b></b> · gửi mã này cho bạn bè (tối đa 4 người)` : `Đã vào phòng <b></b>. Chọn súng, áo rồi chờ chủ phòng bắt đầu…`;
         info.querySelector("b").textContent = m.code;
         if (!m.host) {
@@ -1037,7 +1039,7 @@
         openPick(false);
         return;
       }
-      if (!net) return;
+      if (!net || mic(m)) return;
       if (net.host) hostReceive(m); else guestReceive(m);
     };
     ws.onclose = () => { clearTimeout(timeout); if (net) leaveRoom("Mất kết nối với máy chủ phòng."); else if (info.textContent === CHO) info.textContent = "Không vào được máy chủ phòng. Kiểm tra mạng rồi bấm lại nhé."; };

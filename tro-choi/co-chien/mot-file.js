@@ -1572,6 +1572,12 @@ function say(room, seat, m) {
   for (const s of room.seats) if (!m.team || s.team === seat.team) send(s.ws, { k: 'say', from, name: seat.name, text: line, team: !!m.team });
 }
 
+// Mic: chuyển lời chào nối tiếng (WebRTC) cho đúng một đồng đội.
+function mic(room, seat, m) {
+  const from = room.seats.indexOf(seat), team = i => (room.game?.players ?? room.seats)[i]?.team;
+  if (whole(m.to, room.seats.length) && m.to !== from && team(m.to) === team(from)) send(room.seats[m.to].ws, { k: 'mic', from, d: m.d });
+}
+
 function play(room, seat, m) {
   const { game } = room, p = room.seats.indexOf(seat);
   if (room.replay) { if (m.c === 'speed' && [0, 1, 2, 4, 8].includes(m.n)) room.speed = m.n; return; }
@@ -1611,6 +1617,7 @@ function welcome(ws) {
     if (seat) {
       if (seat.ws !== ws || !room.seats.includes(seat)) return;
       if (m.c === 'say') say(room, seat, m);
+      else if (m.c === 'mic') mic(room, seat, m);
       else if (room.game) play(room, seat, m);
       else arrange(room, seat, m);
       return;
@@ -1693,7 +1700,7 @@ setInterval(() => {
       rooms.delete(code);
     }
   }
-}, TICK * 1000);
+}, TICK * 1000).unref?.();
 return { store, welcome };
 })();
 const __cc_art = (() => {
@@ -3001,6 +3008,7 @@ async function connect(hello) {
   };
 }
 
+const dongDoi = lai => window.Mic?.ds(players.flatMap((p, i) => (i !== me && p.ai === undefined && p.team === players[me]?.team ? [i] : [])), lai);
 const ON = {
   room(m) {
     if (local && !location.hash) send({ c: 'ai', level: 0 }); // a new match against computers needs one
@@ -3010,14 +3018,17 @@ const ON = {
     $('room-number').hidden = $('invite').hidden = local;
     $('room-code').textContent = room;
     $('link').value = location.href;
+    if (!local) window.Mic?.vaoPhong({ gui: (to, d) => send({ c: 'mic', to, d }), ten: i => players[i]?.name });
     $('start').hidden = true;
     $('chat').hidden = local; // chơi với máy thì không cần ô nhắn tin
     banner('');
   },
   lobby(m) {
     $('wait').hidden = false;
+    const doiCho = m.seats.length < players.length || m.i !== me; // có người rời thì số ghế dồn lại
     me = m.i;
     players = m.seats;
+    dongDoi(doiCho);
     const pick = (table, v, data, off) => `<select ${data} ${off ? 'disabled' : ''}>${Object.entries(table).map(([k, d]) => `<option value="${k}" ${k === String(v) ? 'selected' : ''}>${d.name ?? d}</option>`).join('')}</select>`;
     const teams = Array.from({ length: SEATS }, (_, i) => 'Đội ' + (i + 1));
     $('seats').innerHTML = m.seats.map((s, i) => {
@@ -3040,12 +3051,14 @@ const ON = {
     if (m.from >= 0) note.style.color = `color-mix(in srgb, ${TEAM[m.from]} 55%, white)`;
     SOUND.pick();
   },
+  mic(m) { window.Mic?.nhan(m.from, m.d); },
   hold(m) { banner(m.wait.length ? 'Đang chờ: ' + m.wait.join(', ') : 'Đang tạm dừng'); },
   start(m) {
     for (const pool of [units, blds, res]) pool.clear();
     setSize(m.size);
     me = m.p;
     players = m.players;
+    if (!local) dongDoi();
     who = []; mau = []; mauAt = 0; mauBuoc = 5000;
     water.fill(0);
     for (let i = 0; i < N * N; i++) water[i] = +m.water[i];
