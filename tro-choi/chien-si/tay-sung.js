@@ -22,13 +22,14 @@ window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
   // Cần thao tác sau mỗi phát: súng tỉa kéo khoá, súng hoa cải kéo ốp.
   const LEN = { sniper: [0.28, 1.0], shotgun: [0.2, 0.62] };
 
-  function doiSung(w, mau, mau2) {
+  function doiSung(w, mau, mau2, tb) { // tb: phụ kiện đang lắp (chien-dich.js), chỉ súng chính mới có
     khung.clear(); ten = w;
     sung = new T.Group(); sung.name = "gun";
     const than = hinh.sungRoi(w, window.HoSo?.son()); R = hinh.tay(w, mau, mau2, "Right"); L = hinh.tay(w, mau, mau2, "Left");
     bang = than.getObjectByName("bang"); bom = than.getObjectByName("bom"); khoa = than.getObjectByName("khoa");
     if (w === "knife") { than.rotation.set(0.75, 0.5, -0.25); than.scale.setScalar(1.45); than.position.set(-0.005, 0.012, -0.01); } // dựng lưỡi lên cho thấy rõ, để thẳng thì nắm tay che mất
     sung.add(than, R); if (L) sung.add(L);
+    if (tb) hinh.phuKien(than, w, tb);
     const d = hinh.DAT[w]; if (d.nong) { flash.position.set(...d.nong); sung.add(flash); }
     khung.add(sung);
     p.set(...d.thuong); r.set(0, 0, 0); vp.set(0, 0, 0); vr.set(0, 0, 0); doi = 0; len = -1; nem = nap0 = 0;
@@ -38,10 +39,10 @@ window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
     camera.localToWorld(o.p.copy(sung.position).add(V(0.03, 0.05, 0.02)).multiplyScalar(0.5));
     o.v.set(1.5 + Math.random() * 1.1, 1.3 + Math.random() * 0.8, 0.25 + Math.random() * 0.4).applyQuaternion(q); o.w.set(Math.random() * 30, Math.random() * 30, Math.random() * 30); o.r.set(0, 0, 0); o.t = 1.7; o.nay = 0;
   }
-  function ban(kick, ngam) {
+  function ban(kick, ngam, em) { // em: có giảm thanh, không thấy lửa nòng
     const k = clamp(kick * 32, 0.25, 1.5) * (ngam ? 0.6 : 1);
     vp.z += 1.15 * k; vp.y += 0.16 * k; vr.x += 3.4 * k; vr.y += (Math.random() - 0.5) * 1.5 * k; vr.z += (Math.random() - 0.5) * 2.2 * k;
-    lua1 = ten === "pistol" ? 0 : 0.045; flash.rotation.z = Math.random() * 6; flash.scale.setScalar(0.75 + Math.random() * 0.5);
+    lua1 = ten === "pistol" || em ? 0 : 0.045; flash.rotation.z = Math.random() * 6; flash.scale.setScalar(0.75 + Math.random() * 0.5);
     if (LEN[ten]) len = 0; else vang();
   }
   // o: {ngam, moving, chay, bob, nap (0..1, <0 là không nạp), dyaw, dpitch, gio (giờ trận), dam (0..1 đâm dao), bang (0..1 băng bó), nam}

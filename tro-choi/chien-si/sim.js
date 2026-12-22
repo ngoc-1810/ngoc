@@ -111,7 +111,7 @@
   // Góc nâng nòng để đạn cắt đúng tâm ngắm ở quãng qui (m).
   const nang = {};
   function gocNang(w, qui) {
-    const k = w.ten + qui;
+    const k = [w.ten, w.v, qui].join();
     if (nang[k] === undefined) { let g = 0; for (let i = 0; i < 4; i++) g -= duongDan(w, qui, 0, 0, g).y / qui; nang[k] = g; }
     return nang[k];
   }

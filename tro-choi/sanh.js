@@ -24,6 +24,7 @@ window.Sanh = (() => {
     ghim: ve('<path d="M12 21.5s7-6.2 7-11.5a7 7 0 0 0-14 0c0 5.3 7 11.5 7 11.5z" fill="currentColor" fill-opacity=".28"/><circle cx="12" cy="10" r="2.5" fill="currentColor"/>'),
     ghep: ve('<path d="M4 9.2V5.4C4 4.6 4.6 4 5.4 4h3.4a2.2 2.2 0 1 1 4.2 0h3.6c.8 0 1.4.6 1.4 1.4V9a2.2 2.2 0 1 1 0 4.2v5.4c0 .8-.6 1.4-1.4 1.4H13a2.2 2.2 0 1 0-4.2 0H5.4c-.8 0-1.4-.6-1.4-1.4v-5.2a2.2 2.2 0 1 0 0-4.2z" fill="currentColor" fill-opacity=".32"/>'),
     cup: ve('<path d="M7 3.5h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5H3.8c0 3 1.2 4.8 3.6 5.3M17 5h3.2c0 3-1.2 4.8-3.6 5.3M12 13.5V18M8 20.5h8"/>'),
+    do: ve('<path d="M14.6 6.2a4.6 4.6 0 0 1 5.9-1.7l-3 3 2 2 3-3a4.6 4.6 0 0 1-6.3 5.5L8 20.2a2.3 2.3 0 0 1-3.3-3.3l8.2-8.2a4.6 4.6 0 0 1 1.7-2.5z" fill="currentColor" fill-opacity=".3"/>'),
     xoay: ve('<path d="M3 12c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4c-1 0-2-.1-2.9-.2M11.5 13l-2.7 2.7L11.5 18.4"/>'),
   };
   for (const el of document.querySelectorAll("[data-s]")) el.insertAdjacentHTML("afterbegin", HINH[el.dataset.s]);
@@ -45,11 +46,11 @@ window.Sanh = (() => {
     sel.hidden = true; sel.after(g); sel.addEventListener("change", sel.veNut); sel.veNut();
   }
 
-  // Dãy thẻ chọn. ds: [{ id, ten, phu, anh | hinh | nen, nhan }], chon(id) gọi khi bấm.
+  // Dãy thẻ chọn. ds: [{ id, ten, phu, anh | hinh | nen, nhan, khoa }], chon(id) gọi khi bấm, khoa thì không bấm được.
   function the(el, ds, dang, chon) {
     el.replaceChildren(...ds.map((o) => {
       const b = document.createElement("button"), a = document.createElement("span"), t = document.createElement("b");
-      b.type = "button"; b.dataset.type = o.id; a.className = "s-anh";
+      b.type = "button"; b.disabled = !!o.khoa; b.dataset.type = o.id; a.className = "s-anh";
       if (o.nen) { b.className = "s-nen"; a.style.backgroundImage = `url(${o.nen})`; } else a.innerHTML = o.anh ? `<img src="${o.anh}" alt="">` : o.hinh || "";
       t.textContent = o.ten; b.append(a, t);
       if (o.phu) { const s = document.createElement("small"); s.textContent = o.phu; b.append(s); }

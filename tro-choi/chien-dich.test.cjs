@@ -1,0 +1,32 @@
+const test = require("node:test"), assert = require("node:assert/strict"), C = require("./chien-dich.js"), H = require("./ho-so.js"), L = require("./loan-chien/sim.js"), S = require("./chien-si/sim.js");
+test("màn chơi: mã không trùng, bản đồ, nhiệm vụ, phương tiện đều có thật", () => {
+  for (const [g, SIM, kho] of [["loan-chien", L, L.UNITS], ["chien-si", S, S.WEAPONS]]) {
+    assert.equal(new Set(C.MAN[g].map((m) => m.id)).size, 12);
+    for (const m of C.MAN[g]) {
+      assert.ok(SIM.MAPS[m.dat["ban-do"]], m.id); assert.equal(m.dk.length, 3); assert.ok([0, 1, 2].includes(m.dat.kho)); assert.ok(["ngay", "chieu", "dem"].includes(m.dat.gio)); assert.ok(["quang", "mua", "suong"].includes(m.dat.tt));
+      assert.ok(g === "chien-si" ? ["pha", "am-sat", "cuu", "tai-lieu", "thu"].includes(m.dat.nv) : ["can-cu", "co"].includes(m.dat["che-do"]));
+      for (const x of m.chi || []) assert.ok(kho[x], x);
+    }
+    const mon = C.DO[g].flatMap((o) => o.ds); assert.ok(Math.max(...mon.map((m) => m.sao || 0)) <= 36);
+    for (const m of mon) { const t = C.moTa(m); if (t.length) assert.ok(t.some((x) => !x.tot), m.ten + " phải có mặt trái"); }
+  }
+});
+test("chấm sao: thua không có sao, từng điều kiện tính riêng, sao dồn qua nhiều lần chơi", () => {
+  const m = C.MAN["loan-chien"][0]; // hạ 8, mất nhiều nhất 1 xe
+  assert.equal(C.cham(m, { thang: false, ha: 99, chet: 0 }), 0); assert.equal(C.cham(m, { thang: true, ha: 7, chet: 2 }), 1);
+  assert.equal(C.cham(m, { thang: true, ha: 8, chet: 2 }), 3); assert.equal(C.cham(m, { thang: true, ha: 2, chet: 1 }), 5); assert.equal(C.dem(3 | 5), 3);
+  assert.equal(C.tong("loan-chien", { lc1: 7, lc2: 1, cs1: 7 }), 4); assert.ok(C.mo("loan-chien", {}, 0)); assert.ok(!C.mo("loan-chien", {}, 1)); assert.ok(C.mo("loan-chien", { lc1: 1 }, 1));
+});
+test("trang bị: chưa đủ sao hay dữ liệu lạ thì về đồ gốc, không sửa số gốc của game", () => {
+  assert.deepEqual(C.chuanDo("loan-chien", [1, 1, 3], 5), [1, 1, 0]); for (const x of [null, "a", [9, -1, 0.5], [{}, "1"], {}]) assert.deepEqual(C.chuanDo("loan-chien", x), [0, 0, 0]);
+  const u = L.UNITS.tank, x = C.doXe(u, [1, 1, 1]); assert.equal(u.hp, 170); assert.ok(x.hp > 170 && x.weapon.cd < u.weapon.cd && x.weapon.dmg < u.weapon.dmg); assert.deepEqual(C.doXe(u, [0, 0, 0]), { ...u, alt: undefined });
+  assert.ok(C.doXe(L.UNITS.plane, [1, 0, 0]).vmax > L.UNITS.plane.vmax);
+  const w = S.WEAPONS.rifle, y = C.doSung("rifle", w, [1, 1, 1, 1]); assert.equal(w.ammo, 30); assert.equal(y.ammo, 42); assert.ok(y.em && y.scope && y.zoom === 3 && y.noise < 100);
+  assert.equal(C.doSung("sniper", S.WEAPONS.sniper, [0, 0, 0, 1]).zoom, 6); // súng tỉa giữ kính của nó
+  const a = S.gocNang(w, 200), b = S.gocNang(y, 200); assert.ok(b > a, "đạn chậm hơn thì phải nâng nòng hơn");
+});
+test("hồ sơ giữ sao và trang bị, bỏ giá trị sai", () => {
+  const h = H.chuan({ sao: { lc1: 7, lc2: 9, x: "a" }, tb: { "loan-chien": [1, 0, 2], y: 5 } }, "a");
+  assert.deepEqual(h.sao, { lc1: 7 }); assert.deepEqual(h.tb, { "loan-chien": [1, 0, 2] }); assert.deepEqual(H.tuMa(H.raMa({ ...h, xp: 5 }), "a").sao, { lc1: 7 });
+  const r = H.cong(h, { game: "loan-chien", thang: true, sao: 2 }); assert.ok(r.xp >= 20 + 40 + 50); assert.equal(h.dem.sao, 2);
+});

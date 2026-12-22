@@ -29,6 +29,7 @@
     ["toc-do", "🏁", "Vua tốc độ", "Về nhất 10 cuộc đua", "thang.dua-xe", 10],
     ["vuot-minh", "⏱️", "Vượt chính mình", "Phá kỷ lục đua của mình 3 lần", "kl", 3],
     ["hoang-de", "🏛️", "Hoàng đế", "Thắng 5 trận Cổ Chiến", "thang.co-chien", 5],
+    ["danh-tuong", "⭐", "Danh tướng", "Được 30 sao chiến dịch", "sao", 30],
     ["da-tai", "🌟", "Đa tài", "Chơi đủ cả 5 game", "da", 5],
   ];
   // Màu sơn mở theo cấp, dùng cho xe trong Loạn chiến và súng trong Chiến sĩ: [mã, tên, cấp cần, màu, màu đậm, ánh kim]
@@ -49,12 +50,14 @@
   }
   // Dọn dữ liệu đọc từ máy: thiếu hay hỏng thì về mặc định, sang ngày mới thì đổi nhiệm vụ.
   function chuan(o, ngay) {
-    const h = { xp: 0, dem: {}, hh: {}, ngay, nv: {}, khoa: "" };
+    const h = { xp: 0, dem: {}, hh: {}, ngay, nv: {}, khoa: "", sao: {}, tb: {} }; // sao: màn chiến dịch → bit sao đã có, tb: game → trang bị đang lắp (chien-dich.js)
     if (o && typeof o === "object") {
       h.xp = Math.floor(so(o.xp));
       for (const k of Object.keys(o.dem || {})) h.dem[k] = so(o.dem[k]);
       for (const [k] of HH) if (o.hh?.[k]) h.hh[k] = 1;
       if (SON.some((s) => s.ma === o.son && s.cap <= cap(h.xp).cap)) h.son = o.son;
+      for (const k of Object.keys(o.sao || {})) if (Number.isInteger(o.sao[k]) && o.sao[k] > 0 && o.sao[k] < 8) h.sao[k] = o.sao[k];
+      for (const k of Object.keys(o.tb || {})) if (GAME[k] && Array.isArray(o.tb[k])) h.tb[k] = o.tb[k].slice(0, 6);
       if (typeof o.khoa === "string") h.khoa = o.khoa;
       if (o.ngay === ngay) for (const k of Object.keys(o.nv || {})) h.nv[k] = so(o.nv[k]);
     }
@@ -64,11 +67,11 @@
   function cong(h, t) {
     if (t.khoa) { if (h.khoa === t.khoa) return null; h.khoa = t.khoa; }
     const truoc = cap(h.xp), them = (k, n) => { if (so(n)) h.dem[k] = (h.dem[k] || 0) + n; };
-    let xp = 20 + (t.thang ? 40 : 0) + Math.min(60, so(t.ha) * 3) + Math.min(30, so(t.dau) * 5);
+    let xp = 20 + (t.thang ? 40 : 0) + Math.min(60, so(t.ha) * 3) + Math.min(30, so(t.dau) * 5) + so(t.sao) * 25;
     if (!h.dem["tran." + t.game]) them("da", 1);
     them("tran", 1); them("tran." + t.game, 1);
     if (t.thang) { them("thang", 1); them("thang." + t.game, 1); }
-    them("ha." + t.game, t.ha); them("dau", t.dau); them("kk", t.kk); them("ma", +!!t.ma); them("kl", +!!t.kl);
+    them("ha." + t.game, t.ha); them("dau", t.dau); them("kk", t.kk); them("ma", +!!t.ma); them("kl", +!!t.kl); them("sao", t.sao);
     const nv = [];
     for (const k of nhiemVu(h.ngay)) {
       const cu = h.nv[k] || 0; if (cu >= NV[k].can) continue;
@@ -163,5 +166,5 @@
   }
   const cho = document.querySelector("[data-ho-so]") || document.querySelector(".s-thong");
   if (cho) { cho.prepend(nut); document.body.append(hop); veNut(); addEventListener("pageshow", veNut); }
-  root.HoSo = { ...api, ghi, doc, son, sonMa };
+  root.HoSo = { ...api, ghi, sua: (viec) => { const h = doc(); viec(h); ghiLai(h); }, doc, son, sonMa };
 })(typeof window === "undefined" ? globalThis : window);
