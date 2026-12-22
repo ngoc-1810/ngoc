@@ -726,6 +726,7 @@
 
   // ---------- Hậu kỳ ----------
   // Vẽ cảnh ra ảnh dải sáng rộng rồi thêm: tối khe kẽ (AO), quầng sáng, tia nắng xuyên lá, chỉnh màu phim.
+  // st.nguong: [sáng từ đâu thì toả quầng, sáng tới đâu thì toả hết], st.quang: nhân độ mạnh của quầng. st.guong: màu trời hắt xuống mặt đường ướt, có thì soi bóng cảnh vật (chỉ hợp mặt đất phẳng ở y = 0, kể cả đất không ghi chiều sâu).
   function hauKy(kho, st) {
     const { T, renderer, muc } = kho;
     renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -733,11 +734,11 @@
     const HF = { type: T.HalfFloatType, depthBuffer: false }, anhTo = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: muc.msaa }), bloom = [], cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), man = new T.Mesh(new T.PlaneGeometry(2, 2)), sc = new T.Scene();
     anhTo.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType); man.frustumCulled = false; sc.add(man);
     for (let i = 0; i < 5; i++) bloom.push(new T.WebGLRenderTarget(4, 4, HF));
-    const aoRT = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }), tiaRT = new T.WebGLRenderTarget(4, 4, HF);
+    const aoRT = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }), guongRT = st.guong !== undefined && new T.WebGLRenderTarget(4, 4, HF), tiaRT = new T.WebGLRenderTarget(4, 4, HF);
     const V = "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }", mk = (f, uniforms) => new T.ShaderMaterial({ vertexShader: V, fragmentShader: "varying vec2 v;\n" + f, uniforms, depthTest: false, depthWrite: false, toneMapped: false });
-    const xuong = mk(`uniform sampler2D t; uniform vec2 p; uniform float dau; vec3 s(vec2 o){ vec3 c = min(texture2D(t, v + o * p).rgb, vec3(24.0)); return c; }
+    const xuong = mk(`uniform sampler2D t; uniform vec2 p; uniform float dau; uniform vec2 ng; vec3 s(vec2 o){ vec3 c = min(texture2D(t, v + o * p).rgb, vec3(24.0)); return c; }
       void main(){ vec3 c = s(vec2(0.0)) * 0.25 + (s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0)) + s(vec2(1.0, 1.0))) * 0.125 + (s(vec2(-2.0, 0.0)) + s(vec2(2.0, 0.0)) + s(vec2(0.0, -2.0)) + s(vec2(0.0, 2.0))) * 0.0625;
-        if (dau > 0.5) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(1.1, 2.6, l); } gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, p: { value: new T.Vector2() }, dau: { value: 0 } });
+        if (dau > 0.5) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(ng.x, ng.y, l); } gl_FragColor = vec4(c, 1.0); }`, { t: { value: null }, p: { value: new T.Vector2() }, dau: { value: 0 }, ng: { value: new T.Vector2(1.1, 2.6) } });
     const len = mk(`uniform sampler2D t; uniform vec2 p; void main(){ vec3 c = vec3(0.0); for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) c += texture2D(t, v + vec2(float(i), float(j)) * p).rgb * (i == 0 ? 2.0 : 1.0) * (j == 0 ? 2.0 : 1.0); gl_FragColor = vec4(c / 16.0 * 0.85, 1.0); }`, { t: { value: null }, p: { value: new T.Vector2() } });
     len.blending = T.AdditiveBlending; len.transparent = true;
     const ao = mk(`uniform highp sampler2D d; uniform mat4 iP; uniform vec2 px; uniform float cao;
@@ -747,16 +748,25 @@
         for (int i = 0; i < 12; i++) { float k = (float(i) + 0.5) / 12.0, g = ph + float(i) * 2.39996; vec2 u = v + vec2(cos(g) * px.x / px.y, sin(g)) * R * sqrt(k); vec3 q = vt(u) - p; float l = length(q); o += max(0.0, dot(q, n) / (l + 1e-4) - 0.12) * smoothstep(r * 2.2, r * 0.3, l); }
         gl_FragColor = vec4(vec3(clamp(1.0 - o / 12.0 * 2.1, 0.0, 1.0)), 1.0); }`, { d: { value: anhTo.depthTexture }, iP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, cao: { value: 1 } });
     const tia = mk(`uniform sampler2D t; uniform highp sampler2D d; uniform vec2 n; void main(){ vec2 b = (n - v) / 26.0 * 0.85, u = v + b * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))); vec3 c = vec3(0.0); float w = 1.0; for (int i = 0; i < 26; i++) { if (texture2D(d, u).r > 0.99999) c += min(texture2D(t, u).rgb, vec3(3.0)) * w; w *= 0.955; u += b; } float k = length((v - n) * vec2(1.6, 1.0)); gl_FragColor = vec4(c / 26.0 * smoothstep(1.15, 0.0, k), 1.0); }`, { t: { value: anhTo.texture }, d: { value: anhTo.depthTexture }, n: { value: new T.Vector2() } });
-    const cuoi = mk(`uniform sampler2D t, bl, aT, tT; uniform highp sampler2D d; uniform float phoi, coAO, coTia, gio, dem; uniform vec2 px;
+    const guong = guongRT && mk(`uniform sampler2D t; uniform highp sampler2D d; uniform mat4 iVP, VP; uniform vec3 mat, nen; uniform float gio;
+      vec3 vt(vec2 u){ vec4 q = iVP * vec4(vec3(u, texture2D(d, u).r) * 2.0 - 1.0, 1.0); return q.xyz / q.w; }
+      void main(){ gl_FragColor = vec4(0.0); vec3 p = vt(v), n = normalize(cross(dFdx(p), dFdy(p))), e = p - mat; if (texture2D(d, v).r > 0.99999) { if (e.y >= 0.0) return; e *= -mat.y / e.y; p = mat + e; n = vec3(0.0, 1.0, 0.0); } float xa = length(e); e /= xa; if (abs(n.y) < 0.96 || e.y > -0.004 || xa > 160.0) return;
+        vec2 q = (p.xz + vec2(p.z, -p.x) * 0.29) * 0.071; float vung = smoothstep(-0.15, 0.55, sin(q.x * 0.85) * sin(q.y * 0.77) + sin(q.x * 2.6 + q.y * 1.7) * sin(q.y * 3.2 - q.x * 0.8) * 0.5);
+        vec2 g = vec2(sin(p.x * 9.0 + gio * 5.0) + sin(p.z * 13.0 - gio * 7.0), sin(p.z * 11.0 + gio * 6.0) + sin(p.x * 15.0 + gio * 4.0)) * mix(0.011, 0.003, vung);
+        vec3 r = reflect(e, normalize(vec3(g.x, 1.0, g.y))), c = nen; float s = 0.35 * (0.7 + 0.6 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))));
+        for (int i = 0; i < 40; i++) { vec3 w = p + r * s; vec4 h = VP * vec4(w, 1.0); if (h.w <= 0.0) break; vec2 u = h.xy / h.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y > 1.0 || u.y < 0.0) break; float k = distance(w, mat) - distance(vt(u), mat); if (k > 0.0 && k < s * 0.2 + 0.4) { c = mix(nen, min(texture2D(t, u).rgb, vec3(6.0)), smoothstep(0.0, 0.08, min(u.x, 1.0 - u.x))); break; } s *= 1.12; }
+        float f = mix(0.1, 0.85, pow(1.0 + e.y, 3.0)) * (0.35 + 0.65 * vung) * smoothstep(160.0, 90.0, xa); gl_FragColor = vec4(c * f, f); }`, { t: { value: anhTo.texture }, d: { value: anhTo.depthTexture }, iVP: { value: new T.Matrix4() }, VP: { value: new T.Matrix4() }, mat: { value: new T.Vector3() }, nen: { value: new T.Color() }, gio: G.uGio });
+    const cuoi = mk(`uniform sampler2D t, bl, aT, tT, gT; uniform highp sampler2D d; uniform float phoi, coAO, coTia, coGuong, gio, dem, quang; uniform vec2 px;
       vec3 aces(vec3 c){ mat3 A = mat3(0.59719, 0.076, 0.0284, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777), B = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602); c = A * (c * phoi / 0.6); c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081); return clamp(B * c, 0.0, 1.0); }
       void main(){ vec3 c = texture2D(t, v).rgb;
         vec3 q = (texture2D(t, v + vec2(px.x, 0.0)).rgb + texture2D(t, v - vec2(px.x, 0.0)).rgb + texture2D(t, v + vec2(0.0, px.y)).rgb + texture2D(t, v - vec2(0.0, px.y)).rgb) * 0.25; c = max(c + clamp((c - q) * 0.28, -0.12, 0.12), vec3(0.0));
         if (coAO > 0.5) { float a = 0.0; for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) a += texture2D(aT, v + (vec2(float(i), float(j)) - 1.5) * px * 2.0).r; a /= 16.0; c *= mix(1.0, a, clamp(1.25 - dot(c, vec3(0.2)), 0.35, 1.0)); }
-        c += texture2D(bl, v).rgb * 0.055; if (coTia > 0.0) c += texture2D(tT, v).rgb * coTia;
+        if (coGuong > 0.5) { vec4 g = vec4(0.0); for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) g += texture2D(gT, v + (vec2(float(i), float(j)) - 1.5) * px * vec2(2.0, 5.0)); g /= 16.0; c = c * (1.0 - g.a) + g.rgb; }
+        c += texture2D(bl, v).rgb * 0.055 * quang; if (coTia > 0.0) c += texture2D(tT, v).rgb * coTia;
         c = aces(c); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 1.04 - dem * 0.2); c = mix(c, c * c * (3.0 - 2.0 * c), 0.22); c *= mix(vec3(0.97, 1.0, 1.035), vec3(1.025, 1.0, 0.965), smoothstep(0.1, 0.7, l));
         vec2 e = v - 0.5; c *= 1.0 - dot(e, e) * 0.42;
         c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c += (fract(sin(dot(gl_FragCoord.xy + gio, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.016; gl_FragColor = vec4(c, 1.0); }`,
-      { t: { value: anhTo.texture }, bl: { value: bloom[0].texture }, aT: { value: aoRT.texture }, tT: { value: tiaRT.texture }, d: { value: anhTo.depthTexture }, phoi: { value: 1 }, coAO: { value: 0 }, coTia: { value: 0 }, gio: { value: 0 }, dem: { value: 0 }, px: { value: new T.Vector2() } });
+      { t: { value: anhTo.texture }, bl: { value: bloom[0].texture }, aT: { value: aoRT.texture }, tT: { value: tiaRT.texture }, gT: { value: guongRT ? guongRT.texture : null }, coGuong: { value: 0 }, quang: { value: 1 }, d: { value: anhTo.depthTexture }, phoi: { value: 1 }, coAO: { value: 0 }, coTia: { value: 0 }, gio: { value: 0 }, dem: { value: 0 }, px: { value: new T.Vector2() } });
     const chay = (m, rt, xoa = true) => { man.material = m; renderer.setRenderTarget(rt); renderer.autoClear = xoa; renderer.render(sc, cam); renderer.autoClear = true; };
     const S = new T.Vector3(), D = new T.Vector3(), Z = new T.Vector2(); let bat = { ao: muc.ao, tia: muc.tia };
     return {
@@ -764,14 +774,17 @@
       dung(scene, camera) { renderer.setRenderTarget(anhTo); renderer.compile(scene, camera); renderer.setRenderTarget(null); }, // dịch sẵn chương trình vẽ, khỏi khựng giữa trận
       co() {
         renderer.getDrawingBufferSize(Z); const w = Z.x, h = Z.y; anhTo.setSize(w, h);
-        bloom.forEach((b, i) => b.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); aoRT.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); tiaRT.setSize(Math.max(2, w >> 2), Math.max(2, h >> 2)); cuoi.uniforms.px.value.set(1 / w, 1 / h); ao.uniforms.px.value.set(2 / w, 2 / h);
+        bloom.forEach((b, i) => b.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)))); aoRT.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); tiaRT.setSize(Math.max(2, w >> 2), Math.max(2, h >> 2)); guongRT && guongRT.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); cuoi.uniforms.px.value.set(1 / w, 1 / h); ao.uniforms.px.value.set(2 / w, 2 / h);
       },
       ve(scene, camera) {
         renderer.setRenderTarget(anhTo); renderer.render(scene, camera);
         const bg = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+        if (st.nguong) xuong.uniforms.ng.value.set(...st.nguong);
         for (let i = 0; i < 5; i++) { const s = i ? bloom[i - 1] : anhTo; xuong.uniforms.t.value = s.texture; xuong.uniforms.p.value.set(1 / s.width, 1 / s.height); xuong.uniforms.dau.value = i ? 0 : 1; chay(xuong, bloom[i]); }
         for (let i = 4; i > 0; i--) { len.uniforms.t.value = bloom[i].texture; len.uniforms.p.value.set(1 / bloom[i].width, 1 / bloom[i].height); chay(len, bloom[i - 1], false); }
         if (bat.ao) { ao.uniforms.iP.value.copy(camera.projectionMatrixInverse); ao.uniforms.cao.value = camera.projectionMatrix.elements[5] * 0.5; chay(ao, aoRT); }
+        if (st.guong) { const u = guong.uniforms; u.VP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); u.iVP.value.copy(u.VP.value).invert(); u.mat.value.setFromMatrixPosition(camera.matrixWorld); u.nen.value.copy(st.guong); chay(guong, guongRT); }
+        cuoi.uniforms.coGuong.value = st.guong ? 1 : 0; cuoi.uniforms.quang.value = st.quang ?? 1;
         let ct = 0;
         if (bat.tia && !st.dem) { camera.getWorldDirection(D); const k = D.dot(st.nang); if (k > 0.1) { S.copy(camera.position).addScaledVector(st.nang, 1000).project(camera); tia.uniforms.n.value.set(S.x * 0.5 + 0.5, S.y * 0.5 + 0.5); ct = 0.16 * smooth(0.1, 0.65, k); chay(tia, tiaRT); } }
         cuoi.uniforms.phoi.value = st.phoi * st.sang; cuoi.uniforms.coAO.value = bat.ao ? 1 : 0; cuoi.uniforms.coTia.value = ct; cuoi.uniforms.gio.value = (G.uGio.value * 60) % 997; cuoi.uniforms.dem.value = st.dem ? 1 : 0;

@@ -90,7 +90,7 @@ function veGara() {
   const uot=taoThe("input",{type:"checkbox",id:"mat-duong-uot",checked:chonLua.uot||false});
   try{uot.checked=chonLua.uot=localStorage.getItem("phoviet.duonguot")==="co"}catch{}
   uot.onchange=()=>{chonLua.uot=uot.checked;try{localStorage.setItem("phoviet.duonguot",uot.checked?"co":"khong")}catch{}};
-  matDuong.append(uot," Mặt đường ướt (thử độ bám)");$("tuy-chon-hinh").append(matDuong);
+  matDuong.append(uot," Trời mưa, đường ướt (trơn hơn)");$("tuy-chon-hinh").append(matDuong);
   if (typeof locKhoXe === "function") locKhoXe();
   if (typeof capNhatDoMay === "function") capNhatDoMay();
 }
@@ -900,13 +900,24 @@ function khung(t) {
   updateDongHo(toi,{...tinHieuPho.doc(),tripM:toi.di,fuel:toi.fuel,pin:toi.pin,temp:toi.nhietDongHo,
     highBeam:tinHieuPho.batDen(),light:true,engine:!toi.s.tat,muted:am?.im},true);
   bayChim(t);
+  if (mua) { DoHoa.G.uGio.value += dt; mua.bat = yXe(toi) > -.55; mua.step(dt); }
   datMuiTen(t);
   capNang();
   soiGuong(toi,t);
   // Máy yếu thì giảm độ nét cho đỡ giật. Làm trước khi vẽ: đổi cỡ sẽ xoá khung hình, vẽ sau mới không nháy đen.
   giat = that > Math.max(.03, 1.3 / fps) && that < .5 ? giat + 1 : Math.max(0, giat - .5);
   if ((doHoa==="auto"||doHoa==="dep") && giat > 50 && net > .5) { net *= .8; giat = 0; coMan(); }
-  ve.render(canh, may);
+  if (coHau()) { hau.bat({ ao: !cham.matches && net > .75, tia: false }); hau.ve(canh, may); }
+  else { ve.toneMappingExposure = PHOI; ve.render(canh, may); }
+}
+// Hậu kỳ dùng chung với Loạn chiến (../do-hoa.js): quầng sáng đèn, bóng khe, đường ướt soi bóng. Máy đuối thì tự bỏ.
+const PHOI = 1.12, stHau = { phoi: PHOI, sang: 1, dem: false, nang: null, guong: null };
+let hau = null, mua = null;
+const coHau = () => hau && net > .6 && (doHoa === "dep" || doHoa === "auto" && !cham.matches);
+function taoHau() {
+  const kho = { T: THREE, renderer: ve, muc: { ten: cham.matches ? "vua" : "cao", hau: true, msaa: cham.matches ? 2 : 4, ao: true, tia: true } }, G = DoHoa.G;
+  stHau.nang = new THREE.Vector3(); G.uTroi.value = new THREE.Color(); G.uHuong.value = new THREE.Vector2(2.2, 1.1);
+  hau = DoHoa.hauKy(kho, stHau); mua = DoHoa.hatBay(kho, canh); datTroi();
 }
 function ketThuc() {
   toi.xong = gio;
@@ -924,7 +935,7 @@ function coMan() {
   xem.daVe=null;
   const ratio=doHoa==="thap"?.6:doHoa==="nhe"?.8:doHoa==="dep"?Math.min(devicePixelRatio,2)*net:Math.min(devicePixelRatio,1.7)*net;
   ve.setPixelRatio(ratio);
-  ve.setSize(innerWidth, innerHeight, false);
+  ve.setSize(innerWidth, innerHeight, false); hau?.co();
   may.aspect = innerWidth / innerHeight;
 }
 
@@ -978,6 +989,7 @@ function datTroi() {
   canh.fog.color.copy(chan).lerp(cam, chonLua.troi==="chieu"?.13:.035);
   if (may2) { may2.material.color.copy(chan).lerp(new THREE.Color(chonLua.troi === "ngay" ? "#fff" : cam), .85); may2.material.opacity = chonLua.troi === "dem" ? .35 : 1; }
   (kho.matUot??={value:0}).value=+!!chonLua.uot;
+  if(hau){ const khuya=chonLua.troi==="dem"; stHau.nang.set(sx,sy,sz).divideScalar(L); [stHau.nguong,stHau.quang,stHau.phoi]=khuya?[[.35,1],7,1.55]:chonLua.troi==="chieu"?[[.6,1.4],4,1.3]:[[1.1,2.4],1.5,PHOI]; stHau.guong=chonLua.uot?new THREE.Color().copy(chan).lerp(cao,.38):null; DoHoa.G.uTroi.value.copy(chan).multiplyScalar(khuya?1.6:.5); mua.dat(chonLua.uot?"mua":""); }
   (kho.anhTroi??={value:new THREE.Color()}).value.copy(chan).lerp(cao,.38);
   nang.color.set(t.nang[0]); nang.intensity = t.nang[1]; nang.position.set(...t.nang.slice(2));
   nangG.color.set(t.vom[0]); nangG.groundColor.set(t.vom[1]); nangG.intensity = t.vom[2];
@@ -1114,7 +1126,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   canh = new THREE.Scene();
   // Ánh sáng kiểu phim (ACES) và bầu trời phản chiếu lên sơn xe, kính, kim loại cho giống thật hơn.
   if (doHoa !== "thap") {
-  ve.toneMapping = THREE.ACESFilmicToneMapping; ve.toneMappingExposure = 1.12;
+  ve.toneMapping = THREE.ACESFilmicToneMapping; ve.toneMappingExposure = PHOI;
     const g = new THREE.SphereGeometry(50, 32, 16), mau = [], c = new THREE.Color();
     for (let i = 0; i < g.attributes.position.count; i++) {
       const y = g.attributes.position.getY(i) / 50;
@@ -1156,7 +1168,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
       g.globalCompositeOperation = "destination-in";
       const m = g.createRadialGradient(256, 256, 50, 256, 256, 220); m.addColorStop(0, "#fff"); m.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = m; g.fillRect(0, 0, 512, 512);
     }, false);
-    may2 = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(Math.PI / 2).translate(0, 160, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false }));
+    may2 = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(Math.PI / 2).translate(0, 160, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })); // vật trong suốt vẽ sau cùng nên phải xét chiều sâu, không thì mây đè lên tán cây
     may2.renderOrder = -99; may2.frustumCulled = false; troi.add(may2);
   }
   const toa = (a, b) => veTranh(THREE, 128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, a); r.addColorStop(1, b); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }, false);
@@ -1167,7 +1179,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   muiTen = new THREE.InstancedMesh(new THREE.ShapeGeometry(mt).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7cc7f7, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 9);
   muiTen.frustumCulled = false;
   canh.add(troi, muiTen);
-  datTroi();
+  if (doHoa !== "thap") taoHau(); else datTroi();
   addEventListener("resize", coMan);
   // Không dùng mép của viewport đã phóng to hoặc cuộn: chỉ bù thanh trình duyệt.
   const vu=window.visualViewport;
