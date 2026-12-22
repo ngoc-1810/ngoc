@@ -12,6 +12,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<canvas id="hud2" aria-hidden="true"></canvas>
 
 <div id="hud" hidden>
   <div id="bases">
@@ -39,6 +40,8 @@
   <button id="phu" type="button" class="nut" aria-label="Ngắm"></button>
   <button id="len" type="button" class="nut" data-hinh="len" aria-label="Bay lên" hidden></button>
   <button id="xuong" type="button" class="nut" data-hinh="xuong" aria-label="Hạ xuống" hidden></button>
+  <button id="t-khoi" type="button" class="nut" data-hinh="khoi" aria-label="Phun khói che mắt địch" hidden></button>
+  <button id="t-sua" type="button" class="nut" data-hinh="sua" aria-label="Sửa xe" hidden></button>
 </div>
 
 <div id="chon" class="lop">
@@ -57,6 +60,20 @@
       </label>
       <label class="kho" id="bd-o">Bản đồ
         <select id="ban-do"></select>
+      </label>
+      <label class="kho" id="gio-o">Thời gian
+        <select id="gio">
+          <option value="ngay">Ban ngày</option>
+          <option value="chieu">Hoàng hôn</option>
+          <option value="dem">Ban đêm</option>
+        </select>
+      </label>
+      <label class="kho" id="tt-o">Thời tiết
+        <select id="tt">
+          <option value="quang">Quang đãng</option>
+          <option value="mua">Mưa</option>
+          <option value="suong">Sương mù</option>
+        </select>
       </label>
       <label class="kho" id="cd-o">Chế độ
         <select id="che-do">
@@ -83,8 +100,10 @@
     <details id="cai-dat" class="cai-dat"><summary data-hinh="cai">Cài đặt đồ hoạ, điều khiển</summary></details>
     <details>
       <summary>Cách điều khiển</summary>
-      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn, giữ chuột phải để nhìn qua ống ngắm phóng to (có số mét tới chỗ ngắm). Trực thăng: W/S tiến lùi, A/D bay ngang, nhìn lên/xuống hoặc E/Q để lên/xuống. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space bắn vũ khí phụ (tên lửa hoặc bom). Esc để mở bảng chọn.</p>
-      <p><b>Điện thoại:</b> xoay ngang. Đặt ngón trái ở đâu, cần lái hiện ở đó; đẩy hết lên trên rồi buông tay thì xe tự chạy thẳng. Vuốt chỗ trống bên phải để nhắm, giữ nút bắn rồi kéo để vừa bắn vừa nhắm; vòng vàng quanh nút là đang nạp đạn. Xe: nút tâm ngắm bật/tắt ống ngắm. Máy bay: cần bên trái là ga, nút nhỏ cạnh nút bắn là tên lửa hoặc bom. Trực thăng có thêm hai nút lên, xuống.</p>
+      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn, giữ chuột phải để nhìn qua ống ngắm. <b>R</b> sửa xe (đứng yên 4 giây), <b>G</b> phun khói. Trực thăng: W/S tiến lùi, A/D bay ngang, nhìn lên/xuống hoặc E/Q để lên/xuống. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space bắn tên lửa hoặc thả bom. Esc để mở bảng chọn.</p>
+      <p><b>Điện thoại:</b> xoay ngang. Đặt ngón trái ở đâu, cần lái hiện ở đó; đẩy hết lên trên rồi buông tay thì xe tự chạy thẳng. Vuốt chỗ trống bên phải để nhắm, giữ nút bắn rồi kéo để vừa bắn vừa nhắm; vòng vàng quanh nút là đang nạp. Nút cờ lê chỉ hiện khi xe hỏng. Máy bay: cần bên trái là ga, nút nhỏ cạnh nút bắn là tên lửa hoặc bom.</p>
+      <p><b>Gió:</b> ô dưới bản đồ nhỏ báo hướng và sức gió. Đạn pháo, bom bay càng lâu càng dạt; ô vuông cam báo chỗ rơi, xanh là trúng. Độ khó Khó không có dấu này.</p>
+      <p><b>Mẹo:</b> bắn hông và đuôi xe, giáp trước dày dễ nảy đạn. Màn khói che mắt xe tăng và tháp pháo. Về sát Sở chỉ huy của mình thì xe và máy bay được vá dần.</p>
       <p><b>Chiếm cờ:</b> đứng trong vòng tròn của điểm A, B, C để chiếm, phe giữ nhiều điểm hơn làm Sở chỉ huy địch mất máu dần. Sở chỉ huy được tháp pháo che chắn, nên phá tháp trước.</p>
       <p><a href="../do-hoa/nguon.txt">Nguồn hình ảnh và mô hình</a></p>
     </details>
@@ -104,10 +123,12 @@
 <script src="../may-chu-phong.js"></script>
 <script src="../dua-xe/lib/three.js"></script>
 <script src="../nhe-may.js"></script>
+<script src="../tieng.js"></script>
 <script src="sim.js"></script>
 <script src="../cam-ung.js"></script>
 <script src="../cai-dat.js"></script>
 <script src="../do-hoa.js"></script>
+<script src="../hud.js"></script>
 <script src="../do-hoa/nha.js"></script>
 <script src="hinh.js"></script>
 <script src="game.js"></script>

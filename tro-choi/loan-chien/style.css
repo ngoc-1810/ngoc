@@ -1,12 +1,13 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b2a44; color: #fff; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#c, #hud2 { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud2 { z-index: 3; pointer-events: none; }
 [hidden] { display: none !important; }
 button, select { font: inherit; }
 
 /* Bảng chọn và kết thúc */
 .lop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 30%, rgb(20 110 190 / .55), rgb(3 18 34 / .85)); overflow-y: auto; }
-.hop { width: min(100%, 560px); padding: 22px; border-radius: 20px; background: rgb(255 255 255 / .96); color: #0c2a43; box-shadow: 0 20px 60px rgb(0 0 0 / .4); text-align: center; }
+.hop { width: min(100%, 680px); padding: 22px; border-radius: 20px; background: rgb(255 255 255 / .96); color: #0c2a43; box-shadow: 0 20px 60px rgb(0 0 0 / .4); text-align: center; }
 .hop h1 { margin: 0 0 6px; font-size: 2.2rem; letter-spacing: .02em; color: #0877b5; }
 .mo { margin: 0 0 14px; color: #3f5d76; }
 #loai { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
@@ -54,13 +55,13 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 #phu { --s: 62px; --x: 124px; --y: 30px; }
 #len { --s: 50px; --x: 0px; --y: 148px; }
 #xuong { --s: 50px; --x: 62px; --y: 148px; }
+#t-khoi { --s: 50px; --x: 6px; --y: 150px; }
+#t-sua { --s: 50px; --x: 72px; --y: 128px; }
 #ban2 { --s: 56px; --x: 10px; bottom: auto; top: calc(var(--tren) + 56px); }
 
 @media (max-height: 460px) {
   .hop { padding: 14px; }
   .hop h1 { font-size: 1.6rem; }
-  #loai { grid-template-columns: repeat(4, 1fr); }
-  #loai small { display: none; }
   #map { width: 140px; height: 87px; }
 }
 
@@ -77,10 +78,13 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 .phong-tin b { font-size: 1.15rem; letter-spacing: .12em; user-select: text; -webkit-user-select: text; }
 #me .ten-nguoi { font-size: .75rem; opacity: .8; }
 .bd-mo { margin: 4px 0 10px; font-size: .85rem; color: #4a6378; }
-#loai { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
-#loai button { padding: 9px 8px; }
-#loai .icon { font-size: 1.25rem; }
-#loai button b { font-size: .95rem; }
+#loai { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+#loai button { align-content: start; padding: 6px 8px 8px; }
+#loai img { width: 100%; height: 62px; object-fit: contain; }
+#loai button b { font-size: .92rem; }
+.chi-so { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1px 6px; margin-top: 3px; color: #4d6a82; font-size: .68rem; }
+.chi-so i { height: 5px; border-radius: 9px; background: #d3e4f1; overflow: hidden; }
+.chi-so u { display: block; height: 100%; border-radius: inherit; background: #0877b5; }
 
 #ngam { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, transparent 0 min(40vh, 40vw), rgb(0 0 0 / .92) calc(min(40vh, 40vw) + 2px)); }
 #ngam i { position: absolute; left: 50%; top: 50%; width: min(60vh, 60vw); height: min(60vh, 60vw); translate: -50% -50%;
@@ -92,8 +96,17 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 #co b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: rgb(0 0 0 / .45); font-size: .9rem; }
 #co .xanh { background: #2f78d6; } #co .do { background: #cf3b31; }
 .hop .chinh { position: sticky; bottom: 8px; z-index: 2; }
+@media (max-height: 460px) { /* thẻ xe một hàng, bỏ chữ phụ: vừa màn điện thoại nằm ngang */
+  .hop { width: min(100%, 780px); }
+  #loai { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; margin-bottom: 8px; }
+  #loai button { padding: 3px 5px 5px; border-radius: 10px; }
+  #loai img { height: 38px; } #loai button b { font-size: .7rem; line-height: 1.2; } #loai small, .chi-so { display: none; }
+  .kho { margin-bottom: 6px; font-size: .85rem; } .mo { margin-bottom: 8px; font-size: .85rem; } .hop h1 { font-size: 1.3rem; }
+  .bd-mo { margin: 0 0 6px; font-size: .75rem; } .hop .chinh { min-height: 44px; font-size: 1rem; }
+}
 /* điện thoại nằm ngang: ô máu nhỏ lại, khỏi đè lên ống ngắm */
-@media (max-height: 460px) { #me { width: 210px; padding: 4px 10px; gap: 3px; bottom: max(6px, env(safe-area-inset-bottom)); font-size: .8rem; grid-template-columns: 1fr auto; text-align: left; } #me > :nth-child(n+3) { grid-column: 1 / -1; } }
+#me { width: 260px; padding: 6px 12px; gap: 4px; font-size: .85rem; grid-template-columns: 1fr auto; text-align: left; } #me > :nth-child(n+3) { grid-column: 1 / -1; }
+@media (max-height: 460px) { #me { width: 210px; padding: 4px 10px; gap: 3px; bottom: max(6px, env(safe-area-inset-bottom)); font-size: .8rem; } }
 .bo { display: block; min-height: 40px; margin: 8px auto 0; border: 0; background: none; color: #0877b5; font: inherit; font-weight: 700; cursor: pointer; }
 @media (pointer: coarse) {
   #thoat { bottom: auto; top: var(--tren); left: var(--trai); }

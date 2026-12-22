@@ -298,5 +298,10 @@ window.LoanChienHinh = (T, D, kho) => {
     const gan = lam(true); gan.forEach((p, i) => p.add(xa[i].children.find((o) => o.name === "gon")));
     return gan[0];
   }
-  return { dung, N, PHE };
+  // Ảnh nhỏ cho thẻ chọn phương tiện, chụp từ chính mô hình (bỏ bản xa).
+  function anh(type, renderer) {
+    const g = dung(type, 0); if (kho.muc.gan) g.traverse((o) => { if (o.name === "gon") o.visible = false; });
+    return D.chupAnh(kho, renderer, g, 300, 150, type.includes("plane") || type === "heli" ? [-1, 0.75, -1.1] : [-1, 0.42, -0.75]);
+  }
+  return { dung, anh, N, PHE };
 };

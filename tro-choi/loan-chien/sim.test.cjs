@@ -78,3 +78,19 @@ test("Loạn chiến: đồi núi chắn tầm nhìn", () => {
   assert.equal(S.sees(at(-120, 0, 2.5), at(120, 0, 2.5)), false); // dãy núi giữa đảo
   assert.equal(S.sees(at(-120, 0, 400), at(120, 0, 400)), true);
 });
+
+test("Loạn chiến: gió ngang đẩy đạn pháo lệch theo quãng bay, không đẩy súng máy", () => {
+  const lech = (u, d, gio) => {
+    const w = S.UNITS[u].weapon, a = S.aimAngle(d, 0, w.v, w.g || 0.0001, !!w.salvo), p = { x: 0, y: 200, z: 0, vx: Math.cos(a) * w.v, vy: Math.sin(a) * w.v, vz: 0, g: w.g, cg: S.chiuGio(w) };
+    for (let i = 0; i < 4000 && p.x < d; i++) S.stepShot(p, 0.005, [0, gio]);
+    return p.z;
+  };
+  S.setMap("dao");
+  assert.equal(lech("tank", 250, 0), 0);
+  assert.ok(lech("tank", 150, 6) > 0.5 && lech("tank", 300, 6) > lech("tank", 150, 6) * 3, "càng xa càng lệch nhiều");
+  assert.ok(lech("tank", 300, 6) < 8, "không lệch quá một thân xe rưỡi");
+  assert.equal(lech("tank_tg", 250, 8), 0);
+  assert.ok(lech("arty_tl", 400, 6) < 12, "pháo tên lửa vẫn rơi quanh mục tiêu");
+  const g = S.taoGio(() => 0.5), [x, z] = S.gioLuc(g, 3);
+  assert.ok(Math.abs(Math.hypot(x, z) - g.toc) < g.toc * 0.35);
+});

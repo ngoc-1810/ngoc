@@ -310,16 +310,6 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     return m;
   }
   // Ảnh chụp nghiêng của món đồ (nền trong) cho thẻ chọn súng và thanh vũ khí.
-  function anh(ten, renderer, W = 320, H = 112) {
-    const m = sung(ten), sc = new T.Scene(), hopBao = new T.Box3().setFromObject(m), c = hopBao.getCenter(V()), k = hopBao.getSize(V()), nua = Math.max(k.z / 2, (k.y / 2) * (W / H)) * 1.04, cam = new T.OrthographicCamera(-nua, nua, (nua * H) / W, (-nua * H) / W, 0.01, 10);
-    const den = new T.DirectionalLight(0xffffff, 3.2), rt = new T.WebGLRenderTarget(W, H, { samples: 4 }), cu = renderer.getClearColor(new T.Color()), cuA = renderer.getClearAlpha();
-    den.position.set(-3, 5, 1.5); sc.add(m, den, new T.HemisphereLight(0xffffff, 0x8890a0, 2.6)); cam.position.set(-3, c.y, c.z); cam.lookAt(0, c.y, c.z);
-    renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(sc, cam);
-    const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); renderer.setRenderTarget(null); renderer.setClearColor(cu, cuA); rt.dispose();
-    const v = document.createElement("canvas"); v.width = W; v.height = H; const x = v.getContext("2d"), d = x.createImageData(W, H);
-    for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const a = ((H - 1 - y) * W + i) * 4, b = (y * W + i) * 4; for (let j = 0; j < 3; j++) d.data[b + j] = 255 * Math.pow(px[a + j] / 255, 1 / 2.2); d.data[b + 3] = px[a + 3]; }
-    x.putImageData(d, 0, 0);
-    return v.toDataURL();
-  }
+  const anh = (ten, renderer) => D.chupAnh(kho, renderer, sung(ten), 320, 112, [-1, 0, 0]);
   return { ...N, sung, sungRoi, anh, linh, tay, ao, DAT, NAM };
 };

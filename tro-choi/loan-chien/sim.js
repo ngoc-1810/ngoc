@@ -74,7 +74,7 @@
     tank_nang: { loai: "dat", ten: "Xe tăng hạng nặng", mo: "Giáp trước rất dày, pháo to, chậm", hp: 280, speed: 10.5, armor: 0.35, weapon: { kind: "shell", v: 115, g: G, dmg: 75, r: 8.5, cd: 3.1 } },
     tank_td: { loai: "dat", ten: "Pháo chống tăng", mo: "Pháo xuyên cực mạnh, tháp chỉ xoay hẹp", hp: 190, speed: 14, armor: 0.45, traverse: 0.3, weapon: { kind: "shell", v: 150, g: G, dmg: 95, r: 6, cd: 3.4 } },
     tank_tg: { loai: "dat", ten: "Xe thiết giáp", mo: "Nhanh nhất, pháo tự động 30 ly xuyên giáp mỏng", hp: 140, speed: 26, armor: 0.75, weapon: { kind: "gun", ap: true, v: 230, g: 0, dmg: 11, r: 0, cd: 0.22 } },
-    arty_tl: { loai: "dat", ten: "Pháo tên lửa", mo: "Phóng loạt 6 tên lửa cầu vồng, bắn rất xa", hp: 110, speed: 15, armor: 0.85, weapon: { kind: "rocket", v: 120, g: G, dmg: 38, r: 9, cd: 9, salvo: 6 } },
+    arty_tl: { loai: "dat", ten: "Pháo tên lửa", mo: "Phóng loạt 6 tên lửa cầu vồng, bắn rất xa", hp: 110, speed: 15, armor: 0.85, weapon: { kind: "rocket", v: 120, g: G, dmg: 38, r: 9, cd: 9, salvo: 6, cg: 0.008 } },
     tank_pk: { loai: "dat", ten: "Xe phòng không", mo: "Súng nhanh, khắc tinh máy bay", hp: 130, speed: 18, armor: 0.85, weapon: { kind: "gun", v: 250, g: 0, dmg: 7, r: 0, cd: 0.11 } },
     plane_tk: { loai: "bay", ten: "Tiêm kích đánh chặn", mo: "Nhanh nhất, pháo 20 ly săn máy bay", hp: 65, speed: 85, vmin: 45, vmax: 140, turn: 1.55, weapon: { kind: "gun", v: 300, g: 0, dmg: 11, r: 0, cd: 0.15 } },
     plane: { loai: "bay", ten: "Chiến đấu cơ", mo: "Linh hoạt, súng máy + tên lửa", hp: 80, speed: 70, vmin: 40, vmax: 115, turn: 1.75, weapon: { kind: "gun", v: 270, g: 0, dmg: 6, r: 0, cd: 0.08 }, alt: { kind: "rocket", v: 170, g: 2, dmg: 48, r: 7, cd: 1.8 }, phu: "TÊN LỬA" },
@@ -125,9 +125,22 @@
     return dist > r ? 0 : dmg * (1 - 0.7 * (dist / r));
   }
 
+  // Gió của trận: {huong: radian, toc: m/s}. gioLuc: gió lúc này có giật mạnh yếu, giống nhau trên mọi máy trong phòng.
+  const taoGio = (ngau, tt = "quang") => ({ huong: ngau() * Math.PI * 2, toc: Math.max(0.5, Math.round((1 + ngau() * 7 + (tt === "mua" ? 2.5 : tt === "suong" ? -4 : 0)) * 10) / 10) });
+  function gioLuc(g, t) {
+    const s = g.toc * (1 + 0.22 * Math.sin(t * 0.31 + g.huong) + 0.12 * Math.sin(t * 0.83)), a = g.huong + 0.16 * Math.sin(t * 0.17 + 1);
+    return [Math.sin(a) * s, -Math.cos(a) * s];
+  }
+  // Gió đẩy đạn: mỗi m/s gió cho bấy nhiêu m/s² đẩy ngang. Súng máy bay quá nhanh nên bỏ qua; vũ khí có số riêng thì ghi ở cg.
+  const CHIU_GIO = { gun: 0, shell: 0.2, rocket: 0.15, bomb: 0.1 };
+  const chiuGio = (w) => w.cg ?? CHIU_GIO[w.kind];
+  // Thời tiết và giờ: hệ số tầm nhìn của quân máy.
+  const NHIN = { quang: 1, mua: 0.8, suong: 0.6 }, nhin = (gio, tt) => NHIN[tt] * (gio === "dem" ? 0.75 : 1);
+
   // Một bước bay của viên đạn, trả về true nếu đã chạm đất hoặc nước.
-  function stepShot(p, dt) {
+  function stepShot(p, dt, gio = [0, 0]) {
     p.vy -= (p.g || 0) * dt;
+    p.vx += gio[0] * (p.cg || 0) * dt; p.vz += gio[1] * (p.cg || 0) * dt;
     p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
     return p.y <= Math.max(height(p.x, p.z), 0);
   }
@@ -146,7 +159,7 @@
     return true;
   }
 
-  const api = { sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
+  const api = { taoGio, gioLuc, chiuGio, nhin, sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LoanChienSim = api;
 })(typeof self !== "undefined" ? self : this);

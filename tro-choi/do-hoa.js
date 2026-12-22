@@ -669,10 +669,28 @@
 
   // ---------- Vết đạn ----------
   // Lỗ đạn dán lên tường, đất: vòng nhớ cố định, đầy thì vết cũ nhất nhường chỗ.
-  function vetDan(kho, scene, max = 48) {
+  // Chụp một mô hình thành ảnh nền trong suốt cho thẻ chọn súng, chọn xe. tu: hướng đặt máy ảnh.
+  function chupAnh(kho, renderer, m, W, H, tu) {
+    const { T } = kho, sc = new T.Scene(), b = new T.Box3().setFromObject(m), c = b.getCenter(new T.Vector3()), v = new T.Vector3(), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 200);
+    cam.position.copy(c).addScaledVector(v.set(...tu).normalize(), 60); cam.lookAt(c); cam.updateMatrixWorld();
+    let rx = 0, ry = 0;
+    for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.min.x : b.max.x, i & 2 ? b.min.y : b.max.y, i & 4 ? b.min.z : b.max.z).applyMatrix4(cam.matrixWorldInverse); rx = Math.max(rx, Math.abs(v.x)); ry = Math.max(ry, Math.abs(v.y)); }
+    const nua = Math.max(rx, (ry * W) / H) * 1.04; Object.assign(cam, { left: -nua, right: nua, top: (nua * H) / W, bottom: (-nua * H) / W }); cam.updateProjectionMatrix();
+    const den = new T.DirectionalLight(0xffffff, 3.2), rt = new T.WebGLRenderTarget(W, H, { samples: 4 }), cu = renderer.getClearColor(new T.Color()), cuA = renderer.getClearAlpha();
+    den.position.set(-3, 5, 1.5); sc.add(m, den, new T.HemisphereLight(0xffffff, 0x8890a0, 2.6));
+    renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(sc, cam);
+    const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); renderer.setRenderTarget(null); renderer.setClearColor(cu, cuA); rt.dispose();
+    const g = document.createElement("canvas"); g.width = W; g.height = H; const x = g.getContext("2d"), d = x.createImageData(W, H);
+    for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const a = ((H - 1 - y) * W + i) * 4, q = (y * W + i) * 4; for (let j = 0; j < 3; j++) d.data[q + j] = 255 * Math.pow(px[a + j] / 255, 1 / 2.2); d.data[q + 3] = px[a + 3]; }
+    x.putImageData(d, 0, 0);
+    return g.toDataURL();
+  }
+  // nam: true là vết cháy sém của bom đạn nổ trên đất, false là lỗ đạn nhỏ.
+  function vetDan(kho, scene, max = 48, nam = false) {
     const { T } = kho, c = document.createElement("canvas"), n = (c.width = c.height = 64), x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-    for (const [a, m] of [[0, "rgba(8,7,6,1)"], [0.2, "rgba(16,14,12,1)"], [0.27, "rgba(120,112,100,.85)"], [0.42, "rgba(70,62,52,.5)"], [1, "rgba(60,52,44,0)"]]) g.addColorStop(a, m);
+    for (const [a, m] of nam ? [[0, "rgba(14,11,8,.95)"], [0.3, "rgba(22,17,12,.88)"], [0.55, "rgba(36,28,19,.6)"], [0.8, "rgba(46,36,25,.22)"], [1, "rgba(50,40,28,0)"]] : [[0, "rgba(8,7,6,1)"], [0.2, "rgba(16,14,12,1)"], [0.27, "rgba(120,112,100,.85)"], [0.42, "rgba(70,62,52,.5)"], [1, "rgba(60,52,44,0)"]]) g.addColorStop(a, m);
     x.fillStyle = g; x.fillRect(0, 0, n, n);
+    if (nam) for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = 13 + Math.random() * 15; x.strokeStyle = `rgba(20,15,10,${0.15 + Math.random() * 0.3})`; x.lineWidth = 1 + Math.random() * 2; x.beginPath(); x.moveTo(32 + Math.cos(a) * 9, 32 + Math.sin(a) * 9); x.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); x.stroke(); } // tia đất cháy bắn ra
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
     const mesh = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), max);
     mesh.count = 0; mesh.frustumCulled = false; scene.add(mesh);
@@ -739,5 +757,5 @@
     };
   }
 
-  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hatBay, vetDan, thoiTiet, hauKy, smooth };
+  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hatBay, vetDan, chupAnh, thoiTiet, hauKy, smooth };
 });
