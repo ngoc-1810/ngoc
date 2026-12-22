@@ -472,7 +472,7 @@
     shots = []; for (const n of nades) scene.remove(n.m); nades = []; for (const c of c4s) scene.remove(c.m); c4s = []; bodies = [];
     fx.clear();
     alarm = false; alarms = 0; kills = bans = trungs = 0; over = null; now = 0; sirenT = -99;
-    started = true;
+    started = true; donTrung();
     thoiGio();
     revive();
     say({ pha: "Nhiệm vụ: lẻn vào căn cứ phía đông, đặt C4 phá 3 mục tiêu.", "am-sat": "Nhiệm vụ: hạ chỉ huy đội mũ đỏ rồi quay về điểm rút.", cuu: "Nhiệm vụ: cởi trói tù binh rồi dẫn về điểm rút.", "tai-lieu": "Nhiệm vụ: lấy tài liệu mật rồi quay về điểm rút.", thu: "Nhiệm vụ: giữ căn cứ vừa chiếm, chặn 5 đợt phản công." }[mission]);
@@ -1019,7 +1019,6 @@
       if (m.t === "room") {
         clearTimeout(timeout);
         net = { ws, host: m.host, id: m.id, code: m.code, cfg: null, ok: false };
-        $("online").hidden = true;
         info.innerHTML = m.host ? `Mã phòng: <b></b> · gửi mã này cho bạn bè (tối đa 4 người)` : `Đã vào phòng <b></b>. Chọn súng, áo rồi chờ chủ phòng bắt đầu…`;
         info.querySelector("b").textContent = m.code;
         if (!m.host) {
@@ -1436,17 +1435,15 @@
     const raw = Math.max(0, (t - last) / 1000), dt = Math.min(0.05, raw);
     last = t;
     tune(cd.fps30 ? raw - 1 / 60 : raw, playing); cd.khung(raw);
+    let nhin = null;
     if ((playing || (net && started)) && over === null) step(dt); // online: mở bảng tạm dừng thì trận vẫn chạy
-    else if (!started || !playing) { // màn chọn: bay vòng quanh căn cứ
-      const a = t / 16000;
-      camera.position.set(S.BASE.x + Math.sin(a) * 180, 70, S.BASE.z + Math.cos(a) * 180);
-      camera.fov = 60; camera.updateProjectionMatrix();
-      camera.lookAt(S.BASE.x, 0, S.BASE.z);
+    else if (!started || !playing) { // sảnh
+      nhin = nhinSanh(t, dt);
       tay.khung.visible = false; vetSang.count = 0;
     }
-    const xaBong = playing || (net && started) ? 60 : 130;
+    const xaBong = playing || (net && started) || nhin ? 60 : 130;
     D.G.uGio.value += dt * (0.6 + Math.hypot(gioNow[0], gioNow[1]) * 0.09); hat.step(dt);
-    chopT = Math.max(0, chopT - dt); chop.intensity = chopT > 0 ? chopM * (chopT / chop.userData.t) : 0;
+    chopT = Math.max(0, chopT - dt); if (!nhin) chop.intensity = chopT > 0 ? chopM * (chopT / chop.userData.t) : 0;
     rung.capNhat(camera); st.theo(xaBong > 60 ? V(S.BASE.x, 0, S.BASE.z) : camera.position, xaBong);
     for (const tg of targets) { const d = tg.g.getObjectByName("dish"); if (d && tg.alive) d.rotation.y += dt * 0.8; }
     hk.ve(scene, camera);
@@ -1632,45 +1629,90 @@
     while ($("log").children.length > 5) $("log").lastChild.remove();
   }
 
-  // ---------- Bảng chọn ----------
-  function cards(el, list, get, set, extra) {
-    el.replaceChildren();
-    for (const [id, item] of list) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.dataset.id = id;
-      b.innerHTML = extra(id, item);
-      b.onclick = () => { set(id); cards(el, list, get, set, extra); };
-      b.setAttribute("aria-pressed", String(get() === id));
-      el.append(b);
+  // ---------- Sảnh ----------
+  let tab = "sung", trung = null; // trung: người lính trưng bày giữa sảnh
+  const NHIEM_VU = {
+    pha: "Đặt bom C4 vào 3 mục tiêu trong căn cứ rồi kích nổ.", "am-sat": "Tìm và hạ chỉ huy đội mũ đỏ, sau đó quay về điểm rút.", cuu: "Lẻn vào cởi trói tù binh, dẫn về điểm rút an toàn.",
+    "tai-lieu": "Lấy tập tài liệu mật rồi thoát ra, càng ít bị thấy càng tốt.", thu: "Trụ lại trong căn cứ qua 5 đợt tấn công, mỗi đợt một đông hơn.",
+  };
+  const hex = (n) => "#" + n.toString(16).padStart(6, "0");
+  // Hình chiếc áo có vân rằn ri đúng màu của bộ đồ.
+  const hinhAo = (o, id) => `<svg viewBox="0 0 64 56" aria-hidden="true"><clipPath id="ao-${id}"><path d="M22 4 6 11 2 28l9 3 2-6v27h38V25l2 6 9-3-4-17-16-7a10 8 0 0 1-20 0z"/></clipPath><g clip-path="url(#ao-${id})"><path fill="${hex(o.mau)}" d="M0 0h64v56H0z"/><path fill="${hex(o.mau2)}" d="M4 10c7-5 12 2 9 8S2 24 1 18s1-6 3-8zm18 6c7-4 13 0 12 6s-11 6-14 3-2-7 2-9zm20-8c6-4 15-1 15 5s-9 8-14 5-5-7-1-10zM15 33c6-3 11 1 10 6s-9 7-13 4-1-8 3-10zm20-1c7-4 15 0 14 6s-10 8-15 5-4-9 1-11zM22 47c6-3 14 0 14 5s-8 6-14 5-5-8 0-10zm24 2c5-3 9 0 8 4s-8 4-10 2-1-5 2-6z"/></g></svg>`;
+  function veTin() {
+    const c = chonCfg(), m = S.MAPS[c.m], o = S.OUTFITS[outfit], w = W[primary];
+    if (tab === "sung") {
+      const chuan = 1 - (Math.log10(w.spread[1]) + 3.3) / 2.1;
+      Sanh.tin({ nhan: "Súng chính", ten: w.ten, mo: w.mo, so: [["Độ chuẩn", chuan, chuan > 0.75 ? "Rất cao" : chuan > 0.5 ? "Cao" : chuan > 0.3 ? "Vừa" : "Thấp"], ["Tốc độ bắn", 0.075 / w.cd, Math.round(60 / w.cd) + " phát/phút"], ["Băng đạn", Math.sqrt(w.ammo / 100), w.ammo + " viên"], ["Tiếng ồn", w.noise / 330, `nghe từ ${w.noise} m`]] });
+    } else if (tab === "ao") {
+      const k = m.camo[outfit], khuat = (1.4 - k) / 0.9;
+      Sanh.tin({ nhan: "Áo nguỵ trang", ten: o.ten, mo: `Ở bản đồ ${m.ten}: ${k < 0.7 ? "lẫn vào cảnh, địch khó thấy." : k < 0.9 ? "tạm được." : "nổi bật, dễ bị lộ."}`, so: [["Độ khuất", khuat, k < 0.7 ? "Tốt" : k < 0.9 ? "Vừa" : "Kém"]] });
+    } else {
+      const kl = docKL()[khoaKL(c)], ky = kl > 0 ? "Kỷ lục " + phutGiay(kl) : "";
+      if (tab === "nv") Sanh.tin({ nhan: "Nhiệm vụ", ten: $("nv").selectedOptions[0].text, mo: NHIEM_VU[c.nv], ky });
+      else Sanh.tin({ nhan: "Bản đồ", ten: m.ten, mo: [m.mo, S.THOI_TIET[c.tt].mo].filter(Boolean).join(". ") + ".", ky });
     }
   }
-  const drawGuns = () => cards($("sung"), S.SUNG_CHINH.map((id) => [id, W[id]]), () => primary, (v) => (primary = v), (id, w) => `<img src="${anhVK[id]}" alt=""><b>${w.ten}</b><small>${w.mo}</small>`);
-  const drawOutfits = () => {
-    const best = Object.entries(S.map().camo).sort((a, b) => a[1] - b[1])[0][0];
-    cards($("ao"), Object.entries(S.OUTFITS), () => outfit, (v) => (outfit = v), (id, o) => `<span class="mau" style="background:linear-gradient(90deg,#${o.mau.toString(16).padStart(6, "0")} 60%,#${o.mau2.toString(16).padStart(6, "0")})"></span><b>${o.ten}</b><small${id === best ? ' class="hop-hop">Hợp bản đồ này' : ">" + (S.map().camo[id] < 0.9 ? "Tạm được" : "Dễ bị lộ")}</small>`);
-  };
+  function drawCards() {
+    const c = chonCfg(), camo = S.MAPS[c.m].camo, hop = Object.keys(camo).reduce((a, b) => (camo[b] < camo[a] ? b : a));
+    const chon = (id) => (v) => { $(id).value = v; $(id).onchange(); veTin(); };
+    if (tab === "sung") Sanh.the($("loai"), S.SUNG_CHINH.map((id) => ({ id, ten: W[id].ten, phu: W[id].mo.split(",")[0], anh: anhVK[id] })), primary, (v) => { primary = v; veTin(); linhTrung(); });
+    else if (tab === "ao") Sanh.the($("loai"), Object.entries(S.OUTFITS).map(([id, o]) => ({ id, ten: o.ten, hinh: hinhAo(o, id), nhan: id === hop ? "Hợp" : "" })), outfit, (v) => { outfit = v; veTin(); linhTrung(); });
+    else if (tab === "nv") Sanh.the($("loai"), [...$("nv").options].map((o) => ({ id: o.value, ten: o.text, hinh: Sanh.HINH[o.value] })), c.nv, chon("nv"));
+    else Sanh.the($("loai"), Object.entries(S.MAPS).map(([id, m]) => ({ id, ten: m.ten, nen: `../do-hoa/ban-do/cs-${id}.webp` })), c.m, chon("ban-do"));
+    $("loai").classList.toggle("rong", tab === "ban-do" || tab === "nv");
+    veTin();
+  }
+  const doiThe = Sanh.dau($("nhom-tab"), (ma) => { tab = ma; drawCards(); });
+  function veNoi() { $("s-noi").textContent = playing || started ? S.map().ten : `${S.MAPS[$("ban-do").value].ten} · ${$("nv").selectedOptions[0].text}`; }
+
+  // Người lính mặc áo, cầm súng đang chọn đứng ở điểm xuất phát.
+  function linhTrung() {
+    if (!hinh || started) return;
+    if (trung) scene.remove(trung.g);
+    const o = S.OUTFITS[outfit];
+    trung = hinh.linh({ mau: o.mau, mau2: o.mau2, sungTen: primary }); trung.t = 0; scene.add(trung.g);
+  }
+  function donTrung() { if (trung) scene.remove(trung.g); trung = null; camera.near = 0.05; chop.color.set(0xffb468); Sanh.thoiMay(camera); }
+  function nhinSanh(t, dt) {
+    if (!trung || tab === "nv" || tab === "ban-do") { // bay vòng quanh căn cứ
+      Sanh.thoiMay(camera);
+      const a = t / 16000, g = tab === "nv" && trung ? 95 : 180;
+      camera.position.set(S.BASE.x + Math.sin(a) * g, g * 0.39, S.BASE.z + Math.cos(a) * g);
+      camera.fov = 60; camera.near = 0.05; camera.updateProjectionMatrix();
+      camera.lookAt(S.BASE.x, 0, S.BASE.z); return null;
+    }
+    const x = S.START.x, z = S.START.z, y = S.height(x, z);
+    trung.t += dt; trung.g.position.set(x, y, z); trung.g.rotation.y = yawOf(-0.62, 0.78);
+    trung.dang(dt, { toc: 0, ngam: trung.t > 0.25 && trung.t < 1.7, the: "dung" }, 0); // vừa chọn súng thì đưa lên ngắm thử
+    Sanh.may(camera, { x, y: y + 0.98, z, r: 0.62, cao: 2, huong: Math.atan2(-0.86, 0.5), nang: 0.05, dat: S.height }, dt);
+    if (chopT <= 0) { chop.color.set(0xfff4e2); chop.position.copy(camera.position); chop.position.y += 1.2; chop.intensity = 15; } // đèn phụ: mặt và áo không bị chìm khi đứng dưới bóng cây, ban đêm
+    return trung.g.position;
+  }
   for (const [id, m] of Object.entries(S.MAPS)) $("ban-do").append(new Option(m.ten, id));
   function onMap() {
-    const c = chonCfg(), tt = S.THOI_TIET[c.tt];
-    gio = c.gio; thoiTiet = c.tt; gioTran = c.g; mans = []; fx.clear(); thoiGio();
-    $("tt").options[1].text = c.m === "tuyet" ? "Bão tuyết" : "Mưa";
-    $("bd-mo").textContent = [S.MAPS[c.m].mo, tt.mo].filter(Boolean).join(". ") + kyLuc(c);
-    buildWorld(c.m); guards = []; dot = null; drawOutfits();
+    const dung = () => {
+      if (started) return;
+      const c = chonCfg();
+      gio = c.gio; thoiTiet = c.tt; gioTran = c.g; mans = []; fx.clear(); thoiGio();
+      buildWorld(c.m); guards = []; dot = null;
+    };
+    $("tt").options[1].text = $("ban-do").value === "tuyet" ? "Bão tuyết" : "Mưa"; $("tt").veNut();
+    veTin(); veNoi();
+    if (group) Sanh.chuyen(dung); else dung();
   }
+  for (const id of ["kho", "gio", "tt"]) Sanh.nut($(id));
   for (const id of ["ban-do", "gio", "tt"]) $(id).onchange = onMap;
-  for (const id of ["nv", "kho"]) $(id).onchange = () => { const c = chonCfg(); $("bd-mo").textContent = S.MAPS[c.m].mo + kyLuc(c); };
+  for (const id of ["nv", "kho"]) $(id).onchange = () => { veTin(); veNoi(); };
   // Kỷ lục từng bản đồ, nhiệm vụ, độ khó: nhớ trên máy.
   const KL = "ngoc.chien-si.ky-luc", khoaKL = (c) => `${c.m}|${c.nv}|${c.k}`, docKL = () => { try { return JSON.parse(localStorage.getItem(KL)) || {}; } catch { return {}; } };
   const phutGiay = (t) => `${Math.floor(t / 60)} phút ${Math.floor(t % 60)} giây`;
-  function kyLuc(c) { const t = docKL()[khoaKL(c)]; return t > 0 ? ` · Kỷ lục: ${phutGiay(t)}` : ""; }
   function ghiKL() {
     const c = { m: S.mapId(), nv: mission, k: level }, kl = docKL(), cu = kl[khoaKL(c)];
     if (cu > 0 && cu <= now) return false;
     kl[khoaKL(c)] = Math.round(now); try { localStorage.setItem(KL, JSON.stringify(kl)); } catch { /* không nhớ được thì thôi */ }
     return true;
   }
-  drawOutfits();
+  doiThe("sung"); veNoi();
 
   function openPick(paused) {
     playing = false;
@@ -1679,19 +1721,19 @@
     canvas.style.filter = ""; document.body.classList.remove("ong"); Tieng.imLang();
     const guest = net && !net.host;
     cu.tha(); fireHeld = false; ngamCham(false);
-    $("cai-dat").open = paused;
-    for (const el of document.querySelectorAll("#chon h2, #sung, #ao, .hang-chon, #bd-mo")) el.hidden = paused || (guest && el.matches(".hang-chon, #bd-mo"));
-    $("online").hidden = paused || !!net;
-    $("vao").textContent = paused ? "Tiếp tục" : guest ? "Vào trận" : "Bắt đầu nhiệm vụ";
+    $("chon").classList.toggle("dung", paused);
+    $("nhom-tab").hidden = $("loai").hidden = paused; $("tran").hidden = paused || !!guest;
+    for (const b of $("nhom-tab").children) b.hidden = !!guest && (b.dataset.loai === "nv" || b.dataset.loai === "ban-do");
+    $("mo-mang").hidden = paused || !!net;
+    $("vao").textContent = paused ? "Tiếp tục" : "Vào trận";
     $("vao").disabled = !!guest && !started;
     $("bo").textContent = net ? "Rời phòng" : "Bỏ nhiệm vụ, chọn lại";
     $("bo").hidden = !paused;
-    $("chon-mo").textContent = paused ? (net ? "Trận online vẫn đang chạy, nhân vật của bạn đứng yên." : "Đang tạm dừng.") : "Lẻn vào căn cứ địch làm nhiệm vụ. Bắn sẽ lộ vị trí, hãy ẩn nấp.";
+    doiThe(guest && (tab === "nv" || tab === "ban-do") ? "sung" : tab); veNoi();
+    if (paused && net) $("s-noi").textContent = "Trận online vẫn đang chạy, bạn đứng yên";
+    if (!paused) linhTrung();
   }
-  const bo = document.createElement("button");
-  bo.id = "bo"; bo.type = "button"; bo.className = "ve"; bo.style.cssText = "border:0;background:none;cursor:pointer;display:block;margin:10px auto 0;font:inherit"; bo.textContent = "Bỏ nhiệm vụ, chọn lại"; bo.hidden = true;
-  $("vao").after(bo);
-  bo.onclick = () => { if (net) return location.reload(); started = false; for (const g of guards) group.remove(g.g); guards = []; openPick(false); };
+  $("bo").onclick = () => { if (net) return location.reload(); started = false; for (const g of guards) group.remove(g.g); guards = []; openPick(false); };
   function pause() { if (playing && over === null) openPick(true); }
   $("thoat").onclick = pause;
   $("vao").onclick = () => {
@@ -1714,13 +1756,14 @@
     const chuan = bans ? ` · Bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : "", moi = win && ghiKL(), dotCuoi = dot?.so;
     const rank = alarms === 0 ? "Bóng ma (không bị phát hiện lần nào)" : alarms <= 1 ? "Sát thủ" : "Chiến binh";
     setTimeout(() => {
+      $("ket").classList.toggle("thua", !win);
       $("ket-ten").textContent = win ? "Hoàn thành nhiệm vụ!" : net ? "Cả đội đã hi sinh" : "Bạn đã hi sinh";
       $("ket-mo").textContent = win ? `${moi ? "KỶ LỤC MỚI! " : ""}Thời gian ${phutGiay(now)} · Hạ ${kills} lính${chuan}${dotCuoi ? "." : ` · Bị phát hiện ${alarms} lần. Danh hiệu: ${rank}.`}` : `${dotCuoi !== undefined ? `Trụ được tới đợt ${dotCuoi}/${SO_DOT}, hạ` : mission === "pha" ? `Phá được ${targets.filter((t) => !t.alive).length}/3 mục tiêu, hạ` : "Hạ"} ${kills} lính. ${dotCuoi !== undefined ? "Thử nấp sau bao cát, ném lựu đạn vào cổng." : "Thử nấp kỹ hơn, đi chậm và tránh bắn súng to."}`;
       $("ket").hidden = false; $("hud").hidden = true; $("touch").hidden = true;
     }, win ? 600 : 1200);
   }
-  $("tao").onclick = () => connect(false);
-  $("vao-phong").onclick = () => connect(true);
+  $("tao").onclick = () => { $("choi-mang").close(); connect(false); };
+  $("vao-phong").onclick = () => { if (!/^\d{6}$/.test($("ma").value.trim())) return $("ma").focus(); $("choi-mang").close(); connect(true); };
   $("lai").onclick = () => { $("ket").hidden = true; started = false; openPick(false); };
   document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && playing && !touch) pause(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
@@ -1738,7 +1781,7 @@
     nut.textContent = "Đang dựng bản đồ…";
     await D.napDat(kho, D.CANH[$("ban-do").value].lop).xong;
     for (const w of [...S.SUNG_CHINH, "pistol", "knife", "grenade", "khoi", "c4", "binoc", "bang"]) anhVK[w] = hinh.anh(w, renderer);
-    drawGuns(); onMap(); viewModel(P.weapon); resize();
+    drawCards(); onMap(); viewModel(P.weapon); resize();
   } catch (e) {
     console.error(e);
     nut.textContent = "Không tải được đồ hoạ. Kiểm tra mạng rồi tải lại trang.";

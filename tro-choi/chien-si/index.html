@@ -8,6 +8,7 @@
 <meta name="description" content="Chiến sĩ: hoá thân thành đặc công lẻn vào căn cứ địch, chọn súng trường hoặc súng tỉa, áo nguỵ trang, dao, lựu đạn, bom C4. Game 3D chơi ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../cam-ung.css">
+<link rel="stylesheet" href="../sanh.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -44,75 +45,147 @@
   <div id="kho-sung" role="group" aria-label="Vũ khí"></div>
 </div>
 
-<div id="chon" class="lop">
-  <div class="hop">
-    <h1>Chiến sĩ</h1>
-    <p class="mo" id="chon-mo">Lẻn vào căn cứ địch làm nhiệm vụ. Bắn sẽ lộ vị trí, hãy ẩn nấp.</p>
-    <h2>Súng chính</h2>
-    <div id="sung" class="the-chon"></div>
-    <h2>Áo nguỵ trang</h2>
-    <div id="ao" class="the-chon"></div>
-    <div class="hang-chon">
-      <label>Nhiệm vụ
-        <select id="nv">
-          <option value="pha">Phá 3 mục tiêu</option>
-          <option value="am-sat">Ám sát chỉ huy</option>
-          <option value="cuu">Giải cứu tù binh</option>
-          <option value="tai-lieu">Lấy tài liệu mật</option>
-          <option value="thu">Phòng thủ 5 đợt</option>
-        </select>
-      </label>
-      <label>Thời gian
-        <select id="gio">
-          <option value="ngay">Ban ngày</option>
-          <option value="chieu">Hoàng hôn</option>
-          <option value="dem">Ban đêm</option>
-        </select>
-      </label>
-      <label>Thời tiết
-        <select id="tt">
-          <option value="quang">Quang đãng</option>
-          <option value="mua">Mưa</option>
-          <option value="suong">Sương mù</option>
-        </select>
-      </label>
-      <label>Bản đồ <select id="ban-do"></select></label>
-      <label>Độ khó
-        <select id="kho">
-          <option value="0">Dễ</option>
-          <option value="1" selected>Thường</option>
-          <option value="2">Khó</option>
-        </select>
-      </label>
+<div id="chon" class="sanh">
+  <header class="s-dau">
+    <a class="s-nut" data-s="ve" href="../../index.html#game" aria-label="Về trang chủ"></a>
+    <h1>Chiến <span>sĩ</span></h1>
+  </header>
+  <nav class="s-the" id="nhom-tab" aria-label="Chọn">
+    <button type="button" data-loai="sung">Súng</button>
+    <button type="button" data-loai="ao">Áo</button>
+    <button type="button" data-loai="nv">Nhiệm vụ</button>
+    <button type="button" data-loai="ban-do">Bản đồ</button>
+  </nav>
+  <div class="s-goc">
+    <button id="mo-mang" class="s-nut" type="button" data-s="ban" data-mo="choi-mang"><span>Chơi cùng bạn</span></button>
+    <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan" aria-label="Cách chơi"></button>
+    <button class="s-nut" type="button" data-s="cai" data-mo="cai-dat" aria-label="Cài đặt"></button>
+  </div>
+
+  <section class="s-thong" aria-live="polite">
+    <p id="s-nhan"></p>
+    <h2 id="s-ten"></h2>
+    <p id="s-mo"></p>
+    <img id="s-hinh" alt="" hidden>
+    <ul id="s-so"></ul>
+    <p id="s-ky" data-s="cup" hidden><span></span></p>
+  </section>
+  <div id="s-giua" title="Kéo để xoay"></div>
+
+  <section class="s-tran ba" id="tran" aria-label="Thiết lập trận">
+    <div class="s-muc"><div><span>Độ khó</span></div>
+      <select id="kho" aria-label="Độ khó">
+        <option value="0">Dễ</option>
+        <option value="1" selected>Thường</option>
+        <option value="2">Khó</option>
+      </select>
     </div>
-    <p id="bd-mo" class="bd-mo"></p>
-    <p id="phong-tin" class="phong-tin" hidden></p>
-    <button id="vao" class="chinh" type="button">Bắt đầu nhiệm vụ</button>
-    <div id="online" class="online">
-      <button id="tao" type="button">Tạo phòng</button>
-      <input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng">
-      <button id="vao-phong" type="button">Vào phòng</button>
+    <div class="s-muc"><div><span>Thời gian</span><b></b></div>
+      <select id="gio" aria-label="Thời gian">
+        <option value="ngay">Ban ngày</option>
+        <option value="chieu">Hoàng hôn</option>
+        <option value="dem">Ban đêm</option>
+      </select>
     </div>
-    <details id="cai-dat" class="cai-dat"><summary data-hinh="cai">Cài đặt đồ hoạ, âm thanh, điều khiển</summary></details>
-    <details>
-      <summary>Cách điều khiển</summary>
-      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. W/A/S/D đi, chuột trái bắn, chuột phải ngắm, Shift chạy, Space nhảy hoặc trèo lên thùng. C ngồi, Z nằm, V bật đi chậm (không có tiếng chân), R nạp đạn. Phím 1–8 hoặc lăn chuột đổi vũ khí: súng chính, súng ngắn giảm thanh, dao, lựu đạn, lựu đạn khói, bom C4, ống nhòm, băng cứu thương. H băng bó nhanh, Q ném lựu đạn nhanh, F đặt C4, G kích nổ. E tương tác: leo tháp canh, kéo xác, cởi trói tù binh, lấy tài liệu. N bật kính nhìn đêm. Esc tạm dừng.</p>
-      <p><b>Gió và độ xa:</b> đạn càng bay xa càng rơi và bị gió đẩy lệch. Mũi tên dưới la bàn chỉ gió thổi về đâu so với hướng bạn nhìn, kèm sức gió. Khi ngắm, chấm đỏ báo đạn sẽ trúng đâu (tắt được trong Cài đặt, độ khó Khó thì không có). Súng có kính đổi được cự ly quy tâm: lăn chuột khi ngắm hoặc phím T, trên điện thoại chạm nút số mét. Vạch 2, 3, 4 trong kính là chỗ đạn rơi ở 200, 300, 400 m.</p>
-      <p><b>Ban đêm:</b> lính chỉ nhìn được nửa tầm, nhưng đứng trong đèn pha hoặc gần cột đèn thì bị thấy như ban ngày. Hạ lính trên tháp thì đèn pha tắt.</p>
-      <p><b>Mẹo:</b> kéo xác vào bụi hoặc cỏ để lính khác không thấy. Đạn trúng đầu hoặc thân là hạ ngay, trúng tay thì địch bắn trượt nhiều, trúng chân thì địch đi cà nhắc; bạn trúng đạn cũng vậy. Đâm dao từ phía sau là hạ ngay không tiếng động. Ống nhòm bấm vào lính để đánh dấu. Ném lựu đạn ra xa để đánh lạc hướng, lựu đạn khói để che mắt lính. Đi qua xác lính là nhặt được đạn. Lính thấy xác đồng đội sẽ báo động. Đeo tai nghe để nghe tiếng chân địch từ hướng nào.</p>
-      <p><b>Điện thoại:</b> xoay ngang. Đặt ngón trái ở đâu, cần đi hiện ở đó: đẩy nhẹ là đi khẽ không tiếng chân, đẩy hết là đi nhanh, đẩy quá lên trên là chạy, đẩy tới hình người chạy rồi buông tay thì tự chạy tiếp. Vuốt chỗ trống bên phải để nhìn. Giữ nút bắn rồi kéo để vừa bắn vừa xoay. Nút ngồi: chạm để ngồi, giữ để nằm. Chạm thanh vũ khí ở dưới để đổi súng, chạm súng đang cầm để nạp đạn, chạm ô lựu đạn nhiều lần để đổi sang khói, C4. Khi có việc làm được (leo tháp, đặt C4, đâm dao…) thì hiện nút chữ vàng, chạm vào đó.</p>
-      <p><a href="../do-hoa/nguon.txt">Nguồn hình ảnh và mô hình</a></p>
-    </details>
-    <a class="ve" href="../../index.html#game">← Về trang chủ</a>
+    <div class="s-muc"><div><span>Thời tiết</span><b></b></div>
+      <select id="tt" aria-label="Thời tiết">
+        <option value="quang">Quang đãng</option>
+        <option value="mua">Mưa</option>
+        <option value="suong">Sương mù</option>
+      </select>
+    </div>
+    <select id="nv" hidden>
+      <option value="pha">Phá 3 mục tiêu</option>
+      <option value="am-sat">Ám sát chỉ huy</option>
+      <option value="cuu">Giải cứu tù binh</option>
+      <option value="tai-lieu">Lấy tài liệu mật</option>
+      <option value="thu">Phòng thủ 5 đợt</option>
+    </select>
+    <select id="ban-do" hidden></select>
+  </section>
+
+  <div id="loai" class="s-kho" data-cuon></div>
+
+  <div class="s-vao">
+    <div class="s-khi-dung"><h2>Tạm dừng</h2></div>
+    <p class="s-noi" data-s="ghim"><span id="s-noi"></span></p>
+    <p id="phong-tin" class="phong-tin" aria-live="polite" hidden></p>
+    <button id="vao" class="chinh" type="button">Vào trận</button>
+    <div class="s-khi-dung hang">
+      <button class="s-nut" type="button" data-s="cai" data-mo="cai-dat">Cài đặt</button>
+      <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan">Cách chơi</button>
+    </div>
+    <button id="bo" class="bo" type="button" hidden>Bỏ nhiệm vụ, chọn lại</button>
   </div>
 </div>
 
-<div id="ket" class="lop" hidden>
-  <div class="hop">
+<dialog id="cai-dat" class="s-hop cai-dat" aria-labelledby="cd-ten">
+  <header><h2 id="cd-ten">Cài đặt</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+</dialog>
+
+<dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
+  <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+  <div class="s-than">
+    <p>Tạo phòng rồi gửi mã 6 số cho bạn bè, tối đa 4 người cùng làm một nhiệm vụ.</p>
+    <div id="online" class="online">
+      <button id="tao" class="chinh" type="button">Tạo phòng</button>
+      <div class="hang">
+        <input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng">
+        <button id="vao-phong" type="button">Vào phòng</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="huong-dan" class="s-hop" aria-labelledby="hd-ten">
+  <header><h2 id="hd-ten">Cách chơi</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+  <div class="s-than">
+    <p>Lẻn vào căn cứ địch làm nhiệm vụ rồi quay về điểm rút. Bắn sẽ lộ vị trí, hãy ẩn nấp.</p>
+    <div class="chi-may">
+      <h3>Di chuyển</h3>
+      <dl class="s-phim">
+        <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Đi, giữ <kbd>Shift</kbd> để chạy</dd>
+        <dt><kbd>V</kbd></dt><dd>Bật đi chậm, không có tiếng chân</dd>
+        <dt><kbd>C</kbd><kbd>Z</kbd></dt><dd>Ngồi, nằm</dd>
+        <dt><kbd>Space</kbd></dt><dd>Nhảy hoặc trèo lên thùng</dd>
+        <dt><kbd>E</kbd></dt><dd>Leo tháp canh, kéo xác, cởi trói tù binh, lấy tài liệu</dd>
+      </dl>
+      <h3>Chiến đấu</h3>
+      <dl class="s-phim">
+        <dt><kbd>Chuột trái</kbd></dt><dd>Bắn, giữ chuột phải để ngắm</dd>
+        <dt><kbd>R</kbd></dt><dd>Nạp đạn</dd>
+        <dt><kbd>1</kbd>…<kbd>8</kbd></dt><dd>Đổi vũ khí, hoặc lăn chuột</dd>
+        <dt><kbd>T</kbd></dt><dd>Đổi cự ly quy tâm của kính</dd>
+        <dt><kbd>Q</kbd><kbd>H</kbd></dt><dd>Ném lựu đạn nhanh, băng bó nhanh</dd>
+        <dt><kbd>F</kbd><kbd>G</kbd></dt><dd>Đặt C4, kích nổ</dd>
+        <dt><kbd>N</kbd></dt><dd>Kính nhìn đêm</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Tạm dừng</dd>
+      </dl>
+    </div>
+    <div class="chi-cham"><h3>Trên điện thoại</h3><p>Xoay ngang. Đặt ngón trái ở đâu, cần đi hiện ở đó: đẩy nhẹ là đi khẽ không tiếng chân, đẩy hết là đi nhanh, đẩy quá lên trên là chạy, đẩy tới hình người chạy rồi buông tay thì tự chạy tiếp. Vuốt chỗ trống bên phải để nhìn. Giữ nút bắn rồi kéo để vừa bắn vừa xoay. Nút ngồi: chạm để ngồi, giữ để nằm. Chạm thanh vũ khí ở dưới để đổi súng, chạm súng đang cầm để nạp đạn, chạm ô lựu đạn nhiều lần để đổi sang khói, C4. Khi có việc làm được (leo tháp, đặt C4, đâm dao…) thì hiện nút chữ vàng, chạm vào đó.</p></div>
+    <h3>Gió, đêm và mẹo</h3>
+    <p><b>Gió và độ xa:</b> đạn càng bay xa càng rơi và bị gió đẩy lệch. Mũi tên dưới la bàn chỉ gió thổi về đâu so với hướng bạn nhìn, kèm sức gió. Khi ngắm, chấm đỏ báo đạn sẽ trúng đâu (tắt được trong Cài đặt, độ khó Khó thì không có). Súng có kính đổi được cự ly quy tâm: lăn chuột khi ngắm hoặc phím T, trên điện thoại chạm nút số mét. Vạch 2, 3, 4 trong kính là chỗ đạn rơi ở 200, 300, 400 m.</p>
+    <p><b>Ban đêm:</b> lính chỉ nhìn được nửa tầm, nhưng đứng trong đèn pha hoặc gần cột đèn thì bị thấy như ban ngày. Hạ lính trên tháp thì đèn pha tắt.</p>
+    <ul>
+      <li>Kéo xác vào bụi hoặc cỏ để lính khác không thấy.</li>
+      <li>Đạn trúng đầu hoặc thân là hạ ngay, trúng tay thì địch bắn trượt nhiều, trúng chân thì địch đi cà nhắc; bạn trúng đạn cũng vậy.</li>
+      <li>Đâm dao từ phía sau là hạ ngay không tiếng động.</li>
+      <li>Ống nhòm bấm vào lính để đánh dấu.</li>
+      <li>Ném lựu đạn ra xa để đánh lạc hướng, lựu đạn khói để che mắt lính.</li>
+      <li>Đi qua xác lính là nhặt được đạn.</li>
+      <li>Lính thấy xác đồng đội sẽ báo động.</li>
+      <li>Đeo tai nghe để nghe tiếng chân địch từ hướng nào.</li>
+    </ul>
+    <p><a href="../do-hoa/nguon.txt">Nguồn hình ảnh và mô hình</a></p>
+  </div>
+</dialog>
+
+<div id="ket" class="s-ket" hidden>
+  <div class="hop" data-s="cup">
     <h1 id="ket-ten"></h1>
-    <p id="ket-mo" class="mo"></p>
+    <p id="ket-mo"></p>
     <button id="lai" class="chinh" type="button">Chơi lại</button>
-    <a class="ve" href="../../index.html#game">← Về trang chủ</a>
+    <a class="ve" href="../../index.html#game">Về trang chủ</a>
   </div>
 </div>
 
@@ -121,6 +194,7 @@
 <script src="../nhe-may.js"></script>
 <script src="../cam-ung.js"></script>
 <script src="../tieng.js"></script>
+<script src="../sanh.js"></script>
 <script src="../cai-dat.js"></script>
 <script src="../do-hoa.js"></script>
 <script src="../hud.js"></script>

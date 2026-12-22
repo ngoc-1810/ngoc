@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Cổ Chiến | Ngọc Trần</title>
   <link rel="icon" href="../../anh/logo/logo.svg">
-  <link rel="stylesheet" href="style.css?v=cai-dat-1">
+  <link rel="stylesheet" href="../sanh.css">
+  <link rel="stylesheet" href="style.css?v=sanh-1">
   <link rel="stylesheet" href="cay-cong-nghe.css">
   <script src="../ngon-ngu.js" defer></script>
 <style>html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
@@ -106,7 +107,7 @@
     <button id="fullscreen">Toàn màn hình</button>
     <button id="save">Lưu trận</button>
     <button id="quit">Đầu hàng</button>
-    <form method="dialog"><button class="big">Chơi tiếp</button></form>
+    <form method="dialog"><button class="big">Xong</button></form>
   </dialog>
 
   <dialog id="econ" aria-labelledby="econ-title">
@@ -117,46 +118,72 @@
     <form method="dialog"><button>Đóng</button></form>
   </dialog>
 
-  <main id="lobby">
-    <h1>Cổ Chiến</h1>
-    <a href="../../index.html">Về Web Ngọc Trần</a>
-    <p>Xây làng, lên đời, luyện quân. Tối đa 8 người hoặc máy, chia đội tuỳ ý.</p>
-    <div class="row">
-      <label>Tên <input id="name" maxlength="16" placeholder="Tên của bạn"></label>
-      <label>Dân tộc <select id="civ"></select></label>
+  <main id="lobby" class="sanh">
+    <header class="s-dau">
+      <a class="s-nut" data-s="ve" href="../../index.html#game" aria-label="Về trang chủ"></a>
+      <h1>Cổ <span>Chiến</span></h1>
+    </header>
+    <div class="s-goc">
+      <button id="tech-lobby" class="s-nut" type="button" data-s="cay" aria-label="Xem cây công nghệ"><span>Cây công nghệ</span></button>
+      <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan" aria-label="Cách chơi"></button>
+      <button id="lobby-cai-dat" class="s-nut" type="button" data-s="cai" aria-label="Cài đặt"></button>
     </div>
-    <p id="about"></p>
-    <button id="tech-lobby" type="button">Xem cây công nghệ</button>
-    <div id="start" class="row">
-      <button id="solo" class="big">Chơi với máy</button>
-      <button id="create" class="big">Tạo phòng mời bạn</button>
+
+    <section class="s-thong" aria-live="polite">
+      <p id="s-nhan">Dân tộc</p>
+      <h2 id="s-ten"></h2>
+      <ul id="about"></ul>
+    </section>
+    <div id="s-giua"></div>
+
+    <section id="phu" class="s-tran" aria-label="Tên và phòng">
+      <label class="s-muc"><span>Tên của bạn</span><input id="name" maxlength="16" placeholder="Nhập tên" autocomplete="off"></label>
+      <form id="join" class="s-muc" hidden>
+        <span>Bạn bè đã có phòng?</span>
+        <div class="hang">
+          <input id="code" aria-label="Mã phòng" placeholder="Mã 8 số" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required title="Nhập đủ 8 chữ số">
+          <button class="s-nut">Vào phòng</button>
+        </div>
+      </form>
+    </section>
+
+    <select id="civ" hidden></select>
+    <div id="loai" class="s-kho" role="group" aria-label="Chọn dân tộc" data-cuon></div>
+
+    <div id="start" class="s-vao">
+      <p id="error" role="alert"></p>
+      <button id="create" class="s-nut" type="button" data-s="ban"><span>Tạo phòng mời bạn</span></button>
+      <button id="solo" class="chinh" type="button">Chơi với máy</button>
     </div>
-    <form id="join" class="row" hidden>
-      <input id="code" aria-label="Mã phòng" placeholder="Mã phòng 8 số" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required title="Nhập đủ 8 chữ số">
-      <button>Vào phòng</button>
-    </form>
-    <div id="wait" hidden>
-      <p id="room-number" hidden>Mã phòng <strong id="room-code"></strong></p>
-      <div class="row" id="invite">
-        <input id="link" readonly aria-label="Link phòng">
-        <button id="copy">Chép link mời</button>
+
+    <section id="wait" hidden aria-label="Phòng chờ">
+      <div class="cot">
+        <p id="room-number" hidden>Mã phòng <strong id="room-code"></strong></p>
+        <div class="hang" id="invite">
+          <input id="link" readonly aria-label="Link phòng">
+          <button id="copy" class="s-nut" type="button">Chép link mời</button>
+        </div>
+        <table id="seats"></table>
+        <button id="bot" class="s-nut" type="button">+ Thêm máy</button>
       </div>
-      <p class="outpost-tip">Tiền đồn · Khởi đầu với 3 dân, 2 lính chùy, 1 cung thủ và 1 ngựa do thám.</p>
-      <table id="seats"></table>
-      <div class="row">
-        <label>Bản đồ <select id="map-kind"></select></label>
-        <label>Kiểu chơi <select id="mode"></select></label>
-        <label>Bắt đầu từ <select id="first-age"></select></label>
+      <div class="cot">
+        <div class="s-muc"><div><span>Bản đồ</span></div><select id="map-kind" aria-label="Bản đồ"></select></div>
+        <div class="s-muc"><div><span>Kiểu chơi</span></div><select id="mode" aria-label="Kiểu chơi"></select></div>
+        <div class="s-muc"><div><span>Bắt đầu từ</span></div><select id="first-age" aria-label="Bắt đầu từ"></select></div>
+        <p class="outpost-tip">Tiền đồn: khởi đầu với 3 dân, 2 lính chùy, 1 cung thủ và 1 ngựa do thám.</p>
       </div>
-      <div class="row">
-        <button id="bot">Thêm máy</button>
-        <button id="go" class="big">Bắt đầu</button>
+      <div class="chan">
+        <button id="leave" class="s-nut" type="button" data-s="ve"><span>Chọn lại</span></button>
+        <p id="status"></p>
+        <button id="go" class="chinh" type="button">Bắt đầu</button>
       </div>
-      <p id="status"></p>
-    </div>
-    <p id="error" role="alert"></p>
-    <details>
-      <summary>Cách chơi</summary>
+    </section>
+  </main>
+
+  <dialog id="huong-dan" class="s-hop" aria-labelledby="hd-ten">
+    <header><h2 id="hd-ten">Cách chơi</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+    <div class="s-than">
+      <p>Xây làng, lên đời, luyện quân. Tối đa 8 người hoặc máy, chia đội tuỳ ý.</p>
       <ul>
         <li><b>Cảm ứng</b>: kéo một ngón để xem bản đồ. Chạm hai lần gần nhau, giữ và kéo từ lần chạm thứ hai để khoanh chọn quân. Chụm hoặc tách hai ngón để thu phóng. Chọn quân hoặc dân, bật <b>Nối đường</b> rồi chạm liên tiếp các điểm trên bản đồ.</li>
         <li><b>Kinh tế</b> cạnh bản đồ nhỏ (hoặc phím <b>I</b>): xem số dân theo việc và chọn cả nhóm để phân công lại.</li>
@@ -180,8 +207,8 @@
         <li><b>Enter</b>: nhắn tin. Bấm tên người chơi ở góc phải để tặng tài nguyên.</li>
         <li>Thắng khi đội khác mất hết quân và nhà, hoặc khi giữ Kỳ quan hay toàn bộ Cổ vật đủ lâu. Cổ vật theo người đứng gần nó.</li>
       </ul>
-    </details>
-  </main>
+    </div>
+  </dialog>
 
   <dialog id="end">
     <h2 id="result"></h2>
@@ -200,11 +227,12 @@
     <form method="dialog"><button>Đóng</button></form>
   </dialog>
 
+  <script src="../sanh.js"></script>
   <script src="cay-cong-nghe.js"></script>
   <script>
     const game = document.createElement('script');
     if (location.protocol === 'file:') game.src = 'mot-file.js';
-    else { game.type = 'module'; game.src = 'client.js?v=cai-dat-1'; }
+    else { game.type = 'module'; game.src = 'client.js?v=sanh-1'; }
     document.body.append(game);
   </script>
 </body>

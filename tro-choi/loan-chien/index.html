@@ -8,6 +8,7 @@
 <meta name="description" content="Loạn chiến: lái xe tăng hoặc máy bay đánh chiếm căn cứ địch trên đảo, đấu với máy hoặc mở phòng chơi cùng bạn bè, 3D ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../cam-ung.css">
+<link rel="stylesheet" href="../sanh.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -44,79 +45,140 @@
   <button id="t-sua" type="button" class="nut" data-hinh="sua" aria-label="Sửa xe" hidden></button>
 </div>
 
-<div id="chon" class="lop">
-  <div class="hop">
-    <h1>Loạn chiến</h1>
-    <p class="mo" id="chon-mo">Chọn phương tiện, cùng quân ta phá <b>Sở chỉ huy</b> của địch ở đầu kia bản đồ.</p>
-    <div class="nhom-tab" role="tablist"><button type="button" data-loai="dat" aria-pressed="true">Xe tăng</button><button type="button" data-loai="bay" aria-pressed="false">Máy bay</button></div>
-    <div id="loai"></div>
-    <div class="hang-chon">
-      <label class="kho" id="kho-o">Độ khó
-        <select id="kho">
-          <option value="0">Dễ</option>
-          <option value="1" selected>Thường</option>
-          <option value="2">Khó</option>
-        </select>
-      </label>
-      <label class="kho" id="bd-o">Bản đồ
-        <select id="ban-do"></select>
-      </label>
-      <label class="kho" id="gio-o">Thời gian
-        <select id="gio">
-          <option value="ngay">Ban ngày</option>
-          <option value="chieu">Hoàng hôn</option>
-          <option value="dem">Ban đêm</option>
-        </select>
-      </label>
-      <label class="kho" id="tt-o">Thời tiết
-        <select id="tt">
-          <option value="quang">Quang đãng</option>
-          <option value="mua">Mưa</option>
-          <option value="suong">Sương mù</option>
-        </select>
-      </label>
-      <label class="kho" id="cd-o">Chế độ
-        <select id="che-do">
-          <option value="can-cu">Phá căn cứ</option>
-          <option value="co">Chiếm cờ A·B·C</option>
-        </select>
-      </label>
-      <label class="kho" id="phe-o" hidden>Phe
-        <select id="phe">
-          <option value="0">Xanh</option>
-          <option value="1">Đỏ</option>
-        </select>
-      </label>
+<div id="chon" class="sanh">
+  <header class="s-dau">
+    <a class="s-nut" data-s="ve" href="../../index.html#game" aria-label="Về trang chủ"></a>
+    <h1>Loạn <span>chiến</span></h1>
+  </header>
+  <nav class="s-the nhom-tab" aria-label="Chọn">
+    <button type="button" data-loai="dat">Xe tăng</button>
+    <button type="button" data-loai="bay">Máy bay</button>
+    <button type="button" data-loai="ban-do" id="bd-o">Bản đồ</button>
+  </nav>
+  <div class="s-goc">
+    <button id="mo-mang" class="s-nut" type="button" data-s="ban" data-mo="choi-mang"><span>Chơi cùng bạn</span></button>
+    <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan" aria-label="Cách chơi"></button>
+    <button class="s-nut" type="button" data-s="cai" data-mo="cai-dat" aria-label="Cài đặt"></button>
+  </div>
+
+  <section class="s-thong" aria-live="polite">
+    <p id="s-nhan"></p>
+    <h2 id="s-ten"></h2>
+    <p id="s-mo"></p>
+    <img id="s-hinh" alt="" hidden>
+    <ul id="s-so"></ul>
+    <p id="s-ky" data-s="cup" hidden><span></span></p>
+  </section>
+  <div id="s-giua" title="Kéo để xoay"></div>
+
+  <section class="s-tran" id="tran" aria-label="Thiết lập trận">
+    <div class="s-muc" id="cd-o"><div><span>Chế độ</span></div>
+      <select id="che-do" aria-label="Chế độ">
+        <option value="can-cu">Phá căn cứ</option>
+        <option value="co">Chiếm cờ A·B·C</option>
+      </select>
     </div>
-    <p id="bd-mo" class="bd-mo"></p>
-    <p id="phong-tin" class="phong-tin" hidden></p>
-    <button id="vao" class="chinh" type="button">Đấu với máy</button>
+    <div class="s-muc" id="kho-o"><div><span>Độ khó</span></div>
+      <select id="kho" aria-label="Độ khó">
+        <option value="0">Dễ</option>
+        <option value="1" selected>Thường</option>
+        <option value="2">Khó</option>
+      </select>
+    </div>
+    <div class="s-muc" id="gio-o"><div><span>Thời gian</span><b></b></div>
+      <select id="gio" aria-label="Thời gian">
+        <option value="ngay">Ban ngày</option>
+        <option value="chieu">Hoàng hôn</option>
+        <option value="dem">Ban đêm</option>
+      </select>
+    </div>
+    <div class="s-muc" id="tt-o"><div><span>Thời tiết</span><b></b></div>
+      <select id="tt" aria-label="Thời tiết">
+        <option value="quang">Quang đãng</option>
+        <option value="mua">Mưa</option>
+        <option value="suong">Sương mù</option>
+      </select>
+    </div>
+    <select id="ban-do" hidden></select>
+  </section>
+
+  <div id="loai" class="s-kho" data-cuon></div>
+
+  <div class="s-vao">
+    <div class="s-khi-dung"><h2>Tạm dừng</h2></div>
+    <p class="s-noi" data-s="ghim"><span id="s-noi"></span></p>
+    <p id="phong-tin" class="phong-tin" aria-live="polite" hidden></p>
+    <button id="vao" class="chinh" type="button">Vào trận</button>
+    <div class="s-khi-dung hang">
+      <button class="s-nut" type="button" data-s="cai" data-mo="cai-dat">Cài đặt</button>
+      <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan">Cách chơi</button>
+    </div>
     <button id="bo" class="bo" type="button" hidden>Bỏ trận, chọn lại</button>
-    <div id="online" class="online">
-      <button id="tao" type="button">Tạo phòng</button>
-      <input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng">
-      <button id="vao-phong" type="button">Vào phòng</button>
-    </div>
-    <details id="cai-dat" class="cai-dat"><summary data-hinh="cai">Cài đặt đồ hoạ, điều khiển</summary></details>
-    <details>
-      <summary>Cách điều khiển</summary>
-      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn, giữ chuột phải để nhìn qua ống ngắm. <b>R</b> sửa xe (đứng yên 4 giây), <b>G</b> phun khói. Trực thăng: W/S tiến lùi, A/D bay ngang, nhìn lên/xuống hoặc E/Q để lên/xuống. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space bắn tên lửa hoặc thả bom. Esc để mở bảng chọn.</p>
-      <p><b>Điện thoại:</b> xoay ngang. Đặt ngón trái ở đâu, cần lái hiện ở đó; đẩy hết lên trên rồi buông tay thì xe tự chạy thẳng. Vuốt chỗ trống bên phải để nhắm, giữ nút bắn rồi kéo để vừa bắn vừa nhắm; vòng vàng quanh nút là đang nạp. Nút cờ lê chỉ hiện khi xe hỏng. Máy bay: cần bên trái là ga, nút nhỏ cạnh nút bắn là tên lửa hoặc bom.</p>
-      <p><b>Gió:</b> ô dưới bản đồ nhỏ báo hướng và sức gió. Đạn pháo, bom bay càng lâu càng dạt; ô vuông cam báo chỗ rơi, xanh là trúng. Độ khó Khó không có dấu này.</p>
-      <p><b>Mẹo:</b> bắn hông và đuôi xe, giáp trước dày dễ nảy đạn. Màn khói che mắt xe tăng và tháp pháo. Về sát Sở chỉ huy của mình thì xe và máy bay được vá dần.</p>
-      <p><b>Chiếm cờ:</b> đứng trong vòng tròn của điểm A, B, C để chiếm, phe giữ nhiều điểm hơn làm Sở chỉ huy địch mất máu dần. Sở chỉ huy được tháp pháo che chắn, nên phá tháp trước.</p>
-      <p><a href="../do-hoa/nguon.txt">Nguồn hình ảnh và mô hình</a></p>
-    </details>
-    <a class="ve" href="../../index.html#game">← Về trang chủ</a>
   </div>
 </div>
 
-<div id="ket" class="lop" hidden>
-  <div class="hop">
+<dialog id="cai-dat" class="s-hop cai-dat" aria-labelledby="cd-ten">
+  <header><h2 id="cd-ten">Cài đặt</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+</dialog>
+
+<dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
+  <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+  <div class="s-than">
+    <p>Tạo phòng rồi gửi mã 6 số cho bạn bè, tối đa 8 người. Bạn bè cùng phe hoặc khác phe đều được.</p>
+    <div id="online" class="online">
+      <div class="s-muc" id="phe-o"><div><span>Phe của bạn</span></div>
+        <select id="phe" aria-label="Phe của bạn">
+          <option value="0">Phe Xanh</option>
+          <option value="1">Phe Đỏ</option>
+        </select>
+      </div>
+      <button id="tao" class="chinh" type="button">Tạo phòng</button>
+      <div class="hang">
+        <input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng">
+        <button id="vao-phong" type="button">Vào phòng</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="huong-dan" class="s-hop" aria-labelledby="hd-ten">
+  <header><h2 id="hd-ten">Cách chơi</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+  <div class="s-than">
+    <p>Cùng quân ta phá <b>Sở chỉ huy</b> của địch ở đầu kia bản đồ.</p>
+    <div class="chi-may">
+      <h3>Xe tăng</h3>
+      <dl class="s-phim">
+        <dt><kbd>W</kbd><kbd>S</kbd></dt><dd>Tiến, lùi</dd>
+        <dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Quay xe</dd>
+        <dt><kbd>Rê chuột</kbd></dt><dd>Nhắm, chuột trái để bắn</dd>
+        <dt><kbd>Chuột phải</kbd></dt><dd>Giữ để nhìn qua ống ngắm</dd>
+        <dt><kbd>R</kbd></dt><dd>Sửa xe, phải đứng yên 4 giây</dd>
+        <dt><kbd>G</kbd></dt><dd>Phun khói che mắt địch</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Tạm dừng, đổi phương tiện</dd>
+      </dl>
+      <h3>Máy bay</h3>
+      <dl class="s-phim">
+        <dt><kbd>W</kbd><kbd>S</kbd></dt><dd>Tăng, giảm ga; trực thăng thì tiến, lùi</dd>
+        <dt><kbd>Rê chuột</kbd></dt><dd>Máy bay bay theo hướng chuột</dd>
+        <dt><kbd>Chuột phải</kbd><kbd>Space</kbd></dt><dd>Tên lửa hoặc thả bom</dd>
+        <dt><kbd>E</kbd><kbd>Q</kbd></dt><dd>Trực thăng lên, xuống</dd>
+      </dl>
+    </div>
+    <div class="chi-cham"><h3>Trên điện thoại</h3><p>Xoay ngang. Đặt ngón trái ở đâu, cần lái hiện ở đó; đẩy hết lên trên rồi buông tay thì xe tự chạy thẳng. Vuốt chỗ trống bên phải để nhắm, giữ nút bắn rồi kéo để vừa bắn vừa nhắm; vòng vàng quanh nút là đang nạp. Nút cờ lê chỉ hiện khi xe hỏng. Máy bay: cần bên trái là ga, nút nhỏ cạnh nút bắn là tên lửa hoặc bom.</p></div>
+    <h3>Cần biết</h3>
+    <p><b>Gió:</b> ô dưới bản đồ nhỏ báo hướng và sức gió. Đạn pháo, bom bay càng lâu càng dạt; ô vuông cam báo chỗ rơi, xanh là trúng. Độ khó Khó không có dấu này.</p>
+    <p><b>Mẹo:</b> bắn hông và đuôi xe, giáp trước dày dễ nảy đạn. Màn khói che mắt xe tăng và tháp pháo. Về sát Sở chỉ huy của mình thì xe và máy bay được vá dần.</p>
+    <p><b>Chiếm cờ:</b> đứng trong vòng tròn của điểm A, B, C để chiếm, phe giữ nhiều điểm hơn làm Sở chỉ huy địch mất máu dần. Sở chỉ huy được tháp pháo che chắn, nên phá tháp trước.</p>
+    <p><a href="../do-hoa/nguon.txt">Nguồn hình ảnh và mô hình</a></p>
+  </div>
+</dialog>
+
+<div id="ket" class="s-ket" hidden>
+  <div class="hop" data-s="cup">
     <h1 id="ket-ten"></h1>
-    <p id="ket-mo" class="mo"></p>
+    <p id="ket-mo"></p>
     <button id="lai" class="chinh" type="button">Chơi lại</button>
-    <a class="ve" href="../../index.html#game">← Về trang chủ</a>
+    <a class="ve" href="../../index.html#game">Về trang chủ</a>
   </div>
 </div>
 
@@ -126,6 +188,7 @@
 <script src="../tieng.js"></script>
 <script src="sim.js"></script>
 <script src="../cam-ung.js"></script>
+<script src="../sanh.js"></script>
 <script src="../cai-dat.js"></script>
 <script src="../do-hoa.js"></script>
 <script src="../hud.js"></script>

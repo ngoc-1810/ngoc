@@ -249,7 +249,7 @@
     clearWorld();
     gio = $("gio").value; thoiTiet = $("tt").value; gioTran = S.taoGio(Math.random, thoiTiet); batDau = now;
     buildMap($("ban-do").value);
-    kills = 0; wave = 0; waveT = 3; over = null; world = true; gen++;
+    kills = 0; wave = 0; waveT = 3; over = null; world = true; gen++; donTrung();
     mode = $("che-do").value;
     if (mode === "co") makeFlags();
     for (const team of [0, 1]) {
@@ -896,11 +896,8 @@
         clearTimeout(timeout);
         net = { ws, host: m.host, id: m.id, code: m.code, peers: new Map(), ghosts: new Map(), gen: -1 };
         myTeam = team;
-        $("online").hidden = true;
-        $("phe").disabled = true;
-        $("kho-o").hidden = $("bd-o").hidden = $("cd-o").hidden = $("gio-o").hidden = $("tt-o").hidden = !m.host;
+        openPick(false);
         info.innerHTML = m.host ? `Mã phòng: <b>${m.code}</b> · gửi mã này cho bạn bè (tối đa 8 người)` : `Đã vào phòng <b>${m.code}</b>. Chờ chủ phòng bắt đầu trận…`;
-        $("vao").textContent = m.host ? "Bắt đầu trận" : "Vào trận";
         $("vao").disabled = !m.host;
         return;
       }
@@ -951,7 +948,7 @@
   function guestReceive(m) {
     if (m.t !== "snap") return;
     if (m.g !== net.gen) {
-      clearWorld(); net.ghosts.clear(); net.gen = m.g; world = true; kills = 0; over = null;
+      clearWorld(); net.ghosts.clear(); net.gen = m.g; world = true; donTrung(); kills = 0; over = null;
       const [g0, t0, h0, s0] = Array.isArray(m.w) ? m.w : [];
       gio = ["chieu", "dem"].includes(g0) ? g0 : "ngay"; thoiTiet = ["mua", "suong"].includes(t0) ? t0 : "quang";
       if (Number.isFinite(h0) && Number.isFinite(s0)) gioTran = { huong: h0, toc: lim(s0, 0, 20) };
@@ -1019,13 +1016,8 @@
     tune(cd.fps30 ? raw - 1 / 60 : raw, playing); cd.khung(raw);
     D.G.uGio.value += dt * (0.6 + Math.hypot(gioNow[0], gioNow[1]) * 0.09); hat.step(dt);
     if (world && (net || (playing && over === null))) step(dt);
-    if (!me && camera.fov !== 62) { camera.fov = 62; camera.near = 0.5; camera.updateProjectionMatrix(); $("ngam").hidden = true; } // chết lúc đang nhìn ống ngắm
-    if (!me) { // màn chờ hoặc đang chọn lại: camera bay vòng quanh đảo
-      const a = t / 14000;
-      camera.position.set(Math.sin(a) * 900, 260, Math.cos(a) * 640);
-      camera.lookAt(0, 20, 0);
-    }
-    chopT = Math.max(0, chopT - dt); chop.intensity = chopT > 0 ? chopM * (chopT / chopDai) : 0;
+    const nhin = me ? null : nhinSanh(t, dt); // chỗ đặt phương tiện trưng bày, nếu đang ngắm nó
+    chopT = Math.max(0, chopT - dt); if (!nhin) chop.intensity = chopT > 0 ? chopM * (chopT / chopDai) : 0;
     const cao = camera.position.y - ground(camera.position.x, camera.position.z);
     coXanh.hien = cao < 40;
     if (gio === "dem") { const bat = !!me && playing && !isAir(me.type); denXe.visible = bat; if (bat) { const f = fwd(me.yaw); denXe.position.copy(me.pos).addScaledVector(f, 4.2).setY(me.pos.y + 1.6); denXe.target.position.copy(me.pos).addScaledVector(f, 40).setY(me.pos.y - 1); } }
@@ -1034,7 +1026,7 @@
     for (const f of rois) chonBan(f.luoi, f.pos);
     D.G.uGan.value = me && !isAir(me.type) ? (zoomed ? 16 : 11) : 0; // cành lá sát ống kính mờ đi, khỏi che xe mình
     rung.capNhat(camera);
-    st.theo(me ? me.pos : V(), me && !isAir(me.type) ? (zoomed ? 110 : 60) : me ? Math.min(240, 70 + cao * 0.9) : 240); // vùng đổ bóng đi theo người chơi
+    st.theo(me ? me.pos : nhin || V(), nhin ? 45 : me && !isAir(me.type) ? (zoomed ? 110 : 60) : me ? Math.min(240, 70 + cao * 0.9) : 240); // vùng đổ bóng đi theo người chơi
     hk.ve(scene, camera);
     tiengNen(dt);
     veLop(dt);
@@ -1365,30 +1357,65 @@
     while ($("log").children.length > 5) $("log").lastChild.remove();
   }
 
-  // ---------- Bảng chọn ----------
-  let tab = "dat";
+  // ---------- Sảnh ----------
+  let tab = "dat", trung = null; // trung: phương tiện trưng bày giữa sảnh { g, t: tuổi, ... }
   const anhXe = {}; // ảnh chụp từ mô hình thật, có sau khi tải xong
-  const vach = (ten, v) => `<i title="${ten}"><u style="width:${Math.round(lim(v, 0.08, 1) * 100)}%"></u></i>`;
-  function drawCards() {
-    $("loai").replaceChildren();
-    for (const type of tab === "dat" ? S.TANKS : S.PLANES) {
-      const u = U[type], b = document.createElement("button"), luc = Math.max(u.weapon.dmg * (u.weapon.salvo || 1), u.alt?.dmg || 0);
-      b.type = "button";
-      b.dataset.type = type;
-      b.innerHTML = `${anhXe[type] ? `<img src="${anhXe[type]}" alt="">` : ""}<b>${u.ten}</b><small>${u.mo}</small><span class="chi-so">Giáp${vach("Giáp", u.hp / 280)}Tốc độ${vach("Tốc độ", (u.vmax || u.speed) / (tab === "dat" ? 26 : 140))}Hoả lực${vach("Hoả lực", luc / (tab === "dat" ? 230 : 260))}</span>`;
-      b.onclick = () => { pick = type; markPick(); };
-      $("loai").append(b);
+  const cauHinh = () => S.MAPS[$("ban-do").value];
+  function veTin() { // bảng bên trái
+    if (tab === "ban-do") {
+      const kl = docKL()[khoaKL()], tt = { mua: " Mưa: quân máy nhìn kém hơn.", suong: " Sương mù: chỉ thấy nhau ở gần." }[$("tt").value] || "";
+      return Sanh.tin({ nhan: "Bản đồ", ten: cauHinh().ten, mo: cauHinh().mo + "." + tt, ky: kl > 0 ? "Thắng nhanh nhất " + phutGiay(kl) : "" });
     }
-    if (U[pick].loai !== tab) pick = tab === "dat" ? "tank" : "plane";
-    markPick();
+    const u = U[pick], w = u.weapon, bay = isAir(pick), v = u.vmax || u.speed, luc = Math.max(w.dmg * (w.salvo || 1), u.alt?.dmg || 0), cho = (u.alt || w).cd, so = (x) => String(x).replace(".", ",");
+    Sanh.tin({ nhan: bay ? "Máy bay" : "Xe tăng", ten: u.ten, mo: u.mo, anh: world ? anhXe[pick] : "", so: [
+      [bay ? "Độ bền" : "Giáp", u.hp / 280, u.hp], ["Tốc độ", v / (bay ? 140 : 26), Math.round(v * 3.6) + " km/h"], ["Hoả lực", luc / (bay ? 260 : 230), luc],
+      cho < 0.5 ? ["Tốc độ bắn", 0.08 / cho, Math.round(60 / cho) + " phát/phút"] : [u.alt ? "Nạp " + u.phu.toLowerCase() : "Nạp đạn", 1.1 / cho, so(cho) + " giây"]] });
   }
-  document.querySelectorAll(".nhom-tab button").forEach((b) => (b.onclick = () => {
-    tab = b.dataset.loai;
-    document.querySelectorAll(".nhom-tab button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    drawCards();
-  }));
-  const markPick = () => document.querySelectorAll("#loai button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === pick)));
-  drawCards();
+  function drawCards() {
+    if (tab === "ban-do") Sanh.the($("loai"), Object.entries(S.MAPS).map(([id, m]) => ({ id, ten: m.ten, nen: `../do-hoa/ban-do/lc-${id}.webp` })), $("ban-do").value, (id) => { $("ban-do").value = id; showMapInfo(); });
+    else {
+      const ds = tab === "dat" ? S.TANKS : S.PLANES;
+      if (!ds.includes(pick)) pick = tab === "dat" ? "tank" : "plane";
+      Sanh.the($("loai"), ds.map((id) => ({ id, ten: U[id].ten, anh: anhXe[id] })), pick, (id) => { pick = id; veTin(); bayTrung(); });
+    }
+    $("loai").classList.toggle("rong", tab === "ban-do");
+    veTin(); bayTrung();
+  }
+  const doiThe = Sanh.dau(document.querySelector(".nhom-tab"), (ma) => { tab = ma; if (kho) Sanh.veGoc(); drawCards(); });
+
+  // Phương tiện đang chọn đứng trước Sở chỉ huy; máy bay thì lượn ngay phía trên.
+  function bayTrung() {
+    if (!hinh || world || trung?.loai === pick) return;
+    if (trung) scene.remove(trung.g);
+    else for (const [type, dx, dz] of [["hq", -10, 0], ["tower", 45, -40], ["tower", 45, 40]]) { const n = build(type, 0), x = -S.BASE_X + dx; n.g.position.set(x, S.height(x, dz), dz); n.g.rotation.y = yawOf(1, 0); scene.add(n.g); nenTrung.push(n); }
+    trung = { ...build(pick, 0), loai: pick, t: 0 }; scene.add(trung.g); datNen();
+  }
+  let nenTrung = [];
+  const datNen = () => { for (const n of nenTrung) n.g.position.y = S.height(n.g.position.x, n.g.position.z); }; // đổi bản đồ thì độ cao đất đổi theo
+  function donTrung() { if (trung) scene.remove(trung.g); for (const n of nenTrung) scene.remove(n.g); trung = null; nenTrung = []; chop.color.set(0xffb468); Sanh.thoiMay(camera); }
+  // Máy ảnh của sảnh: ngắm phương tiện, hoặc bay vòng quanh bản đồ khi đang chọn bản đồ hay đang chờ hồi sinh.
+  function nhinSanh(t, dt) {
+    if (!trung || tab === "ban-do") {
+      Sanh.thoiMay(camera);
+      if (camera.fov !== 62 || camera.near !== 0.5) { camera.fov = 62; camera.near = 0.5; camera.updateProjectionMatrix(); $("ngam").hidden = true; }
+      const a = t / 14000;
+      camera.position.set(Math.sin(a) * 900, 260, Math.cos(a) * 640);
+      camera.lookAt(0, 20, 0);
+      return null;
+    }
+    const bay = isAir(trung.loai), x = -S.BASE_X + 58, z = 0, dat = S.height(x, z), [R, H] = bay ? [HINH_BAY[trung.loai], 5] : [BODY[trung.loai][0], BODY[trung.loai][2]], n = Sanh.nay((trung.t += dt * 1.6)), g = trung.g, s = Math.sin(t / 900);
+    g.position.set(x, dat + (bay ? 30 + s * 0.35 + n * 5 : n * 0.5), z);
+    g.rotation.set(bay ? n * 0.25 : -n * 0.03, yawOf(1, 0), bay ? Math.sin(t / 1500) * 0.07 : 0);
+    if (trung.turret) trung.turret.rotation.y = (Math.sin(t / 2600) - 1) * (U[trung.loai].traverse ?? 0.42); // nòng chếch về phía người xem
+    if (trung.gun) trung.gun.rotation.x = trung.gunA + 0.03 + Math.sin(t / 1900) * 0.03;
+    for (const p of trung.props) p.rotation.z += dt * 40;
+    if (trung.rotor) trung.rotor.rotation.y += dt * 28;
+    Sanh.may(camera, { x, y: g.position.y + (bay ? 0 : H * 0.5), z, r: R * 1.1, cao: H, huong: 0.72, nang: bay ? 0.06 : 0.12, dat: S.height }, dt);
+    chonBan(trung.luoi, g.position); for (const q of nenTrung) chonBan(q.luoi, q.g.position);
+    if (chopT <= 0) { chop.color.set(0xfff4e2); chop.position.copy(camera.position); chop.position.y += 4; chop.intensity = 90; } // đèn phụ rọi mặt trước, vì nắng chiếu từ sau lưng
+    return g.position;
+  }
+  const HINH_BAY = { heli: 5.6, plane_tk: 4.9, plane: 4.9, plane_ck: 5.6, plane_no: 9 }; // nửa bề ngang nhìn thấy
   for (const [id, m] of Object.entries(S.MAPS)) $("ban-do").append(new Option(m.ten, id));
   // Kỷ lục trên máy này: thắng nhanh nhất của từng bản đồ, chế độ, độ khó.
   const KL = "ngoc.loan-chien.ky-luc", khoaKL = () => [$("ban-do").value, $("che-do").value, $("kho").value].join("-"), phutGiay = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -1401,32 +1428,35 @@
     return true;
   }
   const showMapInfo = () => {
-    const kl = docKL()[khoaKL()], tt = { mua: " Mưa: quân máy nhìn kém hơn.", suong: " Sương mù: chỉ thấy nhau ở gần." }[$("tt").value] || "";
-    $("bd-mo").textContent = S.MAPS[$("ban-do").value].mo + "." + tt + (kl > 0 ? ` Thắng nhanh nhất: ${phutGiay(kl)}.` : "");
-    if (kho && !world) { gio = $("gio").value; thoiTiet = $("tt").value; buildMap($("ban-do").value); }
+    $("s-noi").textContent = `${cauHinh().ten} · ${$("che-do").selectedOptions[0].text}`;
+    veTin();
+    if (!kho || world) return;
+    const dung = () => { if (world) return; gio = $("gio").value; thoiTiet = $("tt").value; buildMap($("ban-do").value); datNen(); };
+    if (builtMap && builtMap !== $("ban-do").value) Sanh.chuyen(dung); else dung();
   };
+  for (const id of ["che-do", "kho", "gio", "tt", "phe"]) Sanh.nut($(id));
   for (const id of ["ban-do", "gio", "tt", "kho", "che-do"]) $(id).onchange = showMapInfo;
-  showMapInfo();
-  $("online").hidden = $("phe-o").hidden = !SERVER;
-  $("tao").onclick = () => connect(false);
-  $("vao-phong").onclick = () => { if (/^\d{6}$/.test($("ma").value.trim())) connect(true); else $("ma").focus(); };
+  doiThe("dat"); showMapInfo();
+  $("mo-mang").hidden = $("online").hidden = $("phe-o").hidden = !SERVER;
+  $("tao").onclick = () => { $("choi-mang").close(); connect(false); };
+  $("vao-phong").onclick = () => { if (!/^\d{6}$/.test($("ma").value.trim())) return $("ma").focus(); $("choi-mang").close(); connect(true); };
 
   function openPick(dead) {
     playing = false;
     cu.tha(); fireHeld = altHeld = false; ong(false); if (!net) Tieng.imLang();
-    $("cai-dat").open = !!me && !dead;
+    $("chon").classList.toggle("dung", !!me && !dead);
     document.exitPointerLock?.();
     $("chon").hidden = false;
     $("hud").hidden = true;
     $("touch").hidden = true;
     const guest = !!net && !net.host;
-    $("kho-o").hidden = $("bd-o").hidden = $("cd-o").hidden = $("gio-o").hidden = $("tt-o").hidden = world || guest;
-    $("bd-mo").hidden = world || guest;
-    $("online").hidden = world || !!net || !SERVER;
+    $("tran").hidden = $("bd-o").hidden = world || guest;
+    $("mo-mang").hidden = world || !!net || !SERVER;
     $("bo").hidden = !world || dead;
     $("bo").textContent = net ? "Rời phòng" : "Bỏ trận, chọn lại";
-    $("vao").textContent = dead ? "Hồi sinh" : me ? "Tiếp tục" : world ? "Vào trận" : net?.host ? "Bắt đầu trận" : net ? "Vào trận" : "Đấu với máy";
-    $("chon-mo").textContent = dead ? "Bạn bị hạ. Chọn phương tiện để quay lại trận." : me ? "Đang tạm dừng" + (net ? " (trận online vẫn tiếp diễn)." : ".") : "Chọn phương tiện, cùng quân ta phá Sở chỉ huy của địch ở đầu kia bản đồ.";
+    $("vao").textContent = dead ? "Hồi sinh" : me ? "Tiếp tục" : world ? "Vào trận" : net?.host ? "Bắt đầu trận" : net ? "Vào trận" : "Vào trận";
+    doiThe(tab === "ban-do" && (world || guest) ? U[pick].loai : tab);
+    $("s-noi").textContent = dead ? "Bị hạ! Chọn phương tiện" : guest && !world ? "Chờ chủ phòng chọn bản đồ" : `${S.MAPS[world ? S.mapId() : $("ban-do").value].ten} · ${{ co: "Chiếm cờ A·B·C" }[world ? mode : $("che-do").value] || "Phá căn cứ"}`;
     if (dead) {
       const tick = () => {
         const left = Math.ceil(respawnAt - performance.now() / 1000);
@@ -1480,6 +1510,7 @@
     document.exitPointerLock?.();
     const win = winner === myTeam, moi = win && !net && ghiKL();
     setTimeout(() => {
+      $("ket").classList.toggle("thua", !win);
       $("ket-ten").textContent = win ? "Chiến thắng!" : "Thất bại";
       $("ket-mo").textContent = (win ? "Sở chỉ huy địch đã bị phá." : "Sở chỉ huy của ta đã bị phá.") + ` Bạn hạ ${kills} mục tiêu${bans ? `, bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : ""}. Thời gian ${phutGiay(now - batDau)}.` + (moi ? " Kỷ lục mới!" : "");
       $("lai").hidden = !!net && !net.host;
@@ -1509,7 +1540,7 @@
     kho = await D.nap(T, renderer, muc, bao); st = D.troi(kho, scene); hk = D.hauKy(kho, st); fx = D.khoi(kho, scene, { cao: 520, vua: 340, nhe: 200 }[muc.ten]); fx.nen = ground; hat = D.hatBay(kho, scene); vet = D.vetDan(kho, scene, hi ? 60 : 24, true); hinh = window.LoanChienHinh(T, D, kho);
     nut.textContent = "Đang dựng bản đồ…";
     await D.napDat(kho, CANH[$("ban-do").value].lop).xong;
-    showMapInfo(); resize();
+    showMapInfo(); bayTrung(); resize();
     // nặn sẵn mọi loại xe của hai phe, khỏi khựng khi chúng ra trận lần đầu
     for (const t of TYPES) { for (const team of [0, 1]) build(t, team); if (!isBuilding(t)) anhXe[t] = hinh.anh(t, renderer); await new Promise((ok) => setTimeout(ok)); }
     drawCards();

@@ -1,4 +1,4 @@
-/* Nút cảm ứng và bảng cài đặt chung cho Chiến sĩ, Loạn chiến. --k: cỡ nút người chơi chọn. */
+/* Nút cảm ứng chung cho Chiến sĩ, Loạn chiến. --k: cỡ nút người chơi chọn. */
 :root { --k: 1; --phai: max(12px, env(safe-area-inset-right)); --trai: max(12px, env(safe-area-inset-left)); --duoi: max(10px, env(safe-area-inset-bottom)); --tren: max(10px, env(safe-area-inset-top)); }
 #touch { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 /* --s: cỡ, --x/--y: cách mép phải (hoặc trái, nếu có lớp trai) và mép dưới */
@@ -29,20 +29,3 @@
 .ga #joy::after { content: "GA"; position: absolute; inset: auto 0 6px; font: 800 .75rem system-ui; text-align: center; text-shadow: 0 1px 2px #000; }
 
 #fps { position: fixed; left: 50%; top: 2px; z-index: 6; translate: -50% 0; padding: 0 8px; border-radius: 6px; background: rgb(0 0 0 / .5); color: #9dff7a; font: 700 .72rem/1.5 ui-monospace, monospace; pointer-events: none; }
-
-/* Bảng cài đặt */
-.cai-dat { margin-top: 10px; padding: 0 14px; border: 1px solid rgb(0 0 0 / .14); border-radius: 14px; text-align: left; font-size: .9rem; }
-.cai-dat summary { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; cursor: pointer; }
-.cai-dat summary svg { width: 20px; height: 20px; }
-.cai-dat h3 { margin: 8px 0 2px; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; opacity: .65; }
-.cai-dat label { display: flex; align-items: center; gap: 12px; min-height: 44px; border-top: 1px solid rgb(0 0 0 / .08); }
-.cai-dat label > span { flex: 1; min-width: 0; font-weight: 600; }
-.cai-dat label small { display: block; font-weight: 400; font-size: .76rem; opacity: .7; }
-.cai-dat input[type="range"] { width: 42%; min-width: 110px; height: 30px; accent-color: #2f8f46; touch-action: pan-y; }
-.cai-dat output { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
-.cai-dat select { max-width: 52%; min-height: 36px; padding: 4px 8px; border: 1px solid rgb(0 0 0 / .2); border-radius: 10px; background: #fff; color: inherit; }
-.cai-dat input[type="checkbox"] { appearance: none; position: relative; width: 46px; height: 26px; margin: 0; border-radius: 99px; background: rgb(0 0 0 / .22); cursor: pointer; transition: background .15s; }
-.cai-dat input[type="checkbox"]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: translate .15s; }
-.cai-dat input[type="checkbox"]:checked { background: #2f8f46; }
-.cai-dat input[type="checkbox"]:checked::after { translate: 20px 0; }
-.cai-dat :focus-visible { outline: 2px solid #0877b5; outline-offset: 2px; }

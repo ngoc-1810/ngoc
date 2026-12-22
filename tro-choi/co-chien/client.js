@@ -105,7 +105,8 @@ let ws, room = null, token = null, over = false, watching = false, local = false
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 
 async function connect(hello) {
-  $('join').hidden = $('start').hidden = true;
+  $('phu').hidden = $('start').hidden = true;
+  if (!local && !room) banner('Đang nối máy chủ…');
   ws = local ? await (await import('./local.js')).localSocket(hello.room) : new WebSocket(SERVER);
   ws.onopen = () => send(hello);
   ws.onmessage = e => { const m = JSON.parse(e.data); ON[m.k](m); };
@@ -126,7 +127,6 @@ const ON = {
     ({ room, token } = m);
     sessionStorage.setItem(room, token); // per tab, so a reload returns to the same seat
     history.replaceState(null, '', (local ? '#may-' : '#') + room);
-    $('join').hidden = true;
     $('room-number').hidden = $('invite').hidden = local;
     $('room-code').textContent = room;
     $('link').value = location.href;
@@ -142,14 +142,14 @@ const ON = {
     const teams = Array.from({ length: SEATS }, (_, i) => 'Đội ' + (i + 1));
     $('seats').innerHTML = m.seats.map((s, i) => {
       const bot = s.ai !== undefined, mine = i === m.i, edit = m.host && bot;
-      return `<tr><td><i style="background:${TEAM[i]}"></i></td><td>${bot && m.host ? pick(LEVELS, s.ai, `data-ai="${i}" aria-label="Độ khó"`) : esc(s.name)}${mine ? ' (bạn)' : ''}</td>`
+      return `<tr style="--doi:${TEAM[i]}"><td><img src="${icon(QUAN[s.civ], i)}" alt=""></td><td>${bot && m.host ? pick(LEVELS, s.ai, `data-ai="${i}" aria-label="Độ khó"`) : esc(s.name)}${mine ? ' (bạn)' : ''}</td>`
         + `<td>${edit ? pick(CIVS, s.civ, `data-civ="${i}" aria-label="Dân tộc"`) : CIVS[s.civ].name}</td><td>${pick(teams, s.team, `data-team="${i}" aria-label="Đội"`, !mine && !m.host)}</td>`
         + `<td>${m.host && !mine ? `<button data-kick="${i}" aria-label="Bỏ ${esc(s.name)}">✕</button>` : ''}</td></tr>`;
     }).join('');
-    for (const [id, table] of [['map-kind', MAPS], ['mode', MODES], ['first-age', AGES]]) {
-      $(id).innerHTML = Object.entries(table).map(([k, d]) => `<option value="${k}">${d.name ?? d}</option>`).join('');
+    for (const id of ['map-kind', 'mode', 'first-age']) {
       $(id).value = { 'map-kind': m.opts.map, mode: m.opts.mode, 'first-age': m.opts.age }[id];
-      $(id).disabled = !m.host;
+      $(id).nextElementSibling.inert = !m.host;
+      $(id).veNut();
     }
     $('go').hidden = $('bot').hidden = !m.host;
     $('bot').disabled = m.seats.length >= SEATS;
@@ -201,8 +201,7 @@ function fail(text) {
   ws?.close();
   history.replaceState(null, '', location.pathname);
   $('error').textContent = text;
-  $('lobby').hidden = $('start').hidden = false;
-  $('join').hidden = !SERVER;
+  $('lobby').hidden = $('start').hidden = $('phu').hidden = false;
   $('wait').hidden = $('top').hidden = $('panel').hidden = $('who').hidden = $('chat').hidden = true;
   banner('');
   scenery();
@@ -816,7 +815,7 @@ function loop(now) {
     const [x, y] = toTile(cam.x, cam.y).map(v => Math.min(N, Math.max(0, v)));
     [cam.x, cam.y] = iso(x, y);
     drawMap(now);
-  } else if (!still) cam.x = Math.sin(now / 9000) * 90;
+  } else nhinSanh(now);
   fx = fx.filter(e => now - e.at < LASTS[e.k]);
   draw(now);
   requestAnimationFrame(loop);
@@ -1088,6 +1087,7 @@ $('batch').onclick = () => {
 };
 $('pause').onclick = () => send({ c: 'pause' });
 $('mo-cai-dat').onclick = () => { const lang = document.getElementById('lang-switch'); if (lang) $('fullscreen').before(lang); $('cai-dat').showModal(); };
+$('lobby-cai-dat').onclick = $('mo-cai-dat').onclick;
 $('save').onclick = () => { $('cai-dat').close(); send({ c: 'save' }); };
 const fsBtn = $('fullscreen');
 if (fsBtn) {
@@ -1553,7 +1553,22 @@ addEventListener('blur', () => { held.clear(); cham.clear(); chamBanDo=null; mou
 
 // ---------- first screen ----------
 
-// A small village behind the menu.
+// Quân tiêu biểu của từng dân tộc: hình trên thẻ chọn và đội quân đứng giữa sảnh.
+const QUAN = {
+  assyria: 'chariotbow', babylon: 'priest', choson: 'swordsman', egypt: 'chariot', greece: 'hoplite', hittite: 'catapult', minos: 'bowman', persia: 'elephant', phoenicia: 'axeman', shang: 'cavalry',
+  sumer: 'catapult', yamato: 'horsebow', carthage: 'elephant', macedon: 'ballista', palmyra: 'chariotbow', rome: 'swordsman', daiviet: 'bowman', mongol: 'horsebow', india: 'elephant', japan: 'swordsman',
+};
+const mauDan = k => Object.keys(QUAN).indexOf(k) % 8;
+const banDo = nuoc => `<svg viewBox="0 0 64 34" aria-hidden="true"><path d="M32 1 63 17 32 33 1 17z" fill="#6d8f3c"/><path d="M1 17 32 33 63 17v2L32 35 1 19z" fill="#4b3a20"/>${nuoc}</svg>`;
+const HINH_BAN_DO = {
+  land: banDo('<path d="M18 15l4-6 4 6zM40 13l3-5 3 5zM30 25l4-6 4 6z" fill="#2f5a2a"/>'),
+  coast: banDo('<path d="M14 10.3 22 6.2C30 13 38 17 52 22.7L44 26.8C34 22 22 17 14 10.3z" fill="#3f9bd0"/>'),
+  islands: banDo('<path d="M32 1 63 17 32 33 1 17z" fill="#3f9bd0"/><path d="M12 17c3-4 10-4 12 0s-8 5-12 0zM30 9c3-3 10-3 12 0s-9 4-12 0zM36 23c3-4 11-4 13 0s-10 4-13 0z" fill="#7d9c44"/>'),
+  lakes: banDo('<g fill="#3f9bd0"><ellipse cx="22" cy="15" rx="6" ry="3"/><ellipse cx="42" cy="13" rx="5" ry="2.5"/><ellipse cx="34" cy="24" rx="7" ry="3"/></g>'),
+};
+
+// Ngôi làng sau sảnh, đội quân của dân tộc đang chọn đứng ở giữa.
+let quanSanh = [], denLuc = 0;
 function scenery() {
   live = false;
   datNoiCham(false);
@@ -1563,38 +1578,68 @@ function scenery() {
   me = 0;
   setSize(72);
   water.fill(0);
+  const m = N / 2;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (x - y > 15 + 2 * Math.sin((x + y) / 4) && x + y < N + 12) water[y * N + x] = 1; // vịnh biển phía sau bên phải
   sized();
   for (const pool of [units, blds, res]) pool.clear();
   sel = [];
-  Object.assign(cam, { x: 0, y: N * 16, z: 1.25 });
-  const m = N / 2;
-  [['tc', -2, -2, 0], ['house', -6, 3, 0], ['house', -8, 0, 0], ['barracks', 4, -7, 0], ['farm', 2, 3, 0], ['farm', 5, 3, 0], ['granary', 6, -1, 0], ['pit', -3, -8, 0], ['tower', 9, -5, 0], ['range', -8, -5, 0], ['stable', -3, 7, 0], ['house', 9, 3, 0]]
-    .forEach(([t, x, y, o], i) => blds.set(i, { id: i, t, o, x: m + x, y: m + y, hp: 1, p: 1 }));
   let id = 100;
-  for (let a = 0; a < 170; a++) {
-    const d = 13 + ((a * 7919) % 90) / 10, x = Math.round(m + Math.cos(a) * d), y = Math.round(m + Math.sin(a) * d);
-    res.set(++id, { id, t: a % 29 === 0 ? 'gold' : a % 23 === 0 ? 'berry' : 'tree', x, y, n: 1 });
+  for (let a = 0; a < 420; a++) {
+    const d = 11 + ((a * 7919) % 190) / 10, x = Math.round(m + Math.cos(a) * d), y = Math.round(m + Math.sin(a) * d);
+    if (!water[y * N + x] && Math.abs(x - y) + Math.max(0, x + y - N) > 6) res.set(++id, { id, t: a % 41 === 0 ? 'gold' : a % 37 === 0 ? 'stone' : a % 23 === 0 ? 'berry' : 'tree', x, y, n: 1 });
   }
-  [['villager', 3.2, 4.5, 4], ['villager', 6.4, 4.2, 4], ['villager', -5, -2, 5], ['clubman', 2, -3, 0], ['clubman', 3, -3.4, 0], ['bowman', 2.6, -1.6, 0], ['cavalry', 0, 5, 0], ['cavalry', 1, 6.2, 0]]
-    .forEach(([t, x, y, a]) => units.set(++id, { id, t, o: 0, x: m + x, y: m + y, px: m + x, py: m + y, hp: 1, a, f: 1 }));
+  dungQuan();
+}
+// Quân bước vào hàng mỗi khi đổi dân tộc.
+function dungQuan() {
+  const m = N / 2, k = $('civ').value, o = mauDan(k), t = QUAN[k], to = BIG[t];
+  [['wonder', -5, -5], ['tower', 2, -4], ['tower', -4, 2], ['tc', -10, 0], ['barracks', 0, -10], ['house', 6, -7], ['house', 9, -5], ['house', -7, 5], ['house', -5, 8], ['temple', 5, -11], ['stable', -13, 4], ['granary', 7, -2], ['market', -9, -6], ['house', -6, -10]]
+    .forEach(([t, x, y], i) => blds.set(i, { id: i, t, o, x: m + x, y: m + y, hp: 1, p: 1 }));
+  units.clear();
+  let id = 1000;
+  const vao = (t, x, y, a = 0, f = 1) => { const u = { id: ++id, t, o, x: m + x, y: m + y, hp: 1, a, f }; units.set(id, Object.assign(u, { px: u.x, py: u.y })); return u; };
+  vao('villager', 6.4, -1.4, 0, -1); vao('priest', 1.4, .2); vao('priest', .2, 1.4);
+  const hang = to ? [[t, 2.6, 5.4], [t, 4, 4], [t, 5.4, 2.6], ['hoplite', .9, 4.7], ['hoplite', 1.6, 4], ['hoplite', 2.3, 3.3], ['hoplite', 3, 2.6], ['hoplite', 3.7, 1.9], ['hoplite', 4.4, 1.2]]
+    : [[t, 2.2, 5.4], [t, 3, 4.6], [t, 3.8, 3.8], [t, 4.6, 3], [t, 5.4, 2.2], [t, 1.4, 4.6], [t, 2.2, 3.8], [t, 3, 3], [t, 3.8, 2.2], [t, 4.6, 1.4], ['cavalry', .2, 3.8], ['cavalry', 3.8, .2]];
+  quanSanh = hang.map(([t, x, y]) => vao(t, x, y));
+  for (const u of quanSanh) { u.cx = u.x; u.cy = u.y; }
+  denLuc = performance.now();
+}
+// Đưa đội quân vào đúng ô trống giữa sảnh, màn ngang hay dọc cũng vậy.
+function nhinSanh(now) {
+  const k = still ? 1 : Math.min(1, (now - denLuc) / 1100), lui = 3.4 * (1 - k) ** 2;
+  for (const u of quanSanh) { u.x = u.px = u.cx - lui; u.y = u.py = u.cy - lui; u.a = k < 1 ? 1 : 0; }
+  const b = $('s-giua').getBoundingClientRect(), co = b.width > 40, w = co ? b.width : innerWidth, h = co ? b.height : innerHeight;
+  cam.z = Math.min(1.75, Math.max(.8, Math.min(w / 460, h / 300)));
+  const [x, y] = iso(N / 2 + 1, N / 2 + 1), cx = co ? b.left + w / 2 : innerWidth / 2, cy = co ? b.top + h / 2 : innerHeight / 2;
+  cam.x = x - (cx - innerWidth / 2) / cam.z + (still ? 0 : Math.sin(now / 7000) * 10);
+  cam.y = y - (cy - innerHeight / 2) / cam.z;
 }
 
 for (const img of document.querySelectorAll('[data-icon]')) img.src = icon(img.dataset.icon);
 const remember = { name: localStorage.getItem('name') ?? '', civ: localStorage.getItem('civ') ?? 'rome' };
 $('civ').innerHTML = Object.entries(CIVS).map(([k, c]) => `<option value="${k}">${c.name}</option>`).join('');
+Object.assign(Sanh.HINH, HINH_BAN_DO);
+for (const [id, table] of [['map-kind', MAPS], ['mode', MODES], ['first-age', AGES]]) {
+  $(id).innerHTML = Object.entries(table).map(([k, d]) => `<option value="${k}">${d.name ?? d}</option>`).join('');
+  Sanh.nut($(id));
+}
 $('name').value = remember.name;
 $('civ').value = remember.civ in CIVS ? remember.civ : 'rome';
 const self = () => ({ name: $('name').value, civ: $('civ').value });
 function dressed() {
   const c = CIVS[$('civ').value], lack = c.no.filter(t => UNITS[t]).map(t => UNITS[t].name);
-  $('about').textContent = c.text + (lack.length ? ` Không có: ${lack.join(', ')}.` : '');
+  $('s-ten').textContent = c.name;
+  $('about').innerHTML = c.text.split(/(?<=\.) /).map(t => `<li>${t}</li>`).join('') + (lack.length ? `<li class="thieu">Không có: ${lack.join(', ')}.</li>` : '');
   localStorage.setItem('name', $('name').value);
   localStorage.setItem('civ', $('civ').value);
   if (room && !live) send({ c: 'me', ...self() });
 }
 $('name').onchange = $('civ').onchange = dressed;
+Sanh.the($('loai'), Object.entries(CIVS).map(([k, c]) => ({ id: k, ten: c.name, anh: icon(QUAN[k], mauDan(k)) })), $('civ').value, k => { $('civ').value = k; dressed(); if (!live) dungQuan(); });
 dressed();
 $('join').hidden = $('create').hidden = !SERVER;
+$('leave').onclick = () => { const s = ws; ws = null; fail(''); s.onclose = () => {}; s.close(); };
 $('join').onsubmit = e => {
   e.preventDefault();
   const code = $('code').value;

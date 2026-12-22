@@ -1,5 +1,5 @@
 // Bảng cài đặt chung cho game 3D: đồ hoạ, độ nhạy, nút bấm. Nhớ trên máy, đổi là thấy ngay; riêng mức đồ hoạ phải tải lại trang.
-// Cần muc (mức đồ hoạ đang chạy), doi() gọi sau mỗi lần đổi, dangChoi() cho biết đang giữa trận.
+// Cần Sanh (sanh.js) nạp trước. Cần muc (mức đồ hoạ đang chạy), doi() gọi sau mỗi lần đổi, dangChoi() cho biết đang giữa trận.
 // them: công tắc riêng của từng game, dạng [khoá, tên, giải thích, mặc định].
 window.CaiDat = (el, { muc, doi, dangChoi, them = [] }) => {
   const touch = matchMedia("(pointer: coarse)").matches;
@@ -9,8 +9,15 @@ window.CaiDat = (el, { muc, doi, dangChoi, them = [] }) => {
   v.nhay = 100 * (Number(doc("ngoc.do-nhay")) || 1);
   try { const cu = JSON.parse(doc("ngoc.cai-dat")) || {}; for (const k in v) if (typeof cu[k] === typeof v[k]) v[k] = cu[k]; } catch { /* dữ liệu cũ hỏng: dùng mặc định */ }
 
-  const hang = (ten, mo = "") => { const l = document.createElement("label"), s = document.createElement("span"); s.textContent = ten; if (mo) { const m = document.createElement("small"); m.textContent = mo; s.append(m); } l.append(s); el.append(l); return l; };
-  const nhom = (ten) => { const h = document.createElement("h3"); h.textContent = ten; el.append(h); };
+  const hang = (ten, mo = "") => { const l = document.createElement("label"), s = document.createElement("span"); s.textContent = ten; if (mo) { const m = document.createElement("small"); m.textContent = mo; s.append(m); } l.append(s); hop.append(l); return l; };
+  // Mỗi nhóm là một thẻ, chỉ hiện một nhóm một lúc.
+  const the = document.createElement("nav"), than = Object.assign(document.createElement("div"), { className: "s-than" }); let hop = than;
+  el.append(the, than);
+  const nhom = (ten) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: ten }), s = document.createElement("section");
+    b.onclick = () => { for (const x of than.children) x.hidden = x !== s; for (const x of the.children) x.setAttribute("aria-pressed", String(x === b)); than.scrollTop = 0; };
+    the.append(b); than.append(s); hop = s; if (the.children.length === 1) b.onclick(); else { s.hidden = true; b.setAttribute("aria-pressed", "false"); }
+  };
   const xong = () => { ghi("ngoc.cai-dat", JSON.stringify(v)); ap(); doi(); };
   function keo(k, ten, min, max, mo) {
     const l = hang(ten, mo), i = Object.assign(document.createElement("input"), { type: "range", min, max, step: 5, value: v[k] }), o = document.createElement("output");
@@ -25,10 +32,10 @@ window.CaiDat = (el, { muc, doi, dangChoi, them = [] }) => {
   function ap() { document.documentElement.style.setProperty("--k", v.nut / 100); bang.hidden = !v.fps; document.body.classList.toggle("khong-trai", !v.banTrai); window.Tieng?.amLuong(v.am / 100, v.amNen / 100); }
 
   nhom("Đồ hoạ");
-  { const l = hang("Mức đồ hoạ", { cao: "Đang chạy: Siêu đẹp", vua: "Đang chạy: Đẹp", nhe: "Đang chạy: Nhẹ" }[muc.ten]), s = document.createElement("select"); let cu = doc("ngoc.do-hoa") || "auto";
-    for (const [k, t] of [["auto", "Tự động theo máy"], ["cao", "Siêu đẹp (máy mạnh)"], ["vua", "Đẹp"], ["nhe", "Nhẹ, mượt nhất"]]) s.append(new Option(t, k));
+  { const l = hang("Mức đồ hoạ", { cao: "Đang chạy: Siêu đẹp", vua: "Đang chạy: Đẹp", nhe: "Đang chạy: Nhẹ" }[muc.ten]), s = document.createElement("select"); l.className = "rong"; let cu = doc("ngoc.do-hoa") || "auto";
+    for (const [k, t] of [["auto", "Tự động"], ["cao", "Siêu đẹp"], ["vua", "Đẹp"], ["nhe", "Nhẹ, mượt"]]) s.append(new Option(t, k));
     s.id = "do-hoa"; s.value = cu; l.append(s);
-    s.onchange = () => { if (dangChoi() && !confirm("Đổi mức đồ hoạ phải tải lại trang, trận đang chơi sẽ mất. Đổi luôn?")) { s.value = cu; return; } ghi("ngoc.do-hoa", (cu = s.value)); location.reload(); }; }
+    s.onchange = () => { if (dangChoi() && !confirm("Đổi mức đồ hoạ phải tải lại trang, trận đang chơi sẽ mất. Đổi luôn?")) { s.value = cu; s.veNut(); return; } ghi("ngoc.do-hoa", (cu = s.value)); location.reload(); }; Sanh.nut(s); }
   keo("net", "Độ nét", 50, 100, "Giảm xuống thì mượt hơn");
   keo("sang", "Độ sáng", 60, 200, "Tăng lên nếu ban đêm khó nhìn");
   if (muc.bong) bat("bong", "Bóng đổ");
