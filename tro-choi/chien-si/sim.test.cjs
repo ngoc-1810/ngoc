@@ -6,7 +6,7 @@ test("Chiến sĩ: căn cứ và chỗ xuất phát bằng phẳng, mép bản �
   for (const id of Object.keys(S.MAPS)) {
     S.setMap(id);
     const h0 = S.height(S.BASE.x, S.BASE.z);
-    for (const [dx, dz] of [[60, 0], [-60, 30], [0, -60]]) assert.ok(Math.abs(S.height(S.BASE.x + dx, S.BASE.z + dz) - h0) < 0.5, id + ": căn cứ phẳng");
+    for (const [dx, dz] of [[60, 0], [-60, 30], [0, -60], [80, 70], [-80, 70], [80, -70], [-80, -70]]) assert.ok(Math.abs(S.height(S.BASE.x + dx, S.BASE.z + dz) - h0) < 0.5, id + ": căn cứ phẳng");
     assert.ok(S.height(S.HALF, 0) > S.height(S.HALF - 60, 0) + 40, id + ": núi vây quanh");
   }
   S.setMap("doi");

@@ -8,15 +8,15 @@
 
   // camo: hệ số dễ bị nhìn thấy theo loại áo (thấp = ẩn tốt). trees/bushes/grass: mật độ cây, bụi, cỏ cao để nấp.
   const MAPS = {
-    doi: { ten: "Đồi núi", mo: "Đồi cao thấp, rừng thưa, nhìn xa được từ đỉnh đồi", trees: 520, bushes: 320, grass: 200, sky: 0x4f9be0, fog: 0xcfe3f2,
+    doi: { ten: "Đồi núi", mo: "Đồi cao thấp, rừng thưa, nhìn xa được từ đỉnh đồi", trees: 2000, bushes: 560, grass: 260, sky: 0x4f9be0, fog: 0xcfe3f2,
       pal: { low: 0x7fae4e, high: 0x5e8a3a, rock: 0x8a8174 }, camo: { rung: 0.62, cat: 1.05, tuyet: 1.25, da: 0.8 } },
-    dong: { ten: "Đồng bằng", mo: "Đất phẳng trống trải, chỉ có cỏ cao và bụi để bò", trees: 110, bushes: 220, grass: 900, sky: 0x5aa5e6, fog: 0xdcebf5,
+    dong: { ten: "Đồng bằng", mo: "Đất phẳng trống trải, chỉ có cỏ cao và bụi để bò", trees: 340, bushes: 260, grass: 900, sky: 0x5aa5e6, fog: 0xdcebf5,
       pal: { low: 0x9cbf55, high: 0x86ad48, rock: 0x8d8576 }, camo: { rung: 0.7, cat: 0.85, tuyet: 1.3, da: 0.95 } },
-    rung: { ten: "Rừng rậm", mo: "Cây dày đặc, tầm nhìn ngắn, dễ áp sát", trees: 1500, bushes: 800, grass: 300, sky: 0x4b8fcf, fog: 0xb9d2c0,
+    rung: { ten: "Rừng rậm", mo: "Cây dày đặc, tầm nhìn ngắn, dễ áp sát", trees: 3400, bushes: 900, grass: 300, sky: 0x4b8fcf, fog: 0xb9d2c0,
       pal: { low: 0x5f9440, high: 0x4b7a32, rock: 0x777064 }, camo: { rung: 0.55, cat: 1.1, tuyet: 1.35, da: 0.85 } },
-    cat: { ten: "Sa mạc", mo: "Cồn cát, đá tảng, rất ít chỗ nấp", trees: 30, bushes: 140, grass: 0, sky: 0x6cb2ea, fog: 0xf1e2c4, desert: true,
+    cat: { ten: "Sa mạc", mo: "Cồn cát, đá tảng, rất ít chỗ nấp", trees: 150, bushes: 180, grass: 0, sky: 0x6cb2ea, fog: 0xf1e2c4, desert: true,
       pal: { low: 0xe0c48a, high: 0xd2b072, rock: 0xa98b66 }, camo: { rung: 1.1, cat: 0.6, tuyet: 1.05, da: 0.85 } },
-    tuyet: { ten: "Núi tuyết", mo: "Núi phủ tuyết, rừng thông, gió lạnh", trees: 650, bushes: 120, grass: 0, sky: 0x7fa9cf, fog: 0xe6edf3, snow: true,
+    tuyet: { ten: "Núi tuyết", mo: "Núi phủ tuyết, rừng thông, gió lạnh", trees: 1900, bushes: 200, grass: 0, sky: 0x7fa9cf, fog: 0xe6edf3, snow: true,
       pal: { low: 0xeef2f5, high: 0xdfe7ee, rock: 0x7b7f86 }, camo: { rung: 1.1, cat: 1.05, tuyet: 0.55, da: 0.85 } },
   };
   const OUTFITS = {
@@ -42,8 +42,9 @@
     const b = Math.max(Math.abs(x), Math.abs(z)) - (HALF - 45); // núi vây quanh
     if (b > 0) h += b * 0.7 + b * b * 0.018;
     for (const p of [BASE, START]) { // san phẳng căn cứ và chỗ xuất phát
-      const d = Math.hypot(x - p.x, z - p.z), flat = p === BASE ? 85 : 15;
-      if (d < flat + 35) h = mix(h, raw(p.x, p.z), smooth(1 - (d - flat) / 35));
+      // căn cứ phẳng theo hình chữ nhật 160×140 của hàng rào, nếu không tháp canh ở góc bị chôn hoặc treo lơ lửng
+      const d = p === BASE ? Math.hypot(Math.max(0, Math.abs(x - p.x) - 66), Math.max(0, Math.abs(z - p.z) - 56)) - 22 : Math.hypot(x - p.x, z - p.z) - 15;
+      if (d < 42) h = mix(h, raw(p.x, p.z), smooth(1 - d / 42));
     }
     return h;
   }
