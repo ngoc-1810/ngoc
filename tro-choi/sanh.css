@@ -54,8 +54,8 @@
 .s-tran { grid-area: tran; align-self: center; display: grid; gap: 13px; padding: 16px; border: 1px solid var(--vien); border-radius: 18px; background: var(--kinh); backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .12); }
 .s-muc > div:first-child { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: .8rem; color: rgb(255 255 255 / .72); }
 .s-muc > div:first-child b { color: #fff; font-weight: 600; }
-.s-doan { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; padding: 3px; border-radius: 12px; background: rgb(0 0 0 / .42); box-shadow: inset 0 1px 3px rgb(0 0 0 / .5); }
-.s-doan button { display: grid; place-items: center; min-height: 40px; padding: 2px 4px; border: 0; border-radius: 9px; background: none; color: rgb(255 255 255 / .74); font-size: .82rem; font-weight: 600; line-height: 1.15; transition: background .15s, color .15s; }
+.s-doan { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: rgb(0 0 0 / .42); box-shadow: inset 0 1px 3px rgb(0 0 0 / .5); }
+.s-doan button { flex: 1 1 auto; display: grid; place-items: center; min-height: 40px; padding: 2px 4px; border: 0; border-radius: 9px; background: none; color: rgb(255 255 255 / .74); font-size: .82rem; font-weight: 600; line-height: 1.15; transition: background .15s, color .15s; }
 .s-doan button.co-hinh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* tên đã ghi ở dòng trên */
 .s-doan button:hover { background: rgb(255 255 255 / .1); color: #fff; }
 .s-doan button[aria-pressed="true"] { background: linear-gradient(180deg, #fff, #dfe8ef); color: #0d1722; box-shadow: 0 3px 10px rgb(0 0 0 / .45); }

@@ -34,7 +34,7 @@ window.Sanh = (() => {
     for (const o of sel.options) {
       const b = document.createElement("button"), s = document.createElement("span");
       b.type = "button"; if (HINH[o.value]) { b.innerHTML = HINH[o.value]; b.className = "co-hinh"; } b.append(s);
-      b.onclick = () => { if (sel.value === o.value) return; sel.value = o.value; sel.dispatchEvent(new Event("change")); };
+      b.onclick = () => { if (sel.value === o.value) return; sel.value = o.value; sel.dispatchEvent(new Event("change", { bubbles: true })); };
       g.append(b);
     }
     sel.veNut = () => {
