@@ -1353,8 +1353,8 @@
     if (haCuoi && (haCuoi.t -= dt) > 0) { hx.globalAlpha = Math.min(1, haCuoi.t * 2); chu(haCuoi.chu, cx, cy + H * 0.2, 20, "#fff", 800); if (haCuoi.phu) chu(haCuoi.phu, cx, cy + H * 0.2 + 19 * k, 13, "#ffd34a", 800); hx.globalAlpha = 1; }
     if (me.suaT > 0) { const w = 150 * k, y = cy + H * 0.12; hx.fillStyle = "rgba(0,0,0,.5)"; hx.fillRect(cx - w / 2, y, w, 7 * k); hx.fillStyle = "#ffd34a"; hx.fillRect(cx - w / 2, y, w * (1 - me.suaT / SUA), 7 * k); chu("Đang sửa xe, đừng di chuyển", cx, y - 6 * k, 12, "#fff"); }
     hx.shadowBlur = 0;
-    const o = $("map").getBoundingClientRect(); // ô gió nằm ngay dưới bản đồ nhỏ, trong ống ngắm thì nằm trong vòng kính
-    if (zoomed && !isAir(me.type)) HudChung.gio(hx, cx - H * 0.2, cy - H * 0.22, k, lookYaw, gioNow); else HudChung.gio(hx, (o.left + o.width / 2) * k, (o.bottom + 16) * k, k, lookYaw, gioNow);
+    const o = $("map").getBoundingClientRect(); // ô gió nằm cạnh bản đồ nhỏ, trong ống ngắm thì nằm trong vòng kính
+    if (zoomed && !isAir(me.type)) HudChung.gio(hx, cx - H * 0.2, cy - H * 0.22, k, lookYaw, gioNow); else HudChung.gio(hx, (touch ? o.left - 48 : o.left + o.width / 2) * k, (touch ? o.top + 11 : o.bottom + 16) * k, k, lookYaw, gioNow); // điện thoại: bên trái bản đồ, chừa chỗ cho nút
   }
   function say(text) {
     const s = document.createElement("span");
