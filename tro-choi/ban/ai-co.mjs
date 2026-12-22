@@ -2,6 +2,7 @@
 // sắp nước ăn quân trước (MVV-LVA), ở lá tìm tiếp các nước ăn quân (quiescence) để khỏi đánh giá sai giữa lúc đổi quân.
 import { Chess } from "./chess.mjs";
 import { pseudo } from "./rules.mjs";
+import { nghiTro } from "./ai-tro.mjs";
 
 const MATE = 1e6;
 class Timeout extends Error {}
@@ -214,7 +215,7 @@ export function bestMove(s, list, ms = 1000, maxDepth = 30) {
   let r = null;
   if (s.kind === "vua") r = searchChess(s.fen, ms, s.seen, maxDepth);
   else if (s.kind === "tuong") r = searchXiangqi(s.board, s.turn ? -1 : 1, ms, s.seen, maxDepth);
-  if (!r) return null;
+  if (!r) return nghiTro(s, list, ms, maxDepth);
   const index = list.findIndex((m) => m[0] === r.from && m[1] === r.to && (s.kind !== "vua" || (m[3] || undefined) === r.promotion));
   return index < 0 ? null : { index, score: r.score, depth: r.depth };
 }

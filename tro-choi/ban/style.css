@@ -117,7 +117,7 @@ body:not([data-ban="go"]) .tuong { background: url("ban-co-tuong.svg") center / 
 @keyframes bi-chieu { to { filter: brightness(1.25); } }
 .bi-an { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 /* Cờ tỉ phú: bàn 11×11 như bàn in thật, góc to, dải màu nhóm hướng vào giữa. */
-:is(.property-board, .ben) {
+:is(.property-board, .ben, #nha-dat) {
   --g0: #8a4b2c; --g1: #8fd0ee; --g2: #d4428f; --g3: #f0902a; --g4: #d8262c; --g5: #f4dc2a; --g6: #1f9a52; --g7: #1d4fa0;
 }
 .property-board {
@@ -134,7 +134,7 @@ body:not([data-ban="go"]) .tuong { background: url("ban-co-tuong.svg") center / 
   container-type: inline-size;
 }
 /* màu nhóm như bàn in: đỏ, xám, xanh lá, hồng, cam, vàng, xanh nhạt, xanh đậm */
-:is(.property-board, .ben).map-pho { --g0: #e0262b; --g1: #9a9a9a; --g2: #1f9a52; --g3: #d4198a; --g4: #f0902a; --g5: #f4dc2a; --g6: #45b4e6; --g7: #1d3fa0; }
+:is(.property-board, .ben, #nha-dat).map-pho { --g0: #e0262b; --g1: #9a9a9a; --g2: #1f9a52; --g3: #d4198a; --g4: #f0902a; --g5: #f4dc2a; --g6: #45b4e6; --g7: #1d3fa0; }
 .property-tile {
   position: relative;
   display: flex;

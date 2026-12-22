@@ -236,7 +236,7 @@ function moved(b, [i, j]) {
   return copy;
 }
 export const card = (c) => "3456789TJQKA2"[c >> 2] + "♠♣♦♥"[c % 4];
-function type(h) {
+export function type(h) {
   let n = h.length,
     r = h.map((c) => c >> 2);
   if (r[0] === r[n - 1]) return n;
@@ -252,7 +252,7 @@ function type(h) {
   return 0;
 }
 // Máy Tiến lên: xả nhiều lá nhỏ trước, giữ heo và bom để chặt, chặn hết sức khi đối thủ sắp hết bài.
-function cardScore(s, p, set) {
+export function cardScore(s, p, set) {
   const left = s.hands[p].length - set.length, danger = s.hands.some((h, k) => k !== p && !s.done?.includes(k) && h.length <= 2);
   let v = set.length * 60 - set.at(-1);
   if (!left) return 1e4;
@@ -263,7 +263,7 @@ function cardScore(s, p, set) {
   if (bomb && !s.table.some((c) => c >> 2 === 12)) v -= 300;
   return v;
 }
-function beats(h, t) {
+export function beats(h, t) {
   const a = type(h),
     b = type(t);
   if (!a) return false;
@@ -352,6 +352,8 @@ export function bot(list, level = 1200) {
     noise = Math.max(0.05, (2400 - Math.min(2400, Math.max(400, level))) / 250);
   } else if (level === "easy") {
     noise = 12;
+  } else if (level === "medium") {
+    noise = 1.5;
   } else if (level === "hard") {
     noise = 1.2;
   } else if (level === "super") {

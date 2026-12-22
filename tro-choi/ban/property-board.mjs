@@ -1,4 +1,5 @@
 import { SQUARES, nameOf, price, houseCost, BAIL, TURNS_EACH } from "./ti-phu.mjs";
+import { moNhaDat, capNhat } from "./nha-dat.mjs";
 import { sound, bao, bayChu } from "./hieu-ung.mjs";
 import { nhip } from "./tuy-chinh.mjs";
 import { xucXac, lan } from "./xuc-xac.mjs";
@@ -35,11 +36,20 @@ function detail(box, s, i, ten) {
   if (q.t === "station") line("Thuê", "25 · 50 · 100 · 200");
   if (q.t === "util") line("Thuê", "4× hoặc 10× số xúc xắc");
   if (q.t === "tax") line("Nộp", s.map === "pho" && i === 4 ? "10% tài sản hoặc $200" : "$" + q.p);
-  if (s.owner[i] >= 0) line("Chủ", ten(s.owner[i]) + (s.houses[i] ? (s.houses[i] === 5 ? " · khách sạn" : " · " + s.houses[i] + " nhà") : ""));
+  if (s.owner[i] >= 0) line("Chủ", ten(s.owner[i]) + (s.houses[i] ? (s.houses[i] === 5 ? " · khách sạn" : " · " + s.houses[i] + " nhà") : "") + (s.cam?.[i] ? " · đang cầm" : ""));
+}
+// Lời hỏi đổi đất, viết theo phía người được hỏi.
+function loiMoi(box, s, ten) {
+  const { tu, lay, dua, bu } = s.hoi;
+  box.style.removeProperty("--band");
+  box.replaceChildren(tag("strong", "tp-detail-name", "🤝 " + ten(tu) + " hỏi đổi đất"));
+  const line = (a, b) => { const r = tag("div", "tp-row"); r.append(tag("span", "", a), tag("b", "", b)); box.append(r); };
+  line("Bạn đưa", nameOf(s, lay) + (bu < 0 ? " + $" + -bu : ""));
+  line("Bạn nhận", [dua >= 0 && nameOf(s, dua), bu > 0 && "$" + bu].filter(Boolean).join(" + ") || "không có gì");
 }
 
 // ben: khung người chơi nằm ngoài bàn (dưới bàn khi cầm dọc, bên phải khi nằm ngang).
-export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, button, ten, ben) {
+export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, button, ten, ben, may) {
   const { count, pos, money, out, turn } = s, k = nhip();
   const cu = truoc && truoc.ply < s.ply && truoc.money.length === count ? truoc : null; // vừa đi xong một nước
   truoc = { ply: s.ply, note: s.note, pos: [...pos], money: [...money], owner: [...s.owner], houses: [...s.houses], jail: [...s.jail] };
@@ -64,10 +74,12 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
   if (s.dice) dice.append(xucXac(s.dice[0]), xucXac(s.dice[1]));
   const info = tag("div", "tp-detail"), tong = (s.turnsEach || TURNS_EACH) * count;
   const foot = tag("div", "property-foot" + (s.card ? " the" : ""), s.card || "Lượt " + Math.min(tong, s.round + 1) + "/" + tong + " · chạm ô để xem giá");
-  center.append(logo, dice, foot, info);
+  const giua = tag("div", "tp-nut");
+  center.append(logo, dice, foot, giua, info);
   board.append(center);
   const xem = canPlay && s.buy ? pos[me] : picked; // đang hỏi mua: mở sẵn giấy tờ của lô đất đó
-  if (xem >= 0) detail(info, s, xem, ten);
+  if (s.hoi && canPlay) loiMoi(info, s, ten);
+  else if (xem >= 0) detail(info, s, xem, ten);
   else info.hidden = true;
 
   SQUARES.forEach((q, i) => {
@@ -89,7 +101,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
     } else if (icons[q.t] || q.t === "util") tile.append(tag("span", "tile-art", icons[q.t] || (i === 12 ? "💡" : "🚰")));
     tile.append(tag("span", "property-name" + (nameOf(s, i).length > 13 ? " long" : ""), nameOf(s, i)));
     if (q.p && s.owner[i] < 0) tile.append(tag("span", "property-price", s.map === "pho" && i === 4 ? "10% / $200" : "$" + price(i, s)));
-    if (s.owner[i] >= 0) { tile.classList.add("co-chu", team[s.owner[i]]); tile.append(tag("span", "property-claim")); }
+    if (s.owner[i] >= 0) { tile.classList.add("co-chu", team[s.owner[i]]); tile.append(tag("span", "property-claim")); if (s.cam?.[i]) { tile.classList.add("dang-cam"); tile.append(tag("span", "nhan-cam", "CẦM")); } }
     const here = [...pos.keys()].filter((p) => pos[p] === i && !out[p]);
     if (here.length) {
       const box = tag("div", "property-tokens");
@@ -143,14 +155,23 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
     if (info.animate && !info.hidden && canPlay && s.buy) info.animate([{ opacity: 0, transform: "translateY(12%) scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 260 * k, delay: ms, fill: "backwards" });
   }
 
-  if (canPlay) list.forEach(([action, at], i) => {
-    const label = action === "roll" ? (s.jail[turn] ? "Tung đôi để ra tù" : "Tung 2 xúc xắc")
+  const ve = { s, me, list, canPlay, send, ten, may };
+  capNhat(ve);
+  if (canPlay) list.forEach(([action], i) => {
+    if (["build", "ban", "cam", "chuoc", "doi"].includes(action)) return; // nằm trong hai hộp thoại bên dưới
+    const label = action === "roll" ? (s.jail[turn] ? "Tung đôi ra tù" : "Tung 2 xúc xắc")
       : action === "buy" ? "Mua " + nameOf(s, pos[me]) + " · $" + price(pos[me], s)
-      : action === "bail" ? "Nộp $" + BAIL + " ra tù"
-      : action === "free" ? "Dùng thẻ Ra tù miễn phí"
-      : action === "build" ? (s.houses[at] === 4 ? "🏨 Khách sạn " : "🏠 Nhà ") + nameOf(s, at) + " · $" + houseCost(at)
+      : action === "bail" ? "Nộp $" + BAIL
+      : action === "free" ? "Dùng thẻ"
+      : action === "dong-y" ? "✔ Đồng ý đổi"
+      : action === "tu-choi" ? "✖ Từ chối"
       : "Không mua";
-    button(actions, label, () => send(i), i === 0 && action !== "build" ? "primary" : "");
+    button(actions, label, () => send(i), i === 0 ? "primary" : "");
   });
+  if (canPlay && !s.buy && !s.hoi) {
+    const xay = list.filter((m) => m[0] === "build").length;
+    if (s.owner.includes(me)) button(giua, xay ? "🏠 Xây nhà" : "🏠 Nhà đất", () => moNhaDat("dat", ve), xay ? "sang" : "");
+    if (list.some((m) => m[0] === "doi")) button(giua, "🤝 Đổi đất", () => moNhaDat("doi", ve));
+  }
   return ms;
 }

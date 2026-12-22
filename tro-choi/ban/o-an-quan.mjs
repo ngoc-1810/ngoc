@@ -62,13 +62,14 @@ function bestReply(o, p) {
 }
 
 // Nước đi: [ô, chiều, điểm] — điểm = ăn được trừ phần đối thủ ăn lại ngay.
-export function oaqMoves(s) {
+export function oaqMoves(s, cham = true) {
   const p = s.turn, o = clone(s);
   refill(o, p);
   const out = [];
   for (const i of own(p)) {
     if (!o.pits[i]) continue;
     for (const d of [1, -1]) {
+      if (!cham) { out.push([i, d]); continue; }
       const t = clone(o), got = sow(t, p, i, d);
       out.push([i, d, got - 0.8 * (over(t) ? 0 : bestReply(t, 1 - p))]);
     }
@@ -86,15 +87,21 @@ export function playOAQ(s, [i, d]) {
   Object.assign(s, o);
   s.last = [i, i];
   s.note = (lent ? "Rải lại 5 dân · " : "") + (got ? "Ăn " + got + " điểm" : "Không ăn được");
-  if (over(s)) {
+  // hai quan đã bị ăn mà thế bàn lặp lại (dân kẹt trong ô quan): dừng, chấm điểm, khỏi rải lại mãi
+  const the = s.pits.join() + "/" + p, lap = !s.quan[0] && !s.quan[1] && s.daQua?.includes(the);
+  if (!s.quan[0] && !s.quan[1]) s.daQua = [...(s.daQua || []), the];
+  if (over(s) || lap) {
     // hết quan: dân còn trên ruộng bên nào thuộc bên đó
     for (const q of [0, 1]) for (const k of own(q)) { s.score[q] += s.pits[k]; s.pits[k] = 0; }
     s.win = s.score[0] === s.score[1] ? 2 : s.score[0] > s.score[1] ? 0 : 1;
-    s.note += ` · Hết quan, tàn dân: ${s.score[0]} – ${s.score[1]}`;
+    s.note += ` · ${lap ? "Thế lặp lại" : "Hết quan"}, tàn dân: ${s.score[0]} – ${s.score[1]}`;
     return;
   }
   s.turn = 1 - p;
 }
+
+// Thế bàn sau một nước, không đụng ván đang chơi.
+export const thuOAQ = (s, m) => { const t = { ...clone(s), turn: s.turn, win: null, daQua: s.daQua }; playOAQ(t, m); return t; };
 
 let picked = null, lanVe = 0, daDien = null;
 const ngu = (ms) => new Promise((xong) => setTimeout(xong, ms));

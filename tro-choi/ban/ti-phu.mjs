@@ -80,9 +80,10 @@ const CHEST_PHO = [["Trả tiền sửa đường: 40 mỗi nhà, 115 mỗi khá
 export function startDat(count, map, opt = {}) {
   const n = Array.from({ length: count });
   return { map: map === "pho" ? "pho" : "tinh", round: 0, pos: n.map(() => 0), money: n.map(() => Number(opt.tien) || START_MONEY), turnsEach: Number(opt.luot) || TURNS_EACH, owner: SQUARES.map(() => -1), houses: SQUARES.map(() => 0),
-    out: n.map(() => false), jail: n.map(() => 0), free: n.map(() => 0), dbl: 0, dice: null, buy: false, again: false, card: "" };
+    out: n.map(() => false), jail: n.map(() => 0), free: n.map(() => 0), cam: SQUARES.map(() => 0), hoi: null, nghi: n.map(() => -99), daHoi: false, dbl: 0, dice: null, buy: false, again: false, card: "" };
 }
 export function rent(s, i, sum) {
+  if (s.cam?.[i]) return 0; // đất đang cầm không thu tiền
   const q = SQUARES[i], o = s.owner[i], mine = (t) => SQUARES.filter((x, j) => x.t === t && s.owner[j] === o).length;
   if (q.t === "station") return 25 * 2 ** (mine("station") - 1);
   if (q.t === "util") return sum * (mine("util") === 2 ? 10 : 4);
@@ -93,10 +94,63 @@ const canBuild = (s, p, i) => {
   const q = SQUARES[i];
   if (q.t !== "land" || s.owner[i] !== p || s.houses[i] >= 5 || s.money[p] < houseCost(i)) return false;
   const g = group(q.g);
-  return g.every((j) => s.owner[j] === p) && s.houses[i] <= Math.min(...g.map((j) => s.houses[j])); // xây đều
+  return g.every((j) => s.owner[j] === p && !s.cam?.[j]) && s.houses[i] <= Math.min(...g.map((j) => s.houses[j])); // xây đều
 };
+// ---- Cầm đất, bán nhà, đổi đất ----
+const gop = (i) => (SQUARES[i].t === "land" ? group(SQUARES[i].g) : [i]);
+const trong = (s, i) => gop(i).every((j) => !s.houses[j]); // nhóm chưa có nhà thì mới cầm hoặc đổi được
+export const tienCam = (i, s) => price(i, s) / 2;
+export const tienChuoc = (i, s) => Math.ceil(tienCam(i, s) * 1.1);
+export const BU = [0, 50, 100, 200, 300, 400, 600, 800, -50, -100, -200, -300, -400]; // tiền bù khi đổi: dương là người hỏi trả thêm
+const chuNhom = (owner, i) => { const g = gop(i), o = owner[g[0]]; return g.length > 1 && o >= 0 && g.every((j) => owner[j] === o) ? o : -1; };
+// Giá trị đất của người p: giá mua, đất cầm còn nửa, đủ nhóm đáng gấp nhiều, sắp đủ nhóm nhích lên, ga đi theo bộ.
+function giaTri(s, p, owner) {
+  let v = 0;
+  owner.forEach((o, i) => {
+    if (o !== p) return;
+    const q = SQUARES[i], g = q.t === "land" ? group(q.g) : SQUARES.flatMap((x, j) => (x.t === q.t ? [j] : [])), co = g.filter((j) => owner[j] === p).length;
+    v += price(i, s) * (s.cam?.[i] ? 0.5 : 1) * (q.t !== "land" ? 0.8 + 0.2 * co : co === g.length ? 2.6 : co === g.length - 1 ? 1.25 : 1);
+  });
+  return v;
+}
+// Lợi của người p nếu đổi: hỏi lấy đất i, đưa đất j (−1 là không đưa), người hỏi bù t. Đối thủ được lợi cũng tính là hại một phần.
+export function loiDoi(s, a, i, j, t, p) {
+  const b = s.owner[i], sau = s.owner.slice();
+  sau[i] = a;
+  if (j >= 0) sau[j] = b;
+  const la = giaTri(s, a, sau) - giaTri(s, a, s.owner) - t, lb = giaTri(s, b, sau) - giaTri(s, b, s.owner) + t;
+  return p === a ? la - 0.35 * Math.max(0, lb) : lb - 0.35 * Math.max(0, la);
+}
+const doiDuoc = (s, i) => s.owner[i] >= 0 && trong(s, i);
+// Mọi lời hỏi hợp lệ: ["doi", i, điểm, j, tiền]. Máy chỉ nhắm lời hỏi giúp nó đủ nhóm mà bên kia cũng có lời.
+function loiHoi(s) {
+  const p = s.turn, a = [];
+  if (s.daHoi) return a;
+  const cua = SQUARES.flatMap((q, i) => (s.owner[i] === p && doiDuoc(s, i) ? [i] : []));
+  let tot = null, diem = 30;
+  const nghiDu = s.round - (s.nghi?.[p] ?? -99) >= 5 * s.count;
+  SQUARES.forEach((q, i) => {
+    const o = s.owner[i];
+    if (o < 0 || o === p || !doiDuoc(s, i)) return;
+    const quanTam = gop(i).length > 1 && gop(i).every((k) => k === i || s.owner[k] === p);
+    for (const j of [-1, ...cua]) for (const t of BU) {
+      if ((j < 0 && t <= 0) || t > s.money[p] || -t > s.money[o]) continue;
+      const m = ["doi", i, -50, j, t];
+      a.push(m);
+      if (!nghiDu || !quanTam || s.money[p] - t < 100) continue;
+      const lb = loiDoi(s, p, i, j, t, o), la = loiDoi(s, p, i, j, t, p);
+      if (lb > 0 && la > diem) { diem = la; tot = m; }
+    }
+  });
+  if (tot) tot[2] = 3;
+  return a;
+}
 export function datMoves(s) {
   const p = s.turn, cash = s.money[p];
+  if (s.hoi) {
+    const { tu, lay, dua, bu } = s.hoi, loi = loiDoi(s, tu, lay, dua, bu, p);
+    return [["dong-y", null, loi > 0 ? 3 : -50], ["tu-choi", null, 0]];
+  }
   if (s.buy) {
     const i = s.pos[p], q = SQUARES[i], left = cash - price(i, s);
     // đất giúp gom nhóm (hoặc chặn người khác gom) đáng giữ tiền ít hơn
@@ -109,12 +163,21 @@ export function datMoves(s) {
   if (s.jail[p] && s.free?.[p]) a.push(["free", null, late ? -1 : 2]);
   if (s.jail[p] && cash >= BAIL) a.push(["bail", null, late ? -0.5 : 1]);
   for (let i = 0; i < 40; i++) if (canBuild(s, p, i)) a.push(["build", i, cash - houseCost(i) >= 200 ? 1.5 + (s.houses[i] === 2 ? 0.5 : 0) : -1]);
+  for (let i = 0; i < 40; i++) {
+    if (s.owner[i] !== p) continue;
+    const g = gop(i);
+    if (s.cam?.[i]) { if (cash >= tienChuoc(i, s)) a.push(["chuoc", i, cash - tienChuoc(i, s) >= 250 ? 1.4 : -50]); }
+    else if (trong(s, i)) a.push(["cam", i, -50]);
+    if (s.houses[i] && s.houses[i] >= Math.max(...g.map((j) => s.houses[j]))) a.push(["ban", i, -50]);
+  }
+  a.push(...loiHoi(s));
   return a;
 }
-const worth = (s, k) => s.money[k] + s.owner.reduce((n, o, i) => n + (o === k ? price(i, s) + s.houses[i] * houseCost(i) : 0), 0);
+const worth = (s, k) => s.money[k] + s.owner.reduce((n, o, i) => n + (o === k ? price(i, s) * (s.cam?.[i] ? 0.5 : 1) + s.houses[i] * houseCost(i) : 0), 0);
 function pay(s, p, amount, to = -1) {
   s.money[p] -= amount;
   if (to >= 0) s.money[to] += amount;
+  if (s.money[p] < 0) (s.no ||= {})[p] = to; // nợ ai thì phá sản đất về tay người đó
 }
 function toJail(s, p) {
   s.pos[p] = JAIL;
@@ -163,19 +226,48 @@ function land(s, p, rand, sum) {
   if (o === -1) { if (s.money[p] >= price(i, s)) s.buy = true; return; }
   if (o !== p) { const r = mul === "station" ? 2 * rent(s, i, sum) : mul === "util" ? 10 * sum : rent(s, i, sum); pay(s, p, r, o); s.note += " · trả " + r; }
 }
-// Hết tiền: bán nhà nửa giá trước, vẫn âm thì phá sản, đất trả về ngân hàng.
-// shortcut: không có thế chấp, không trao đất cho chủ nợ; thêm khi cần luật đầy đủ.
+// Hết tiền: bán nhà nửa giá, rồi cầm đất; vẫn âm thì phá sản, đất và tiền còn lại về chủ nợ (nợ ngân hàng thì trả ngân hàng).
 function settle(s, k) {
   for (let i = 39; i >= 0 && s.money[k] < 0; i--)
     while (s.owner[i] === k && s.houses[i] && s.money[k] < 0) { s.houses[i]--; s.money[k] += houseCost(i) / 2; }
+  for (const i of SQUARES.map((_, i) => i).filter((i) => s.owner[i] === k && !s.cam[i]).sort((x, y) => (chuNhom(s.owner, x) === k) - (chuNhom(s.owner, y) === k) || price(x, s) - price(y, s))) {
+    if (s.money[k] >= 0) break;
+    s.cam[i] = 1;
+    s.money[k] += tienCam(i, s);
+    s.note += " · Cầm " + nameOf(s, i);
+  }
   if (s.money[k] >= 0) return;
+  const chu = s.no?.[k] ?? -1, nhan = chu >= 0 && !s.out[chu] && s.money[chu] >= 0 ? chu : -1;
   s.out[k] = true;
-  s.owner.forEach((o, i) => { if (o === k) { s.owner[i] = -1; s.houses[i] = 0; } });
-  s.note += " · Người " + (k + 1) + " phá sản";
+  s.owner.forEach((o, i) => { if (o === k) { s.owner[i] = nhan; s.houses[i] = 0; if (nhan < 0) s.cam[i] = 0; } });
+  if (nhan >= 0) s.money[nhan] += s.money[k]; // chủ nợ chỉ nhận phần thật sự trả được
+  s.note += " · Người " + (k + 1) + " phá sản" + (nhan >= 0 ? ", đất về Người " + (nhan + 1) : "");
 }
-export function playDat(s, [a, b], rand, nextTurn) {
+export function playDat(s, [a, b, , dua, bu], rand, nextTurn) {
   const p = s.turn, count = s.count;
   s.card = "";
+  s.cam ||= SQUARES.map(() => 0); // ván lưu trước khi có luật cầm đất
+  s.nghi ||= s.money.map(() => -99);
+  if (a === "cam") { s.cam[b] = 1; s.money[p] += tienCam(b, s); s.note = "Cầm " + nameOf(s, b) + " lấy " + tienCam(b, s); return p; }
+  if (a === "chuoc") { s.cam[b] = 0; pay(s, p, tienChuoc(b, s)); s.note = "Chuộc " + nameOf(s, b) + " −" + tienChuoc(b, s); return p; }
+  if (a === "ban") { s.houses[b]--; s.money[p] += houseCost(b) / 2; s.note = "Bán nhà ở " + nameOf(s, b) + " +" + houseCost(b) / 2; return p; }
+  if (a === "doi") {
+    s.hoi = { tu: p, lay: b, dua, bu };
+    s.daHoi = true;
+    s.note = "Người " + (p + 1) + " hỏi đổi đất với Người " + (s.owner[b] + 1);
+    return s.owner[b];
+  }
+  if (a === "dong-y" || a === "tu-choi") {
+    const { tu, lay, dua: j, bu: t } = s.hoi;
+    s.hoi = null;
+    if (a === "tu-choi") { s.nghi[tu] = s.round; s.note = "Người " + (p + 1) + " từ chối đổi"; return tu; }
+    s.owner[lay] = tu;
+    if (j >= 0) s.owner[j] = p;
+    s.money[tu] -= t;
+    s.money[p] += t;
+    s.note = "Đổi xong: Người " + (tu + 1) + " nhận " + nameOf(s, lay) + (j >= 0 ? ", Người " + (p + 1) + " nhận " + nameOf(s, j) : "") + (t ? " · bù " + Math.abs(t) : "");
+    return tu;
+  }
   if (a === "build") {
     s.houses[b]++;
     pay(s, p, houseCost(b));
@@ -215,6 +307,7 @@ function end(s, p, nextTurn, count) {
   if (s.again && !s.out[p] && !s.jail[p]) return p;
   s.dbl = 0;
   s.again = false;
+  s.daHoi = false;
   if (++s.round >= (s.turnsEach || TURNS_EACH) * count) {
     const scores = alive.map((k) => [k, worth(s, k)]).sort((x, y) => y[1] - x[1]);
     s.win = scores[1] && scores[0][1] === scores[1][1] ? count : scores[0][0];

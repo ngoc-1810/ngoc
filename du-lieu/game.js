@@ -105,7 +105,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-caro.svg",
-    moTa: "Bàn 15×15, ai xếp đủ 5 quân liền hàng trước thì thắng. Có luật chặn 2 đầu. Chơi với máy hoặc mời bạn bằng mã phòng.",
+    moTa: "Bàn 15×15, ai xếp đủ 5 quân liền hàng trước thì thắng. Có luật chặn 2 đầu, máy 4 mức. Chơi với máy hoặc mời bạn bằng mã phòng.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=caro" },
   },
   {
@@ -123,7 +123,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2–4 người",
     anh: "ban-bai.svg",
-    moTa: "Đánh bài 2, 3 hoặc 4 người, ai hết 13 lá trước sẽ thắng. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Đánh bài 2, 3 hoặc 4 người, ai hết 13 lá trước sẽ thắng. Máy 4 mức, mức cao biết nhớ bài. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=bai" },
   },
   {
@@ -139,7 +139,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2–4 người",
     anh: "ban-dat.svg",
-    moTa: "Mua đất, thu tiền thuê và làm giàu qua 20 địa danh và sự kiện (2, 3 hoặc 4 người). Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Mua đất, xây nhà, thu tiền thuê trên bàn 40 ô. Đổi đất với người khác, cầm và chuộc đất khi kẹt tiền (2, 3 hoặc 4 người). Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=dat" },
   },
   {

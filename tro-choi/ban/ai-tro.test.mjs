@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { start, moves, play, bot } from "./rules.mjs";
+import { caroAI, oaqAI, boBai, tienLenAI } from "./ai-tro.mjs";
+import { playOAQ } from "./o-an-quan.mjs";
+
+const caro = (x, o, turn = 0, opt = {}) => { const s = start("caro", 2, null, { co: "15", chan: "0", ...opt }); x.forEach((i) => (s.cells[i] = 1)); o.forEach((i) => (s.cells[i] = -1)); s.turn = turn; return s; };
+const o = (h, c) => h * 15 + c;
+
+test("caro: thắng ngay, chặn ngay", () => {
+  const bon = [o(7, 3), o(7, 4), o(7, 5), o(7, 6)];
+  assert.ok([o(7, 2), o(7, 7)].includes(caroAI(caro(bon, []), 200, 4).i));
+  assert.equal(caroAI(caro(bon, [o(7, 2)], 1), 200, 4).i, o(7, 7));
+});
+test("caro: tìm ra chuỗi tứ, đánh tới cùng thì thắng", () => {
+  // hai hàng ba bị chặn một đầu cắt nhau: tạo tứ kép
+  const s = caro([o(7, 4), o(7, 5), o(7, 6), o(4, 7), o(5, 7), o(6, 7)], [o(7, 3), o(3, 7), o(0, 0), o(0, 14), o(14, 0)]);
+  const r = caroAI(s, 1500, 12);
+  assert.equal(r.i, o(7, 7));
+  assert.ok(r.score >= 1e6);
+});
+test("caro: luật chặn hai đầu không tính là thắng", () => {
+  const s = caro([o(7, 3), o(7, 4), o(7, 5), o(7, 6)], [o(7, 2), o(7, 8)], 0, { chan: "1" });
+  assert.ok(caroAI(s, 200, 3).score < 1e6);
+});
+test("ô ăn quan: dân kẹt trong ô quan thì ván vẫn dừng", () => {
+  const s = { pits: [2, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 1], quan: [0, 0], score: [44, 19], turn: 0, win: null };
+  let n = 0;
+  while (s.win === null && ++n < 200) { const r = oaqAI(s, 20, 6); playOAQ(s, r.m); }
+  assert.ok(n < 100, "dừng sau " + n);
+});
+test("ô ăn quan: máy mới hơn hẳn máy cũ", () => {
+  let hon = 0;
+  for (let g = 0; g < 10; g++) {
+    const s = start("oaq");
+    while (s.win === null) { const L = moves(s); play(s, s.turn === g % 2 ? oaqAI(s, 500, 4).m : L[bot(L, "hard")]); }
+    hon += s.win === 2 ? 0 : s.win === g % 2 ? 1 : -1;
+  }
+  assert.ok(hon >= 4, "hơn " + hon);
+});
+test("tiến lên: các bộ sinh ra đều hợp luật, máy không nhìn bài người khác", () => {
+  for (let g = 0; g < 12; g++) {
+    const s = start("bai", 2 + (g % 3), null, { trang: "0" });
+    while (s.win === null) {
+      const L = moves(s), co = new Set(L.map((m) => (m[1] || []).join()));
+      if (s.ply) for (const b of boBai(s.hands[s.turn], s.table)) assert.ok(co.has([...b].sort((x, y) => x - y).join()), "bộ lạ " + b);
+      if (s.ply === 4) {
+        const kin = { ...s, hands: s.hands.map((h, k) => (k === s.turn ? h : { length: h.length })) }; // tay người khác chỉ còn số lá
+        assert.ok(L[tienLenAI(kin, L, 5).index]);
+      }
+      play(s, L[bot(L, "hard")]);
+    }
+  }
+});

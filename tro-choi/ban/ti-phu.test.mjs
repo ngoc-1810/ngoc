@@ -109,3 +109,51 @@ test("ở tù: tung đôi hoặc 1-6 thì ra tù, số khác thì ở lại", as
     assert.equal(s.jail[0] === 0, freed);
   }
 });
+const lam = (s, ten, ...x) => { const m = moves(s).find((m) => m[0] === ten && x.every((v, k) => v === [m[1], m[3], m[4]][k])); assert.ok(m, "có nước " + ten + " " + x); play(s, m); };
+test("cầm đất: lấy nửa giá, không thu tiền, chặn xây, chuộc thêm 10%", () => {
+  const s = start("dat", 2);
+  s.owner[1] = s.owner[3] = 0;
+  lam(s, "cam", 1);
+  assert.equal(s.money[0], 1530);
+  assert.equal(rent(s, 1, 7), 0);
+  assert.ok(!moves(s).some((m) => m[0] === "build"));
+  lam(s, "chuoc", 1);
+  assert.equal(s.money[0], 1497);
+  lam(s, "build", 1);
+  assert.ok(!moves(s).some((m) => m[0] === "cam"), "nhóm có nhà thì không cầm");
+  lam(s, "ban", 1);
+  assert.equal(s.money[0], 1497 - 25);
+  assert.equal(s.turn, 0);
+});
+test("đổi đất: người kia trả lời, đồng ý thì sang tên, mỗi lượt hỏi một lần", () => {
+  const s = start("dat", 3);
+  s.owner[1] = 0; s.owner[6] = 0; s.owner[3] = 2;
+  lam(s, "doi", 3, 6, 50);
+  assert.equal(s.turn, 2);
+  assert.deepEqual(moves(s).map((m) => m[0]), ["dong-y", "tu-choi"]);
+  lam(s, "dong-y");
+  assert.deepEqual([s.owner[3], s.owner[6], s.money[0], s.money[2], s.turn, s.hoi], [0, 2, 1450, 1550, 0, null]);
+  assert.ok(!moves(s).some((m) => m[0] === "doi"));
+});
+test("đổi đất: máy không nhận lời hỏi thiệt, từ chối thì trả lượt", () => {
+  const s = start("dat", 2);
+  s.owner[1] = 0; s.owner[3] = 1;
+  lam(s, "doi", 3, -1, 50);
+  const L = moves(s);
+  assert.equal(L[bot(L, "easy")][0], "tu-choi");
+  lam(s, "tu-choi");
+  assert.deepEqual([s.turn, s.owner[3]], [0, 1]);
+});
+test("phá sản: đất về tay chủ nợ, tổng tiền không tự sinh ra", () => {
+  const s = start("dat", 3);
+  s.money = [10, 500, 500];
+  s.owner[39] = 1; s.owner[37] = 1; s.houses[39] = 5; s.houses[37] = 5; s.owner[1] = 0;
+  s.pos[0] = 39 - 7;
+  const r = Math.random; let k = 0;
+  Math.random = () => [2 / 6, 3 / 6][k++ % 2]; // tung 3 + 4 = 7, dừng ở ô 39
+  try { play(s, ["roll"]); } finally { Math.random = r; }
+  assert.equal(s.out[0], true);
+  assert.equal(s.owner[1], 1);
+  assert.equal(s.cam[1], 1);
+  assert.equal(s.money[1], 500 + 10 + 30);
+});

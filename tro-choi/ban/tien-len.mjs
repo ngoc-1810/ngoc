@@ -55,6 +55,7 @@ export function playCards(s, set, label, isChop) {
       s.chop = "Chặt! Người " + (s.lead + 1) + " mất " + cost + " điểm";
     }
     s.table = set;
+    (s.ra ||= []).push(...set); // lá đã ra, để máy nhớ bài
     s.lead = p;
     s.hands[p] = s.hands[p].filter((c) => !set.includes(c));
     s.note = label + (s.chop ? " · " + s.chop : "");
