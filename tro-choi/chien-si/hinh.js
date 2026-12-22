@@ -152,7 +152,7 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
   // Phụ kiện nhìn thấy được trên súng của mình: ống giảm thanh, bù giật ở đầu nòng, kính 3× trên thân (tb: xem DO trong ../chien-dich.js).
   let doGan = null;
   function phuKien(than, w, tb) {
-    doGan ??= { giam: [ong(0.0175, 0.0175, 0.15, DEN, 0, 0, -0.055, 14), ong(0.0185, 0.0185, 0.012, THEP, 0, 0, 0.014, 14)], bu: [ong(0.0155, 0.0155, 0.055, THEP, 0, 0, -0.012, 10), hop(0.036, 0.008, 0.012, DEN, 0, 0, -0.02, 0.002)], kinh: [ong(0.0165, 0.0165, 0.1, DEN, 0, 0, -0.06, 16), ong(0.022, 0.018, 0.03, DEN, 0, 0, -0.12, 16), ong(0.02, 0.02, 0.025, DEN, 0, 0, 0, 16), ong(0.0195, 0.0195, 0.002, KINH, 0, 0, -0.136, 16), hop(0.02, 0.03, 0.05, DEN, 0, -0.028, -0.06, 0.003)] };
+    doGan ??= { giam: [ong(0.0175, 0.0175, 0.15, DEN, 0, 0, -0.055, 14), ong(0.0185, 0.0185, 0.012, THEP, 0, 0, 0.014, 14)], bu: [ong(0.0155, 0.0155, 0.055, THEP, 0, 0, -0.012, 10), hop(0.036, 0.008, 0.012, DEN, 0, 0, -0.02, 0.002)], kinh: [ong(0.013, 0.013, 0.1, THEP, 0, 0, -0.06, 20), ong(0.0185, 0.0185, 0.03, THEP, 0, 0, -0.12, 20), ong(0.0165, 0.0165, 0.025, THEP, 0, 0, 0, 20), ong(0.0145, 0.0145, 0.002, KINH, 0, 0, 0.0135, 20), ong(0.0165, 0.0165, 0.002, KINH, 0, 0, -0.136, 20), hop(0.012, 0.01, 0.014, THEP, 0, 0.016, -0.06, 0.002), hop(0.02, 0.03, 0.05, DEN, 0, -0.028, -0.06, 0.003)] };
     const d = DAT[w], lap = (ds, x, y, z) => { const n = new T.Group(); n.position.set(x, y, z); for (const m of ds) n.add(m.clone()); than.add(n); };
     if (tb[0]) lap(tb[0] === 1 ? doGan.giam : doGan.bu, ...d.nong);
     if (window.ChienDich.doSung(w, { spread: [0, 0] }, tb).zoom === 3) lap(doGan.kinh, 0, -d.ngam[1], 0);

@@ -71,7 +71,7 @@ window.Sanh = (() => {
     return chon;
   }
 
-  // Bảng bên trái: tên, mô tả và các thanh số của món đang chọn. so: [[tên, 0..1, chữ]]. Giữ nguyên thanh cũ để độ dài chạy mượt.
+  // Bảng bên trái: tên, mô tả và các thanh số của món đang chọn. so: [[tên, 0..1, chữ]], số để null thì không vẽ thanh. Giữ nguyên thanh cũ để độ dài chạy mượt.
   function tin({ nhan, ten, mo, so = [], ky = "", anh = "" }) {
     $("s-nhan").textContent = nhan; $("s-ten").textContent = ten; $("s-mo").textContent = mo;
     $("s-ky").hidden = !ky; $("s-ky").lastChild.textContent = ky;
@@ -80,7 +80,7 @@ window.Sanh = (() => {
     while (el.children.length < so.length) { const li = document.createElement("li"); li.innerHTML = "<span></span><b></b><i><u></u></i>"; el.append(li); }
     [...el.children].forEach((li, i) => {
       li.hidden = !so[i]; if (!so[i]) return;
-      li.children[0].textContent = so[i][0]; li.children[1].textContent = so[i][2]; li.querySelector("u").style.width = Math.round(Math.max(0.04, Math.min(1, so[i][1])) * 100) + "%";
+      li.children[0].textContent = so[i][0]; li.children[1].textContent = so[i][2]; li.children[2].hidden = so[i][1] == null; li.querySelector("u").style.width = Math.round(Math.max(0.04, Math.min(1, so[i][1])) * 100) + "%";
     });
   }
 

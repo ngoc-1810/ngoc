@@ -1724,7 +1724,7 @@
     veTin();
   }
   const doiThe = Sanh.dau($("nhom-tab"), (ma) => { tab = ma; drawCards(); });
-  function veNoi() { $("s-noi").textContent = CD.man ? `Màn ${CD.man.so} · ${CD.man.ten}` : playing || started ? S.map().ten : `${S.MAPS[$("ban-do").value].ten} · ${$("nv").selectedOptions[0].text}`; }
+  function veNoi() { $("s-noi").textContent = CD.man ? `Màn ${CD.man.so} · ${CD.man.ten}` : playing || started ? S.map().ten : net && !net.host ? "Chờ chủ phòng chọn bản đồ" : `${S.MAPS[$("ban-do").value].ten} · ${$("nv").selectedOptions[0].text}`; }
 
   // Người lính mặc áo, cầm súng đang chọn đứng ở điểm xuất phát.
   function linhTrung() {
