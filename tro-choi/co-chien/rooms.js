@@ -1,6 +1,6 @@
 // Lobbies and matches. The server runs this for everyone, local.js runs it inside the page for a match against computers.
 import { Game } from './sim.js';
-import { TICK, SEATS, CIVS, MODES, MAPS, AGES, LEVELS } from './rules.js';
+import { TICK, SEATS, CIVS, MODES, MAPS, AGES, LEVELS, WAVES } from './rules.js';
 
 const GRACE = 60_000; // ms a player may stay disconnected before losing
 // shortcut: rooms live in this process's memory, move them out when one server is not enough
@@ -65,6 +65,7 @@ function arrange(room, seat, m) {
     if (has(MODES, m.mode)) room.opts.mode = m.mode;
     if (has(MAPS, m.map)) room.opts.map = m.map;
     if (whole(m.age, AGES.length)) room.opts.age = m.age;
+    if (whole(m.dot - 1, WAVES.length)) room.opts.dot = m.dot;
   } else if (m.c === 'ai' && whole(m.level, LEVELS.length)) {
     if (other) { if (other.token) return; other.ai = m.level; dress(other, m); }
     else if (room.seats.length < SEATS) room.seats.push({ ai: m.level, name: `${LEVELS[m.level]} ${room.seats.length + 1}`, civ: anyCiv(), team: freeTeam(room) });

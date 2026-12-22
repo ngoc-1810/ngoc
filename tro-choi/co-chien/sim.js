@@ -55,8 +55,8 @@ export class Game {
   static load(data) { return Object.assign(Object.create(Game.prototype), structuredClone(data)); }
 
   // players: [{ name, civ, team, ai }], ai: level 0-2 for a computer player.
-  constructor({ players = [{}, {}], mode = 'normal', map = 'land', age = 0, seed = Math.floor(Math.random() * 2 ** 31) } = {}) {
-    this.setup = { players: players.map((p, i) => ({ name: 'Người ' + (i + 1), civ: '', team: i, ...p })), mode, map, age, seed };
+  constructor({ players = [{}, {}], mode = 'normal', map = 'land', age = 0, dot = WAVES.length, seed = Math.floor(Math.random() * 2 ** 31) } = {}) {
+    this.setup = { players: players.map((p, i) => ({ name: 'Người ' + (i + 1), civ: '', team: i, ...p })), mode, map, age, dot, seed };
     if (mode === 'waves') { // máy đứng khác đội với mọi người chơi là giặc. Giặc chung một phe, bên giữ làng cũng chung một phe
       const sides = new Set(this.setup.players.filter(p => !(p.ai >= 0)).map(p => p.team)), foes = this.setup.players.filter(p => p.ai >= 0 && !sides.has(p.team));
       for (const p of foes) Object.assign(p, { horde: true, team: foes[0].team, name: 'Giặc' });
@@ -693,9 +693,11 @@ export class Game {
     if (this.winner === null) this.judge();
   }
 
+  get dot() { return this.setup.dot ?? WAVES.length; } // trận lưu từ bản cũ chưa có số đợt
+
   // Game seconds until the next wave, Infinity when none will come.
   nextWave() {
-    return this.wave < WAVES.length && this.players.some(p => p.horde) ? WAVE_FIRST + this.wave * WAVE_GAP - this.tick * TICK * SPEED : Infinity;
+    return this.wave < this.dot && this.players.some(p => p.horde) ? WAVE_FIRST + this.wave * WAVE_GAP - this.tick * TICK * SPEED : Infinity;
   }
 
   // Quân giặc hiện ra quanh trại của nó; người giữ được đợt trước thì được thưởng.
@@ -735,7 +737,7 @@ export class Game {
     const alive = new Set();
     for (const u of this.units.values()) if (!['artifact', 'fishboat', 'tradeboat'].includes(u.t)) alive.add(u.o);
     for (const b of this.blds.values()) if (b.t !== 'farm' && b.t !== 'wall' && !this.players[b.o].horde) alive.add(b.o);
-    this.players.forEach((me, p) => { if (me.horde && this.wave < WAVES.length) alive.add(p); }); // phá trại rồi giặc vẫn còn kéo tới
+    this.players.forEach((me, p) => { if (me.horde && this.wave < this.dot) alive.add(p); }); // phá trại rồi giặc vẫn còn kéo tới
     this.players.forEach((me, p) => { if (!me.out && !alive.has(p)) this.quit(p); });
     const teams = new Set(this.players.filter(me => !me.out).map(me => me.team));
     if (teams.size < 2) this.winner = [...teams][0] ?? -1; // -1: nobody is left
@@ -985,6 +987,6 @@ export class Game {
   memory(p) {
     setSize(this.size);
     const { seen, known } = this.players[p] || this.eye(), { players, mode, map } = this.setup;
-    return { k: 'start', p, size: this.size, mode, map, players, water: this.water.join(''), seen: seen.join(''), res: [...known.values()] };
+    return { k: 'start', p, size: this.size, mode, map, dot: this.dot, players, water: this.water.join(''), seen: seen.join(''), res: [...known.values()] };
   }
 }

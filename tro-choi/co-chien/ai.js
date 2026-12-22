@@ -27,7 +27,7 @@ export function raid(g, p) {
 }
 
 export function think(g, p, level) {
-  const me = g.players[p], { folk, wave, pause, calm } = LEVEL[level];
+  const me = g.players[p], { folk, wave, pause, calm } = LEVEL[level], siege = g.setup.mode === 'waves'; // thủ thành: xây chòi, cả đội cùng giữ, vẫn để dành lên đời
   if (me.mind.next > g.tick) return;
   me.mind.next = g.tick + pause * 10;
   const order = m => g.command(p, m);
@@ -47,7 +47,7 @@ export function think(g, p, level) {
     const target = raid.sort((a,b) => threat(a)-threat(b))[0];
     const available = army.length ? army : men.filter(u => dist(u,target) < 9 && u.order?.k !== 'build');
     const engaged = available.filter(u => u.order?.k === 'attack' && raid.some(e => e.id === u.order.id)).length;
-    const needed = Math.max(0, (army.length ? Math.max(3,raid.length*2) : 5) - engaged);
+    const needed = Math.max(0, (army.length ? (siege ? army.length : Math.max(3,raid.length*2)) : 5) - engaged);
     const defenders = available.filter(u => u.order?.k !== 'attack')
       .sort((a,b) => dist(a,target)-dist(b,target))
       .slice(0, needed);
@@ -93,6 +93,7 @@ export function think(g, p, level) {
     for (const t of PLAN.slice(0, me.age + 1).flat().filter(t => !have(t) && can(t))) if (raise(t, { granary: berry, pit: wood }[t] || tc)) return;
     if (wet && raise('dock', wet)) return;
     if (farms < Math.ceil(men.length * JOBS[me.age].f) - (berry ? 5 : 0) && raise('farm', blds.find(b => b.t === 'granary') || tc)) return;
+    if (siege && have('tower') < 2 + level * 2 && raise('tower')) return;
     if (distant(wood, 'w')) raise('pit', wood);
     else if (me.age && distant(gold, 'g')) raise('pit', gold);
     else if (me.age && me.w > 400 && have('barracks') < 2 + level) raise('barracks');
@@ -100,7 +101,8 @@ export function think(g, p, level) {
   }
 
   // ---------- villagers ----------
-  const share = Object.fromEntries(Object.entries(JOBS[me.age]).map(([k, v]) => [k, me[k] > 700 ? v / 4 : v])), busy = { f: 0, w: 0, g: 0, s: 0 };
+  const jobs = siege && me.age ? { ...JOBS[me.age], s: 0.2 } : JOBS[me.age]; // cần đá xây chòi
+  const share = Object.fromEntries(Object.entries(jobs).map(([k, v]) => [k, me[k] > 700 ? v / 4 : v])), busy = { f: 0, w: 0, g: 0, s: 0 };
   for (const u of men) for (const k in FROM) if (u.order?.k === 'gather' && FROM[k].includes(u.order.t)) busy[k]++;
   for (const u of men) if (u.order?.prey) busy.f++;
   const taken = new Set(men.map(u => u.order?.id));
@@ -140,7 +142,7 @@ export function think(g, p, level) {
       if (men.length >= folk[me.age] * 0.7 && me.age < 2 + level && can('age')) { order({ c: 'train', id: b.id, t: 'age' }); continue; }
       if (men.length < folk[me.age] && can('villager') && !b.queue.length) { order({ c: 'train', id: b.id, t: 'villager' }); continue; }
     }
-    if (saving && !raid.length) continue; // keep the food for the next age
+    if (saving && (siege ? army.length > 8 : !raid.length)) continue; // keep the food for the next age
     const tech = Object.keys(TECHS).find(t => TECHS[t].at === b.t && can(t) && Object.entries(TECHS[t].cost).every(([k, n]) => me[k] > n * (3 - level * 0.5)));
     if (tech && (level || g.rnd(4) === 0)) { order({ c: 'train', id: b.id, t: tech }); continue; }
     const fish = units.filter(u => u.t === 'fishboat').length;
@@ -166,12 +168,12 @@ export function think(g, p, level) {
       const reserve = Math.min(level * 2, Math.floor(army.length / 4));
       const squad = idle.sort((a,b) => dist(a,tc)-dist(b,tc)).slice(reserve);
       if (!squad.length) return;
-      const siege = squad.some(u => u.t === 'catapult');
+      const slow = squad.some(u => u.t === 'catapult');
       order({ c:'move', ids:squad.map(u => u.id), x:to.x, y:to.y,
-        advance:true, shape:siege ? 'loose' : 'line' });
+        advance:true, shape:slow ? 'loose' : 'line' });
     } else order({ c:'act', ids:idle.map(u => u.id), id:to.id, x:to.x, y:to.y });
   };
-  if (!raid.length && g.setup.map !== 'islands' && g.setup.mode !== 'waves') go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
+  if (!raid.length && g.setup.map !== 'islands' && !siege) go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
   go(navy, 3);
 }

@@ -39,3 +39,16 @@ test("hồ sơ giữ sao và trang bị, bỏ giá trị sai", () => {
   assert.deepEqual(h.sao, { lc1: 7 }); assert.deepEqual(h.tb, { "loan-chien": [1, 0, 2] }); assert.deepEqual(H.tuMa(H.raMa({ ...h, xp: 5 }), "a").sao, { lc1: 7 });
   const r = H.cong(h, { game: "loan-chien", thang: true, sao: 2 }); assert.ok(r.xp >= 20 + 40 + 50); assert.equal(h.dem.sao, 2);
 });
+test("Cổ Chiến: 12 trận dựng được thật, tên vừa ô, thủ thành đúng số đợt", async () => {
+  const R = await import("./co-chien/rules.js"), { Game } = await import("./co-chien/sim.js"), ds = C.MAN["co-chien"];
+  assert.equal(new Set(ds.map((m) => m.id)).size, 12);
+  for (const { id, dat: d, dk } of ds) {
+    assert.ok(R.MODES[d.mode] && R.MAPS[d.map] && R.AGES[d.age] && d.su, id); assert.equal(dk.length, 3); assert.equal(!!d.dot, d.mode === "waves", id); assert.ok(require("node:fs").existsSync(`${__dirname}/../anh/co-chien/${id}.webp`), id);
+    for (const [ten, civ, team, muc] of d.may) assert.ok(ten.length <= 16 && R.CIVS[civ] && R.LEVELS[muc] && team < R.SEATS, ten);
+    const g = new Game({ ...d, players: [{ civ: "daiviet", team: 0 }, ...d.may.map(([name, civ, team, ai]) => ({ name, civ, team, ai }))], seed: 7 }); assert.equal(g.winner, null); assert.equal(g.dot, d.dot || R.WAVES.length);
+  }
+  const g = new Game({ mode: "waves", dot: 1, seed: 7, players: [{ civ: "daiviet", team: 0 }, { civ: "shang", team: 1, ai: 0 }] });
+  g.assault(); assert.equal(g.nextWave(), Infinity); assert.equal(g.memory(0).dot, 1);
+  for (const u of [...g.units.values()]) if (u.o === 1) g.units.delete(u.id); g.judge(); assert.equal(g.winner, 0, "dẹp hết đợt cuối là thắng");
+  assert.equal(C.cham(ds[0], { thang: true, mat: 30, tg: 100 }), 5);
+});

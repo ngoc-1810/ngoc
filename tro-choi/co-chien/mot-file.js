@@ -332,7 +332,7 @@ function raid(g, p) {
 }
 
 function think(g, p, level) {
-  const me = g.players[p], { folk, wave, pause, calm } = LEVEL[level];
+  const me = g.players[p], { folk, wave, pause, calm } = LEVEL[level], siege = g.setup.mode === 'waves'; // thủ thành: xây chòi, cả đội cùng giữ, vẫn để dành lên đời
   if (me.mind.next > g.tick) return;
   me.mind.next = g.tick + pause * 10;
   const order = m => g.command(p, m);
@@ -352,7 +352,7 @@ function think(g, p, level) {
     const target = raid.sort((a,b) => threat(a)-threat(b))[0];
     const available = army.length ? army : men.filter(u => dist(u,target) < 9 && u.order?.k !== 'build');
     const engaged = available.filter(u => u.order?.k === 'attack' && raid.some(e => e.id === u.order.id)).length;
-    const needed = Math.max(0, (army.length ? Math.max(3,raid.length*2) : 5) - engaged);
+    const needed = Math.max(0, (army.length ? (siege ? army.length : Math.max(3,raid.length*2)) : 5) - engaged);
     const defenders = available.filter(u => u.order?.k !== 'attack')
       .sort((a,b) => dist(a,target)-dist(b,target))
       .slice(0, needed);
@@ -398,6 +398,7 @@ function think(g, p, level) {
     for (const t of PLAN.slice(0, me.age + 1).flat().filter(t => !have(t) && can(t))) if (raise(t, { granary: berry, pit: wood }[t] || tc)) return;
     if (wet && raise('dock', wet)) return;
     if (farms < Math.ceil(men.length * JOBS[me.age].f) - (berry ? 5 : 0) && raise('farm', blds.find(b => b.t === 'granary') || tc)) return;
+    if (siege && have('tower') < 2 + level * 2 && raise('tower')) return;
     if (distant(wood, 'w')) raise('pit', wood);
     else if (me.age && distant(gold, 'g')) raise('pit', gold);
     else if (me.age && me.w > 400 && have('barracks') < 2 + level) raise('barracks');
@@ -405,7 +406,8 @@ function think(g, p, level) {
   }
 
   // ---------- villagers ----------
-  const share = Object.fromEntries(Object.entries(JOBS[me.age]).map(([k, v]) => [k, me[k] > 700 ? v / 4 : v])), busy = { f: 0, w: 0, g: 0, s: 0 };
+  const jobs = siege && me.age ? { ...JOBS[me.age], s: 0.2 } : JOBS[me.age]; // cần đá xây chòi
+  const share = Object.fromEntries(Object.entries(jobs).map(([k, v]) => [k, me[k] > 700 ? v / 4 : v])), busy = { f: 0, w: 0, g: 0, s: 0 };
   for (const u of men) for (const k in FROM) if (u.order?.k === 'gather' && FROM[k].includes(u.order.t)) busy[k]++;
   for (const u of men) if (u.order?.prey) busy.f++;
   const taken = new Set(men.map(u => u.order?.id));
@@ -445,7 +447,7 @@ function think(g, p, level) {
       if (men.length >= folk[me.age] * 0.7 && me.age < 2 + level && can('age')) { order({ c: 'train', id: b.id, t: 'age' }); continue; }
       if (men.length < folk[me.age] && can('villager') && !b.queue.length) { order({ c: 'train', id: b.id, t: 'villager' }); continue; }
     }
-    if (saving && !raid.length) continue; // keep the food for the next age
+    if (saving && (siege ? army.length > 8 : !raid.length)) continue; // keep the food for the next age
     const tech = Object.keys(TECHS).find(t => TECHS[t].at === b.t && can(t) && Object.entries(TECHS[t].cost).every(([k, n]) => me[k] > n * (3 - level * 0.5)));
     if (tech && (level || g.rnd(4) === 0)) { order({ c: 'train', id: b.id, t: tech }); continue; }
     const fish = units.filter(u => u.t === 'fishboat').length;
@@ -471,12 +473,12 @@ function think(g, p, level) {
       const reserve = Math.min(level * 2, Math.floor(army.length / 4));
       const squad = idle.sort((a,b) => dist(a,tc)-dist(b,tc)).slice(reserve);
       if (!squad.length) return;
-      const siege = squad.some(u => u.t === 'catapult');
+      const slow = squad.some(u => u.t === 'catapult');
       order({ c:'move', ids:squad.map(u => u.id), x:to.x, y:to.y,
-        advance:true, shape:siege ? 'loose' : 'line' });
+        advance:true, shape:slow ? 'loose' : 'line' });
     } else order({ c:'act', ids:idle.map(u => u.id), id:to.id, x:to.x, y:to.y });
   };
-  if (!raid.length && g.setup.map !== 'islands' && g.setup.mode !== 'waves') go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
+  if (!raid.length && g.setup.map !== 'islands' && !siege) go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
   go(navy, 3);
 }
@@ -538,8 +540,8 @@ class Game {
   static load(data) { return Object.assign(Object.create(Game.prototype), structuredClone(data)); }
 
   // players: [{ name, civ, team, ai }], ai: level 0-2 for a computer player.
-  constructor({ players = [{}, {}], mode = 'normal', map = 'land', age = 0, seed = Math.floor(Math.random() * 2 ** 31) } = {}) {
-    this.setup = { players: players.map((p, i) => ({ name: 'Người ' + (i + 1), civ: '', team: i, ...p })), mode, map, age, seed };
+  constructor({ players = [{}, {}], mode = 'normal', map = 'land', age = 0, dot = WAVES.length, seed = Math.floor(Math.random() * 2 ** 31) } = {}) {
+    this.setup = { players: players.map((p, i) => ({ name: 'Người ' + (i + 1), civ: '', team: i, ...p })), mode, map, age, dot, seed };
     if (mode === 'waves') { // máy đứng khác đội với mọi người chơi là giặc. Giặc chung một phe, bên giữ làng cũng chung một phe
       const sides = new Set(this.setup.players.filter(p => !(p.ai >= 0)).map(p => p.team)), foes = this.setup.players.filter(p => p.ai >= 0 && !sides.has(p.team));
       for (const p of foes) Object.assign(p, { horde: true, team: foes[0].team, name: 'Giặc' });
@@ -1176,9 +1178,11 @@ class Game {
     if (this.winner === null) this.judge();
   }
 
+  get dot() { return this.setup.dot ?? WAVES.length; } // trận lưu từ bản cũ chưa có số đợt
+
   // Game seconds until the next wave, Infinity when none will come.
   nextWave() {
-    return this.wave < WAVES.length && this.players.some(p => p.horde) ? WAVE_FIRST + this.wave * WAVE_GAP - this.tick * TICK * SPEED : Infinity;
+    return this.wave < this.dot && this.players.some(p => p.horde) ? WAVE_FIRST + this.wave * WAVE_GAP - this.tick * TICK * SPEED : Infinity;
   }
 
   // Quân giặc hiện ra quanh trại của nó; người giữ được đợt trước thì được thưởng.
@@ -1218,7 +1222,7 @@ class Game {
     const alive = new Set();
     for (const u of this.units.values()) if (!['artifact', 'fishboat', 'tradeboat'].includes(u.t)) alive.add(u.o);
     for (const b of this.blds.values()) if (b.t !== 'farm' && b.t !== 'wall' && !this.players[b.o].horde) alive.add(b.o);
-    this.players.forEach((me, p) => { if (me.horde && this.wave < WAVES.length) alive.add(p); }); // phá trại rồi giặc vẫn còn kéo tới
+    this.players.forEach((me, p) => { if (me.horde && this.wave < this.dot) alive.add(p); }); // phá trại rồi giặc vẫn còn kéo tới
     this.players.forEach((me, p) => { if (!me.out && !alive.has(p)) this.quit(p); });
     const teams = new Set(this.players.filter(me => !me.out).map(me => me.team));
     if (teams.size < 2) this.winner = [...teams][0] ?? -1; // -1: nobody is left
@@ -1468,7 +1472,7 @@ class Game {
   memory(p) {
     setSize(this.size);
     const { seen, known } = this.players[p] || this.eye(), { players, mode, map } = this.setup;
-    return { k: 'start', p, size: this.size, mode, map, players, water: this.water.join(''), seen: seen.join(''), res: [...known.values()] };
+    return { k: 'start', p, size: this.size, mode, map, dot: this.dot, players, water: this.water.join(''), seen: seen.join(''), res: [...known.values()] };
   }
 }
 return { Game };
@@ -1476,7 +1480,7 @@ return { Game };
 const __cc_rooms = (() => {
 // rooms.js
 const { Game } = __cc_sim;
-const { TICK, SEATS, CIVS, MODES, MAPS, AGES, LEVELS } = __cc_rules;
+const { TICK, SEATS, CIVS, MODES, MAPS, AGES, LEVELS, WAVES } = __cc_rules;
 // Lobbies and matches. The server runs this for everyone, local.js runs it inside the page for a match against computers.
 
 const GRACE = 60_000; // ms a player may stay disconnected before losing
@@ -1542,6 +1546,7 @@ function arrange(room, seat, m) {
     if (has(MODES, m.mode)) room.opts.mode = m.mode;
     if (has(MAPS, m.map)) room.opts.map = m.map;
     if (whole(m.age, AGES.length)) room.opts.age = m.age;
+    if (whole(m.dot - 1, WAVES.length)) room.opts.dot = m.dot;
   } else if (m.c === 'ai' && whole(m.level, LEVELS.length)) {
     if (other) { if (other.token) return; other.ai = m.level; dress(other, m); }
     else if (room.seats.length < SEATS) room.seats.push({ ai: m.level, name: `${LEVELS[m.level]} ${room.seats.length + 1}`, civ: anyCiv(), team: freeTeam(room) });
@@ -3011,7 +3016,13 @@ async function connect(hello) {
 const dongDoi = lai => window.Mic?.ds(players.flatMap((p, i) => (i !== me && p.ai === undefined && p.team === players[me]?.team ? [i] : [])), lai);
 const ON = {
   room(m) {
-    if (local && !location.hash) send({ c: 'ai', level: 0 }); // a new match against computers needs one
+    if (local && !location.hash) {
+      if (CD.man) { vaoMan(CD.man.dat); localStorage.setItem('cc-man', JSON.stringify([m.room, CD.man.id])); }
+      else send({ c: 'ai', level: 0 }); // a new match against computers needs one
+    } else if (local) { // mở lại trận đã lưu: vẫn là màn chiến dịch đó
+      const [code, id] = JSON.parse(localStorage.getItem('cc-man')) ?? [];
+      CD.chon(code === m.room && id);
+    }
     ({ room, token } = m);
     sessionStorage.setItem(room, token); // per tab, so a reload returns to the same seat
     history.replaceState(null, '', (local ? '#may-' : '#') + room);
@@ -3024,7 +3035,8 @@ const ON = {
     banner('');
   },
   lobby(m) {
-    $('wait').hidden = false;
+    if (CD.man) return; // màn chiến dịch đặt sẵn hết rồi, vào thẳng trận
+    $('wait').hidden = false; $('nhom-tab').hidden = true;
     const doiCho = m.seats.length < players.length || m.i !== me; // có người rời thì số ghế dồn lại
     me = m.i;
     players = m.seats;
@@ -3080,7 +3092,8 @@ const ON = {
     aimAttack(false);
     lastAlarm = null;
     if (m.mode === 'outpost') toast('Tiền đồn · F2 chọn quân · A tiến công', false, 7000);
-    if (m.mode === 'waves') toast(`Giữ làng qua ${WAVES.length} đợt giặc. Xây nhà lính, chòi canh, tường đá.`, false, 9000);
+    soDot = m.dot ?? WAVES.length;
+    if (m.mode === 'waves') toast(`Giữ làng qua ${soDot} đợt giặc. Xây nhà lính, chòi canh, tường đá.`, false, 9000);
     dotGiac = null;
     $('lobby').hidden = $('chat').hidden = true;
     $('who').hidden = false;
@@ -3096,7 +3109,8 @@ function fail(text) {
   ws?.close();
   history.replaceState(null, '', location.pathname);
   $('error').textContent = text;
-  $('lobby').hidden = $('start').hidden = $('phu').hidden = false;
+  $('lobby').hidden = $('start').hidden = $('nhom-tab').hidden = false;
+  $('phu').hidden = !!CD.man;
   $('wait').hidden = $('top').hidden = $('panel').hidden = $('who').hidden = $('chat').hidden = true;
   banner('');
   scenery();
@@ -3164,7 +3178,7 @@ function apply(s) {
   who = s.who;
   if (s.wave && dotGiac && s.wave[0] > dotGiac[0]) {
     SOUND.alarm();
-    toast(`Giặc tới! Đợt ${s.wave[0]}/${WAVES.length}: ${Object.keys(WAVES[s.wave[0] - 1]).map(t => UNITS[t].name.toLowerCase()).join(', ')}.`, true, 7000);
+    toast(`Giặc tới! Đợt ${s.wave[0]}/${soDot}: ${Object.keys(WAVES[s.wave[0] - 1]).map(t => UNITS[t].name.toLowerCase()).join(', ')}.`, true, 7000);
     if (s.wave[0] > 1 && !watching) toast('Giữ được đợt trước, làng được thưởng tài nguyên.', false, 6000);
   }
   dotGiac = s.wave;
@@ -3173,11 +3187,11 @@ function apply(s) {
   banner(s.away ? s.away.map(a => `${players[a.p].name} mất kết nối, thua sau ${a.left} giây nếu không quay lại.`).join(' ') : watching && s.win === null ? 'Đang xem lại' : '');
   const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   fill('who', players.map((p, i) => `<button data-p="${i}" class="${who[i].out ? 'out' : ''}" ${i === me || watching ? 'disabled' : ''}><i style="background:${TEAM[i]}"></i>${esc(p.name)} <small>đội ${p.team + 1} · đời ${who[i].age + 1}</small></button>`).join('')
-    + (s.wave ? `<p class="clock">${s.wave[0] ? `Đợt ${s.wave[0]}/${WAVES.length} · ${s.wave[2]} giặc` : `${WAVES.length} đợt giặc`}${s.wave[1] === null ? '' : ` · đợt ${s.wave[0] + 1} sau ${clock(s.wave[1])}`}</p>` : '')
-    + s.clocks.map(c => `<p class="clock">Đội ${c.team + 1} ${c.k === 'wonder' ? 'giữ kỳ quan' : 'giữ đủ cổ vật'}: thắng sau ${clock(c.left)}</p>`).join('') + `<small>${clock(s.tick * TICK)}</small>`);
+    + (s.wave ? `<p class="clock">${s.wave[0] ? `Đợt ${s.wave[0]}/${soDot} · ${s.wave[2]} giặc` : `${soDot} đợt giặc`}${s.wave[1] === null ? '' : ` · đợt ${s.wave[0] + 1} sau ${clock(s.wave[1])}`}</p>` : '')
+    + s.clocks.map(c => `<p class="clock">Đội ${c.team + 1} ${c.k === 'wonder' ? 'giữ kỳ quan' : 'giữ đủ cổ vật'}: thắng sau ${clock(c.left)}</p>`).join('') + `<small>${clock(s.tick * TICK)}</small>` + mucTieu(s));
   paintFog();
   hud();
-  if (s.win !== null) finish(s.win);
+  if (s.win !== null) finish(s.win, s.tick);
 }
 
 const inView = b => { for (let y = 0; y < defOf(b).w; y++) for (let x = 0; x < defOf(b).w; x++) if (vis[(b.y + y) * N + b.x + x]) return true; };
@@ -3193,7 +3207,7 @@ function alarm(e) {
 }
 
 // Biểu đồ sức mạnh từng người trong trận: lấy mẫu mỗi 5 giây, dài quá thì bỏ bớt một nửa.
-let mau = [], mauAt = 0, mauBuoc = 5000, dotGiac = null;
+let mau = [], mauAt = 0, mauBuoc = 5000, dotGiac = null, soDot = WAVES.length;
 const sucManh = w => w.got / 10 + w.kills * 20 + (w.tech - 1) * 40 + w.age * 150;
 function layMau() {
   const now = performance.now();
@@ -3211,18 +3225,28 @@ function veBieuDo() {
     + players.map((_, p) => `<polyline fill="none" stroke="${TEAM[p]}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${mau.map((m, i) => `${(i / (mau.length - 1) * W).toFixed(1)},${(H - 4 - (m[p] ?? 0) / max * (H - 8)).toFixed(1)}`).join(' ')}"/>`).join('') + '</svg>';
 }
 
-function finish(team) {
+// Hai sao phụ của màn chiến dịch, xem được ngay trong trận.
+const ketQua = (tick, thang) => ({ thang, ha: who[me].kills, mat: who[me].lost, tg: tick * TICK });
+const mucTieu = s => (CD.man && !watching ? CD.man.dk.slice(1).map(([chu, dat]) => `<small class="muc-tieu${dat(ketQua(s.tick)) ? ' co' : ''}">${dat(ketQua(s.tick)) ? '★' : '☆'} ${chu}</small>`).join('') : '');
+
+function finish(team, tick) {
   over = true;
   placing = null;
   ws.close();
   const won = players[me]?.team === team;
   $('result').textContent = watching ? 'Hết trận' : won ? 'Chiến thắng' : 'Thất bại';
-  $('why').textContent = team < 0 ? 'Không còn ai sống sót.' : !dotGiac ? `Đội ${team + 1} thắng.` : players.find(p => p.team === team)?.horde ? `Làng thất thủ ở đợt ${dotGiac[0]}/${WAVES.length}.` : `Giữ được làng qua ${WAVES.length} đợt giặc.`;
+  $('why').textContent = team < 0 ? 'Không còn ai sống sót.' : !dotGiac ? `Đội ${team + 1} thắng.` : players.find(p => p.team === team)?.horde ? `Làng thất thủ ở đợt ${dotGiac[0]}/${soDot}.` : `Giữ được làng qua ${soDot} đợt giặc.`;
   $('score').innerHTML = '<tr><th></th><th>Đời</th><th>Hạ</th><th>Mất</th><th>Khai thác</th><th>Nghiên cứu</th></tr>'
-    + players.map((p, i) => `<tr><td><i style="background:${TEAM[i]}"></i> ${esc(p.name)}, ${CIVS[p.civ]?.name ?? ''}</td>${[who[i].age + 1, who[i].kills, who[i].lost, who[i].got, who[i].tech - 1].map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
+    + players.map((p, i) => `<tr><td><i style="background:${TEAM[i]}"></i> ${esc(p.name)}<span>, ${CIVS[p.civ]?.name ?? ''}</span></td>${[who[i].age + 1, who[i].kills, who[i].lost, who[i].got, who[i].tech - 1].map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
   $('replay').hidden = watching;
   veBieuDo();
-  if (!watching) globalThis.HoSo?.ghi({ game: 'co-chien', thang: won, ha: Math.min(20, who[me]?.kills ?? 0), khoa: room }, 600);
+  if (!watching) {
+    const sao = CD.ket(ketQua(tick, won)), ke = CD.man && won && CD.ke();
+    $('ket-mo').hidden = !CD.man || !won; $('ket-mo').textContent = CD.man?.dat.su ?? '';
+    $('man-ke').hidden = !CD.man; $('man-ke').textContent = ke ? `Màn ${ke.so}: ${ke.ten}` : 'Đánh lại màn này';
+    $('man-ke').onclick = () => { location.href = `${location.pathname}?man=${(ke || CD.man).id}`; };
+    HoSo.ghi({ game: 'co-chien', thang: won, ha: Math.min(20, who[me]?.kills ?? 0), sao, khoa: room }, 600);
+  }
   if (won) SOUND.age(); else if (!watching) SOUND.alarm();
   $('gift').close();
   $('end').showModal();
@@ -4516,7 +4540,7 @@ function scenery() {
 }
 // Quân bước vào hàng mỗi khi đổi dân tộc.
 function dungQuan() {
-  const m = N / 2, k = $('civ').value, o = mauDan(k), t = QUAN[k], to = BIG[t];
+  const m = N / 2, k = CD.man ? 'daiviet' : $('civ').value, o = mauDan(k), t = QUAN[k], to = BIG[t];
   [['wonder', -5, -5], ['tower', 2, -4], ['tower', -4, 2], ['tc', -10, 0], ['barracks', 0, -10], ['house', 6, -7], ['house', 9, -5], ['house', -7, 5], ['house', -5, 8], ['temple', 5, -11], ['stable', -13, 4], ['granary', 7, -2], ['market', -9, -6], ['house', -6, -10]]
     .forEach(([t, x, y], i) => blds.set(i, { id: i, t, o, x: m + x, y: m + y, hp: 1, p: 1 }));
   units.clear();
@@ -4551,18 +4575,47 @@ for (const [id, table] of [['map-kind', MAPS], ['mode', MODES], ['first-age', AG
 $('name').value = remember.name;
 $('civ').value = remember.civ in CIVS ? remember.civ : 'rome';
 const self = () => ({ name: $('name').value, civ: $('civ').value });
+// Chiến dịch: 12 trận trong sử Việt, bảng màn ở ../chien-dich.js. Màn nào cũng cầm quân Đại Việt.
+const CD = ChienDich.tao({ game: 'co-chien', anh: m => `../../anh/co-chien/${m.id}.webp`, doi: () => { if (!live && CD.man) veMan(); } });
+function vaoMan({ map, mode, age, dot, may }) {
+  send({ c: 'me', ...self(), civ: 'daiviet', team: 0 });
+  send({ c: 'set', map, mode, age, dot });
+  may.forEach(([name, civ, team, level], i) => { send({ c: 'ai', level }); send({ c: 'ai', i: i + 1, level, name, civ, team }); });
+  send({ c: 'go' });
+}
+function veMan() {
+  const { map, mode, age, dot, may } = CD.man.dat, t = CD.tin(), ben = (nhan, phe) => (phe.length ? [`${nhan}: ${phe.map(([ten, , , muc]) => `${ten} (${LEVELS[muc].toLowerCase()})`).join(', ')}`] : []);
+  $('s-nhan').textContent = t.nhan; $('s-ten').textContent = t.ten; $('s-mo').textContent = t.mo;
+  $('about').innerHTML = t.so.map(([chu, , sao]) => `<li class="sao">${sao} ${chu}</li>`).join('')
+    + [`${MAPS[map]}, ${dot ? `giữ làng qua ${dot} đợt` : MODES[mode].name.toLowerCase()}, từ ${AGES[age].name}`, ...ben('Bạn', may.filter(b => !b[2])), ...ben('Địch', may.filter(b => b[2]))].map(chu => `<li class="tran">${chu}</li>`).join('');
+}
+const doiThe = Sanh.dau($('nhom-tab'), ma => {
+  const cd = ma === 'chien-dich';
+  $('phu').hidden = $('create').hidden = cd;
+  $('solo').textContent = cd ? 'Vào trận' : 'Chơi với máy';
+  $('loai').classList.toggle('rong', cd);
+  if (cd) { CD.man ??= CD.dangLam(); Sanh.the($('loai'), CD.the(), CD.man.id, id => { CD.chon(id); veMan(); }); veMan(); }
+  else {
+    CD.man = null;
+    Sanh.the($('loai'), Object.entries(CIVS).map(([k, c]) => ({ id: k, ten: c.name, anh: icon(QUAN[k], mauDan(k)) })), $('civ').value, k => { $('civ').value = k; dressed(); if (!live) dungQuan(); });
+    dressed(); $('create').hidden = !SERVER;
+  }
+  if (units.size) dungQuan();
+});
 function dressed() {
   const c = CIVS[$('civ').value], lack = c.no.filter(t => UNITS[t]).map(t => UNITS[t].name);
-  $('s-ten').textContent = c.name;
+  $('s-nhan').textContent = 'Dân tộc'; $('s-ten').textContent = c.name; $('s-mo').textContent = '';
   $('about').innerHTML = c.text.split(/(?<=\.) /).map(t => `<li>${t}</li>`).join('') + (lack.length ? `<li class="thieu">Không có: ${lack.join(', ')}.</li>` : '');
   localStorage.setItem('name', $('name').value);
   localStorage.setItem('civ', $('civ').value);
   if (room && !live) send({ c: 'me', ...self() });
 }
 $('name').onchange = $('civ').onchange = dressed;
-Sanh.the($('loai'), Object.entries(CIVS).map(([k, c]) => ({ id: k, ten: c.name, anh: icon(QUAN[k], mauDan(k)) })), $('civ').value, k => { $('civ').value = k; dressed(); if (!live) dungQuan(); });
-dressed();
-$('join').hidden = $('create').hidden = !SERVER;
+$('join').hidden = !SERVER;
+{ // "Màn tiếp" ở bảng kết quả nạp lại trang với ?man=
+  const id = new URLSearchParams(location.search).get('man');
+  if (location.hash.length > 1 || !CD.chon(id)) doiThe('tu-do'); else { history.replaceState(null, '', location.pathname); doiThe('chien-dich'); }
+}
 $('leave').onclick = () => { const s = ws; ws = null; fail(''); s.onclose = () => {}; s.close(); };
 $('join').onsubmit = e => {
   e.preventDefault();

@@ -1,16 +1,19 @@
-// Chiến dịch 3 sao và trang bị mở bằng sao, dùng chung cho Loạn chiến và Chiến sĩ. Đua xe chỉ dùng bảng màn và cách chấm (sảnh riêng ở dua-xe/su-nghiep.js). Sao và đồ đã lắp nằm trong hồ sơ (ho-so.js).
+// Chiến dịch 3 sao và trang bị mở bằng sao, dùng chung cho Loạn chiến và Chiến sĩ. Cổ Chiến dùng phần sảnh, không có trang bị. Đua xe chỉ dùng bảng màn và cách chấm (sảnh riêng ở dua-xe/su-nghiep.js). Sao và đồ đã lắp nằm trong hồ sơ (ho-so.js).
 // Mỗi màn: đặt sẵn bản đồ, chế độ, độ khó…; sao 1 = thắng, sao 2 và 3 = hai điều kiện phụ. Qua một màn thì mở màn kế.
 (function (root) {
-  // Điều kiện phụ: [chữ, đạt chưa]. kq là kết quả trận: { thang, ha, chet, tg, trung, kk, dau, lo }, Đua xe: { thang, hang, tg, nga, boc, toc }.
+  // Điều kiện phụ: [chữ, đạt chưa]. kq là kết quả trận: { thang, ha, chet, tg, trung, kk, dau, lo }, Đua xe: { thang, hang, tg, nga, boc, toc }, Cổ Chiến: { thang, ha, mat, tg }.
   const DK = {
     ha: (n) => [`Hạ từ ${n} mục tiêu`, (k) => k.ha >= n], chet: (n) => [`Mất nhiều nhất ${n} xe`, (k) => k.chet <= n], tg: (n) => [`Xong trong ${n / 60 | 0} phút${n % 60 ? ` ${n % 60} giây` : ""}`, (k) => k.tg <= n],
     trung: (n) => [`Bắn trúng từ ${n}%`, (k) => k.trung >= n], kk: (n) => [`Gọi ${n} lượt không kích`, (k) => k.kk >= n], dau: (n) => [`Trúng đầu ${n} lính`, (k) => k.dau >= n],
+    mat: (n) => [`Mất dưới ${n} quân và dân`, (k) => k.mat < n],
     nhat: () => ["Về nhất", (k) => k.hang === 1], nga: (n) => [n ? `Té nhiều nhất ${n} lần` : "Không té lần nào", (k) => k.nga <= n], boc: (n) => [`Bốc đầu liền ${n} giây`, (k) => k.boc >= n], toc: (n) => [`Chạm ${n} km/h`, (k) => k.toc >= n],
     lo: (n) => (n ? [`Bị phát hiện nhiều nhất ${n} lần`, (k) => k.lo <= n] : ["Không bị phát hiện lần nào", (k) => k.lo === 0]),
   };
   const MAY_BAY = ["plane_tk", "plane", "heli", "plane_ck", "plane_no"];
   // [mã, tên, mô tả, thiết lập, hai điều kiện phụ, chỉ cho dùng (bỏ trống là tuỳ chọn; Đua xe: tên nhóm xe hoặc mã xe)]
   const lc = (bd, cd, kho, gio, tt) => ({ "ban-do": bd, "che-do": cd, kho, gio, tt }), cs = (bd, nv, kho, gio, tt) => ({ "ban-do": bd, nv, kho, gio, tt });
+  // Cổ Chiến: bản đồ, kiểu chơi, đời bắt đầu, các bên máy [tên, dân tộc, đội, mức] (người chơi là đội 0, Đại Việt), chuyện sử kể khi thắng, số đợt (Thủ thành)
+  const cc = (map, mode, age, may, su, dot) => ({ map, mode, age, may, su, dot });
   // Đua xe: nơi (mã khu, hoặc số mét đường thẳng), cảnh đường thẳng, trời, đường ướt, xe và tay nghề ba đối thủ
   const dx = (noi, canh, troi, uot, doi, gioi) => ({ noi, canh, troi, uot, doi, gioi });
   const VUA = ["zx25", "mt03", "r3", "ninja400", "cb500f"], GA_LON = ["sh350", "xmax"], SIEU = ["s1000rr", "zx10", "r1", "v4", "h2"];
@@ -42,6 +45,20 @@
       ["cs10", "Săn trong bão tuyết", "Gió mạnh, đạn dạt. Tính kỹ rồi hãy bóp cò.", cs("tuyet", "am-sat", 1, "ngay", "mua"), [["dau", 3], ["lo", 1]], ["sniper", "dmr", "rifle"]],
       ["cs11", "Đêm mưa phá trại", "Tiếng mưa át tiếng chân. Phá ba mục tiêu mà không ai hay.", cs("rung", "pha", 2, "dem", "mua"), [["lo", 0], ["tg", 900]]],
       ["cs12", "Chốt chặn cuối", "Năm đợt, địch tinh nhuệ. Không lùi một bước.", cs("doi", "thu", 2, "chieu", "quang"), [["dau", 10], ["trung", 30]]],
+    ],
+    "co-chien": [
+      ["cc1", "Dựng làng Văn Lang", "Bộ lạc bên kia rừng dòm ngó đất làng. Đánh lui họ.", cc("land", "outpost", 0, [["Bộ lạc Bắc", "shang", 1, 0]], "Tương truyền các vua Hùng dựng nước Văn Lang, đóng đô ở Phong Châu."), [["mat", 30], ["tg", 1800]]],
+      ["cc2", "Thánh Gióng", "Giặc Ân kéo tới từng đợt. Giữ làng cho tới đợt cuối.", cc("land", "waves", 1, [["Giặc Ân", "shang", 1, 0]], "Truyền thuyết kể Thánh Gióng phá giặc Ân đời Hùng Vương thứ sáu, rồi cưỡi ngựa sắt bay lên trời ở núi Sóc.", 8), [["mat", 40], ["mat", 20]]],
+      ["cc3", "Thành Cổ Loa", "Xây tường, dựng chòi, chặn quân Tần.", cc("land", "waves", 2, [["Quân Tần", "shang", 1, 0]], "Người Việt dưới quyền Thục Phán đẩy lui quân Tần. Thục Phán lên ngôi An Dương Vương, xây thành Cổ Loa.", 9), [["mat", 60], ["mat", 30]]],
+      ["cc4", "Hai Bà Trưng", "Trưng Nhị đánh cùng bạn. Đuổi Tô Định về nước.", cc("land", "rich", 1, [["Trưng Nhị", "daiviet", 0, 1], ["Tô Định", "shang", 1, 1]], "Mùa xuân năm 40, Hai Bà Trưng khởi nghĩa ở Mê Linh, chiếm 65 thành, đuổi Tô Định về nước."), [["mat", 40], ["tg", 1500]]],
+      ["cc5", "Bà Triệu cưỡi voi", "Một mình chống quân Ngô. Có voi thì mạnh.", cc("land", "rich", 2, [["Quân Ngô", "shang", 1, 1]], "Năm 248, Bà Triệu nổi dậy ở Cửu Chân, cưỡi voi ra trận đánh quân Ngô."), [["mat", 40], ["ha", 60]]],
+      ["cc6", "Đầm Dạ Trạch", "Hồ đầm chia cắt đường đi. Lợi dụng nước mà đánh quân Lương.", cc("lakes", "normal", 0, [["Quân Lương", "shang", 1, 1]], "Triệu Quang Phục dựa vào đầm Dạ Trạch đánh lâu dài, tới năm 550 thì đuổi được quân Lương."), [["mat", 50], ["tg", 2400]]],
+      ["cc7", "Bạch Đằng 938", "Quân Nam Hán vào bằng đường biển. Dựng bến, đóng thuyền chiến.", cc("coast", "rich", 1, [["Nam Hán", "shang", 1, 1]], "Cuối năm 938, Ngô Quyền cắm cọc nhọn trên sông Bạch Đằng, phá tan quân Nam Hán, mở ra thời kỳ độc lập lâu dài."), [["mat", 50], ["tg", 2100]]],
+      ["cc8", "Dẹp loạn sứ quân", "Ba sứ quân đánh lẫn nhau và đánh cả bạn. Thống nhất đất nước.", cc("land", "rich", 1, [["Sứ quân họ Kiều", "daiviet", 1, 1], ["Sứ quân họ Ngô", "daiviet", 2, 1], ["Sứ quân họ Đỗ", "daiviet", 3, 1]], "Đinh Bộ Lĩnh dẹp loạn 12 sứ quân, lên ngôi Hoàng đế năm 968, đặt tên nước là Đại Cồ Việt."), [["ha", 80], ["tg", 2700]]],
+      ["cc9", "Sông Như Nguyệt", "Quân Tống đông và mạnh. Giữ phòng tuyến tới cùng.", cc("land", "waves", 2, [["Quân Tống", "shang", 1, 1]], "Năm 1077, Lý Thường Kiệt giữ phòng tuyến sông Như Nguyệt, quân Tống phải rút về nước.", 10), [["mat", 100], ["mat", 60]]],
+      ["cc10", "Phản công 1285", "Hai cánh quân Nguyên. Trần Quốc Toản đánh cùng bạn.", cc("land", "rich", 1, [["Trần Quốc Toản", "daiviet", 0, 2], ["Thoát Hoan", "mongol", 1, 1], ["Toa Đô", "mongol", 1, 1]], "Năm 1285, quân dân nhà Trần thắng ở Hàm Tử, Chương Dương, Tây Kết, đánh bật quân Nguyên lần thứ hai."), [["mat", 60], ["tg", 2400]]],
+      ["cc11", "Bạch Đằng 1288", "Thuyền giặc rút ra biển. Chặn cho được Ô Mã Nhi.", cc("coast", "rich", 2, [["Ô Mã Nhi", "mongol", 1, 2]], "Năm 1288, Trần Hưng Đạo lại dùng bãi cọc trên sông Bạch Đằng, bắt sống Ô Mã Nhi, chấm dứt cuộc xâm lược thứ ba của quân Nguyên."), [["mat", 60], ["tg", 2100]]],
+      ["cc12", "Thần tốc Đống Đa", "Kho đầy, quân mạnh, giặc cũng vậy. Đánh thật nhanh.", cc("land", "death", 2, [["Sầm Nghi Đống", "shang", 1, 2], ["Tôn Sĩ Nghị", "shang", 1, 2], ["Đô đốc Long", "daiviet", 0, 2]], "Mùng 5 Tết Kỷ Dậu 1789, quân Tây Sơn của vua Quang Trung hạ đồn Ngọc Hồi, Đống Đa, giải phóng Thăng Long."), [["ha", 100], ["tg", 900]]],
     ],
     "dua-xe": [
       ["dx1", "Vòng mở màn", "Chiều vắng quanh Bến Thành. Làm quen cua và phanh.", dx("sai-gon", "", "chieu", 0, ["dream", "wave", "sirius"], [0.74, 0.8, 0.86]), [["nhat", 0], ["nga", 2]], ["Xe số"]],
@@ -106,7 +123,7 @@
   const E = (the, lop, chu) => { const e = document.createElement(the); if (lop) e.className = lop; if (chu !== undefined) e.textContent = chu; return e; };
   // o: { game, ten: tên nút mở trang bị, anh(man): ảnh nền, doi(): gọi khi đổi trang bị }
   api.tao = (o) => {
-    const { game } = o, ds = MAN[game], doc = () => root.HoSo.doc(), sao = () => doc().sao, C = { man: null };
+    const { game } = o, ds = MAN[game], doc = () => root.HoSo.doc(), sao = () => doc().sao, C = { man: null }; let veNut;
     C.tb = () => { const h = doc(); return chuanDo(game, h.tb[game], tong(game, h.sao)); };
     C.anh = (id) => o.anh(ds.find((m) => m.id === id));
     C.chon = (id) => (C.man = ds.find((m) => m.id === id) || null);
@@ -124,12 +141,13 @@
       u.replaceChildren(...C.man.dk.map(([chu], i) => { const li = E("li", bit >> i & 1 ? "co" : ""); li.append(E("i", "", bit >> i & 1 ? "★" : "☆"), E("span", "", chu)); return li; }));
       veNut(); return moi;
     };
+    if (!DO[game]) { veNut = () => {}; addEventListener("hs-son", o.doi); return C; }
     // Nút và hộp trang bị
     const nut = E("button", "s-nut s-do"), hop = E("dialog", "s-hop s-trang-bi"), than = E("div", "s-than"), dau = E("header"), dong = E("button", "s-nut s-dong");
     nut.type = dong.type = "button"; dong.innerHTML = root.Sanh.HINH.dong; dong.setAttribute("aria-label", "Đóng"); hop.setAttribute("aria-label", o.ten);
     dau.append(E("h2", "", o.ten), dong); hop.append(dau, than); document.body.append(hop); document.querySelector(".s-thong").append(nut);
     hop.onclick = (e) => { if (e.target === hop || e.target.closest(".s-dong")) hop.close(); };
-    const veNut = () => { nut.innerHTML = root.Sanh.HINH.do; nut.append(E("span", "", o.ten), E("b", "", `${tong(game, sao())}★`)); };
+    veNut = () => { nut.innerHTML = root.Sanh.HINH.do; nut.append(E("span", "", o.ten), E("b", "", `${tong(game, sao())}★`)); };
     function veHop() {
       const n = tong(game, sao()), tb = C.tb();
       than.replaceChildren(E("p", "", `Bạn có ${n} sao chiến dịch. Đủ sao thì mở món mới, không mất sao. Món nào cũng được này mất kia, chơi online cũng dùng được.`), ...DO[game].flatMap((o2, i) => {

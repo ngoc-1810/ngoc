@@ -127,6 +127,10 @@
       <a class="s-nut" data-s="ve" href="../../index.html#game" aria-label="Về trang chủ"></a>
       <h1>Cổ <span>Chiến</span></h1>
     </header>
+    <nav class="s-the" id="nhom-tab" aria-label="Chọn">
+      <button type="button" data-loai="chien-dich">Chiến dịch</button>
+      <button type="button" data-loai="tu-do">Dân tộc</button>
+    </nav>
     <div class="s-goc">
       <button id="tech-lobby" class="s-nut" type="button" data-s="cay" aria-label="Xem cây công nghệ"><span>Cây công nghệ</span></button>
       <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan" aria-label="Cách chơi"></button>
@@ -134,8 +138,9 @@
     </div>
 
     <section class="s-thong" aria-live="polite">
-      <p id="s-nhan">Dân tộc</p>
+      <p id="s-nhan"></p>
       <h2 id="s-ten"></h2>
+      <p id="s-mo"></p>
       <ul id="about"></ul>
     </section>
     <div id="s-giua"></div>
@@ -189,6 +194,7 @@
     <header><h2 id="hd-ten">Cách chơi</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
     <div class="s-than">
       <p>Xây làng, lên đời, luyện quân. Tối đa 8 người hoặc máy, chia đội tuỳ ý.</p>
+      <p><b>Chiến dịch</b>: 12 trận trong sử Việt, từ Văn Lang tới Đống Đa. Thắng được 1 sao, thêm 2 sao cho hai mục tiêu phụ ghi ở góc phải lúc chơi. Qua một màn thì mở màn kế.</p>
       <ul>
         <li><b>Cảm ứng</b>: kéo một ngón để xem bản đồ. Chạm hai lần gần nhau, giữ và kéo từ lần chạm thứ hai để khoanh chọn quân. Chụm hoặc tách hai ngón để thu phóng. Chọn quân hoặc dân, bật <b>Nối đường</b> rồi chạm liên tiếp các điểm trên bản đồ.</li>
         <li><b>Kinh tế</b> cạnh bản đồ nhỏ (hoặc phím <b>I</b>): xem số dân theo việc và chọn cả nhóm để phân công lại.</li>
@@ -218,11 +224,13 @@
   <dialog id="end">
     <h2 id="result"></h2>
     <p id="why"></p>
+    <p id="ket-mo" hidden></p>
     <div id="bieu-do" hidden></div>
     <table id="score"></table>
     <div class="row">
       <button id="replay">Xem lại trận</button>
-      <button id="again" class="big">Về trang đầu</button>
+      <button id="again">Về trang đầu</button>
+      <button id="man-ke" class="big" hidden></button>
     </div>
   </dialog>
 
@@ -236,11 +244,12 @@
   <script src="../sanh.js"></script>
   <script src="../mic.js"></script>
   <script src="../ho-so.js"></script>
+  <script src="../chien-dich.js"></script>
   <script src="cay-cong-nghe.js"></script>
   <script>
     const game = document.createElement('script');
     if (location.protocol === 'file:') game.src = 'mot-file.js';
-    else { game.type = 'module'; game.src = 'client.js?v=mic-1'; }
+    else { game.type = 'module'; game.src = 'client.js?v=chien-dich-1'; }
     document.body.append(game);
   </script>
 </body>

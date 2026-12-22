@@ -341,3 +341,14 @@ body:has(#lobby:not([hidden])) #toasts { top: auto; bottom: 214px; left: 20px; f
 
 #bieu-do { width: min(520px, 100%); } #bieu-do p { margin: 0 0 4px; font-size: 13px; opacity: .8; } #bieu-do svg { display: block; width: 100%; height: 120px; border-radius: 6px; background: #0004; }
 @media (max-height: 500px) { #end { padding: 12px 24px; } #end[open] { gap: 6px; } #end h2 { font-size: 26px; } #bieu-do svg { height: 64px; } }
+
+/* Chiến dịch */
+#about .sao { padding-left: 0; } #about .sao::before { content: none; } #about .tran { color: rgb(255 255 255 / .82); font-size: .94em; } #about .tran::before { border: 0; width: 6px; height: 6px; top: .55em; left: 4px; border-radius: 50%; background: var(--nhan); }
+#lobby #s-mo:empty { display: none; } #who .muc-tieu.co { color: #ffdb8c; }
+#ket-mo { max-width: 46ch; margin: 0; font-style: italic; line-height: 1.45; } #ket-mo[hidden] { display: none; }
+#end .s-ket-sao { margin: 0; }
+#lobby .s-kho i, #end .s-ket-sao i { width: auto; height: auto; border: 0; border-radius: 99px; } #end .s-ket-sao i { background: none; }
+#start:has(#create[hidden]) { grid-template-columns: 1fr; }
+#lobby :is(#s-mo, #about) { text-shadow: 0 1px 3px #000, 0 0 8px rgb(24 13 4 / .9); }
+@media (max-width: 700px) and (orientation: portrait) { #end { padding: 14px 12px; } #end[open] { gap: 8px; } #end h2 { font-size: 30px; } #score span { display: none; } #score td:first-child { white-space: nowrap; } #bieu-do svg { height: 80px; } #end .row { flex-wrap: wrap; justify-content: center; } #end #man-ke { flex: 1 0 100%; font-size: 1.05rem; } }
+@media (max-height: 500px) { #ket-mo { max-width: 74ch; font-size: .8rem; line-height: 1.3; } #end .s-ket-sao { display: flex; gap: 14px; font-size: .84rem; } #end .s-ket-sao i { font-size: 1.05rem; } #end .row { position: sticky; bottom: -12px; padding-bottom: 4px; background: #2f1e10; } #end h2 { font-size: 22px; } #bieu-do svg { height: 46px; } #bieu-do p, #why:has(+ #ket-mo:not([hidden])) { display: none; } #lobby #about li { line-height: 1.22; } #about { gap: 1px; } }
