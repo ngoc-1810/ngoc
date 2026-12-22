@@ -17,7 +17,7 @@ window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S1 = V(1, 1, 1), S0 = V(0, 0, 0);
   for (let i = 0; i < VO; i++) vo.setMatrixAt(i, M.makeScale(0, 0, 0));
 
-  let ten = "", sung = null, L = null, bang = null, bom = null, khoa = null, nap0 = 0, doi = 1, len = -1, nem = 0, lua1 = 0, gN = 0;
+  let ten = "", sung = null, L = null, R = null, bang = null, bom = null, khoa = null, nap0 = 0, dam0 = 0, ben = 0, doi = 1, len = -1, nem = 0, lua1 = 0, gN = 0;
   const p = V(), r = V(), vp = V(), vr = V(), tre = V(); // lò xo vị trí và góc, độ trễ theo tay xoay
   // Cần thao tác sau mỗi phát: súng tỉa kéo khoá, súng hoa cải kéo ốp.
   const LEN = { sniper: [0.28, 1.0], shotgun: [0.2, 0.62] };
@@ -25,8 +25,9 @@ window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
   function doiSung(w, mau, mau2) {
     khung.clear(); ten = w;
     sung = new T.Group(); sung.name = "gun";
-    const than = hinh.sungRoi(w, window.HoSo?.son()), R = hinh.tay(w, mau, mau2, "Right"); L = hinh.tay(w, mau, mau2, "Left");
+    const than = hinh.sungRoi(w, window.HoSo?.son()); R = hinh.tay(w, mau, mau2, "Right"); L = hinh.tay(w, mau, mau2, "Left");
     bang = than.getObjectByName("bang"); bom = than.getObjectByName("bom"); khoa = than.getObjectByName("khoa");
+    if (w === "knife") { than.rotation.set(0.75, 0.5, -0.25); than.scale.setScalar(1.45); than.position.set(-0.005, 0.012, -0.01); } // dựng lưỡi lên cho thấy rõ, để thẳng thì nắm tay che mất
     sung.add(than, R); if (L) sung.add(L);
     const d = hinh.DAT[w]; if (d.nong) { flash.position.set(...d.nong); sung.add(flash); }
     khung.add(sung);
@@ -52,12 +53,12 @@ window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
     // súng trễ lại một chút khi xoay nhanh
     tre.x += (clamp(o.dyaw / dt, -7, 7) * 0.0085 * (o.ngam ? 0.25 : 1) - tre.x) * Math.min(1, dt * 12); tre.y += (clamp(o.dpitch / dt, -7, 7) * 0.0075 * (o.ngam ? 0.25 : 1) - tre.y) * Math.min(1, dt * 12);
     let x = a[0] + Math.cos(o.bob) * 0.009 * nhip + tre.x, y = a[1] + Math.sin(o.bob * 2) * 0.006 * nhip + Math.sin(o.gio * 1.6) * (o.ngam ? 0.0004 : 0.0016) - ha * 0.24 + tre.y, z = a[2];
-    let rx = -ha * 0.9, ry = chay && ten !== "knife" ? 0.45 : 0, rz = chay * 0.25 + tre.x * 1.6;
+    let rx = -ha * 0.9, ry = chay && ten !== "knife" && ten !== "tay" ? 0.45 : 0, rz = chay * 0.25 + tre.x * 1.6;
     if (chay) y -= 0.015;
     // nạp đạn: nghiêng súng, tay trái rút băng cũ xuống, đưa băng mới lên, kéo khoá
     const n = o.nap;
     if (bang) { bang.visible = true; bang.position.set(0, 0, 0); }
-    if (L) L.position.set(0, 0, 0);
+    if (L) L.position.set(0, 0, 0); R.position.set(0, 0, 0);
     if (n >= 0) {
       const ng = doan(n, 0, 0.12) * (1 - doan(n, 0.88, 1)); y -= ng * 0.05; x -= ng * 0.03; rx += ng * 0.32; rz += ng * 0.42;
       const NL = hinh.NAM[ten].L?.[0];
@@ -85,7 +86,14 @@ window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
       }
       if (len > t1) len = -1;
     }
-    if (o.dam > 0) { const k = Math.sin(o.dam * Math.PI); x -= k * 0.1; z -= k * 0.3; rx -= k * 0.25; }
+    if (o.dam > dam0) ben ^= 1; // mỗi đòn đổi kiểu: dao đâm rồi chém ngang, tay không thì phải rồi trái
+    dam0 = o.dam;
+    if (o.dam > 0) {
+      const k = Math.sin(o.dam * Math.PI);
+      if (ten === "tay") { const t = ben ? R : L; t.position.set((ben ? -0.07 : 0.07) * k, 0.02 * k, -0.15 * k); ry += (ben ? 0.08 : -0.08) * k; y -= 0.015 * k; }
+      else if (ben) { x -= k * 0.09; y -= k * 0.02; z -= k * 0.16; rx -= k * 0.3; }
+      else { const q = 1 - o.dam; x += 0.05 - q * 0.3; y += k * 0.01; z -= k * 0.1; ry += 0.3 - q * 0.1; rz += k * 0.7; }
+    } else if (ten === "tay" && nhip) { const v = Math.sin(o.bob) * (chay ? 0.07 : 0.018); R.position.set(0, v * 0.5, -v); L.position.set(0, -v * 0.5, v); } // vung tay khi đi, chạy
     if (nem > 0) { const k = nem > 0.6 ? (1 - nem) / 0.4 : nem / 0.6; z -= k * 0.3; y += k * 0.1; rx -= k * 1.1; }
     if (ten === "bang" && o.bang >= 0) { rz += Math.sin(o.bang * 40) * 0.2; x += Math.sin(o.bang * 40) * 0.012; y += 0.05; if (L) L.position.set(Math.sin(o.bang * 40) * 0.02, Math.cos(o.bang * 40) * 0.02, 0); }
     // lò xo kéo về đích

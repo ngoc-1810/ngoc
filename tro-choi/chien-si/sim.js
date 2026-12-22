@@ -80,7 +80,8 @@
     sniper: { ten: "AWM", mo: "Bắn tỉa, kính 6×, rất chuẩn", loai: "sung", ammo: 5, reserve: 25, cd: 1.25, v: 920, spread: [0.06, 0.0005], zoom: 6, can: 0.00058, noise: 330, reload: 3, scope: true, kick: 0.05, toc: 0.9 },
     lmg: { ten: "PKM", mo: "Đại liên 100 viên, nặng, rất ồn", loai: "sung", ammo: 100, reserve: 200, cd: 0.085, auto: true, v: 825, spread: [0.05, 0.009], zoom: 1.4, can: 0.00105, noise: 330, reload: 4.8, kick: 0.015, toc: 0.8 },
     pistol: { ten: "Súng ngắn giảm thanh", loai: "sung", ammo: 12, reserve: 48, cd: 0.2, v: 330, spread: [0.03, 0.01], zoom: 1.3, qui: 25, can: 0.0017, noise: 16, reload: 1.6, kick: 0.02, toc: 1.1 },
-    knife: { ten: "Dao găm", loai: "dao" },
+    knife: { ten: "Dao găm", loai: "dao", toc: 1.15, tam: 2.4, st: 45 },
+    tay: { ten: "Tay không", loai: "dao", toc: 1.25, tam: 2, st: 34 }, // không cầm gì: chạy nhanh nhất, đánh yếu hơn dao
     grenade: { ten: "Lựu đạn", loai: "nem", count: 3, noise: 300 },
     khoi: { ten: "Lựu đạn khói", loai: "nem", count: 2, noise: 20 },
     c4: { ten: "Bom C4", loai: "bom", count: 4, noise: 420 },

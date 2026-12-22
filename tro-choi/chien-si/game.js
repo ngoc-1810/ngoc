@@ -454,7 +454,7 @@
   const isHost = () => !net || net.host;
   const actors = () => [P, ...mates.values()].filter((a) => a.hp > 0);
   const actorPoint = (a) => a.pos.clone().setY(a.pos.y + Math.max(0.3, a.eye - 0.15));
-  const SLOTS = () => [primary, "pistol", "knife", "grenade", "khoi", "c4", "binoc", "bang"], NEM = ["grenade", "khoi", "c4"];
+  const SLOTS = () => [primary, "pistol", "knife", "grenade", "khoi", "c4", "binoc", "bang", "tay"], NEM = ["grenade", "khoi", "c4"];
   const LEVEL_VIS = [0.8, 1, 1.2], DMG = [8, 11, 14];
 
   // Cấu hình trận: bản đồ, độ khó, nhiệm vụ, giờ, thời tiết, gió. Khách nhận từ chủ phòng nên phải kiểm lại từng mục.
@@ -780,18 +780,20 @@
   function damDao() {
     if (P.cd > 0) return;
     P.cd = 0.6; P.swing = 0.3;
-    phat("dao");
-    if (isHost()) stab(P); else netSend({ t: "knife" });
+    const tk = P.weapon === "tay";
+    phat("dao", { toc: tk ? 0.6 : 1, to: tk ? 0.6 : 1 });
+    if (isHost()) stab(P, tk); else netSend({ t: "knife", tay: +tk });
   }
-  function stab(a) {
+  function stab(a, tk) { // tk: đánh tay không. Từ phía sau thì khoá cổ hạ êm như dao, đánh trước mặt thì cần vài đòn
+    const w = tk ? W.tay : W.knife;
     const f = V(-Math.sin(a.yaw), 0, -Math.cos(a.yaw));
     for (const g of guards) {
       if (!g.alive) continue;
       const d = V(g.pos.x - a.pos.x, 0, g.pos.z - a.pos.z), dist = d.length();
-      if (dist > 2.4 || Math.abs(g.pos.y - a.pos.y) > 1.5 || d.normalize().dot(f) < 0.6) continue;
+      if (dist > w.tam || Math.abs(g.pos.y - a.pos.y) > 1.5 || d.normalize().dot(f) < 0.6) continue;
       const gf = V(-Math.sin(g.yaw), 0, -Math.cos(g.yaw)), behind = gf.dot(d) > 0.3; // địch quay lưng về phía mình
-      if (behind || g.state !== "alert") { killGuard(g, behind ? "Hạ gục bằng dao từ phía sau" : "Hạ gục bằng dao"); }
-      else hitGuard(g, 45, "Hạ gục bằng dao", a);
+      if (behind || (!tk && g.state !== "alert")) killGuard(g, tk ? "Khoá cổ từ phía sau" : behind ? "Hạ gục bằng dao từ phía sau" : "Hạ gục bằng dao");
+      else hitGuard(g, w.st, tk ? "Hạ gục bằng tay không" : "Hạ gục bằng dao", a);
       return;
     }
   }
@@ -923,7 +925,8 @@
   }
   // Việc làm được ngay lúc này (phím E, nút giữa màn hình): đâm dao, đặt C4 cạnh mục tiêu, rồi tới useAt.
   function viec1() {
-    const f = V(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), dich = P.up || P.drag ? null : guards.find((g) => { const d = V(g.pos.x - P.pos.x, 0, g.pos.z - P.pos.z), l = d.length(); return g.alive && l < 2.4 && Math.abs(g.pos.y - P.pos.y) < 1.5 && d.dot(f) > l * 0.6; });
+    const f = V(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), dich = P.up || P.drag ? null : guards.find((g) => { const d = V(g.pos.x - P.pos.x, 0, g.pos.z - P.pos.z), l = d.length(); return g.alive && l < (P.weapon === "tay" ? W.tay : W.knife).tam && Math.abs(g.pos.y - P.pos.y) < 1.5 && d.dot(f) > l * 0.6; });
+    if (dich && P.weapon === "tay") return { ten: "Đánh tay không", lam: damDao };
     if (dich) return { ten: "Đâm dao", lam: () => { if (P.weapon !== "knife") setWeapon("knife"); damDao(); } };
     const u = useAt(P);
     if (u) return { ten: u.ten, lam: use };
@@ -1085,7 +1088,7 @@
       phat(d.w, { p: a.pos });
       cast(["snd", d.w, ...xyz(a.pos), a.id]);
       hear(a.pos, w.noise, "shot");
-    } else if (d.t === "knife" && !(a.cdT > now)) { a.cdT = now + 0.5; stab(a); }
+    } else if (d.t === "knife" && !(a.cdT > now)) { a.cdT = now + 0.5; stab(a, !!d.tay); }
     else if (d.t === "nade" && nums(d.p, 3) && nums(d.v, 3)) {
       const k = d.k === "khoi" ? "khoi" : "grenade", kho1 = k === "khoi" ? "khoi" : "nades";
       if (a[kho1] <= 0 || a.nemT > now) return;
@@ -1185,7 +1188,7 @@
     if (e.target.tagName === "SELECT") return;
     keys[e.code] = true;
     if (!playing) return;
-    const slot = e.key.length === 1 ? "12345678".indexOf(e.key) : -1;
+    const slot = e.key.length === 1 ? "123456789".indexOf(e.key) : -1;
     if (slot >= 0) setWeapon(SLOTS()[slot]);
     if (e.code === "KeyC") toggleStance("ngoi");
     if (e.code === "KeyZ") toggleStance("nam");
@@ -1238,7 +1241,7 @@
   cu.nut($("goi-y"), lamViec);
   cu.nut($("thoat"), pause);
   // Thanh vũ khí trên điện thoại: súng chính, súng ngắn, một ô đồ ném (chạm nhiều lần để đổi loại), ống nhòm, băng. Chạm súng đang cầm là nạp đạn.
-  const anhVK = {};
+  const anhVK = { tay: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#fff" d="M5 11V8.2a1.9 1.9 0 0 1 3.4-1.1A1.9 1.9 0 0 1 12 6.6a1.9 1.9 0 0 1 3.6.6A1.8 1.8 0 0 1 19 8.4V14c0 2.300-1 3.700-2 4.700V22H8v-3.200C6 17.300 5 15 5 13z"/><path d="M8.500 7v4M12 6.800V11M15.500 7.200V11M5 12.500h7.500" stroke="#000" fill="none"/></svg>') };
   const oNem = () => (NEM.includes(P.weapon) ? P.weapon : P.counts[P.nem] ? P.nem : NEM.find((k) => P.counts[k]) || "grenade");
   function chonNem() {
     const co = NEM.filter((k) => P.counts[k]);
@@ -1246,7 +1249,7 @@
     setWeapon(NEM.includes(P.weapon) ? co[(co.indexOf(P.weapon) + 1) % co.length] : oNem());
   }
   function veKhoSung() {
-    $("kho-sung").replaceChildren(...[[primary, () => (P.weapon === primary ? reload() : setWeapon(primary))], ["pistol", () => (P.weapon === "pistol" ? reload() : setWeapon("pistol"))], ["nem", chonNem], ["binoc", () => setWeapon(P.weapon === "binoc" ? primary : "binoc")], ["bang", bangBo]].map(([w, lam]) => {
+    $("kho-sung").replaceChildren(...[[primary, () => (P.weapon === primary ? reload() : setWeapon(primary))], ["pistol", () => (P.weapon === "pistol" ? reload() : setWeapon("pistol"))], ["knife", () => setWeapon("knife")], ["tay", () => setWeapon("tay")], ["nem", chonNem], ["binoc", () => setWeapon(P.weapon === "binoc" ? primary : "binoc")], ["bang", bangBo]].map(([w, lam]) => {
       const b = document.createElement("button");
       b.type = "button"; b.dataset.vk = w; b.setAttribute("aria-label", w === "nem" ? "Đồ ném" : W[w].ten); b.append(Object.assign(new Image(), { src: anhVK[w] || anhVK.grenade, alt: "" }), document.createElement("span"));
       cu.nut(b, lam);
