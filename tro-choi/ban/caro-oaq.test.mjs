@@ -43,3 +43,16 @@ test("ô ăn quan: ván chơi ngẫu nhiên luôn kết thúc, tổng điểm b�
     assert.equal(s.score[0] + s.score[1] + left, 70);
   }
 });
+
+test("caro 3×3: máy Siêu khó không bao giờ thua", async () => {
+  const { bot } = await import("./rules.mjs");
+  for (let g = 0; g < 40; g++) {
+    const s = start("caro", 2, null, { co: "3" });
+    assert.equal(s.cells.length, 9);
+    while (s.win === null) {
+      const l = moves(s);
+      play(s, l[s.turn ? bot(l, "super") : Math.floor(Math.random() * l.length)]);
+    }
+    assert.notEqual(s.win, 0);
+  }
+});

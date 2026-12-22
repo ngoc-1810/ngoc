@@ -607,15 +607,6 @@ summary {
 #bi-mat { position: fixed; right: 0; bottom: 0; width: 56px; height: 56px; padding: 0; border: 0; background: transparent; opacity: 0; z-index: 50; }
 .piece-glyph.liet { filter: grayscale(.85) brightness(.9); opacity: .75; }
 
-/* Cờ caro: giấy kẻ ô, X đỏ O xanh */
-#board.caro { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, 36rem); aspect-ratio: 1; margin: 0 auto; padding: 6px; border-radius: 14px; background: #fffdf6; box-shadow: 0 10px 30px rgb(0 0 0 / .25), inset 0 0 0 2px #e8dcc0; }
-.o-caro { display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-right: 1px solid #d6e4f0; border-bottom: 1px solid #d6e4f0; background: transparent; font: 700 clamp(.7rem, 3.6vw, 1.4rem)/1 system-ui, sans-serif; cursor: pointer; }
-.o-caro:hover:empty { background: #e9f5ff; }
-.o-caro.x { color: #e0313b; }
-.o-caro.o { color: #1677d8; }
-.o-caro.last { background: #fff1b8; animation: dat-quan .35s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes dat-quan { from { transform: scale(.3); } }
-
 /* Ô ăn quan: bàn gỗ, 2 ô quan hình bán nguyệt ở hai đầu */
 #board.oaq { display: grid; grid-template-columns: 1.3fr repeat(5, 1fr) 1.3fr; grid-template-rows: 1fr 1fr auto; gap: 6px; width: min(100%, 40rem); margin: 0 auto; padding: 12px; border-radius: 22px; background: linear-gradient(160deg, #c98a4b, #8a5426); box-shadow: 0 12px 30px rgb(0 0 0 / .3), inset 0 2px 0 rgb(255 255 255 / .25); }
 .oaq button { position: relative; display: grid; place-items: center; min-height: 4.5rem; padding: 4px; border: 0; border-radius: 12px; background: radial-gradient(circle at 50% 35%, #f3d2a2, #d9a66a); box-shadow: inset 0 3px 8px rgb(80 40 10 / .45); cursor: default; color: #3b2108; }
@@ -631,6 +622,35 @@ summary {
 .quan-to { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d0, #c9871f 70%); box-shadow: 0 2px 4px rgb(0 0 0 / .45); }
 .oaq .dem { position: absolute; right: 6px; bottom: 3px; font-size: .7rem; font-weight: 700; opacity: .75; }
 .oaq-diem { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; color: #fff; font-weight: 700; }
-#board.caro > .o-caro { aspect-ratio: 1; min-height: 0; padding: 0; border-radius: 0; border: 0; border-right: 1px solid #c9dced; border-bottom: 1px solid #c9dced; background: transparent; box-shadow: none; filter: none; }
-#board.caro > .o-caro:hover { background: #e9f5ff; }
-#board.caro > .o-caro.last { background: #fff1b8; }
+
+/* Cờ caro: khung gỗ, giấy kẻ ô, quân vẽ nét bút; hàng thắng sáng lên */
+#board.caro {
+  display: grid; grid-template-columns: repeat(var(--n), 1fr);
+  width: min(100%, 36rem); aspect-ratio: 1; margin: 0 auto; padding: 10px;
+  border-radius: 18px;
+  background: linear-gradient(#fffdf5, #fffdf5) padding-box, linear-gradient(145deg, #d9a35f, #8a5426) border-box;
+  border: 10px solid transparent;
+  box-shadow: 0 16px 36px rgb(0 0 0 / .35), inset 0 0 18px rgb(190 150 80 / .18);
+}
+#board.caro > .o-caro {
+  position: relative; display: grid; place-items: center;
+  aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0;
+  border: 0; border-radius: 0; box-shadow: none; filter: none;
+  border-right: 1px solid #cfe0ee; border-bottom: 1px solid #cfe0ee;
+  background: transparent; transition: background .15s;
+}
+#board.caro > .o-caro.trong:hover { background: rgb(22 119 216 / .08); }
+#board.caro > .o-caro svg { width: 78%; height: 78%; fill: none; stroke-width: 5.5; stroke-linecap: round; filter: drop-shadow(0 1.5px 0 rgb(0 0 0 / .18)); }
+#board.caro > .x svg { stroke: #e0313b; }
+#board.caro > .o svg { stroke: #1677d8; }
+#board.caro > .last { background: rgb(255 214 74 / .35); }
+#board.caro > .last svg path, #board.caro > .last svg circle { stroke-dasharray: 60; animation: ve-net .35s ease-out; }
+@keyframes ve-net { from { stroke-dashoffset: 60; } }
+#board.caro > .thang { background: rgb(255 214 74 / .75); animation: sang 1s ease-in-out infinite alternate; }
+@keyframes sang { to { background: rgb(255 236 150 / .95); } }
+/* Bàn 3×3: ô to, kẻ kiểu # không viền ngoài */
+#board.caro.ba { width: min(100%, 22rem); padding: 18px; }
+#board.caro.ba > .o-caro { border-color: #9fb9d0; border-width: 0 4px 4px 0; border-style: solid; }
+#board.caro.ba > .o-caro:nth-child(3n) { border-right-width: 0; }
+#board.caro.ba > .o-caro:nth-child(n + 7) { border-bottom-width: 0; }
+#board.caro.ba > .o-caro svg { stroke-width: 4; }
