@@ -328,3 +328,6 @@ body:has(#lobby:not([hidden])) #toasts { top: auto; bottom: 214px; left: 20px; f
   #wait { grid-area: 2 / 1 / -1 / -1; align-self: stretch; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 12px; padding: 12px; } #wait .cot:nth-child(2) { grid-row: 1; } #wait .chan { grid-template-columns: auto 1fr; } #status { grid-column: 1 / -1; grid-row: 1; } #status:empty { display: none; }
   #seats tr { grid-template-columns: 32px minmax(0, 1.15fr) minmax(0, 1fr) 62px 30px; padding-left: 5px; } #seats button { width: 30px; }
 }
+
+#bieu-do { width: min(520px, 100%); } #bieu-do p { margin: 0 0 4px; font-size: 13px; opacity: .8; } #bieu-do svg { display: block; width: 100%; height: 120px; border-radius: 6px; background: #0004; }
+@media (max-height: 500px) { #end { padding: 12px 24px; } #end[open] { gap: 6px; } #end h2 { font-size: 26px; } #bieu-do svg { height: 64px; } }

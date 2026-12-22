@@ -39,6 +39,8 @@ function capNhatLop() { // đổi cách lái giữa đường cũng phải hiệ
 }
 $("fps").onchange=e=>{fps=+e.target.value;try{localStorage.setItem("phoviet.fps",fps);}catch{}};
 $("do-hoa").onchange=e=>{const cu=doHoa;doHoa=e.target.value;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if((cu==="thap")!==(doHoa==="thap"))return location.reload();net=1;giat=0;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if(ve)coMan();};
+$("hien-ma").checked=XE_MA.bat;
+$("hien-ma").onchange=e=>{XE_MA.bat=e.target.checked;if(!XE_MA.bat)boMa();try{localStorage.setItem("phoviet.hien-ma",XE_MA.bat?"bat":"tat");}catch{}};
 $("hieu-ung-mau").onchange=e=>{coMau=e.target.checked;try{localStorage.setItem("phoviet.mau-va",coMau?"bat":"tat");}catch{}}; // gara, dem (đếm ngược), dua, xong
 
 // ---------- Gara ----------
@@ -378,6 +380,7 @@ function vaoDua(opts={}) {
   const mau = XE[chonLua.xe].mau;
   doiThu = online || !pho.lo.length ? [] : [.9, .95, .99].map((gioi, i) => Object.assign(taoTay(rapXe(chonLua.xe, chonLua.do), mau[(chonLua.mau + i + 1) % mau.length], ["#6b2d2d", "#2f5a3a", "#5a4a86"][i]), { gioi }));
   doiThu.forEach((t, i) => xepHang(t, i + 1));
+  dungMa(online);
   document.body.classList.toggle("tu-do", !pho.lo.length);
   document.body.classList.toggle("tay-ga", !!toi.xe.cvt);
   capNhatLop();
@@ -408,7 +411,7 @@ function doiNonTaiCho(i){
 function veGaraLai() {
   $("ket-qua").close();
   doiThu.forEach(boTay);
-  doiThu = [];
+  doiThu = []; boMa();
   am?.tiengPho();
   cuaNon?.bo();cuaNon=null;tinHieuPho.reset();
   ketThucVa(toi);
@@ -743,6 +746,7 @@ function veHud(dt) {
   g.drawImage(nenBanDo, -(toi.x - nenBanDo.x0) * TL, -(toi.z - nenBanDo.z0) * TL);
   g.fillStyle = "#ffd66b";
   for (const t of doiThu) { g.beginPath(); g.arc((t.x - toi.x) * TL, (t.z - toi.z) * TL, 7, 0, 7); g.fill(); }
+  if (XE_MA.xe) { g.fillStyle = "#8fdcff"; g.beginPath(); g.arc((XE_MA.xe.x - toi.x) * TL, (XE_MA.xe.z - toi.z) * TL, 6, 0, 7); g.fill(); }
   g.rotate(toi.huong); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(13, 0); g.lineTo(-9, 9); g.lineTo(-5, 0); g.lineTo(-9, -9); g.fill();
 }
 function datMay(dt, t) {
@@ -875,6 +879,7 @@ function khung(t) {
     }
     datXe(toi, dt);
     doiThu.forEach(d => datXe(d, dt));
+    if (trangThai === "dua" && pho.lo.length && !globalThis.phongDua?.dangChoi()) { ghiMa(gio); chayMa(gio, dt); }
     veHud(dt);
     if (trangThai === "dua" && pho.lo.length && toi.qd >= pho.dai && !globalThis.phongDua?.dangChoi()) ketThuc();
     const doiO=pho.capNhat?.(toi.x, toi.z, toi.huong);
@@ -906,7 +911,9 @@ function ketThuc() {
   trangThai = "xong";
   $("nhac").textContent = "";
   $("ket-qua").querySelector("h2").textContent = toi.hang === 1 ? "Về nhất!" : `Về thứ ${toi.hang}`;
-  $("ket-qua").querySelector("dl").innerHTML = [["Thời gian", chuGio(gio)], ["Tốc độ cao nhất", `${Math.round(toi.tocNhat)} km/h`], ["Bốc đầu lâu nhất", toi.bocNhat ? `${so1(toi.bocNhat)} giây` : "Chưa bốc"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+  const kl = luuMa(gio), lech = Math.abs(gio - kl.cu);
+  globalThis.HoSo?.ghi({ game: "dua-xe", thang: toi.hang === 1, kl: kl.moi && kl.cu > 0 }, 500);
+  $("ket-qua").querySelector("dl").innerHTML = [["Thời gian", chuGio(gio)], ["Kỷ lục của bạn", !kl.cu ? "Lượt đầu, đã lưu xe ma" : kl.moi ? `Mới! Nhanh hơn ${lech.toFixed(2)} giây` : `${chuGio(kl.cu)} (chậm hơn ${lech.toFixed(2)} giây)`], ["Tốc độ cao nhất", `${Math.round(toi.tocNhat)} km/h`], ["Bốc đầu lâu nhất", toi.bocNhat ? `${so1(toi.bocNhat)} giây` : "Chưa bốc"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
   $("ket-qua").showModal();
 }
 function coMan() {

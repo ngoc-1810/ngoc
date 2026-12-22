@@ -77,3 +77,7 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #vu-khi { display: none; }
   #goi-y { left: 50%; bottom: auto; top: 57%; }
 }
+
+/* Máy quay theo đạn: ẩn hết bảng, thêm hai dải đen như phim */
+body.phim :is(#hud, #hud2, #touch, #ong) { visibility: hidden; }
+body.phim::before, body.phim::after { content: ""; position: fixed; left: 0; right: 0; height: 11vh; z-index: 5; background: #000; pointer-events: none; } body.phim::before { top: 0; } body.phim::after { bottom: 0; }

@@ -249,7 +249,7 @@
     clearWorld();
     gio = $("gio").value; thoiTiet = $("tt").value; gioTran = S.taoGio(Math.random, thoiTiet); batDau = now;
     buildMap($("ban-do").value);
-    kills = 0; wave = 0; waveT = 3; over = null; world = true; gen++; donTrung();
+    kills = 0; kkLai(); if (net) for (const q of net.peers.values()) q.ha = q.kk = 0; wave = 0; waveT = 3; over = null; world = true; gen++; donTrung();
     mode = $("che-do").value;
     if (mode === "co") makeFlags();
     for (const team of [0, 1]) {
@@ -434,7 +434,7 @@
     boom(e.pos.clone().add(V(0, 2, 0)), r, false);
     shrapnel(e.pos.clone().add(V(0, 2, 0)), isBuilding(e.type) ? 16 : 9, isBuilding(e.type) ? 1.6 : 0.7);
     makeWreck(e);
-    const killer = by?.owner ?? -1;
+    const killer = by?.owner ?? -1, ban = net?.host && net.peers.get(killer); if (ban && ban.team !== e.team) ban.ha = (ban.ha || 0) + 1;
     if (net?.host) events.push(["kill", TYPES.indexOf(e.type), e.team, killer, +e.pos.x.toFixed(1), +e.pos.y.toFixed(1), +e.pos.z.toFixed(1), r]);
     announceKill(e.type, e.team, killer);
     if (e === me) meDown();
@@ -442,7 +442,7 @@
   }
   function announceKill(type, team, killer) {
     const who = U[type].ten + " " + TEAM_NAME[team];
-    if (killer === myId() && team !== myTeam) { kills++; lienN = now - lienT < 9 ? lienN + 1 : 1; lienT = now; haCuoi = { chu: "Hạ " + U[type].ten, phu: lienN > 1 ? `Liên tiếp ×${lienN}` : "", t: 2.2 }; trungDich(true); phat("ha", { to: 0.8 }); cd.lac(60); say("Bạn hạ " + who + "!"); }
+    if (killer === myId() && team !== myTeam) { kills++; kkThem(); lienN = now - lienT < 9 ? lienN + 1 : 1; lienT = now; haCuoi = { chu: "Hạ " + U[type].ten, phu: lienN > 1 ? `Liên tiếp ×${lienN}` : "", t: 2.2 }; trungDich(true); phat("ha", { to: 0.8 }); cd.lac(60); say("Bạn hạ " + who + "!"); }
     else if (isBuilding(type)) say(who + " bị phá!");
     else if (killer > 0 && net) say((killer === 0 ? "Chủ phòng" : "Người chơi " + killer) + " hạ " + who);
   }
@@ -541,6 +541,40 @@
     const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, t = lim(((m.p.x - a.x) * dx + (m.p.y - a.y) * dy + (m.p.z - a.z) * dz) / (dx * dx + dy * dy + dz * dz || 1), 0, 1);
     return (a.x + dx * t - m.p.x) ** 2 + (a.y + dy * t - m.p.y) ** 2 + (a.z + dz * t - m.p.z) ** 2 < (m.r * 0.85) ** 2;
   });
+  // ---------- Không kích: hạ 3 mục tiêu được 1 lượt, giữ tối đa 2. Máy bay bạn thả 7 quả bom dọc chỗ đang ngắm. ----------
+  const KK_MOI = 3, KK_BOM = { kind: "bomb", v: 0, g: S.G, dmg: 95, r: 15 };
+  let kk = { ha: 0, co: 0, dung: 0 }, kks = [];
+  const kkLai = () => { kk = { ha: 0, co: 0, dung: 0 }; for (const q of kks) scene.remove(q.g); kks = []; };
+  function kkThem() { if (++kk.ha % KK_MOI === 0 && kk.co < 2) { kk.co++; say(touch ? "Có không kích! Ngắm vào địch rồi bấm nút máy bay" : "Có không kích! Ngắm vào địch rồi bấm T"); phat("lapBang", { to: 0.8 }); } }
+  function goiKK() {
+    if (!me || me.dead || over !== null) return;
+    if (!kk.co) return say(`Hạ thêm ${KK_MOI - (kk.ha % KK_MOI)} mục tiêu để có không kích`);
+    const p = aimPoint(), d = p.distanceTo(me.pos);
+    if (d > 900 || p.y > ground(p.x, p.z) + 12) return say("Ngắm xuống đất, trong vòng 900 m");
+    kk.co--; kk.dung++; say("Đã gọi không kích!");
+    if (net && !net.host) netSend({ t: "kk", p: [+p.x.toFixed(1), +p.z.toFixed(1)] }); else thaKK(p.x, p.z, me.team, me);
+  }
+  function thaKK(x, z, team, owner) { // owner null: máy khách chỉ xem, bom thật do chủ phòng gửi
+    const g = build("plane_no", team).g, h = toward(team), cao = Math.max(90, ground(x, z) + 75);
+    scene.add(g); g.rotation.order = "YXZ"; g.rotation.y = yawOf(h, 0);
+    kks.push({ g, x, z, h, cao, team, owner, t: -2.6, n: 0 });
+    for (let i = 0; i < 6; i++) puff(V(x, ground(x, z) + 1 + i * 1.4, z), 1.2 + i * 0.3, 0xff5a3a, 2.6, 2); // khói đỏ đánh dấu
+    if (net?.host && owner) events.push(["kk", Math.round(x), Math.round(z), team]);
+  }
+  const kkTieng = Tieng.vong("phanLuc", { p: V() });
+  function stepKK(dt) {
+    kkTieng.to(kks.length ? 1 : 0); if (kks.length) kkTieng.dat(kks[0].g.position);
+    for (const q of kks) {
+      q.t += dt;
+      const X = q.x + q.h * q.t * 85; q.g.position.set(X, q.cao, q.z);
+      const roi = Math.sqrt((2 * (q.cao - ground(q.x, q.z))) / S.G); // bom rơi mất roi giây, thả sớm từng ấy
+      while (q.owner && q.n < 7 && q.t > -roi + (q.n - 3) * 0.17) {
+        addShot(V(q.x + q.h * (q.n - 3) * 14, q.cao - 3, q.z + (Math.random() - 0.5) * 14), V(0, 0, 0), KK_BOM, q.team, q.owner, false); q.n++;
+      }
+      if (q.t > 7) { q.dead = true; scene.remove(q.g); }
+    }
+    kks = kks.filter((q) => !q.dead);
+  }
   const SUA = 4, SUA_CHO = 25, KHOI_CHO = 22;
   const hong = (e) => e.hp < e.max * 0.97 || e.trackT > now || e.jamT > now || e.burnT > now;
   function suaXong(e) { e.trackT = e.jamT = e.burnT = 0; e.hp = Math.min(e.max, e.hp + e.max * 0.35); }
@@ -739,7 +773,7 @@
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     keys[e.code] = true;
     if (e.code === "Space") altPressed = true;
-    if (playing && !e.repeat) { if (e.code === "KeyR") batSua(); if (e.code === "KeyG" || e.code === "KeyQ") batKhoi(); }
+    if (playing && !e.repeat) { if (e.code === "KeyR") batSua(); if (e.code === "KeyG" || e.code === "KeyQ") batKhoi(); if (e.code === "KeyT") goiKK(); }
     if (e.code === "Escape" && playing) pause();
   });
   addEventListener("keyup", (e) => (keys[e.code] = false));
@@ -761,7 +795,7 @@
   for (const id of ["ban", "ban2"]) cu.nut($(id), () => (fireHeld = true), () => (fireHeld = false));
   const ong = (v) => { zoomToggle = v; $("phu").classList.toggle("bat", v); };
   cu.nut($("phu"), () => { if (isAir(pick)) altHeld = altPressed = true; else ong(cd.giuNgam || !zoomToggle); }, () => { altHeld = false; if (cd.giuNgam) ong(false); });
-  cu.nut($("t-sua"), batSua); cu.nut($("t-khoi"), batKhoi);
+  cu.nut($("t-sua"), batSua); cu.nut($("t-khoi"), batKhoi); cu.nut($("t-kk"), goiKK);
   cu.nut($("len"), () => (leo = 1), () => (leo = 0));
   cu.nut($("xuong"), () => (leo = -1), () => (leo = 0));
   cu.nut($("thoat"), pause);
@@ -936,6 +970,9 @@
       addShot(p, v, w, e.team, e, false);
     } else if (d.t === "sua" && e && isGround(e.type)) { if ((e.suaCho || 0) <= now) { e.suaCho = now + SUA_CHO - 3; suaXong(e); } }
     else if (d.t === "khoi" && e && isGround(e.type)) { if ((e.khoiCho || 0) <= now) { e.khoiCho = now + KHOI_CHO - 3; phunKhoi(e); } }
+    else if (d.t === "kk" && e && nums(d.p, 2)) { // khách có đủ điểm hạ thì mới được gọi
+      if (Math.floor((peer.ha || 0) / KK_MOI) > (peer.kk || 0) && Math.hypot(d.p[0] - e.pos.x, d.p[1] - e.pos.z) < 950) { peer.kk = (peer.kk || 0) + 1; thaKK(...d.p, e.team, e); }
+    }
     else if (d.t === "crash" && e) damage(e, 99999, null);
   }
   function hostSnapshot() {
@@ -948,7 +985,7 @@
   function guestReceive(m) {
     if (m.t !== "snap") return;
     if (m.g !== net.gen) {
-      clearWorld(); net.ghosts.clear(); net.gen = m.g; world = true; donTrung(); kills = 0; over = null;
+      clearWorld(); net.ghosts.clear(); net.gen = m.g; world = true; donTrung(); kills = 0; kkLai(); over = null;
       const [g0, t0, h0, s0] = Array.isArray(m.w) ? m.w : [];
       gio = ["chieu", "dem"].includes(g0) ? g0 : "ngay"; thoiTiet = ["mua", "suong"].includes(t0) ? t0 : "quang";
       if (Number.isFinite(h0) && Number.isFinite(s0)) gioTran = { huong: h0, toc: lim(s0, 0, 20) };
@@ -986,6 +1023,7 @@
     for (const s of m.s || []) if (s[8] !== net.id) addShot(V(s[0], s[1], s[2]), V(s[3], s[4], s[5]), { kind: KINDS[s[6]], g: s[6] === 0 ? 0 : s[6] === 2 && !s[9] ? 2 : S.G, cg: s[9] ? U.arty_tl.weapon.cg : undefined, dmg: 0, r: 0, v: 0 }, s[7], null, true);
     for (const ev of m.x || []) {
       if (ev[0] === "kill") { boom(V(ev[4], ev[5], ev[6]), ev[7]); shrapnel(V(ev[4], ev[5] + 2, ev[6]), ev[7] > 12 ? 16 : 9, ev[7] > 12 ? 1.6 : 0.7); announceKill(TYPES[ev[1]], ev[2], ev[3]); }
+      if (ev[0] === "kk" && nums(ev.slice(1), 3)) thaKK(ev[1], ev[2], ev[3] ? 1 : 0, null);
       if (ev[0] === "khoi") toaKhoi(V(ev[1], ev[2], ev[3]));
       if (ev[0] === "hit") announceHit(ev[1], ev[2], String(ev[3]), !!ev[4], ev[5] !== 0);
     }
@@ -1035,6 +1073,7 @@
     now += dt;
     thoiGio();
     const host = !net || net.host;
+    stepKK(dt);
     if (host && over === null && (waveT -= dt) <= 0) { spawnWave(); waveT = [26, 22, 19][level]; }
     for (const e of ents) {
       if (e.dead) continue;
@@ -1253,6 +1292,8 @@
       if (me.burnT > now) st.push("Đang cháy!");
       if (me.hp < me.max && oNha(me)) st.push("Đang được vá ở căn cứ");
       else if (!isAir(me.type) && hong(me) && !(me.suaCho > now) && !touch) st.push("R: sửa xe");
+      if (kk.co && !touch) st.push(`T: không kích ×${kk.co}`);
+      if (touch) $("t-kk").hidden = !kk.co;
       if (touch && !isAir(me.type)) { $("t-sua").hidden = !hong(me) || me.suaCho > now; $("t-sua").classList.toggle("bat", me.suaT > 0); $("t-khoi").style.setProperty("--nap", 1 - Math.max(0, (me.khoiCho || 0) - now) / KHOI_CHO); }
       if (isAir(me.type)) st.unshift(`Ga ${Math.round(me.speed)} · Cao ${Math.round(me.pos.y - ground(me.pos.x, me.pos.z))} m` + (u.alt && !touch ? ` · ${u.alt.kind === "bomb" ? "Bom" : "Tên lửa"} ${me.cd2 <= 0 ? "sẵn sàng" : "đang nạp"}` : ""));
       $("me-phu").textContent = st.join(" · ");
@@ -1509,6 +1550,7 @@
     playing = false;
     document.exitPointerLock?.();
     const win = winner === myTeam, moi = win && !net && ghiKL();
+    window.HoSo?.ghi({ game: "loan-chien", thang: win, ha: kills, kk: kk.dung }, 1700);
     setTimeout(() => {
       $("ket").classList.toggle("thua", !win);
       $("ket-ten").textContent = win ? "Chiến thắng!" : "Thất bại";
@@ -1553,7 +1595,7 @@
   openPick(false);
 
   // Cho kiểm thử tự động đọc trạng thái.
-  window.loanChien = { cu, S, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, batSua, batKhoi, kill, damage, tieu, get mans() { return mans; }, get rois() { return rois; }, get wrecks() { return wrecks; }, get gio() { return gioNow; }, set gioTran(v) { gioTran = v; }, get trungs() { return trungs; }, get shots() { return shots; }, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };
+  window.loanChien = { cu, S, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, batSua, batKhoi, goiKK, get kk() { return kk; }, get kks() { return kks; }, kill, damage, tieu, get mans() { return mans; }, get rois() { return rois; }, get wrecks() { return wrecks; }, get gio() { return gioNow; }, set gioTran(v) { gioTran = v; }, get trungs() { return trungs; }, get shots() { return shots; }, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };
   last = performance.now();
   requestAnimationFrame(frame);
 })();

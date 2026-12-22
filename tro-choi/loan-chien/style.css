@@ -39,6 +39,7 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 #phu { --s: 62px; --x: 124px; --y: 30px; }
 #len { --s: 50px; --x: 0px; --y: 148px; }
 #xuong { --s: 50px; --x: 62px; --y: 148px; }
+#t-kk { --s: 54px; --x: 134px; --y: 104px; color: #ffd34a; }
 #t-khoi { --s: 50px; --x: 6px; --y: 150px; }
 #t-sua { --s: 50px; --x: 72px; --y: 128px; }
 #ban2 { --s: 56px; --x: 10px; bottom: auto; top: calc(var(--tren) + 56px); }

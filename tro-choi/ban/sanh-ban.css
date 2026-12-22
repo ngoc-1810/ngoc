@@ -57,3 +57,4 @@ body[data-tro="oaq"] { --c1: #96602c; --c2: #281505; }
   .s-vao:has(#resume:not([hidden])) { grid-template-columns: 1fr 1.2fr; } #menu #resume { height: 54px; padding: 0 8px; font-size: .84rem; line-height: 1.25; } #error { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { #s-giua > #khung-ban { animation: none; } }
+.hs-hop { --nhan: #ffcf73; }

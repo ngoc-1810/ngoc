@@ -8,7 +8,7 @@
   "scripts": {
     "build": "npm ci --prefix may-chu-co-chien && npm ci --prefix may-chu-phong",
     "start": "node server.mjs",
-    "test": "npm run check:offline && npm test --prefix may-chu-co-chien && npm test --prefix may-chu-phong && node --test catalogue.test.mjs site.test.mjs tro-choi/co-chien/offline.test.mjs tro-choi/ban/ngua.test.mjs tro-choi/ban/ti-phu.test.mjs tro-choi/ban/tien-len.test.mjs tro-choi/ban/caro-oaq.test.mjs tro-choi/loan-chien/sim.test.cjs tro-choi/chien-si/sim.test.cjs tro-choi/cam-ung.test.cjs tro-choi/tieng.test.cjs tro-choi/nhe-may.test.cjs && node tro-choi/dua-xe/kiem-tra-lai.cjs && node tro-choi/dua-xe/kiem-tra-pho.cjs",
+    "test": "npm run check:offline && npm test --prefix may-chu-co-chien && npm test --prefix may-chu-phong && node --test catalogue.test.mjs site.test.mjs tro-choi/co-chien/offline.test.mjs tro-choi/ban/ngua.test.mjs tro-choi/ban/ti-phu.test.mjs tro-choi/ban/tien-len.test.mjs tro-choi/ban/caro-oaq.test.mjs tro-choi/loan-chien/sim.test.cjs tro-choi/chien-si/sim.test.cjs tro-choi/cam-ung.test.cjs tro-choi/tieng.test.cjs tro-choi/nhe-may.test.cjs tro-choi/ho-so.test.cjs && node tro-choi/dua-xe/kiem-tra-lai.cjs && node tro-choi/dua-xe/kiem-tra-pho.cjs",
     "check:offline": "node tro-choi/co-chien/tao-ban-offline.mjs --check"
   }
 }

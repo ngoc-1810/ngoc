@@ -166,7 +166,7 @@ const ON = {
     setSize(m.size);
     me = m.p;
     players = m.players;
-    who = [];
+    who = []; mau = []; mauAt = 0; mauBuoc = 5000;
     water.fill(0);
     for (let i = 0; i < N * N; i++) water[i] = +m.water[i];
     sized();
@@ -267,6 +267,7 @@ function apply(s) {
     });
   }
   who = s.who;
+  layMau();
   fresh = false;
   banner(s.away ? s.away.map(a => `${players[a.p].name} mất kết nối, thua sau ${a.left} giây nếu không quay lại.`).join(' ') : watching && s.win === null ? 'Đang xem lại' : '');
   const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -289,6 +290,25 @@ function alarm(e) {
   fx.push({ k: 'ping', x: e.x, y: e.y, at: alarmAt });
 }
 
+// Biểu đồ sức mạnh từng người trong trận: lấy mẫu mỗi 5 giây, dài quá thì bỏ bớt một nửa.
+let mau = [], mauAt = 0, mauBuoc = 5000;
+const sucManh = w => w.got / 10 + w.kills * 20 + (w.tech - 1) * 40 + w.age * 150;
+function layMau() {
+  const now = performance.now();
+  if (now - mauAt < mauBuoc) return;
+  mauAt = now; mau.push(who.map(sucManh));
+  if (mau.length > 240) { mau = mau.filter((_, i) => i % 2 === 0); mauBuoc *= 2; }
+}
+function veBieuDo() {
+  const el = $('bieu-do'); mau.push(who.map(sucManh));
+  el.hidden = mau.length < 4;
+  if (el.hidden) return;
+  const max = Math.max(1, ...mau.flat()), W = 520, H = 120;
+  el.innerHTML = `<p>Sức mạnh qua thời gian</p><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Biểu đồ sức mạnh từng người chơi">`
+    + [.25, .5, .75].map(k => `<path d="M0 ${H * k}H${W}" stroke="#ffffff22"/>`).join('')
+    + players.map((_, p) => `<polyline fill="none" stroke="${TEAM[p]}" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${mau.map((m, i) => `${(i / (mau.length - 1) * W).toFixed(1)},${(H - 4 - (m[p] ?? 0) / max * (H - 8)).toFixed(1)}`).join(' ')}"/>`).join('') + '</svg>';
+}
+
 function finish(team) {
   over = true;
   placing = null;
@@ -299,6 +319,8 @@ function finish(team) {
   $('score').innerHTML = '<tr><th></th><th>Đời</th><th>Hạ</th><th>Mất</th><th>Khai thác</th><th>Nghiên cứu</th></tr>'
     + players.map((p, i) => `<tr><td><i style="background:${TEAM[i]}"></i> ${esc(p.name)}, ${CIVS[p.civ]?.name ?? ''}</td>${[who[i].age + 1, who[i].kills, who[i].lost, who[i].got, who[i].tech - 1].map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
   $('replay').hidden = watching;
+  veBieuDo();
+  if (!watching) globalThis.HoSo?.ghi({ game: 'co-chien', thang: won, ha: Math.min(20, who[me]?.kills ?? 0), khoa: room }, 600);
   if (won) SOUND.age(); else if (!watching) SOUND.alarm();
   $('gift').close();
   $('end').showModal();

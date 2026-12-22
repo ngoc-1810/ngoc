@@ -130,6 +130,8 @@ if (deepKinds.has(kind)) {
 }
 let hint = null, // nước AI VIP chỉ: { ply, move }
   history = [],
+  chayT, // hẹn giờ tự chạy khi xem lại
+  dien = [], // từng thế cờ của ván, để xem lại
   s,
   me = 0,
   ws,
@@ -235,7 +237,7 @@ function lobby(message = "") {
   ws = null;
   if (socket) socket.close();
   s = null;
-  list = [];
+  list = []; dien = []; clearTimeout(chayT); $("match").classList.remove("xem-lai");
   $("match").hidden = true;
   $("menu").hidden = false;
   document.body.classList.remove("dang-choi");
@@ -433,6 +435,8 @@ function render(code) {
     }, "primary");
     return;
   }
+  while (dien.at(-1)?.[0] >= s.ply) dien.pop(); // đi lại hoặc ván mới thì bỏ các thế sau
+  dien.push([s.ply, JSON.stringify(s)]);
   dai();
   showClock();
   list = mine() || !ws ? moves(s) : [];
@@ -478,6 +482,7 @@ function render(code) {
   }
   if (s.win !== null) {
     if (!ws) button(actions, "Chơi lại", choiLai, "primary");
+    if (dien.length > 2) button(actions, "⏮ Xem lại", () => xemLai(0), "phu");
     ketQua(ms, luot);
   }
   feedback(ms);
@@ -531,11 +536,33 @@ function ketQua(ms, chu) {
     const [a, b, c] = thanhTich();
     $("kq-tt").textContent = ws ? "" : `Thắng ${a} · Thua ${b}` + (c ? " · Hoà " + c : "");
     $("kq-lai").hidden = !!ws;
+    $("kq-lai-xem").hidden = dien.length < 3;
     hop.hidden = false;
     (ws ? $("kq-menu") : $("kq-lai")).focus({ preventScroll: true });
   }, ms + 900);
 }
 $("kq-lai").onclick = choiLai;
+// Xem lại ván vừa xong: vẽ từng thế đã nhớ, không đụng tới ván đã lưu. Bấm thoát thì về thế cuối.
+function xemLai(i, chay = i === 0) {
+  clearTimeout(chayT); clearTimeout(ketT); clearTimeout(timer);
+  const cuoi = dien.length - 1, state = JSON.parse(dien[i][1]);
+  $("ket-qua").hidden = true;
+  s = state; ready = false; list = []; selected = []; hint = null;
+  $("match").classList.add("xem-lai");
+  for (const x of khung.querySelectorAll(".phong, .xx-ban")) x.remove();
+  board.replaceChildren(); actions.replaceChildren(); dai();
+  const ms = veBan(); cho(0);
+  actions.replaceChildren(); $("minh").hidden = true;
+  $("status").textContent = `Nước ${i}/${cuoi}`; $("note").textContent = doiTen(s.note || "");
+  const nut = (chu, ten, den, tat) => { const b = button(actions, chu, () => xemLai(den, false)); b.setAttribute("aria-label", ten); b.disabled = tat; };
+  nut("⏮", "Về đầu ván", 0, i === 0); nut("◀", "Nước trước", Math.max(0, i - 1), i === 0);
+  const c = button(actions, chay && i < cuoi ? "⏸" : "▶ Chạy", () => (chay && i < cuoi ? xemLai(i, false) : xemLai(i < cuoi ? i : 0, true)), "primary");
+  c.setAttribute("aria-label", chay && i < cuoi ? "Dừng" : "Tự chạy");
+  nut("▶|", "Nước sau", Math.min(cuoi, i + 1), i === cuoi); nut("⏭", "Tới cuối ván", cuoi, i === cuoi);
+  button(actions, "Xong", () => { clearTimeout(chayT); $("match").classList.remove("xem-lai"); s = JSON.parse(dien[cuoi][1]); ready = true; render(maPhong); });
+  if (chay && i < cuoi) chayT = setTimeout(() => s === state && xemLai(i + 1, true), Math.max(650, ms + 250));
+}
+$("kq-lai-xem").onclick = () => xemLai(0);
 $("kq-xem").onclick = () => ($("ket-qua").hidden = true);
 $("kq-menu").onclick = () => lobby();
 // Thanh tên hai bên của trò hai người: quân đang cầm, quân đã ăn, điểm, đồng hồ.
@@ -633,6 +660,7 @@ function feedback(ms) {
       const thang = s.win === me, hoa = s.win === (s.count || 2);
       if (!ws) try { const t = thanhTich(); t[thang ? 0 : hoa ? 2 : 1]++; localStorage.setItem(TT_KEY, JSON.stringify(t)); } catch {}
       if (!hoa) sound(thang ? "win" : "lose", (ms + 400) / 1000);
+      HoSo.ghi({ game: "ban", thang }, ms + 900);
       if (thang) setTimeout(confetti, ms + 500);
       else if (!hoa) shake(khung, 10, ms + 300);
     }

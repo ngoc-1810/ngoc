@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="style.css?v=tam-dung-1">
 <link rel="stylesheet" href="gara.css?v=tam-dung-1">
 <link rel="stylesheet" href="phong.css?v=tam-dung-1">
+<link rel="stylesheet" href="../ho-so.css">
 <script src="../ngon-ngu.js" defer></script>
 <style>html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("contextmenu",e=>e.preventDefault());document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
@@ -30,7 +31,7 @@
     </div>
   </header>
   <aside id="cot">
-    <section id="p-gara">
+    <section id="p-gara" data-ho-so>
       <div id="thong-so" aria-live="polite"></div>
       <fieldset id="chon-mau"><legend>Màu sơn</legend></fieldset>
     </section>
@@ -124,6 +125,7 @@
     <select id="bo-nut" class="cham"><option value="gon">Gọn: lái, ga, phanh, bốc đầu</option><option value="du">Đủ: thêm đạp, núp gió, ghì đầu, hai tay thắng, xi-nhan</option></select>
     <label class="cham" for="co-nut">Cỡ nút trên điện thoại</label>
     <select id="co-nut" class="cham"><option value="nho">Nhỏ: thấy đường nhiều hơn</option><option value="vua">Vừa</option><option value="lon">Lớn</option></select>
+    <label><input id="hien-ma" type="checkbox" checked> Đua cùng xe ma (lượt nhanh nhất của bạn)</label>
     <label><input id="hieu-ung-mau" type="checkbox" checked> Hiện máu khi va chạm</label>
   </div>
 </dialog>
@@ -158,6 +160,7 @@
 <script src="lib/three.js"></script>
 <script src="lib/map-tile.js"></script>
 <script src="mat-pho.js"></script>
+<script src="../ho-so.js"></script>
 <script src="gara.js?v=tam-dung-1"></script>
 <script src="noi.js"></script>
 <script src="xe.js"></script>
@@ -175,7 +178,8 @@
 <script src="goc-nhin.js"></script>
 <script src="cua-hang.js"></script>
 <script src="tin-hieu.js"></script>
-<script src="game.js?v=tam-dung-1"></script>
+<script src="xe-ma.js"></script>
+<script src="game.js?v=xe-ma-1"></script>
 <script src="../may-chu-phong.js"></script>
 <script src="phong-config.js"></script>
 <script src="phong.js"></script>

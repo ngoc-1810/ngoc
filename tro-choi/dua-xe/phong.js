@@ -166,7 +166,7 @@
       moc++;hud.textContent=`Phòng ${pa.code} · ${moc}/${MOT_MOC} mốc`;
     }
     if(moc===MOT_MOC&&toi.qd>=pho.dai&&gui({type:"finish"})){
-      daBaoDich=true;gioDong=gio;toi.xong=gio;
+      daBaoDich=true;gioDong=gio;toi.xong=gio;globalThis.HoSo?.ghi({game:"dua-xe"},500);
       trangThai="xong";
       for(const k in phim)phim[k]=0;
       if(!dialog.open)dialog.showModal();
