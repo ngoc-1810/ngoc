@@ -87,7 +87,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-vua.svg",
-    moTa: "Chiếu hết vua đối phương. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Chiếu hết vua đối phương. Hết ván máy chấm từng nước, chỉ chỗ sai. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=vua" },
   },
   {
@@ -96,7 +96,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-tuong.svg",
-    moTa: "Điều xe, pháo, mã vượt sông. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Điều xe, pháo, mã vượt sông. Hết ván máy chấm từng nước, chỉ chỗ sai. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=tuong" },
   },
   {
