@@ -1135,7 +1135,7 @@
     P.sway = [Math.sin(now * 1.3) * amp + Math.sin(now * 2.9) * amp * 0.5, Math.sin(now * 1.7 + 1) * amp * 0.8];
     // mắt mờ, loá khi nhắm quá lâu
     const blur = P.br.tired ? (P.aiming ? 4 : 1.2) : P.br.v < 25 && P.aiming ? 1.2 : 0;
-    canvas.style.filter = (nvg ? "grayscale(1) brightness(2.4) sepia(1) hue-rotate(55deg) saturate(3.5) " : "") + (blur ? `blur(${blur}px) brightness(${1 + blur * 0.06})` : "");
+    canvas.style.filter = (nvg ? "grayscale(1) brightness(1.55) sepia(1) hue-rotate(55deg) saturate(3.5) " : "") + (blur ? `blur(${blur}px) brightness(${1 + blur * 0.06})` : "");
     $("loa").style.opacity = P.br.tired && P.aiming ? 0.55 : P.br.tired ? 0.15 : 0;
     if (P.br.tired && P.aiming && !P.warnEye) { say("Mắt mỏi, bị loá. Thôi ngắm để nghỉ!"); P.warnEye = true; }
     if (!P.br.tired) P.warnEye = false;

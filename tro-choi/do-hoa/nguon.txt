@@ -1,0 +1,20 @@
+NGUỒN HÌNH ẢNH, MÔ HÌNH, THƯ VIỆN của đồ hoạ chung (Chiến sĩ, Loạn chiến)
+
+* la, dat, soi, co-kho, một phần xay và cay (ảnh lá mục, đất, sỏi, gỗ, dương xỉ, cỏ, thân cây): bộ Pine Forest của Poly Haven, giấy phép CC0.
+  https://polyhaven.com/collections/pine_forest
+  Lấy qua tệp pine-forest-ruins-f35-b10.glb trong Babylon.js Assets. Đã cắt, chỉnh màu, thu nhỏ.
+* co, cat, da (ảnh cỏ, cát, vân nổi đá): Babylon.js Assets, giấy phép CC BY 4.0. Đã chỉnh màu, thu nhỏ, trộn thêm vân tự tạo.
+  https://github.com/BabylonJS/Assets
+  https://creativecommons.org/licenses/by/4.0/
+* cay.bin, cay.webp (hình cây sồi, bạch dương, thông, tần bì, bụi; ảnh vỏ cây và lá): tạo bằng ez-tree 1.1.0 của Daniel Greenheck, giấy phép MIT (gói npm @dgreenheck/ez-tree).
+* linh.glb (người lính): Soldier.glb trong ví dụ của three.js, nhân vật Vanguard từ Mixamo (Adobe). Đã bớt lưới, nén ảnh.
+* nuoc.webp (gợn sóng): waternormals.jpg trong ví dụ của three.js, giấy phép MIT.
+* Ô gạch trong xay: brick_diffuse.jpg và brick_bump.jpg trong ví dụ của three.js, giấy phép MIT. Đã chỉnh màu.
+* gltf.js: GLTFLoader và SkeletonUtils của three.js r170, giấy phép MIT.
+* may-thua, may-day, khoi, tuyet, phần còn lại của da và xay: tự tạo bằng chương trình.
+* Xe tăng, máy bay, trực thăng, súng, nhà cửa: tự dựng bằng mã trong nha.js, chien-si/hinh.js, loan-chien/hinh.js.
+
+Giấy phép MIT của three.js (Copyright © 2010-2024 three.js authors) và ez-tree (Copyright © 2024 Daniel Greenheck):
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

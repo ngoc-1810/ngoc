@@ -180,7 +180,7 @@
     return o;
   }
   // Giá trị chung cho mọi vật liệu ở đây: giờ (gió), ánh trời, đất hắt, tầm ảnh chụp, vị trí người.
-  const G = { uGio: { value: 0 }, uTroi: { value: null }, uHat: { value: null }, uXa: { value: 60 }, uTuyet: { value: 0 }, uTam: { value: null } };
+  const G = { uGio: { value: 0 }, uTroi: { value: null }, uHat: { value: null }, uXa: { value: 60 }, uTuyet: { value: 0 }, uTam: { value: null }, uGan: { value: 0 } }; // uGan: lá gần ống kính hơn mức này (m) thì mờ đi
 
   // ---------- Đất ----------
   // Bốn lớp: 0 nền, 1 dưới tán cây, 2 đường, 3 vách đá (tự hiện ở chỗ dốc). Trọng số ở đỉnh: aW = (lớp 1, lớp 2, lớp 3, bóng nướng sẵn).
@@ -223,12 +223,19 @@
       if (w.w > 0.012) { vec3 b = abs(g); b = pow(b, vec3(4.0)); b /= b.x + b.y + b.z; vec3 c2 = vec3(0.0); vec2 nx = vec2(0.0), ny = vec2(0.0), nz = vec2(0.0); float k = DA_CO;
         lop(3, vWP.zy * k, b.x, xa, c2, nx, h3); lop(3, vWP.xz * k, b.y, xa, c2, ny, h3); lop(3, vWP.xy * k, b.z, xa, c2, nz, h3);
         vec4 to = texture(uP, vec3((vWP.x + vWP.z) * 0.011, vWP.y * 0.019, 3.0)); c2 *= 0.5 + to.z; c += c2 * w.w; h += h3 * w.w; vec3 ngang = normalize(vec3(g.z, 0.0, -g.x) + 1e-4); g += (ngang * (to.x * 2.0 - 1.0) + vec3(0.0, to.y * 2.0 - 1.0, 0.0)) * 1.5 * xa; gN = normalize(gN * (1.0 - w.w) + w.w * (g + vec3(0.0, nx.y, nx.x) + vec3(ny.x, 0.0, -ny.y) + vec3(nz.x, nz.y, 0.0))); }
-      c *= 0.80 + 0.42 * m2 + 0.10 * mm; gR = mix(uCo.y, uCo.z, w.w) - 0.10 * h; gH = h; return c;
+      c *= 0.80 + 0.42 * m2 + 0.10 * mm; gR = mix(uCo.y, uCo.z, w.w) - 0.10 * h;
+      #ifdef DINH_TUYET
+        { float t = smoothstep(0.0, 14.0, vWP.y - DINH_TUYET + m2 * 22.0 - 11.0) * smoothstep(0.42, 0.72, normalize(vWN).y + mm * 0.3); c = mix(c, vec3(0.72, 0.77, 0.84), t); gN = normalize(mix(gN, g, t * 0.6)); }
+      #endif
+      #ifdef BO_NUOC
+        { float u = 1.0 - smoothstep(0.25, 1.3, vWP.y); c *= 1.0 - 0.45 * u; gR -= 0.35 * u; } // cát ướt sát mép nước
+      #endif
+      gH = h; return c;
     }`;
   function vatDat(kho, lop, o = {}) {
     const { T, muc } = kho, m = muc.hau ? new T.MeshStandardMaterial({ roughness: 1, metalness: 0 }) : new T.MeshLambertMaterial(); // máy yếu: đất chiếm nửa màn hình, dùng loại rẻ
     const s = (o.mau || [0xffffff, 0xffffff, 0xffffff, 0xffffff]).map((v) => { const k = new T.Color(v); return new T.Vector3(k.r, k.g, k.b); });
-    m.defines = { ...(muc.phap ? { PHAP: 1 } : {}), ...(o.tang ? { TANG: 1 } : {}), DA_CO: (o.da || 0.14).toFixed(3) };
+    m.defines = { ...(muc.phap ? { PHAP: 1 } : {}), ...(o.tang ? { TANG: 1 } : {}), ...(o.dinhTuyet ? { DINH_TUYET: o.dinhTuyet.toFixed(1) } : {}), ...(o.boNuoc ? { BO_NUOC: 1 } : {}), DA_CO: (o.da || 0.14).toFixed(3) };
     m.onBeforeCompile = (h) => {
       Object.assign(h.uniforms, { uM: lop.uM, uP: lop.uP, uS: { value: s }, uTroi: G.uTroi, uHat: G.uHat, uCo: { value: new T.Vector4(o.co || 0.3, o.nham ?? 0.97, 0.92, o.phuTren ?? 1) } });
       h.vertexShader = h.vertexShader.replace("#include <common>", `#include <common>\n varying vec3 vWP; varying vec3 vWN; varying vec4 vW; ${o.tang ? "" : "attribute vec4 aW;"}`)
@@ -244,7 +251,7 @@
     return m;
   }
   // Lưới đất size×size, cao(x, z) là độ cao, tron(x, z, h, dốc) trả [lớp 1, lớp 2, lớp 3]. bongCay: danh sách {x, z, r, h} để nướng bóng tán cây.
-  function luoiDat(kho, size, segs, cao, tron, bongCay = []) {
+  function luoiDat(kho, size, segs, cao, tron, bongCay = [], chim = -1e9) { // chim: bỏ các ô nằm sâu hơn mức này (đáy biển)
     const { T } = kho, n = segs + 1, b = size / segs, P = new Float32Array(n * n * 3), N = new Float32Array(n * n * 3), W = new Float32Array(n * n * 4), H = new Float32Array(n * n), id = new Uint32Array(segs * segs * 6);
     for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) { const x = k * b - size / 2, z = j * b - size / 2; H[i] = cao(x, z); P[i * 3] = x; P[i * 3 + 1] = H[i]; P[i * 3 + 2] = z; }
     const at = (k, j) => H[clamp(j, 0, segs) * n + clamp(k, 0, segs)];
@@ -262,16 +269,39 @@
       const d = (c.h * 0.55 * q) / sy, cx = c.x - (sx / q) * d, cz = c.z - (sz / q) * d, r = c.r + b * 0.6;
       for (const [ox, oz, rr, m] of [[cx, cz, r, 0.62], [c.x, c.z, r * 0.8, 0.3]]) {
         for (let j = Math.max(0, Math.ceil((oz - rr) / b + segs / 2)); j <= Math.min(segs, (oz + rr) / b + segs / 2); j++) for (let k = Math.max(0, Math.ceil((ox - rr) / b + segs / 2)); k <= Math.min(segs, (ox + rr) / b + segs / 2); k++) {
-          const i = j * n + k, e = Math.hypot(P[i * 3] - ox, P[i * 3 + 2] - oz) / rr; if (e < 1) W[i * 4 + 3] *= 1 - m * (1 - e * e);
+          const i = j * n + k, e = Math.hypot(P[i * 3] - ox, P[i * 3 + 2] - oz) / rr; if (e < 1) W[i * 4 + 3] = Math.max(Math.min(W[i * 4 + 3], 0.26), W[i * 4 + 3] * (1 - m * (1 - e * e))); // rừng rậm vẫn còn ánh trời lọt xuống
         }
       }
     }
-    for (let j = 0, o = 0; j < segs; j++) for (let k = 0; k < segs; k++) { const a = j * n + k; id[o++] = a; id[o++] = a + n; id[o++] = a + 1; id[o++] = a + 1; id[o++] = a + n; id[o++] = a + n + 1; }
+    for (let j = 0, o = 0; j < segs; j++) for (let k = 0; k < segs; k++) { const a = j * n + k; if (Math.max(H[a], H[a + 1], H[a + n], H[a + n + 1]) < chim) continue; id[o++] = a; id[o++] = a + n; id[o++] = a + 1; id[o++] = a + 1; id[o++] = a + n; id[o++] = a + n + 1; }
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.BufferAttribute(P, 3)); g.setAttribute("normal", new T.BufferAttribute(N, 3)); g.setAttribute("aW", new T.BufferAttribute(W, 4)); g.setIndex(new T.BufferAttribute(id, 1));
+    { let c = id.length; while (c && !id[c - 1] && !id[c - 2] && !id[c - 3]) c -= 3; g.setDrawRange(0, c); }
     return { g, H, W, n, b, size, cao: doc };
   }
 
+  // Mặt nước ở y = 0: gợn sóng, nông thì trong và xanh ngọc, sâu thì xanh thẫm, mép bờ có bọt. dat: kết quả luoiDat.
+  function nuoc(kho, dat, o = {}) {
+    const { T } = kho, n = dat.n, D = new Uint16Array(n * n); for (let i = 0; i < n * n; i++) D[i] = T.DataUtils.toHalfFloat(clamp(dat.H[i], -60, 20));
+    const sau = new T.DataTexture(D, n, n, T.RedFormat, T.HalfFloatType); sau.minFilter = sau.magFilter = T.LinearFilter; sau.needsUpdate = true;
+    kho.songN ??= new T.TextureLoader().load(GOC + "nuoc.webp", (t) => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = kho.aniso; t.needsUpdate = true; });
+    kho.songN.wrapS = kho.songN.wrapT = T.RepeatWrapping;
+    const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12, metalness: 0, transparent: true });
+    m.onBeforeCompile = (h) => {
+      Object.assign(h.uniforms, { uSong: { value: kho.songN }, uSau: { value: sau }, uO: { value: new T.Vector2(dat.size, n) }, uGio: G.uGio, uNong: { value: new T.Color(o.nong || 0x2f8f8c) }, uTham: { value: new T.Color(o.tham || 0x0a3350) } });
+      h.vertexShader = h.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(position, 1.0)).xyz;");
+      h.fragmentShader = h.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP; uniform sampler2D uSong; uniform sampler2D uSau; uniform vec2 uO; uniform float uGio; uniform vec3 uNong, uTham; vec3 gS; vec3 song(vec2 u){ return texture2D(uSong, u).xzy * 2.0 - 1.0; }")
+        .replace("#include <map_fragment>", `{ vec2 q = vWP.xz; float xa = length(vWP - cameraPosition), t = uGio; vec2 uv = (q / uO.x + 0.5) * (uO.y - 1.0) / uO.y + 0.5 / uO.y;
+          float s = any(greaterThan(abs(q), vec2(uO.x * 0.499))) ? 40.0 : max(0.0, -texture2D(uSau, uv).r);
+          gS = song(q * 0.09 + t * vec2(0.021, 0.013)) + song(q.yx * 0.043 - t * vec2(0.012, 0.017)) + song(q * 0.0113 + t * 0.0045) * 1.3 + song(q.yx * 0.0031 + t * 0.0012) * 0.9; gS = normalize(vec3(gS.x, gS.y * (1.5 + xa * 0.004) + 0.6, gS.z)); gS.y = max(gS.y, 0.2);
+          float k = 1.0 - exp(-s * 0.16), bot = smoothstep(0.55, 0.0, s + (gS.x + gS.z) * 0.55 + sin(t * 0.7 + (q.x + q.y) * 0.05) * 0.22) * smoothstep(0.0, 0.06, s);
+          diffuseColor.rgb = mix(mix(uNong, uTham, k), vec3(0.86, 0.9, 0.9), bot * 0.85); diffuseColor.a = max(mix(0.42, 0.97, 1.0 - exp(-s * 0.55)), bot * 0.9) * smoothstep(0.0, 0.05, s); }`)
+        .replace("#include <normal_fragment_maps>", "normal = normalize((viewMatrix * vec4(normalize(gS), 0.0)).xyz);");
+    };
+    const mat = new T.Mesh(new T.PlaneGeometry(9000, 9000, 24, 24).rotateX(-Math.PI / 2), m); mat.receiveShadow = false; mat.renderOrder = 2;
+    mat.don = () => { sau.dispose(); m.dispose(); };
+    return mat;
+  }
   // Độ phủ của các điểm (cây) lên lưới n×n: 1 ở gốc, 0 ở bán kính r.
   function phu(n, size, ds, r) {
     const A = new Float32Array(n * n), b = size / (n - 1);
@@ -281,16 +311,16 @@
     return A;
   }
   // Dãy núi mờ phía xa, bao quanh bản đồ có nửa cạnh R.
-  function nuiXa(kho, vatDat2, R, cao, seed = 1) {
+  function nuiXa(kho, vatDat2, R, cao, seed = 1, dao = false) { // dao: chia thành từng hòn đảo giữa biển
     const { T } = kho, f = (x, z, k, s) => Math.sin(x * k + s + Math.sin(z * k * 1.7 + s) * 1.3) * Math.cos(z * k * 1.13 - s * 2 + Math.sin(x * k * 0.8) * 1.1);
-    const h = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)) - R; if (d < 0) return -90; const n = 0.5 + 0.5 * f(x, z, 0.0032, seed), m = Math.abs(f(x, z, 0.0083, seed * 2.3)), k = f(x, z, 0.021, seed); return -20 + smooth(0, 700, d) * cao * (0.25 + n * 0.9) + smooth(20, 260, d) * cao * (0.18 + 0.3 * (1 - m) + 0.07 * k); };
-    const l = luoiDat(kho, R * 2 + 2600, kho.muc.gan ? 120 : 70, h, (x, z, y, doc) => [0.5 + 0.5 * f(x, z, 0.012, seed), 0, smooth(0.62, 1.1, doc)]);
+    const h = (x, z) => { const d = Math.max(Math.abs(x), Math.abs(z)) - R; if (d < 0) return -90; const n = 0.5 + 0.5 * f(x, z, 0.0032, seed), m = Math.abs(f(x, z, 0.0083, seed * 2.3)), k = f(x, z, 0.021, seed); if (dao) return -20 + smooth(0.02, 0.75, f(x, z, 0.0021, seed * 3.7)) * smooth(0, 500, d) * (1 - smooth(800, 1250, d)) * cao * (0.45 + n * 0.5 + 0.4 * (1 - m) + 0.07 * k); return -20 + smooth(0, 700, d) * cao * (0.25 + n * 0.9) + smooth(20, 260, d) * cao * (0.18 + 0.3 * (1 - m) + 0.07 * k); };
+    const l = luoiDat(kho, R * 2 + 2600, kho.muc.gan ? 120 : 70, h, (x, z, y, doc) => [0.5 + 0.5 * f(x, z, 0.012, seed), 0, smooth(0.62, 1.1, doc)], [], dao ? -12 : -1e9);
     const m = new T.Mesh(l.g, vatDat2); m.frustumCulled = false; m.cao = h;
     return m;
   }
 
   // ---------- Cây ----------
-  const LA_VERT = `attribute vec4 aC; attribute vec3 aT; varying vec2 vU; varying float vL; varying float vAO; varying vec3 vT; varying float vMo; varying vec3 vN2; uniform float uGio; uniform vec3 uTam;
+  const LA_VERT = `attribute vec4 aC; attribute vec3 aT; varying vec2 vU; varying float vL; varying float vAO; varying vec3 vT; varying float vMo; varying vec3 vN2; uniform float uGio, uGan; uniform vec3 uTam;
     vec3 gio(vec3 p, vec3 goc, float la, float cao){ float t = uGio, ph = goc.x * 0.13 + goc.z * 0.17; float b = cao * cao * 0.0011; p.x += (sin(t * 0.9 + ph) + 0.5 * sin(t * 2.1 + ph * 2.0)) * b; p.z += cos(t * 0.75 + ph) * b * 0.7;
       p += la * 0.045 * vec3(sin(t * 3.1 + p.x * 2.0 + p.y + ph), sin(t * 3.7 + p.z * 2.3 + ph), cos(t * 2.9 + p.x * 1.7 + p.y)); return p; }`;
   // Lấy mẫu lá: nhoè theo mức thu nhỏ nhưng vẫn giữ độ phủ của tán.
@@ -301,16 +331,16 @@
     const { T, muc } = kho, m = new T.MeshLambertMaterial({ side: T.DoubleSide, alphaTest: 0.42 });
     m.alphaToCoverage = muc.hau && muc.msaa > 0;
     m.onBeforeCompile = (h) => {
-      Object.assign(h.uniforms, { uCay: { value: kho.cay }, uGio: G.uGio, uTroi: G.uTroi, uHat: G.uHat, uTuyet: G.uTuyet, uTam: G.uTam, ...(m.userData.u || {}) });
+      Object.assign(h.uniforms, { uCay: { value: kho.cay }, uGio: G.uGio, uTroi: G.uTroi, uHat: G.uHat, uTuyet: G.uTuyet, uTam: G.uTam, uGan: G.uGan, ...(m.userData.u || {}) });
       let v = h.vertexShader.replace("#include <common>", "#include <common>\n" + (kieu === "anh" ? ANH_VERT : kieu === "co" ? LA_VERT + CO_VERT : LA_VERT));
       if (kieu === "anh") v = v.replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(0.0, 1.0, 0.0);").replace("#include <begin_vertex>", ANH_THAN);
-      else v = v.replace("#include <begin_vertex>", `${kieu === "co" ? CO_THAN : "vec3 goc = (modelMatrix * instanceMatrix)[3].xyz; vec3 transformed = gio(position, goc, aC.y / 255.0, position.y); vT = aT; vMo = 1.0;"}
+      else v = v.replace("#include <begin_vertex>", `${kieu === "co" ? CO_THAN : "vec3 goc = (modelMatrix * instanceMatrix)[3].xyz; vec3 transformed = gio(position, goc, aC.y / 255.0, position.y); vT = aT; vMo = uGan > 0.0 ? smoothstep(uGan * 0.82, uGan, length((modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz - uTam)) : 1.0;"}
         vU = uv; vL = aC.z; vAO = aC.x / 255.0; vN2 = normalize(mat3(modelMatrix) * ${kieu === "co" ? "" : "mat3(instanceMatrix) * "}normal.xyz);`);
       h.vertexShader = v;
       h.fragmentShader = h.fragmentShader.replace("#include <common>", "#include <common>\n" + LA_FRAG + (kieu === "anh" ? "\nuniform sampler2D uA, uB; varying vec2 vR;" : ""))
         .replace("#include <map_fragment>", kieu === "anh"
           ? `vec4 tx = texture2D(uA, vU); { vec2 px = vU * vec2(textureSize(uA, 0)), a = dFdx(px), b = dFdy(px); tx.a *= 1.0 + max(0.0, 0.5 * log2(max(dot(a, a), dot(b, b)) + 1e-6)) * 0.35; } if (vMo < cham()) discard; diffuseColor = vec4(tx.rgb * tx.rgb * mix(vec3(1.0), vT, 0.85), tx.a); vec3 nx = texture2D(uB, vU).xyz * 2.0 - 1.0; vec3 vNx = normalize(vec3(nx.x * vR.x + nx.z * vR.y, nx.y, nx.z * vR.x - nx.x * vR.y)); float la = 1.0, ao = 1.0;`
-          : `vec4 tx = layCay(); if (vMo < 0.999 && vMo < cham()) discard; float la = step(3.5, vL) * step(vL, 11.5), ao = vAO; diffuseColor = vec4(tx.rgb * mix(vec3(1.0), vT, la), la > 0.5 ? tx.a : 1.0); vec3 vNx = normalize(vN2); if (la < 0.5 && !gl_FrontFacing) vNx = -vNx;`)
+          : `vec4 tx = layCay(); if (${kieu === "cay" ? "vMo < 0.5" : "vMo < 0.999 && vMo < cham()"}) discard; float la = step(3.5, vL) * step(vL, 11.5), ao = vAO; diffuseColor = vec4(tx.rgb * mix(vec3(1.0), vT, la), la > 0.5 ? tx.a : 1.0); vec3 vNx = normalize(vN2); if (la < 0.5 && !gl_FrontFacing) vNx = -vNx;`)
         .replace("#include <alphatest_fragment>", `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.64, 0.7), uTuyet * smoothstep(${kieu === "anh" ? "0.3, 1.0" : "0.35, 0.95"}, vNx.y) * (0.25 + 0.55 * ao)${kieu === "anh" ? "" : " * (vL > 8.5 && vL < 10.5 ? 0.45 : 1.0)"});\n#include <alphatest_fragment>`)
         .replace("#include <normal_fragment_begin>", "vec3 normal = normalize((viewMatrix * vec4(vNx, 0.0)).xyz); vec3 nonPerturbedNormal = normal;")
         .replace("#include <lights_lambert_pars_fragment>", T.ShaderChunk.lights_lambert_pars_fragment.replace("float dotNL = saturate( dot( geometryNormal, directLight.direction ) );",
@@ -369,7 +399,7 @@
   }
   // Rừng: mỗi loài {ten, ds: [{x, y, z, s, sy, ry, mau}], xa: "anh" | "gon" | tầm (m) rồi ẩn}. capNhat() chia cây vào các mức theo khoảng cách.
   function rung(kho, cha, loai, o = {}) {
-    const { T, muc } = kho, mat = (kho.vatCay ??= vatCay(kho)), sau = muc.bong ? (kho.sauCay ??= sauCay(kho)) : null, M = new T.Matrix4(), Q = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), S3 = new T.Vector3(), P3 = new T.Vector3(), cot = new T.Color();
+    const { T, muc } = kho, mat = (kho.vatCay ??= vatCay(kho)), sau = muc.bong ? (kho.sauCay ??= sauCay(kho)) : null, M = new T.Matrix4(), Q = new T.Quaternion(), QN = new T.Quaternion(), UP = new T.Vector3(0, 1, 0), S3 = new T.Vector3(), P3 = new T.Vector3(), cot = new T.Color();
     const luoi = (g, vat, max, bong) => { // bản sao dùng chung đỉnh, thêm màu riêng từng cây
       const h = new T.InstancedBufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(g.index);
       const mau = new T.InstancedBufferAttribute(new Float32Array(max * 3).fill(1), 3); mau.setUsage(T.DynamicDrawUsage); h.setAttribute("aT", mau);
@@ -390,10 +420,10 @@
       const tong = anhs.reduce((s, k) => s + k.n, 0) + ngoai.length, q = new T.InstancedBufferGeometry(), aG = new Float32Array(tong * 4), aK = new Float32Array(tong * 4), aT = new Float32Array(tong * 3);
       q.setAttribute("position", new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); q.setAttribute("normal", new T.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3)); q.setIndex([0, 1, 2, 0, 2, 3]);
       let i = 0; const them = (c, lo) => { aG.set([c.x, c.y, c.z, c.ry], i * 4); aK.set([c.s, c.sy ?? c.s, 0, lo], i * 4); cot.set(c.mau ?? 0xffffff); aT.set([cot.r, cot.g, cot.b], i++ * 3); };
-      anhs.forEach((k, lo) => k.ds.forEach((c) => them(c, lo))); for (const c of ngoai) { const lo = anhs.findIndex((k) => k.ten === c.ten); if (lo >= 0) them(c, lo); }
+      anhs.forEach((k, lo) => { k.dau = i; k.ds.forEach((c) => them(c, lo)); }); for (const c of ngoai) { const lo = anhs.findIndex((k) => k.ten === c.ten); if (lo >= 0) them(c, lo); }
       q.setAttribute("aG", new T.InstancedBufferAttribute(aG, 4)); q.setAttribute("aK", new T.InstancedBufferAttribute(aK, 4)); q.setAttribute("aT", new T.InstancedBufferAttribute(aT, 3)); q.instanceCount = i;
       const m = vatCay(kho, "anh"); m.defines = { LOAI: anhs.length }; m.userData.u = { uA: { value: chup.A.texture }, uB: { value: chup.B.texture }, uO: { value: chup.O }, uL: { value: chup.L }, uXa: G.uXa };
-      const tam = new T.Mesh(q, m); tam.frustumCulled = false; cha.add(tam);
+      const tam = new T.Mesh(q, m); tam.frustumCulled = false; cha.add(tam); chup.aK = q.attributes.aK;
     }
     G.uTam.value = new T.Vector3();
     const F = new T.Frustum(), PM = new T.Matrix4(), cau = new T.Sphere(), cu = { p: new T.Vector3(1e9, 0, 0), q: new T.Quaternion(), f: 0 };
@@ -418,6 +448,15 @@
           }
           for (const [m, n] of [[k.m0, a], [k.m1, b], [k.mb, c]]) if (m) { m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true; m.mau.needsUpdate = true; } }
         }
+      },
+      // Quật cây thứ i của loài ten nghiêng góc a (0 đứng, π/2 nằm) về hướng (dx, dz).
+      nga(ten, i, a, dx, dz) {
+        const k = kieu.find((e) => e.ten === ten), c = k.ds[i];
+        Q.setFromAxisAngle(UP, c.ry).premultiply(QN.setFromAxisAngle(S3.set(dz, 0, -dx).normalize(), a));
+        M.compose(P3.set(c.x, c.y, c.z), Q, S3.set(c.s, c.sy ?? c.s, c.s)).toArray(k.D, i * 16);
+        if (chup && k.dau !== undefined && chup.aK.getX(k.dau + i)) { chup.aK.setXY(k.dau + i, 0, 0); chup.aK.needsUpdate = true; } // ảnh chụp chỉ vẽ được cây đứng nên bỏ
+        k.X[i * 5 + 3] = (k.hinh || kho.hinh[ten])[0].boundingBox.max.y * c.s * 1.2;
+        cu.f = 0;
       },
       don() { chup?.A.dispose(); chup?.B.dispose(); },
     };
@@ -446,7 +485,7 @@
       const m = vatCay(kho, "co"); m.userData.u = { uCao: { value: cao }, uO, uCoMau: { value: new T.Color(o.mau || 0xffffff) }, uCoK: { value: new T.Vector2((o.to || 0.8), o.cao || 1) } };
       const tam = new T.Mesh(h, m); tam.frustumCulled = false; tam.receiveShadow = !!muc.bong; tam.renderOrder = 1; cha.add(tam); ds.push(tam);
     }
-    return { set he(v) { for (const t of ds) t.geometry.instanceCount = Math.round((muc.co * v) / ds.length); }, don() { cao.dispose(); } };
+    return { set he(v) { for (const t of ds) t.geometry.instanceCount = Math.round((muc.co * v) / ds.length); }, set hien(v) { for (const t of ds) t.visible = v; }, don() { cao.dispose(); } };
   }
 
   // ---------- Đá tảng ----------
@@ -640,5 +679,5 @@
     };
   }
 
-  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, oChon, nap, anh, troi, napDat, vatDat, luoiDat, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hauKy, smooth };
+  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, oChon, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hauKy, smooth };
 });
