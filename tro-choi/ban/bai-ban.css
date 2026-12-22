@@ -6,11 +6,12 @@
   isolation: isolate;
   color: var(--ivory);
   padding: clamp(11px, 3vw, 18px);
-  border: clamp(4px, 1.05vw, 8px) solid #583322;
+  border: clamp(5px, 1.4vw, 14px) solid transparent;
   border-radius: 26px;
   background:
-    repeating-linear-gradient(48deg, #ffffff07 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 50% 35%, #247050, #104736 65%, #0c362b);
+    repeating-linear-gradient(48deg, #ffffff07 0 1px, transparent 1px 3px) padding-box,
+    radial-gradient(ellipse at 50% 35%, #247050, #104736 65%, #0c362b) padding-box,
+    url("anh/go-toi.webp") center / 300px border-box;
   box-shadow: 0 12px 35px #0008, inset 0 0 0 1px #b9966a, inset 0 0 20px #082619;
 }
 .cards-table .opponents {
@@ -50,8 +51,8 @@
   border-radius: 3px;
   border: 1.5px solid #fff0cb;
   background:
-    repeating-linear-gradient(45deg, transparent 0 2px, #fff3 2px 3px),
-    repeating-linear-gradient(-45deg, #214674 0 2px, #6c92aa 2px 3px);
+    repeating-linear-gradient(45deg, transparent 0 2px, #ffffff70 2px 2.7px),
+    repeating-linear-gradient(-45deg, #a3161d 0 2px, #d8646a 2px 2.7px);
   box-shadow: 0 1px 3px #0009;
 }
 .cards-table .mini-fan i:first-child { transform: rotate(-8deg); }
@@ -100,6 +101,7 @@
 }
 .cards-table .playing-card {
   position: relative;
+  isolation: isolate; /* góc số của lá này không nổi lên lá đè bên trên */
   display: block;
   width: calc(100% + var(--lap, 16px));
   min-width: 0;
@@ -114,7 +116,7 @@
   text-align: initial;
   font-family: Georgia, "Times New Roman", serif;
 }
-.cards-table .playing-card.red { color: #aa242b; }
+.cards-table .playing-card.red { color: #d0141f; }
 .cards-table .playing-card.table-card {
   width: 46px;
   height: 62px;
@@ -163,24 +165,41 @@
   font-size: clamp(9px, 2.5vw, 16px);
   line-height: .7;
 }
+.cards-table .playing-card svg { display: block; width: 1em; height: 1em; }
+.cards-table .card-suit { padding-top: 2px; }
+.cards-table .card-suit svg { width: .82em; height: .82em; }
 .cards-table .card-pip.down { transform: rotate(180deg); }
 .cards-table .card-ace {
   display: grid;
   place-items: center;
   font-size: clamp(22px, 8vw, 52px);
 }
-.cards-table .card-court { border: 1px solid #ad8954; }
-.cards-table .card-court svg { display: block; width: 100%; height: 100%; }
+/* lá J Q K: hình của Adrian Kennard (CC0) */
+.cards-table .card-court { inset: 9% 23%; border: 1px solid #5560c8; border-radius: 2px; background: #fff url("anh/bai-hinh.webp") 0 0 / 400% 300%; }
 .cards-table .table-card .card-art { font-size: 9px; }
 .cards-table .table-card .card-ace { font-size: 20px; }
-/* Lá bị lá sau đè: chỉ còn góc số, giấu hình giữa cho khỏi rối. */
-.cards-table .playing-card:not(:last-child) :is(.card-art, .card-corner.br) { visibility: hidden; }
 /* Keep generous visible strips on compact touchscreens. */
 @media (max-width: 367px) {
   .cards-table .cards-hand { --columns: 7; --lap: 12px; }
 }
 @media (min-width: 650px) and (min-height: 501px) {
   .cards-table .cards-hand { --columns: 13; }
+}
+/* màn rộng: bàn bài rộng ra, lá to như bài thật */
+@media (min-width: 960px) and (min-height: 700px) {
+  main:has(#match:not([hidden]) > .cards-table) { width: 940px; }
+  .cards-table .cards-hand { --lap: 42px; padding-top: 14px; }
+  .cards-table .playing-card { height: 146px; border-radius: 9px; }
+  .cards-table .playing-card.table-card { width: 88px; height: 124px; margin-left: -26px; border-radius: 8px; }
+  .cards-table .table-center { min-height: 168px; margin: 14px 0 18px; }
+  .cards-table .card-rank { font-size: 24px; }
+  .cards-table .card-suit { font-size: 22px; }
+  .cards-table .card-corner.tl { top: 7px; left: 7px; }
+  .cards-table .card-corner.br { bottom: 7px; right: 7px; }
+  .cards-table .card-pips { font-size: 20px; }
+  .cards-table .card-ace { font-size: 58px; }
+  .cards-table .mini-fan { min-height: 46px; }
+  .cards-table .mini-fan i { width: 30px; height: 43px; margin-left: -12px; border-radius: 4px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   /* bàn bài trải hết cột trái, 13 lá một hàng như cầm bài thật */
@@ -193,6 +212,7 @@
   .cards-table .card-rank, .cards-table .card-suit { font-size: 14px; }
   .cards-table .card-pips { font-size: 10px; }
   .cards-table .card-ace { font-size: 27px; }
+  .cards-table .playing-card:not(:last-child) .card-pips { visibility: hidden; } /* mỗi lá chỉ hở chừng 25px, chừa chỗ cho số */
 }
 @media (prefers-reduced-motion: reduce) {
   .cards-table .playing-card { transition: none; }
@@ -204,3 +224,10 @@
 .cards-table .seat { box-shadow: 0 3px 0 #0a2a20, 0 6px 10px #0006; }
 /* Lá nhỏ giữa bàn: bỏ chấm giữa cho khỏi đè lên số góc. */
 .cards-table .table-card .card-pips { visibility: hidden; }
+@media (min-width: 960px) and (min-height: 700px) {
+  .cards-table .table-card .card-pips { visibility: visible; font-size: 17px; }
+  .cards-table .table-card :is(.card-rank, .card-suit) { font-size: 20px; }
+  .cards-table .table-card .card-ace { font-size: 44px; }
+  .cards-table .table-card .card-corner.tl { top: 5px; left: 5px; }
+  .cards-table .table-card .card-corner.br { bottom: 5px; right: 5px; }
+}

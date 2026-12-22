@@ -18,7 +18,7 @@ export function cardName(value) {
   return (faceRanks[rank] || rank) + " " + suits[suit];
 }
 
-// Coordinates in a 3-column × 5-row pip field. Face cards use a mirrored monogram.
+// Coordinates in a 3-column × 5-row pip field. Lá J Q K dùng hình của Adrian Kennard (CC0).
 const pips = {
   2: [1, 13],
   3: [1, 7, 13],
@@ -31,33 +31,17 @@ const pips = {
   10: [0, 2, 3, 4, 5, 9, 10, 11, 12, 14],
 };
 
-const crowns = {
-  J: "M3 8q4-6 10-4l3 4-3 1H3zM3 8l-2 3 11-2z",
-  Q: "m4 8-1-5 4 2 2-4 2 4 4-2-1 5z",
-  K: "m3 8-1-6 4 3 3-5 3 5 4-3-1 6z",
+// Chất vẽ bằng SVG: iPhone hiện ký tự ♥ ♠ thành emoji.
+const suitPaths = {
+  "♠": "M50 4C38 26 8 42 8 64c0 14 11 22 22 22 7 0 12-3 15-7-1 8-4 13-10 17h30c-6-4-9-9-10-17 3 4 8 7 15 7 11 0 22-8 22-22C92 42 62 26 50 4z",
+  "♣": "M50 6a21 21 0 0 0-17 33 21 21 0 1 0 13 33c-1 10-4 17-11 22h30c-7-5-10-12-11-22a21 21 0 1 0 13-33A21 21 0 0 0 50 6z",
+  "♦": "M50 3C40 22 27 38 12 50c15 12 28 28 38 47 10-19 23-35 38-47C73 38 60 22 50 3z",
+  "♥": "M50 94C34 74 6 56 6 31 6 17 17 8 29 8c10 0 17 6 21 14 4-8 11-14 21-14 12 0 23 9 23 23 0 25-28 43-44 63z",
 };
-function svgNode(name, attributes) {
-  const el = document.createElementNS("http://www.w3.org/2000/svg", name);
-  for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+function suitMark(cls, suit) {
+  const el = mark(cls, "");
+  el.innerHTML = `<svg viewBox="0 0 100 100" fill="currentColor"><path d="${suitPaths[suit]}"/></svg>`;
   return el;
-}
-function courtPortrait(rank) {
-  const art = svgNode("svg", { viewBox: "0 0 18 38", preserveAspectRatio: "none", "aria-hidden": "true" });
-  for (const reverse of [false, true]) {
-    const court = svgNode("g", { transform: reverse ? "rotate(180 9 19)" : "" });
-    for (const [d, fill] of [
-      ["M0 0H18V19H0z", "#eeddb7"],
-      ["M0 16l6-3 3 4 4-4 5 3v3H0z", "currentColor"],
-      ["M3 11V7h12v6l-3 2H6z", rank === "Q" ? "#b88f52" : "#34282c"],
-      ["M6 8h6v4l-2 2H8l-2-2z", "#ffd9a8"],
-      ["M6 15l3 4 3-4-3 2z", "#e1af57"],
-      [crowns[rank], "#e0ab44"],
-      [rank === "K" ? "M6 11l3 1 3-1-1 4H8z" : "M7 10h1v1H7zM10 10h1v1h-1z", "#493336"],
-      ["M16 14l1-1 1 1-1 1zM0 17l1-1 1 1-1 1z", "#f3ca69"],
-    ]) court.append(svgNode("path", { d, fill }));
-    art.append(court);
-  }
-  return art;
 }
 
 export function cardFace(el, value) {
@@ -66,7 +50,7 @@ export function cardFace(el, value) {
   face.setAttribute("aria-hidden", "true");
   for (const corner of ["tl", "br"]) {
     const index = mark("card-corner " + corner, "");
-    index.append(mark("card-rank", rank), mark("card-suit", suit));
+    index.append(mark("card-rank", rank), suitMark("card-suit", suit));
     face.append(index);
   }
 
@@ -74,17 +58,17 @@ export function cardFace(el, value) {
   if (pips[rank]) {
     art.classList.add("card-pips");
     for (const point of pips[rank]) {
-      const pip = mark("card-pip", suit);
+      const pip = suitMark("card-pip", suit);
       pip.style.gridArea = `${1 + Math.floor(point / 3)} / ${1 + point % 3}`;
       if (point > 8) pip.classList.add("down");
       art.append(pip);
     }
   } else if (rank === "A") {
     art.classList.add("card-ace");
-    art.textContent = suit;
+    art.append(suitMark("card-pip", suit));
   } else {
     art.classList.add("card-court");
-    art.append(courtPortrait(rank));
+    art.style.backgroundPosition = `${"♠♣♦♥".indexOf(suit) * (100 / 3)}% ${"JQK".indexOf(rank) * 50}%`; // anh/bai-hinh.webp: 4 cột chất, 3 hàng J Q K
   }
   face.append(art);
   el.append(face);

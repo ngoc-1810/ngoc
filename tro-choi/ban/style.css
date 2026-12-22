@@ -151,23 +151,24 @@ summary {
   color: #c97b10;
 }
 .vua {
-  padding: clamp(5px, 1.55vw, 12px);
-  background: linear-gradient(155deg, #8f6443, #4a2d1d 68%, #765031);
-  box-shadow: 0 13px 26px #0008, inset 0 0 0 1px #e6b98388, inset 0 0 0 3px #53321d;
+  padding: clamp(6px, 1.7vw, 14px);
+  background: linear-gradient(#0002, #0004), url("anh/go-toi.webp") center / 256px;
+  box-shadow: 0 13px 26px #0008, inset 0 0 0 1px #e6b98366, inset 0 0 0 3px #2c170c;
 }
-.vua .tile { background: #efdcb7; }
-.vua .tile.dark { background: #a97650; }
-.vua .tile.last { outline: 2px solid #2f6255; outline-offset: -3px; }
+/* mỗi ô lấy một mảnh gỗ khác nhau, khỏi thấy vân lặp lại */
+.vua .tile { background: #efdcb7 url("anh/go-sang.webp") var(--vx, 0%) var(--vy, 0%) / 520%; }
+.vua .tile.dark { background-image: linear-gradient(#a9764c55, #a9764c55), url("anh/go-toi.webp"); background-size: auto, 460%; background-position: 0 0, var(--vx, 0%) var(--vy, 0%); }
+:is(.vua, .tuong, .thu) .tile:nth-child(3n) { --vx: 38%; --vy: 71%; }
+:is(.vua, .tuong, .thu) .tile:nth-child(5n + 1) { --vx: 83%; --vy: 22%; }
+:is(.vua, .tuong, .thu) .tile:nth-child(7n + 2) { --vx: 14%; --vy: 47%; }
+:is(.vua, .tuong, .thu) .tile:nth-child(11n + 4) { --vx: 61%; --vy: 93%; }
+.vua .tile.last { box-shadow: inset 0 0 0 100px #f6d64a66; outline: 0; }
 .vua .tile.chosen { background: #f3cc76 !important; }
+/* quân cao hơn ô một chút như nhìn bàn cờ thật từ trên xuống */
 .chess-piece {
-  display: block; width: 91%; height: 91%; pointer-events: none;
-  fill: #fff6df; stroke: #35261e; stroke-width: 1.6;
-  stroke-linecap: round; stroke-linejoin: round;
-  filter: drop-shadow(0 1px 1px #34201470);
+  display: block; width: 114%; aspect-ratio: 1; margin: -15% -7% 0; pointer-events: none;
+  background: url("anh/quan-vua.webp") 0 0 / 600% 200%;
 }
-.chess-piece.chess-black { fill: #20272e; stroke: #fff0d2; }
-.chess-detail { fill: none; stroke: #785f4e; stroke-width: 1.8; }
-.chess-black .chess-detail { stroke: #b4b4a6; }
 .coord-rank,
 .coord-file {
   position: absolute;
@@ -190,23 +191,23 @@ summary {
 }
 .tuong {
   --paper: #ebc182;
-  background: url("ban-co-tuong.svg") center / 100% 100% no-repeat content-box,
-    repeating-linear-gradient(6deg, #9e5f2a0e 0 1px, transparent 1px 12px),
-    linear-gradient(150deg, #f4d29c, var(--paper) 56%, #dca66b);
-  border: 1px solid #a66a3a;
-  box-shadow: 0 12px 24px #0008, inset 0 0 0 2px #fff0bd88, inset 0 0 0 4px #9f623e77;
+  background: url("ban-co-tuong.svg") center / 100% 100% no-repeat content-box, url("anh/go-sang.webp") center / 420px;
+  border: clamp(5px, 1.2vw, 9px) solid transparent;
+  border-image: url("anh/go-toi.webp") 60 / 1 / 0 round;
+  box-shadow: 0 12px 24px #0008, inset 0 0 0 1px #5b3215, inset 0 2px 9px #5b321577;
 }
 .tuong .tile { background: transparent; }
 .tuong .coral { color: #9b1d18; }
 .tuong .blue { color: #25282b; }
 .tuong .piece-glyph {
-  width: 83%; height: 83%; display: grid; place-items: center;
-  border-radius: 50%; font: 750 6.1cqw/1 "Noto Serif CJK SC", "Songti SC", "PingFang SC", SimSun, serif;
-  background: radial-gradient(circle at 36% 28%, #fff3cf 8%, #ebc18a 80%, #bf864e);
-  border: 1px solid #925e37;
-  box-shadow: 0 2px 3px #321a14a0, inset 0 0 0 2px #fff1beaa, inset 0 0 0 3.5px currentColor;
+  width: 90%; height: 90%; display: grid; place-items: center;
+  position: relative; font: 750 6cqw/1 "Noto Serif CJK SC", "Songti SC", "PingFang SC", SimSun, serif;
+  background: url("anh/quan-go.webp") center / 100%;
+  filter: drop-shadow(1.5px 3px 2px #3a1c08b0);
+  text-shadow: 0 1px 0 #fff9, 0 -.5px 0 #0004; /* chữ khắc */
   pointer-events: none;
 }
+.tuong .piece-glyph::after { content: ""; position: absolute; inset: 14.5%; border: max(1px, .22cqw) solid currentColor; border-radius: 50%; }
 .tuong .tile.chosen { background: #ffdd7566 !important; outline: 2px solid #8c491f; outline-offset: -3px; }
 .tuong .tile.last { outline: 2px solid #4b7658; outline-offset: -4px; }
 .last {
@@ -588,7 +589,7 @@ summary {
 }
 /* Chiều sâu chung cho bàn cờ lưới: quân đứng nổi, bàn có độ dày. */
 .grid { box-shadow: 0 7px 0 #00000055, 0 18px 28px #000a; }
-.grid .tile > :is(.chess-piece, .piece-glyph) { filter: drop-shadow(0 3px 2px #0008); }
+.grid .tile > .chess-piece { filter: drop-shadow(0 0 .7px #241205) drop-shadow(2px 3px 2px #0009); }
 :is(#mute, #music) { min-width: 40px; min-height: 36px; padding: 2px 8px; background: transparent; border: 1px solid #edc67955; border-radius: 8px; color: inherit; font-size: 18px; }
 #opts { display: contents; }
 #clock { display: flex; justify-content: center; gap: 12px; margin: 4px 0 8px; font: 600 1.05rem/1 ui-monospace, monospace; }
@@ -605,22 +606,28 @@ summary {
 @keyframes nhap-nhay { to { box-shadow: inset 0 0 0 4px #ffb300, 0 0 4px #ffb300; } }
 /* Nút ẩn góc dưới phải (bấm 20 lần bật AI VIP) */
 #bi-mat { position: fixed; right: 0; bottom: 0; width: 56px; height: 56px; padding: 0; border: 0; background: transparent; opacity: 0; z-index: 50; }
-.piece-glyph.liet { filter: grayscale(.85) brightness(.9); opacity: .75; }
+.tuong .piece-glyph.liet { filter: grayscale(.85) brightness(.9); opacity: .75; }
 
 /* Ô ăn quan: bàn gỗ, 2 ô quan hình bán nguyệt ở hai đầu */
-#board.oaq { display: grid; grid-template-columns: 1.3fr repeat(5, 1fr) 1.3fr; grid-template-rows: 1fr 1fr auto; gap: 6px; width: min(100%, 40rem); margin: 0 auto; padding: 12px; border-radius: 22px; background: linear-gradient(160deg, #c98a4b, #8a5426); box-shadow: 0 12px 30px rgb(0 0 0 / .3), inset 0 2px 0 rgb(255 255 255 / .25); }
-.oaq button { position: relative; display: grid; place-items: center; min-height: 4.5rem; padding: 4px; border: 0; border-radius: 12px; background: radial-gradient(circle at 50% 35%, #f3d2a2, #d9a66a); box-shadow: inset 0 3px 8px rgb(80 40 10 / .45); cursor: default; color: #3b2108; }
+#board.oaq { display: grid; grid-template-columns: 1.3fr repeat(5, 1fr) 1.3fr; grid-template-rows: 1fr 1fr auto; gap: 6px; width: min(100%, 40rem); margin: 0 auto; padding: 12px; border-radius: 22px; background: linear-gradient(#ffffff1f, #0002), url("anh/go-toi.webp") center / 320px; box-shadow: 0 7px 0 #2b160b, 0 18px 30px rgb(0 0 0 / .45), inset 0 2px 0 rgb(255 255 255 / .25); }
+.oaq button { position: relative; display: grid; place-items: center; min-height: 4.5rem; padding: 4px; border: 0; border-radius: 12px; background: radial-gradient(ellipse at 50% 70%, #fff4 0, transparent 60%), url("anh/go-sang.webp") center / 300px; box-shadow: inset 0 7px 12px rgb(58 26 5 / .75), inset 0 -2px 3px #fff6; cursor: default; color: #3b2108; }
 .oaq .o-quan { grid-row: 1 / span 2; }
 .oaq .o-quan.trai { grid-column: 1; border-radius: 999px 12px 12px 999px; }
 .oaq .o-quan.phai { grid-column: 7; border-radius: 12px 999px 999px 12px; }
 .oaq .o-dan.duoi { grid-row: 2; }
 .oaq .co-the { cursor: pointer; outline: 2px dashed rgb(255 255 255 / .6); outline-offset: -4px; }
-.oaq .chon { outline: 3px solid #ffd84a; outline-offset: -3px; background: radial-gradient(circle at 50% 35%, #fff0c8, #f0c27a); }
-.oaq .last { box-shadow: inset 0 3px 8px rgb(80 40 10 / .45), 0 0 0 3px #7fd3ff; }
-.soi { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 3.6rem; }
-.soi i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8d9aa6 70%); box-shadow: 0 1px 1px rgb(0 0 0 / .4); }
-.quan-to { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d0, #c9871f 70%); box-shadow: 0 2px 4px rgb(0 0 0 / .45); }
-.oaq .dem { position: absolute; right: 6px; bottom: 3px; font-size: .7rem; font-weight: 700; opacity: .75; }
+.oaq .chon { outline: 3px solid #ffd84a; outline-offset: -3px; filter: brightness(1.15); }
+.oaq .last { box-shadow: inset 0 7px 12px rgb(58 26 5 / .75), 0 0 0 3px #7fd3ff; }
+.soi { display: flex; flex-wrap: wrap; justify-content: center; max-width: 4.4rem; }
+.soi i, .quan-to { background: url("anh/soi.webp") 0 0 / 600% 100%; filter: drop-shadow(1px 2px 1px rgb(40 18 4 / .7)); }
+.soi i { width: clamp(15px, 4.1vw, 21px); aspect-ratio: 1; margin: -1.5px -1px; }
+.soi i:nth-child(4n + 2) { background-position-x: 20%; rotate: 50deg; }
+.soi i:nth-child(5n + 3) { background-position-x: 40%; rotate: -30deg; }
+.soi i:nth-child(3n + 4) { background-position-x: 60%; rotate: 95deg; }
+.soi i:nth-child(7n + 5) { background-position-x: 80%; rotate: 20deg; }
+.quan-to { width: clamp(2.2rem, 9vw, 3rem); aspect-ratio: 1; background-position-x: 100%; }
+.oaq .dem { position: absolute; z-index: 1; right: 6px; bottom: 3px; font-size: .7rem; font-weight: 700; opacity: .75; }
+.oaq .o-quan .dem { inset: 14% 0 auto; }
 .oaq-diem { grid-column: 1 / -1; margin: 4px 0 0; text-align: center; color: #fff; font-weight: 700; }
 
 /* Cờ caro: khung gỗ, giấy kẻ ô, quân vẽ nét bút; hàng thắng sáng lên */
@@ -628,7 +635,7 @@ summary {
   display: grid; grid-template-columns: repeat(var(--n), 1fr);
   width: min(100%, 36rem); aspect-ratio: 1; margin: 0 auto; padding: 10px;
   border-radius: 18px;
-  background: linear-gradient(#fffdf5, #fffdf5) padding-box, linear-gradient(145deg, #d9a35f, #8a5426) border-box;
+  background: linear-gradient(#fffdf5, #fffdf5) padding-box, url("anh/go-toi.webp") center / 256px border-box;
   border: 10px solid transparent;
   box-shadow: 0 16px 36px rgb(0 0 0 / .35), inset 0 0 18px rgb(190 150 80 / .18);
 }

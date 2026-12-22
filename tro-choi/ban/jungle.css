@@ -2,30 +2,31 @@
 .grid.thu {
   padding: 6px;
   border: 2px solid #a77b4e;
-  background: linear-gradient(155deg, #72543a, #38291e 50%, #5c3d26);
+  background: url("anh/go-toi.webp") center / 256px;
   box-shadow: 0 14px 32px #001611b5, inset 0 0 0 1px #e8b87a80;
 }
 .thu .tile {
   isolation: isolate;
   /* ô hơi nổi: sáng mép trên, tối mép dưới */
-  background: linear-gradient(138deg, #b9bc83, #a2ad73);
+  background: url("anh/co.webp") var(--vx, 0) var(--vy, 0) / 260%;
   box-shadow: inset 0 0 0 1px #3c51273a, inset 0 2px 0 #fff3, inset 0 -3px 0 #0002;
 }
 .thu .tile.dark {
-  background: linear-gradient(138deg, #a4af75, #8d9a63);
+  background-image: linear-gradient(#1b3a0a30, #1b3a0a30), url("anh/co.webp");
+  background-size: auto, 260%;
 }
 /* One continuous stream across each channel, with bank lines only at its edges. */
 .thu .tile.jungle-water {
-  background: repeating-linear-gradient(0deg, #6b9c9f 0 1px, #559195 1px 4px, #50888d 4px 7px);
-  box-shadow: inset 0 0 0 1px #2259572b;
+  background: url("anh/nuoc.webp") 0 0 / 100%; /* ảnh lặp khít nên cả khúc sông liền nhau */
+  box-shadow: none;
 }
 .thu .jungle-water-left { border-left: 2px solid #2d6260; }
 .thu .jungle-water-right { border-right: 2px solid #2d6260; }
 
 .thu .jungle-upper { --terrain-ink: #18445b; }
 .thu .jungle-lower { --terrain-ink: #702a24; }
-.thu .tile.jungle-trap { background: #cbb37e; }
-.thu .tile.jungle-den { background: #8b744e; }
+.thu .tile.jungle-trap { background: url("anh/go-sang.webp") var(--vx, 0) var(--vy, 0) / 300%; }
+.thu .tile.jungle-den { background: url("anh/go-toi.webp") 0 0 / 260%; }
 .thu :is(.jungle-trap,.jungle-den)::before {
   position: absolute;
   content: "";
