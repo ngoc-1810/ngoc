@@ -138,7 +138,7 @@ const hangTai = item => el("a", { className: "row row-tai", href: diaChi(item) }
 
 // Mục kiểu "link": bấm là mở thẳng link (Telegram) ở thẻ mới, không qua trang chi tiết.
 const hangLink = item => el("a", { className: "row", href: item.link, target: "_blank", rel: "noopener" },
-  el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan || "Telegram")),
+  el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan)),
   bieuTuong("M7 17L17 7M9 7h8v8"));
 
 const meo = item => el("a", { className: "row", href: diaChi(item) },
