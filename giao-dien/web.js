@@ -282,8 +282,9 @@ function moChiTiet() {
   if (item.cachLam) chu.append(el("h3", {}, "Cách làm"), cacBuoc(item));
   // Xem thêm: món khác cùng mục, cùng thể loại game đứng trước.
   const khac = muc.danhSach.filter(x => x !== item).sort((a, b) => (b.nhomGame === item.nhomGame) - (a.nhomGame === item.nhomGame)).slice(0, 6);
-  if (khac.length) chu.append(el("h3", {}, "Xem thêm"),
-    el("div", { className: "moi-hang" }, ...khac.map(x => el("a", { href: diaChi(x) }, anhBia(x), el("b", {}, x.ten)))));
+  if (khac.length) chu.append(el("h3", {}, "Xem thêm"), khac.some(x => x.anh)
+    ? el("div", { className: "moi-hang" }, ...khac.map(x => el("a", { href: diaChi(x) }, anhBia(x), el("b", {}, x.ten))))
+    : el("div", { className: "rows" }, ...khac.map(meo)));
 
   const dau = item.kieu === "meo" || item.kieu === "tai" ? [] : [anhBia(item)];
   $("chi-tiet-muc").textContent = muc ? muc.ten : "";
@@ -373,6 +374,12 @@ if (typeof WEB === "undefined") {
     if (matchMedia("(hover: hover)").matches) theoChuot();
     hienDan();
     $("tim").addEventListener("input", hienThi);
+    // Phím "/" nhảy vào ô tìm (khi không gõ ở ô khác).
+    addEventListener("keydown", e => {
+      if (e.key !== "/" || e.target.closest("input, textarea") || !$("chi-tiet-trang").hidden) return;
+      e.preventDefault();
+      $("tim").focus();
+    });
     $("tim").addEventListener("input", () => $("trang").scrollIntoView(), { once: true });
     addEventListener("hashchange", moChiTiet);
     moChiTiet();
