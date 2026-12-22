@@ -29,11 +29,11 @@ export function moNhaDat(kieu, ve) {
 export function capNhat(ve) {
   if (!hop || (!hop.open && ve !== dangVe)) return;
   dangVe = ve;
-  if (!ve.canPlay || ve.s.buy || ve.s.hoi || ve.s.win !== null) return hop.open && hop.close();
+  if (!ve.canPlay || ve.s.buy || ve.s.hoi || ve.s.gia || (ve.s.ket && che === "doi") || ve.s.win !== null) return hop.open && hop.close();
   hop.className = "map-" + ve.s.map;
   const cuon = hop.lastElementChild.scrollTop;
   hop.lastElementChild.replaceChildren();
-  hop.querySelector("#nd-ten").textContent = che === "doi" ? "Đổi đất" : "Nhà đất của bạn · $" + ve.s.money[ve.me];
+  hop.querySelector("#nd-ten").textContent = che === "doi" ? "Đổi đất" : (ve.s.ket ? "Còn thiếu $" + -ve.s.money[ve.me] : "Nhà đất của bạn · $" + ve.s.money[ve.me]);
   (che === "doi" ? veDoi : veDat)(hop.lastElementChild, ve);
   hop.lastElementChild.scrollTop = cuon;
 }
@@ -43,7 +43,7 @@ const cua = (s, p) => SQUARES.flatMap((_, i) => (s.owner[i] === p ? [i] : []));
 function veDat(than, { s, me, list, send }) {
   const ds = cua(s, me);
   if (!ds.length) return than.append(el("p", "", "Bạn chưa có đất. Dừng ở ô chưa có chủ để mua."));
-  than.append(el("p", "", "Đủ nhóm cùng màu thì xây nhà. Cầm đất lấy nửa giá, đất cầm không thu tiền, chuộc lại thêm 10%."));
+  than.append(el("p", "", s.ket ? "Bán nhà hoặc cầm đất tới khi hết thiếu. Đất cầm không thu tiền, chuộc lại thêm 10%." : "Đủ nhóm cùng màu thì xây nhà. Cầm đất lấy nửa giá, đất cầm không thu tiền, chuộc lại thêm 10%."));
   const di = (a, i) => { const k = list.findIndex((m) => m[0] === a && m[1] === i); return k < 0 ? null : () => send(k); };
   for (const i of ds) {
     const h = el("div", "nd-dong-dat" + (s.cam?.[i] ? " cam" : "")), chu = el("div", "nd-chu"), n = s.houses[i];

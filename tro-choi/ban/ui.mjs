@@ -46,7 +46,7 @@ const OPT_TEXT = {
   trang: ["Tới trắng", "Có", "Không"], thoi: ["Thối heo", "Có", "Không"],
   ba: ["Về bằng 3♠", "Được", "Phạt 2 điểm"],
   ra: ["Ra quân khi tung", "1 hoặc 6", "Chỉ 6"], da: ["Đá ngựa", "Có", "Không"],
-  tien: ["Tiền đầu ván", "1.500", "1.000", "2.000", "3.000"], luot: ["Số lượt mỗi người", "40", "20", "60"],
+  tien: ["Tiền đầu ván", "1.500", "1.000", "2.000", "3.000"], luot: ["Số lượt mỗi người", "40", "20", "60"], gia: ["Bỏ mua thì đấu giá", "Có", "Không"],
   liet: ["Liệt tốt", "Có", "Không"],
   non: ["Quan non", "Có", "Không"],
   chan: ["Bị chặn 2 đầu", "Không thắng", "Vẫn thắng"],
@@ -83,11 +83,17 @@ for (const [k, vals] of Object.entries(OPTIONS[kind] || {})) {
 const chosenOpt = () => Object.fromEntries([...optBox.querySelectorAll("select[data-opt]")].map((x) => [x.dataset.opt, x.value]));
 $("o-elo").hidden = !isElo;
 $("o-difficulty").hidden = isElo;
+// Ai đi trước khi đấu máy (trò hai người).
+const TRUOC_KEY = "ban.di-truoc." + kind;
+$("o-truoc").hidden = canMulti;
+try { $("di-truoc").value = localStorage.getItem(TRUOC_KEY) || "toi"; } catch {}
+$("di-truoc").onchange = () => { try { localStorage.setItem(TRUOC_KEY, $("di-truoc").value); } catch {} };
+const benMinh = (truoc) => (canMulti ? 0 : { may: 1, luot: truoc == null ? 0 : 1 - truoc }[$("di-truoc").value] ?? 0);
 for (const sel of optBox.querySelectorAll("select")) Sanh.nut(sel);
 optBox.classList.toggle("nhieu", optBox.querySelectorAll(".s-muc:not([hidden])").length > 3);
 const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
 // Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
-const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] } };
+const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 12] } };
 NGHI.tuong = NGHI.vua;
 $("rules").textContent = $("hd-luat").textContent =
   {
@@ -97,7 +103,7 @@ $("rules").textContent = $("hd-luat").textContent =
     thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
     bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Ván đầu ai có lá thấp nhất đánh trước và phải đánh kèm lá đó. Đánh lẻ, đôi, ba, tứ quý, sảnh từ 3 lá hoặc đôi thông (không dùng heo trong dây). Đánh cùng kiểu lớn hơn, hoặc bỏ lượt: đã bỏ thì ra khỏi vòng đó. Khi mọi người khác đều bỏ, người đánh cuối mở vòng mới. Ba đôi thông chặt một heo, tứ quý chặt đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý; bị chặt thì mất điểm heo (đen 1, đỏ 2) cho người chặt. Đánh tiếp tới khi xếp hạng hết: 4 người nhất +3, nhì +1, ba −1, bét −3 (3 người +2, 0, −2; 2 người +1, −1). Người bét còn heo trên tay bị thối heo. Tới trắng ngay khi chia: sảnh rồng, tứ quý heo, sáu đôi, năm đôi thông. Điểm cộng dồn khi bấm Chơi lại.",
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
-    dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Bấm Nhà đất để xây, bán nhà nửa giá, cầm đất lấy nửa giá (đất cầm không thu tiền, chuộc lại thêm 10%). Bấm Đổi đất để hỏi đổi hoặc mua đất của người khác, mỗi lượt một lần. Hết tiền thì tự bán nhà rồi cầm đất, vẫn âm là phá sản, đất về tay chủ nợ. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
+    dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Không mua thì đất đem đấu giá (tắt được ở menu): mọi người lần lượt trả giá, ai trả cao nhất được đất. Bấm Nhà đất để xây, bán nhà nửa giá, cầm đất lấy nửa giá (đất cầm không thu tiền, chuộc lại thêm 10%). Bấm Đổi đất để hỏi đổi hoặc mua đất của người khác, mỗi lượt một lần. Thiếu tiền thì tự chọn bán nhà, cầm đất hoặc để máy chọn; bán hết vẫn âm là phá sản, đất về tay chủ nợ. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
     caro: "Chọn bàn 15×15, 10×10 hoặc 3×3 ở menu. X đi trước. Hai bên lần lượt đặt quân vào ô trống. Ai có 5 quân (bàn 3×3: 3 quân) liền hàng ngang, dọc hoặc chéo trước thì thắng. Luật chặn 2 đầu (chọn ở menu): hàng 5 mà cả hai đầu đều bị quân đối thủ chặn thì không tính thắng. Kín bàn thì hòa.",
     oaq: "Mỗi bên có 5 ô dân (5 sỏi mỗi ô), hai đầu là 2 ô quan (mỗi quan 10 điểm). Tới lượt, chọn một ô dân bên mình còn sỏi và chọn chiều rải: bốc hết sỏi, rải mỗi ô một viên. Rải xong, ô kế tiếp còn sỏi thì bốc rải tiếp; nếu đó là ô quan thì mất lượt. Ô kế tiếp trống mà ô sau nó có sỏi thì ăn hết ô đó, cứ cách một ô trống lại ăn tiếp. Hết dân bên mình thì lấy 5 sỏi đã ăn rải lại (thiếu thì vay). Luật Quan non (bật tắt ở menu): ô quan chưa đủ 5 dân thì chưa được ăn. Hai ô quan hết sạch, hoặc thế bàn lặp lại sau khi mất cả hai quan, thì dừng: dân còn bên nào thuộc bên đó, nhiều điểm hơn thắng.",
   }[kind] + " Ván dài tới 500 thao tác được tính hòa.";
@@ -185,7 +191,7 @@ function readSave() {
 }
 function storeSave() {
   if (the) return; // giải cờ thế không đè lên ván đang lưu
-  memorySave = s.win === null ? JSON.stringify({ state:s, level:botLevel() }) : "null";
+  memorySave = s.win === null ? JSON.stringify({ state:s, level:botLevel(), me }) : "null";
   try {
     if (s.win !== null) localStorage.removeItem(saveKey);
     else localStorage.setItem(saveKey, memorySave);
@@ -218,7 +224,7 @@ $("solo").onclick = () => {
   xoayNgang();
   history = [];
   s = start(kind, chosenCount(), $("map").value, chosenOpt());
-  me = 0;
+  me = benMinh();
   ready = true;
   render();
 };
@@ -269,7 +275,7 @@ $("resume").onclick = () => {
   $("count").veNut();
   history = [];
   s = v.state;
-  me = 0;
+  me = !canMulti && v.me === 1 ? 1 : 0;
   ready = true;
   render();
 };
@@ -555,6 +561,7 @@ function choiLai() {
   history = [];
   clockSide = null;
   s = start(kind, s.count, s.map, s.opt);
+  me = benMinh(me);
   if (tally && kind === "bai") s.tally = s.tally.map((v, k) => v + tally[k]); // điểm cộng dồn qua các ván
   render();
 }

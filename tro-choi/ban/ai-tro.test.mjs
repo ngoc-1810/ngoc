@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { start, moves, play, bot } from "./rules.mjs";
-import { caroAI, oaqAI, boBai, tienLenAI } from "./ai-tro.mjs";
+import { caroAI, oaqAI, boBai, tienLenAI, thuAI } from "./ai-tro.mjs";
 import { playOAQ } from "./o-an-quan.mjs";
 
 const caro = (x, o, turn = 0, opt = {}) => { const s = start("caro", 2, null, { co: "15", chan: "0", ...opt }); x.forEach((i) => (s.cells[i] = 1)); o.forEach((i) => (s.cells[i] = -1)); s.turn = turn; return s; };
@@ -60,4 +60,16 @@ test("ô ăn quan: quan non chưa đủ 5 dân thì không ăn được, đủ t
   assert.match(choi(4, 5).note, /Quan non/);
   assert.equal(choi(5, 5).score[0], 15);
   assert.equal(choi(4, 0).score[0], 14);
+});
+test("cờ thú: vào hang ngay khi được, máy sâu thắng máy cũ", () => {
+  const s = start("thu");
+  s.board = s.board.map(() => 0); s.board[10] = 8; s.board[62] = -7;
+  assert.equal(moves(s)[thuAI(s, moves(s), 100, 3).index][1], 3);
+  let hon = 0;
+  for (let g = 0; g < 4; g++) {
+    const t = start("thu");
+    while (t.win === null) { const L = moves(t); play(t, L[t.turn === g % 2 ? thuAI(t, L, 400, 3).index : bot(L, 1400)]); }
+    hon += t.win === 2 ? 0 : t.win === g % 2 ? 1 : -1;
+  }
+  assert.ok(hon >= 2, "hơn " + hon);
 });

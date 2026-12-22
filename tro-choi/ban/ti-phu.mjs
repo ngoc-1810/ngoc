@@ -145,8 +145,46 @@ function loiHoi(s) {
   if (tot) tot[2] = 3;
   return a;
 }
+// ---- Đấu giá: đất không ai mua thì mọi người lần lượt trả giá, còn một người thì người đó lấy. ----
+const BUOC_GIA = [10, 50, 100];
+const loiThem = (s, p, i) => { const sau = s.owner.slice(); sau[i] = p; return giaTri(s, p, sau) - giaTri(s, p, s.owner); };
+function giaMoves(s, p) {
+  const { dat, cao } = s.gia, tran = Math.min(loiThem(s, p, dat), s.money[p] - 80);
+  const a = BUOC_GIA.filter((b) => cao + b <= s.money[p]).map((b) => ["tra", cao + b, cao + b <= tran * (b > 10 ? 0.7 : 1) ? 3 + b / 25 : -50]);
+  return [...a, ["thoi", null, 0]];
+}
+function moGia(s, p, dat) {
+  const n = s.count, con = Array.from({ length: n }, (_, k) => (p + 1 + k) % n).filter((k) => !s.out[k] && s.money[k] >= BUOC_GIA[0]);
+  if (!con.length) return -1;
+  s.gia = { dat, cao: 0, ai: -1, con, ve: p };
+  s.note += " · Đấu giá " + nameOf(s, dat);
+  return con[0];
+}
+// Trả về người trả giá kế tiếp, −1 khi đã xong.
+function traGia(s, p, tien) {
+  const g = s.gia, k = g.con.indexOf(p);
+  if (tien) { g.cao = tien; g.ai = p; s.note = "Người " + (p + 1) + " trả " + tien; }
+  else { g.con = g.con.filter((x) => x !== p); s.note = "Người " + (p + 1) + " thôi trả giá"; }
+  if (g.con.length > 1 || (g.con.length && g.ai < 0)) return g.con[(tien ? k + 1 : k) % g.con.length];
+  if (g.ai >= 0) { s.owner[g.dat] = g.ai; s.money[g.ai] -= g.cao; s.note += " · Người " + (g.ai + 1) + " được " + nameOf(s, g.dat) + " giá " + g.cao; }
+  else s.note += " · Không ai mua " + nameOf(s, g.dat);
+  return -1;
+}
+// Bán nhà, cầm đất gom được tối đa bao nhiêu.
+const gomDuoc = (s, p) => s.owner.reduce((n, o, i) => n + (o === p ? s.houses[i] * houseCost(i) / 2 + (s.cam[i] ? 0 : tienCam(i, s)) : 0), 0);
+function banCam(s, p) {
+  const a = [];
+  for (let i = 0; i < 40; i++) {
+    if (s.owner[i] !== p) continue;
+    if (!s.cam?.[i] && trong(s, i)) a.push(["cam", i, -50]);
+    if (s.houses[i] && s.houses[i] >= Math.max(...gop(i).map((j) => s.houses[j]))) a.push(["ban", i, -50]);
+  }
+  return a;
+}
 export function datMoves(s) {
   const p = s.turn, cash = s.money[p];
+  if (s.gia) return giaMoves(s, p);
+  if (s.ket) return [["tu-dong", null, 3], ...banCam(s, p)];
   if (s.hoi) {
     const { tu, lay, dua, bu } = s.hoi, loi = loiDoi(s, tu, lay, dua, bu, p);
     return [["dong-y", null, loi > 0 ? 3 : -50], ["tu-choi", null, 0]];
@@ -163,14 +201,8 @@ export function datMoves(s) {
   if (s.jail[p] && s.free?.[p]) a.push(["free", null, late ? -1 : 2]);
   if (s.jail[p] && cash >= BAIL) a.push(["bail", null, late ? -0.5 : 1]);
   for (let i = 0; i < 40; i++) if (canBuild(s, p, i)) a.push(["build", i, cash - houseCost(i) >= 200 ? 1.5 + (s.houses[i] === 2 ? 0.5 : 0) : -1]);
-  for (let i = 0; i < 40; i++) {
-    if (s.owner[i] !== p) continue;
-    const g = gop(i);
-    if (s.cam?.[i]) { if (cash >= tienChuoc(i, s)) a.push(["chuoc", i, cash - tienChuoc(i, s) >= 250 ? 1.4 : -50]); }
-    else if (trong(s, i)) a.push(["cam", i, -50]);
-    if (s.houses[i] && s.houses[i] >= Math.max(...g.map((j) => s.houses[j]))) a.push(["ban", i, -50]);
-  }
-  a.push(...loiHoi(s));
+  for (let i = 0; i < 40; i++) if (s.owner[i] === p && s.cam?.[i] && cash >= tienChuoc(i, s)) a.push(["chuoc", i, cash - tienChuoc(i, s) >= 250 ? 1.4 : -50]);
+  a.push(...banCam(s, p), ...loiHoi(s));
   return a;
 }
 const worth = (s, k) => s.money[k] + s.owner.reduce((n, o, i) => n + (o === k ? price(i, s) * (s.cam?.[i] ? 0.5 : 1) + s.houses[i] * houseCost(i) : 0), 0);
@@ -223,7 +255,7 @@ function land(s, p, rand, sum) {
   }
   if (!buyable(i)) return;
   const o = s.owner[i];
-  if (o === -1) { if (s.money[p] >= price(i, s)) s.buy = true; return; }
+  if (o === -1) { if (s.money[p] >= price(i, s)) s.buy = true; else if (s.opt?.gia === "1") s.cho = i; return; }
   if (o !== p) { const r = mul === "station" ? 2 * rent(s, i, sum) : mul === "util" ? 10 * sum : rent(s, i, sum); pay(s, p, r, o); s.note += " · trả " + r; }
 }
 // Hết tiền: bán nhà nửa giá, rồi cầm đất; vẫn âm thì phá sản, đất và tiền còn lại về chủ nợ (nợ ngân hàng thì trả ngân hàng).
@@ -248,9 +280,16 @@ export function playDat(s, [a, b, , dua, bu], rand, nextTurn) {
   s.card = "";
   s.cam ||= SQUARES.map(() => 0); // ván lưu trước khi có luật cầm đất
   s.nghi ||= s.money.map(() => -99);
-  if (a === "cam") { s.cam[b] = 1; s.money[p] += tienCam(b, s); s.note = "Cầm " + nameOf(s, b) + " lấy " + tienCam(b, s); return p; }
+  if (a === "cam") { s.cam[b] = 1; s.money[p] += tienCam(b, s); s.note = "Cầm " + nameOf(s, b) + " lấy " + tienCam(b, s); return traNo(s, p, nextTurn, count); }
   if (a === "chuoc") { s.cam[b] = 0; pay(s, p, tienChuoc(b, s)); s.note = "Chuộc " + nameOf(s, b) + " −" + tienChuoc(b, s); return p; }
-  if (a === "ban") { s.houses[b]--; s.money[p] += houseCost(b) / 2; s.note = "Bán nhà ở " + nameOf(s, b) + " +" + houseCost(b) / 2; return p; }
+  if (a === "ban") { s.houses[b]--; s.money[p] += houseCost(b) / 2; s.note = "Bán nhà ở " + nameOf(s, b) + " +" + houseCost(b) / 2; return traNo(s, p, nextTurn, count); }
+  if (a === "tu-dong") { s.ket = false; s.note = "Tự bán để trả nợ"; settle(s, p); return end(s, p, nextTurn, count); }
+  if (a === "tra" || a === "thoi") {
+    const ke = traGia(s, p, a === "tra" ? b : 0), ve = s.gia.ve;
+    if (ke >= 0) return ke;
+    s.gia = null;
+    return end(s, ve, nextTurn, count);
+  }
   if (a === "doi") {
     s.hoi = { tu: p, lay: b, dua, bu };
     s.daHoi = true;
@@ -279,6 +318,7 @@ export function playDat(s, [a, b, , dua, bu], rand, nextTurn) {
   if (a === "buy" || a === "pass") {
     s.buy = false;
     if (a === "buy") { s.owner[s.pos[p]] = p; pay(s, p, price(s.pos[p], s)); s.note += " · Đã mua"; }
+    else if (s.opt?.gia === "1") { const ke = moGia(s, p, s.pos[p]); if (ke >= 0) return ke; }
   } else {
     const d1 = rand(6) + 1, d2 = rand(6) + 1, sum = d1 + d2, double = d1 === d2 || d1 * d2 === 6 && sum === 7; // luật cờ tỷ phú Việt: đôi hoặc 1-6 được đi tiếp
     s.dice = [d1, d2];
@@ -297,10 +337,19 @@ export function playDat(s, [a, b, , dua, bu], rand, nextTurn) {
     s.pos[p] = to;
     land(s, p, rand, sum);
     if (s.buy) return p;
+    if (s.cho != null) { const i = s.cho; s.cho = null; const ke = s.money[p] < 0 ? -1 : moGia(s, p, i); if (ke >= 0) return ke; }
   }
   return end(s, p, nextTurn, count);
 }
+// Đang kẹt tiền: bán, cầm tới khi hết âm thì đi tiếp.
+function traNo(s, p, nextTurn, count) {
+  if (!s.ket || s.money[p] < 0) return p;
+  s.ket = false;
+  return end(s, p, nextTurn, count);
+}
 function end(s, p, nextTurn, count) {
+  // người đang đi thiếu tiền mà còn đủ của để bán: cho tự chọn bán gì
+  if (s.money[p] < 0 && !s.out[p] && gomDuoc(s, p) + s.money[p] >= 0) { s.ket = true; s.note += " · Thiếu " + -s.money[p]; return p; }
   s.out.forEach((_, k) => { if (s.money[k] < 0 && !s.out[k]) settle(s, k); });
   const alive = s.out.flatMap((gone, k) => (gone ? [] : [k]));
   if (alive.length === 1) { s.win = alive[0]; return p; }
@@ -312,5 +361,5 @@ function end(s, p, nextTurn, count) {
     const scores = alive.map((k) => [k, worth(s, k)]).sort((x, y) => y[1] - x[1]);
     s.win = scores[1] && scores[0][1] === scores[1][1] ? count : scores[0][0];
   }
-  return nextTurn();
+  return nextTurn(p); // sau đấu giá, người vừa bấm chưa chắc là người tung xúc xắc
 }

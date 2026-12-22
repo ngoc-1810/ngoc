@@ -23,7 +23,7 @@ const rand = (n) => Math.floor(Math.random() * n);
 export const OPTIONS = {
   bai: { trang: ["1", "0"], thoi: ["1", "0"], ba: ["0", "1"] },
   ngua: { ra: ["16", "6"], da: ["1", "0"] },
-  dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"] },
+  dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"], gia: ["1", "0"] },
   vua: { gio: ["0", "3", "5", "10"] },
   tuong: { gio: ["0", "5", "10", "15"], liet: ["1", "0"] },
   thu: { gio: ["0", "3", "5", "10"] },
@@ -375,9 +375,9 @@ export function play(s, m) {
   const count = s.count || 2,
     p = s.turn,
     [a, b] = m;
-  const nextTurn = () => {
-    let k = (p + 1) % count;
-    while (s.out?.[k] && k !== p) k = (k + 1) % count;
+  const nextTurn = (tu = p) => {
+    let k = (tu + 1) % count;
+    while (s.out?.[k] && k !== tu) k = (k + 1) % count;
     return k;
   };
   let next = nextTurn();
@@ -401,7 +401,7 @@ export function play(s, m) {
     const beast = s.kind === "thu";
     if (beast ? [3, 59].includes(b) : Math.abs(s.board[b]) === 5) s.win = p;
     s.board = moved(s.board, m);
-    if (!beast) s.seen = [...(s.seen || []).slice(-60), s.board.join() + (p ? 1 : -1)]; // để AI tránh lặp nước
+    s.seen = [...(s.seen || []).slice(-60), s.board.join() + (p ? 1 : -1)]; // để AI tránh lặp nước
     s.last = [a, b];
   } else if (s.hands) {
     if (!s.done) Object.assign(s, { lead: -1, passed: Array(count).fill(false), done: [], tally: Array(count).fill(0) }); // ván lưu theo luật cũ

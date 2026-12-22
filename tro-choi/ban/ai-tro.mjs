@@ -1,7 +1,7 @@
 // Máy cho các trò không dùng engine: caro (tìm sâu + chuỗi tứ), ô ăn quan (alpha-beta), tiến lên (đánh thử nhiều ván giả định).
 import { winLine } from "./caro.mjs";
 import { oaqMoves, thuOAQ } from "./o-an-quan.mjs";
-import { type, beats, cardScore } from "./rules.mjs";
+import { type, beats, cardScore, pseudo } from "./rules.mjs";
 import { playCards } from "./tien-len.mjs";
 
 const HET = Symbol("hết giờ");
@@ -142,6 +142,52 @@ export function oaqAI(s, ms, maxDepth) {
   return kq;
 }
 
+// ---- Cờ thú ----
+const THU = [0, 500, 200, 300, 400, 550, 800, 950, 1000]; // chuột đáng giá vì ăn được voi và lội sông
+const xaHang = (i, den) => Math.abs((i % 7) - 3) + Math.abs(((i / 7) | 0) - ((den / 7) | 0));
+export function thuAI(s, list, ms, maxDepth) {
+  const het = hen(ms), b = s.board.slice(), v = s.turn ? -1 : 1, qua = new Set(s.seen || []);
+  let nut = 0, kq = null;
+  const cham = (side) => { let d = 0; for (let i = 0; i < 63; i++) { const q = b[i]; if (q) d += q > 0 ? THU[q] + 12 * (12 - xaHang(i, 3)) : -THU[-q] - 12 * (12 - xaHang(i, 59)); } return d * side; };
+  const tim = (side, sau, al, be, xa) => {
+    if (++nut % 64 === 0) het();
+    const ds = pseudo(b, side, true);
+    if (!ds.length) return -THANG + xa;
+    if (ds.some((m) => m[2] >= 100)) return THANG - xa;
+    const dung = cham(side);
+    if (sau <= 0) { if (dung >= be || sau < -4) return dung; if (dung > al) al = dung; }
+    for (const [i, j, an] of ds.sort((x, y) => y[2] - x[2])) {
+      if (sau <= 0 && !an) break;
+      const cu = b[j];
+      b[j] = b[i]; b[i] = 0;
+      let r; try { r = -tim(-side, sau - 1, -be, -al, xa + 1); } finally { b[i] = b[j]; b[j] = cu; }
+      if (r > al) al = r;
+      if (al >= be) break;
+    }
+    return al;
+  };
+  let ds = xao(list.map((m, index) => [0, m, index]));
+  for (let sau = 1; sau <= maxDepth; sau++) {
+    const diem = [];
+    let al = -Infinity;
+    try {
+      for (const [, m, index] of ds) {
+        const [i, j] = m, cu = b[j];
+        if (m[2] >= 100) return { index, score: THANG, depth: 1 };
+        b[j] = b[i]; b[i] = 0;
+        let r;
+        try { r = -tim(-v, sau - 1, -Infinity, -al, 1); if (qua.has(b.join() + -v)) r -= 150; } finally { b[i] = b[j]; b[j] = cu; } // thế đã qua thì ngại lặp
+        diem.push([r, m, index]);
+        if (r > al) al = r;
+      }
+    } catch (e) { if (e !== HET) throw e; break; }
+    ds = diem.sort((x, y) => y[0] - x[0]);
+    kq = { index: ds[0][2], score: ds[0][0], depth: sau };
+    if (Math.abs(kq.score) > THANG - 100) break;
+  }
+  return kq;
+}
+
 // ---- Tiến lên ----
 // Các bộ đáng đánh từ tay bài h: đủ kiểu, mỗi kiểu lấy lá nhỏ, lá chốt thử mọi chất.
 export function boBai(h, table) {
@@ -204,6 +250,7 @@ export function nghiTro(s, list, ms, maxDepth) {
 }
 function nghi(s, list, ms, maxDepth) {
   if (s.kind === "bai") return tienLenAI(s, list, ms);
+  if (s.kind === "thu") return thuAI(s, list, ms, maxDepth);
   if (s.kind === "caro" && s.cells.length > 9) { const r = caroAI(s, ms, maxDepth); return { ...r, index: list.findIndex((m) => m[0] === r.i) }; }
   if (s.kind === "oaq") { const r = oaqAI(s, ms, maxDepth); return r && { ...r, index: list.findIndex((m) => m[0] === r.m[0] && m[1] === r.m[1]) }; }
   return null;

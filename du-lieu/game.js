@@ -139,7 +139,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2–4 người",
     anh: "ban-dat.svg",
-    moTa: "Mua đất, xây nhà, thu tiền thuê trên bàn 40 ô. Đổi đất với người khác, cầm và chuộc đất khi kẹt tiền (2, 3 hoặc 4 người). Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Mua đất, xây nhà, thu tiền thuê trên bàn 40 ô. Đổi đất, đấu giá, cầm và chuộc đất khi kẹt tiền (2, 3 hoặc 4 người). Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=dat" },
   },
   {

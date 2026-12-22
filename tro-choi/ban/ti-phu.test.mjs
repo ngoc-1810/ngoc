@@ -157,3 +157,39 @@ test("phá sản: đất về tay chủ nợ, tổng tiền không tự sinh ra"
   assert.equal(s.cam[1], 1);
   assert.equal(s.money[1], 500 + 10 + 30);
 });
+test("đấu giá: bỏ mua thì xoay vòng trả giá, người cuối cùng lấy đất, lượt về đúng chỗ", () => {
+  const s = start("dat", 3);
+  s.pos[0] = 1; s.buy = true;
+  lam(s, "pass");
+  assert.equal(s.turn, 1);
+  play(s, moves(s).find((m) => m[1] === 10));
+  play(s, moves(s).find((m) => m[0] === "thoi"));
+  assert.equal(s.turn, 0);
+  play(s, moves(s).find((m) => m[1] === 60));
+  lam(s, "thoi");
+  assert.deepEqual([s.owner[1], s.money[0], s.money[1], s.gia, s.turn], [0, 1440, 1500, null, 1]);
+});
+test("đấu giá: không ai trả thì đất còn trống; tắt luật thì không đấu", () => {
+  const s = start("dat", 2);
+  s.pos[0] = 1; s.buy = true;
+  lam(s, "pass"); lam(s, "thoi"); lam(s, "thoi");
+  assert.deepEqual([s.owner[1], s.gia, s.turn], [-1, null, 1]);
+  const t = start("dat", 2, null, { gia: "0" });
+  t.pos[0] = 1; t.buy = true;
+  lam(t, "pass");
+  assert.deepEqual([t.gia ?? null, t.turn], [null, 1]);
+});
+test("kẹt tiền: được tự chọn cầm gì, đủ thì đi tiếp", () => {
+  const s = start("dat", 2);
+  s.money = [10, 500]; s.owner[1] = 0; s.owner[34] = 0; s.owner[37] = 1; s.houses[37] = 1; // ô 37 thu 175
+  s.pos[0] = 30; // tung 3 + 4 = 7
+  const r = Math.random; let k = 0;
+  Math.random = () => [2 / 6, 3 / 6][k++ % 2];
+  try { play(s, ["roll"]); } finally { Math.random = r; }
+  assert.equal(s.ket, true);
+  assert.deepEqual([s.money[0], s.money[1], s.turn], [-165, 675, 0]);
+  lam(s, "cam", 1);
+  assert.equal(s.turn, 0);
+  lam(s, "cam", 34);
+  assert.deepEqual([s.money[0], s.ket, s.turn, s.out[0]], [25, false, 1, false]);
+});

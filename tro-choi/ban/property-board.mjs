@@ -10,6 +10,7 @@ const icons = { go: "🏁", jail: "🔒", park: "🅿️", gojail: "👮", stati
 // Lần vẽ trước: bàn dựng lại mỗi nước, nhờ đó mới cho quân chạy từng ô và xúc xắc lăn.
 let truoc = null, picked = -1;
 
+const dola = (n) => (n < 0 ? "−$" + -n : "$" + n);
 function tag(name, css, value) {
   const el = document.createElement(name);
   if (css) el.className = css;
@@ -48,6 +49,16 @@ function loiMoi(box, s, ten) {
   line("Bạn nhận", [dua >= 0 && nameOf(s, dua), bu > 0 && "$" + bu].filter(Boolean).join(" + ") || "không có gì");
 }
 
+function thongBao(box, s, me, ten) {
+  box.style.removeProperty("--band");
+  box.replaceChildren(tag("strong", "tp-detail-name", s.gia ? "🔨 Đấu giá " + nameOf(s, s.gia.dat) : "💸 Bạn thiếu $" + -s.money[me]));
+  const line = (a, b) => { const r = tag("div", "tp-row"); r.append(tag("span", "", a), tag("b", "", b)); box.append(r); };
+  if (!s.gia) return box.append(tag("span", "", "Bán nhà hoặc cầm đất để trả. Bấm Tự động thì máy chọn giúp."));
+  line("Giá gốc", "$" + price(s.gia.dat, s));
+  line("Cao nhất", s.gia.ai < 0 ? "chưa ai trả" : "$" + s.gia.cao + " · " + ten(s.gia.ai));
+  line("Còn trả giá", s.gia.con.map(ten).join(", "));
+}
+
 // ben: khung người chơi nằm ngoài bàn (dưới bàn khi cầm dọc, bên phải khi nằm ngang).
 export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, button, ten, ben, may) {
   const { count, pos, money, out, turn } = s, k = nhip();
@@ -64,7 +75,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
     who.append(tag("strong", "", ten(p)), tag("small", "", out[p] ? "Phá sản" : (s.jail[p] ? "🔒 Ở tù · " : "") + nameOf(s, pos[p])));
     const dat = tag("div", "property-lands"); // mỗi chấm là một lô đất, đúng màu nhóm
     SQUARES.forEach((q, i) => { if (s.owner[i] === p) { const c = tag("i", s.houses[i] ? "co-nha" : ""); c.style.background = q.t === "land" ? `var(--g${q.g})` : "#5b6770"; c.title = nameOf(s, i); dat.append(c); } });
-    row.append(tag("span", "property-face", tokens[p]), who, (tien[p] = tag("strong", "property-cash", "$" + money[p])), dat);
+    row.append(tag("span", "property-face", tokens[p]), who, (tien[p] = tag("strong", "property-cash", dola(money[p]))), dat);
     players.append(row);
   }
   ben.replaceChildren(players);
@@ -79,6 +90,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
   board.append(center);
   const xem = canPlay && s.buy ? pos[me] : picked; // đang hỏi mua: mở sẵn giấy tờ của lô đất đó
   if (s.hoi && canPlay) loiMoi(info, s, ten);
+  else if (s.gia || (s.ket && canPlay)) thongBao(info, s, me, ten);
   else if (xem >= 0) detail(info, s, xem, ten);
   else info.hidden = true;
 
@@ -141,8 +153,8 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
     money.forEach((m, p) => {
       const d = m - cu.money[p];
       if (!d) return;
-      tien[p].textContent = "$" + cu.money[p];
-      setTimeout(() => { if (truoc.ply !== s.ply) return; tien[p].textContent = "$" + m; bayChu(tien[p], (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "duoc" : "mat"); }, ms);
+      tien[p].textContent = dola(cu.money[p]);
+      setTimeout(() => { if (truoc.ply !== s.ply) return; tien[p].textContent = dola(m); bayChu(tien[p], (d > 0 ? "+" : "−") + Math.abs(d), d > 0 ? "duoc" : "mat"); }, ms);
       if (!keu++) sound(d > 0 ? "money" : "tra", ms / 1000);
     });
     s.houses.forEach((h, i) => {
@@ -157,7 +169,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
 
   const ve = { s, me, list, canPlay, send, ten, may };
   capNhat(ve);
-  if (canPlay) list.forEach(([action], i) => {
+  if (canPlay) list.forEach(([action, at], i) => {
     if (["build", "ban", "cam", "chuoc", "doi"].includes(action)) return; // nằm trong hai hộp thoại bên dưới
     const label = action === "roll" ? (s.jail[turn] ? "Tung đôi ra tù" : "Tung 2 xúc xắc")
       : action === "buy" ? "Mua " + nameOf(s, pos[me]) + " · $" + price(pos[me], s)
@@ -165,10 +177,14 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
       : action === "free" ? "Dùng thẻ"
       : action === "dong-y" ? "✔ Đồng ý đổi"
       : action === "tu-choi" ? "✖ Từ chối"
+      : action === "tra" ? "Trả $" + at
+      : action === "thoi" ? "Thôi"
+      : action === "tu-dong" ? "Tự động"
       : "Không mua";
-    button(actions, label, () => send(i), i === 0 ? "primary" : "");
+    button(actions, label, () => send(i), i === 0 && !s.ket ? "primary" : "");
   });
-  if (canPlay && !s.buy && !s.hoi) {
+  if (canPlay && s.ket) button(actions, "🏠 Chọn bán gì", () => moNhaDat("dat", ve), "primary");
+  if (canPlay && !s.buy && !s.hoi && !s.gia && !s.ket) {
     const xay = list.filter((m) => m[0] === "build").length;
     if (s.owner.includes(me)) button(giua, xay ? "🏠 Xây nhà" : "🏠 Nhà đất", () => moNhaDat("dat", ve), xay ? "sang" : "");
     if (list.some((m) => m[0] === "doi")) button(giua, "🤝 Đổi đất", () => moNhaDat("doi", ve));
