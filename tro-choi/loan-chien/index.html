@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b5fa8">
+<title>Loạn chiến</title>
+<meta name="description" content="Loạn chiến: lái xe tăng, máy bay, tàu ngầm hoặc pháo binh đánh chiếm căn cứ địch trên đảo, chơi 3D ngay trên trình duyệt.">
+<link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" hidden>
+  <div id="bases">
+    <div class="bar ta"><b>Căn cứ ta</b><i></i></div>
+    <div class="bar dich"><b>Căn cứ địch</b><i></i></div>
+  </div>
+  <div id="tam" aria-hidden="true"></div>
+  <canvas id="map" width="180" height="112" aria-label="Bản đồ nhỏ"></canvas>
+  <div id="log" aria-live="polite"></div>
+  <div id="me">
+    <b id="me-ten"></b> <span id="dem"></span>
+    <div class="bar mau"><i id="me-hp"></i></div>
+    <div class="bar nap"><i id="me-cd"></i></div>
+    <small id="me-phu"></small>
+  </div>
+  <button id="thoat" type="button" aria-label="Tạm dừng">❚❚</button>
+</div>
+
+<div id="touch" hidden>
+  <div id="joy"><i></i></div>
+  <button id="ban" type="button">BẮN</button>
+  <button id="phu" type="button">BOM</button>
+</div>
+
+<div id="chon" class="lop">
+  <div class="hop">
+    <h1>Loạn chiến</h1>
+    <p class="mo" id="chon-mo">Chọn phương tiện, cùng quân ta phá <b>Sở chỉ huy</b> của địch ở đầu kia hòn đảo.</p>
+    <div id="loai"></div>
+    <label class="kho">Độ khó
+      <select id="kho">
+        <option value="0">Dễ</option>
+        <option value="1" selected>Thường</option>
+        <option value="2">Khó</option>
+      </select>
+    </label>
+    <button id="vao" class="chinh" type="button">Vào trận</button>
+    <details>
+      <summary>Cách điều khiển</summary>
+      <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space thả bom. Tàu ngầm: C hoặc chuột phải để lặn/nổi (đang lặn thì không ai bắn trúng nhưng không bắn được). Esc để tạm dừng.</p>
+      <p><b>Điện thoại:</b> cần điều khiển bên trái để đi, vuốt nửa phải màn hình để nhắm, nút BẮN và nút phụ (Bom/Lặn) ở góc phải. Xoay ngang máy để dễ chơi.</p>
+    </details>
+    <a class="ve" href="../../index.html#game">← Về trang chủ</a>
+  </div>
+</div>
+
+<div id="ket" class="lop" hidden>
+  <div class="hop">
+    <h1 id="ket-ten"></h1>
+    <p id="ket-mo" class="mo"></p>
+    <button id="lai" class="chinh" type="button">Chơi lại</button>
+    <a class="ve" href="../../index.html#game">← Về trang chủ</a>
+  </div>
+</div>
+
+<script src="../dua-xe/lib/three.js"></script>
+<script src="sim.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -26,6 +26,21 @@ themMuc({
     },
   },
   {
+    ten: "Loạn chiến",
+    moi: "2026-12-22",
+    nhomGame: "chien-thuat",
+    nhan: "Chiến trường 3D",
+    anh: "loan-chien.jpg",
+    moTa: "Lái xe tăng, máy bay, tàu ngầm hoặc pháo binh cùng quân ta đánh chiếm hòn đảo. Phá tháp pháo và Sở chỉ huy địch ở đầu kia đảo để thắng. Có 3 mức khó, chơi được trên điện thoại.",
+    cachLam: [
+      "Chọn phương tiện và độ khó rồi bấm Vào trận. Bị hạ thì chờ 3 giây để chọn lại.",
+      "Máy tính: bấm vào màn hình để khoá chuột, rê chuột để nhắm, W/A/S/D để đi, chuột trái để bắn.",
+      "Máy bay bay theo hướng chuột, W/S tăng giảm ga, chuột phải hoặc Space thả bom. Tàu ngầm bấm C để lặn hoặc nổi.",
+      "Điện thoại: xoay ngang, cần bên trái để đi, vuốt nửa phải để nhắm, nút BẮN và nút phụ ở góc phải.",
+    ],
+    link: { "Trình duyệt": "tro-choi/loan-chien/index.html" },
+  },
+  {
     ten: "Đua xe phố Việt",
     nhomGame: "dua-xe",
     nhan: "Đua xe máy 3D",
