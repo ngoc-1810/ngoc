@@ -40,11 +40,38 @@ test("Chiến sĩ: chạy lâu thì mệt, nhắm lâu thì mờ mắt, nghỉ m
   assert.equal(br.tired, false);
 });
 
-test("Chiến sĩ: trúng đầu, trúng thân, trượt", () => {
-  assert.equal(S.hitSoldier(0, 1.62, 0, 0, 0, 0), "head");
-  assert.equal(S.hitSoldier(0.2, 1, 0, 0, 0, 0), "body");
-  assert.equal(S.hitSoldier(0.6, 1, 0, 0, 0, 0), null);
+test("Chiến sĩ: đạn trúng đầu, thân, tay, chân hay trượt", () => {
+  // lính đứng ở gốc, nhìn về −Z; đạn bay dọc trục Z, một bước 1 m
+  const ban = (x, y, yaw = 0) => S.hitSoldier([x, y, 0.5], [x, y, -0.5], [0, 0, 0], yaw);
+  assert.equal(ban(0, 1.68), "dau");
+  assert.equal(ban(0.05, 1.15), "than");
+  assert.equal(ban(0.3, 1.15), "tay");
+  assert.equal(ban(-0.3, 1.15), "tay");
+  assert.equal(ban(0.12, 0.4), "chan");
+  assert.equal(ban(0.6, 1.15), null);
+  assert.equal(ban(0, 2.1), null);
+  assert.equal(S.hitSoldier([0, 1.15, 5], [0, 1.15, 4], [0, 0, 0], 0), null, "chưa bay tới");
+  assert.equal(S.hitSoldier([-0.5, 1.15, 0.05], [0.5, 1.15, 0.05], [0, 0, 0], 0), "than", "bắn ngang hông, tay không che");
+  const buoc = Array.from({ length: 40 }, (_, i) => S.hitSoldier([-2 + i * 0.1, 1.15, 0], [-1.9 + i * 0.1, 1.15, 0], [0, 0, 0], 0)).filter(Boolean);
+  assert.equal(buoc[0], "than", "đạn bay từng bước ngắn, chạm tay trước rồi vào ngực");
   assert.ok(S.hitChance(20, "dung", false, 1) > S.hitChance(150, "nam", true, 1));
+});
+
+test("Chiến sĩ: trúng thân hoặc đầu là hạ, trúng tay chân thì bị thương, ba phát mới hạ", () => {
+  assert.ok(S.DAU_DAN.dau >= 100 && S.DAU_DAN.than >= 100);
+  for (const z of ["tay", "chan"]) assert.ok(S.DAU_DAN[z] * 2 < 100 && S.DAU_DAN[z] * 3 >= 100);
+});
+
+test("Chiến sĩ: mỗi súng chính một kiểu, đủ thông số", () => {
+  assert.ok(S.SUNG_CHINH.length >= 7);
+  for (const id of S.SUNG_CHINH) {
+    const w = S.WEAPONS[id];
+    assert.equal(w.loai, "sung", id);
+    for (const k of ["ammo", "reserve", "cd", "v", "zoom", "noise", "reload", "kick", "toc"]) assert.ok(w[k] > 0, id + "." + k);
+    assert.ok(w.spread[1] < w.spread[0], id + ": ngắm thì chụm hơn");
+    assert.ok(w.mo, id + ": có mô tả");
+  }
+  assert.ok(S.WEAPONS.shotgun.vien > 1, "súng hoa cải bắn chùm");
 });
 
 test("Chiến sĩ: ban đêm khó bị thấy hơn, đèn pha soi trúng thì như ban ngày", () => {

@@ -1,0 +1,48 @@
+// Bảng cài đặt chung cho game 3D: đồ hoạ, độ nhạy, nút bấm. Nhớ trên máy, đổi là thấy ngay; riêng mức đồ hoạ phải tải lại trang.
+// Cần muc (mức đồ hoạ đang chạy), doi() gọi sau mỗi lần đổi, dangChoi() cho biết đang giữa trận.
+window.CaiDat = (el, { muc, doi, dangChoi }) => {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const v = { net: 100, bong: true, co: true, tia: true, sang: 100, fps: false, nhay: 100, nhayNgam: 100, giuNgam: false, nut: 100 };
+  const doc = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; // chế độ riêng tư có thể chặn
+  const ghi = (k, x) => { try { localStorage.setItem(k, x); } catch { /* không nhớ được thì thôi */ } };
+  v.nhay = 100 * (Number(doc("ngoc.do-nhay")) || 1);
+  try { const cu = JSON.parse(doc("ngoc.cai-dat")) || {}; for (const k in v) if (typeof cu[k] === typeof v[k]) v[k] = cu[k]; } catch { /* dữ liệu cũ hỏng: dùng mặc định */ }
+
+  const hang = (ten, mo = "") => { const l = document.createElement("label"), s = document.createElement("span"); s.textContent = ten; if (mo) { const m = document.createElement("small"); m.textContent = mo; s.append(m); } l.append(s); el.append(l); return l; };
+  const nhom = (ten) => { const h = document.createElement("h3"); h.textContent = ten; el.append(h); };
+  const xong = () => { ghi("ngoc.cai-dat", JSON.stringify(v)); ap(); doi(); };
+  function keo(k, ten, min, max, mo) {
+    const l = hang(ten, mo), i = Object.assign(document.createElement("input"), { type: "range", min, max, step: 5, value: v[k] }), o = document.createElement("output");
+    o.textContent = v[k] + "%"; l.append(i, o);
+    i.oninput = () => { v[k] = Number(i.value); o.textContent = v[k] + "%"; xong(); };
+  }
+  function bat(k, ten, mo) {
+    const l = hang(ten, mo), i = Object.assign(document.createElement("input"), { type: "checkbox", checked: v[k] });
+    i.setAttribute("role", "switch"); l.append(i);
+    i.onchange = () => { v[k] = i.checked; xong(); };
+  }
+  function ap() { document.documentElement.style.setProperty("--k", v.nut / 100); bang.hidden = !v.fps; }
+
+  nhom("Đồ hoạ");
+  { const l = hang("Mức đồ hoạ", { cao: "Đang chạy: Siêu đẹp", vua: "Đang chạy: Đẹp", nhe: "Đang chạy: Nhẹ" }[muc.ten]), s = document.createElement("select"); let cu = doc("ngoc.do-hoa") || "auto";
+    for (const [k, t] of [["auto", "Tự động theo máy"], ["cao", "Siêu đẹp (máy mạnh)"], ["vua", "Đẹp"], ["nhe", "Nhẹ, mượt nhất"]]) s.append(new Option(t, k));
+    s.id = "do-hoa"; s.value = cu; l.append(s);
+    s.onchange = () => { if (dangChoi() && !confirm("Đổi mức đồ hoạ phải tải lại trang, trận đang chơi sẽ mất. Đổi luôn?")) { s.value = cu; return; } ghi("ngoc.do-hoa", (cu = s.value)); location.reload(); }; }
+  keo("net", "Độ nét", 50, 100, "Giảm xuống thì mượt hơn");
+  keo("sang", "Độ sáng", 60, 200, "Tăng lên nếu ban đêm khó nhìn");
+  if (muc.bong) bat("bong", "Bóng đổ");
+  bat("co", "Cỏ");
+  if (muc.ao || muc.tia) bat("tia", "Tia nắng, bóng khe");
+  bat("fps", "Hiện số khung hình (FPS)");
+  nhom("Điều khiển");
+  keo("nhay", "Độ nhạy nhìn", 30, 250);
+  keo("nhayNgam", "Độ nhạy khi ngắm", 30, 250);
+  if (touch) { bat("giuNgam", "Giữ nút để ngắm", "Tắt: chạm một lần để ngắm, chạm lần nữa để thôi"); keo("nut", "Cỡ nút", 75, 120); }
+
+  const bang = Object.assign(document.createElement("div"), { id: "fps", hidden: true });
+  document.body.append(bang);
+  ap();
+  let t = 0, n = 0;
+  v.khung = (dt) => { t += dt; n++; if (t >= 0.5) { bang.textContent = Math.round(n / t) + " FPS"; t = n = 0; } }; // gọi mỗi khung hình
+  return v;
+};

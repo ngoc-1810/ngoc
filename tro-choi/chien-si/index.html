@@ -7,6 +7,7 @@
 <title>Chiến sĩ</title>
 <meta name="description" content="Chiến sĩ: hoá thân thành đặc công lẻn vào căn cứ địch, chọn súng trường hoặc súng tỉa, áo nguỵ trang, dao, lựu đạn, bom C4. Game 3D chơi ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../cam-ung.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -33,20 +34,17 @@
 </div>
 
 <div id="touch" hidden>
-  <div id="joy"><i></i></div>
-  <button id="t-dem" type="button" hidden>KÍNH ĐÊM</button>
-  <div class="cum">
-    <button id="t-ban" type="button" class="to">BẮN</button>
-    <button id="t-ngam" type="button">NGẮM</button>
-    <button id="t-doi" type="button">ĐỔI</button>
-    <button id="t-nap" type="button">NẠP</button>
-    <button id="t-ngoi" type="button">NGỒI</button>
-    <button id="t-nam" type="button">NẰM</button>
-    <button id="t-chay" type="button">CHẠY</button>
-    <button id="t-cham" type="button">ĐI CHẬM</button>
-    <button id="t-c4" type="button">ĐẶT C4</button>
-    <button id="t-no" type="button">KÍCH NỔ</button>
-  </div>
+  <div id="joy"><span class="o-chay" data-hinh="chay"></span><i></i></div>
+  <button id="t-ban2" type="button" class="nut trai" data-hinh="ban" aria-label="Bắn (tay trái)"></button>
+  <button id="t-tho" type="button" class="nut trai" data-hinh="tho" aria-label="Nín thở" hidden><small>Nín thở</small></button>
+  <button id="t-ban" type="button" class="nut to" data-hinh="ban" aria-label="Bắn"></button>
+  <button id="t-ngam" type="button" class="nut" data-hinh="ngam" aria-label="Ngắm"></button>
+  <button id="t-nap" type="button" class="nut" data-hinh="nap" aria-label="Nạp đạn"></button>
+  <button id="t-ngoi" type="button" class="nut" data-hinh="ngoi" aria-label="Ngồi"></button>
+  <button id="t-nam" type="button" class="nut" data-hinh="nam" aria-label="Nằm"></button>
+  <button id="t-no" type="button" class="nut do" data-hinh="no" aria-label="Kích nổ C4" hidden><small>Kích nổ</small></button>
+  <button id="t-dem" type="button" class="nut" data-hinh="dem" aria-label="Kính nhìn đêm" hidden></button>
+  <div id="kho-sung" role="group" aria-label="Vũ khí"></div>
 </div>
 
 <div id="chon" class="lop">
@@ -80,7 +78,6 @@
           <option value="2">Khó</option>
         </select>
       </label>
-      <label>Đồ hoạ <select id="do-hoa"></select></label>
     </div>
     <p id="bd-mo" class="bd-mo"></p>
     <p id="phong-tin" class="phong-tin" hidden></p>
@@ -90,13 +87,13 @@
       <input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng">
       <button id="vao-phong" type="button">Vào phòng</button>
     </div>
-    <label class="nhay">Độ nhạy nhìn <input id="nhay" type="range" min="0.3" max="2.5" step="0.1"></label>
+    <details id="cai-dat" class="cai-dat"><summary data-hinh="cai">Cài đặt đồ hoạ, điều khiển</summary></details>
     <details>
       <summary>Cách điều khiển</summary>
       <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. W/A/S/D đi, chuột trái bắn, chuột phải ngắm, Shift chạy (khi ngắm súng tỉa thì Shift là nín thở cho tâm đứng yên). C ngồi, Z nằm, V bật đi chậm (không có tiếng chân), R nạp đạn. Phím 1–6 hoặc lăn chuột đổi vũ khí: súng chính, súng ngắn giảm thanh, dao, lựu đạn, bom C4, ống nhòm. F đặt C4, G kích nổ, Q ném lựu đạn nhanh. E tương tác: leo tháp canh, kéo xác, cởi trói tù binh, lấy tài liệu. N bật kính nhìn đêm. Esc tạm dừng.</p>
       <p><b>Ban đêm:</b> lính chỉ nhìn được nửa tầm, nhưng đứng trong đèn pha hoặc gần cột đèn thì bị thấy như ban ngày. Hạ lính trên tháp thì đèn pha tắt.</p>
-      <p><b>Mẹo:</b> kéo xác vào bụi hoặc cỏ để lính khác không thấy. đâm dao từ phía sau là hạ ngay không tiếng động. Ống nhòm bấm vào lính để đánh dấu. Ném lựu đạn ra xa để đánh lạc hướng. Lính thấy xác đồng đội sẽ báo động. Đeo tai nghe để nghe tiếng chân địch từ hướng nào.</p>
-      <p><b>Điện thoại:</b> xoay ngang. Cần bên trái để đi, vuốt nửa phải để nhìn, các nút ở góc phải. Khi có việc làm được (leo tháp, kéo xác…) thì hiện nút ở giữa, chạm vào đó.</p>
+      <p><b>Mẹo:</b> kéo xác vào bụi hoặc cỏ để lính khác không thấy. Đạn trúng đầu hoặc thân là hạ ngay, trúng tay thì địch bắn trượt nhiều, trúng chân thì địch đi cà nhắc; bạn trúng đạn cũng vậy. Đâm dao từ phía sau là hạ ngay không tiếng động. Ống nhòm bấm vào lính để đánh dấu. Ném lựu đạn ra xa để đánh lạc hướng. Lính thấy xác đồng đội sẽ báo động. Đeo tai nghe để nghe tiếng chân địch từ hướng nào.</p>
+      <p><b>Điện thoại:</b> xoay ngang. Đặt ngón trái ở đâu, cần đi hiện ở đó: đẩy nhẹ là đi khẽ không tiếng chân, đẩy hết là đi nhanh, đẩy quá lên trên là chạy, đẩy tới hình người chạy rồi buông tay thì tự chạy tiếp. Vuốt chỗ trống bên phải để nhìn. Giữ nút bắn rồi kéo để vừa bắn vừa xoay. Chạm thanh vũ khí ở dưới để đổi súng. Khi có việc làm được (leo tháp, đặt C4, đâm dao…) thì hiện nút chữ vàng, chạm vào đó.</p>
       <p><a href="../do-hoa/nguon.txt">Nguồn hình ảnh và mô hình</a></p>
     </details>
     <a class="ve" href="../../index.html#game">← Về trang chủ</a>
@@ -115,6 +112,8 @@
 <script src="../dua-xe/lib/three.js"></script>
 <script src="../may-chu-phong.js"></script>
 <script src="../nhe-may.js"></script>
+<script src="../cam-ung.js"></script>
+<script src="../cai-dat.js"></script>
 <script src="../do-hoa.js"></script>
 <script src="../do-hoa/gltf.js"></script>
 <script src="../do-hoa/nha.js"></script>

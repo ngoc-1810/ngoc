@@ -1,5 +1,5 @@
 // Đồ hoạ chân thật dùng chung cho Loạn chiến và Chiến sĩ: trời mây, ánh sáng môi trường, đất nhiều lớp, cây ba mức chi tiết,
-// cỏ theo chân người chơi, vật liệu nhà cửa/xe, khói lửa, hậu kỳ. Ảnh và mô hình ở thư mục do-hoa/ (nguồn: do-hoa/nguon.md).
+// cỏ theo chân người chơi, vật liệu nhà cửa/xe, khói lửa, hậu kỳ. Ảnh và mô hình ở thư mục do-hoa/ (nguồn: do-hoa/nguon.txt).
 ((root, make) => { const api = make(); if (typeof module === "object") module.exports = api; else root.DoHoa = api; })(globalThis, () => {
   const GOC = typeof document === "object" ? new URL("do-hoa/", document.currentScript?.src || location.href).href : "";
   // Hướng nắng cố định (đám mây trong ảnh đã tô sáng theo góc cao 38 độ này).
@@ -28,17 +28,12 @@
     let v = "auto";
     try { v = localStorage.getItem("ngoc.do-hoa") || "auto"; } catch { /* chế độ riêng tư */ }
     if (MUC[v]) return MUC[v];
-    if (matchMedia("(pointer: coarse)").matches) return (navigator.hardwareConcurrency || 4) >= 6 ? MUC.vua : MUC.nhe;
+    // máy Android rẻ cũng có 8 nhân nên phải xét cả RAM (iPhone không khai RAM)
+    if (matchMedia("(pointer: coarse)").matches) return (navigator.hardwareConcurrency || 4) >= 6 && (navigator.deviceMemory ?? 8) >= 8 ? MUC.vua : MUC.nhe;
     const gl = document.createElement("canvas").getContext("webgl2"), info = gl?.getExtension("WEBGL_debug_renderer_info");
     const card = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
     return /SwiftShader|llvmpipe|Basic Render/i.test(card) ? MUC.nhe : /Intel(?!.*Arc)/i.test(card) ? MUC.vua : MUC.cao;
-  }
-  // Ô chọn mức đồ hoạ trong bảng chọn: đổi thì tải lại trang vì bóng, hậu kỳ dựng lúc mở.
-  function oChon(el) {
-    for (const [v, t] of [["auto", "Tự động theo máy"], ["cao", "Siêu đẹp (máy mạnh)"], ["vua", "Đẹp"], ["nhe", "Nhẹ, mượt nhất"]]) el.append(new Option(t, v));
-    try { el.value = localStorage.getItem("ngoc.do-hoa") || "auto"; } catch { /* chế độ riêng tư */ }
-    el.onchange = () => { try { localStorage.setItem("ngoc.do-hoa", el.value); } catch { /* chế độ riêng tư */ } location.reload(); };
   }
 
   // ---------- Nạp ảnh và mô hình ----------
@@ -144,23 +139,23 @@
     const pm = new T.PMREMGenerator(renderer), phu = new T.Scene();
     let rt = null;
     const o = {
-      den, vom, nang, dem: false, troiMau: c(0), datMau: c(0), phoi: 1,
+      den, vom, nang, dem: false, troiMau: c(0), datMau: c(0), phoi: 1, sang: 1, // sang: độ sáng người chơi chỉnh
       // cfg: dinh, chan (màu trời, chân trời), xa (tầm sương), gan, mayDay, dem, dat (màu đất hắt lên), am (nắng ấm)
       dat(cfg) {
         const dem = (o.dem = !!cfg.dem);
         u.uDem.value = dem ? 1 : 0; u.uMay.value = cfg.mayDay ? kho.may2 : kho.may1; u.uPhu.value = cfg.phu ?? 1;
-        if (dem) { u.uDinh.value.setRGB(0.016, 0.027, 0.056); u.uChan.value.setRGB(0.05, 0.07, 0.1); u.uNang.value.setRGB(0.5, 0.6, 0.85); u.uMayS.value.setRGB(0.1, 0.124, 0.17); u.uMayT.value.setRGB(0.03, 0.04, 0.06); }
+        if (dem) { u.uDinh.value.setRGB(0.02, 0.034, 0.07); u.uChan.value.setRGB(0.066, 0.09, 0.128); u.uNang.value.setRGB(0.5, 0.6, 0.85); u.uMayS.value.setRGB(0.12, 0.148, 0.2); u.uMayT.value.setRGB(0.038, 0.05, 0.075); }
         else { u.uDinh.value.copy(c(cfg.dinh)); u.uChan.value.copy(c(cfg.chan)); u.uNang.value.copy(c(cfg.am || 0xffe2b8, 1)); u.uMayS.value.setRGB(1.7, 1.56, 1.36); u.uMayT.value.copy(c(cfg.chan)).multiplyScalar(cfg.mayDay ? 0.95 : 0.62); }
-        u.uDat.value.copy(c(cfg.dat, dem ? 0.06 : 0.5));
-        den.color.copy(dem ? c(0xa9c4ff) : c(cfg.am || 0xffe2b8)); den.intensity = dem ? 0.85 : cfg.nang ?? 4.6;
+        u.uDat.value.copy(c(cfg.dat, dem ? 0.12 : 0.5));
+        den.color.copy(dem ? c(0xa9c4ff) : c(cfg.am || 0xffe2b8)); den.intensity = dem ? 2 : cfg.nang ?? 4.6; // đêm trăng sáng: vẫn tối nhưng nhìn rõ đường và cây
         scene.fog.color.copy(u.uChan.value).multiplyScalar(dem ? 1 : 0.92); scene.fog.near = cfg.gan ?? 20; scene.fog.far = cfg.xa ?? 700;
         o.phoi = dem ? 2.3 : cfg.phoi ?? 0.92;
         u.uMT.value = 1; phu.add(vom);
         const cu = rt; rt = pm.fromScene(phu, 0, 0.1, 10); scene.environment = rt.texture; cu?.dispose();
         scene.add(vom); u.uMT.value = 0;
-        scene.environmentIntensity = dem ? 1.15 : 0.95;
+        scene.environmentIntensity = dem ? 2.1 : 0.95;
         // ánh trời cho lá và cỏ (vật liệu nhẹ không đọc ảnh môi trường)
-        o.troiMau.copy(u.uDinh.value).multiplyScalar(0.55).add(u.uChan.value.clone().multiplyScalar(0.5)).multiplyScalar(dem ? 1.3 : 0.92); { const l = o.troiMau.r * 0.3 + o.troiMau.g * 0.6 + o.troiMau.b * 0.1; o.troiMau.lerp(new T.Color(l, l, l * 0.92), dem ? 0.2 : 0.55); }
+        o.troiMau.copy(u.uDinh.value).multiplyScalar(0.55).add(u.uChan.value.clone().multiplyScalar(0.5)).multiplyScalar(dem ? 2.2 : 0.92); { const l = o.troiMau.r * 0.3 + o.troiMau.g * 0.6 + o.troiMau.b * 0.1; o.troiMau.lerp(new T.Color(l, l, l * 0.92), dem ? 0.2 : 0.55); }
         o.datMau.copy(u.uDat.value).multiplyScalar(0.6).add(u.uChan.value.clone().multiplyScalar(0.2));
         G.uTuyet.value = cfg.tuyet || 0; G.uTroi.value.copy(o.troiMau); G.uHat.value.copy(o.datMau);
       },
@@ -628,7 +623,7 @@
   function hauKy(kho, st) {
     const { T, renderer, muc } = kho;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    if (!muc.hau) return { ve(scene, camera) { renderer.toneMappingExposure = st.phoi; renderer.render(scene, camera); }, dung(scene, camera) { renderer.compile(scene, camera); }, co() {}, bat() {} };
+    if (!muc.hau) return { ve(scene, camera) { renderer.toneMappingExposure = st.phoi * st.sang; renderer.render(scene, camera); }, dung(scene, camera) { renderer.compile(scene, camera); }, co() {}, bat() {} };
     const HF = { type: T.HalfFloatType, depthBuffer: false }, anhTo = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: muc.msaa }), bloom = [], cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), man = new T.Mesh(new T.PlaneGeometry(2, 2)), sc = new T.Scene();
     anhTo.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType); man.frustumCulled = false; sc.add(man);
     for (let i = 0; i < 5; i++) bloom.push(new T.WebGLRenderTarget(4, 4, HF));
@@ -673,11 +668,11 @@
         if (bat.ao) { ao.uniforms.iP.value.copy(camera.projectionMatrixInverse); ao.uniforms.cao.value = camera.projectionMatrix.elements[5] * 0.5; chay(ao, aoRT); }
         let ct = 0;
         if (bat.tia && !st.dem) { camera.getWorldDirection(D); const k = D.dot(st.nang); if (k > 0.1) { S.copy(camera.position).addScaledVector(st.nang, 1000).project(camera); tia.uniforms.n.value.set(S.x * 0.5 + 0.5, S.y * 0.5 + 0.5); ct = 0.16 * smooth(0.1, 0.65, k); chay(tia, tiaRT); } }
-        cuoi.uniforms.phoi.value = st.phoi; cuoi.uniforms.coAO.value = bat.ao ? 1 : 0; cuoi.uniforms.coTia.value = ct; cuoi.uniforms.gio.value = (G.uGio.value * 60) % 997; cuoi.uniforms.dem.value = st.dem ? 1 : 0;
+        cuoi.uniforms.phoi.value = st.phoi * st.sang; cuoi.uniforms.coAO.value = bat.ao ? 1 : 0; cuoi.uniforms.coTia.value = ct; cuoi.uniforms.gio.value = (G.uGio.value * 60) % 997; cuoi.uniforms.dem.value = st.dem ? 1 : 0;
         chay(cuoi, null); renderer.shadowMap.autoUpdate = bg;
       },
     };
   }
 
-  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, oChon, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hauKy, smooth };
+  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hauKy, smooth };
 });

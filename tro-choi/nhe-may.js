@@ -103,13 +103,5 @@
     });
   }
 
-  // Độ nhạy nhìn: một thanh kéo trong bảng chọn (#nhay), nhớ trên máy.
-  function doNhay(el) {
-    let v = 1;
-    try { v = Number(localStorage.getItem("ngoc.do-nhay")) || 1; } catch { /* chế độ riêng tư */ }
-    el.value = v;
-    el.oninput = () => { v = Number(el.value); try { localStorage.setItem("ngoc.do-nhay", v); } catch { /* chế độ riêng tư */ } };
-    return () => v;
-  }
-  return { gop, khoi, tuChinh, chayNgam, doNhay };
+  return { gop, khoi, tuChinh, chayNgam };
 });

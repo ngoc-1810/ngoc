@@ -7,6 +7,7 @@
 <title>Loạn chiến</title>
 <meta name="description" content="Loạn chiến: lái xe tăng hoặc máy bay đánh chiếm căn cứ địch trên đảo, đấu với máy hoặc mở phòng chơi cùng bạn bè, 3D ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../cam-ung.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,9 +33,12 @@
 </div>
 
 <div id="touch" hidden>
-  <div id="joy"><i></i></div>
-  <button id="ban" type="button">BẮN</button>
-  <button id="phu" type="button">BOM</button>
+  <div id="joy"><span class="o-chay" data-hinh="len"></span><i></i></div>
+  <button id="ban2" type="button" class="nut trai" data-hinh="ban" aria-label="Bắn (tay trái)"></button>
+  <button id="ban" type="button" class="nut to do" aria-label="Bắn"></button>
+  <button id="phu" type="button" class="nut" aria-label="Ngắm"></button>
+  <button id="len" type="button" class="nut" data-hinh="len" aria-label="Bay lên" hidden></button>
+  <button id="xuong" type="button" class="nut" data-hinh="xuong" aria-label="Hạ xuống" hidden></button>
 </div>
 
 <div id="chon" class="lop">
@@ -60,7 +64,6 @@
           <option value="co">Chiếm cờ A·B·C</option>
         </select>
       </label>
-      <label class="kho">Đồ hoạ <select id="do-hoa"></select></label>
       <label class="kho" id="phe-o" hidden>Phe
         <select id="phe">
           <option value="0">Xanh</option>
@@ -77,11 +80,12 @@
       <input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng">
       <button id="vao-phong" type="button">Vào phòng</button>
     </div>
-    <label class="nhay">Độ nhạy nhìn <input id="nhay" type="range" min="0.3" max="2.5" step="0.1"></label>
+    <details id="cai-dat" class="cai-dat"><summary data-hinh="cai">Cài đặt đồ hoạ, điều khiển</summary></details>
     <details>
       <summary>Cách điều khiển</summary>
       <p><b>Máy tính:</b> bấm vào màn hình để khoá chuột. Rê chuột để nhắm, W/S tiến lùi, A/D quay, chuột trái bắn, giữ chuột phải để nhìn qua ống ngắm phóng to (có số mét tới chỗ ngắm). Trực thăng: W/S tiến lùi, A/D bay ngang, nhìn lên/xuống hoặc E/Q để lên/xuống. Máy bay: W/S tăng giảm ga, bay theo hướng chuột, chuột phải hoặc Space bắn vũ khí phụ (tên lửa hoặc bom). Esc để mở bảng chọn.</p>
-      <p><b>Điện thoại:</b> cần điều khiển bên trái để đi, vuốt nửa phải màn hình để nhắm, nút BẮN và nút phụ ở góc phải (xe: bật/tắt ống ngắm, máy bay: tên lửa/bom). Chế độ Chiếm cờ: đứng trong vòng tròn của điểm A, B, C để chiếm, phe giữ nhiều điểm hơn làm Sở chỉ huy địch mất máu dần. Sở chỉ huy được tháp pháo che chắn, nên phá tháp trước. Xoay ngang máy để dễ chơi.</p>
+      <p><b>Điện thoại:</b> xoay ngang. Đặt ngón trái ở đâu, cần lái hiện ở đó; đẩy hết lên trên rồi buông tay thì xe tự chạy thẳng. Vuốt chỗ trống bên phải để nhắm, giữ nút bắn rồi kéo để vừa bắn vừa nhắm; vòng vàng quanh nút là đang nạp đạn. Xe: nút tâm ngắm bật/tắt ống ngắm. Máy bay: cần bên trái là ga, nút nhỏ cạnh nút bắn là tên lửa hoặc bom. Trực thăng có thêm hai nút lên, xuống.</p>
+      <p><b>Chiếm cờ:</b> đứng trong vòng tròn của điểm A, B, C để chiếm, phe giữ nhiều điểm hơn làm Sở chỉ huy địch mất máu dần. Sở chỉ huy được tháp pháo che chắn, nên phá tháp trước.</p>
       <p><a href="../do-hoa/nguon.txt">Nguồn hình ảnh và mô hình</a></p>
     </details>
     <a class="ve" href="../../index.html#game">← Về trang chủ</a>
@@ -101,6 +105,8 @@
 <script src="../dua-xe/lib/three.js"></script>
 <script src="../nhe-may.js"></script>
 <script src="sim.js"></script>
+<script src="../cam-ung.js"></script>
+<script src="../cai-dat.js"></script>
 <script src="../do-hoa.js"></script>
 <script src="../do-hoa/nha.js"></script>
 <script src="hinh.js"></script>

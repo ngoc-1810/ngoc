@@ -70,16 +70,22 @@
 
   // ---------- Vũ khí ----------
   const G = 9.8;
-  // spread: [độ lệch khi bắn không ngắm, khi ngắm] (radian). noise: bán kính tiếng nổ (m). zoom: độ phóng khi ngắm.
+  // spread: [độ lệch khi bắn không ngắm, khi ngắm] (radian). noise: bán kính tiếng nổ (m). zoom: độ phóng khi ngắm. toc: hệ số tốc độ đi khi cầm. vien: số viên mỗi phát.
   const WEAPONS = {
-    rifle: { ten: "Súng trường", loai: "sung", ammo: 30, reserve: 120, dmg: 34, head: 2.6, cd: 0.11, auto: true, v: 620, spread: [0.03, 0.005], zoom: 1.7, noise: 240, reload: 2.2, kick: 0.012 },
-    sniper: { ten: "Súng bắn tỉa", loai: "sung", ammo: 5, reserve: 25, dmg: 110, head: 3, cd: 1.25, v: 820, spread: [0.06, 0.0006], zoom: 6, noise: 320, reload: 3, scope: true, kick: 0.05 },
-    pistol: { ten: "Súng ngắn giảm thanh", loai: "sung", ammo: 12, reserve: 48, dmg: 30, head: 3, cd: 0.28, v: 330, spread: [0.035, 0.012], zoom: 1.3, noise: 16, reload: 1.6, kick: 0.02 },
+    rifle: { ten: "M4A1", mo: "Súng trường, êm, dễ bắn", loai: "sung", ammo: 30, reserve: 120, cd: 0.08, auto: true, v: 880, spread: [0.028, 0.004], zoom: 1.7, noise: 240, reload: 2.2, kick: 0.011, toc: 1 },
+    ak: { ten: "AKM", mo: "Súng trường, tầm xa, giật mạnh", loai: "sung", ammo: 30, reserve: 90, cd: 0.1, auto: true, v: 715, spread: [0.034, 0.006], zoom: 1.5, noise: 270, reload: 2.5, kick: 0.02, toc: 0.98 },
+    smg: { ten: "MP5", mo: "Tiểu liên, nhẹ, tiếng nhỏ", loai: "sung", ammo: 30, reserve: 150, cd: 0.075, auto: true, v: 400, spread: [0.02, 0.009], zoom: 1.4, noise: 110, reload: 1.9, kick: 0.008, toc: 1.1 },
+    shotgun: { ten: "M870", mo: "Hoa cải, 9 viên một phát, bắn gần", loai: "sung", ammo: 7, reserve: 28, cd: 0.9, v: 400, spread: [0.05, 0.034], zoom: 1.2, noise: 260, reload: 3, kick: 0.05, toc: 1, vien: 9 },
+    dmr: { ten: "SVD", mo: "Bắn tỉa liên tục, kính 4×", loai: "sung", ammo: 10, reserve: 40, cd: 0.3, v: 830, spread: [0.05, 0.0012], zoom: 4, noise: 300, reload: 2.8, scope: true, kick: 0.03, toc: 0.94 },
+    sniper: { ten: "AWM", mo: "Bắn tỉa, kính 6×, rất chuẩn", loai: "sung", ammo: 5, reserve: 25, cd: 1.25, v: 920, spread: [0.06, 0.0005], zoom: 6, noise: 330, reload: 3, scope: true, kick: 0.05, toc: 0.9 },
+    lmg: { ten: "PKM", mo: "Đại liên 100 viên, nặng, rất ồn", loai: "sung", ammo: 100, reserve: 200, cd: 0.085, auto: true, v: 825, spread: [0.05, 0.009], zoom: 1.4, noise: 330, reload: 4.8, kick: 0.015, toc: 0.8 },
+    pistol: { ten: "Súng ngắn giảm thanh", loai: "sung", ammo: 12, reserve: 48, cd: 0.2, v: 330, spread: [0.03, 0.01], zoom: 1.3, noise: 16, reload: 1.6, kick: 0.02, toc: 1.1 },
     knife: { ten: "Dao găm", loai: "dao" },
     grenade: { ten: "Lựu đạn", loai: "nem", count: 3, noise: 300 },
     c4: { ten: "Bom C4", loai: "bom", count: 4, noise: 420 },
     binoc: { ten: "Ống nhòm", loai: "nhom", zoom: 4 },
   };
+  const SUNG_CHINH = ["rifle", "ak", "smg", "shotgun", "dmr", "sniper", "lmg"];
 
   // Lính địch bắn trúng bạn với xác suất này mỗi phát.
   function hitChance(dist, stance, moving, level) {
@@ -87,14 +93,19 @@
     return Math.max(0.03, Math.min(0.8, p));
   }
 
-  // Đầu, thân lính (để biết viên đạn trúng đâu). y tính từ chân.
-  const SOLDIER = { head: [1.62, 0.2], body: [0.05, 1.45, 0.32] };
-  function hitSoldier(px, py, pz, sx, sy, sz) {
-    const [hy, hr] = SOLDIER.head, [b0, b1, br] = SOLDIER.body;
-    if ((px - sx) ** 2 + (py - sy - hy) ** 2 + (pz - sz) ** 2 < hr * hr) return "head";
-    if (py - sy > b0 && py - sy < b1 && (px - sx) ** 2 + (pz - sz) ** 2 < br * br) return "body";
-    return null;
+  // Viên đạn bay từ a tới b (một bước) trúng chỗ nào của lính đứng ở p, quay mặt theo yaw: "dau", "than", "tay", "chan" hoặc null.
+  // Chỉ xét ở bước mà đạn tới gần trục người nhất: đạn nhanh không lọt giữa hai bước, đạn xuyên tay vào ngực thì tính là trúng ngực.
+  function hitSoldier(a, b, p, yaw) {
+    const dx = b[0] - a[0], dz = b[2] - a[2], ax = p[0] - a[0], az = p[2] - a[2], l2 = dx * dx + dz * dz;
+    const t = l2 > 0 ? (ax * dx + az * dz) / l2 : -1;
+    if (t < -0.02 || t > 1.02) return null;
+    const x = a[0] + dx * t - p[0], z = a[2] + dz * t - p[2], y = a[1] + (b[1] - a[1]) * t - p[1];
+    if (x * x + z * z + (y - 1.68) ** 2 < 0.19 ** 2) return "dau";
+    const ngang = Math.abs(x * Math.cos(yaw) - z * Math.sin(yaw)), doc = Math.abs(x * Math.sin(yaw) + z * Math.cos(yaw)); // lệch sang bên, lệch trước sau
+    if (y > 0.88 && y < 1.56 && doc < 0.24) return ngang < 0.21 ? "than" : ngang < 0.4 ? "tay" : null;
+    return y > 0.03 && y <= 0.88 && ngang < 0.27 && doc < 0.24 ? "chan" : null;
   }
+  const DAU_DAN = { dau: 200, than: 100, tay: 40, chan: 40 }; // máu mất theo chỗ trúng (lính có 100)
 
   // Thể lực (chạy) và hơi thở (ngắm), 0..100. Cạn thì bị mệt, phải nghỉ tới ngưỡng mới dùng lại được.
   function tickStamina(st, dt, sprinting) {
@@ -120,7 +131,7 @@
     return d < BEAM.len && dx * b[0] + dy * b[1] + dz * b[2] > d * Math.cos(BEAM.half);
   }
 
-  const api = { nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, tickStamina, tickBreath, G };
+  const api = { nightRange, BEAM, beamDir, inBeam, HALF, BASE, START, MAPS, OUTFITS, WEAPONS, STANCE, setMap, height, mapId: () => id, map: () => MAPS[id], seeRange, seeRate, stepNoise, hitChance, hitSoldier, DAU_DAN, SUNG_CHINH, tickStamina, tickBreath, G };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ChienSiSim = api;
 })(typeof self !== "undefined" ? self : this);

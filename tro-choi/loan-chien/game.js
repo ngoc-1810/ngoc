@@ -2,7 +2,7 @@
 // Người chơi lái xe tăng hoặc máy bay, quân hai bên do máy điều khiển. Phá Sở chỉ huy địch để thắng.
 // Online: chủ phòng chạy cả trận và gửi ảnh chụp trận; khách tự lái xe của mình rồi gửi vị trí, lệnh bắn.
 (async () => {
-  const T = window.Pho3D, S = window.LoanChienSim, U = S.UNITS, NM = window.NheMay, D = window.DoHoa;
+  const T = window.Pho3D, S = window.LoanChienSim, U = S.UNITS, NM = window.NheMay, D = window.DoHoa, CU = window.CamUng;
   const $ = (id) => document.getElementById(id);
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const touch = matchMedia("(pointer: coarse)").matches;
@@ -10,6 +10,7 @@
 
   // ---------- Cảnh 3D ----------
   const muc = D.chonMuc(), hi = !!muc.bong;
+  const cd = window.CaiDat($("cai-dat"), { muc, doi: () => apGiam(), dangChoi: () => !!world && over === null });
   const canvas = $("c");
   const renderer = new T.WebGLRenderer({ canvas, antialias: !muc.hau, stencil: false, powerPreference: "high-performance" });
   if (hi) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
@@ -596,9 +597,10 @@
 
   // ---------- Người chơi ----------
   const keys = {};
-  const sens = NM.doNhay($("nhay"));
   let zoomed = false, zoomToggle = false;
-  let lookYaw = -Math.PI / 2, lookPitch = -0.12, fireHeld = false, altHeld = false, altPressed = false, joy = { x: 0, y: 0 };
+  const nhayNhin = () => (cd.nhay / 100) * (zoomed && me && !isAir(me.type) ? cd.nhayNgam / 100 / ZOOM : 1);
+  const xoayNhin = (dx, dy) => { lookYaw -= dx; lookPitch = Math.max(-1.2, Math.min(0.9, lookPitch - dy)); };
+  let lookYaw = -Math.PI / 2, lookPitch = -0.12, fireHeld = false, altHeld = false, altPressed = false, leo = 0; // leo: trực thăng lên (1), xuống (-1)
   addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     keys[e.code] = true;
@@ -616,50 +618,17 @@
   addEventListener("contextmenu", (e) => e.preventDefault());
   addEventListener("mousemove", (e) => {
     if (document.pointerLockElement !== canvas) return;
-    const k = (0.0024 * sens()) / (zoomed && me && !isAir(me.type) ? ZOOM : 1);
-    lookYaw -= e.movementX * k;
-    lookPitch = Math.max(-1.2, Math.min(0.9, lookPitch - e.movementY * k));
+    const k = 0.0024 * nhayNhin();
+    xoayNhin(e.movementX * k, e.movementY * k);
   });
-  // Cảm ứng: cần điều khiển bên trái, vuốt bên phải để nhắm.
-  const looks = new Map();
-  let joyId = null;
-  const joyEl = $("joy");
-  function joyAt(t) {
-    const r = joyEl.getBoundingClientRect(), x = (t.clientX - r.left - r.width / 2) / (r.width / 2), y = (t.clientY - r.top - r.height / 2) / (r.height / 2), l = Math.hypot(x, y) || 1;
-    joy = l > 1 ? { x: x / l, y: y / l } : { x, y };
-    joyEl.firstElementChild.style.translate = `calc(-50% + ${joy.x * 37}px) calc(-50% + ${joy.y * 37}px)`;
-  }
-  joyEl.addEventListener("touchstart", (e) => { e.preventDefault(); joyId = e.changedTouches[0].identifier; joyAt(e.changedTouches[0]); }, { passive: false });
-  addEventListener("touchstart", (e) => {
-    for (const t of e.changedTouches) if (t.target === canvas && t.clientX > innerWidth * 0.35) looks.set(t.identifier, [t.clientX, t.clientY]);
-  }, { passive: true });
-  addEventListener("touchmove", (e) => {
-    for (const t of e.changedTouches) {
-      if (t.identifier === joyId) joyAt(t);
-      const l = looks.get(t.identifier);
-      if (l) {
-        const k = (0.006 * sens()) / (zoomed && me && !isAir(me.type) ? ZOOM : 1);
-        lookYaw -= (t.clientX - l[0]) * k;
-        lookPitch = Math.max(-1.2, Math.min(0.9, lookPitch - (t.clientY - l[1]) * k));
-        looks.set(t.identifier, [t.clientX, t.clientY]);
-      }
-    }
-  }, { passive: true });
-  addEventListener("touchend", (e) => {
-    for (const t of e.changedTouches) {
-      looks.delete(t.identifier);
-      if (t.identifier === joyId) { joyId = null; joy = { x: 0, y: 0 }; joyEl.firstElementChild.style.translate = ""; }
-    }
-  });
-  const hold = (el, on) => {
-    el.addEventListener("touchstart", (e) => { e.preventDefault(); el.classList.add("giu"); on(true); }, { passive: false });
-    el.addEventListener("touchend", () => { el.classList.remove("giu"); on(false); });
-  };
-  hold($("ban"), (v) => (fireHeld = v));
-  hold($("phu"), (v) => {
-    if (me && !isAir(me.type)) { if (v) zoomToggle = !zoomToggle; return; } // xe: nút phụ bật/tắt ống ngắm
-    altHeld = v; if (v) altPressed = true;
-  });
+  // Cảm ứng: cần lái bên trái, ngón phải nhắm; giữ nút bắn rồi kéo thì vừa bắn vừa nhắm.
+  const cu = CU.tao({ lop: $("touch"), can: $("joy"), nhin(dx, dy) { const k = 0.006 * nhayNhin(); xoayNhin(dx * k, dy * k); } });
+  for (const id of ["ban", "ban2"]) cu.nut($(id), () => (fireHeld = true), () => (fireHeld = false));
+  const ong = (v) => { zoomToggle = v; $("phu").classList.toggle("bat", v); };
+  cu.nut($("phu"), () => { if (isAir(pick)) altHeld = altPressed = true; else ong(cd.giuNgam || !zoomToggle); }, () => { altHeld = false; if (cd.giuNgam) ong(false); });
+  cu.nut($("len"), () => (leo = 1), () => (leo = 0));
+  cu.nut($("xuong"), () => (leo = -1), () => (leo = 0));
+  cu.nut($("thoat"), pause);
 
   // Điểm tâm ngắm chạm đất hoặc chạm xe địch (dò theo tia từ camera).
   const ray = V();
@@ -678,15 +647,15 @@
   }
 
   function controlMe(dt) {
-    const e = me, axisY = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y;
-    const axisX = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
+    const e = me, axisY = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - cu.y;
+    const axisX = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + cu.x;
     const u = U[e.type], w = u.weapon;
     if (u.heli) {
       // trực thăng: W/S tiến lùi, A/D bay ngang, mũi theo hướng nhìn, nhìn lên/xuống (hoặc E/Q) để lên/xuống
       e.speed = lim(e.speed + axisY * 25 * dt, -12, u.vmax);
       if (!axisY) e.speed *= 1 - dt * 0.6;
       e.yaw += clamp(angDiff(lookYaw, e.yaw), u.turn * dt);
-      const dead = 0.3, vy = keys.KeyE ? 14 : keys.KeyQ ? -14 : Math.abs(lookPitch) > dead ? (lookPitch - Math.sign(lookPitch) * dead) * 45 : 0;
+      const dead = 0.3, vy = keys.KeyE || leo > 0 ? 14 : keys.KeyQ || leo < 0 ? -14 : Math.abs(lookPitch) > dead ? (lookPitch - Math.sign(lookPitch) * dead) * 45 : 0;
       const f = fwd(e.yaw), r = V(-f.z, 0, f.x);
       e.pos.addScaledVector(f, e.speed * dt).addScaledVector(r, axisX * 12 * dt);
       e.pos.y = lim(e.pos.y + vy * dt, ground(e.pos.x, e.pos.z) + 2.5, 250);
@@ -697,7 +666,7 @@
       if (fireHeld && e.cd <= 0) { fire(e, w, aim.clone().multiplyScalar(w.v)); e.cd = w.cd; }
       if ((altHeld || altPressed) && e.cd2 <= 0) { fire(e, u.alt, aim.clone().multiplyScalar(u.alt.v)); e.cd2 = u.alt.cd; }
     } else if (isAir(e.type)) {
-      e.speed = Math.max(u.vmin, Math.min(u.vmax, e.speed + axisY * 30 * dt));
+      e.speed = Math.max(u.vmin, Math.min(u.vmax, e.speed + (cu.ga === null ? axisY * 30 * dt : clamp(u.vmin + cu.ga * (u.vmax - u.vmin) - e.speed, 30 * dt))));
       let dir = fwd(lookYaw, lookPitch);
       if (Math.abs(e.pos.x) > 1050 || Math.abs(e.pos.z) > 720) { // bay ra quá xa chiến trường: tự quay về
         dir = V(-e.pos.x, 100 - e.pos.y, -e.pos.z).normalize();
@@ -877,19 +846,21 @@
   // máy đuối: hạ độ nét, tầm cây chi tiết và mật độ cỏ dần, nấc cuối tắt bóng đổ
   let nac = 0;
   function apGiam() {
-    giam = [1, 0.85, 0.7, 0.55][nac];
-    if (rung) { rung.he = [1, 0.85, 0.65, 0.45][nac]; coXanh.he = [1, 0.7, 0.4, 0.2][nac]; }
-    if (nac) hk.bat({ ao: false, tia: false });
-    if (nac === 3) st.den.castShadow = false;
+    giam = ([1, 0.85, 0.7, 0.55][nac] * cd.net) / 100;
+    if (!rung) return resize();
+    rung.he = [1, 0.85, 0.65, 0.45][nac]; coXanh.he = cd.co ? [1, 0.7, 0.4, 0.2][nac] : 0;
+    hk.bat({ ao: muc.ao && cd.tia && !nac, tia: muc.tia && cd.tia && !nac });
+    st.den.castShadow = hi && cd.bong && nac < 3;
+    st.sang = cd.sang / 100;
     resize();
   }
-  const tune = NM.tuChinh(3, (l) => { nac = l; apGiam(); });
+  const tune = NM.tuChinh(3, (l) => { nac = l; apGiam(); if (l === 3 && muc.ten !== "nhe") say("Máy đang đuối: tạm dừng, vào Cài đặt chọn mức Nhẹ cho mượt"); });
   NM.chayNgam((dt) => { if (world && net?.host) step(dt); });
   function frame(t) {
     requestAnimationFrame(frame);
     const raw = Math.max(0, (t - last) / 1000), dt = Math.min(0.05, raw);
     last = t;
-    tune(raw, playing);
+    tune(raw, playing); cd.khung(raw);
     D.G.uGio.value += dt;
     if (world && (net || (playing && over === null))) step(dt);
     if (!me && camera.fov !== 62) { camera.fov = 62; camera.updateProjectionMatrix(); $("ngam").hidden = true; } // chết lúc đang nhìn ống ngắm
@@ -1105,9 +1076,13 @@
       if (me.trackT > now) st.push("Đứt xích " + Math.ceil(me.trackT - now) + "s");
       if (me.jamT > now) st.push("Kẹt tháp pháo " + Math.ceil(me.jamT - now) + "s");
       if (me.burnT > now) st.push("Đang cháy!");
-      if (isAir(me.type)) st.unshift(`Ga ${Math.round(me.speed)} · Cao ${Math.round(me.pos.y - ground(me.pos.x, me.pos.z))} m` + (u.alt ? ` · ${u.alt.kind === "bomb" ? "Bom" : "Tên lửa"} ${me.cd2 <= 0 ? "sẵn sàng" : "đang nạp"}` : ""));
+      if (isAir(me.type)) st.unshift(`Ga ${Math.round(me.speed)} · Cao ${Math.round(me.pos.y - ground(me.pos.x, me.pos.z))} m` + (u.alt && !touch ? ` · ${u.alt.kind === "bomb" ? "Bom" : "Tên lửa"} ${me.cd2 <= 0 ? "sẵn sàng" : "đang nạp"}` : ""));
       $("me-phu").textContent = st.join(" · ");
       $("tam").classList.toggle("san", me.cd <= 0);
+      if (touch) {
+        $("ban").style.setProperty("--nap", u.weapon.cd > 0.6 ? 1 - Math.max(0, me.cd) / u.weapon.cd : 0);
+        if (u.alt) $("phu").style.setProperty("--nap", 1 - Math.max(0, me.cd2) / u.alt.cd);
+      }
     }
     $("dem").textContent = "Hạ " + kills;
     $("co").hidden = !flags.length;
@@ -1160,7 +1135,6 @@
   for (const [id, m] of Object.entries(S.MAPS)) $("ban-do").append(new Option(m.ten, id));
   const showMapInfo = () => { $("bd-mo").textContent = S.MAPS[$("ban-do").value].mo; if (kho) buildMap($("ban-do").value); };
   $("ban-do").onchange = showMapInfo;
-  D.oChon($("do-hoa"));
   showMapInfo();
   $("online").hidden = $("phe-o").hidden = !SERVER;
   $("tao").onclick = () => connect(false);
@@ -1168,6 +1142,8 @@
 
   function openPick(dead) {
     playing = false;
+    cu.tha(); fireHeld = altHeld = false; ong(false);
+    $("cai-dat").open = !!me && !dead;
     document.exitPointerLock?.();
     $("chon").hidden = false;
     $("hud").hidden = true;
@@ -1210,9 +1186,14 @@
       }
     }
     const u = U[pick];
-    $("phu").textContent = isAir(pick) ? u.phu || "—" : "NGẮM";
-    $("phu").hidden = isAir(pick) && !u.alt;
-    zoomToggle = false;
+    const bay = isAir(pick);
+    $("ban").innerHTML = CU.HINH[u.weapon.kind === "gun" ? "ban" : "phao"];
+    $("phu").innerHTML = CU.HINH[!bay ? "ngam" : u.alt?.kind === "bomb" ? "bom" : "ten"];
+    $("phu").setAttribute("aria-label", bay ? u.phu || "Vũ khí phụ" : "Ống ngắm");
+    $("phu").hidden = bay && !u.alt;
+    $("phu").style.removeProperty("--nap");
+    $("len").hidden = $("xuong").hidden = !u.heli;
+    cu.kieuGa(touch && bay && !u.heli ? ((me?.speed ?? u.speed) - u.vmin) / (u.vmax - u.vmin) : null);
     $("me-ten").textContent = u.ten + (net ? " · phe " + TEAM_NAME[myTeam] : "");
     $("chon").hidden = true;
     $("hud").hidden = false;
@@ -1223,6 +1204,7 @@
   };
   function end(winner) {
     over = winner;
+    cu.tha(); fireHeld = altHeld = false;
     if (net?.host) hostSnapshot();
     playing = false;
     document.exitPointerLock?.();
@@ -1269,7 +1251,7 @@
   openPick(false);
 
   // Cho kiểm thử tự động đọc trạng thái.
-  window.loanChien = { get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };
+  window.loanChien = { cu, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };
   last = performance.now();
   requestAnimationFrame(frame);
 })();

@@ -49,14 +49,12 @@ summary { cursor: pointer; font-weight: 700; }
 body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 120px rgb(255 0 0 / .55); animation: dau .4s forwards; }
 @keyframes dau { to { box-shadow: inset 0 0 120px rgb(255 0 0 / 0); } }
 
-/* Điều khiển cảm ứng */
-#touch { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
-#joy { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: max(70px, calc(env(safe-area-inset-bottom) + 60px)); width: 130px; height: 130px; border-radius: 50%; background: rgb(255 255 255 / .12); border: 2px solid rgb(255 255 255 / .35); pointer-events: auto; }
-#joy i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; translate: -50% -50%; border-radius: 50%; background: rgb(255 255 255 / .55); }
-#touch button { position: absolute; border: 0; border-radius: 50%; color: #fff; font-weight: 800; pointer-events: auto; box-shadow: 0 6px 16px rgb(0 0 0 / .35); }
-#ban { right: max(24px, env(safe-area-inset-right)); bottom: max(80px, calc(env(safe-area-inset-bottom) + 70px)); width: 92px; height: 92px; background: rgb(224 49 59 / .85); font-size: 1.05rem; }
-#phu { right: max(128px, calc(env(safe-area-inset-right) + 104px)); bottom: max(40px, calc(env(safe-area-inset-bottom) + 30px)); width: 64px; height: 64px; background: rgb(8 119 181 / .85); font-size: .8rem; }
-#touch button.giu { filter: brightness(1.3); scale: .94; }
+/* Cảm ứng: chỗ từng nút. Cách mép phải (--x), mép dưới (--y). */
+#ban { --x: 22px; --y: 48px; }
+#phu { --s: 62px; --x: 124px; --y: 30px; }
+#len { --s: 50px; --x: 0px; --y: 148px; }
+#xuong { --s: 50px; --x: 62px; --y: 148px; }
+#ban2 { --s: 56px; --x: 10px; bottom: auto; top: calc(var(--tren) + 56px); }
 
 @media (max-height: 460px) {
   .hop { padding: 14px; }
@@ -93,9 +91,11 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 #co { position: absolute; top: max(40px, calc(env(safe-area-inset-top) + 34px)); left: 50%; translate: -50% 0; display: flex; gap: 8px; }
 #co b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: rgb(0 0 0 / .45); font-size: .9rem; }
 #co .xanh { background: #2f78d6; } #co .do { background: #cf3b31; }
-.nhay { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-size: .88rem; }
-.nhay input { width: 180px; }
 .hop .chinh { position: sticky; bottom: 8px; z-index: 2; }
 /* điện thoại nằm ngang: ô máu nhỏ lại, khỏi đè lên ống ngắm */
 @media (max-height: 460px) { #me { width: 210px; padding: 4px 10px; gap: 3px; bottom: max(6px, env(safe-area-inset-bottom)); font-size: .8rem; grid-template-columns: 1fr auto; text-align: left; } #me > :nth-child(n+3) { grid-column: 1 / -1; } }
 .bo { display: block; min-height: 40px; margin: 8px auto 0; border: 0; background: none; color: #0877b5; font: inherit; font-weight: 700; cursor: pointer; }
+@media (pointer: coarse) {
+  #thoat { bottom: auto; top: var(--tren); left: var(--trai); }
+  #log { top: calc(var(--tren) + 48px); max-width: 34vw; font-size: .72rem; }
+}
