@@ -7,6 +7,7 @@
 | Shadowrocket | `shadowrocket.js` | Không dùng ảnh |
 | Chứng chỉ | `certificate.js` | File tải để trong thư mục `chung-chi` |
 | Mẹo vặt | `meo-vat.js` | Không dùng ảnh |
+| Box (kênh Telegram) | `box.js` | Không dùng ảnh |
 | Giới thiệu | `gioi-thieu.js` | `anh/gioi-thieu` |
 
 Muốn món nào hiện nhãn **MỚI** và lên hàng "Mới cập nhật": thêm dòng `moi: "2026-12-22",` (ngày thêm) vào món đó. Sau 21 ngày nhãn tự tắt.

@@ -526,3 +526,4 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 .chi-tiet-than > .cover { border: 4px solid #fff; box-shadow: var(--shadow-hover); }
 .row .nhan-moi { top: .125rem; left: .125rem; padding: 0 .3rem; font-size: .55rem; }
 #loc button[aria-pressed="true"] span { color: #fff; opacity: 1; }
+.hang-box .row > div { flex: 1; min-width: 0; }

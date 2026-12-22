@@ -136,6 +136,11 @@ const hangTai = item => el("a", { className: "row row-tai", href: diaChi(item) }
   el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan)),
   el("span", { className: "button nut-tai" }, "TẢI VỀ"));
 
+// Mục kiểu "link": bấm là mở thẳng link (Telegram) ở thẻ mới, không qua trang chi tiết.
+const hangLink = item => el("a", { className: "row", href: item.link, target: "_blank", rel: "noopener" },
+  el("div", {}, el("h3", {}, item.ten), ...chuNho(item.nhan || "Telegram")),
+  bieuTuong("M7 17L17 7M9 7h8v8"));
+
 const meo = item => el("a", { className: "row", href: diaChi(item) },
   el("div", {}, el("h3", {}, item.ten), ...chuNho(item.moTa)),
   bieuTuong("M9 5l7 7-7 7"));
@@ -165,6 +170,7 @@ function noiDungMuc(muc, danhSach) {
   if (muc.kieu === "danh-sach") return el("div", { className: "rows" }, ...danhSach.map(hang));
   if (muc.kieu === "meo") return el("div", { className: "rows" }, ...danhSach.map(meo));
   if (muc.kieu === "tai") return el("div", { className: "rows" }, ...danhSach.map(hangTai));
+  if (muc.kieu === "link") return el("div", { className: "rows hang-box" }, ...danhSach.map(hangLink));
   return el("div", { className: "grid" }, ...danhSach.map(the));
 }
 
@@ -175,6 +181,7 @@ const HINH_MUC = {
   "app": "M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z",
   "shadowrocket": "M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6ZM9 12l2 2 4-4",
   "meo-vat": "M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.5.500-.5 1.500-.5 3H9c0-1.500 0-2.500-.5-3Z",
+  "box": "M4 8l8-4 8 4v8l-8 4-8-4ZM4 8l8 4 8-4M12 12v8",
   "certificate": "M6 3h9l3 3v6H6ZM9 7h6M9 10h6M12 12v6l-2.500-1.500L7 18v-6",
 };
 
