@@ -163,6 +163,17 @@
   // tăng dần cho trận khỏi giằng co mãi.
   const hqMult = (towers, wave) => (1 - 0.18 * towers) * (1 + Math.max(0, wave - 18) * 0.12);
 
+  // Chế độ Giữ căn cứ: danh sách địch của từng đợt, càng về sau càng đông và nặng; đợt chẵn từ đợt 4 có xe át chủ bài đứng đầu.
+  const GIU_DOT = 8;
+  function dotGiu(dot, kho, ngau) {
+    const xe = ["tank_nhe", "tank_tg", "tank", "tank", "arty_tl", "tank_td", "tank_nang"], bay = ["heli", "plane", "plane_ck", "plane_no"], ds = [];
+    const n = 2 + Math.floor(dot * 0.6) + kho, mo = Math.min(xe.length, 2 + dot); // mo: số loại xe đã mở
+    if (dot >= 4 && dot % 2 === 0) ds.push(["tank", "tank_td", "tank_nang"][dot / 2 - 2]);
+    while (ds.length < n) ds.push(xe[Math.floor(ngau() * mo)]);
+    for (let i = 0; i < Math.floor(dot / 3) + (kho > 1 ? 1 : 0); i++) ds.push(bay[Math.floor(ngau() * Math.min(4, 1 + dot / 2))]);
+    return ds;
+  }
+
   // Từ điểm a có thấy điểm b không, hay bị đồi núi chắn (a, b có x, y, z).
   function sees(a, b) {
     const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 6);
@@ -170,7 +181,7 @@
     return true;
   }
 
-  const api = { taoGio, gioLuc, chiuGio, nhin, sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
+  const api = { GIU_DOT, dotGiu, taoGio, gioLuc, chiuGio, nhin, sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LoanChienSim = api;
 })(typeof self !== "undefined" ? self : this);

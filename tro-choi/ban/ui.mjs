@@ -93,7 +93,7 @@ for (const sel of optBox.querySelectorAll("select")) Sanh.nut(sel);
 optBox.classList.toggle("nhieu", optBox.querySelectorAll(".s-muc:not([hidden])").length > 3);
 const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
 // Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
-const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 12] } };
+const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 12] }, ngua: { hard: [60], super: [400] } };
 NGHI.tuong = NGHI.vua;
 $("rules").textContent = $("hd-luat").textContent =
   {

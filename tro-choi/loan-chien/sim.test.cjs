@@ -96,3 +96,16 @@ test("Loạn chiến: gió ngang đẩy đạn pháo lệch theo quãng bay, kh�
   const g = S.taoGio(() => 0.5), [x, z] = S.gioLuc(g, 3);
   assert.ok(Math.abs(Math.hypot(x, z) - g.toc) < g.toc * 0.35);
 });
+
+test("Loạn chiến: Giữ căn cứ, đợt sau đông hơn, đợt đầu chưa có xe nặng và máy bay", () => {
+  let k = 0; const ngau = () => (k = (k * 16807 + 11) % 2147483647) / 2147483647;
+  for (const kho of [0, 1, 2]) {
+    let truoc = 0;
+    for (let d = 1; d <= S.GIU_DOT; d++) {
+      const ds = S.dotGiu(d, kho, ngau);
+      assert.ok(ds.every((t) => S.UNITS[t]) && ds.length >= truoc && ds.length <= 16, `đợt ${d}: ${ds}`);
+      truoc = ds.length;
+    }
+    for (let i = 0; i < 50; i++) assert.ok(!S.dotGiu(1, 0, ngau).some((t) => t === "tank_nang" || S.PLANES.includes(t)));
+  }
+});

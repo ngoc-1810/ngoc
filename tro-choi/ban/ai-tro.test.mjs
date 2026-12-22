@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { start, moves, play, bot } from "./rules.mjs";
-import { caroAI, oaqAI, boBai, tienLenAI, thuAI } from "./ai-tro.mjs";
+import { caroAI, oaqAI, boBai, tienLenAI, thuAI, nguaAI } from "./ai-tro.mjs";
 import { playOAQ } from "./o-an-quan.mjs";
 
 const caro = (x, o, turn = 0, opt = {}) => { const s = start("caro", 2, null, { co: "15", chan: "0", ...opt }); x.forEach((i) => (s.cells[i] = 1)); o.forEach((i) => (s.cells[i] = -1)); s.turn = turn; return s; };
@@ -72,4 +72,12 @@ test("cờ thú: vào hang ngay khi được, máy sâu thắng máy cũ", () =>
     hon += t.win === 2 ? 0 : t.win === g % 2 ? 1 : -1;
   }
   assert.ok(hon >= 2, "hơn " + hon);
+});
+test("cờ cá ngựa: đá con ngựa sắp về của đối thủ, không đụng tới ván thật", () => {
+  const s = start("ngua");
+  s.horses = [[10, 30, -1, -1], [39, -1, -1, -1]]; s.die = 3; // 39 của đối thủ đứng đúng ô 13 của mình
+  const cu = JSON.stringify(s), L = moves(s);
+  assert.equal(L[nguaAI(s, L, 100).index][1], 13);
+  assert.equal(JSON.stringify(s), cu);
+  assert.equal(nguaAI(s, [["roll"]], 100), null);
 });

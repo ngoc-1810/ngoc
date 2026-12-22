@@ -20,7 +20,7 @@
 <div id="hud" hidden>
   <div id="bases">
     <div class="bar ta"><b>Căn cứ ta</b><i></i></div>
-    <div class="bar dich"><b>Căn cứ địch</b><i></i></div>
+    <div class="bar dich"><b id="bar-dich">Căn cứ địch</b><i></i></div>
   </div>
   <div id="tam" aria-hidden="true"></div>
   <div id="ngam" hidden aria-hidden="true"><i></i><b id="ngam-cu"></b></div>
@@ -81,7 +81,8 @@
     <div class="s-muc" id="cd-o"><div><span>Chế độ</span></div>
       <select id="che-do" aria-label="Chế độ">
         <option value="can-cu">Phá căn cứ</option>
-        <option value="co">Chiếm cờ A·B·C</option>
+        <option value="co">Chiếm cờ</option>
+        <option value="giu">Giữ căn cứ</option>
       </select>
     </div>
     <div class="s-muc" id="kho-o"><div><span>Độ khó</span></div>
@@ -177,6 +178,7 @@
     <p><b>Gió:</b> ô dưới bản đồ nhỏ báo hướng và sức gió. Đạn pháo, bom bay càng lâu càng dạt; ô vuông cam báo chỗ rơi, xanh là trúng. Độ khó Khó không có dấu này.</p>
     <p><b>Mẹo:</b> bắn hông và đuôi xe, giáp trước dày dễ nảy đạn. Màn khói che mắt xe tăng và tháp pháo. Về sát Sở chỉ huy của mình thì xe và máy bay được vá dần.</p>
     <p><b>Chiếm cờ:</b> đứng trong vòng tròn của điểm A, B, C để chiếm, phe giữ nhiều điểm hơn làm Sở chỉ huy địch mất máu dần. Sở chỉ huy được tháp pháo che chắn, nên phá tháp trước.</p>
+    <p><b>Giữ căn cứ:</b> địch vây căn cứ Phe Xanh theo 8 đợt, đợt sau đông và nặng hơn, từ đợt 4 có xe át chủ bài. Sở chỉ huy còn đứng qua đợt cuối là thắng. Giữa hai đợt, công trình được vá và có thêm quân. Chơi cùng bạn: ai chọn Phe Đỏ thì đánh vào căn cứ.</p>
     <p><a href="../do-hoa/nguon.txt">Nguồn hình ảnh và mô hình</a></p>
   </div>
 </dialog>

@@ -2,6 +2,7 @@
 import { winLine } from "./caro.mjs";
 import { oaqMoves, thuOAQ } from "./o-an-quan.mjs";
 import { type, beats, cardScore, pseudo } from "./rules.mjs";
+import { GATE, classicHorseMoves, playClassicHorse } from "./ngua.mjs";
 import { playCards } from "./tien-len.mjs";
 
 const HET = Symbol("hết giờ");
@@ -188,6 +189,31 @@ export function thuAI(s, list, ms, maxDepth) {
   return kq;
 }
 
+// ---- Cờ cá ngựa: chơi thử nhiều đoạn ngắn sau mỗi nước, chọn nước trung bình lời nhất ----
+const chamNgua = (s, p) => s.horses.reduce((d, t, k) => d + t.reduce((n, v) => n + (v < 0 ? -15 : v + (v > GATE ? 30 : 0)), s.win === k ? 300 : 0) * (k === p ? 1 : -1 / (s.horses.length - 1)), 0);
+export function nguaAI(s, list, ms, xa = 15 * s.horses.length) {
+  if (typeof list[0][0] !== "number") return null; // tung xúc xắc hay hết nước thì khỏi nghĩ
+  const p = s.turn, tong = list.map(() => 0), het = performance.now() + ms, mat = [], xuc = (i) => (mat[i] ??= 1 + ((Math.random() * 6) | 0));
+  let lan = 0;
+  while (list.length > 1 && performance.now() < het) {
+    mat.length = 0; // cùng một chuỗi xúc xắc cho mọi nước để so công bằng
+    list.forEach((m, k) => {
+      const t = { ...s, horses: s.horses.map((h) => h.slice()), note: "" };
+      let i = 0;
+      const tung = () => xuc(i++);
+      playClassicHorse(t, m, tung);
+      while (i < xa && t.win === null) {
+        playClassicHorse(t, ["roll"], tung);
+        playClassicHorse(t, classicHorseMoves(t).reduce((a, b) => (b[2] > a[2] ? b : a)), tung);
+      }
+      tong[k] += chamNgua(t, p);
+    });
+    lan++;
+  }
+  const index = tong.indexOf(Math.max(...tong));
+  return { index, score: lan ? tong[index] / lan : 0, depth: lan };
+}
+
 // ---- Tiến lên ----
 // Các bộ đáng đánh từ tay bài h: đủ kiểu, mỗi kiểu lấy lá nhỏ, lá chốt thử mọi chất.
 export function boBai(h, table) {
@@ -250,6 +276,7 @@ export function nghiTro(s, list, ms, maxDepth) {
 }
 function nghi(s, list, ms, maxDepth) {
   if (s.kind === "bai") return tienLenAI(s, list, ms);
+  if (s.kind === "ngua") return nguaAI(s, list, ms);
   if (s.kind === "thu") return thuAI(s, list, ms, maxDepth);
   if (s.kind === "caro" && s.cells.length > 9) { const r = caroAI(s, ms, maxDepth); return { ...r, index: list.findIndex((m) => m[0] === r.i) }; }
   if (s.kind === "oaq") { const r = oaqAI(s, ms, maxDepth); return r && { ...r, index: list.findIndex((m) => m[0] === r.m[0] && m[1] === r.m[1]) }; }
