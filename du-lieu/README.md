@@ -9,6 +9,8 @@
 | Mẹo vặt | `meo-vat.js` | Không dùng ảnh |
 | Giới thiệu | `gioi-thieu.js` | `anh/gioi-thieu` |
 
+Muốn món nào hiện nhãn **MỚI** và lên hàng "Mới cập nhật": thêm dòng `moi: "2026-12-22",` (ngày thêm) vào món đó. Sau 21 ngày nhãn tự tắt.
+
 Chưa có thư mục ảnh nào thì tự tạo đúng tên như trên.
 
 Game nào viết trước trong `game.js` thì đứng trước trên web. Muốn đổi thứ tự thì chuyển cả khối của game đó lên hoặc xuống. Ảnh bìa nên là ảnh chụp trong game, khổ ngang 3:2.

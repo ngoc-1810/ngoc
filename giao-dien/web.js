@@ -43,6 +43,8 @@ async function napDuLieu() {
   }
 }
 
+// Nhãn MỚI hiện trong 21 ngày kể từ ngày ghi ở "moi" (ngày không hiện ra ngoài).
+const laMoi = item => item.moi && Date.now() - Date.parse(item.moi) < 21 * 864e5;
 function anhBia(item) {
   const chu = el("div", { className: "letter", ariaHidden: "true" }, [...item.ten][0]);
   const khung = el("div", { className: "cover" }, chu);
@@ -52,6 +54,7 @@ function anhBia(item) {
     chu.replaceWith(img);
   }
   khung.dataset.id = item.id;
+  if (laMoi(item)) khung.append(el("span", { className: "nhan-moi" }, "MỚI"));
   return khung;
 }
 
@@ -185,6 +188,14 @@ const HINH_MUC = {
 };
 
 let mayDangLoc = "";
+// Đầu trang: số liệu từng mục và chồng ảnh game (máy tính mới hiện chồng ảnh).
+function hienDauTrang() {
+  $("so-lieu").replaceChildren(...cacMuc.filter(muc => muc.danhSach.length).map(muc =>
+    el("span", {}, el("b", {}, String(muc.danhSach.length)), " " + muc.ten.toLowerCase())));
+  const anh = cacMuc.find(muc => muc.id === "game")?.danhSach.filter(item => item.anh).slice(0, 4) || [];
+  $("trung-bay").replaceChildren(...anh.map(item => el("img", { src: item.anh, alt: "", decoding: "async" })));
+}
+
 function hienBoLoc() {
   const tatCa = cacMuc.flatMap(muc => muc.danhSach);
   const may = [...new Set(tatCa.flatMap(cacMay))].map(ten => [ten, tatCa.filter(item => cacMay(item).includes(ten))]);
@@ -219,6 +230,11 @@ function hienThi() {
       el("div", { className: "dau-muc" }, ...(HINH_MUC[muc.id] ? [bieuTuong(HINH_MUC[muc.id])] : []), el("h2", {}, muc.ten), ...chuNho(muc.moTa)),
       ...(game?[thanhGame(muc,danhSach.length)]:[]),noiDungMuc(muc, danhSach)));
   }
+  const moi = cacMuc.flatMap(muc => muc.danhSach).filter(laMoi).sort((a, b) => b.moi.localeCompare(a.moi));
+  if (moi.length && !tu.length && !mayDangLoc)
+    khoi.unshift(el("section", { id: "moi-cap-nhat", className: "moi-cap-nhat" },
+      el("div", { className: "dau-muc" }, el("h2", {}, "Mới cập nhật")),
+      el("div", { className: "moi-hang" }, ...moi.map(item => el("a", { href: diaChi(item) }, anhBia(item), el("b", {}, item.ten))))));
   if (!khoi.length) khoi.push(el("p", { className: "notice" }, "Không tìm thấy. Thử từ ngắn hơn, hoặc chọn lại Tất cả."));
   $("noi-dung").replaceChildren(...khoi);
   theoDoiMuc.disconnect();
@@ -344,6 +360,7 @@ if (typeof WEB === "undefined") {
   napDuLieu().then(() => {
     $("menu").append(...cacMuc.map(muc => el("a", { href: `#${muc.id}` }, muc.ten)));
     hienBoLoc();
+    hienDauTrang();
     hienGioiThieu();
     hienThi();
     if (matchMedia("(hover: hover)").matches) theoChuot();

@@ -47,6 +47,7 @@ themMuc({
   },
   {
     ten: "Cờ vua",
+    moi: "2026-12-22",
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-vua.svg",
@@ -55,6 +56,7 @@ themMuc({
   },
   {
     ten: "Cờ tướng",
+    moi: "2026-12-22",
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-tuong.svg",
