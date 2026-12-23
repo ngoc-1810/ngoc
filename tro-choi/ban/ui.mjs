@@ -441,6 +441,7 @@ function tinhDay() {
 }
 document.addEventListener("visibilitychange", tinhDay);
 addEventListener("online", tinhDay);
+setInterval(() => matLuc || tinhDay(), 15000); // Render báo đóng chậm cả chục giây, đổi wifi sang 4G có khi không báo: tự hỏi đều cho chắc
 
 // Phòng chờ: mã to, ghế nào có người, nút gửi link mời, thêm máy cho đủ người.
 function phongCho(code) {
