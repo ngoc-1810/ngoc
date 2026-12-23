@@ -19,6 +19,9 @@
       case "lom": nen((x) => 480 + 250 * Math.exp(-(((x - W / 2) / 330) ** 2)) + nhap(x) * 38); khoi(W / 2, 430, 130, 55); break;
       case "song": nen((x) => 640 + Math.sin(x / 105 + rn.length) * 46 + nhap(x) * 50); khoi(430, 400, 150, 55); khoi(W - 430, 400, 150, 55); break;
       case "bac": nen((x) => { const u = Math.abs(x - W / 2); return u > 620 ? 640 : 640 - Math.floor((620 - u) / 78) * 38; }); break;
+      case "thung": nen((x) => 700 - 230 * (Math.abs(x - W / 2) / (W / 2)) ** 1.6 + nhap(x) * 42); khoi(W / 2, 450, 170, 60); break;
+      case "hai": nen((x) => 700 - 250 * (Math.exp(-(((x - 480) / 170) ** 2)) + Math.exp(-(((x - W + 480) / 170) ** 2))) + nhap(x) * 46); break;
+      case "treo": for (const [x, y, r, d] of [[190, 620, 170, 130], [530, 500, 145, 100], [380, 330, 90, 55]]) { khoi(x, y, r, d); khoi(W - x, y, r, d); } khoi(W / 2, 640, 185, 130); khoi(W / 2, 370, 110, 60); break;
       case "cau": { const f = (x) => 540 + nhap(x) * 45; for (let x = 0; x < W; x++) if (x < 560 || x > W - 560) cot(x, f(x), H); else { const u = (x - W / 2) / 340; cot(x, 560 + 46 * (1 - u * u), 596 + 46 * (1 - u * u)); } break; }
       case "thap": { let x0 = 30; while (x0 < W - 120) { const r = 120 + rn() * 110, y = 430 + rn() * 260; for (let x = x0 | 0; x < Math.min(W - 20, x0 + r); x++) cot(x, y, H); x0 += r + 26 + rn() * 26; } break; }
       default: khoi(270, 560, 250, 190); khoi(W - 270, 560, 250, 190); khoi(W / 2, 610, 300, 170); khoi(620, 360, 130, 70); khoi(W - 620, 360, 130, 70); // "dao"
@@ -124,7 +127,7 @@
   const giua = (o) => o.y - (o.bay ? 0 : o.R); // tâm thân
   function trung(s, x, y, phe) { for (const o of s.ng) if (o.hp > 0 && o.phe !== phe && (x - o.x) ** 2 + (y - giua(o)) ** 2 < (o.R + 5) ** 2) return o; return null; }
   function buocDan(s, d) { // một nhịp bay (chưa xét va chạm)
-    d.vx += s.gio * GIO * d.gio; d.vy += TRONG;
+    d.vx += s.gio * GIO * d.gio; d.vy += TRONG * (D.BAN_DO[s.map].trong || 1);
     if (d.duoi && d.vy > 0) { let g = null, xa = 520 + d.duoi * 160; for (const o of s.ng) if (o.hp > 0 && o.phe !== d.phe) { const k = Math.hypot(o.x - d.x, giua(o) - d.y); if (k < xa && giua(o) > d.y - 60) { xa = k; g = o; } } if (g) d.vx += kep((g.x - d.x) * 0.02 - d.vx * 0.12, -0.3, 0.3) * d.duoi; }
   }
   // Thử một phát đơn giản để ngắm: trả về nơi chạm và các điểm trên đường đi.

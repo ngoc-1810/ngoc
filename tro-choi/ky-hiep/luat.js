@@ -1,4 +1,4 @@
-// Đông Tây Kỳ Hiệp: luật đánh. Mỗi lệnh tính xong cả lượt rồi trả về danh sách sự kiện { k, ... } để màn đấu diễn lại; phòng cùng bạn gửi chính danh sách đó.
+// Bắc Nam Truyền Kỳ: luật đánh. Mỗi lệnh tính xong cả lượt rồi trả về danh sách sự kiện { k, ... } để màn đấu diễn lại; phòng cùng bạn gửi chính danh sách đó.
 ((goc) => {
   const D = goc.KHD || require("./du-lieu.js"), { CHIEU, PHAI, O, BO, TT } = D, co = Object.hasOwn;
   const kep = (v, a, b) => Math.max(a, Math.min(b, v)), nguyen = (v, a, b, m = a) => (Number.isFinite(+v) ? kep(Math.floor(+v), a, b) : m);

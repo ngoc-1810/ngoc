@@ -22,6 +22,12 @@
     sushi: { ten: "Sushi Hút Máu", dan: "sushi", sung: "blaster_p", mo: "Gây đau bao nhiêu, hồi nửa bấy nhiêu.", st: 205, r: 55, ho: 34, goc: [12, 80], hut: 0.5, pow: { ten: "Đại tiệc", n: 3, lech: 6, hut: 0.7, st: 170 } },
     taco: { ten: "Taco Cay Độc", dan: "taco", sung: "blaster_q", mo: "Dính độc, mất máu theo phần trăm mỗi lượt.", st: 165, r: 60, ho: 36, goc: [15, 80], doc: 3, pow: { ten: "Ớt địa ngục", r: 130, doc: 5, st: 260, to: 2 } },
     duahau: { ten: "Dưa Hấu Văng", dan: "watermelon", sung: "blaster_r", mo: "Vỡ ra năm miếng văng khắp nơi.", st: 170, r: 55, ho: 42, goc: [20, 80], manh: 5, pow: { ten: "Vỡ tung", manh: 14, st: 210 } },
+    cupcake: { ten: "Cupcake Tiếp Sức", dan: "cupcake", sung: "blaster_a~260", mo: "Nổ gần đồng đội thì họ hồi 110 máu.", st: 215, r: 88, ho: 24, goc: [15, 82], hoiDoi: 110, pow: { ten: "Tiệc bánh ngọt", n: 3, lech: 7, st: 190, r: 120, hoiDoi: 170, to: 1.6 } },
+    xucxich: { ten: "Xúc Xích Nướng", dan: "hot_dog", sung: "blaster_c~150", mo: "Hai phát nối nhau, đốt thêm hai lượt.", st: 120, r: 52, ho: 34, goc: [8, 78], lien: 2, lua: 2, pow: { ten: "Bếp than hồng", lien: 6, lua: 4, st: 90 } },
+    ngoc: { ten: "Hồng Ngọc", dan: "gem_pink", sung: "blaster_f~120", mo: "Bay thẳng và nhanh, xuyên một lớp đất.", st: 245, r: 50, ho: 40, goc: [2, 70], toc: 1.25, gio: 0.4, khoan: 80, pow: { ten: "Ngọc vỡ trời", khoan: 240, manh: 8, st: 300 } },
+    thienthach: { ten: "Sao Băng", dan: "meteor", sung: "blaster_k~200", mo: "Trúng đâu thì ba viên sao rơi xuống đó.", st: 105, r: 58, ho: 38, goc: [15, 82], mua: 3, pow: { ten: "Mưa sao băng", mua: 11, st: 125 } },
+    dongxu: { ten: "Đồng Xu Nảy", dan: "coin", sung: "blaster_h~90", mo: "Hai đồng xu nảy ba lần, càng nảy càng đau.", st: 138, r: 50, ho: 28, goc: [8, 78], n: 2, lech: 5, nay: 3, pow: { ten: "Trúng độc đắc", n: 7, lech: 6, nay: 4, st: 105 } },
+    phale: { ten: "Pha Lê Băng", dan: "crystal", sung: "blaster_n~180", mo: "Vỡ thành ba mảnh, làm đối thủ chậm lượt.", st: 170, r: 55, ho: 36, goc: [15, 80], manh: 3, lanh: 150, pow: { ten: "Rừng pha lê", manh: 12, lanh: 420, st: 220, r: 80 } },
   };
   // Đồ dùng: gia là năng lượng (mỗi lượt có 240). Càng dùng nhiều càng lâu tới lượt sau.
   const DO = {
@@ -43,7 +49,7 @@
   };
   const NHAN_VAT = ["mini_male_a", "mini_female_a", "mini_male_b", "mini_female_b", "mini_male_c", "mini_female_c", "mini_male_d", "mini_female_d", "mini_male_e", "mini_female_e", "mini_male_f", "mini_female_f"];
   const TEN_MAY = ["Bơ", "Mít", "Xoài", "Cam", "Đậu", "Kẹo", "Bắp", "Nho", "Dừa", "Mận", "Ổi", "Khế"];
-  // Bản đồ. dat: [màu mặt, màu mặt tối, đất, đất sâu, viền]; troi: [trên, dưới]; nui: màu núi xa tới gần.
+  // Bản đồ. dat: [màu mặt, màu mặt tối, đất, đất sâu, viền]; troi: [trên, dưới]; nui: màu núi xa tới gần; trong: hệ số trọng lực (nhỏ thì đạn bay cao và xa).
   const BAN_DO = {
     doi: { ten: "Đồi Xanh", kieu: "doi", troi: ["#4fb3f6", "#d8f3ff"], nui: ["#a5dbe8", "#79c7b2", "#58ab7a"], dat: ["#8edb45", "#4f9d2e", "#b9814a", "#7c4f2c", "#3d2413"], nhac: "duong", may: 1 },
     dao: { ten: "Đảo Mây", kieu: "dao", troi: ["#5a7df0", "#ffe3f2"], nui: ["#c9cffa", "#b3bdf5", "#98a7ee"], dat: ["#a8e56a", "#5cab48", "#c79a6b", "#8a6040", "#45291c"], nhac: "vui", may: 2 },
@@ -54,6 +60,10 @@
     lua: { ten: "Miệng Núi Lửa", kieu: "lom", troi: ["#3a1530", "#ff7b3d"], nui: ["#7b2f3d", "#5b2036", "#3d1629"], dat: ["#ff8a3c", "#c03f22", "#5d4048", "#35232e", "#170c14"], nhac: "trum", may: 0, tan: 1 },
     keo: { ten: "Vương Quốc Kẹo", kieu: "song", troi: ["#ff9fd0", "#fff2c9"], nui: ["#ffc5de", "#f7a3cf", "#d98bd8"], dat: ["#fff5fb", "#ff9ec9", "#d98a5b", "#9c5636", "#5a2b26"], nhac: "vui", may: 2 },
     dem: { ten: "Thành Phố Đêm", kieu: "thap", troi: ["#121a4a", "#5b4a9c"], nui: ["#3a3a80", "#2b2b66", "#1d1d4c"], dat: ["#6de0c8", "#2f9a92", "#4c5586", "#2d3460", "#12163a"], nhac: "dau", may: 0, sao: 1 },
+    anhdao: { ten: "Vườn Anh Đào", kieu: "thung", troi: ["#f79ac0", "#fff1e6"], nui: ["#f8c9da", "#e7a5c4", "#c583ae"], dat: ["#ffc2d9", "#e982ae", "#b07a5c", "#74493a", "#3c211f"], nhac: "lang", may: 1 },
+    rung: { ten: "Thung Lũng Cổ Đại", kieu: "hai", troi: ["#2f9d8f", "#e8f7c4"], nui: ["#9fd3a0", "#5fae7c", "#2f8060"], dat: ["#7ccf3f", "#3f8a2e", "#8a6a45", "#58402a", "#2a1c11"], nhac: "duong", may: 1 },
+    vutru: { ten: "Trạm Vũ Trụ", kieu: "treo", trong: 0.55, troi: ["#0b0b2a", "#3a2a6e"], nui: ["#3b2f78", "#2a2160", "#1b1545"], dat: ["#b9c2e8", "#7d86bd", "#5a5f8c", "#373a60", "#15162e"], nhac: "trum", may: 0, sao: 1 },
+    ma: { ten: "Lâu Đài Ma", kieu: "bac", troi: ["#1c1433", "#7a4a86"], nui: ["#4c3768", "#392852", "#261a3a"], dat: ["#8f7fb8", "#5f4f8a", "#574a63", "#352c40", "#171020"], nhac: "trum", may: 0, sao: 1 },
   };
   // Quái và trùm: R bán kính thân, cao chiều cao hình; bay thì không rơi, không đi. chieu: chiêu riêng của trùm.
   const QUAI = {
@@ -62,6 +72,9 @@
     xuong: { ten: "Lính Xương", mo: "skeleton", mau: 460, st: 0.55, vk: "carot", R: 26, cao: 76 }, cua: { ten: "Cua Đỏ", mo: "crab", mau: 480, st: 0.5, vk: "ca", R: 28, cao: 56 },
     doi: { ten: "Dơi Đêm", mo: "bat", mau: 340, st: 0.5, vk: "sushi", R: 24, cao: 60, bay: 1 }, nguoituyet: { ten: "Tuyết Con", mo: "blob_yeti", mau: 430, st: 0.48, vk: "kemlanh", R: 28, cao: 70 },
     quydo: { ten: "Quỷ Con", mo: "imp", mau: 520, st: 0.55, vk: "bingo", R: 26, cao: 70 }, robo: { ten: "Robo Pháo", mo: "robot_gunner", mau: 560, st: 0.58, vk: "tenlua", R: 28, cao: 78 },
+    ninja: { ten: "Ninja Nhí", mo: "blob_ninja", mau: 440, st: 0.55, vk: "ngoc", R: 25, cao: 66 }, phuthuy: { ten: "Phù Thuỷ Nhí", mo: "blob_wizard", mau: 420, st: 0.55, vk: "phale", R: 25, cao: 70 },
+    toclong: { ten: "Tốc Long", mo: "raptor", mau: 560, st: 0.55, vk: "xucxich", R: 30, cao: 84 }, maxac: { ten: "Xác Sống", mo: "zombie_grunt", mau: 600, st: 0.5, vk: "taco", R: 26, cao: 76 },
+    sao: { ten: "Người Sao", mo: "blob_alien", mau: 480, st: 0.55, vk: "thienthach", R: 26, cao: 68 }, sua: { ten: "Sứa Trời", mo: "jelly_flyer", mau: 420, st: 0.52, vk: "dongxu", R: 26, cao: 66, bay: 1 },
     vuanhot: { ten: "Vua Nhớt", mo: "slime_horned", mau: 2600, st: 0.8, vk: "duahau", R: 62, cao: 150, trum: 1, chieu: ["goi:nhot", "dap"] },
     vuanam: { ten: "Vua Nấm", mo: "mushroom_king", mau: 3000, st: 0.8, vk: "taco", R: 62, cao: 165, trum: 1, chieu: ["mua", "hoi"] },
     cuopbien: { ten: "Thuyền Trưởng", mo: "pirate", mau: 3300, st: 0.75, vk: "luudan", R: 58, cao: 170, trum: 1, chieu: ["mua", "goi:cua"] },
@@ -70,6 +83,10 @@
     robotrum: { ten: "Cỗ Máy Chiến Tranh", mo: "mech_heavy", mau: 4600, st: 0.9, vk: "tenlua", R: 70, cao: 190, trum: 1, chieu: ["mua", "goi:robo"] },
     quyvuong: { ten: "Quỷ Vương", mo: "demon", mau: 5000, st: 0.95, vk: "bingo", R: 68, cao: 190, trum: 1, chieu: ["goi:quydo", "mua", "hoi"] },
     rong: { ten: "Rồng Lửa", mo: "dragon", mau: 5600, st: 1, vk: "bingo", R: 78, cao: 200, trum: 1, bay: 1, chieu: ["mua", "dap", "hoi"] },
+    nhanvuong: { ten: "Nhẫn Vương", mo: "ninja_brute", mau: 5000, st: 0.95, vk: "ngoc", R: 62, cao: 175, trum: 1, chieu: ["goi:ninja", "mua"] },
+    tamgiac: { ten: "Tam Giác Long", mo: "triceratops", mau: 6200, st: 0.95, vk: "burger", R: 78, cao: 170, trum: 1, chieu: ["dap", "goi:toclong"] },
+    chuasao: { ten: "Chúa Tể Ngân Hà", mo: "alien_big", mau: 5800, st: 1, vk: "thienthach", R: 66, cao: 185, trum: 1, chieu: ["mua", "goi:sua", "hoi"] },
+    hacvuong: { ten: "Hắc Vương", mo: "monarch", mau: 6600, st: 1.05, vk: "phale", R: 60, cao: 200, trum: 1, chieu: ["goi:maxac", "mua", "dap", "hoi"] },
   };
   // Phiêu lưu: mỗi chặng ba đợt, đợt cuối có trùm. Chặng nào cũng mở sẵn.
   const CHANG = [
@@ -81,6 +98,10 @@
     { ten: "Nhà Máy Bỏ Hoang", map: "dem", dot: [["robo", "ong"], ["robo", "robo", "ong"], ["robotrum"]] },
     { ten: "Hang Quỷ", map: "lua", dot: [["quydo", "doi"], ["quydo", "quydo", "doi"], ["quyvuong"]] },
     { ten: "Tổ Rồng", map: "dao", dot: [["ong", "doi", "ong"], ["quydo", "robo", "doi"], ["rong"]] },
+    { ten: "Vườn Ninja", map: "anhdao", dot: [["ninja", "ninja"], ["ninja", "ong", "ninja"], ["nhanvuong", "ninja"]] },
+    { ten: "Thung Lũng Khủng Long", map: "rung", dot: [["toclong", "toclong"], ["toclong", "nhotgai", "toclong"], ["tamgiac", "toclong"]] },
+    { ten: "Trạm Vũ Trụ", map: "vutru", dot: [["sao", "sua"], ["sao", "sao", "sua"], ["chuasao", "sao"]] },
+    { ten: "Lâu Đài Hắc Vương", map: "ma", dot: [["maxac", "phuthuy"], ["maxac", "phuthuy", "maxac"], ["hacvuong", "phuthuy"]] },
   ];
   // Sinh tồn: đợt thứ n (từ 0). Cứ 5 đợt gặp một trùm, hạ xong thì sang bản đồ mới.
   const NHO = Object.keys(QUAI).filter((k) => !QUAI[k].trum), TRUM = Object.keys(QUAI).filter((k) => QUAI[k].trum), THU_MAP = Object.keys(BAN_DO);

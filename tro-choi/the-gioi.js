@@ -57,10 +57,14 @@
     cat: { dat: "#ecd08f", dat2: "#e2c17a", duong: "#f6e4b8", vien: "#d3ad68", co: 0xb5a13c, troi: 0xfbe3b8, nang: 0xffe2a8, cay: [["cactus", { leafsGreen: 0x4f9a4a }], ["tree_palm", {}]], hoa: ["rock_small", "cactus"] },
     tuyet: { dat: "#eef5fb", dat2: "#dfeaf4", duong: "#cdd9e6", vien: "#b3c4d6", co: 0xa9cfe0, troi: 0xdceaf6, nang: 0xf4f8ff, cay: [["tree_pine", { leafsDark: 0xd9ecf4 }], ["tree_pine_tall", { leafsDark: 0xb8d8e4 }]], hoa: ["rock_small", "crystal"] },
     nui: { dat: "#a39a86", dat2: "#958b76", duong: "#cbbf9f", vien: "#857a62", co: 0x7d8f45, troi: 0xc5d2de, nang: 0xfff2dc, cay: [["rock_tall", { grass: 0x8c9a60 }], ["tree_pine", {}]], hoa: ["rock_small", "crystal_rock"] },
-    ma: { dat: "#5c5a70", dat2: "#504e64", duong: "#8b86a0", vien: "#6b6684", co: 0x5b4a86, troi: 0x4a4668, nang: 0xb9b4ff, cay: [["tree_dark", { leafsDark: 0x4a3f6e, woodBarkDark: 0x3c3546 }], ["obelisk", {}]], hoa: ["mushroom_red", "stump"] },
+    ma: { toi: 1, dat: "#5c5a70", dat2: "#504e64", duong: "#8b86a0", vien: "#6b6684", co: 0x5b4a86, troi: 0x4a4668, nang: 0xb9b4ff, cay: [["tree_dark", { leafsDark: 0x4a3f6e, woodBarkDark: 0x3c3546 }], ["obelisk", {}]], hoa: ["mushroom_red", "stump"] },
     lua: { dat: "#6e5149", dat2: "#5f443d", duong: "#a88470", vien: "#7d5a4b", co: 0xc2562a, troi: 0xd9a58a, nang: 0xffcfa0, cay: [["rock_tall", { dirt: 0x5e433b, grass: 0xc2562a }], ["stump", { woodBark: 0x4a352e }]], hoa: ["rock_small", "crystal_rock"] },
     dao: { dat: "#f6b8cf", dat2: "#f0a8c3", duong: "#f3dfc4", vien: "#d9b894", co: 0xe07fa6, troi: 0xfbe3ee, nang: 0xfff0ea, cay: [["tree_oak", { leafsGreen: 0xf58fb5 }], ["tree_fat", { leafsGreen: 0xf7a9c6 }]], hoa: ["flower_red", "bush"] },
     thu: { dat: "#c9a84f", dat2: "#bb9840", duong: "#e6cf9d", vien: "#bd9a5a", co: 0xb5822c, troi: 0xf4ddb8, nang: 0xffe0b0, cay: [["tree_autumn", {}], ["tree_oak", { leafsGreen: 0xd9772f }], ["tree_fat", { leafsGreen: 0xc9512c }]], hoa: ["mushroom_red", "bush"] },
+    bien: { dat: "#f7e6ad", dat2: "#efd791", duong: "#fff6dc", vien: "#dcc07c", co: 0x3fa889, troi: 0xb5ecf5, nang: 0xfff6dc, cay: [["tree_palm", {}], ["rock_tall", { dirt: 0xe58a7d, grass: 0xf7a99a }]], hoa: ["rock_small", "flower_red"] },
+    may: { dat: "#8b949c", dat2: "#7d868f", duong: "#c3c9ce", vien: "#e0a832", co: 0x74913f, troi: 0xb9c4c6, nang: 0xfff0d8, cay: [["tree_dark", { leafsDark: 0x6f7a4a, woodBarkDark: 0x4a4038 }], ["satellite_dish", { metal: 0x7f93a3, metalDark: 0x5c6b78, dark: 0x3f4a55 }, 1.7], ["generator", { metal: 0xb8602a, metalRed: 0x6b3a26, metalDark: 0x55606b, dark: 0x3f4a55, _defaultMat: 0x5c6b78 }, 0.9]], hoa: ["barrels", "stump"] },
+    keo: { dat: "#ffd3e6", dat2: "#ffc2da", duong: "#fff4d6", vien: "#e79a5a", co: 0x5fcfb0, troi: 0xffe3f1, nang: 0xfff2ea, cay: [["ice_cream", {}], ["cupcake", {}]], hoa: ["donut", "flower_red"] },
+    tinh: { toi: 1, dat: "#3d3f78", dat2: "#34366a", duong: "#8f92d8", vien: "#5f62ad", co: 0x3f7fc9, troi: 0x23214f, nang: 0xc9ccff, cay: [["tree_dark", { leafsDark: 0x5a4fc9, woodBarkDark: 0x2f2a55 }], ["crystal_rock", { rock: 0x5557a0, rockTrack: 0x6d70bd, crystal: 0x9ff0ff }, 0.9], ["crystal", {}, 1.2]], hoa: ["crystal", "rock_small"] },
   };
 
   function veNen(v, L, n) {
@@ -164,13 +168,13 @@
       const ngoai = []; for (let i = 0; i < (nhe ? 90 : 220); i++) { const a = rn() * 6.3, d = 1.5 + rn() * 9, x = Math.cos(a) > 0 ? L.W + d : -d, z = -8 + rn() * (L.H + 16); ngoai.push(i & 1 ? [x, z, 0.9 + rn() * 0.5, rn() * 6, rn()] : [-8 + rn() * (L.W + 16), rn() < 0.7 ? -d : L.H + d, 0.9 + rn() * 0.5, rn() * 6, rn()]); }
       const tat = [...L.cayBia, ...L.cayTrong, ...ngoai], k = n.cay.length;
       await Promise.all([
-        ...n.cay.map(([m, mau], i) => MoHinh.rai(m, tat.filter((c) => Math.min(k - 1, Math.floor(c[4] ** 1.4 * k)) === i), { cao: m === "cactus" ? 1.6 : m === "stump" ? 0.7 : m === "obelisk" ? 1.5 : m === "tree_palm" ? 3.2 : 2.7, mau }).then((x) => g.add(x))),
+        ...n.cay.map(([m, mau, cao], i) => MoHinh.rai(m, tat.filter((c) => Math.min(k - 1, Math.floor(c[4] ** 1.4 * k)) === i), { cao: cao || (m === "cactus" ? 1.6 : m === "stump" ? 0.7 : m === "obelisk" ? 1.5 : m === "tree_palm" ? 3.2 : 2.7), mau }).then((x) => g.add(x))),
         MoHinh.rai("rock_large", L.da, { cao: 0.8, mau: { grass: n.co } }).then((x) => g.add(x)),
         ...n.hoa.map((m, i) => MoHinh.rai(m, L.hoa.filter((c) => (c[4] < 0.5) === !i), { cao: /flower|mush/.test(m) ? 0.42 : 0.34, bong: false }).then((x) => g.add(x))),
       ]);
       if (so !== lan) return false;
       if (cu) { canh.remove(cu); cu.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map?.isCanvasTexture) o.material.map.dispose(); }); }
-      dat = g; canh.add(g); canh.background = new T.Color(n.troi); canh.fog = new T.Fog(n.troi, 30, 66); nang.color.set(n.nang); troi.intensity = v.nen === "ma" ? 1.5 : 2.1; nang.intensity = v.nen === "ma" ? 1.4 : 2.3;
+      dat = g; canh.add(g); canh.background = new T.Color(n.troi); canh.fog = new T.Fog(n.troi, 30, 66); nang.color.set(n.nang); troi.intensity = n.toi ? 1.5 : 2.1; nang.intensity = n.toi ? 1.4 : 2.3;
       return true;
     };
     // Thêm nhân vật, quái, linh thú. lang: {x, z, r, loai} là đi lang thang trong vùng tròn, chỉ giẫm loại ô đó.

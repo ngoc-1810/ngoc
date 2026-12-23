@@ -1,4 +1,4 @@
-// Kỳ Hiệp: vũ khí, áo choàng, cánh, hào quang gắn vào nhân vật; và màn đấu diễn lại danh sách sự kiện của KH.ra / KH.tiep.
+// Bắc Nam Truyền Kỳ: vũ khí, áo choàng, cánh, hào quang gắn vào nhân vật; và màn đấu diễn lại danh sách sự kiện của KH.ra / KH.tiep.
 window.KHTran = (() => {
   const { $, an, bao } = NhapVai, T = window.Pho3D, D = KHD, V3 = (x, y, z) => new T.Vector3(x, y, z), co = Object.hasOwn;
   const anhNv = (n) => `../mo-hinh/anh/${n}.webp`, anhU = (u) => (u.q ? `anh/${u.q}.webp` : anhNv(u.nv)), MAUHE = { kim: "#c9982a", moc: "#3fa338", thuy: "#2f8fe6", hoa: "#ec5a20", tho: "#a07440" };
@@ -16,6 +16,7 @@ window.KHTran = (() => {
     else if (kieu === "phattran") { k(tru(0.022, 0.028, 0.5), 0x6b4326, 0, 0.12); vien(new T.SphereGeometry(0.05, 8, 6), 0, 0.38, 0); k(new T.ConeGeometry(0.1, 0.55, 8), 0xf6f3ea, 0, 0.62); }
     else if (kieu === "quat") { const q = new T.Mesh(new T.CircleGeometry(0.36, 14, 0.5, 2.14), new T.MeshLambertMaterial({ color: mau, side: T.DoubleSide })); q.position.y = -0.02; g.add(q); k(tru(0.02, 0.02, 0.2), 0x5a3a22, 0, -0.04); }
     else if (kieu === "truong") { k(tru(0.028, 0.038, 1.2), 0x7a4e2c, 0, 0.14); vien(new T.OctahedronGeometry(0.13), 0, 0.84, 0); for (const r of [0.6, 2.7, 4.8]) k(new T.ConeGeometry(0.03, 0.2, 5), 0xf2c14e, Math.cos(r) * 0.1, 0.72, Math.sin(r) * 0.1); }
+    else if (kieu === "giao") { k(tru(0.026, 0.03, 1.5), 0x7a2f26, 0, 0.16); vien(new T.ConeGeometry(0.075, 0.36, 4), 0, 1.08, 0); k(new T.ConeGeometry(0.11, 0.2, 8), 0xd8342c, 0, 0.84); }
     else if (kieu === "cung") { const c = new T.Mesh(new T.TorusGeometry(0.44, 0.028, 6, 18, 2.5).rotateZ(-1.25), vl(0x8a5a34)); c.position.x = -0.26; g.add(c); const d = new T.Mesh(tru(0.006, 0.006, 0.84), vl(0xf5f0e0)); d.position.x = -0.125; g.add(d); vien(new T.SphereGeometry(0.045, 8, 6), 0.18, 0, 0); g.rotation.y = -Math.PI / 2; }
     const n = new T.Group(); n.add(g); return n;
   }

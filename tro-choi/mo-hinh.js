@@ -23,7 +23,7 @@ window.MoHinh = (() => {
     }).catch((e) => { kho.delete(ten); throw e; }));
     return kho.get(ten);
   }
-  const BAY = new Set("dragon_whelp dragon wyvern bat bee armored_bee fluffy_flyer pebble_flyer jelly_flyer robot_flyer ghost ghost_skull imp".split(" ")); // vỗ cánh thì phải lơ lửng
+  const BAY = new Set("dragon_whelp dragon wyvern bat bee armored_bee fluffy_flyer pebble_flyer jelly_flyer robot_flyer robot_flyer_gun ghost ghost_skull imp".split(" ")); // vỗ cánh thì phải lơ lửng
   // Đổi màu cả con theo một sắc (độ 0..360), giữ sáng tối từng mảng. [sắc, đậm, sáng]
   function nhuom(g, [sac, dam = 1, sang = 1]) {
     g.traverse((o) => {

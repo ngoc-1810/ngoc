@@ -21,7 +21,7 @@ test("mọi vùng đi lại được: cổng hai chiều, nhà, người, trùm,
 test("chiêu nào cũng ra được, trận nào cũng kết thúc", () => {
   const rn = K.ngau(5), P = Object.keys(D.PHAI), B = Object.keys(D.BO);
   for (const k in D.CHIEU) { const s = K.vanMoi({ phe0: doi(DOI, 50, boDo("huyetlong", 3, 8)), phe1: doi(DOI, 50, boDo("kimo", 3, 8)) }); K.tiep(s, [], rn); const u = K.nguoiDi(s); u.ch = [k]; u.x = k; u.no = 100; u.nl = 999; const kb = K.ra(s, { ch: k, m: K.nham(s, u, k)[0].id }, rn); assert.equal(kb.find((e) => e.k === "chieu")?.ch, k); for (const x of s.u) assert.ok(Number.isFinite(x.hp) && x.hp <= x.max, k); }
-  for (let i = 0; i < 40; i++) { const r = () => [0, 1, 2, 3, 4].map(() => P[Math.floor(rn() * 9)]); danh(K.vanMoi({ phe0: doi(r(), 100, boDo(B[i % 9], 5, 16)), phe1: doi(r(), 100, boDo(B[(i * 4 + 1) % 9], 5, 16)), kieu: "pvp", han: 160 }), rn); }
+  for (let i = 0; i < 40; i++) { const r = () => [0, 1, 2, 3, 4].map(() => P[Math.floor(rn() * P.length)]); danh(K.vanMoi({ phe0: doi(r(), 100, boDo(B[i % 9], 5, 16)), phe1: doi(r(), 100, boDo(B[(i * 4 + 1) % 9], 5, 16)), kieu: "pvp", han: 160 }), rn); }
 });
 test("truyện chơi tới cùng được: phụ bản mức Thường thắng bằng đồ thưởng nhiệm vụ; Tháp và Hầm Mộ khó dần", () => {
   const rn = K.ngau(2), do_ = (c) => boDo("huyetlong", Math.min(5, Math.floor(c / 17)), Math.floor(c * 0.16));

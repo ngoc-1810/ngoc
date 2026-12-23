@@ -55,7 +55,7 @@
 .tt-lon { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; } .tt-lon svg { width: 84px; height: 84px; color: #c4511b; } .tt-lon b { font: 700 1.6rem/1.1 var(--tieu); } .tt-lon img { width: 96px; height: 96px; object-fit: contain; border-radius: 18px; background: rgb(0 0 0 / .07); } .tt-lon .ghi-chu b { font: inherit; font-weight: 700; }
 #nv-bang #thach :is(button, input) { border-color: rgb(0 0 0 / .2); background: #fff; color: var(--muc); } #nv-bang #thach .vuot { color: #1f7a3d; }
 .ban-do .o { min-height: 54px; align-content: center; border-color: rgb(0 0 0 / .14); color: #2b2016; background: var(--v, #cfe9b0); } .ban-do .o[aria-pressed="true"] { border: 3px solid #e0413a; }
-.vung-rung { --v: #9fcf8f; } .vung-cat { --v: #f3dc9c; } .vung-tuyet { --v: #e3f0fa; } .vung-nui { --v: #cfc8b4; } .vung-ma { --v: #c3bbe2; } .vung-lua { --v: #f0b69a; } .vung-dao { --v: #fbd0e0; } .vung-co { --v: #cfe9b0; }
+.vung-rung { --v: #9fcf8f; } .vung-cat { --v: #f3dc9c; } .vung-tuyet { --v: #e3f0fa; } .vung-nui { --v: #cfc8b4; } .vung-ma { --v: #c3bbe2; } .vung-lua { --v: #f0b69a; } .vung-dao { --v: #fbd0e0; } .vung-co { --v: #cfe9b0; } .vung-bien { --v: #ffeebb; } .vung-may { --v: #ccd4d9; } .vung-keo { --v: #ffd6e8; } .vung-tinh { --v: #c4c6f2; }
 .phuoc { --o: 170px; } .phuoc .o { padding: 16px 10px; font-size: .95rem; } .phuoc .o svg { width: 54px; height: 54px; }
 
 @media (max-width: 700px) { .k-ds { grid-template-columns: repeat(4, 1fr); } .pb > div { grid-template-columns: 50px 1fr; } .pb img { width: 50px; height: 50px; } .pb .muc-ds { grid-column: 1 / -1; } .pb button { flex: 1; } .doi-h .o img { width: 44px; height: 44px; } .doi-h .o { font-size: .66rem; padding: 5px 2px; } }

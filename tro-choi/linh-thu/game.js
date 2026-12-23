@@ -1,6 +1,6 @@
 // Linh Thú Phiêu Lưu: đi lại, gặp linh thú, nói chuyện, đội hình, sách, bản đồ, chơi chung. Luật đánh ở loai.js, màn đấu ở tran-ve.js.
 (async () => {
-  const { $, an, bao, bang, thoai, man, dongBang } = NhapVai, { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU } = LTV, { anh, chip, vach, SAC } = LTTran, KHOA = "lt-luu", NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((c) => `mini_${g}_${c}`)), KHOI = ["longcon", "echsuoi", "namcon"], GYM = THU_TU.filter((v) => V[v].gym), TOI_DA = 6;
+  const { $, an, bao, bang, thoai, man, dongBang } = NhapVai, { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU } = LTV, { anh, chip, vach, SAC } = LTTran, KHOA = "lt-luu", NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((c) => `mini_${g}_${c}`)), KHOI = ["longcon", "echsuoi", "namcon"], GYM = THU_TU.filter((v) => V[v].gym), LIEN_MINH = GYM.slice(0, GYM.indexOf("dinh")), TOI_DA = 6;
   const nhe = NhapVai.doc("ngoc.nhe") ?? (matchMedia("(pointer: coarse)").matches && (navigator.deviceMemory || 4) <= 4), ngauN = (n) => Math.floor(Math.random() * n), ten = (o) => LT.L(o.l).ten;
 
   // ---------- Bản lưu ----------
@@ -60,7 +60,7 @@
   function mucTieu() {
     if (!G.doi.length) return { chu: "Tới gặp <b>Giáo sư Trầm</b> nhận linh thú đầu tiên", v: "lang", x: 19.8, z: 14 };
     if (G.bat.length < 2) return { chu: "Ra <b>Đồng Xanh</b>, chạm vào linh thú trong cỏ cao rồi ném ngọc", v: "dong", x: 28, z: 31 };
-    const g = GYM.find((v) => !G.huy.includes(v)); if (!g) return { chu: `Bạn là <b>nhà vô địch</b>. Sách: ${G.bat.length}/${LT.DS.length}, Tháp: tầng ${G.thap}` };
+    const g = GYM.find((v) => !G.huy.includes(v)); if (!g) return { chu: `Bạn là <b>nhà vô địch hai miền</b>. Sách: ${G.bat.length}/${LT.DS.length}, Tháp: tầng ${G.thap}` };
     const n = V[g].nha.find((n) => n.noi === "gym"), k = V[g].gym; return { chu: `Hạ <b>${k.ten}</b> ở ${V[g].ten} (hệ ${LT.HE[k.he]}, cấp ${k.doi.at(-1)[1]})`, v: g, x: n.x + (n.r >> 1) + 0.5, z: n.z + n.s + 0.5 };
   }
   function veHud() {
@@ -93,7 +93,7 @@
   }
   async function batDuoc(r) { if (!r.bat) return; const { l, c, s, hp } = r.bat, o = LT.moi(l, c, r.bat.ch, s); o.hp = Math.max(1, hp); const moi = !G.bat.includes(l), noi = them(o); bao(`${ten(o)} đã vào ${noi}`, "vui"); if (moi) bao(`Sách linh thú: ${G.bat.length}/${LT.DS.length}`); }
   async function veTram() { const v = V[G.vung].nha?.some((n) => n.noi === "hoi") ? G.vung : "lang"; await sang(v, ...cho(v)); await thoai("Trạm Hồi Sức", "Cả đội đã khoẻ lại rồi. Thử đổi con có hệ khắc, hoặc cho ăn Kẹo Cấp trong Túi (miễn phí, bao nhiêu cũng được)."); }
-  const doiNguoi = (ds, sucBang) => { const h = Math.max(...G.doi.map((c) => c.c)), tren = Math.max(...ds.map(([, c]) => c)), k = sucBang ? Math.max(0, h - tren) : 0; return ds.map(([l, c], i) => ({ ...LT.moi(l, Math.min(100, c + k)), ...(sucBang && (i === ds.length - 1 || G.vung === "dinh") ? { g: ["mong", "khan", "dai", "com", "gai", "giap"][i % 6] } : {}) })); }; // thủ lĩnh cho con mạnh nhất mang vật giữ, nhà vô địch thì cả đội
+  const doiNguoi = (ds, sucBang) => { const h = Math.max(...G.doi.map((c) => c.c)), tren = Math.max(...ds.map(([, c]) => c)), k = sucBang ? Math.max(0, h - tren) : 0; return ds.map(([l, c], i) => ({ ...LT.moi(l, Math.min(100, c + k)), ...(sucBang && (i === ds.length - 1 || ["dinh", "tinh"].includes(G.vung)) ? { g: ["mong", "khan", "dai", "com", "gai", "giap"][i % 6] } : {}) })); }; // thủ lĩnh cho con mạnh nhất mang vật giữ, nhà vô địch thì cả đội
   async function dauSi(n) {
     const ma = G.vung + ":" + n.ten, da = G.ha.includes(ma); n.thoi = true; const c = await thoai(n.ten, n.loi[0] + (da ? " Đấu lại không?" : ""), { chon: da ? ["Đấu", "Thôi"] : ["Đấu luôn!", "Để sau"], anh: `../mo-hinh/anh/${n.mo}.webp` }); if (c) { hoanDau = 2; return; }
     const r = await danh({ b: doiNguoi(n.dau), kieu: "nguoi", ten: n.ten, kho: 0.6 }); if (r.thang && !da) G.ha.push(ma); await thuong(r, true); await xong(r); if (!r.thang) await veTram();
@@ -101,11 +101,11 @@
   async function thuLinh() {
     const g = V[G.vung].gym, da = G.huy.includes(G.vung), a = `../mo-hinh/anh/${g.mo}.webp`, cuoi = G.vung === "dinh";
     if (!G.doi.length) return thoai(g.ten, "Bạn chưa có linh thú nào.", { anh: a });
-    if (cuoi && !da && G.huy.length < GYM.length - 1) return thoai(g.ten, `Cần đủ ${GYM.length - 1} huy hiệu mới được thách đấu nhà vô địch. Bạn đang có ${G.huy.length}.`, { anh: a });
+    const du = LIEN_MINH.filter((v) => G.huy.includes(v)).length; if (cuoi && !da && du < LIEN_MINH.length) return thoai(g.ten, `Cần đủ ${LIEN_MINH.length} huy hiệu mới được thách đấu nhà vô địch. Bạn đang có ${du}.`, { anh: a });
     const c = await thoai(g.ten, da ? (cuoi ? `Chào nhà vô địch. Tháp Thử Thách đang chờ, kỷ lục của bạn là tầng ${G.thap}.` : "Lại muốn so tài nữa à? Lần này tôi mạnh ngang bạn.") : g.loi[0], { chon: da && cuoi ? ["Leo Tháp", "Đấu lại", "Thôi"] : ["Đấu!", "Để sau"], anh: a });
     if (da && cuoi && c === 0) return thap(); if (c !== 0 && !(da && cuoi && c === 1)) return;
     const r = await danh({ b: doiNguoi(g.doi, true), kieu: "nguoi", ten: g.ten, kho: 0.95, nhac: "trum" }), moi = r.thang && !da; if (moi) G.huy.push(G.vung); await thuong(r, true); await xong(r); if (!r.thang) return veTram();
-    if (moi) { Nhac.phat("thang"); bao(`Nhận ${g.huy}!`, "vui"); await thoai(g.ten, g.loi[1], { anh: a }); if (cuoi) await thoai("Liên Minh", ["Bạn đã đi hết 12 vùng đất và đứng trên đỉnh cao nhất.", "Còn hai việc cho nhà vô địch: gom đủ 66 loài trong Sách, và leo Tháp Thử Thách trong Đại Điện xem tới tầng mấy."]); }
+    if (moi) { Nhac.phat("thang"); bao(`Nhận ${g.huy}!`, "vui"); await thoai(g.ten, g.loi[1], { anh: a }); if (cuoi) await thoai("Liên Minh", ["Bạn là nhà vô địch Liên Minh. Nhưng cổng phía đông vừa mở: ra Vịnh San Hô còn bốn vùng đất và bốn thủ lĩnh mạnh hơn.", "Rảnh thì leo Tháp Thử Thách trong Đại Điện xem tới tầng mấy."]); if (G.vung === "tinh") await thoai("Liên Minh", ["Cả hai miền đất đều biết tên bạn.", `Còn hai việc: gom đủ ${LT.DS.length} loài trong Sách, và leo Tháp Thử Thách ở Đỉnh Liên Minh.`]); }
   }
   async function thap() { // mỗi tầng một đội ngẫu nhiên, mạnh dần
     const h = Math.max(...G.doi.map((c) => c.c)), ds = LT.DS.filter((l) => !LT.L(l).tien); for (let t = 1; ; t++) {
