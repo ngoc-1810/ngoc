@@ -121,18 +121,24 @@
     o.x = x; o.di -= 2; o.y = y; return true;
   }
 
+  // ---------- Cột trời ----------
+  // Cứ 6 lượt thì 3 lượt sau có một cột. Tính thẳng từ hạt và số lượt nên máy nào cũng ra cùng một cột, không phải gửi.
+  const COT_RONG = 62;
+  function cot(s) { if (s.vong % 6 < 3) return null; const rn = rung(s.hat * 389 + Math.floor(s.vong / 6) * 7907 + 11); rn(); const l = Object.keys(D.COT)[Math.floor(rn() * 3)]; return { l, x: Math.round(W * 0.3 + rn() * W * 0.4) }; }
+  const trongCot = (c, x) => !!c && Math.abs(x - c.x) < COT_RONG;
+
   // ---------- Đường đạn ----------
   const tocDau = (vk, luc) => (NHANH * (vk.toc || 1) * kep(luc, 5, 100)) / 100;
   const nong = (o) => { const a = o.goc * RAD, d = o.R + 12; return [o.x + o.huong * Math.cos(a) * d, o.y - o.R * 1.1 - Math.sin(a) * d]; }; // đầu nòng
   const giua = (o) => o.y - (o.bay ? 0 : o.R); // tâm thân
   function trung(s, x, y, phe) { for (const o of s.ng) if (o.hp > 0 && o.phe !== phe && (x - o.x) ** 2 + (y - giua(o)) ** 2 < (o.R + 5) ** 2) return o; return null; }
   function buocDan(s, d) { // một nhịp bay (chưa xét va chạm)
-    d.vx += s.gio * GIO * d.gio; d.vy += TRONG * (D.BAN_DO[s.map].trong || 1);
+    d.vx += s.gio * GIO * d.gio; d.vy += TRONG * (D.BAN_DO[s.map].trong || 1); if (d.cot?.l === "loc" && trongCot(d.cot, d.x)) d.vy -= 0.85;
     if (d.duoi && d.vy > 0) { let g = null, xa = 520 + d.duoi * 160; for (const o of s.ng) if (o.hp > 0 && o.phe !== d.phe) { const k = Math.hypot(o.x - d.x, giua(o) - d.y); if (k < xa && giua(o) > d.y - 60) { xa = k; g = o; } } if (g) d.vx += kep((g.x - d.x) * 0.02 - d.vx * 0.12, -0.3, 0.3) * d.duoi; }
   }
   // Thử một phát đơn giản để ngắm: trả về nơi chạm và các điểm trên đường đi.
   function thu(s, dat, o, vk, goc, luc, { gio = true, diem = false, max = 420 } = {}) {
-    const g0 = o.goc; o.goc = goc; const [x, y] = nong(o); o.goc = g0; const v = tocDau(vk, luc), a = goc * RAD, d = { x, y, vx: o.huong * Math.cos(a) * v, vy: -Math.sin(a) * v, gio: gio ? vk.gio ?? 1 : 0, duoi: vk.duoi || 0, phe: o.phe }, ds = [];
+    const g0 = o.goc; o.goc = goc; const [x, y] = nong(o); o.goc = g0; const v = tocDau(vk, luc), a = goc * RAD, d = { x, y, vx: o.huong * Math.cos(a) * v, vy: -Math.sin(a) * v, gio: gio ? vk.gio ?? 1 : 0, duoi: vk.duoi || 0, phe: o.phe, cot: cot(s) }, ds = [];
     let khoan = vk.khoan || 0;
     for (let t = 0; t < max; t++) {
       buocDan(s, d); const n = Math.ceil(Math.hypot(d.vx, d.vy) / 7);
@@ -165,8 +171,8 @@
   }
   // Cho cả loạt đạn bay cùng lúc theo nhịp, nổ thì khoét đất và trừ máu ngay để viên sau bay qua hố.
   function chay(s, dat, o, vk, dan, he, kb, bay) {
-    const phe = o.phe, rn = rung(s.hat * 13 + s.lan * 7919), song_ = [];
-    const tha = (t, x, y, vx, vy, them = {}) => { const e = { t, k: "dan", h: vk.dan, to: them.to || vk.to || 1, p: [Math.round(x), Math.round(y)] }; kb.push(e); song_.push({ t0: t, x, y, vx, vy, gio: vk.gio ?? 1, duoi: vk.duoi || 0, phe, nay: vk.nay || 0, khoan: vk.khoan || 0, phan: vk.phan || 0, manh: vk.manh || 0, st: vk.st, r: vk.r, ho: vk.ho, e, dn: 0, ...them }); };
+    const phe = o.phe, rn = rung(s.hat * 13 + s.lan * 7919), song_ = [], troi = cot(s); let daSet = false;
+    const tha = (t, x, y, vx, vy, them = {}) => { const e = { t, k: "dan", h: vk.dan, to: them.to || vk.to || 1, p: [Math.round(x), Math.round(y)] }; kb.push(e); song_.push({ t0: t, x, y, vx, vy, gio: vk.gio ?? 1, duoi: vk.duoi || 0, phe, nay: vk.nay || 0, khoan: vk.khoan || 0, phan: vk.phan || 0, manh: vk.manh || 0, st: vk.st, r: vk.r, ho: vk.ho, e, dn: 0, cot: troi, ...them }); };
     const no = (d, t) => {
       if (bay) { o.x = kep(d.x, 20, W - 20); o.y = d.y; for (let k = 0; k < 90 && co(dat, o.x, o.y); k++) o.y--; o.y += 1; kb.push({ t, k: "toi", i: o.id, x: Math.round(o.x), y: Math.round(o.y) }); roi(s, dat, kb, t); return; }
       const st = d.st * he * (1 + d.dn * 0.25); khoet(s, dat, d.x, d.y, d.ho); kb.push({ t, k: "no", x: Math.round(d.x), y: Math.round(d.y), r: Math.round(d.r), ho: Math.round(d.ho), l: vk.lua ? "lua" : vk.doc ? "doc" : vk.lanh ? "bang" : "" });
@@ -178,9 +184,10 @@
         if (vk.lua || vk.doc || vk.lanh) kb.push({ t, k: "dinh", i: x.id, l: vk.lua ? "lua" : vk.doc ? "doc" : "bang" });
         if (vk.day && !x.bay && !D.QUAI[x.quai]?.trum) { const h = Math.sign(x.x - o.x) || 1, x0 = x.x, di = x.di, hg = x.huong; x.di = 999; for (let k = 0; k < vk.day / 2 && buocDi(dat, x, h, true); k++); x.di = di; x.huong = hg; if (x.x !== x0) kb.push({ t: t + 1, k: "toi", i: x.id, x: Math.round(x.x), y: Math.round(x.y), day: 1 }); if (x.y >= H) roiVuc(s, dat, x, kb, t); }
       }
+      if (troi?.l === "set" && !daSet && trongCot(troi, d.x)) { daSet = true; kb.push({ t: t + 8, k: "set", x: troi.x, y: Math.round(d.y) }); for (const x of song(s, 1 - phe)) if (Math.abs(x.x - troi.x) < COT_RONG + x.R) mau(s, o, x, 150 * Math.min(1.3, he), kb, t + 8); }
       if (o.hp > 0) for (const c of [...s.thung]) if (Math.hypot(c.x - d.x, c.y - 16 - d.y) < d.r + 14) nhanThung(s, o, c, kb, t);
       roi(s, dat, kb, t + 1);
-      if (d.manh) for (let i = 0; i < d.manh; i++) { const a = (20 + (140 * (i + 0.5)) / d.manh) * RAD, v = 6.5 + rn() * 3; tha(t, d.x, d.y - 8, Math.cos(a) * v, -Math.sin(a) * v, { to: 0.6, st: d.st * 0.42, r: d.r * 0.72, ho: d.ho * 0.6, manh: 0, nay: 0, mien: 5 }); }
+      if (d.manh) for (let i = 0; i < d.manh; i++) { const a = (20 + (140 * (i + 0.5)) / d.manh) * RAD, v = 6.5 + rn() * 3; tha(t, d.x, d.y - 8, Math.cos(a) * v, -Math.sin(a) * v, { to: 0.6, st: d.st * 0.42, sang: d.sang, r: d.r * 0.72, ho: d.ho * 0.6, manh: 0, nay: 0, mien: 5 }); }
       if (vk.mua && d.moi) for (let i = 0; i < vk.mua; i++) tha(t + 26 + i * 9, d.x + (i - (vk.mua - 1) / 2) * 42 + (rn() - 0.5) * 24, -260, 0, 8, { to: 0.9, moi: 0, mien: 0 });
     };
     for (const d of dan) song_.push({ cho: d });
@@ -188,9 +195,9 @@
       let d = song_[i];
       if (d.cho) { if (t < d.cho.tre) continue; const c = d.cho; song_.splice(i, 1); const g0 = o.goc; o.goc = c.g; const [x, y] = nong(o), a = c.g * RAD, v = tocDau(vk, c.luc); o.goc = g0; if (c.moi) kb.push({ t, k: "ban", i: o.id, g: Math.round(o.goc), h: o.huong }); tha(t, x, y, o.huong * Math.cos(a) * v, -Math.sin(a) * v, { moi: c.moi }); if (bay) song_[song_.length - 1].e.h = "bay"; continue; }
       if (t < d.t0) continue; const vy0 = d.vy; buocDan(s, d); let xong = false; const n = Math.ceil(Math.hypot(d.vx, d.vy) / 7);
-      if (d.phan && vy0 < 0 && d.vy >= 0) { xong = true; for (let k = 0; k < d.phan; k++) tha(t, d.x, d.y, d.vx + (k - (d.phan - 1) / 2) * 1.15, d.vy, { phan: 0, to: 0.8 }); }
+      if (d.phan && vy0 < 0 && d.vy >= 0) { xong = true; for (let k = 0; k < d.phan; k++) tha(t, d.x, d.y, d.vx + (k - (d.phan - 1) / 2) * 1.15, d.vy, { phan: 0, to: 0.8, st: d.st, sang: d.sang }); }
       for (let k = 0; k < n && !xong; k++) {
-        d.x += d.vx / n; d.y += d.vy / n; if (d.mien > 0) { if (k === 0) d.mien--; continue; }
+        d.x += d.vx / n; d.y += d.vy / n; if (troi?.l === "nang" && !d.sang && !bay && trongCot(troi, d.x)) { d.sang = 1; d.st *= 1.5; kb.push({ t, k: "sang", x: Math.round(d.x), y: Math.round(d.y) }); } if (d.mien > 0) { if (k === 0) d.mien--; continue; }
         const q = bay ? null : trung(s, d.x, d.y, phe); if (q) { no(d, t); xong = true; break; }
         if (!co(dat, d.x, d.y)) continue;
         if (d.khoan > 0) { const b = Math.hypot(d.vx, d.vy) / n; d.khoan -= b; if ((d.dao = (d.dao || 0) + b) > 12) { d.dao = 0; khoet(s, dat, d.x, d.y, 11); kb.push({ t, k: "khoan", x: Math.round(d.x), y: Math.round(d.y), ho: 11 }); } continue; }
@@ -253,6 +260,6 @@
     if (!q && (gioi || rn() < 0.45)) { if (o.hp < o.max * 0.4) mua("hoi"); else if (gioi && song(s, o.phe).some((x) => x !== o && x.hp < x.max * 0.35)) mua("hoidoi"); if (k.d > 0) { if (gioi) mua("manh2"); mua(rn() < 0.5 ? "doi" : "manh"); } if (muc === "acmong") mua("khien"); }
     return { di, lenh: { vk, huong: k.h, goc: k.g + lech() * sg, luc: k.l + lech() * sl, pow: o.no >= 100 && k.d > 0, dung } };
   }
-  const ra = { W, H, MAU, dungDat, co, dao, vanMoi, song, nguoiDi, quangDi, nangLuong, chonLuot, buocDi, nhat, nong, giua, thu, ban, boLuot, chieuTrum, mayNghi, tinh, locDo, rung };
+  const ra = { W, H, MAU, dungDat, co, dao, vanMoi, song, nguoiDi, quangDi, nangLuong, chonLuot, buocDi, nhat, nong, giua, cot, COT_RONG, thu, ban, boLuot, chieuTrum, mayNghi, tinh, locDo, rung };
   goc.PM = ra; if (typeof module !== "undefined") module.exports = ra;
 })(typeof window === "undefined" ? globalThis : window);

@@ -59,7 +59,10 @@ window.LTTran = (() => {
       }
       const to = () => Math.max(0, con[0]?.cao || 0, con[1]?.cao || 0) - 1.2; // con càng to, máy quay càng lùi
       function nhin(x) { sd.nhin({ x: cx(x).x * 0.18, xa: 9.2 + to() * 1.8, goc: x === ta ? 0.42 : 0.62 }); }
-      const nghi = () => sd.nhin({ x: 0, y: 0.75 + to() * 0.25, z: 0, xa: 10 + to() * 1.8, cao: 3.4, goc: 0.52 });
+      const nghi = () => {
+        const doc = innerWidth < innerHeight, ds = [0, 1].flatMap((x) => { const r = (con[x]?.cao || 1.2) * 0.62, c = cx(x); return [[-r, 0, 0], [r, 0, 0], [0, 0, -r], [0, 0, r], [0, r * 2, 0]].map(([a, y, b]) => ({ x: c.x + a, y, z: c.z + b })); });
+        sd.nhinDu({ x: 0, y: 0.75 + to() * 0.25, z: 0, xa: 9.4, cao: 2.7, goc: 0.56 }, ds, { tren: innerHeight < 440 ? 56 : 128, duoi: (doc ? 235 : innerHeight < 440 ? 135 : 200) + 6, ngang: doc ? 60 : innerWidth * 0.17 });
+      }; sd.doiMan = nghi;
 
       // ---------- Chọn lệnh ----------
       let traLenh = null;

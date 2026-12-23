@@ -10,7 +10,7 @@ themMuc({
     nhomGame: "nhap-vai",
     nhan: "Đánh theo lượt 3D · Online",
     anh: "ky-hiep.jpg",
-    moTa: "Dẫn đội 5 người qua 11 vùng đất từ Bắc vào Nam. 10 môn phái, 60 chiêu học chéo phái thoải mái, 18 món trang bị với 9 bộ đồ, 12 thú cưng, thú cưỡi. 14 phụ bản ba mức khó, Tháp Thông Thiên không có điểm cuối, Hầm Mộ chọn phước lành, tỷ thí 5 đấu 5. Bấm mục tiêu là tự đi làm nhiệm vụ, tự săn quái. Đổi phái, mặc đồ Vô Song +16, lên cấp 100 đều miễn phí ngay từ đầu. Online: rủ bạn đi chung phụ bản hoặc tỷ thí.",
+    moTa: "Dẫn đội 5 người qua 11 vùng đất từ Bắc vào Nam. 10 môn phái, 60 chiêu học chéo phái thoải mái, 18 món trang bị với 9 bộ đồ, 12 thú cưng, thú cưỡi. 14 phụ bản ba mức khó, Tháp Thông Thiên không có điểm cuối, Hầm Mộ chọn phước lành, tỷ thí 5 đấu 5. Nhân vật 3D cổ trang, xoay góc nhìn thoải mái, khinh công bay qua mái nhà, đáp trúng quái là tập kích. Bấm mục tiêu là tự đi làm nhiệm vụ, tự săn quái. Đổi phái, mặc đồ Vô Song +16, lên cấp 100 đều miễn phí ngay từ đầu. Online: rủ bạn đi chung phụ bản hoặc tỷ thí.",
     anhThem: ["ky-hiep-tran.jpg"],
     cachLam: [
       "Đi theo mũi tên vàng tới Quản Gia Trầm, chọn đi từ đầu hoặc nhận luôn đồ xịn nhất.",
@@ -30,7 +30,7 @@ themMuc({
     nhomGame: "chien-thuat",
     nhan: "Kéo thả bắn pháo · Online",
     anh: "phao-may.jpg",
-    moTa: "Kéo ngược từ nhân vật như kéo ná, canh gió rồi thả tay là bắn. 24 khẩu súng đồ ăn, mỗi khẩu một tuyệt chiêu, 12 món đồ dùng và 9 bạn đồng hành, tất cả miễn phí. Đất bắn là thủng: đào hố cho đối thủ rơi khỏi bản đồ. Đấu máy từ 1 đấu 1 tới 4 đấu 4, 4 mức máy, 13 bản đồ, có cả trạm vũ trụ trọng lực nhẹ. Phiêu lưu 12 chặng, mỗi chặng một trùm. Online 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm. Sinh tồn thì gửi link thách bạn xem ai trụ lâu hơn.",
+    moTa: "Kéo ngược từ nhân vật như kéo ná, canh gió rồi thả tay là bắn. 24 khẩu súng đồ ăn, mỗi khẩu một tuyệt chiêu, 12 món đồ dùng và 9 bạn đồng hành, tất cả miễn phí. Lốc xoáy, cột nắng, cột sét giữa trời làm đổi đường đạn. Đất bắn là thủng: đào hố cho đối thủ rơi khỏi bản đồ. Đấu máy từ 1 đấu 1 tới 4 đấu 4, 4 mức máy, 13 bản đồ, có cả trạm vũ trụ trọng lực nhẹ. Phiêu lưu 12 chặng, mỗi chặng một trùm. Online 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm. Sinh tồn thì gửi link thách bạn xem ai trụ lâu hơn.",
     anhThem: ["phao-may-trum.jpg"],
     cachLam: [
       "Đặt ngón tay (hoặc chuột) lên nhân vật, kéo ngược hướng muốn bắn rồi thả. Kéo càng dài đạn bay càng xa, kéo về chỗ cũ là huỷ.",
@@ -49,7 +49,7 @@ themMuc({
     nhomGame: "nhap-vai",
     nhan: "Bắt thú 3D · Online",
     anh: "linh-thu.jpg",
-    moTa: "Đi khắp 16 vùng đất, bắt và nuôi 86 linh thú thuộc 12 hệ, cho tiến hoá, giành cúp Liên Minh rồi sang miền đất phía đông, hạ đủ 12 thủ lĩnh. Đánh theo lượt, chọn chiêu khắc hệ. Có 7 linh thú huyền thoại, màu hiếm, thú cưỡi, Tháp Thử Thách. Có ngày và đêm, đêm có linh thú riêng; mỗi ngày một loài kéo đàn. Bấm mục tiêu là tự đi tới nơi. Mọi vật phẩm và mọi linh thú đều lấy miễn phí. Online 8 người cùng đi một thế giới: thấy nhau, trò chuyện, tặng linh thú, thách đấu.",
+    moTa: "Đi khắp 16 vùng đất, bắt và nuôi 86 linh thú thuộc 12 hệ, cho tiến hoá, giành cúp Liên Minh rồi sang miền đất phía đông, hạ đủ 12 thủ lĩnh. Đánh theo lượt, chọn chiêu khắc hệ. Có 7 linh thú huyền thoại, màu hiếm, thú cưỡi, Tháp Thử Thách. Ném ngọc bắt thú ngay ngoài đồng, vòng ra sau lưng thì dễ trúng gấp đôi. Có ngày và đêm, đêm có linh thú riêng; mỗi ngày một loài kéo đàn. Bấm mục tiêu là tự đi tới nơi. Mọi vật phẩm và mọi linh thú đều lấy miễn phí. Online 8 người cùng đi một thế giới: thấy nhau, trò chuyện, tặng linh thú, thách đấu.",
     anhThem: ["linh-thu-di.jpg"],
     cachLam: [
       "Chọn nhân vật, bấm Bắt đầu, tới gặp Giáo sư Trầm nhận linh thú đầu tiên. Mũi tên vàng dưới chân chỉ đường tới mục tiêu.",

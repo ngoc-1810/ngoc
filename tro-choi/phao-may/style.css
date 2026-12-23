@@ -17,7 +17,7 @@ body { background: #4fb3f6; }
 #hang-luot li { width: 34px; height: 34px; border: 2.5px solid var(--ta); border-radius: 11px; background: #e9f6ff; overflow: hidden; } #hang-luot li.p1 { border-color: var(--dich); background: #ffeae6; }
 #hang-luot li:first-child { width: 46px; height: 46px; border-width: 3px; } #hang-luot li.toi { box-shadow: 0 0 0 2px var(--nhan); } #hang-luot canvas { width: 100%; height: 100%; display: block; }
 #bang-ron { left: 50%; top: 21%; translate: -50% 0; padding: 6px 54px; background: linear-gradient(90deg, transparent, var(--toi) 22% 78%, transparent); font: 700 clamp(1.5rem, 5vmin, 2.5rem)/1.2 var(--tieu); white-space: nowrap; opacity: 0; scale: .8; transition: opacity .2s, scale .2s; }
-#bang-ron.hien { opacity: 1; scale: 1; } #bang-ron.pow { color: var(--nhan); font-size: clamp(2rem, 8vmin, 3.8rem); }
+#bang-ron.hien { opacity: 1; scale: 1; } #bang-ron.dai { width: max-content; max-width: 96vw; padding: 6px 30px; font-size: clamp(1rem, 3.6vmin, 1.5rem); text-align: center; white-space: normal; } #bang-ron.pow { color: var(--nhan); font-size: clamp(2rem, 8vmin, 3.8rem); }
 
 /* bảng điều khiển */
 #duoi { left: 50%; bottom: 0; translate: -50% 0; width: min(900px, 100%); padding: 6px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); border-radius: 20px 20px 0 0; background: var(--toi); }

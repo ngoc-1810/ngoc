@@ -1,4 +1,4 @@
-// Thế giới 3D nhìn từ trên xuống cho game nhập vai: dựng vùng đất từ vài dòng dữ liệu, đi lại, nhân vật, cổng sang vùng khác.
+// Thế giới 3D cho game nhập vai, máy quay sau lưng nhân vật và xoay được: dựng vùng đất từ vài dòng dữ liệu, đi lại, nhân vật, cổng sang vùng khác.
 // Phần đầu (luoi) là phép tính thuần, chạy được trong Node để kiểm tra bản đồ có đi tới được mọi nơi hay không.
 ((root) => {
   const ngau = (h) => () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -82,7 +82,7 @@
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   }
 
-  const gio = { value: 0 };
+  const gio = CanhXa.gio;
   function veNuoc(v, L, n) {
     const c = document.createElement("canvas"), g = c.getContext("2d"), k = 4; c.width = L.W * k; c.height = L.H * k;
     g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#fff"; for (const [x, z, rx, rz = rx] of v.nuoc) { g.beginPath(); g.ellipse(x * k, z * k, rx * k, rz * k, 0, 0, 7); g.fill(); }
@@ -102,7 +102,7 @@
   }
 
   // ---------- Nhà ----------
-  const VL = new Map(), vl = (mau, o = {}) => { const k = mau + JSON.stringify(o); if (!VL.has(k)) VL.set(k, new T.MeshLambertMaterial({ color: mau, flatShading: true, ...o })); return VL.get(k); };
+  const VL = new Map(), vl = (mau, o = {}) => { const k = mau + JSON.stringify(o); if (!VL.has(k)) VL.set(k, CanhXa.xuyen(new T.MeshLambertMaterial({ color: mau, flatShading: true, ...o }))); return VL.get(k); };
   function khoi(g, hinh, mau, x, y, z, ry = 0, o) { const m = new T.Mesh(hinh, vl(mau, o)); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; }
   const hop = (a, b, c) => new T.BoxGeometry(a, b, c), tru = (a, b, h, n = 8) => new T.CylinderGeometry(a, b, h, n);
   function maiDoc(r, s, h) { const a = r / 2, b = s / 2, p = [-a, 0, b, a, 0, b, a, h, 0, -a, 0, b, a, h, 0, -a, h, 0, a, 0, -b, -a, 0, -b, -a, h, 0, a, 0, -b, -a, h, 0, a, h, 0, -a, 0, -b, -a, 0, b, -a, h, 0, a, 0, b, a, 0, -b, a, h, 0, -a, 0, -b, a, 0, -b, a, 0, b, -a, 0, -b, a, 0, b, -a, 0, b], g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
@@ -115,15 +115,23 @@
     }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
   }
+  function bien(g, chu, y, z) { // tấm hoành phi ghi tên nhà
+    const c = document.createElement("canvas"), v = c.getContext("2d"); c.width = 512; c.height = 96; v.fillStyle = "#5e1a14"; v.fillRect(0, 0, 512, 96); v.strokeStyle = "#f2c14e"; v.lineWidth = 8; v.strokeRect(6, 6, 500, 84); v.fillStyle = "#ffe08a"; v.textAlign = "center"; v.textBaseline = "middle"; v.font = '700 46px "Be Vietnam Pro", system-ui, sans-serif'; v.fillText(chu, 256, 51, 470);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const m = new T.Mesh(new T.PlaneGeometry(2.1, 0.4), CanhXa.xuyen(new T.MeshLambertMaterial({ map: t }))); m.position.set(0, y, z); g.add(m);
+  }
+  // Đèn đêm: cửa sổ, lồng đèn sáng dần khi trời tối, trước cửa có vệt sáng hắt ra đường.
+  const DEN = [[0x8fd0ee, 0x1d3a4a, 0xffb84a], [0xffe2a0, 0x6a4410, 0xffb84a], [0xff5a3c, 0xa02a10, 0xff6a2a]], VET = (() => { const c = document.createElement("canvas"), v = c.getContext("2d"); c.width = c.height = 64; const q = v.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, "#ffc15a"); q.addColorStop(1, "#000"); v.fillStyle = q; v.fillRect(0, 0, 64, 64); return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, blending: T.AdditiveBlending, depthWrite: false, opacity: 0, fog: false }); })();
+  const thapDen = (m) => { VET.opacity = m * 0.6; for (const [mau, ngay, toi] of DEN) vl(mau, { emissive: ngay }).emissive.set(ngay).lerp(new T.Color(toi), m); };
   function dungNha(n) {
     const g = new T.Group(), r = n.r, s = n.s, mai = n.mai ?? 0xd9573f, tuong = n.tuong ?? 0xfaf0dc, z1 = s / 2;
     const cua = (y = 0.95, rong = 0.9, mau = 0x7a4a2c) => { khoi(g, hop(rong, y * 1.55, 0.12), mau, 0, y * 0.78, z1 - 0.12); khoi(g, new T.SphereGeometry(0.05, 6, 5), 0xf5d76a, rong * 0.3, y * 0.78, z1 - 0.03); };
     const cuaSo = (x, y) => { khoi(g, hop(0.72, 0.72, 0.08), 0xffffff, x, y, z1 - 0.14); khoi(g, hop(0.56, 0.56, 0.1), 0x8fd0ee, x, y, z1 - 0.13, 0, { emissive: 0x1d3a4a }); };
     if (n.kieu === "dinh") { // nhà mái cong phương Đông
       const tang = n.tang || 1; khoi(g, hop(r, 0.3, s), 0xb9b2a4, 0, 0.15, 0); let y = 0.3, a = r - 0.8, b = s - 0.8;
-      for (let t = 0; t < tang; t++) { const h = t ? 1.1 : 1.9; khoi(g, hop(a - 0.5, h, b - 0.5), n.tuong ?? 0xf3e3c3, 0, y + h / 2, 0); for (const i of [-1, -0.36, 0.36, 1]) for (const k of [-1, 1]) khoi(g, tru(0.11, 0.13, h, 8), 0xb3352a, (i * (a - 0.2)) / 2, y + h / 2, (k * (b - 0.2)) / 2); y += h; khoi(g, maiCong(a + 1.3, b + 1.3, 1.05, t === tang - 1 ? 0.12 : 0.62), mai, 0, y - 0.05, 0, 0, { side: T.DoubleSide }); y += t === tang - 1 ? 1 : 0.62; a *= 0.72; b *= 0.72; }
+      for (let t = 0; t < tang; t++) { const h = t ? 1.1 : 1.9; khoi(g, hop(a - 0.5, h, b - 0.5), n.tuong ?? 0xf3e3c3, 0, y + h / 2, 0, 0, { emissive: 0x2e2618 }); for (const i of [-1, -0.36, 0.36, 1]) for (const k of [-1, 1]) khoi(g, tru(0.11, 0.13, h, 8), 0xb3352a, (i * (a - 0.2)) / 2, y + h / 2, (k * (b - 0.2)) / 2); y += h; khoi(g, maiCong(a + 1.3, b + 1.3, 1.05, t === tang - 1 ? 0.12 : 0.62), mai, 0, y - 0.05, 0, 0, { side: T.DoubleSide }); y += t === tang - 1 ? 1 : 0.62; a *= 0.72; b *= 0.72; }
       khoi(g, new T.SphereGeometry(0.2, 8, 6), 0xf2c14e, 0, y + 0.05, 0); khoi(g, hop(1.2, 1.5, 0.12), 0x8c2f22, 0, 1.05, z1 - 0.62);
-      for (const x of [-1, 1]) khoi(g, new T.SphereGeometry(0.2, 8, 6).scale(1, 1.2, 1), 0xff5a3c, (x * (r - 1.2)) / 2, 1.75, z1 - 0.1, 0, { emissive: 0xa02a10 });
+      for (const x of [-1, 1]) { khoi(g, new T.SphereGeometry(0.2, 8, 6).scale(1, 1.2, 1), 0xff5a3c, (x * (r - 1.2)) / 2, 1.75, z1 - 0.1, 0, { emissive: 0xa02a10 }); khoi(g, tru(0.03, 0.05, 0.22, 6), 0xf2c14e, (x * (r - 1.2)) / 2, 1.42, z1 - 0.1); for (const i of [0, 1]) khoi(g, hop(0.9, 0.9, 0.06), i ? 0xffe2a0 : 0x7a2f22, (x * (r - 0.8)) / 4 + x * 0.18, 1.25, z1 - 0.63 + i * 0.012, 0, i ? { emissive: 0x6a4410 } : {}).scale.setScalar(i ? 0.82 : 1); for (const i of [-1, 0, 1]) { khoi(g, hop(0.05, 0.76, 0.05), 0x7a2f22, (x * (r - 0.8)) / 4 + x * 0.18 + i * 0.2, 1.25, z1 - 0.6); khoi(g, hop(0.76, 0.05, 0.05), 0x7a2f22, (x * (r - 0.8)) / 4 + x * 0.18, 1.25 + i * 0.2, z1 - 0.6); } }
+      khoi(g, hop(1.7, 0.16, 0.5), 0xcfc8b8, 0, 0.08, z1 + 0.2); if (n.ten) bien(g, n.ten, 2.02, z1 - 0.54);
     } else if (n.kieu === "thanh") { // lâu đài phương Tây
       khoi(g, hop(r - 1, 2.6, s - 1), 0xc9cbd2, 0, 1.3, 0); for (let i = 0; i < r - 1; i++) khoi(g, hop(0.5, 0.4, 0.4), 0xb8bac2, -r / 2 + 1 + i, 2.8, z1 - 0.7);
       for (const [x, z] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const X = (x * (r - 1)) / 2, Z = (z * (s - 1)) / 2; khoi(g, tru(0.75, 0.85, 3.8, 10), 0xd9dbe2, X, 1.9, Z); khoi(g, new T.ConeGeometry(0.98, 1.7, 10), mai, X, 4.6, Z); }
@@ -136,20 +144,22 @@
       khoi(g, hop(r - 0.5, 1.9, s - 0.5), tuong, 0, 0.95, 0); khoi(g, maiDoc(r + 0.3, s + 0.4, 1.4), mai, 0, 1.85, 0); cua(); cuaSo(-r * 0.3, 1.1); cuaSo(r * 0.3, 1.1); khoi(g, hop(0.4, 1, 0.4), 0xb0694a, r * 0.28, 3, -s * 0.15);
       if (n.kieu === "hoi") { khoi(g, hop(0.24, 0.8, 0.1), 0xffffff, 0, 2.45, z1 - 0.02); khoi(g, hop(0.8, 0.24, 0.1), 0xffffff, 0, 2.45, z1 - 0.02); }
     }
-    g.position.set(n.x + r / 2, 0, n.z + s / 2); return g;
+    const vet = new T.Mesh(new T.PlaneGeometry(r + 1.6, 4.2).rotateX(-Math.PI / 2), VET); vet.position.set(0, 0.05, z1 + 1); g.add(vet); g.position.set(n.x + r / 2, 0, n.z + s / 2); return g;
   }
 
   // ---------- Cả thế giới ----------
   function tao(canvas, { nhe = false, nhanVao = document.body } = {}) {
     const ren = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: "high-performance" }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, nhe ? 1.25 : 2));
     ren.shadowMap.enabled = !nhe; ren.shadowMap.type = T.PCFSoftShadowMap;
-    const canh = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 0.5, 90), troi = new T.HemisphereLight(0xffffff, 0x9a8f7a, 2.1), nang = new T.DirectionalLight(0xffffff, 2.3);
-    nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(1536); Object.assign(nang.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
+    const canh = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.3, 330), troi = new T.HemisphereLight(0xffffff, 0x9a8f7a, 2.1), nang = new T.DirectionalLight(0xffffff, 2.3);
+    nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(2048); Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
     canh.add(troi, nang, nang.target);
     const nhom = document.createElement("div"); nhom.className = "tg-nhan"; nhanVao.append(nhom);
-    let L = null, v = null, dat = null, lan = 0, thu = 1, sang = null, toi_ = 0; const vat = new Set(), p3 = new T.Vector3(), mat = { x: 0, z: 0 };
-    const tg = { ren, canh, cam, vat, ta: null, get L() { return L; }, get vung() { return v; }, thu: (k) => { thu = Math.max(0.65, Math.min(1.6, thu * k)); }, gan: null, khiCong: null, dung: false, tocDo: 1, tuDi: false };
-    function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 38; cam.updateProjectionMatrix(); }
+    let L = null, v = null, dat = null, lan = 0, thu = 1, sang = null, toi_ = 0, xaCanh = null, goc = 0, ngh = 0.27, tuTay = 0; const vat = new Set(), p3 = new T.Vector3(), tam = new T.Vector3(), mat = { x: 0, z: 0 };
+    const tg = { ren, canh, cam, vat, ta: null, get L() { return L; }, get vung() { return v; }, thu: (k) => { thu = Math.max(0.65, Math.min(1.6, thu * k)); }, gan: null, khiCong: null, dung: false, tocDo: 1, tuDi: false, get goc() { return goc; } };
+    // Vuốt để xoay máy quay quanh nhân vật (điểm ảnh).
+    tg.xoayCam = (dx, dy) => { goc -= dx * 0.0062; ngh = Math.max(0.1, Math.min(1.2, ngh + dy * 0.0045)); tuTay = 2.5; }; NhanVat.nhe = nhe;
+    function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 58 : 45; cam.updateProjectionMatrix(); }
     addEventListener("resize", co); co();
     tg.co = co;
 
@@ -157,7 +167,7 @@
       const so = ++lan; for (const e of [...vat]) if (e !== tg.ta) tg.bo(e);
       const cu = dat; v = vung; L = luoi(v); const n = NEN[v.nen] || NEN.co, g = new T.Group(), rn = ngau(9);
       const nen = new T.Mesh(new T.PlaneGeometry(L.W, L.H).rotateX(-Math.PI / 2).translate(L.W / 2, 0, L.H / 2), new T.MeshLambertMaterial({ map: veNen(v, L, n) })); nen.receiveShadow = true; g.add(nen);
-      const xa = new T.Mesh(new T.PlaneGeometry(L.W + 80, L.H + 80).rotateX(-Math.PI / 2).translate(L.W / 2, -0.03, L.H / 2), new T.MeshLambertMaterial({ color: n.dat2 })); xa.receiveShadow = true; g.add(xa);
+      const xa = new T.Mesh(new T.PlaneGeometry(L.W + 300, L.H + 300).rotateX(-Math.PI / 2).translate(L.W / 2, -0.03, L.H / 2), new T.MeshLambertMaterial({ color: n.dat2 })); xa.receiveShadow = true; g.add(xa);
       if (v.nuoc?.length) g.add(veNuoc(v, L, n));
       for (const h of v.nha || []) g.add(dungNha(h));
       if (L.cau.length) for (const [x, z, ngang] of L.cau) for (let i = 0; i < 3; i++) khoi(g, hop(ngang ? 0.29 : 1.02, 0.09, ngang ? 1.02 : 0.29), i & 1 ? 0xa9764a : 0xb98556, x + (ngang ? 0.18 + i * 0.32 : 0.5), 0.07, z + (ngang ? 0.5 : 0.18 + i * 0.32));
@@ -165,29 +175,31 @@
       const bo = [];
       for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) if (L.loai(x, z) === 2) for (let i = 0; i < (nhe ? 2 : 4); i++) bo.push([x + rn(), z + rn(), 0.8 + rn() * 0.5, rn() * 6.3]);
       if (bo.length) g.add(bui(n, bo));
-      const ngoai = []; for (let i = 0; i < (nhe ? 90 : 220); i++) { const a = rn() * 6.3, d = 1.5 + rn() * 9, x = Math.cos(a) > 0 ? L.W + d : -d, z = -8 + rn() * (L.H + 16); ngoai.push(i & 1 ? [x, z, 0.9 + rn() * 0.5, rn() * 6, rn()] : [-8 + rn() * (L.W + 16), rn() < 0.7 ? -d : L.H + d, 0.9 + rn() * 0.5, rn() * 6, rn()]); }
+      const thap = []; if (!/tuyet|keo|tinh|cat/.test(v.nen)) for (let i = 0; i < L.W * L.H * (nhe ? 0.4 : 1.7); i++) { const x = rn() * L.W, z = rn() * L.H; if (L.loai(x, z) === 0) thap.push([x, z, 0.24 + rn() * 0.2, rn() * 6.3]); } if (thap.length) g.add(bui(n, thap)); // cỏ thấp rải khắp nơi
+      const ngoai = []; for (let i = 0; i < (nhe ? 130 : 340); i++) { const a = rn() * 6.3, d = 1.5 + rn() ** 1.4 * 20, x = Math.cos(a) > 0 ? L.W + d : -d, z = -16 + rn() * (L.H + 32); ngoai.push(i & 1 ? [x, z, 0.9 + rn() * 0.5, rn() * 6, rn()] : [-16 + rn() * (L.W + 32), rn() < 0.5 ? -d : L.H + d, 0.9 + rn() * 0.5, rn() * 6, rn()]); }
       const tat = [...L.cayBia, ...L.cayTrong, ...ngoai], k = n.cay.length;
       await Promise.all([
-        ...n.cay.map(([m, mau, cao], i) => MoHinh.rai(m, tat.filter((c) => Math.min(k - 1, Math.floor(c[4] ** 1.4 * k)) === i), { cao: cao || (m === "cactus" ? 1.6 : m === "stump" ? 0.7 : m === "obelisk" ? 1.5 : m === "tree_palm" ? 3.2 : 2.7), mau }).then((x) => g.add(x))),
+        ...n.cay.map(([m, mau, cao], i) => MoHinh.rai(m, tat.filter((c) => Math.min(k - 1, Math.floor(c[4] ** 1.4 * k)) === i), { cao: cao || (m === "cactus" ? 1.6 : m === "stump" ? 0.7 : m === "obelisk" ? 1.5 : m === "tree_palm" ? 3.2 : 2.7), mau, xuyen: true }).then((x) => g.add(x))),
         MoHinh.rai("rock_large", L.da, { cao: 0.8, mau: { grass: n.co } }).then((x) => g.add(x)),
         ...n.hoa.map((m, i) => MoHinh.rai(m, L.hoa.filter((c) => (c[4] < 0.5) === !i), { cao: /flower|mush/.test(m) ? 0.42 : 0.34, bong: false }).then((x) => g.add(x))),
       ]);
       if (so !== lan) return false;
       if (cu) { canh.remove(cu); cu.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map?.isCanvasTexture) o.material.map.dispose(); }); }
-      dat = g; canh.add(g); canh.background = new T.Color(); canh.fog = new T.Fog(n.troi, 30, 66); sang = n; tg.dem(toi_);
+      dat = g; canh.add(g); canh.background = new T.Color(); canh.fog = new T.Fog(n.troi, 26, 92); sang = n; xaCanh?.bo(); xaCanh = CanhXa.tao(n, v.nen, { nhe }); canh.add(xaCanh.g); tg.dem(toi_);
       return true;
     };
     // Trời tối dần: k từ 0 (ban ngày) tới 1 (nửa đêm). Vùng vốn đã tối thì chỉ tối thêm một ít.
     tg.dem = (k) => {
       toi_ = k; if (!sang) return; const n = sang, m = k * (n.toi ? 0.4 : 1);
-      canh.background.set(n.troi).lerp(new T.Color(0x101c3e), m * 0.8); canh.fog.color.copy(canh.background); nang.color.set(n.nang).lerp(new T.Color(0x86a8ff), m * 0.9); troi.color.set(0xffffff).lerp(new T.Color(0x7d97ea), m * 0.9);
+      thapDen(m); canh.background.set(n.troi).lerp(new T.Color(0x14286a), m * 0.88); canh.fog.color.copy(canh.background); xaCanh?.dem(m); nang.color.set(n.nang).lerp(new T.Color(0x7f9dff), m * 0.95); troi.color.set(0xffffff).lerp(new T.Color(0x5f7cf5), m * 0.95);
       troi.intensity = (n.toi ? 1.5 : 2.1) * (1 - m * 0.42); nang.intensity = (n.toi ? 1.4 : 2.3) * (1 - m * 0.55);
     };
+    const BONG = new T.CircleGeometry(0.3, 14).rotateX(-Math.PI / 2), VL_BONG = new T.MeshBasicMaterial({ color: 0x0c1a10, transparent: true, opacity: 0.3, depthWrite: false }); // máy yếu không đổ bóng thật thì lót một vệt tròn
     // Thêm nhân vật, quái, linh thú. lang: {x, z, r, loai} là đi lang thang trong vùng tròn, chỉ giẫm loại ô đó.
     tg.them = async (o) => {
-      const so = lan, m = await MoHinh.tao(o.mo, { cao: o.cao || 1.15, mau: o.mau });
+      const so = lan, m = await MoHinh.tao(o.mo, { cao: o.cao || 1.15, mau: o.mau, ao: o.ao });
       if (so !== lan && !o.giu) { m.bo(); return null; }
-      const e = { h: 0, vx: 0, vz: 0, toc: 0, ...o, m }; e.m.g.position.set(e.x, 0, e.z); e.m.g.rotation.y = e.h; canh.add(m.g); vat.add(e); if (e.ten || e.nhan) tg.nhan(e, e.nhan || e.ten); return e;
+      const e = { h: 0, vx: 0, vz: 0, toc: 0, ...o, m }; e.m.g.position.set(e.x, 0, e.z); e.m.g.rotation.y = e.h; if (nhe) { const b = new T.Mesh(BONG, VL_BONG); b.scale.setScalar(e.cao || 1.15); b.position.y = 0.03; m.g.add(b); } canh.add(m.g); vat.add(e); if (e.ten || e.nhan) tg.nhan(e, e.nhan || e.ten); return e;
     };
     tg.nhan = (e, chu, lop = e.lop || "") => { e.el ??= nhom.appendChild(document.createElement("div")); e.el.className = lop; e.el.textContent = chu; };
     tg.bo = (e) => { e.m?.bo(); e.el?.remove(); vat.delete(e); };
@@ -228,30 +240,48 @@
       for (let i = 0, o; i < 4 && (o = oKe(x, z)); i++) [x, z] = o;
       const g = Math.atan2(x + 0.5 - ta.x, z + 0.5 - ta.z), r = 1 + Math.sin(gio.value * 5) * 0.08; ten.position.set(ta.x + Math.sin(g) * r, 0.14, ta.z + Math.cos(g) * r); ten.rotation.y = g;
     }
-    tg.nhay = () => { mat.x = tg.ta.x; mat.z = tg.ta.z; }; // vừa sang vùng mới: máy quay tới ngay
+    // Vừa sang vùng mới: máy quay tới ngay, đứng ở phía thoáng nhất và nhìn vào giữa vùng.
+    tg.nhay = () => {
+      const { x, z } = tg.ta; mat.x = x; mat.z = z; let hay = -1e9; const giua = Math.atan2(x - L.W / 2, z - L.H / 2);
+      for (let i = 0; i < 8; i++) { const a = giua + (i * Math.PI) / 4; let d = Math.cos(a - giua) * 2; for (let k = 1; k < 7; k++) if (L.loai(x + Math.sin(a) * k, z + Math.cos(a) * k) === 4) d -= 1.2; if (d > hay) { hay = d; goc = a; } }
+      ngh = 0.27; tuTay = 0; if (tg.ta.hd === undefined) tg.ta.h = goc + Math.PI;
+    };
+    // Việc diễn dần theo thời gian: viec(k) với k từ 0 tới 1.
+    const viecs = []; tg.tung = (viec, dai) => new Promise((xong) => viecs.push({ viec, dai, t: 0, xong }));
+    const VONG = new T.RingGeometry(0.8, 1, 32).rotateX(-Math.PI / 2);
+    tg.vong = (x, z, mau = 0xffffff, r = 1.4) => { const m = new T.Mesh(VONG, new T.MeshBasicMaterial({ color: mau, transparent: true, depthWrite: false })); m.position.set(x, 0.07, z); canh.add(m); return tg.tung((k) => { m.scale.setScalar(0.2 + k * r); m.material.opacity = 0.8 * (1 - k); if (k >= 1) { m.removeFromParent(); m.material.dispose(); } }, 0.45); };
+    // Khinh công: bay vọt theo hướng đang nhìn, qua được nước, đá, cây, mái nhà. Chỉ đáp xuống chỗ trống mà từ đó đi bộ về được. Trả về lời hứa xong khi chạm đất, hoặc null.
+    tg.phi = (xa, cao) => {
+      const e = tg.ta; if (!e || e.bay || tg.dung) return null; const a = e.hd ?? e.h, sx = Math.sin(a), sz = Math.cos(a), veDuoc = L.toi(e.x, e.z); let d = xa; while (d > 0.6 && (vuong(e, e.x + sx * d, e.z + sz * d) || !veDuoc(e.x + sx * d, e.z + sz * d))) d -= 0.25;
+      if (d <= 0.6) d = 0; const x = e.x, z = e.z, h = cao * (0.55 + (0.45 * d) / xa); e.bay = true; e.h = a; tg.vong(x, z); return tg.tung((k) => { e.x = x + sx * d * k; e.z = z + sz * d * k; e.nhac = h * 4 * k * (1 - k); }, 0.42 + d * 0.055).then(() => { e.bay = false; e.nhac = 0; if (tg.ta === e) tg.vong(e.x, e.z, 0xfff0c0, 1.8); });
+    };
     tg.buoc = (dt, dk) => {
-      gio.value += dt; const ta = tg.ta; if (!L || !ta) return;
+      gio.value += dt; for (const x of [...viecs]) { x.t += dt; const k = Math.min(1, x.t / x.dai); x.viec(k); if (k >= 1) { viecs.splice(viecs.indexOf(x), 1); x.xong(); } }
+      const ta = tg.ta; if (!L || !ta) return;
       if (tg.tuDi && dk && !tg.dung) { if (dk.x || dk.y) tg.tuDi = false; else dk = tuBuoc(ta, dt) || dk; }
-      if (dk && !tg.dung) { tg.di(ta, dk.x, dk.y, (dk.chay ? 6.4 : 4.2) * tg.tocDo, dt); const c = (v.cong || []).find((c) => ta.x > c.x && ta.x < c.x + c.r && ta.z > c.z && ta.z < c.z + c.s); if (c && !ta.cong) { ta.cong = true; tg.khiCong?.(c); } else if (!c) ta.cong = false; } else ta.dangDi = 0;
+      if (dk && !tg.dung && !ta.bay) { const s = Math.sin(goc), c_ = Math.cos(goc), [hx, hz] = tg.tuDi ? [dk.x, dk.y] : [dk.x * c_ + dk.y * s, dk.y * c_ - dk.x * s]; tuTay -= dt; // đẩy cần theo hướng máy quay đang nhìn
+        if (tuTay < 0 && !tg.tuDi) goc -= dk.x * dt * 0.75; else if (tuTay < 0 && ta.hd !== undefined) goc += (((ta.hd + Math.PI - goc) % 6.2832 + 9.4248) % 6.2832 - 3.1416) * Math.min(1, dt * 1.1);
+        tg.di(ta, hx, hz, (dk.chay ? 6.4 : 4.2) * tg.tocDo, dt); const c = (v.cong || []).find((c) => ta.x > c.x && ta.x < c.x + c.r && ta.z > c.z && ta.z < c.z + c.s); if (c && !ta.cong) { ta.cong = true; tg.khiCong?.(c); } else if (!c) ta.cong = false; } else ta.dangDi = 0;
       let gan = null, kc = 1.45;
       for (const e of vat) {
         if (e.lang && !tg.dung) lang(e, dt);
         if (e.toi) { const k = Math.min(1, dt * 9), dx = e.toi[0] - e.x, dz = e.toi[1] - e.z, d = Math.hypot(dx, dz); if (d > 6) { e.x = e.toi[0]; e.z = e.toi[1]; } else { e.x += dx * k; e.z += dz * k; } e.dangDi = d > 0.05 ? 4 : 0; if (d > 0.05) e.hd = Math.atan2(dx, dz); }
-        if (e.theo) { const d = Math.hypot(e.theo.x - e.x, e.theo.z - e.z); if (d > 9) { e.x = e.theo.x; e.z = e.theo.z; } if (d > 1.25) { const s = Math.min(1, d / 2) * Math.max(3.4, (e.theo.dangDi || 0) * 1.05), dx = e.theo.x - e.x, dz = e.theo.z - e.z; e.x += (dx / d) * s * dt; e.z += (dz / d) * s * dt; e.hd = Math.atan2(dx, dz); e.dangDi = s; } else e.dangDi = 0; }
-        xoay(e, dt); const g = e.m.g; g.position.x = e.x; g.position.z = e.z; g.position.y = e.y || 0; g.rotation.y = e.h;
-        if (e.xa !== true) { e.m.choi(e.cuoi ? "ngoi" : e.dangDi > 5 ? "chay" : e.dangDi > 0.1 ? "di" : "dung", { toc: e.dangDi > 0.1 ? Math.max(0.8, e.dangDi / (e.dangDi > 5 ? 5.5 : 3.2)) : 1 }); }
-        const d = Math.hypot(e.x - ta.x, e.z - ta.z); e.xa = false; if (d < 22) e.m.buoc(dt); g.visible = d < 30;
+        if (e.theo) { const o = e.theo, r = 0.75 + (e.cao || 1) * 0.35, tx = o.x + Math.cos(o.h) * r - Math.sin(o.h) * 0.2, tz = o.z - Math.sin(o.h) * r - Math.cos(o.h) * 0.2, dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz); if (d > 9) { e.x = tx; e.z = tz; } if (d > (e.dangDi ? 0.15 : 0.6)) { const s = Math.min(1, d) * Math.max(3.6, (o.dangDi || 0) * 1.25); /* đi bên phải chủ, không đứng giữa chủ và máy quay */ e.x += (dx / d) * s * dt; e.z += (dz / d) * s * dt; e.hd = Math.atan2(dx, dz); e.dangDi = s; } else e.dangDi = 0; }
+        xoay(e, dt); const g = e.m.g; g.position.x = e.x; g.position.z = e.z; g.position.y = (e.y || 0) + (e.nhac || 0); g.rotation.y = e.h;
+        if (e.dien > 0) e.dien -= dt; else if (e.xa !== true) { e.m.choi(e.cuoi ? "ngoi" : e.bay ? "bay" : e.dangDi > 5 ? "chay" : e.dangDi > 0.1 ? "di" : "dung", { toc: e.dangDi > 0.1 ? Math.max(0.8, e.dangDi / (e.dangDi > 5 ? 5.5 : 3.2)) : 1 }); }
+        const d = Math.hypot(e.x - ta.x, e.z - ta.z); e.xa = false; if (d < 24) e.m.buoc(dt); g.visible = d < 44;
         if (e.noi && e !== ta && d < kc) { kc = d; gan = e; }
       }
       for (const h of v.nha || []) if (h.noi) { const d = Math.hypot(h.x + (h.r >> 1) + 0.5 - ta.x, h.z + h.s + 0.4 - ta.z); if (d < kc) { kc = d; gan = h; } }
       tg.gan = gan; chi(ta);
       mat.x += (ta.x - mat.x) * Math.min(1, dt * 7); mat.z += (ta.z - mat.z) * Math.min(1, dt * 7);
-      const doc = innerHeight > innerWidth, x = Math.max(4, Math.min(L.W - 4, mat.x)), xa = (doc ? 18.5 : 17) * thu;
-      cam.position.set(x, xa * 0.8, mat.z + xa * 0.72); cam.lookAt(x, 0.6, mat.z - 0.4); nang.target.position.set(x, 0, mat.z); nang.position.set(x - 9, 20, mat.z + 9);
+      const doc = innerHeight > innerWidth, xa = (doc ? 8.8 : 6.9) * thu * (ta.cuoi ? 1.16 : 1), y = 1.15 + (ta.y || 0) * 0.6 + (ta.nhac || 0) * 0.45;
+      cam.position.set(mat.x + Math.sin(goc) * Math.cos(ngh) * xa, y + Math.sin(ngh) * xa, mat.z + Math.cos(goc) * Math.cos(ngh) * xa); cam.lookAt(mat.x, y + 0.5 - ngh * 0.4, mat.z); tam.set(mat.x, y, mat.z); xaCanh?.theo(cam, tam);
+      const tx = mat.x - Math.sin(goc) * 7, tz = mat.z - Math.cos(goc) * 7; nang.target.position.set(tx, 0, tz); nang.position.set(tx - 9, 20, tz + 9);
     };
     tg.ve = () => {
-      ren.render(canh, cam); const w = innerWidth, h = innerHeight;
-      for (const e of vat) if (e.el) { p3.set(e.x, (e.y || 0) + (e.cao || 1.15) + 0.28, e.z).project(cam); const an = p3.z > 1 || Math.abs(p3.x) > 1.1 || Math.abs(p3.y) > 1.1; e.el.hidden = an; if (!an) e.el.style.transform = `translate(${((p3.x + 1) / 2) * w}px, ${((1 - p3.y) / 2) * h}px) translate(-50%, -100%)`; }
+      const w = innerWidth, h = innerHeight, tl = ren.getPixelRatio(); p3.copy(tam).project(cam); CanhXa.che.value.set(((p3.x + 1) / 2) * w * tl, ((p3.y + 1) / 2) * h * tl, cam.position.distanceTo(tam), Math.min(w, h) * 0.3 * tl); ren.render(canh, cam); CanhXa.che.value.w = 0;
+      for (const e of vat) if (e.el) { p3.set(e.x, (e.y || 0) + (e.cao || 1.15) + 0.28, e.z).project(cam); const an = p3.z > 1 || Math.abs(p3.x) > 1.1 || Math.abs(p3.y) > 1.1 || (tg.ta && Math.hypot(e.x - tg.ta.x, e.z - tg.ta.z) > 17); e.el.hidden = an; if (!an) e.el.style.transform = `translate(${((p3.x + 1) / 2) * w}px, ${((1 - p3.y) / 2) * h}px) translate(-50%, -100%)`; }
     };
     // Bản đồ nhỏ: vẽ lưới ô vào một canvas.
     tg.banDo = (c) => { const g = c.getContext("2d"), n = NEN[v.nen] || NEN.co, mau = [n.dat, n.duong, "#" + new T.Color(n.co).getHexString(), "#3d9bd0", "#2f5a34", n.duong, "#ffd35a"]; c.width = L.W; c.height = L.H; for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) { g.fillStyle = mau[L.loai(x, z)]; g.fillRect(x, z, 1, 1); } for (const h of v.nha || []) { g.fillStyle = "#" + new T.Color(h.mai ?? 0xd9573f).getHexString(); g.fillRect(h.x, h.z, h.r, h.s); } };

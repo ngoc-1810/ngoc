@@ -1,5 +1,5 @@
 // Mô hình 3D có động tác, dùng chung cho các game nhập vai. Cần three.js (Pho3D), do-hoa/gltf.js, do-hoa/meshopt.js nạp trước.
-// Tên động tác đã thống nhất: dung, di, chay, danh, danh2, dau, chet, vui, nhay (mini_* có thêm nem, cam, ban, om, ngoi).
+// Tên động tác đã thống nhất: dung, di, chay, danh, danh2, dau, chet, vui, nhay. Tên mini_* là người, do nhan-vat.js tự dựng.
 window.MoHinh = (() => {
   const T = window.Pho3D, may = new NapGLTF.GLTFLoader(), kho = new Map(), goc = new URL("mo-hinh/", document.currentScript.src).href;
   may.setMeshoptDecoder(MeshoptDecoder);
@@ -34,10 +34,11 @@ window.MoHinh = (() => {
     });
   }
   // Tạo một con: { g: nhóm để đặt vào cảnh, choi(ten, {lap, xong}), buoc(dt) }. cao: chiều cao mong muốn.
-  async function tao(ten, { cao = 1, mau = null, dep = 1 } = {}) {
+  async function tao(ten, { cao = 1, mau = null, dep = 1, ao = "baba" } = {}) {
+    if (ten.startsWith("mini_")) return NhanVat.tao(ten, { cao, ao, mau });
     const k = await nap(ten), than = NapGLTF.clone(k.goc), g = new T.Group();
     const s = cao / k.cao; than.scale.multiplyScalar(s); than.position.y = -k.day * s + (BAY.has(ten) ? cao * 0.32 : 0);
-    if (mau) nhuom(than, mau);
+    if (mau) nhuom(than, mau); if (Object.keys(k.an).length) NhanVat.net(than); // chỉ con vật sống mới có viền
     if (dep !== 1) than.scale.x *= dep;
     g.add(than);
     const mx = new T.AnimationMixer(than); let dang = null, ten0 = "", het = null;
@@ -62,12 +63,12 @@ window.MoHinh = (() => {
     return o;
   }
   // Rải nhiều bản của một vật đứng yên bằng một lần vẽ. ds: [x, z, cỡ, xoay, y?]. mau: { tên vật liệu: màu }.
-  async function rai(ten, ds, { cao = 1, mau = {}, bong = true } = {}) {
+  async function rai(ten, ds, { cao = 1, mau = {}, bong = true, xuyen = false } = {}) {
     const k = await nap(ten), g = new T.Group(), m = new T.Matrix4(), q = new T.Quaternion(), truc = new T.Vector3(0, 1, 0), s0 = cao / k.cao;
     k.goc.updateMatrixWorld(true);
     k.goc.traverse((o) => {
       if (!o.isMesh || !ds.length) return;
-      const vl = o.material.clone(); if (mau[vl.name]) vl.color.set(mau[vl.name]);
+      const vl = o.material.clone(); if (mau[vl.name]) vl.color.set(mau[vl.name]); if (xuyen) CanhXa.xuyen(vl);
       const n = new T.InstancedMesh(o.geometry, vl, ds.length); n.castShadow = bong; n.receiveShadow = true;
       ds.forEach(([x, z, s = 1, r = 0, y = 0], i) => { m.compose(new T.Vector3(x, y - k.day * s0 * s, z), q.setFromAxisAngle(truc, r), new T.Vector3(1, 1, 1).multiplyScalar(s0 * s)).multiply(o.matrixWorld); n.setMatrixAt(i, m); });
       n.computeBoundingSphere(); g.add(n);

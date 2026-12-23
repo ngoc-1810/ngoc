@@ -34,7 +34,7 @@ test("bản đồ: từ mỗi cổng đi bộ tới được mọi cổng, nhà,
     const v = V[ma], L = luoi(v), [x0, z0] = cho(ma), di = L.toi(x0, z0); assert.ok(!L.chan(x0, z0), ma + " chỗ dịch chuyển");
     for (const [, , den] of v.lien) { assert.ok(V[den].lien.some(([, , d]) => d === ma), `${ma}-${den}`); const [x, z] = toi(den, ma); assert.ok(di(x, z) && !L.chan(x, z), `${ma} cổng ${den}`); }
     for (const n of v.nha || []) if (n.noi) assert.ok(di(n.x + (n.r >> 1) + 0.5, n.z + n.s + 0.5), `${ma} ${n.ten}`);
-    for (const n of v.npc || []) { assert.ok(di(n.x, n.z), `${ma} ${n.ten} đứng chỗ không tới được`); if (n.mo) assert.ok(co(n.mo)); for (const [l] of n.dau || []) assert.ok(LT.LOAI[l], l); }
+    for (const n of v.npc || []) { assert.ok(di(n.x, n.z), `${ma} ${n.ten} đứng chỗ không tới được`); if (n.mo) assert.ok(n.mo.startsWith("mini_") ? fs.readFileSync(path.join(__dirname, "../nhan-vat.js"), "utf8").includes(n.mo + ": { ") : co(n.mo), n.mo); for (const [l] of n.dau || []) assert.ok(LT.LOAI[l], l); }
     for (const l in v.thu || {}) assert.ok(LT.LOAI[l], l); for (const [l] of v.gym?.doi || []) assert.ok(LT.LOAI[l], l);
     if (v.thu) { let n = 0; for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) if (L.o[z * L.W + x] === 2 && di(x, z)) n++; assert.ok(n > 40, ma + " ít cỏ quá: " + n); }
   }

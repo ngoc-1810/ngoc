@@ -6,10 +6,11 @@ window.NhapVai = (() => {
 
   // ---------- Đi lại: phím mũi tên hoặc WASD, cần cảm ứng, chuột cuộn để phóng ----------
   function dieuKhien(tg, { lam }) {
-    const giu = new Set(), cu = CamUng.tao({ lop: $("touch"), can: $("joy"), nhin: () => {} }), go = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    const giu = new Set(), cu = CamUng.tao({ lop: $("touch"), can: $("joy"), nhin: tg.xoayCam }), go = (e) => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
     addEventListener("keydown", (e) => { if (go(e) || e.ctrlKey || e.metaKey) return; giu.add(e.code); if (/^Arrow|^Space$/.test(e.code) && !$("nv-bang").open) e.preventDefault(); if (!e.repeat) lam(e.code); });
     addEventListener("keyup", (e) => giu.delete(e.code)); addEventListener("blur", () => giu.clear());
-    tg.ren.domElement.addEventListener("wheel", (e) => tg.thu(e.deltaY > 0 ? 1.08 : 0.93), { passive: true });
+    let keo = null; const cv = tg.ren.domElement; cv.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") keo = [e.clientX, e.clientY]; }); addEventListener("pointermove", (e) => { if (keo && e.buttons) { tg.xoayCam(e.clientX - keo[0], e.clientY - keo[1]); keo = [e.clientX, e.clientY]; } else keo = null; }); // máy tính: giữ chuột kéo để xoay
+    cv.addEventListener("wheel", (e) => tg.thu(e.deltaY > 0 ? 1.08 : 0.93), { passive: true });
     const c = (...m) => m.some((x) => giu.has(x));
     return {
       cu, tha() { giu.clear(); cu.tha(); },
@@ -96,7 +97,7 @@ window.NhapVai = (() => {
     return {
       ve: () => tg.banDo(cv), dich(d) { noi = d; chamDich.hidden = !d; tg.dich(d); $("muc").classList.toggle("co-dich", !!d); },
       tuDi() { if (noi) tg.tuDi = !tg.tuDi; return !!noi; }, // bật tắt tự đi; false là không có đích
-      buoc() { $("muc").classList.toggle("tu-di", tg.tuDi); const k = 3.4, r = 43, tx = tg.ta.x * k, tz = tg.ta.z * k, dat = (e, x, z) => { const a = x * k - tx, b = z * k - tz, m = Math.max(1, Math.hypot(a, b) / 36); e.style.left = r + a / m + "px"; e.style.top = r + b / m + "px"; }; cv.style.width = tg.L.W * k + "px"; cv.style.left = r - tx + "px"; cv.style.top = r - tz + "px"; dat(cham, tg.ta.x, tg.ta.z); if (noi) dat(chamDich, ...noi); },
+      buoc() { $("muc").classList.toggle("tu-di", tg.tuDi); const k = 3.4, r = 43, tx = tg.ta.x * k, tz = tg.ta.z * k, dat = (e, x, z) => { const a = x * k - tx, b = z * k - tz, m = Math.max(1, Math.hypot(a, b) / 36); e.style.left = r + a / m + "px"; e.style.top = r + b / m + "px"; }; cv.style.width = tg.L.W * k + "px"; cv.style.left = r - tx + "px"; cv.style.top = r - tz + "px"; dat(cham, tg.ta.x, tg.ta.z); cham.style.setProperty("--g", -tg.goc + "rad"); if (noi) dat(chamDich, ...noi); },
     };
   }
 

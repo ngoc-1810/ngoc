@@ -55,3 +55,12 @@ test("sinh tồn: đợt nối đợt, đợt thứ năm có trùm, hạ trùm t
 test("khách dựng lại đất từ danh sách hố thì giống hệt đất của chủ phòng", () => {
   for (const vk in D.SUNG) { const { s, dat } = van({ ds: [nguoi(0, vk), nguoi(1, vk)] }); for (let k = 0; k < 6 && s.win === null; k++) PM.ban(s, dat, { goc: 40 + k * 4, luc: 35 + k * 7, dung: [] }); const m = PM.dungDat(s.map, s.hat); for (const h of s.ho) PM.dao(m, ...h); assert.ok(s.ho.length, vk); assert.ok(m.every((v, i) => v === dat[i]), vk); }
 });
+test("cột trời: lốc hất đạn lên, nắng làm đau gấp rưỡi, sét đánh thêm; vệt ngắm khớp đường bay thật", () => {
+  const tim = (l) => { for (let hat = 1; hat < 400; hat++) { const v = van({ map: "dao", hat }); v.s.vong = 3; if (PM.cot(v.s)?.l === l) return v; } }, o_ = (s) => { const o = s.ng[0]; s.luot = o.id; s.gio = 0; o.may = ""; o.ban = ""; return o; };
+  assert.equal(PM.cot(van().s), null, "ba lượt đầu chưa có cột");
+  for (const l of Object.keys(D.COT)) { const { s, dat } = tim(l), o = o_(s), c = PM.cot(s); dat.fill(0); o.x = c.x - 300; o.y = 600; for (let x = 0; x < PM.W; x++) for (let y = 600; y < PM.H; y++) dat[y * PM.W + x] = 1; const dich = s.ng[1]; dich.x = 1770; dich.y = 600;
+    const lenh = { goc: 45, luc: 55, dung: [] }, m = PM.thu(s, dat, o, D.SUNG.tao, 45, 55), xa0 = (() => { const v = s.vong; s.vong = 0; const r = PM.thu(s, dat, o, D.SUNG.tao, 45, 55); s.vong = v; return r.x; })();
+    if (l === "loc") assert.ok(Math.abs(m.x - xa0) > 60, "lốc phải làm lệch chỗ rơi"); else assert.equal(m.x, xa0);
+    dich.x = Math.round(l === "set" ? c.x : m.x); if (l === "set") { lenh.goc = 70; lenh.luc = 50; const g = PM.tinh(s, dat, o, D.SUNG.tao); lenh.goc = g.g; lenh.luc = g.l; } const kb = PM.ban(s, dat, lenh), no = kb.find((e) => e.k === "no"), dau = kb.filter((e) => e.k === "mau" && e.i === dich.id);
+    if (l !== "set") assert.ok(Math.abs(no.x - m.x) < 45, `${l}: ngắm ${m.x} nổ ${no.x}`); if (l === "nang") { assert.ok(kb.some((e) => e.k === "sang")); assert.ok(dau[0].v > D.SUNG.tao.st * 1.05); } if (l === "set") { assert.equal(kb.filter((e) => e.k === "set").length, 1); assert.equal(dau.length, 2); } }
+});
