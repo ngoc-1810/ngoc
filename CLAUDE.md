@@ -18,6 +18,7 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Bắc Nam và Linh Thú: bấm mục tiêu là tự đi (qua vùng khác, tự săn quái ở bước hạ quái); thẻ đội, mục tiêu, bản đồ nhỏ bấm được trên điện thoại (trước đó cú chạm bị nuốt). Linh Thú: ngày đêm 24 phút, 13 vùng có loài ban đêm, mỗi ngày một loài kéo đàn. Pháo Mây: thách bạn Sinh tồn bằng link. Bắc Nam: đổi tên Tây sang tên kiếm hiệp | commit có `tuBuoc` trong `tro-choi/the-gioi.js` | `linh-thu.test.cjs`; trình duyệt cảm ứng: tự đi trọn chương đầu, kéo thả online khách và chủ phòng giống hệt |
 | Pháo Mây: kéo ngược từ nhân vật rồi thả là bắn, bỏ nút chỉnh góc và nút giữ lực. Thêm 6 súng, 4 bản đồ (Trạm Vũ Trụ trọng lực nhẹ), 10 quái và trùm, 4 chặng | commit có `keoHet` trong `tro-choi/phao-may/game.js` | `phao-may.test.cjs`; kéo thả bằng trình duyệt ở 640×360, 844×390, 390×844, 1280×720 |
 | Linh Thú: thêm 4 vùng sau Đỉnh Liên Minh, 4 thủ lĩnh, 20 loài (3 huyền thoại) | commit có `LIEN_MINH` trong `tro-choi/linh-thu/game.js` | `linh-thu.test.cjs` |
 | Đổi tên thành Bắc Nam Truyền Kỳ. Thêm phái Thương Khách, 2 vùng và 2 chương truyện, 4 phụ bản, 9 quái và trùm | commit có `giaoX` trong `tro-choi/ky-hiep/du-lieu.js` | `ky-hiep.test.cjs`. Phụ bản mới: Thường và Khó 10/10, Ác mộng 2–10/10 |
@@ -111,6 +112,8 @@ Sửa code
 - Linh Thú và Bắc Nam Truyền Kỳ dùng chung `the-gioi.js` (thế giới, cổng nối vùng) và `nhap-vai.js` (phòng, bản đồ nhỏ, thoại, bảng). Sửa hai tệp này thì mở thử cả hai game.
 - Số hiệu người trong phòng bắt đầu từ `0` (chủ phòng). Đừng viết `if (id)` hay `u.chu && …`, phải so với `null` hoặc `undefined`.
 - Pháo Mây: khoét đất trong luật thì gọi `khoet` (làm tròn trước khi đào), đừng gọi thẳng `dao`, nếu không đất của khách lệch với chủ phòng. Quái gục được giữ thêm một đợt trong `s.ng` để diễn cho xong.
+- Nút nằm trong vùng cần điều khiển phải có lớp `lop` hoặc `cham`, nếu không `cam-ung.js` nuốt cú chạm. Thử bằng `tap`, đừng thử bằng `click` hay gọi hàm.
+- Linh Thú: giờ trong game tính từ giờ thật (`gio` trong `vung.js`). Muốn thử ban đêm thì thay `Date.now` trong script.
 - `.nut` là kiểu nút cảm ứng ghim góc màn trong `cam-ung.css`. Đừng đặt tên lớp này cho thứ khác, sẽ bị bay khỏi chỗ.
 
 - `PHUBAN`, `CHUYEN` của Bắc Nam Truyền Kỳ và `CHANG` của Pháo Mây: chỉ nối thêm vào cuối, vì bản lưu ghi theo số thứ tự.

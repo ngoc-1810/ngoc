@@ -1,6 +1,6 @@
 // Bắc Nam Truyền Kỳ: đi lại, đội hình, trang bị, nhiệm vụ, phụ bản, tháp, hầm mộ, tỷ thí, chơi chung. Luật đánh ở luat.js, màn đấu ở tran-ve.js.
 (async () => {
-  const { $, an, bao, bang, thoai, man, dongBang } = NhapVai, { V, toi, cho, keTiep, THU_TU, CHUYEN, BUOC } = KHV, D = KHD, { anhNv, MAUHE } = KHTran, KHOA = "kh-luu", MUC = ["Thường", "Khó", "Ác mộng"], GIO = 25, co = Object.hasOwn;
+  const { $, an, bao, bang, thoai, man, dongBang, homNay } = NhapVai, { V, toi, cho, keTiep, THU_TU, CHUYEN, BUOC } = KHV, D = KHD, { anhNv, MAUHE } = KHTran, KHOA = "kh-luu", MUC = ["Thường", "Khó", "Ác mộng"], GIO = 25, co = Object.hasOwn;
   const nhe = NhapVai.doc("ngoc.nhe") ?? (matchMedia("(pointer: coarse)").matches && (navigator.deviceMemory || 4) <= 4), ngauN = (n) => Math.floor(Math.random() * n), so = (v, a, b, m = a) => (Number.isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : m), mau = (x) => "#" + x.toString(16).padStart(6, "0");
 
   // ---------- Bản lưu ----------
@@ -35,10 +35,11 @@
   }
 
   // ---------- Nhiệm vụ ----------
+  const quaiGan = () => { const xa = (e) => Math.hypot(e.x - tg.ta.x, e.z - tg.ta.z); return [...tg.vat].filter((e) => e.quai).sort((a, b) => xa(a) - xa(b))[0]; };
   function mucTieu() {
     if (G.moi) return { chu: "Nói chuyện với <b>Quản Gia Trầm</b>", v: "thanh", x: 21.4, z: 23.6 }; const b = BUOC[G.b]; if (!b) return { chu: `Truyện chính đã xong. <b>Tháp</b> tầng ${G.thap}, <b>Hầm Mộ</b> tầng ${G.ham}, tỷ thí thắng ${G.thang}` };
     const v = V[b.v], ten = `<b>${v.ten}</b>`; if (b.k === "noi") { const n = v.npc.find((n) => n.noi === "chuyen"); return { chu: `Tới ${ten} gặp <b>${n.ten}</b>`, v: b.v, x: n.x, z: n.z + 0.8 }; }
-    if (b.k === "quai") return { chu: `Hạ quái trong cỏ ở ${ten} (${G.dem}/${b.n} nhóm)`, v: b.v, x: v.co[0][0], z: v.co[0][1] }; if (b.k === "trum") return { chu: `Hạ <b>${D.QUAI[v.trum.q].ten}</b> ở ${v.ten}`, v: b.v, x: v.trum.x, z: v.trum.z };
+    if (b.k === "quai") { const q = (b.v === G.vung && quaiGan()) || { x: v.co[0][0], z: v.co[0][1] }; return { chu: `Hạ quái trong cỏ ở ${ten} (${G.dem}/${b.n} nhóm)`, v: b.v, x: q.x, z: q.z }; } if (b.k === "trum") return { chu: `Hạ <b>${D.QUAI[v.trum.q].ten}</b> ở ${v.ten}`, v: b.v, x: v.trum.x, z: v.trum.z };
     const n = v.nha.find((n) => n.noi === "phuban"); return { chu: `Qua phụ bản <b>${D.PHUBAN[b.p].ten}</b>, vào Điện Phụ Bản ở Thiên Phong Thành`, v: b.v, x: n.x + (n.r >> 1) + 0.5, z: n.z + n.s + 0.5 };
   }
   // Xong một bước: k là loại việc, dung_ so với bước đang chờ. Thưởng cấp và nâng đồ vừa đủ để đi tiếp.
@@ -52,7 +53,7 @@
   }
   function veHud() {
     const m = mucTieu(), xp = KH.canXp(G.c), sau = KH.canXp(Math.min(100, G.c + 1)); $("the-toi").innerHTML = `<img src="${anhNv(G.doi[0].nv)}" alt=""><span><b>${D.PHAI[G.doi[0].p].ten}</b><span class="vach"><i style="width:${G.c >= 100 ? 100 : Math.max(0, Math.min(100, ((G.xp - xp) / (sau - xp)) * 100))}%"></i></span><small>Cấp ${G.c} · Lực chiến <b>${lucChien().toLocaleString("vi")}</b></small></span>`;
-    $("muc").innerHTML = m.chu; let d = null; if (m.v === G.vung) d = [m.x, m.z]; else if (m.v) { const k = keTiep(G.vung, m.v), c = V[G.vung].cong.find((c) => c.den === k); d = c ? [c.x + c.r / 2, c.z + c.s / 2] : null; } nho.dich(d);
+    $("muc").innerHTML = m.chu; $("muc").classList.toggle("vao-pb", !G.moi && BUOC[G.b]?.k === "pb"); let d = null; if (m.v === G.vung) d = [m.x, m.z]; else if (m.v) { const k = keTiep(G.vung, m.v), c = V[G.vung].cong.find((c) => c.den === k); d = c ? [c.x + c.r / 2, c.z + c.s / 2] : null; } nho.dich(d);
   }
 
   // ---------- Trận đấu ----------
@@ -96,7 +97,7 @@
     const v = V[G.vung], t = D.QUAI[v.trum.q]; if (await thoai(t.ten, G.b > BUOC.findIndex((b) => b.k === "trum" && b.v === G.vung) ? "Ngươi lại tới à? Lần này ta không nương tay đâu!" : "Kẻ nào dám bước vào đất của ta?", { chon: ["Thách đấu", "Lùi lại"], anh: `anh/${v.trum.q}.webp` })) return;
     const linh = Object.keys(v.quai), dich = quai5(v.cap[1], [v.trum.q, linh[0], linh[1]], 1.15, 1.6), s = KH.vanMoi({ phe0: doiTran(), phe1: dich, nen: v.nen }); s.linh = dich.slice(1); const thang = await danh(s, { ten: t.ten, nhac: "trum" }); if (thang) thuong(s); await veBanDo(); if (thang) await buocXong("trum", (b) => b.v === G.vung); else await loiKhuyen();
   }
-  const loiKhuyen = () => thoai("Quản Gia Trầm", sucDo() < 0.9 ? "Đồ của đội còn yếu lắm. Mở Trang bị, chọn một bộ rồi bấm Mặc cả bộ là có ngay 18 món Vô Song +16, không mất gì cả." : G.c < 100 ? "Đồ đã tốt rồi, giờ mở Đội hình uống Đan Thăng Cấp cho cả đội, cũng miễn phí." : "Thử đổi phái có hành khắc với địch, hoặc thêm một Y Sư giữ máu cho cả đội nhé.", { anh: anhNv("mini_male_a") });
+  const loiKhuyen = () => { tg.tuDi = false; return thoai("Quản Gia Trầm", sucDo() < 0.9 ? "Đồ của đội còn yếu lắm. Mở Trang bị, chọn một bộ rồi bấm Mặc cả bộ là có ngay 18 món Vô Song +16, không mất gì cả." : G.c < 100 ? "Đồ đã tốt rồi, giờ mở Đội hình uống Đan Thăng Cấp cho cả đội, cũng miễn phí." : "Thử đổi phái có hành khắc với địch, hoặc thêm một Y Sư giữ máu cho cả đội nhé.", { anh: anhNv("mini_male_a") }); };
 
   // Phụ bản. ruPhong: rủ mọi người trong phòng cùng đi.
   async function phuBan(i, muc, ruPhong) {
@@ -130,7 +131,7 @@
   }
 
   // Săn trùm ngày: 60 lượt gây càng nhiều sát thương càng tốt. Cùng một ngày thì ai cũng gặp cùng một trùm.
-  const homNay = () => Math.floor(Date.now() / 864e5 - new Date().getTimezoneOffset() / 1440); let thach = null, vuaSan = null; const soVn = (n) => n.toLocaleString("vi");
+  let thach = null, vuaSan = null; const soVn = (n) => n.toLocaleString("vi");
   async function sanTrum(ngay = homNay()) {
     const t = KH.trumNgay(ngay, G.doi.length), d0 = doTy(G.do), [a, ...dot] = t.dot, ten = D.QUAI[t.q].ten, s = KH.vanMoi({ phe0: doiTy(G.doi, d0, toiId(), G.tp, [t.phuoc[1]]), phe1: a, dot, kieu: "ngay", nen: "lua", han: KH.HAN_NGAY });
     await danh(s, { ten: `Săn trùm ngày · ${ten}`, nhac: "trum", gioi: 1 }); const diem = KH.diemTrum(s), moi = diem > G.ngay.kl; if (ngay === homNay()) G.ngay = { d: ngay, diem: Math.max(diem, G.ngay.d === ngay ? G.ngay.diem : 0), kl: G.ngay.kl }; G.ngay.kl = Math.max(G.ngay.kl, diem); luu(); await veBanDo(); vuaSan = ngay;
@@ -177,7 +178,7 @@
   async function quanGia(a) {
     if (!G.moi) { const c = await thoai("Quản Gia Trầm", "Hôm nay làm gì đây? Muốn đổi phái, mặc đồ hay lên cấp thì cứ nói, tất cả đều miễn phí.", { chon: ["Đội hình", "Trang bị", "Phụ bản", "Thôi"], anh: a }); return [moDoi, moDo, () => moThuThach("pb")][c]?.(); }
     await thoai("Quản Gia Trầm", ["Chào mừng tới Thiên Phong Thành, nơi hiệp khách đất Bắc và cao thủ đất Nam ngồi chung một bàn.", "Đội bạn có năm người. Mỗi người một phái, muốn đổi phái hay học chiêu của phái khác lúc nào cũng được.", "Trong thành không có tiền. Trang bị, thú cưng, đan thăng cấp: lấy bao nhiêu tuỳ ý."], { anh: a });
-    const c = await thoai("Quản Gia Trầm", "Bạn muốn đi từ đầu cho vui, hay lấy luôn đồ xịn?", { chon: ["Từ từ mạnh lên", "Cho tôi đồ xịn nhất"], anh: a }); G.moi = false; if (c === 1) { macBo("huyetlong", 5, D.CUONG); G.c = 100; G.xp = KH.canXp(100); await macTa(); bao("Cả đội cấp 100, đủ 18 món Vô Song +16", "vui"); Nhac.phat("len"); } veHud(); luu(); await thoai("Quản Gia Trầm", "Việc đầu tiên: bác Hans ở Bình Nguyên Arden, ra cổng phía tây, đang khổ vì nhớt. Đi theo mũi tên vàng nhé.", { anh: a });
+    const c = await thoai("Quản Gia Trầm", "Bạn muốn đi từ đầu cho vui, hay lấy luôn đồ xịn?", { chon: ["Từ từ mạnh lên", "Cho tôi đồ xịn nhất"], anh: a }); G.moi = false; if (c === 1) { macBo("huyetlong", 5, D.CUONG); G.c = 100; G.xp = KH.canXp(100); await macTa(); bao("Cả đội cấp 100, đủ 18 món Vô Song +16", "vui"); Nhac.phat("len"); } veHud(); luu(); await thoai("Quản Gia Trầm", "Việc đầu tiên: bác Hans ở Bình Nguyên Lạc Nhạn, ra cổng phía tây, đang khổ vì nhớt. Đi theo mũi tên vàng nhé.", { anh: a });
   }
 
   // ---------- Đội hình ----------
@@ -242,7 +243,7 @@
   function moCaiDat() {
     bang("Cài đặt", (h) => {
       h.innerHTML = `<div class="hang"><label>Tiếng động <input id="cd-am" type="range" min="0" max="1" step="0.05" value="${Nhac.am}"></label><label>Nhạc <input id="cd-nhac" type="range" min="0" max="1" step="0.05" value="${Nhac.nhac}"></label></div><div class="hang"><button class="phu nho" id="cd-nhe" type="button">Đồ hoạ: ${nhe ? "Nhẹ" : "Đẹp"} (bấm để đổi)</button><button class="phu nho" id="cd-xoa" type="button">Chơi lại từ đầu</button><a class="phu nho" href="../../index.html#game">Về trang chủ</a></div>
-      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà. Chạm vào quái là vào trận.</li><li>Tới lượt ai thì chọn chiêu của người đó, rồi bấm vào địch. Bấm lại chiêu lần nữa thì đánh mục tiêu có vòng vàng.</li><li>Số nhỏ ở góc chiêu là nội lực phải tốn. Đánh và bị đánh đều tăng nộ, đủ 100% thì ra được tuyệt chiêu.</li><li>Ngũ hành: Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim. Khắc thì đau thêm 30%.</li><li>Hồi Đan miễn phí, dùng xong chờ 4 lượt. Hồi 45% máu cho một người còn đứng.</li><li>Phím tắt: Q đội hình, B trang bị, T thử thách, M bản đồ, R cưỡi thú. Trong trận: phím 1–8 chọn chiêu, bấm lần nữa để ra đòn.</li></ul><p class="ghi-chu">Nhân vật, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
+      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà. Chạm vào quái là vào trận.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Bước hạ quái thì tự đi săn tới khi đủ. Kéo cần điều khiển là dừng.</li><li>Tới lượt ai thì chọn chiêu của người đó, rồi bấm vào địch. Bấm lại chiêu lần nữa thì đánh mục tiêu có vòng vàng.</li><li>Số nhỏ ở góc chiêu là nội lực phải tốn. Đánh và bị đánh đều tăng nộ, đủ 100% thì ra được tuyệt chiêu.</li><li>Ngũ hành: Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim. Khắc thì đau thêm 30%.</li><li>Hồi Đan miễn phí, dùng xong chờ 4 lượt. Hồi 45% máu cho một người còn đứng.</li><li>Phím tắt: Q đội hình, B trang bị, T thử thách, M bản đồ, R cưỡi thú. Trong trận: phím 1–8 chọn chiêu, bấm lần nữa để ra đòn.</li></ul><p class="ghi-chu">Nhân vật, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
       const am = () => { Nhac.dat(+$("cd-am").value, +$("cd-nhac").value); }; $("cd-am").onchange = () => { am(); Nhac.phat("mo"); }; $("cd-nhac").oninput = am; $("cd-nhe").onclick = () => { NhapVai.ghi("ngoc.nhe", !nhe); luu(); location.reload(); }; let hoi = false; $("cd-xoa").onclick = (e) => { if (!hoi) { hoi = true; e.target.textContent = "Mất hết tiến độ. Bấm lần nữa để chắc chắn"; return; } localStorage.removeItem(KHOA); ban = true; removeEventListener("pagehide", luu); location.reload(); };
     });
   }
@@ -251,21 +252,24 @@
   const veCuoi = () => { $("cuoi").innerHTML = BT(G.cuoi ? "chay" : "cuoi"); }, doiCuoi = () => { if (ban) return; G.cuoi = !G.cuoi; Nhac.phat("mo"); taoNgua(); luu(); };
   const NUT = [["nhom", "Đội", () => moDoi()], ["ao", "Đồ", () => moDo()], ["phuban", "Thử thách", () => moThuThach()], ["ban", "Bạn bè", () => $("choi-mang").showModal()], ["cai", "Cài đặt", moCaiDat]];
   for (const [k, t, f] of NUT) { const b = document.createElement("button"); b.type = "button"; b.className = "lop"; b.style.position = "relative"; b.setAttribute("aria-label", t); b.innerHTML = BT(k); b.onclick = () => { if (!ban) { dk.tha(); f(); } }; $("thuc-don").append(b); }
-  for (const id of ["the-toi", "muc", "ban-nho"]) $(id).classList.add("cham"); $("the-toi").onclick = () => !ban && moDoi(); $("muc").onclick = () => { if (!ban) BUOC[G.b]?.k === "pb" && !G.moi ? moThuThach("pb") : moBanDo(); }; $("ban-nho").onclick = () => !ban && moBanDo(); $("cuoi").onclick = doiCuoi; $("noi-nut").onclick = lam;
+  for (const id of ["the-toi", "muc", "ban-nho"]) $(id).classList.add("cham"); $("the-toi").onclick = () => !ban && moDoi(); $("muc").onclick = tuDi; $("ban-nho").onclick = () => !ban && moBanDo(); $("cuoi").onclick = doiCuoi; $("noi-nut").onclick = lam;
+  function tuDi() { if (ban) return; if ($("muc").classList.contains("vao-pb")) return moThuThach("pb"); if (!nho.tuDi()) moBanDo(); }
+  const sanQuai = () => !G.moi && BUOC[G.b]?.k === "quai" && BUOC[G.b].v === G.vung; // bước hạ quái: tới bãi rồi thì tự đi săn tiếp
   function phim(ma) {
     if (document.body.classList.contains("o-dau") || $("nv-bang").open || $("choi-mang").open) return; if (DAU.dang) { const k = /^Digit([1-8])$/.exec(ma)?.[1]; if (k) DAU.dang.phim?.(k - 1); if (ma === "KeyA") $("k-auto").click(); return; }
-    if (ma === "KeyE" || ma === "Space" || ma === "Enter") return lam(); if (ban || NhapVai.dangThoai()) return; ({ KeyQ: () => moDoi(), KeyB: () => moDo(), KeyT: () => moThuThach(), KeyM: moBanDo, KeyR: doiCuoi })[ma]?.();
+    if (ma === "KeyE" || ma === "Space" || ma === "Enter") return lam(); if (ban || NhapVai.dangThoai()) return; ({ KeyQ: () => moDoi(), KeyB: () => moDo(), KeyT: () => moThuThach(), KeyM: moBanDo, KeyG: tuDi, KeyR: doiCuoi })[ma]?.();
   }
 
   // ---------- Vòng lặp ----------
-  let truoc = performance.now(), demThu = 0, demLuu = 0, nutCu = "", dongGio = 0;
+  let truoc = performance.now(), demThu = 0, demLuu = 0, demSan = 0, nutCu = "", dongGio = 0;
   function khung(gio) {
     requestAnimationFrame(khung); const dt = Math.min(0.05, (gio - truoc) / 1000); truoc = gio; dongGio += dt; phong.buoc(dt); if (DAU.dang) { DAU.buoc(dt); DAU.ve(); return; } if (!tg.ta || !tg.L) return;
     const dau = document.body.classList.contains("o-dau"); tg.dung = ban || dau || NhapVai.dangThoai() || $("nv-bang").open || $("choi-mang").open; tg.buoc(dt, dk.doc()); for (const e of tg.vat) KHTran.vo(e.m, dongGio);
     if (ngua) { const t = tg.ta; Object.assign(ngua, { x: t.x, z: t.z, h: t.h, hd: t.hd, dangDi: t.dangDi }); ngua.m.g.position.set(t.x, 0, t.z); ngua.m.g.rotation.y = t.h; }
     tg.ve(); if (dau) return; nho.buoc(); const g = tg.dung ? null : tg.gan, chu = g ? CHU[g.noi] || "Nói chuyện" : ""; if (chu !== nutCu) { nutCu = chu; $("noi-nut").hidden = !chu; $("noi-nut").innerHTML = chu ? BT(g.noi === "trum" ? "danh" : "noi") + chu : ""; }
     if (tg.dung) return; hoanDau -= dt; if ((demThu += dt) > 5) { demThu = 0; if ([...tg.vat].filter((e) => e.quai).length < (nhe ? 5 : 8)) thaQuai(); } if ((demLuu += dt) > 8) { demLuu = 0; luu(); }
-    if (hoanDau > 0) return; for (const e of tg.vat) if (e.quai && Math.hypot(e.x - tg.ta.x, e.z - tg.ta.z) < 0.5 + e.cao * 0.25) { gapQuai(e); return; }
+    if (tg.tuDi) { if (!sanQuai()) return; if ((demSan += dt) > 0.4) { demSan = 0; const q = quaiGan(); if (q) nho.dich([q.x, q.z]); } }
+    if (hoanDau > 0 && !tg.tuDi) return; for (const e of tg.vat) if (e.quai && Math.hypot(e.x - tg.ta.x, e.z - tg.ta.z) < 0.5 + e.cao * 0.25) { gapQuai(e); return; }
   }
 
   // ---------- Mở đầu ----------

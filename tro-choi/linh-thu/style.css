@@ -59,3 +59,4 @@
   #d-dich, #d-ta { top: max(6px, env(safe-area-inset-top)); width: min(210px, 32vw); padding: 4px 11px; } .d-goc { right: auto; left: 50%; translate: -50% 0; }
   #d-nut .chieu { grid-column: span 3; }
 }
+.dan-nay { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 4px 12px 4px 4px; border-radius: 14px; background: #fff3c9; font-size: .86rem; } .dan-nay img { width: 44px; height: 44px; object-fit: contain; }

@@ -147,8 +147,8 @@
     nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(1536); Object.assign(nang.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 60 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
     canh.add(troi, nang, nang.target);
     const nhom = document.createElement("div"); nhom.className = "tg-nhan"; nhanVao.append(nhom);
-    let L = null, v = null, dat = null, lan = 0, thu = 1; const vat = new Set(), p3 = new T.Vector3(), mat = { x: 0, z: 0 };
-    const tg = { ren, canh, cam, vat, ta: null, get L() { return L; }, get vung() { return v; }, thu: (k) => { thu = Math.max(0.65, Math.min(1.6, thu * k)); }, gan: null, khiCong: null, dung: false, tocDo: 1 };
+    let L = null, v = null, dat = null, lan = 0, thu = 1, sang = null, toi_ = 0; const vat = new Set(), p3 = new T.Vector3(), mat = { x: 0, z: 0 };
+    const tg = { ren, canh, cam, vat, ta: null, get L() { return L; }, get vung() { return v; }, thu: (k) => { thu = Math.max(0.65, Math.min(1.6, thu * k)); }, gan: null, khiCong: null, dung: false, tocDo: 1, tuDi: false };
     function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 50 : 38; cam.updateProjectionMatrix(); }
     addEventListener("resize", co); co();
     tg.co = co;
@@ -174,8 +174,14 @@
       ]);
       if (so !== lan) return false;
       if (cu) { canh.remove(cu); cu.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map?.isCanvasTexture) o.material.map.dispose(); }); }
-      dat = g; canh.add(g); canh.background = new T.Color(n.troi); canh.fog = new T.Fog(n.troi, 30, 66); nang.color.set(n.nang); troi.intensity = n.toi ? 1.5 : 2.1; nang.intensity = n.toi ? 1.4 : 2.3;
+      dat = g; canh.add(g); canh.background = new T.Color(); canh.fog = new T.Fog(n.troi, 30, 66); sang = n; tg.dem(toi_);
       return true;
+    };
+    // Trời tối dần: k từ 0 (ban ngày) tới 1 (nửa đêm). Vùng vốn đã tối thì chỉ tối thêm một ít.
+    tg.dem = (k) => {
+      toi_ = k; if (!sang) return; const n = sang, m = k * (n.toi ? 0.4 : 1);
+      canh.background.set(n.troi).lerp(new T.Color(0x101c3e), m * 0.8); canh.fog.color.copy(canh.background); nang.color.set(n.nang).lerp(new T.Color(0x86a8ff), m * 0.9); troi.color.set(0xffffff).lerp(new T.Color(0x7d97ea), m * 0.9);
+      troi.intensity = (n.toi ? 1.5 : 2.1) * (1 - m * 0.42); nang.intensity = (n.toi ? 1.4 : 2.3) * (1 - m * 0.55);
     };
     // Thêm nhân vật, quái, linh thú. lang: {x, z, r, loai} là đi lang thang trong vùng tròn, chỉ giẫm loại ô đó.
     tg.them = async (o) => {
@@ -185,7 +191,8 @@
     };
     tg.nhan = (e, chu, lop = e.lop || "") => { e.el ??= nhom.appendChild(document.createElement("div")); e.el.className = lop; e.el.textContent = chu; };
     tg.bo = (e) => { e.m?.bo(); e.el?.remove(); vat.delete(e); };
-    const vuong = (e, x, z) => L.chan(x, z) || [...vat].some((o) => o !== e && o.chan && Math.hypot(o.x - x, o.z - z) < 0.62 && Math.hypot(o.x - x, o.z - z) < Math.hypot(o.x - e.x, o.z - e.z));
+    // Đang tự đi thì lách qua người đứng giữa đường, khỏi kẹt.
+    const vuong = (e, x, z) => L.chan(x, z) || (!(tg.tuDi && e === tg.ta) && [...vat].some((o) => o !== e && o.chan && Math.hypot(o.x - x, o.z - z) < 0.62 && Math.hypot(o.x - x, o.z - z) < Math.hypot(o.x - e.x, o.z - e.z)));
     // Đi theo hướng (dx, dz), vướng thì trượt theo cạnh.
     tg.di = (e, dx, dz, toc, dt) => {
       const l = Math.hypot(dx, dz); if (l < 0.05) { e.dangDi = 0; return false; }
@@ -199,20 +206,32 @@
       else if ((e.luc = (e.luc ?? Math.random() * 3) - dt) < 0) { const a = Math.random() * 6.3, r = Math.random() * e.lang.r; e.dich = [e.lang.x + Math.cos(a) * r, e.lang.z + Math.sin(a) * r]; e.luc = 4; }
     }
     tg.mat = mat;
-    // Chỉ đường: tính khoảng cách mọi ô tới đích, mũi tên vàng dưới chân trỏ theo lối đi bộ được.
-    const ten = new T.Mesh(new T.ConeGeometry(0.2, 0.5, 3).rotateX(Math.PI / 2).scale(1, 0.3, 1), new T.MeshBasicMaterial({ color: 0xffc928, fog: false })); ten.visible = false; canh.add(ten); let xaDich = null;
+    // Chỉ đường: tính khoảng cách mọi ô tới đích, mũi tên vàng dưới chân trỏ theo lối đi bộ được. Cỏ cao và cổng tính xa gấp bốn nên lối đi bám theo đường.
+    const ten = new T.Mesh(new T.ConeGeometry(0.2, 0.5, 3).rotateX(Math.PI / 2).scale(1, 0.3, 1), new T.MeshBasicMaterial({ color: 0xffc928, fog: false })); ten.visible = false; canh.add(ten); let xaDich = null, noi = null;
     tg.dich = (o) => { // o: [x, z] hoặc null
-      xaDich = null; if (!o || !L) return; const d = new Int16Array(L.W * L.H).fill(-1), hang = [[Math.floor(o[0]), Math.floor(o[1])]]; d[hang[0][1] * L.W + hang[0][0]] = 0;
-      for (let i = 0; i < hang.length; i++) { const [x, z] = hang[i], k = d[z * L.W + x] + 1; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = x + a, n = z + b, l = L.loai(m, n); if (l !== 3 && l !== 4 && d[n * L.W + m] < 0) { d[n * L.W + m] = k; hang.push([m, n]); } } } xaDich = d;
+      xaDich = null; noi = o; ganNhat = 1e9; if (!o || !L) return; const d = new Int16Array(L.W * L.H).fill(-1), hang = [[[Math.floor(o[0]), Math.floor(o[1])]]]; // hang[k]: các ô cách đích k
+      for (let k = 0; k < hang.length; k++) for (const [x, z] of hang[k] || []) { if (d[z * L.W + x] >= 0) continue; d[z * L.W + x] = k; for (const [a, b] of KE) { const m = x + a, n = z + b, l = L.loai(m, n); if (l !== 3 && l !== 4 && d[n * L.W + m] < 0) (hang[k + (l === 2 || l === 6 ? 4 : 1)] ??= []).push([m, n]); } } xaDich = d;
     };
+    const KE = [[1, 0], [-1, 0], [0, 1], [0, -1]], xa = (x, z) => (!xaDich || x < 0 || z < 0 || x >= L.W || z >= L.H ? -1 : xaDich[z * L.W + x]);
+    const oKe = (x, z) => { let t = null, k = xa(x, z); for (const [a, b] of KE) { const n = xa(x + a, z + b); if (n >= 0 && n < k) { k = n; t = [x + a, z + b]; } } return t; }; // ô kế tiếp trên lối tới đích
+    // Tự đi: nhắm ô xa nhất trên lối mà đi thẳng tới được. Tới nơi, hoặc hơn một giây không gần thêm được ô nào, thì dừng.
+    let ket = 0, ganNhat = 0;
+    function tuBuoc(ta, dt) {
+      let o = [Math.floor(ta.x), Math.floor(ta.z)], nham = null; const con = xa(...o); if (ta.cong) return null; // đang đứng trong cổng, chờ sang vùng rồi đi tiếp
+      if (con < ganNhat) { ganNhat = con; ket = 0; } else ket += dt; const cuoi = [noi?.[0] - ta.x, noi?.[1] - ta.z]; if (con < 0 || ket > 1.2 || (con === 0 && (tg.gan || Math.hypot(...cuoi) < 0.3))) { tg.tuDi = false; ket = 0; ganNhat = 1e9; return null; }
+      if (con === 0) nham = cuoi; // đã vào ô đích: đi nốt tới đúng chỗ
+      for (let i = 0; i < 6 && (o = oKe(...o)); i++) { const dx = o[0] + 0.5 - ta.x, dz = o[1] + 0.5 - ta.z, n = Math.ceil(Math.hypot(dx, dz) * 4); let thong = true; for (let j = 1; j <= n && thong; j++) thong = !vuong(ta, ta.x + (dx * j) / n, ta.z + (dz * j) / n); if (i && !thong) break; nham = [dx, dz]; }
+      const l = Math.hypot(...nham) || 1, k = Math.min(1, l / (6.4 * tg.tocDo * dt)) / l; return { x: nham[0] * k, y: nham[1] * k, chay: true };
+    }
     function chi(ta) {
-      const o = (x, z) => (x < 0 || z < 0 || x >= L.W || z >= L.H ? -1 : xaDich[z * L.W + x]); let x = Math.floor(ta.x), z = Math.floor(ta.z), k = xaDich ? o(x, z) : -1; ten.visible = k > 2 && !tg.dung; if (!ten.visible) return;
-      for (let i = 0; i < 4 && k > 0; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = o(x + a, z + b); if (n >= 0 && n < k) { x += a; z += b; k = n; break; } }
+      let x = Math.floor(ta.x), z = Math.floor(ta.z); ten.visible = xa(x, z) > 2 && !tg.dung; if (!ten.visible) return;
+      for (let i = 0, o; i < 4 && (o = oKe(x, z)); i++) [x, z] = o;
       const g = Math.atan2(x + 0.5 - ta.x, z + 0.5 - ta.z), r = 1 + Math.sin(gio.value * 5) * 0.08; ten.position.set(ta.x + Math.sin(g) * r, 0.14, ta.z + Math.cos(g) * r); ten.rotation.y = g;
     }
     tg.nhay = () => { mat.x = tg.ta.x; mat.z = tg.ta.z; }; // vừa sang vùng mới: máy quay tới ngay
     tg.buoc = (dt, dk) => {
       gio.value += dt; const ta = tg.ta; if (!L || !ta) return;
+      if (tg.tuDi && dk && !tg.dung) { if (dk.x || dk.y) tg.tuDi = false; else dk = tuBuoc(ta, dt) || dk; }
       if (dk && !tg.dung) { tg.di(ta, dk.x, dk.y, (dk.chay ? 6.4 : 4.2) * tg.tocDo, dt); const c = (v.cong || []).find((c) => ta.x > c.x && ta.x < c.x + c.r && ta.z > c.z && ta.z < c.z + c.s); if (c && !ta.cong) { ta.cong = true; tg.khiCong?.(c); } else if (!c) ta.cong = false; } else ta.dangDi = 0;
       let gan = null, kc = 1.45;
       for (const e of vat) {

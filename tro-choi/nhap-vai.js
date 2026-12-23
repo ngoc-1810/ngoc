@@ -94,8 +94,9 @@ window.NhapVai = (() => {
   function banNho(tg) {
     const nho = $("ban-nho"), cv = document.createElement("canvas"), cham = document.createElement("i"), chamDich = document.createElement("i"); let noi = null; chamDich.className = "dich"; chamDich.hidden = true; nho.append(cv, chamDich, cham);
     return {
-      ve: () => tg.banDo(cv), dich(d) { noi = d; chamDich.hidden = !d; tg.dich(d); },
-      buoc() { const k = 3.4, r = 43, tx = tg.ta.x * k, tz = tg.ta.z * k, dat = (e, x, z) => { const a = x * k - tx, b = z * k - tz, m = Math.max(1, Math.hypot(a, b) / 36); e.style.left = r + a / m + "px"; e.style.top = r + b / m + "px"; }; cv.style.width = tg.L.W * k + "px"; cv.style.left = r - tx + "px"; cv.style.top = r - tz + "px"; dat(cham, tg.ta.x, tg.ta.z); if (noi) dat(chamDich, ...noi); },
+      ve: () => tg.banDo(cv), dich(d) { noi = d; chamDich.hidden = !d; tg.dich(d); $("muc").classList.toggle("co-dich", !!d); },
+      tuDi() { if (noi) tg.tuDi = !tg.tuDi; return !!noi; }, // bật tắt tự đi; false là không có đích
+      buoc() { $("muc").classList.toggle("tu-di", tg.tuDi); const k = 3.4, r = 43, tx = tg.ta.x * k, tz = tg.ta.z * k, dat = (e, x, z) => { const a = x * k - tx, b = z * k - tz, m = Math.max(1, Math.hypot(a, b) / 36); e.style.left = r + a / m + "px"; e.style.top = r + b / m + "px"; }; cv.style.width = tg.L.W * k + "px"; cv.style.left = r - tx + "px"; cv.style.top = r - tz + "px"; dat(cham, tg.ta.x, tg.ta.z); if (noi) dat(chamDich, ...noi); },
     };
   }
 
@@ -113,5 +114,6 @@ window.NhapVai = (() => {
     $("tao").onclick = () => { Nhac.mo(); phong.vao(""); }; $("vao-phong").onclick = () => { const m = $("ma").value.trim(); Nhac.mo(); if (/^\d{6}$/.test(m)) phong.vao(m); else $("nv-phong").textContent = "Mã phòng gồm 6 chữ số."; };
     $("choi-mang").querySelector(".s-dong").onclick = () => $("choi-mang").close(); $("mo-mang").onclick = () => $("choi-mang").showModal();
   }
-  return { $, an, doc, ghi, dieuKhien, thoai, huyThoai, dangThoai, tiep, bang, veLai: () => bangVe?.(true), dongBang, bao, man, phong, banNho, chat, vePhong, nutPhong };
+  const homNay = () => Math.floor(Date.now() / 864e5 - new Date().getTimezoneOffset() / 1440); // số thứ tự của ngày theo giờ máy
+  return { $, an, homNay, doc, ghi, dieuKhien, thoai, huyThoai, dangThoai, tiep, bang, veLai: () => bangVe?.(true), dongBang, bao, man, phong, banNho, chat, vePhong, nutPhong };
 })();

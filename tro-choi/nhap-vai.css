@@ -27,7 +27,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .vach i.it { background: linear-gradient(180deg, #ff8d6b, #dd3527); }
 #muc { left: max(10px, env(safe-area-inset-left)); top: calc(max(8px, env(safe-area-inset-top)) + 64px); max-width: min(270px, 46vw); margin: 0; padding: 5px 10px; border: 0; border-left: 3px solid var(--nhan); border-radius: 4px 10px 10px 4px; background: rgb(12 20 16 / .6); font-size: .76rem; line-height: 1.4; text-align: left; }
 #muc b { color: var(--nhan); font-weight: 600; }
+#muc.co-dich::after { content: "▶ Bấm để tự đi"; display: block; font-weight: 700; color: #9df0b0; }
+#muc.vao-pb::after { content: "▶ Bấm để vào phụ bản"; }
+#muc.tu-di::after { content: "■ Đang tự đi, bấm để dừng"; color: #ffd35a; }
 #ban-nho { right: max(10px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); width: 92px; height: 92px; padding: 0; border: 3px solid #fff; border-radius: 18px; background: #24452c; overflow: hidden; box-shadow: 0 4px 14px rgb(0 0 0 / .35); }
+#ban-nho[data-gio]::after { content: attr(data-gio); position: absolute; inset: auto 0 0; padding: 1px 0 2px; background: rgb(12 20 16 / .72); color: #fff; font-size: .66rem; font-weight: 700; text-align: center; }
 #ban-nho canvas { position: absolute; image-rendering: pixelated; }
 #ban-nho i { position: absolute; width: 9px; height: 9px; margin: -4.5px; border: 2px solid #fff; border-radius: 50%; background: #ff4b3a; }
 #ban-nho i.dich { background: var(--nhan); border-color: #5a3600; animation: nhip 1s infinite alternate; }
@@ -121,3 +125,4 @@ button.o:hover { border-color: var(--nut1); }
   .goc-duoi { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px); right: max(14px, env(safe-area-inset-right)); }
 }
 @media (prefers-reduced-motion: reduce) { #ban-nho i.dich { animation: none; } }
+#nv-bang #thach :is(button, input) { border-color: rgb(0 0 0 / .2); background: #fff; color: var(--muc); } #nv-bang #thach .vuot { color: #1f7a3d; }
