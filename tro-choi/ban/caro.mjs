@@ -93,14 +93,23 @@ const SVG = {
   x: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 10L30 30M30 10L10 30"/></svg>',
   o: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11"/></svg>',
 };
-export function renderCaro({ board, s, list, canMove, send, button, hint }) {
+export function renderCaro({ board, s, list, canMove, send, button, hint, thu }) {
   const n = size(s);
   board.className = "caro" + (n === 3 ? " ba" : "");
   board.style.setProperty("--n", n);
   s.cells.forEach((v, i) => {
     const k = canMove ? list.findIndex((m) => m[0] === i) : -1;
     const cls = "o-caro" + (v ? (v > 0 ? " x" : " o") : "") + (s.last?.[0] === i ? " last" : "") + (s.line?.includes(i) ? " thang" : "") + (k >= 0 ? " trong" : "") + (hint?.[0] === i ? " hint" : "");
-    const t = button(board, "", () => k >= 0 && send(k), cls);
+    const t = button(board, "", () => {
+      if (k < 0) return;
+      // ô nhỏ hơn đầu ngón tay: chạm lần đầu đặt thử, chạm lại đúng ô đó mới đánh
+      if (t.offsetWidth < 34 && matchMedia("(pointer: coarse)").matches && !t.classList.contains("thu")) {
+        const cu = board.querySelector(".thu"); if (cu) { cu.classList.remove("thu"); cu.replaceChildren(); }
+        t.classList.add("thu"); t.classList.toggle("la-o", !!s.turn); t.innerHTML = s.turn ? SVG.o : SVG.x;
+        return thu?.();
+      }
+      send(k);
+    }, cls);
     t.setAttribute("aria-label", `Hàng ${((i / n) | 0) + 1}, cột ${(i % n) + 1}, ${v ? (v > 0 ? "X" : "O") : "trống"}`);
     if (v) t.innerHTML = v > 0 ? SVG.x : SVG.o;
   });

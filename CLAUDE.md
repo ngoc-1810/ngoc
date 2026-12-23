@@ -18,6 +18,7 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Trận hôm nay ở Cổ Chiến, Loạn chiến, Chiến sĩ, Đua xe (ai cũng gặp cùng một trận, đếm ngày thắng liền); Cổ Chiến thách bạn bằng link. Bàn chơi: máy chấp quân (cờ vua, cờ tướng), chạm hai lần ở caro trên điện thoại, xem lại có phân tích cho caro, cờ thú, ô ăn quan, bảng bài đã ra (tiến lên, sâm, phỏm), quân chưa lật (cờ úp), cá ngựa 2 ngựa, Tỷ phú chia sẵn đất | commit có `homNay` trong `tro-choi/thach.js` | `tro-choi/thach.test.cjs`, `tro-choi/ban/van-moi.test.mjs`; trình duyệt ở 390×844, 640×360, 1366×768 |
 | Ba trò mới: nhân vật 3D cổ trang tự dựng (22 y phục, 12 gương mặt), máy quay sau lưng xoay được, trời mây, núi xa, đèn đêm. Bắc Nam: khinh công, đáp trúng quái là tập kích. Linh Thú: ném ngọc ngoài đồng, ném từ sau lưng dễ trúng gấp đôi. Pháo Mây: cột trời (lốc, nắng, sét), cảnh và vụ nổ mới. Trận đấu tự canh khung cho màn dọc, ngang, máy tính bảng, laptop | commit có `nhinDu` trong `tro-choi/san-dau.js` | Test của ba trò; trình duyệt ở 360×640, 390×844, 640×360, 844×390, 820×1180, 1366×768; hai máy chung phòng ở cả ba trò |
 | Bắc Nam và Linh Thú: bấm mục tiêu là tự đi (qua vùng khác, tự săn quái ở bước hạ quái); thẻ đội, mục tiêu, bản đồ nhỏ bấm được trên điện thoại (trước đó cú chạm bị nuốt). Linh Thú: ngày đêm 24 phút, 13 vùng có loài ban đêm, mỗi ngày một loài kéo đàn. Pháo Mây: thách bạn Sinh tồn bằng link. Bắc Nam: đổi tên Tây sang tên kiếm hiệp | commit có `tuBuoc` trong `tro-choi/the-gioi.js` | `linh-thu.test.cjs`; trình duyệt cảm ứng: tự đi trọn chương đầu, kéo thả online khách và chủ phòng giống hệt |
 | Pháo Mây: kéo ngược từ nhân vật rồi thả là bắn, bỏ nút chỉnh góc và nút giữ lực. Thêm 6 súng, 4 bản đồ (Trạm Vũ Trụ trọng lực nhẹ), 10 quái và trùm, 4 chặng | commit có `keoHet` trong `tro-choi/phao-may/game.js` | `phao-may.test.cjs`; kéo thả bằng trình duyệt ở 640×360, 844×390, 390×844, 1280×720 |
@@ -122,6 +123,8 @@ Sửa code
 - Máy quay thế giới xoay được, nên hướng cần điều khiển phải xoay theo `tg.goc`. Vật che nhân vật tự khoét lỗ nhờ `CanhXa.xuyen`; vật liệu mới trong cảnh phải đi qua hàm này.
 - Góc máy trong trận: gọi `sd.nhinDu` với các điểm phải thấy và phần màn hình bị nút che, đừng chỉnh số tay cho từng cỡ màn.
 - Pháo Mây: `PM.cot(s)` tính thẳng từ `s.hat` và `s.vong`, không gửi qua mạng. Đổi công thức thì vệt ngắm, máy và đường bay thật cùng đổi theo.
+- Trận hôm nay: `gieo(game, ngày)` trong `thach.js` cho dãy số cố định. Thêm bản đồ, chế độ hay đổi thứ tự ô chọn là trận của ngày đó đổi theo.
+- Máy chấp quân chỉ có khi đấu với máy: nằm ở `chapQuan`, không nằm trong `OPTIONS`, vì `OPTIONS` được gửi lên phòng online.
 - Người dùng từng xin đưa Pokémon thật vào Linh Thú (nói là có giấy phép). Đã từ chối: chỉ dùng linh thú tự đặt.
 - Nền đất của hai trò nhập vai nằm ở `NEN` trong `the-gioi.js`. Mô hình cảnh bề ngang rộng phải ghi chiều cao riêng (số thứ ba trong `cay`), nếu không nó che kín đường đi.
 

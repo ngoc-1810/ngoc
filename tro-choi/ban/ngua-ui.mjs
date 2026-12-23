@@ -51,7 +51,7 @@ export function renderHorseBoard({ board, actions, state, me, canMove, list, sen
     add(head, "small", "", p < 0 ? "Trống" : ten(p));
     if (p >= 0) head.dataset.ghe = p;
     const depot = add(base, "div", "horse-depot");
-    const slots = Array.from({length: 4}, () => add(depot, "div", "horse-slot"));
+    const slots = Array.from({length: horses[p]?.length || 4}, () => add(depot, "div", "horse-slot"));
     if (p < 0) continue;
     horses[p].forEach((n, i) => {
       const holder = n < 0 ? slots[i] : n > GATE ? home[c][n - GATE - 1] : ring[horseTrack(c, n)];

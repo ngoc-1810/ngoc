@@ -18,3 +18,14 @@ test("đua xe: xe ma gửi theo link gần như y nguyên, đủ ngắn, link h�
     for (const x of ["", s.slice(0, -5), s.slice(4), "!!"]) assert.equal(moMa({ duoi: x, k: { g: 1 } }), null);
   }
 });
+test("trận hôm nay: cùng ngày thì ai cũng ra một trận, đổi lúc 0 giờ Việt Nam, chuỗi ngày đếm đúng", () => {
+  const day = (g, n) => { const r = T.gieo(g, n); return Array.from({ length: 6 }, r); };
+  assert.deepEqual(day("dua-xe", 20800), day("dua-xe", 20800)); assert.notDeepEqual(day("dua-xe", 20800), day("dua-xe", 20801)); assert.notDeepEqual(day("dua-xe", 20800), day("chien-si", 20800));
+  for (let n = 0; n < 500; n++) assert.ok(day("a", n).every((x) => x >= 0 && x < 1));
+  assert.ok(new Set(Array.from({ length: 200 }, (_, n) => Math.floor(T.gieo("a", 20000 + n)() * 5))).size === 5);
+  assert.equal(T.ngay(Date.UTC(2026, 11, 23, 17)) - T.ngay(Date.UTC(2026, 11, 23, 16, 59)), 1);
+  const w = (g) => ({ w: 1, g, h: 0 }), l = { w: 0, g: 50, h: 3 };
+  let o = T.ghiNgay(undefined, 10, l); assert.deepEqual([o.chuoi, o.thang], [0, undefined]);
+  o = T.ghiNgay(o, 10, w(90)); o = T.ghiNgay(o, 10, w(120)); assert.deepEqual([o.k.g, o.chuoi, o.thang], [90, 1, 10]);
+  o = T.ghiNgay(o, 11, l); assert.deepEqual([o.k, o.chuoi], [l, 1]); o = T.ghiNgay(o, 11, w(80)); assert.equal(o.chuoi, 2); o = T.ghiNgay(o, 13, w(80)); assert.equal(o.chuoi, 1);
+});

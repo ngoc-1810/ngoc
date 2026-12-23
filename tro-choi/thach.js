@@ -20,12 +20,28 @@
   const phut = (g) => `${Math.floor(g / 60)}:${String(Math.floor(g % 60)).padStart(2, "0")}`;
   const chuKq = (k) => [k.w ? `thắng trong ${phut(k.g)}` : "", k.h ? `hạ ${k.h}` : ""].filter(Boolean).join(", ");
 
+  // Trận hôm nay: ai mở game cũng gặp đúng một trận giống nhau, đổi lúc 0 giờ Việt Nam.
+  const NGAY = "ngoc.tran-ngay", ngay = (t = Date.now()) => Math.floor((t + 252e5) / 864e5);
+  // Dãy số ngẫu nhiên cố định theo ngày và theo game.
+  function gieo(game, ng) {
+    let x = ng * 2654435761 >>> 0; for (const c of game) x = Math.imul(x ^ c.charCodeAt(0), 16777619) >>> 0;
+    return () => { x = (x + 0x6d2b79f5) >>> 0; let t = Math.imul(x ^ (x >>> 15), x | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  // cu: { ng, k: thành tích tốt nhất trong ngày, thang: ngày thắng gần nhất, chuoi: số ngày thắng liền }.
+  function ghiNgay(cu, ng, k) {
+    const o = { ng, k: cu?.ng === ng && cu.k && !hon(k, cu.k) ? cu.k : k, thang: cu?.thang, chuoi: cu?.chuoi || 0 };
+    if (k.w && o.thang !== ng) { o.chuoi = o.thang === ng - 1 ? o.chuoi + 1 : 1; o.thang = ng; }
+    return o;
+  }
+  const docNgay = () => { try { return JSON.parse(localStorage.getItem(NGAY)) || {}; } catch { return {}; } };
+
   const E = (the, lop, chu = "") => Object.assign(document.createElement(the), { className: lop, textContent: chu });
   // Cách chơi nằm trong các ô chọn của sảnh (Loạn chiến, Chiến sĩ). ke: những ô cần kể ra bằng chữ.
   function oChon(ids, ke, dat) {
     const o = (id) => document.getElementById(id), muc = (id, v) => [...o(id).options].find((x) => x.value === v);
     return {
       doc: () => Object.fromEntries(ids.map((id) => [id, o(id).value])), hop: (d) => ids.every((id) => muc(id, d[id])), moTa: (d) => ke.map((id) => muc(id, d[id]).text).join(" · "),
+      ngau: (r, co) => Object.fromEntries(ids.map((id) => { const ds = o(id).options, so = Math.floor(r() * ds.length); return [id, co[id] ?? ds[so].value]; })),
       dat: (d) => { for (const id of ids) { o(id).value = d[id]; o(id).veNut?.(); } dat(); },
     };
   }
@@ -48,12 +64,26 @@
         h.showModal();
       }
     }
+    // Nút Trận hôm nay đặt trước phần tử truoc. chon(r) trả cách chơi của ngày, xong() vào trận.
+    let ngau = null, veNgay = () => {};
+    const giong = (a, b) => !!a && !!b && Object.keys(b).every((x) => String(a[x]) === String(b[x])), hop = () => ngau(gieo(game, ngay()));
+    ra.homNay = (truoc, chon, xong) => {
+      ngau = chon;
+      const nut = E("button", "s-nut hom-nay"), ten = E("b", "", "Trận hôm nay"), phu = E("small"); nut.type = "button"; nut.append(ten, phu); truoc.before(nut);
+      veNgay = () => { const o = docNgay()[game], ng = ngay(), chuoi = o?.thang >= ng - 1 ? o.chuoi : 0; nut.classList.toggle("xong", o?.thang === ng); phu.textContent = [o?.ng === ng && o.k?.w ? "✓ " + chu(o.k) : cach.moTa(hop()), chuoi > 1 && `${chuoi} ngày liền`].filter(Boolean).join(" · "); };
+      nut.onclick = async () => { veNgay(); ra.loi = null; nut.disabled = true; try { await cach.dat(hop()); } finally { nut.disabled = false; } xong(); };
+      veNgay(); addEventListener("focus", veNgay); return nut;
+    };
     // Hết trận: khoe đã vượt hay chưa, và nút thách bạn. truoc: đặt ngay trước nút này. duoi: xe ma đã gói.
     ra.ket = (truoc, k, duoi) => {
       document.getElementById("thach")?.remove();
       const d = truoc && cach.doc(); if (!d) return;
       const o = E("div"), loi = dangLam() ? ra.loi : null, vuot = loi && hon(k, loi.k); o.id = "thach";
       if (loi) o.append(E("p", vuot ? "vuot" : "", `${vuot ? "Bạn đã vượt" : "Chưa vượt được"} ${loi.t || "người thách"}: ${chu(loi.k)}.`));
+      if (ngau && giong(d, hop())) {
+        const tat = docNgay(), cu = tat[game], moi = tat[game] = ghiNgay(cu, ngay(), k); try { localStorage.setItem(NGAY, JSON.stringify(tat)); } catch { /* không nhớ được thì thôi */ }
+        o.append(E("p", k.w ? "vuot" : "", !k.w ? "Trận hôm nay: chưa qua, thử lại bao nhiêu lần cũng được." : `Đã qua Trận hôm nay${moi.chuoi > 1 ? `, ${moi.chuoi} ngày liền` : ""}! Tốt nhất: ${chu(moi.k)}.`)); veNgay();
+      }
       if ((k.w || k.h) && location.protocol !== "file:") {
         const hang = E("div", "hang"), nut = E("button", "", vuot ? `Thách lại${loi.t ? " " + loi.t : ""}` : "Thách bạn bè"), oTen = E("input"); nut.type = "button";
         if (!tenMinh()) { Object.assign(oTen, { maxLength: 14, placeholder: "Tên của bạn", ariaLabel: "Tên của bạn" }); oTen.onchange = () => { try { localStorage.setItem("name", oTen.value.trim()); } catch { /* không nhớ được thì thôi */ } }; hang.append(oTen); }
@@ -70,6 +100,6 @@
     ra.dangLam = dangLam;
     return ra;
   }
-  const api = { tao, oChon, hon, goi, mo, chuKq, sang64, tu64 };
+  const api = { tao, oChon, hon, goi, mo, chuKq, gieo, ghiNgay, ngay, sang64, tu64 };
   if (typeof module === "object") module.exports = api; else root.Thach = api;
 })(globalThis);

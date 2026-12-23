@@ -73,3 +73,10 @@ body[data-tro="oaq"] { --c1: #96602c; --c2: #281505; }
 @media (max-width: 700px) and (max-height: 500px) { #chon-luat.nhieu .s-doan:has(button:nth-child(5)) button { font-size: .54rem; } }
 /* Độ khó có 5 mức: chia đều, tên hai chữ xuống dòng */
 #o-difficulty .s-doan:has(button:nth-child(5)) button { flex: 1 1 0; min-width: 0; }
+/* Bài đã ra, quân chưa lật */
+.dr-bai { display: grid; grid-template-columns: repeat(8, auto); justify-content: center; gap: 5px; } .dr-bai > * { margin: 0 !important; zoom: 1.25; } @media (max-width: 460px) { .dr-bai { gap: 3px; } .dr-bai > * { zoom: .84; } }
+.dr-bai .roi { opacity: .22; } .dr-bai .minh { outline: 2px solid #ffc83d; }
+.dr-up { display: grid; gap: 12px; } .dr-hang { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .dr-hang b { flex: 1 0 100%; } .dr-hang > span { display: inline-flex; align-items: center; gap: 3px; } .dr-hang .piece-glyph { position: static; display: inline-grid; width: 34px; height: 34px; font-size: 20px; }
+/* Từ 7 mục trở lên (Tỷ phú): màn thấp thì cuộn trong bảng, đừng đè lên nút trên và nút Chơi */
+@media (max-height: 500px) and (orientation: landscape) { #chon-luat.nhieu { max-height: calc(100dvh - 128px); overflow-y: auto; align-content: start; overscroll-behavior: contain; touch-action: pan-y; } #chon-luat #o-elo { grid-template-columns: 30px minmax(0, 1fr); } #o-elo > div:first-child span { font-size: 0; } #o-elo > div:first-child span::after { content: "Elo"; font-size: .68rem; } }
+@media (orientation: portrait) and (max-width: 820px) { #chon-luat #o-elo { grid-column: 1 / -1; } }

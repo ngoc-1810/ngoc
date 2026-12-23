@@ -53,15 +53,19 @@ const THACH = Thach.tao({
   cach: {
     doc: () => { const n = chonLua.noi; return pho?.lo.length && pho.noi === n ? { noi: tenNoi(n), canh: n.thu ? chonLua.canh : undefined, cuLy: n.thang ? chonLua.cuLy : undefined, troi: chonLua.troi, uot: +!!chonLua.uot } : null; },
     hop: d => { const n = noiThach(d); return !!n && oCo("troi", d.troi) && (!n.thu || oCo("canh", d.canh)) && (!n.thang || oCo("cuLy", d.cuLy)); },
-    moTa: d => { const n = noiThach(d); return [n.ten, n.thang && `${d.cuLy} m`, { ngay: "sáng", chieu: "chiều tối", dem: "đêm" }[d.troi], d.uot && "đường ướt"].filter(Boolean).join(" · "); },
+    moTa: d => { const n = noiThach(d); return [n.ten, n.thu && { "cao-toc": "cao tốc", bien: "ven biển", "sa-mac": "sa mạc" }[d.canh], n.thang && `${d.cuLy} m`, { ngay: "sáng", chieu: "chiều tối", dem: "đêm" }[d.troi], d.uot && "đường ướt"].filter(Boolean).join(" · "); },
     dat: d => {
       boChang();
       const n = chonLua.noi = noiThach(d); chonLua.troi = d.troi; if (n.thu) chonLua.canh = d.canh; if (n.thang) chonLua.cuLy = +d.cuLy;
       chonLua.uot = $("mat-duong-uot").checked = !!d.uot;
       datOChon("noi", Object.values(NOI).flat().indexOf(n)); datOChon("troi", d.troi); datOChon("canh", chonLua.canh); datOChon("cuLy", chonLua.cuLy);
-      if (luot) doiKhu(); // chưa dựng cảnh 3D xong thì lúc xong game tự dựng đường đang chọn
+      if (luot) return doiKhu(); // chưa dựng cảnh 3D xong thì lúc xong game tự dựng đường đang chọn
     },
   },
 });
+const nutNgay = THACH.homNay($("vao-dua"), r => {
+  const n = DUA[Math.floor(r() * DUA.length)], troi = ["ngay", "chieu", "dem"][Math.floor(r() * 3)], uot = +(r() < .3), canh = ["cao-toc", "bien", "sa-mac"][Math.floor(r() * 3)];
+  return { noi: tenNoi(n), canh: n.thu ? canh : undefined, cuLy: n.thang ? 1000 : undefined, troi, uot };
+}, () => { if (!$("vao-dua").disabled) $("vao-dua").click(); });
 addEventListener("hs-son", veSuNghiep); // nhập mã hồ sơ từ máy khác
 veSuNghiep();

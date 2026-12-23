@@ -57,7 +57,7 @@ test("ván lưu nhanh 28 ô giữ luật cũ", () => {
 
 test("tuỳ chọn luật: lọc giá trị lạ, chỉ tung 6 mới ra quân, tiền đầu ván", async () => {
   const { start, moves, cleanOpt } = await import("./rules.mjs");
-  assert.deepEqual(cleanOpt("ngua", { ra: "9", x: 1 }), { ra: "16", da: "1" });
+  assert.deepEqual(cleanOpt("ngua", { ra: "9", x: 1 }), { so: "4", ra: "16", da: "1" });
   const s = start("ngua", 2, null, { ra: "6" });
   s.die = 1;
   assert.deepEqual(moves(s), [["pass"]]);

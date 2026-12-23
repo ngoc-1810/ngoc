@@ -137,7 +137,8 @@ const dongDoi = lai => window.Mic?.ds(players.flatMap((p, i) => (i !== me && p.a
 const ON = {
   room(m) {
     if (local && !location.hash) {
-      if (CD.man) { vaoMan(CD.man.dat); localStorage.setItem('cc-man', JSON.stringify([m.room, CD.man.id])); }
+      if (tranNgay) vaoMan(tranNgay);
+      else if (CD.man) { vaoMan(CD.man.dat); localStorage.setItem('cc-man', JSON.stringify([m.room, CD.man.id])); }
       else send({ c: 'ai', level: 0 }); // a new match against computers needs one
     } else if (local) { // mở lại trận đã lưu: vẫn là màn chiến dịch đó
       const [code, id] = JSON.parse(localStorage.getItem('cc-man')) ?? [];
@@ -157,7 +158,7 @@ const ON = {
     banner('');
   },
   lobby(m) {
-    if (CD.man) return; // màn chiến dịch đặt sẵn hết rồi, vào thẳng trận
+    if (CD.man || tranNgay) return; // màn chiến dịch đặt sẵn hết rồi, vào thẳng trận
     $('wait').hidden = false; $('nhom-tab').hidden = true;
     const doiCho = m.seats.length < players.length || m.i !== me; // có người rời thì số ghế dồn lại
     me = m.i;
@@ -375,6 +376,7 @@ function finish(team, tick) {
     $('ket-mo').hidden = !CD.man || !won; $('ket-mo').textContent = CD.man?.dat.su ?? '';
     $('man-ke').hidden = !CD.man; $('man-ke').textContent = ke ? `Màn ${ke.so}: ${ke.ten}` : 'Đánh lại màn này';
     $('man-ke').onclick = () => { location.href = `${location.pathname}?man=${(ke || CD.man).id}`; };
+    THACH.ket(tranNgay && $('replay').parentElement, { w: +won, g: Math.round(tick * TICK), h: who[me]?.kills ?? 0 });
     HoSo.ghi({ game: 'co-chien', thang: won, ha: Math.min(20, who[me]?.kills ?? 0), sao, khoa: room }, 600);
   }
   if (won) SOUND.age(); else if (!watching) SOUND.alarm();
@@ -1743,12 +1745,26 @@ $('civ').value = remember.civ in CIVS ? remember.civ : 'rome';
 const self = () => ({ name: $('name').value, civ: $('civ').value });
 // Chiến dịch: 12 trận trong sử Việt, bảng màn ở ../chien-dich.js. Màn nào cũng cầm quân Đại Việt.
 const CD = ChienDich.tao({ game: 'co-chien', anh: m => `../../anh/co-chien/${m.id}.webp`, doi: () => { if (!live && CD.man) veMan(); } });
-function vaoMan({ map, mode, age, dot, may }) {
-  send({ c: 'me', ...self(), civ: 'daiviet', team: 0 });
+function vaoMan({ map, mode, age, dot, may, civ = 'daiviet' }) {
+  send({ c: 'me', ...self(), civ, team: 0 });
   send({ c: 'set', map, mode, age, dot });
   may.forEach(([name, civ, team, level], i) => { send({ c: 'ai', level }); send({ c: 'ai', i: i + 1, level, name, civ, team }); });
   send({ c: 'go' });
 }
+// Trận đặt sẵn từ Trận hôm nay hoặc link thách: { map, mode, age, dot, civ, may }. null là trận thường.
+let tranNgay = null;
+const gonNgay = d => ({ map: d.map, mode: d.mode, age: d.age, civ: d.civ, dich: d.dich, muc: d.muc });
+const vaoNgay = () => { $('error').textContent = ''; local = true; connect({ c: 'create', ...self() }); };
+const THACH = window.Thach.tao({ game: 'co-chien', ten: 'Cổ Chiến', cach: {
+  doc: () => tranNgay && gonNgay(tranNgay),
+  hop: d => [[MAPS, d.map], [MODES, d.mode], [CIVS, d.civ], [CIVS, d.dich]].every(([b, k]) => typeof k === 'string' && Object.hasOwn(b, k)) && [0, 1].includes(d.age) && [0, 1, 2, 3].includes(d.muc),
+  moTa: d => `${CIVS[d.civ].name}, ${d.mode === 'waves' ? 'giữ làng 6 đợt' : `đánh ${CIVS[d.dich].name}`}, ${MAPS[d.map].toLowerCase()}`,
+  dat: (d, loi) => { doiThe('tu-do'); tranNgay = { ...gonNgay(d), dot: 6, may: [[CIVS[d.dich].name, d.dich, 1, d.muc]] }; if (loi) vaoNgay(); },
+} });
+THACH.homNay($('solo'), r => {
+  const mot = b => { const k = Object.keys(b); return k[Math.floor(r() * k.length)]; };
+  return { map: mot(MAPS), mode: ['normal', 'outpost', 'rich', 'waves'][Math.floor(r() * 4)], age: Math.floor(r() * 2), civ: mot(CIVS), dich: mot(CIVS), muc: 1 };
+}, vaoNgay);
 function veMan() {
   const { map, mode, age, dot, may } = CD.man.dat, t = CD.tin(), ben = (nhan, phe) => (phe.length ? [`${nhan}: ${phe.map(([ten, , , muc]) => `${ten} (${LEVELS[muc].toLowerCase()})`).join(', ')}`] : []);
   $('s-nhan').textContent = t.nhan; $('s-ten').textContent = t.ten; $('s-mo').textContent = t.mo;
@@ -1787,14 +1803,14 @@ $('join').hidden = !SERVER;
 $('leave').onclick = () => { send({ c: 'leave' }); const s = ws; ws = null; fail(''); s.onclose = () => {}; s.close(); };
 $('join').onsubmit = e => {
   e.preventDefault();
-  const code = $('code').value;
+  const code = $('code').value; tranNgay = null;
   $('error').textContent = '';
   local = false;
   connect(vao(code));
 };
 $('create').onclick = $('solo').onclick = e => {
   $('error').textContent = '';
-  local = e.currentTarget === $('solo');
+  local = e.currentTarget === $('solo'); tranNgay = null;
   connect({ c: 'create', ...self() });
 };
 // Leaving the page ends a match that runs inside it.

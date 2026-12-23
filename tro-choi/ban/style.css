@@ -332,6 +332,7 @@ body:not([data-ban="go"]) #board.caro { --ke: color-mix(in srgb, var(--o2), tran
 #board.caro > .last svg :is(path, circle) { stroke-dasharray: 70; animation: ve-net .32s ease-out; }
 @keyframes ve-net { from { stroke-dashoffset: 70; } }
 #board.caro > .hint { box-shadow: inset 0 0 0 3px #ffb300, 0 0 10px #ffb300; }
+#board.caro > .thu { z-index: 1; background: rgb(255 179 0 / .4); box-shadow: 0 0 0 2px #ff9d00; } #board.caro > .thu svg { opacity: .75; stroke: #d3222d; } #board.caro > .thu.la-o svg { stroke: #1266c0; }
 #board.caro > .thang { background: rgb(255 214 74 / .8); animation: sang 1s ease-in-out infinite alternate; }
 @keyframes sang { to { background: rgb(255 240 160 / .95); } }
 #board.caro > .gach { position: absolute; inset: 1.6cqw; width: auto; height: auto; padding: 0; pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 3px #0008); }

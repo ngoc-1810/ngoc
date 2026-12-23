@@ -76,7 +76,7 @@ export function playClassicHorse(s, move, roll) {
     }
     s.horses[p][a] = n;
     if (n > GATE) s.note += " · Vào ô " + (n - GATE);
-    if (s.horses[p].every(v => v >= GATE + 3)) s.win = p;
+    if (s.horses[p].every(v => v > GATE + 6 - s.horses[p].length)) s.win = p;
   }
   if (s.die !== 1 && s.die !== 6) s.turn = (p + 1) % s.horses.length;
   s.die = 0;

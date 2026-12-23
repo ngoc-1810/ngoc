@@ -15,7 +15,7 @@ export const names = {
 };
 export const multiKinds = new Set(["bai", "sam", "phom", "ngua", "dat"]);
 export const eloKinds = new Set(["vua", "tuong", "thu"]);
-import { startDat, datMoves, playDat } from "./ti-phu.mjs";
+import { startDat, chiaDat, datMoves, playDat } from "./ti-phu.mjs";
 import { startCards, playCards } from "./tien-len.mjs";
 import { startSam, samMoves, playSam } from "./sam.mjs";
 import { startPhom, phomMoves, playPhom } from "./phom.mjs";
@@ -29,8 +29,8 @@ const rand = (n) => Math.floor(Math.random() * n);
 export const OPTIONS = {
   bai: { trang: ["1", "0"], thoi: ["1", "0"], ba: ["0", "1"] },
   sam: { bao: ["1", "0"], trang: ["1", "0"] },
-  ngua: { ra: ["16", "6"], da: ["1", "0"] },
-  dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"], gia: ["1", "0"] },
+  ngua: { so: ["4", "2"], ra: ["16", "6"], da: ["1", "0"] },
+  dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"], gia: ["1", "0"], chia: ["0", "1"] },
   vua: { gio: ["0", "3", "5", "10"] },
   tuong: { gio: ["0", "5", "10", "15"], liet: ["1", "0"] },
   up: { gio: ["0", "5", "10", "15"] },
@@ -109,12 +109,28 @@ export function start(kind, rawCount = 2, map, rawOpt, dau) {
   }
   if (kind === "ngua") {
     s.horseRules = 2;
-    s.horses = range(count).map(() => [-1, -1, -1, -1]);
+    s.horses = range(count).map(() => Array(Number(s.opt.so)).fill(-1));
   }
-  if (kind === "dat") Object.assign(s, startDat(count, map, s.opt));
+  if (kind === "dat") { Object.assign(s, startDat(count, map, s.opt)); if (s.opt.chia === "1") chiaDat(s, rand); }
   if (kind === "up") startUp(s);
   if (kind === "caro") Object.assign(s, startCaro(s.opt));
   if (kind === "oaq") Object.assign(s, startOAQ(s.opt));
+  return s;
+}
+// Chấp quân khi đấu với máy: bỏ bớt quân của một bên trước nước đầu. s.thieu để bảng quân đã ăn không tính nhầm.
+export const CHAP = { vua: { ma: ["n", 1], xe: ["r", 1], hau: ["q", 1] }, tuong: { ma: [2, 1], xe: [1, 1], xema: [1, 1, 2, 1] } };
+export function chapQuan(s, ben, muc) {
+  const q = CHAP[s.kind]?.[muc];
+  if (!q) return s;
+  s.thieu = { ben, q: [] };
+  for (let k = 0; k < q.length; k += 2) s.thieu.q.push(q[k]);
+  if (s.kind === "vua") { // bỏ quân bên cánh hậu, mất xe thì mất quyền nhập thành phía đó
+    const o = { n: "b", r: "a", q: "d" }[q[0]] + (ben ? 8 : 1), c = new Chess(s.fen);
+    c.remove(o);
+    const f = c.fen().split(" ");
+    if (q[0] === "r") f[2] = f[2].replace(ben ? "q" : "Q", "") || "-";
+    s.fen = f.join(" ");
+  } else for (const v of s.thieu.q) s.board[s.board.indexOf(ben ? -v : v)] = 0;
   return s;
 }
 // Ván kế tiếp trong cùng bàn: điểm các trò bài cộng dồn, người vừa thắng đi trước (sâm lốc, phỏm).

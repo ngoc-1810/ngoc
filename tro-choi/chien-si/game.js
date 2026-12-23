@@ -2100,6 +2100,8 @@
   doiThe("sung"); veNoi();
   const THACH = window.Thach.tao({ game: "chien-si", ten: "Chiến sĩ", cach: window.Thach.oChon(["ban-do", "nv", "kho", "gio", "tt", "doi"], ["ban-do", "nv", "kho"], () => { CD.man = null; doiThe("sung"); if (kho) onMap(); }) });
 
+  const nutNgay = THACH.homNay($("vao"), (r) => window.Thach.oChon(["ban-do", "nv", "kho", "gio", "tt", "doi"], []).ngau(r, { kho: "1", doi: $("doi").options[0].value }), () => $("vao").click());
+
   function openPick(paused) {
     playing = false; window.Doi.dong();
     document.exitPointerLock?.();
@@ -2111,7 +2113,7 @@
     $("chon").classList.toggle("dung", paused);
     $("nhom-tab").hidden = $("loai").hidden = paused; $("tran").hidden = paused || !!guest;
     for (const b of $("nhom-tab").children) b.hidden = (!!guest && (b.dataset.loai === "nv" || b.dataset.loai === "ban-do")) || (!!net && b.dataset.loai === "chien-dich");
-    $("mo-mang").hidden = paused || !!net;
+    $("mo-mang").hidden = nutNgay.hidden = paused || !!net;
     $("vao").textContent = paused ? "Tiếp tục" : "Vào trận";
     $("vao").disabled = !!guest && !started;
     $("bo").textContent = net ? "Rời phòng" : "Bỏ nhiệm vụ, chọn lại";
@@ -2164,7 +2166,7 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
   // Tải ảnh và mô hình rồi mới dựng cảnh; trong lúc đó bảng chọn vẫn dùng được.
-  const nut = $("vao"), khoa = [nut, $("tao"), $("vao-phong")];
+  const nut = $("vao"), khoa = [nut, nutNgay, $("tao"), $("vao-phong")];
   for (const b of khoa) b.disabled = true;
   try {
     let a = 0, b = 0;

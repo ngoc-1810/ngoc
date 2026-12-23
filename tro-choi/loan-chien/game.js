@@ -1568,6 +1568,7 @@
   for (const id of ["ban-do", "gio", "tt", "kho", "che-do"]) $(id).onchange = showMapInfo;
   doiThe("dat"); showMapInfo();
   const THACH = window.Thach.tao({ game: "loan-chien", ten: "Loạn chiến", cach: window.Thach.oChon(["ban-do", "che-do", "kho", "gio", "tt"], ["ban-do", "che-do", "kho"], () => { CD.man = null; doiThe("dat"); showMapInfo(); }) });
+  const nutNgay = THACH.homNay($("vao"), (r) => window.Thach.oChon(["ban-do", "che-do", "kho", "gio", "tt"], []).ngau(r, { kho: "1" }), () => $("vao").click());
   $("mo-mang").hidden = $("online").hidden = $("phe-o").hidden = !SERVER;
   $("tao").onclick = () => { $("choi-mang").close(); connect(false); };
   $("vao-phong").onclick = () => { if (!/^\d{6}$/.test($("ma").value.trim())) return $("ma").focus(); $("choi-mang").close(); connect(true); };
@@ -1586,7 +1587,7 @@
     const guest = !!net && !net.host;
     if (net) CD.man = null;
     $("bd-o").hidden = world || guest; $("cd-the").hidden = world || !!net;
-    $("mo-mang").hidden = world || !!net || !SERVER;
+    $("mo-mang").hidden = world || !!net || !SERVER; nutNgay.hidden = world || !!net;
     $("bo").hidden = !world || dead;
     $("bo").textContent = net ? "Rời phòng" : "Bỏ trận, chọn lại";
     $("vao").textContent = dead ? "Hồi sinh" : me ? "Tiếp tục" : world ? "Vào trận" : net?.host ? "Bắt đầu trận" : net ? "Vào trận" : "Vào trận";

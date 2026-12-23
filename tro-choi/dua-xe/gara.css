@@ -209,3 +209,13 @@ footer{gap:3vw;background:linear-gradient(transparent,#07090fbd)}
 #thach-hop .s-than{display:grid;gap:8px}
 #thach-hop .thach-diem{color:#ffd35a;font-size:1.25rem;font-weight:700}
 #thach-hop .chinh{color:#16100b}
+
+/* Trận hôm nay: cùng hàng với tên đường, nút Vào đua giữ nguyên cỡ */
+#dich{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;align-content:center}
+#gara #vao-dua{grid-column:1/-1}
+#gara .hom-nay{display:grid;justify-items:start;gap:0;min-height:36px;padding:3px 10px;border:1px solid #ffd35a;border-radius:8px;background:#151a21dc;text-align:left;line-height:1.2;white-space:nowrap}
+#gara .hom-nay b{color:#ffd35a;font-size:13px}
+#gara .hom-nay small{max-width:150px;overflow:hidden;text-overflow:ellipsis;font-size:10px;opacity:.85}
+#gara .hom-nay.xong{border-color:#58c98a} #gara .hom-nay.xong b{color:#8fe8b4}
+@media(orientation:landscape) and (max-height:580px){ #gara .hom-nay{min-height:30px;padding:2px 7px} #gara .hom-nay small{display:none} #gara .hom-nay b{font-size:11px} #gara #dia-diem{white-space:normal;line-height:1.1} }
+@media(max-width:720px) and (orientation:portrait),(max-aspect-ratio:4/5){ #dich{grid-template-columns:minmax(0,1fr) auto 38%} #gara #vao-dua{grid-column:auto;width:100%} #gara #dia-diem{max-width:none} #gara .hom-nay{min-height:44px} #gara .hom-nay small{max-width:110px} }

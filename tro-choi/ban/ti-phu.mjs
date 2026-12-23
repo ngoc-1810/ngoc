@@ -82,6 +82,15 @@ export function startDat(count, map, opt = {}) {
   return { map: map === "pho" ? "pho" : "tinh", round: 0, pos: n.map(() => 0), money: n.map(() => Number(opt.tien) || START_MONEY), turnsEach: Number(opt.luot) || TURNS_EACH, owner: SQUARES.map(() => -1), houses: SQUARES.map(() => 0),
     out: n.map(() => false), jail: n.map(() => 0), free: n.map(() => 0), cam: SQUARES.map(() => 0), hoi: null, nghi: n.map(() => -99), daHoi: false, dbl: 0, dice: null, buy: false, again: false, card: "" };
 }
+// Ván nhanh: chia sẵn mỗi người 4 lô, mỗi lô một nhóm màu khác nhau để không ai có trọn nhóm ngay từ đầu.
+export function chiaDat(s, rand) {
+  const con = SQUARES.flatMap((q, i) => (q.t === "land" ? [i] : [])), n = s.pos.length;
+  for (let k = 0; k < 4 * n; k++) {
+    const p = k % n, co = SQUARES.flatMap((q, i) => (s.owner[i] === p ? [q.g] : [])), hop = con.filter((i) => !co.includes(SQUARES[i].g)), i = hop[rand(hop.length)];
+    con.splice(con.indexOf(i), 1);
+    s.owner[i] = p;
+  }
+}
 export function rent(s, i, sum) {
   if (s.cam?.[i]) return 0; // đất đang cầm không thu tiền
   const q = SQUARES[i], o = s.owner[i], mine = (t) => SQUARES.filter((x, j) => x.t === t && s.owner[j] === o).length;

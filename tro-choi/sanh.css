@@ -140,6 +140,11 @@
 .online { display: grid; gap: 14px; }
 .ten-toi { display: grid; gap: 6px; font-size: .92rem; color: rgb(255 255 255 / .84); }
 .duoc-moi :is(#tao, .s-than > p) { display: none; } .duoc-moi .online #vao-phong { padding: 0 34px; border: 0; background: linear-gradient(180deg, var(--nut1), var(--nut2)); color: var(--nut-chu); font: 700 1.3rem/1 var(--tieu); text-transform: uppercase; }
+/* Trận hôm nay: đứng cạnh nút Vào trận */
+.hom-nay { display: grid !important; align-content: center; gap: 1px; height: auto !important; min-height: 48px; min-width: 0; padding: 4px 12px !important; border-color: #ffd35a !important; text-align: left; line-height: 1.2; } .hom-nay[hidden] { display: none !important; }
+.hom-nay b { color: #ffd35a; font-size: .88rem; } .hom-nay small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: .68rem; font-weight: 500; opacity: .85; } .hom-nay.xong { border-color: #58c98a !important; } .hom-nay.xong b { color: #8fe8b4; }
+.s-vao:has(.hom-nay:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .s-vao:has(.hom-nay:not([hidden])) > :not(.hom-nay, .chinh) { grid-column: 1 / -1; }
+@media (max-width: 700px) and (max-height: 500px) { .hom-nay { padding: 3px 8px !important; } .hom-nay b { font-size: .74rem; } .hom-nay small { font-size: .6rem; -webkit-line-clamp: 1; } }
 /* Nút đổi phe đứng cạnh nút Vào trận cho đỡ tốn chiều cao */
 .s-vao:has(#doi-phe:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); } .s-vao:has(#doi-phe:not([hidden])) > :not(#doi-phe, #vao) { grid-column: 1 / -1; }
 #doi-phe { display: grid; justify-items: center; align-content: center; gap: 1px; height: auto; border-left-width: 5px; } #doi-phe[hidden] { display: none; } #doi-phe small { font-size: .62rem; font-weight: 500; opacity: .8; white-space: nowrap; } #doi-phe.phe0 { border-left-color: #3f8cff; } #doi-phe.phe1 { border-left-color: #ff4d42; }
