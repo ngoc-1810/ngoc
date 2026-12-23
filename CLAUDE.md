@@ -18,6 +18,7 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đua xe: 29/49 xe dựng lại thân theo số đo từ ảnh chụp ngang của hãng (Lead, Vision, SH, Air Blade, Vario, NVX, Lexi, XMAX, Grande, Wave, Blade, RSX, Future, Sirius, Jupiter, Winner, Exciter, CBR650R, CB650R, MT-03, R15). 20 xe còn thân chung vì chưa có ảnh: Vespa, PCX, Scoopy, Dream, Raider, Satria, YaZ, Xì-po, RX135, NSR150, CBR150R, R3, R1 và các mô tô còn lại | commit có `THAN_XE` trong `tro-choi/dua-xe/than-xe.js` | `tro-choi/dua-xe/than-xe.test.cjs`; trình duyệt ở 390×844, 640×360, 1366×768; mọi món độ dựng không lỗi |
 | Trận hôm nay ở Cổ Chiến, Loạn chiến, Chiến sĩ, Đua xe (ai cũng gặp cùng một trận, đếm ngày thắng liền); Cổ Chiến thách bạn bằng link. Bàn chơi: máy chấp quân (cờ vua, cờ tướng), chạm hai lần ở caro trên điện thoại, xem lại có phân tích cho caro, cờ thú, ô ăn quan, bảng bài đã ra (tiến lên, sâm, phỏm), quân chưa lật (cờ úp), cá ngựa 2 ngựa, Tỷ phú chia sẵn đất | commit có `homNay` trong `tro-choi/thach.js` | `tro-choi/thach.test.cjs`, `tro-choi/ban/van-moi.test.mjs`; trình duyệt ở 390×844, 640×360, 1366×768 |
 | Ba trò mới: nhân vật 3D cổ trang tự dựng (22 y phục, 12 gương mặt), máy quay sau lưng xoay được, trời mây, núi xa, đèn đêm. Bắc Nam: khinh công, đáp trúng quái là tập kích. Linh Thú: ném ngọc ngoài đồng, ném từ sau lưng dễ trúng gấp đôi. Pháo Mây: cột trời (lốc, nắng, sét), cảnh và vụ nổ mới. Trận đấu tự canh khung cho màn dọc, ngang, máy tính bảng, laptop | commit có `nhinDu` trong `tro-choi/san-dau.js` | Test của ba trò; trình duyệt ở 360×640, 390×844, 640×360, 844×390, 820×1180, 1366×768; hai máy chung phòng ở cả ba trò |
 | Bắc Nam và Linh Thú: bấm mục tiêu là tự đi (qua vùng khác, tự săn quái ở bước hạ quái); thẻ đội, mục tiêu, bản đồ nhỏ bấm được trên điện thoại (trước đó cú chạm bị nuốt). Linh Thú: ngày đêm 24 phút, 13 vùng có loài ban đêm, mỗi ngày một loài kéo đàn. Pháo Mây: thách bạn Sinh tồn bằng link. Bắc Nam: đổi tên Tây sang tên kiếm hiệp | commit có `tuBuoc` trong `tro-choi/the-gioi.js` | `linh-thu.test.cjs`; trình duyệt cảm ứng: tự đi trọn chương đầu, kéo thả online khách và chủ phòng giống hệt |
@@ -127,6 +128,7 @@ Sửa code
 - Máy chấp quân chỉ có khi đấu với máy: nằm ở `chapQuan`, không nằm trong `OPTIONS`, vì `OPTIONS` được gửi lên phòng online.
 - Người dùng từng xin đưa Pokémon thật vào Linh Thú (nói là có giấy phép). Đã từ chối: chỉ dùng linh thú tự đặt.
 - Nền đất của hai trò nhập vai nằm ở `NEN` trong `the-gioi.js`. Mô hình cảnh bề ngang rộng phải ghi chiều cao riêng (số thứ ba trong `cay`), nếu không nó che kín đường đi.
+- Thân xe Đua xe nằm ở `than-xe.js`: mỗi mảng là một viền đo trên ảnh, cách ghi có ở đầu tệp. Mảng dán (`+`) và đèn phải đứng ngay sau mảng nền của nó. Ảnh của hãng chỉ dùng để đo, đừng đưa vào repo.
 
 Thử bằng trình duyệt
 - Mở trình duyệt với `serviceWorkers: 'block'`, trừ khi đang thử phần mất mạng.

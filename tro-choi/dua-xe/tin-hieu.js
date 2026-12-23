@@ -27,11 +27,12 @@ const tinHieuPho = (() => {
     for(const [b,i] of tich)b.classList.toggle("dang-nhay",giat&&(ben===i || ben===2));
   }
   function them(T,cha,xe){
-    const g=new T.SphereGeometry(.075,7,5), to=xe.to||1, ds=[];
+    const g=new T.SphereGeometry(.075,7,5), to=xe.to||1, ds=[], re=cha.userData.re||cha.children.find(o=>o.userData.re)?.userData.re;
     for(const s of [-1,1])for(const x of [-.14,1.18]){
       const v=new T.MeshStandardMaterial({color:0x693b14,roughness:.28,emissive:0xffa018,emissiveIntensity:0});
       const m=new T.Mesh(g,v);m.scale.set(.74,.52,1.06);
-      m.position.set(x*to,(x<0?.82:.87)*to,s*(x<0?.21:.29)*to);cha.add(m);ds.push({v,s});
+      const cho=re?.[x<0?0:1];if(cho)m.scale.multiplyScalar(x<0?.42:.4); // xe có số đo thật: gắn sát mặt nhựa
+      m.position.set(...(cho?[cho[0]*to,cho[1]*to,s*cho[2]*to]:[x*to,(x<0?.82:.87)*to,s*(x<0?.21:.29)*to]));cha.add(m);ds.push({v,s});
     }
     return ds;
   }

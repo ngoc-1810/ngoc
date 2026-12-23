@@ -234,8 +234,8 @@ function datXe(t, dt) {
       t.vetTro.visible=t.roTro.visible&&=tinHieuPho.batTro();
     }
   }
-  mh.banh[0].rotation.z -= s.v * dt / mh.ban;
-  mh.banh[1].rotation.z -= s.v * dt / mh.ban * (s.goc > .05 ? .4 : 1);
+  mh.banh[0].rotation.z -= s.v * dt / mh.ban[0];
+  mh.banh[1].rotation.z -= s.v * dt / mh.ban[1] * (s.goc > .05 ? .4 : 1);
   const nghiengNguoi = t.nup ? -.52 : kep(-s.v/730 - s.a*.021 - s.goc*.08 - (t===toi&&phim.ghi?.2:0),-.29,.16);
   mh.thanTren.rotation.z += (nghiengNguoi - mh.thanTren.rotation.z) * Math.min(1,dt*8);
   mh.thanTren.rotation.x += (t.nghieng*.235-mh.thanTren.rotation.x) * Math.min(1,dt*6);

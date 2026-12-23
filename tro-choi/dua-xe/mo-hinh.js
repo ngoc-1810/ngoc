@@ -13,7 +13,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   };
   const son = beMat(mauSon, 140, .27, .31, .8), den = P("#15181c", 30), xam = beMat("#8b949c", 90, .67, .42), bac = beMat("#d5dade", 160, .86, .23), da = P(mon.yen.mau||"#0f1113", 12), lop = P("#17181a", 8), do_ = new THREE.MeshBasicMaterial({ color: "#ff3a2e" }), sang = new THREE.MeshBasicMaterial({ color: mon.den.mau }), cam = new THREE.MeshBasicMaterial({ color: "#ff9d2e" });
   const mamM = mon.mam.mau ? beMat(mon.mam.mau, 140, .52, .3) : null, phuocM = mon.phuoc.mau ? beMat(mon.phuoc.mau, 120, .72, .24) : null;
-  const g = new THREE.Group(), V = (x, y, z = 0) => new THREE.Vector3(x, y, z), R = xe.banh / (xe.to || 1), TRUC = 1.22, ct = xe.con, ga = !!xe.cvt, pkl = xe.dang === "pkl", tran = xe.dang === "tran", to = xe.nhom === "Cao cấp" && xe.nang > 160;
+  const g = new THREE.Group(), V = (x, y, z = 0) => new THREE.Vector3(x, y, z), than = THAN_XE[xe.loai], RB = than ? than.R.map(v => v / 100) : Array(2).fill(xe.banh / (xe.to || 1)), R = RB[0], TRUC = 1.22, ct = xe.con, ga = !!xe.cvt, pkl = xe.dang === "pkl", tran = xe.dang === "tran", to = xe.nhom === "Cao cấp" && xe.nang > 160;
   const them = (geo, m, cha = g) => { const o = new THREE.Mesh(geo, m); cha.add(o); return o; };
   const canTay = []; let canChan = null, banChan = null, canSo = null, chanSo = null;
   const hinh = (diem, day, m, bo = .02, cha = g, tron = false) => {
@@ -24,6 +24,30 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   const ong = (a, b, r, m, cha = g, r2 = r) => { const d = b.clone().sub(a), o = them(new THREE.CylinderGeometry(r2, r, d.length(), 12), m, cha); o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return o; };
   const khop = (a, b, r, m, cha, r2 = r) => { ong(a, b, r, m, cha, r2); for (const [p, q] of [[a, r], [b, r2]]) them(new THREE.SphereGeometry(q, 12, 10), m, cha).position.copy(p); };
   const uon = (ds, r, m) => them(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ds.map(p => V(...p))), 28, r, 10), m);
+
+  // Xe có số đo thật (than-xe.js): dựng từng mảng nhựa theo viền. hongXe là mặt hông của mảng sơn đầu tiên, để dán tên xe.
+  let hongXe = null, denThan = null, choRe = null;
+  const dungThan = ds => {
+    const matDen = new THREE.MeshPhongMaterial({ color: "#e9f0f6", emissive: mon.den.mau, emissiveIntensity: .42, shininess: 190, specular: 0xffffff, side: THREE.DoubleSide });
+    const nham = P("#1d2024", 8); nham.specular.set(0x1c2024);
+    const vl = { s: son, d: nham, x: xam, b: bac, y: da, k: kinhDen, l: matDen, t: do_, c: cam }; let nen = null;
+    for (const [ma, rong, vien, z = 0] of ds) {
+      const dan = ma.includes("+"), k = khoiNhua(THREE, vien, rong, ma.includes("~"), dan ? nen : null, z / 100, hinhThap ? .07 : .045, ma[0] === "l" ? .02 : .009, ma.includes("^"));
+      them(k.geo, vl[ma[0]]);
+      if (ma[0] === "l" && !ma.includes("^")) { // viền tối quanh mặt đèn
+        const p = vien.split(" ").map(q => q.split(",").map(Number)), tx = p.reduce((t, q) => t + q[0], 0) / p.length, ty = p.reduce((t, q) => t + q[1], 0) / p.length;
+        them(khoiNhua(THREE, p.map(([x, y]) => `${tx + (x - tx) * 1.25},${ty + (y - ty) * 1.35}`).join(" "), 0, true, nen, 0, .045, .014).geo, nham);
+      }
+      if (!dan) {
+        nen = k.cao;
+        // Chỗ gắn xi-nhan trước: điểm đầu tiên nằm trong một mảng nhựa phía trước.
+        const v = vien.split(" ").map(q => q.split(",").map(q => q / 100)), trong = ([x, y]) => v.reduce((c, a, i) => { const b = v.at(i - 1); return (a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] ? !c : c; }, false);
+        const d = "sd".includes(ma[0]) && !z && [[1.05, .76], [1.02, .83], [.95, .72]].find(trong); if (d) { const c = k.cao(...d); if (!choRe || c > choRe[2]) choRe = [...d, c]; }
+      }
+      if (ma[0] === "s" && !hongXe) { hongXe = k.cao; if (mon.tem.mau) { const [x, y, g] = than.chu, c = Math.cos(g) * 12, d = Math.sin(g) * 12; them(khoiNhua(THREE, `${x - c},${y - d - 4.4} ${x + c},${y + d - 4.4} ${x + c},${y + d - 3} ${x - c},${y - d - 3}`, 0, false, nen, 0, .045).geo, P(mon.tem.mau, 120)); } }
+      if (ma[0] === "l" && !denThan) { const p = vien.trim().split(" ").map(q => q.split(",")); denThan = [Math.max(...p.map(q => +q[0])) / 100 - .015, p.reduce((t, q) => t + +q[1], 0) / p.length / 100]; }
+    }
+  };
 
   // Tạo bề mặt cong theo các tiết diện [x, đáy, đỉnh, nửa bề rộng].
   const vo = (hang,m,cha=g,mu=.78) => {
@@ -55,13 +79,13 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   };
   // Vân lốp là một lưới dẹt ôm theo mặt cao su, không thêm từng khối rời.
   const ranh=P("#0b0c0d",4);
-  function themVanLop(b,day){
+  function themVanLop(b,day,R,be){
     const k=mon.vo?.lop??"zin";if(k==="slick")return;
     const pos=[],idx=[],n=k==="touring"?22:k==="sport"?14:18;
     function net(a,z1,z2,nghieng,d){
       for(let j=0;j<=5;j++){
-        const t=j/5,z=day*(z1+(z2-z1)*t);
-        const r=R-day+Math.sqrt(Math.max(0,day*day-(z/1.13)**2))+.0009;
+        const t=j/5,z=day*be*(z1+(z2-z1)*t);
+        const r=R-day+Math.sqrt(Math.max(0,day*day-(z/1.13/be)**2))+.0009;
         const v=a+(t+.47*t*t)*nghieng;
         for(const u of [-1,1]){const w=v+u*d/(2*r);pos.push(r*Math.cos(w),r*Math.sin(w),z);}
         const m=pos.length/3-2;if(j)idx.push(m-2,m-1,m,m,m-1,m+1);
@@ -76,21 +100,22 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   }
   // Bánh
   const banh = [];
-  for (const [x, day] of [[0, to ? .085 : ct ? .052 : ga ? .05 : .038], [TRUC, to ? .058 : ct ? .042 : ga ? .045 : .034]]) {
-    const b = new THREE.Group(); b.position.set(x, R, 0); g.add(b); banh.push(b);
-    const rim=R-day*1.62, n=mon.canh.so||(ct||ga?5:0), metal=mamM||thep;
-    them(new THREE.TorusGeometry(R-day,day,18,64).scale(1,1,1.13),lop,b);
-    themVanLop(b,day);
+  // be: lốp mô tô bè ngang hơn chiều dày
+  for (const [x, day, be] of than && to ? [[0, .055, 1.5], [TRUC, .046, 1.25]] : [[0, to ? .085 : ct ? .052 : ga ? .05 : .038, 1], [TRUC, to ? .058 : ct ? .042 : ga ? .045 : .034, 1]]) {
+    const R = RB[x ? 1 : 0], b = new THREE.Group(); b.position.set(x, R, 0); g.add(b); banh.push(b);
+    const rim=R-day*1.62, n=mon.canh.so||(ct||ga?5:than?.mam||0), metal=mamM||thep;
+    them(new THREE.TorusGeometry(R-day,day,18,64).scale(1,1,1.13*be),lop,b);
+    themVanLop(b,day,R,be);
     for(const side of [-1,1]){
       ong(V(0,0,side*.055),V(0,0,side*.083),.018,bac,b,.012);
       const vach=them(new THREE.TorusGeometry(R-day*.77,.0023,5,56),den,b);
-      vach.position.z=side*day*1.095;
+      vach.position.z=side*day*be*1.095;
     }
-    them(new THREE.CylinderGeometry(rim,rim,day*1.61,56,1,true).rotateX(Math.PI/2),metal,b);
+    them(new THREE.CylinderGeometry(rim,rim,day*be*1.61,56,1,true).rotateX(Math.PI/2),metal,b);
     them(new THREE.CylinderGeometry(.045,.045,.12,20).rotateX(Math.PI/2),xam,b);
     for(const s of [-1,1]){
-      them(new THREE.TorusGeometry(rim,.009,8,56),metal,b).position.z=s*day*.81;
-      if(mon.vien.mau)them(new THREE.TorusGeometry(rim,.004,6,56),P(mon.vien.mau),b).position.z=s*(day*.81+.009);
+      them(new THREE.TorusGeometry(rim,.009,8,56),metal,b).position.z=s*day*be*.81;
+      if(mon.vien.mau)them(new THREE.TorusGeometry(rim,.004,6,56),P(mon.vien.mau),b).position.z=s*(day*be*.81+.009);
     }
     // Mâm đúc: chấu bản dẹt, ít chấu thì bản to và chẻ chữ Y sát vành; mâm căm giữ nan mảnh.
     if(n)for(let i=0;i<n;i++){
@@ -149,16 +174,21 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     hinh([[.02, .2], [.4, .24], [.46, .34], [.36, .42], [.05, .36], [-.08, .28]], .1, xam, .02).position.z = -.1;
     ong(V(.05, .36, -.11), V(.02, .66, -.11), .03, phuocM || den); ong(V(.05, .34, -.11), V(.02, .68, -.11), .014, bac);
   } else {
+  if (than && !ct) { // xe số: xi-lanh nằm ngang chúi ra trước, lốc máy tròn
+    for (const [r, day, m] of [[.12, .2, xam], [.085, .23, bac], [.05, .245, xam]]) them(new THREE.CylinderGeometry(r, r, day, 28).rotateX(Math.PI / 2), m).position.set(.53, .33, .01);
+    ong(V(.56, .37), V(.76, .43), .062, xam); for (let i = 0; i < 6; i++) ong(V(.62 + i * .022, .388 + i * .0066), V(.63 + i * .022, .391 + i * .0066), .078, xam);
+  } else {
   them(new THREE.CylinderGeometry(.115, .115, .2, 20).rotateX(Math.PI / 2), xam).position.set(.47, .34, .01);
   them(new THREE.CylinderGeometry(.085, .085, .24, 20).rotateX(Math.PI / 2), den).position.set(.47, .34, .01);
   them(new THREE.BoxGeometry(.2, .13, .15), xam).position.set(.36, .36, 0);
   for (let i = 0; i < 5; i++) them(new THREE.BoxGeometry(.012, ct ? .19 : .16, .17), ct ? den : bac).position.set(.6 + i * .028, .4 + i * .012, 0);
   ong(V(.72, .46), V(.82, .48), .06, xam);
+  }
   for (const z of [-.085, .085]) ong(V(.36, .36, z), V(0, R, z), .02, ct ? xam : den);
   hinh([[0, .25], [.4, .27], [.42, .39], [0, .33], [-.05, .29]], .02, den, .008).position.z = -.11;
   if (ct) { ong(V(.3, .42), V(.42, .62), .035, phuocM || P("#c9a21a", 80)); } else for (const z of [-.13, .13]) { ong(V(.0, R + .02, z), V(.1, .68, z), .016, bac); ong(V(.03, .42, z), V(.09, .62, z), .028, phuocM || den); }
   }
-  for (const z of [-.075, .075]) { ong(V(1.0, .9, z), V(1.15, .5, z), to ? .027 : .019, phuocM || bac); ong(V(1.14, .52, z), V(TRUC, R, z), to ? .032 : .026, ct || ga ? den : xam); }
+  for (const z of [-.075, .075]) { ong(V(1.0, .9, z), V(1.15, .5, z), to ? .027 : .019, phuocM || bac); ong(V(1.14, .52, z), V(TRUC, RB[1], z), to ? .032 : .026, ct || ga ? den : xam); }
 
   // Chi tiết cơ khí thấp và sát thân; gộp cùng lưới xe hiện có.
   for(const side of [-1,1]){
@@ -263,54 +293,27 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   else if (xe.po === 3) { uon([[.1, .26, .15], [-.05, .24, .17], [-.16, .34, .18], [-.2, .42, .18]], .022, bac); ongPo(-.18, .4, -.4, .58, .16, .045); }
   else if (xe.po) ongPo(.12, .27, -.32, .46, .15, .05);
   else if (xe.thi===2) ongPo(.10,.27,-.39,xe.kieuHaiThi==="nsr"?.48:.33,.15,xe.kieuHaiThi==="rx"?.036:.031);
+  else if (than) dungThan(than.po);
   else ongPo(.14, .25, -.36, ct || ga ? .4 : .33, .14, .044);
 
-  // Dàn nhựa
-  if (ga) { // xe ga: sàn để chân phẳng, yếm trước, cốp dưới yên
-    const sh = xe.dang === "sh";
-    // SH: viền lấy theo ảnh chụp ngang của Honda VN, quy về chiều dài cơ sở của mô hình.
-    const anh = anhXe(xe.loai), vi = xe.loai === "vision";
-    if (anh) { hinh(anh.yem, .2, son, .05, g, true); hinh(anh.san, .24, den, .01); } // Vision cũng lấy viền theo ảnh ngang Honda VN
-    if (vi) { hinh([[0.792, 1.030], [1.008, 1.056], [1.104, 0.871], [1.176, 0.713], [1.056, 0.647], [1.008, 0.528], [0.960, 0.317], [0.912, 0.304], [0.864, 0.528], [0.804, 0.739], [0.756, 0.924]], .18, son, .05, g, true); hinh([[0.384, 0.330], [0.936, 0.330], [0.924, 0.198], [0.432, 0.211]], .24, den, .01); }
-    if (sh) { hinh([[0.800, 0.939], [1.020, 0.899], [1.191, 0.778], [1.081, 0.644], [1.044, 0.429], [0.959, 0.255], [0.874, 0.228], [0.837, 0.429], [0.837, 0.752]], .2, son, .05, g, true); hinh([[0.386, 0.268], [0.947, 0.268], [0.959, 0.188], [0.386, 0.188]], .26, den, .01); }
-    hinh(anh ? anh.than : vi ? [[-0.240, 0.845], [-0.024, 0.797], [0.264, 0.734], [0.408, 0.660], [0.432, 0.528], [0.492, 0.383], [0.456, 0.317], [0.360, 0.396], [0.264, 0.528], [0.144, 0.620], [0.024, 0.673], [-0.168, 0.700], [-0.264, 0.752]] : sh ? [[-0.273, 0.891], [-0.054, 0.845], [0.312, 0.792], [0.581, 0.757], [0.654, 0.671], [0.630, 0.564], [0.410, 0.564], [0.190, 0.644], [-0.054, 0.730], [-0.224, 0.746]] : [[-.42, .84], [-.3, .88], [.08, .79], [.36, .74], [.43, .58], [.38, .38], [.18, .4], [-.04, .54], [-.26, .7]], vi ? .13 : .15, son, .075, g, true);
-    hinh([[-.2, .64], [.05, .52], [.24, .4], [.4, .36], [.42, .46], [.22, .52], [.04, .62], [-.14, .7]], .33, den, .012);
-    hinh(anh ? anh.yen : vi ? [[-0.192, 0.871], [0.264, 0.832], [0.528, 0.818], [0.624, 0.752], [0.612, 0.647], [0.456, 0.686], [0.144, 0.766], [-0.192, 0.818]] : sh ? [[-0.029, 0.926], [0.386, 0.899], [0.605, 0.832], [0.666, 0.757], [0.581, 0.746], [0.312, 0.778], [-0.029, 0.837]] : [[-.36, .89], [-.3, .96], [-.02, .93], [.06, .87], [.34, .86], [.44, .8], [.42, .75], [.08, .8]], .22, da, .03);
-    hinh([[.34, .27], [.86, .27], [.92, .34], [.84, .37], [.4, .37]], .28, den, .02);
-    hinh([[.32, .24], [.84, .24], [.95, .36], [.9, .37], [.8, .3], [.34, .32]], .34, son, .02);
-    if (!sh && !vi && !anh) hinh([[.84, .28], [.94, .32], [1.06, .56], [1.1, .78], [1.03, .98], [.95, 1.0], [.99, .78], [.94, .56], [.82, .38]], .21, son, .06, g, true);
-    hinh([[.8, .36], [.9, .54], [.95, .78], [.91, .98], [.87, .96], [.9, .78], [.85, .56], [.76, .38]], .34, den, .02);
-    if (sh) {
-      hinh([[.86, 1.02], [1.02, .98], [1.08, 1.06], [1.02, 1.16], [.9, 1.18]], .2, son, .04);
-      const l = them(new THREE.SphereGeometry(.06, 18, 12).scale(.5, .75, 1.7), sang); l.position.set(1.085, 1.075, 0);
-      for (const z of [-.12, .12]) { const c = them(new THREE.SphereGeometry(.03, 10, 8).scale(.6, 1.6, .8), cam); c.position.set(1.1, .82, z); }
-      them(new THREE.BoxGeometry(.02, .035, .2), bac).position.set(1.14, .74, 0);
-    } else {
-      hinh([[.86, 1.02], [.98, .99], [1.03, 1.05], [.96, 1.13], [.88, 1.13]], .18, den, .035);
-      hinh([[1.0, .99], [1.12, .8], [1.17, .72], [1.1, .64], [1.04, .7]], .12, den, .03);
-      for (const z of [-1, 1]) { const l = them(new THREE.SphereGeometry(.05, 14, 10).scale(.6, .45, 1.6), sang); l.position.set(1.135, .79, z * .085); l.rotation.set(z * .35, 0, .5); them(new THREE.SphereGeometry(.026, 10, 8).scale(.6, .7, 1.7), cam).position.set(1.07, .92, z * .12); }
-    }
-    const lui = sh || vi || anh ? .16 : 0; // SH đuôi ngắn hơn theo ảnh thật
-    uon([[-.12 + lui, .88, -.14], [-.34 + lui, .95, -.12], [-.44 + lui, .96, 0], [-.34 + lui, .95, .12], [-.12 + lui, .88, .14]], .014, den);
-    ong(V(-.43 + lui * 1.1, lui ? .86 : .78, -.09), V(-.43 + lui * 1.1, lui ? .86 : .78, .09), .028, do_);
-  } else if (pkl || tran) { // mô tô: bình xăng cao, đuôi vểnh, dàn áo ôm máy
-    const dai=to?.205:.168;
-    vo([[.12,.816,.83,.04],[.25,.75,.92,.133],[.4,.72,1.01,dai*.97],[.58,.70,1.032,dai],[.72,.73,.996,dai*.87],[.83,.79,.905,.085],[.85,.83,.85,.02]],son);
-    ong(V(.59,1.025),V(.59,1.035),.06,thep);
-    ong(V(.59,1.035),V(.59,1.038),.042,bac);
-    vo([[-.45,.963,.98,.04],[-.34,.9,.996,.125],[-.1,.778,.91,.124],[.12,.717,.836,.102],[.31,.69,.81,.1]],son);
-    vo([[-.385,.97,1.01,.094],[-.22,.92,1.01,.116],[-.105,.861,.934,.104],[-.04,.83,.859,.131],[.14,.796,.84,.129],[.29,.809,.871,.098]],da);
-    vo([[.06,.71,.77,.06],[.28,.47,.81,.135],[.51,.29,.76,.165],[.77,.32,.74,.168],[.91,.44,.7,.124]],den);
+  if (pkl || tran) { // khung, máy, càng sau, ống xả, két nước của mô tô
+    if (than) { // hộp số, xi-lanh nghiêng có cánh tản nhiệt, nắp máy
+      hinh([[.34,.26],[.72,.2],[.82,.3],[.78,.44],[.6,.5],[.4,.5],[.32,.4]],.26,xam,.02);
+      hinh([[.52,.46],[.76,.4],[.86,.6],[.64,.68]],.23,den,.012);
+      for(let i=0;i<5;i++)hinh([[.545+i*.022,.49+i*.034],[.785+i*.018,.435+i*.034],[.79+i*.018,.447+i*.034],[.55+i*.022,.502+i*.034]],.25,xam,.002);
+      hinh([[.62,.64],[.85,.57],[.88,.65],[.67,.71]],.25,xam,.012);
+      hinh([[.24,.6],[.44,.48],[.56,.62],[.8,.7],[.5,.7],[.3,.7]],.18,den,.01);
+    } else vo([[.06,.71,.77,.06],[.28,.47,.81,.135],[.51,.29,.76,.165],[.77,.32,.74,.168],[.91,.44,.7,.124]],den);
     for (const s of [-1,1]){
       const z=s*.143;
-      ong(V(.34,.38,z),V(.13,.75,z),.027,thep);
-      ong(V(.13,.75,z),V(.84,.87,z),.032,thep);
-      ong(V(.34,.38,z),V(.84,.87,z),.034,thep);
-      ong(V(.42,.455,z),V(.42,.455,s*.192),.131,thep);
-      ong(V(.42,.455,s*.192),V(.42,.455,s*.2),.097,den);
-      ong(V(.42,.455,s*.2),V(.42,.455,s*.205),.071,xe.loai==="v4"?P("#937554",130):thep);
+      if(than)hinh([[.33,.32],[.42,.32],[.45,.52],[.66,.62],[.88,.735],[.87,.79],[.78,.755],[.55,.65],[.38,.58]],.03,thep,.012).position.z=z*.93; // khung ôm hai bên máy
+      else{ong(V(.34,.38,z),V(.13,.75,z),.027,thep);ong(V(.13,.75,z),V(.84,.87,z),.032,thep);ong(V(.34,.38,z),V(.84,.87,z),.034,thep);}
+      const [lx,ly,lr]=than?[.68,.35,.68]:[.42,.455,1]; // tâm và cỡ nắp lốc
+      ong(V(lx,ly,z),V(lx,ly,s*.192),.131*lr,thep);
+      ong(V(lx,ly,s*.192),V(lx,ly,s*.2),.097*lr,den);
+      ong(V(lx,ly,s*.2),V(lx,ly,s*.205),.071*lr,xe.loai==="v4"?P("#937554",130):thep);
       for(let i=0;i<9;i++){
-        const x=.42+.112*Math.cos(i*.698), y=.455+.112*Math.sin(i*.698);
+        const x=lx+.112*lr*Math.cos(i*.698), y=ly+.112*lr*Math.sin(i*.698);
         ong(V(x,y,s*.19),V(x,y,s*.198),.008,bac);
       }
       hinh([[.28,.32],[.387,.48],[.364,.55],[.25,.38],[.18,.33]],.013,xam,.004).position.z=s*.218;
@@ -326,6 +329,30 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     loXo(.19,.425,0,.255,.047,phuocM||vang);
     if(phuocM)ong(V(.25,.62,.06),V(.33,.62,.06),.024,phuocM); // phuộc độ có bình dầu phụ
     for(let i=0;i<12;i++) ong(V(.89,.475+i*.02,-.141),V(.89,.475+i*.02,.141),.006,thep);
+  }
+
+  // Dàn nhựa
+  if (than) dungThan(than.p);
+  else if (ga) { // xe ga: sàn để chân phẳng, yếm trước, cốp dưới yên
+    hinh([[-.42, .84], [-.3, .88], [.08, .79], [.36, .74], [.43, .58], [.38, .38], [.18, .4], [-.04, .54], [-.26, .7]], .15, son, .075, g, true);
+    hinh([[-.2, .64], [.05, .52], [.24, .4], [.4, .36], [.42, .46], [.22, .52], [.04, .62], [-.14, .7]], .33, den, .012);
+    hinh([[-.36, .89], [-.3, .96], [-.02, .93], [.06, .87], [.34, .86], [.44, .8], [.42, .75], [.08, .8]], .22, da, .03);
+    hinh([[.34, .27], [.86, .27], [.92, .34], [.84, .37], [.4, .37]], .28, den, .02);
+    hinh([[.32, .24], [.84, .24], [.95, .36], [.9, .37], [.8, .3], [.34, .32]], .34, son, .02);
+    hinh([[.84, .28], [.94, .32], [1.06, .56], [1.1, .78], [1.03, .98], [.95, 1.0], [.99, .78], [.94, .56], [.82, .38]], .21, son, .06, g, true);
+    hinh([[.8, .36], [.9, .54], [.95, .78], [.91, .98], [.87, .96], [.9, .78], [.85, .56], [.76, .38]], .34, den, .02);
+    hinh([[.86, 1.02], [.98, .99], [1.03, 1.05], [.96, 1.13], [.88, 1.13]], .18, den, .035);
+    hinh([[1.0, .99], [1.12, .8], [1.17, .72], [1.1, .64], [1.04, .7]], .12, den, .03);
+    for (const z of [-1, 1]) { const l = them(new THREE.SphereGeometry(.05, 14, 10).scale(.6, .45, 1.6), sang); l.position.set(1.135, .79, z * .085); l.rotation.set(z * .35, 0, .5); them(new THREE.SphereGeometry(.026, 10, 8).scale(.6, .7, 1.7), cam).position.set(1.07, .92, z * .12); }
+    uon([[-.12, .88, -.14], [-.34, .95, -.12], [-.44, .96, 0], [-.34, .95, .12], [-.12, .88, .14]], .014, den);
+    ong(V(-.43, .78, -.09), V(-.43, .78, .09), .028, do_);
+  } else if (pkl || tran) { // mô tô: bình xăng cao, đuôi vểnh, dàn áo ôm máy
+    const dai=to?.205:.168;
+    vo([[.12,.816,.83,.04],[.25,.75,.92,.133],[.4,.72,1.01,dai*.97],[.58,.70,1.032,dai],[.72,.73,.996,dai*.87],[.83,.79,.905,.085],[.85,.83,.85,.02]],son);
+    ong(V(.59,1.025),V(.59,1.035),.06,thep);
+    ong(V(.59,1.035),V(.59,1.038),.042,bac);
+    vo([[-.45,.963,.98,.04],[-.34,.9,.996,.125],[-.1,.778,.91,.124],[.12,.717,.836,.102],[.31,.69,.81,.1]],son);
+    vo([[-.385,.97,1.01,.094],[-.22,.92,1.01,.116],[-.105,.861,.934,.104],[-.04,.83,.859,.131],[.14,.796,.84,.129],[.29,.809,.871,.098]],da);
     if (pkl) {
       vo([[.24,.234,.237,.1],[.47,.195,.30,dai],[.77,.17,.39,dai*1.02],[.91,.25,.47,.165],[.967,.389,.41,.12]],son,g,.55);
       vo([[.47,.707,.709,.158],[.72,.47,.795,dai],[.89,.406,.889,dai*1.14],[1.04,.68,.904,.202],[1.209,.782,.859,.143],[1.31,.83,.851,.046]],son,g,.6);
@@ -351,15 +378,13 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     }
     for(const s of [-1,1]) uon([[-.455,.975,s*.012],[-.431,.97,s*.078],[-.302,.944,s*.13]],.013,do_);
   } else if (ct) {
-    const anh = anhXe(xe.loai);
-    if (anh) { hinh(anh.than, .09, son, .045, g, true); hinh(anh.yen, .2, da, .03, g, true); hinh(anh.yem, .22, son, .025); hinh(anh.mui, .16, son, .02); } // ốp côn tay góc cạnh, không bo spline
-    else hinh([[-.38, .93], [-.12, .9], [.28, .8], [.56, .74], [.66, .58], [.5, .44], [.34, .5], [.1, .66], [-.2, .82]], .15, son, .03);
+    hinh([[-.38, .93], [-.12, .9], [.28, .8], [.56, .74], [.66, .58], [.5, .44], [.34, .5], [.1, .66], [-.2, .82]], .15, son, .03);
     hinh([[-.2, .8], [.1, .64], [.34, .48], [.5, .43], [.6, .5], [.36, .58], [.14, .72], [-.14, .85]], .22, den, .012);
-    if (!anh) { hinh([[-.35, .95], [-.06, .96], [.02, .88], [.3, .85], [.5, .82], [.56, .75], [.3, .79], [-.08, .88]], .2, da, .025);
-    hinh([[1.06, .96], [.94, .97], [.6, .72], [.5, .56], [.56, .4], [.72, .34], [.9, .5], [1.02, .7]], .17, son, .03); }
-    if (!anh) hinh([[1.09, .9], [1.0, .94], [.9, .62], [.7, .32], [.82, .27], [.99, .46], [1.1, .7]], .3, den, .02);
-    if (!anh) hinh([[1.1, .88], [.99, .86], [.86, .6], [.8, .42], [.95, .52], [1.08, .72]], .34, son, .02);
-    if (!anh) hinh([[.9, 1.1], [.89, .99], [1.04, .83], [1.25, .84], [1.2, .95], [1.06, 1.1], [.97, 1.15]], .16, son, .035);
+    hinh([[-.35, .95], [-.06, .96], [.02, .88], [.3, .85], [.5, .82], [.56, .75], [.3, .79], [-.08, .88]], .2, da, .025);
+    hinh([[1.06, .96], [.94, .97], [.6, .72], [.5, .56], [.56, .4], [.72, .34], [.9, .5], [1.02, .7]], .17, son, .03);
+    hinh([[1.09, .9], [1.0, .94], [.9, .62], [.7, .32], [.82, .27], [.99, .46], [1.1, .7]], .3, den, .02);
+    hinh([[1.1, .88], [.99, .86], [.86, .6], [.8, .42], [.95, .52], [1.08, .72]], .34, son, .02);
+    hinh([[.9, 1.1], [.89, .99], [1.04, .83], [1.25, .84], [1.2, .95], [1.06, 1.1], [.97, 1.15]], .16, son, .035);
     if (xe.kieuHaiThi==="xipo") {
       hinh([[1.204,.89],[1.269,.904],[1.246,.961],[1.173,.979]],.20,den,.005);
       hinh([[1.247,.904],[1.270,.913],[1.255,.954],[1.225,.967]],.172,sang,.003);
@@ -375,8 +400,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
       for (const z of [-.075, .075]) { const l = them(new THREE.SphereGeometry(.035, 12, 8).scale(1.3, .6, 1.5), sang); l.position.set(1.235, .895, z); l.rotation.z = -.5; }
       hinh([[.93, 1.12], [.99, 1.17], [1.13, 1.04], [1.09, 1.02]], .12, P("#24303c", 160), .006);
     }
-    const duoi = anh ? anh.than[0][0] + .02 : -.38;
-    ong(V(duoi, .92, -.06), V(duoi, .92, .06), .016, do_);
+    ong(V(-.38, .92, -.06), V(-.38, .92, .06), .016, do_);
   } else {
     vo([[-.346,.784,.79,.063],[-.243,.706,.873,.131],[.158,.568,.847,.157],[.41,.485,.762,.134],[.544,.607,.672,.083]],son);
     vo([[-.311,.845,.858,.076],[-.202,.846,.927,.133],[.101,.798,.897,.14],[.425,.755,.844,.121],[.57,.755,.786,.089]],da);
@@ -391,10 +415,13 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     uon([[-.1, .84, -.12], [-.3, .9, -.11], [-.4, .92, 0], [-.3, .9, .11], [-.1, .84, .12]], .012, bac);
     ong(V(-.35, .8, -.07), V(-.35, .8, .07), .026, do_);
   }
+  if (!than) {
   const veTruoc = them(new THREE.TorusGeometry(R + .028, .045, 8, 20, 1.75).scale(1, 1, to ? 1.5 : 1.15), ct && !pkl ? den : son); veTruoc.position.set(TRUC, R, 0); veTruoc.rotation.z = .75;
   hinh([[-.3, .72], [-.16, .78], [-.3, .5], [-.4, .42], [-.42, .44]], .13, den, .01);
+  }
   const bien = them(new THREE.PlaneGeometry(.2, .15), new THREE.MeshBasicMaterial({ map: veTranh(THREE, 256, 192, c => { c.fillStyle = "#f5f5f2"; c.fillRect(0, 0, 256, 192); c.strokeStyle = "#222"; c.lineWidth = 5; c.strokeRect(6, 6, 244, 180); c.fillStyle = "#181818"; c.font = "700 74px 'Saira Condensed', sans-serif"; c.textAlign = "center"; c.fillText("29-NT", 128, 82); c.fillText(({"#6b2d2d":"435.82","#2f5a3a":"729.15","#5a4a86":"385.46"})[mauAo]||"868.83", 128, 162); }, false) }));
   bien.position.set(-.43, .58, 0); bien.rotation.set(0, -Math.PI / 2, 0); bien.rotateX(-.25);
+  if (than) { bien.position.set(than.bien[0] / 100 - .012, than.bien[1] / 100, 0); bien.rotateX(-.3); }
 
   // Tay lái
   ong(V(.93, 1.06, -.3), V(.97, 1.05, 0), .012, den); ong(V(.97, 1.05, 0), V(.93, 1.06, .3), .012, den);
@@ -416,13 +443,13 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     canTay[s<0?0:1]=chot;
     if(!ct)loXo(.04,.384,s*.132,.206,.028,phuocM||thep);
     if(!ct&&phuocM)ong(V(.07,.56,s*.16),V(.07,.46,s*.16),.019,phuocM); // bình dầu phụ
-    if(mon.tem.mau){
+    if(mon.tem.mau&&!than){
       const z=(ga?.204:ct&&!pkl&&!tran?.15:pkl||tran?.208:.22)*s;
       const diem=ga?[[-.25,.797],[.33,.652],[.16,.62]]:pkl||tran?[[.31,.874],[.738,.928],[.59,.87]]:ct?[[.834,.48],[1.066,.836],[.969,.766]]:[[.675,.363],[1.022,.886],[.963,.84]];
       hinh(diem,.004,P(mon.tem.mau,120),.001).position.z=z;
     }
   }
-  if(xe.dang==="co"){
+  if(xe.dang==="co"&&!than){
     bau(.056,.628,0,.395,.199,.226,son);
     ong(V(1,1.073),V(1.125,1.073),.092,bac);
     ong(V(1.125,1.073),V(1.131,1.073),.081,sang);
@@ -435,7 +462,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     const guongBi=P("#9aafc4",150), kinhBi=new THREE.MeshPhongMaterial({
       color:mon.den.mau,emissive:mon.den.mau,emissiveIntensity:.24,shininess:175,specular:0xeffaff
     });
-    const [x,y]=pkl?[1.305,.858]:tran?[1.177,.895]:ct?[1.256,.897]:ga&&xe.dang!=="sh"&&xe.dang!=="co"?[1.157,.79]:ga?[1.135,1.068]:[1.211,.989];
+    const [x,y]=denThan||(pkl?[1.305,.858]:tran?[1.177,.895]:ct?[1.256,.897]:ga&&xe.dang!=="sh"&&xe.dang!=="co"?[1.157,.79]:ga?[1.135,1.068]:[1.211,.989]);
     const kinhTro=kinhBi.clone();kinhTro.color.set(mon.troSang.mau||"#fff");kinhTro.emissive.copy(kinhTro.color);
     const bi=(a,b,z,r,rong=1,kinh=kinhBi)=>{
       ong(V(a-.044,b,z),V(a+.008,b,z),r*1.14,den,xuong,r*1.08);
@@ -463,6 +490,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     }
   }
   if(mon.gioCan.can)vo([[.907,1.1,1.12,.09],[.975,1.09,mon.gioCan.can<.9?1.29:1.21,.155],[1.133,.991,1.029,.09]],kinhDen);
+  if (than) g.userData.re = [[than.bien[0] / 100 + .05, than.bien[1] / 100 + .11, .06], choRe || [1.05, .76, .1]];
   // Chữ tên phiên bản và đường chỉ trên hông xe.
   const nhan=veTranh(THREE,512,96,c=>{
     c.transform(1,0,-.24,1,23,0);
@@ -476,7 +504,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   const [px,py,pz,nghieng]=pkl||tran?[.5,.926,to?.211:.178,.04]:ga?[.045,.704,xe.dang==="co"?.232:.204,-.17]:ct?[.072,.794,.128,-.24]:[.074,.722,.162,-.165];
   for(const s of [-1,1]){
     const o=them(new THREE.PlaneGeometry(.255,.048),chu);
-    o.position.set(px,py,s*pz);o.rotation.set(0,s<0?Math.PI:0,s*nghieng);
+    if(than)o.position.set(than.chu[0]/100,than.chu[1]/100,s*(hongXe(than.chu[0]/100,than.chu[1]/100)+.009));else o.position.set(px,py,s*pz);o.rotation.set(0,s<0?Math.PI:0,s*(than?than.chu[2]:nghieng));
   }
   // Bộ đồ bảo hộ, mũ trùm kín đầu. Các khớp tay, chân đặt theo vị trí gác chân và ghi đông.
   const ng=new THREE.Group(), racing=pkl||tran;
@@ -612,7 +640,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     const e=S.clone().addScaledVector(truc,doc).addScaledVector(ra,cao);
     dua(bap,vai,khuyu,S,e);dua(cang,khuyu,tay,tay.clone().addScaledVector(huong.copy(tay).sub(e).normalize(),-b),tay);
   } };
-  return { canTay, canChan, banChan, canSo, chanSo, g, banh, nguoi: ng, thanTren,mu,canh,datTay, ban: xe.banh, hau:do_ };
+  return { canTay, canChan, banChan, canSo, chanSo, g, banh, nguoi: ng, thanTren,mu,canh,datTay, ban: RB.map(v => v * (xe.to || 1)), hau:do_ };
 }
 // Gộp các mảnh cùng chất liệu thành một để điện thoại vẽ nhẹ hơn.
 function gomLuoi(THREE, nhom) {
@@ -632,40 +660,4 @@ function gomLuoi(THREE, nhom) {
     g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
     nhom.add(new THREE.Mesh(g, m));
   }
-}
-
-// Viền thân xe đo trên ảnh chụp ngang của hãng (pixel). truc: [x trục sau, x trục trước, y mặt đất];
-// quy về mô hình theo chiều dài cơ sở 1,22 và nâng 10% chiều cao cho khớp ghi đông, người lái.
-const ANH_XE = {
-  lead: { truc: [145, 705, 550], than: [[30,228],[120,215],[230,240],[330,270],[410,300],[430,340],[420,395],[400,400],[330,385],[250,365],[180,335],[100,300],[60,280],[35,255]],
-    yem: [[500,170],[600,150],[690,250],[700,290],[680,320],[600,400],[570,450],[545,440],[540,300],[520,200]], san: [[420,395],[560,415],[560,465],[420,455]],
-    yen: [[120,205],[230,200],[400,225],[430,250],[435,300],[380,280],[250,245],[120,225]] },
-  ab160: { truc: [145, 690, 505], than: [[30,150],[60,150],[150,165],[260,195],[380,230],[450,270],[470,300],[400,320],[330,310],[250,290],[170,255],[100,240],[55,225]],
-    yem: [[510,90],[560,100],[600,135],[660,180],[700,230],[710,260],[650,300],[620,330],[580,360],[560,330],[545,290],[520,190],[500,110]], san: [[440,300],[560,300],[560,335],[440,335]],
-    yen: [[100,160],[210,170],[320,175],[400,190],[435,215],[430,255],[360,235],[250,205],[120,185]] },
-  winner: { truc: [165, 660, 470], than: [[78,142],[150,150],[230,160],[330,195],[400,215],[420,235],[380,255],[300,250],[240,215],[170,185],[110,170]],
-    yen: [[130,135],[220,150],[300,175],[370,172],[400,190],[395,215],[330,205],[240,185],[150,160]],
-    yem: [[410,215],[470,175],[560,120],[620,140],[680,195],[670,225],[600,240],[560,300],[540,360],[500,400],[440,395],[410,330],[420,260]],
-    mui: [[500,95],[560,90],[640,150],[680,190],[640,215],[560,180],[520,140]] },
-  // Exciter 155: ảnh Yamaha VN chụp mặt trái, đã lật x = 800 - x cho đầu xe quay sang phải.
-  exciter: { truc: [175, 675, 515], than: [[80,172],[160,190],[240,205],[330,230],[400,245],[410,280],[350,285],[280,265],[200,240],[120,210],[75,190]],
-    yen: [[100,160],[200,175],[300,190],[380,205],[400,225],[380,240],[300,220],[200,200],[110,185]],
-    yem: [[700,215],[630,160],[540,150],[500,180],[400,235],[360,280],[450,300],[500,350],[530,420],[560,440],[550,330],[600,280],[690,240]],
-    mui: [[620,140],[540,60],[525,70],[530,120],[560,170],[600,180]] },
-  // Vario 160 (Click): ảnh Honda VN chụp mặt trái, lật x = 486 - x.
-  va160: { truc: [106, 426, 305], than: [[41,150],[66,110],[136,125],[206,150],[276,165],[281,200],[246,215],[186,200],[126,180],[66,165]],
-    yen: [[56,100],[156,110],[246,120],[281,135],[276,160],[226,150],[146,135],[66,120]],
-    yem: [[446,140],[416,95],[376,60],[336,55],[326,100],[346,160],[366,230],[386,240],[406,180],[441,165]],
-    san: [[366,225],[276,225],[276,245],[366,245]] },
-  // Grande: ảnh Yamaha VN chụp mặt trái, lật x = 800 - x.
-  grande: { truc: [150, 680, 560], than: [[400,300],[380,260],[250,265],[100,255],[40,270],[20,320],[40,360],[120,365],[240,370],[350,400],[390,410]],
-    yen: [[405,240],[350,220],[200,215],[80,215],[70,250],[200,265],[350,280],[400,300]],
-    yem: [[600,160],[540,150],[500,180],[510,280],[540,380],[550,440],[560,480],[600,470],[660,320],[630,210]],
-    san: [[550,420],[270,420],[270,470],[550,470]] },
-};
-ANH_XE.ab125 = ANH_XE.ab160; ANH_XE.va125 = ANH_XE.va160;
-function anhXe(loai) {
-  const a = ANH_XE[loai]; if (!a) return null;
-  const [sx, tx, gy] = a.truc, k = 1.22 / (tx - sx), doi = p => p.map(([x, y]) => [(x - sx) * k, (gy - y) * k * 1.1]);
-  return Object.fromEntries(Object.entries(a).filter(([t]) => t !== "truc").map(([t, p]) => [t, doi(p)]));
 }
