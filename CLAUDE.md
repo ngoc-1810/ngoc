@@ -1,12 +1,12 @@
 # Trạng thái
 
-23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `bddfeb7`. Bản sửa Cờ vua nằm ở nhánh `claude/focused-allen-muni1q`, chưa gộp vào `main`. `npm test` đạt hết.
+23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `c128003`. `npm test` đạt hết.
 
 # Đã xong
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
-| Cờ vua: lặp thế 3 lần vẫn hoà sau khi lưu ván hoặc đi lại; tính nước nhanh gấp 5 lần | nhánh `claude/focused-allen-muni1q` | `moves`, `play` trong `tro-choi/ban/rules.mjs`, `tro-choi/ban/co-the.test.mjs` |
+| Cờ vua: lặp thế 3 lần vẫn hoà sau khi lưu ván hoặc đi lại; tính nước nhanh gấp 5 lần | `c128003` | `moves`, `play` trong `tro-choi/ban/rules.mjs`, `tro-choi/ban/co-the.test.mjs` |
 | Chiến sĩ, Loạn chiến: chủ phòng rớt mạng rồi vào lại thì biết khách nào còn, mất mạng hay đã rời; Đấu súng tính đủ điểm, khách không kẹt khi hết trận | `bddfeb7` | `relay` trong `may-chu-co-chien/loan-chien.mjs`, `may-chu-co-chien/loan-chien.test.mjs` |
 | Chiến sĩ online: trúng đạn lúc rớt mạng ở Đấu súng vẫn tính bị hạ; hết trận lúc đang rớt mạng thì vào lại vẫn nhận kết quả | `2e716ec` | `hostReceive` trong `tro-choi/chien-si/game.js` |
 | Cờ tướng: lặp thế 3 lần thì hoà, chiếu dai thì thua; sửa Cờ úp xử nhầm khi bên bị chiếu đi nước lặp cuối; máy và AI VIP tránh nước chiếu dai bị xử thua | `ddd02f0` | `lapThe` trong `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs` |
@@ -33,13 +33,13 @@ Người dùng chưa giao việc mới. Đề xuất của phiên trước, chư
 # Chờ tôi quyết định
 
 - Đợt tới làm gì: sửa lỗi, nâng cấp game nào, hay thêm trò mới.
-- Phiên cũ được phép gộp thẳng vào `main` (tức là lên web ngay). Phiên mới có được làm vậy không?
 - File `.md` ở thư mục gốc, kể cả file này, ai cũng mở được trên web. Có cần chặn không?
 - Các script thử bằng trình duyệt nằm ngoài repo và sẽ mất cùng máy của phiên cũ. Có muốn phiên mới viết lại và lưu vào repo không?
 
 # Bẫy đã gặp
 
 Đưa lên web
+- Người dùng đã cho phép (23/12/2026) gộp thẳng vào `main` liên tục, không cần hỏi từng lần, sau khi `npm test` đạt. Gom nhiều sửa vào một lần đẩy, vì mỗi lần là các phòng đang chơi bị mất.
 - Repo công khai và web phục vụ cả file ở thư mục gốc (`BAT-DAU-O-DAY.md` mở được trên web). Không ghi email, khoá hay thông tin riêng vào repo.
 - Mỗi lần đẩy lên `main`, Cloudflare cập nhật web sau 2–4 phút, còn Render khởi động lại máy chủ phòng nên các phòng đang chơi bị mất.
 - Máy chủ phòng https://ngoc-phong.onrender.com là gói miễn phí, ngủ khi vắng, mất khoảng 1 phút để thức.
