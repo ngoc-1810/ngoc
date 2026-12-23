@@ -26,7 +26,7 @@ async function lay(e) {
     throw loi;
   }
 }
-// Bàn chơi cần hai header này thì AI VIP mới chạy đa luồng (SharedArrayBuffer), mà nơi đặt web không cho đặt header.
+// Bàn chơi cần hai header này thì AI VIP mới chạy đa luồng (SharedArrayBuffer). Cloudflare đã đặt bằng tệp _headers; chỗ này lo cho nơi khác và lúc mất mạng.
 function themHeader(res) {
   if (res.status === 0) return res;
   const h = new Headers(res.headers);

@@ -6,7 +6,8 @@
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
-| Cờ vua, cờ tướng: máy từ Elo 1400 dùng bộ não thật (Stockfish 19, Fairy-Stockfish + mạng nơ-ron 5 MB), chỉnh sức theo Elo; thêm mức Vô đối (không đi lại, không gợi ý). Trước đó "Elo 2200" chỉ nhìn 3 nước nên bị người thường thắng | commit có tệp `tro-choi/ban/co-tuong.mjs` | `tro-choi/ban/engine.mjs`, `co-tuong.mjs` (máy JS dự phòng), `engine.test.mjs`. Vô đối thắng máy 2200 cũ 6–0 (cờ tướng), 3–0 (cờ vua) |
+| Trò mới Pháo Mây (bắn súng toạ độ theo lượt): 18 súng, 12 món đồ, 9 bản đồ khoét được, 8 chặng đánh trùm, 4 mức máy, phòng 8 người | commit có tệp `tro-choi/phao-may/luat.js` | `tro-choi/phao-may/phao-may.test.cjs`. Máy Khó thắng Dễ 16–2, Ác mộng thắng Vừa 18–0 |
+| Cờ vua, cờ tướng: máy từ Elo 1400 dùng bộ não thật (Stockfish 19, Fairy-Stockfish + mạng nơ-ron 5 MB), chỉnh sức theo Elo; thêm mức Vô đối (không đi lại, không gợi ý). Trước đó "Elo 2200" chỉ nhìn 3 nước nên bị người thường thắng | `5e57aad` | `tro-choi/ban/engine.mjs`, `co-tuong.mjs` (máy JS dự phòng), `engine.test.mjs`. Vô đối thắng máy 2200 cũ 6–0 (cờ tướng), 3–0 (cờ vua) |
 | Trò mới Linh Thú Phiêu Lưu; mọi đồ miễn phí, không cần cấp; thách bạn bằng link ở Loạn chiến, Chiến sĩ | `85cf2ab` | `tro-choi/linh-thu/`, `tro-choi/thach.js`, `tro-choi/nhap-vai.js` |
 | Tập chơi từng bước ngay trong trận đầu với máy: Cổ Chiến 11 bước, Chiến sĩ 6, Loạn chiến 5; tập lại bằng nút trong Cách chơi | `90b4ba7` | `tro-choi/tap-choi.js`, `tro-choi/tap-choi.test.cjs`, đoạn `TapChoi.tao` trong `client.js` và `game.js` |
 | Cài web như app; trò đã mở một lần thì mất mạng vẫn chơi được; iPhone chơi toàn màn hình từ biểu tượng | `90b4ba7` | `sw.js`, `manifest.webmanifest`, `giao-dien/app.js`, `catalogue.test.mjs` |
@@ -71,6 +72,8 @@ Sửa code
 
 - `tro-choi/ban/co-tuong-hoc.mjs` là bảng điểm quân học từ mạng nơ-ron, đừng sửa tay. Cờ thế gọi máy với độ sâu giới hạn (dưới 30) thì máy không được tìm tắt, nếu không chấm sai lời giải.
 - Bộ não cờ tướng cần trang cross-origin isolated (`sw.js` và `_headers`). Không có thì tự lùi về máy JS.
+
+- Pháo Mây: `luat.js` tính xong cả phát bắn rồi trả về kịch bản (danh sách sự kiện theo nhịp), `game.js` chỉ chiếu lại. Chủ phòng tính, khách nhận kịch bản kèm cả ván. Sửa luật thì sửa ở `luat.js`, đừng tính lại trong `game.js`.
 
 Thử bằng trình duyệt
 - Mở trình duyệt với `serviceWorkers: 'block'`, trừ khi đang thử phần mất mạng.

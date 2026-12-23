@@ -1,0 +1,231 @@
+// Pháo Mây: luật chơi, không đụng tới màn hình nên thử được bằng Node. Chủ phòng (hoặc máy mình khi chơi một mình) gọi các hàm này,
+// mỗi hàm trả về "kịch bản" là danh sách việc xảy ra theo nhịp (60 nhịp một giây) để mọi máy phát lại giống nhau.
+(function (goc) {
+  const D = typeof require === "function" && typeof module !== "undefined" ? require("./du-lieu.js") : goc.PMD;
+  const W = 1800, H = 900, TRONG = 0.25, NHANH = 21.5, GIO = 0.0135, MAU = 1000; // trọng lực và tốc độ tính theo điểm ảnh mỗi nhịp
+  const RAD = Math.PI / 180, kep = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rung = (hat) => { let h = (Math.abs(hat | 0) % 2147483646) + 1; return () => ((h = (h * 16807) % 2147483647) - 1) / 2147483646; };
+
+  // ---------- Địa hình: mỗi điểm ảnh một byte, 1 là đất ----------
+  function dungDat(map, hat) {
+    const m = new Uint8Array(W * H), rn = rung(hat * 31 + 7), song = Array.from({ length: 5 }, (_, i) => [rn() * 6.28, (1.2 + i * 1.1 + rn()) * 2 * Math.PI / W, 1 / (i + 1)]);
+    const nhap = (x) => song.reduce((t, [p, f, a]) => t + Math.sin(p + x * f) * a, 0) / 2.2; // khoảng -1 tới 1
+    const cot = (x, a, b) => { for (let y = Math.max(0, a | 0); y < Math.min(H, b); y++) m[y * W + x] = 1; };
+    const khoi = (cx, cy, rx, day, nhan = 14) => { for (let x = Math.max(0, cx - rx | 0); x < Math.min(W, cx + rx); x++) { const u = (x - cx) / rx, d = Math.sqrt(1 - u * u); cot(x, cy + nhap(x * 1.7) * nhan * d - Math.min(1, d * 3) * 4, cy + 8 + day * d * (0.82 + 0.18 * nhap(x * 5))); } };
+    const nen = (f) => { for (let x = 0; x < W; x++) cot(x, f(x), H); };
+    switch (D.BAN_DO[map].kieu) {
+      case "doi": nen((x) => 610 + nhap(x) * 120); khoi(W / 2, 370, 150, 60); break;
+      case "nui": nen((x) => 690 - 300 * Math.exp(-(((x - W / 2) / 260) ** 2)) + nhap(x) * 60); break;
+      case "lom": nen((x) => 480 + 250 * Math.exp(-(((x - W / 2) / 330) ** 2)) + nhap(x) * 38); khoi(W / 2, 430, 130, 55); break;
+      case "song": nen((x) => 640 + Math.sin(x / 105 + rn.length) * 46 + nhap(x) * 50); khoi(430, 400, 150, 55); khoi(W - 430, 400, 150, 55); break;
+      case "bac": nen((x) => { const u = Math.abs(x - W / 2); return u > 620 ? 640 : 640 - Math.floor((620 - u) / 78) * 38; }); break;
+      case "cau": { const f = (x) => 540 + nhap(x) * 45; for (let x = 0; x < W; x++) if (x < 560 || x > W - 560) cot(x, f(x), H); else { const u = (x - W / 2) / 340; cot(x, 560 + 46 * (1 - u * u), 596 + 46 * (1 - u * u)); } break; }
+      case "thap": { let x0 = 30; while (x0 < W - 120) { const r = 120 + rn() * 110, y = 430 + rn() * 260; for (let x = x0 | 0; x < Math.min(W - 20, x0 + r); x++) cot(x, y, H); x0 += r + 26 + rn() * 26; } break; }
+      default: khoi(270, 560, 250, 190); khoi(W - 270, 560, 250, 190); khoi(W / 2, 610, 300, 170); khoi(620, 360, 130, 70); khoi(W - 620, 360, 130, 70); // "dao"
+    }
+    return m;
+  }
+  const co = (m, x, y) => x >= 0 && x < W && y >= 0 && y < H && m[(y | 0) * W + (x | 0)] === 1;
+  function dao(m, x, y, r) { // khoét một hố tròn
+    x |= 0; y |= 0; r |= 0;
+    for (let j = Math.max(0, y - r); j <= Math.min(H - 1, y + r); j++) { const d = Math.sqrt(r * r - (j - y) ** 2) | 0; m.fill(0, j * W + Math.max(0, x - d), j * W + Math.min(W, x + d + 1)); }
+  }
+  const matDat = (m, x) => { for (let y = 0; y < H; y++) if (co(m, x, y)) return y; return -1; };
+  const chan = (m, x, y) => { y |= 0; while (y < H && !co(m, x, y)) y++; return y; }; // rơi thẳng từ y tới mặt đất; H là rơi khỏi bản đồ
+
+  // ---------- Ván ----------
+  // ds: [{ ten, phe, nv, vk, ban, may }], che: "dau" hoặc "phieu" (kèm chang). kho, nhe: đông người thì quái nhiều máu và đánh đau hơn
+  function vanMoi({ ds, map, hat = 1, che = "dau", chang = 0 }) {
+    const s = { che, chang, kho: 0.25 + ds.length * 0.25, nhe: Math.min(1, 0.4 + ds.length * 0.2), dot: 0, map, hat, lan: 0, vong: 1, gio: 0, luot: -1, win: null, ho: [], ng: [], k: 1 }, dat = dungDat(map, hat), phe = [0, 1].map((p) => ds.filter((d) => d.phe === p).length), dem = [0, 0];
+    for (const d of ds) { const i = dem[d.phe]++, n = phe[d.phe], tu = 90 + (i + 0.5) * (680 / n); them(s, dat, d, d.phe ? W - tu : tu); }
+    if (che === "phieu") raDot(s, dat, []);
+    doiGio(s); chonLuot(s, dat); return { s, dat };
+  }
+  function them(s, dat, d, x) {
+    const q = d.quai ? D.QUAI[d.quai] : null, b = D.BAN[d.ban] || {}, R = q?.R || 24, mau = Math.round(q ? q.mau * (s.kho || 1) : MAU * (b.mau || 1));
+    for (let i = 0; i < 60 && matDat(dat, x) < 0; i++) x = kep(x + (i & 1 ? i : -i) * 12, 30, W - 30); // gặp khoảng trống thì dò sang bên
+    const y = q?.bay ? 190 + ((s.k * 53) % 140) : matDat(dat, x);
+    const o = { id: s.k++, ten: d.ten || q?.ten || "Bạn", phe: d.phe, nv: d.nv || "", quai: d.quai || "", vk: Object.hasOwn(D.SUNG, d.vk) ? d.vk : q?.vk || "tao", ban: Object.hasOwn(D.BAN, d.ban) ? d.ban : "", may: d.may || (q ? "vua" : ""), chu: d.chu ?? null, x, y: y < 0 ? H : y, huong: d.phe ? -1 : 1, goc: 45, hp: mau, max: mau, no: 0, cho: q ? 60 + ((s.k * 37) % 90) : (s.k * 37) % 60, R, bay: q?.bay ? 1 : 0, khien: 0, lua: 0, doc: 0, di: 0, diem: 0 };
+    s.ng.push(o); return o;
+  }
+  const song = (s, p) => s.ng.filter((o) => o.hp > 0 && (p === undefined || o.phe === p));
+  function raDot(s, dat, kb, t = 0) { const ds = D.CHANG[s.chang].dot[s.dot]; ds.forEach((quai, i) => { const o = them(s, dat, { quai, phe: 1 }, W - 160 - (i * 620) / ds.length - (D.QUAI[quai].trum ? 140 : 0)); kb.push({ t, k: "ra", o: { ...o } }); }); }
+  function doiGio(s) { const rn = rung(s.hat * 977 + s.lan * 131 + 5); s.gio = Math.round((rn() * 2 - 1) * 50) / 10; }
+  const nguoiDi = (s) => s.ng.find((o) => o.id === s.luot);
+  const quangDi = (o) => 130 * (D.BAN[o.ban]?.di || 1); // quãng được đi bộ mỗi lượt
+  const nangLuong = (o) => D.NANG + (D.BAN[o.ban]?.nang || 0);
+
+  // Ai có số chờ nhỏ nhất thì tới lượt. Trả về các việc đầu lượt (hồi máu, cháy, độc).
+  function chonLuot(s, dat, kb = [], t = 0) {
+    for (let lap = 0; lap < 60; lap++) {
+      if (xetThang(s, dat, kb, t)) return kb;
+      const o = song(s).reduce((a, b) => (b.cho < a.cho ? b : a)), tru = o.cho; for (const x of song(s)) x.cho -= tru;
+      s.luot = o.id; s.lan++; o.di = quangDi(o); o.no = Math.min(100, o.no + 12 * (D.BAN[o.ban]?.no || 1));
+      const b = D.BAN[o.ban]; if (b?.hoi && o.hp < o.max) hoi(o, b.hoi, kb, t);
+      const q = D.QUAI[o.quai]?.trum;
+      if (o.lua > 0) { o.lua--; mau(s, null, o, q ? 60 : 45, kb, t, "lua"); } if (o.doc > 0) { o.doc--; mau(s, null, o, q ? 70 : o.max * 0.055, kb, t, "doc"); }
+      if (o.hp > 0) return kb; // chết vì cháy hay độc thì tìm người kế
+    }
+    return kb;
+  }
+  function xetThang(s, dat, kb, t) {
+    const a = song(s, 0).length, b = song(s, 1).length; if (a && b) return false;
+    if (a && s.che === "phieu" && s.dot < D.CHANG[s.chang].dot.length - 1) { s.dot++; for (const o of song(s, 0)) hoi(o, o.max * 0.3, kb, t); kb.push({ t, k: "dot", v: s.dot }); raDot(s, dat, kb, t + 40); return false; }
+    s.win = a ? 0 : b ? 1 : 2; s.luot = -1; s.lan++; return true;
+  }
+  function hoi(o, v, kb, t) { v = Math.min(o.max - o.hp, Math.round(v)); if (v <= 0 || o.hp <= 0) return; o.hp += v; kb.push({ t, k: "hoi", i: o.id, v, hp: o.hp }); }
+  function mau(s, tu, o, v, kb, t, loai = "") {
+    if (o.hp <= 0) return 0; if (o.khien && loai !== "lua" && loai !== "doc") { v *= 0.4; o.khien = 0; loai = loai || "khien"; }
+    v = Math.max(1, Math.round(v * (D.BAN[o.ban]?.giap || 1))); const that = Math.min(v, o.hp); o.hp -= that; o.no = Math.min(100, o.no + (v / o.max) * 90 * (D.BAN[o.ban]?.no || 1));
+    if (tu && tu.phe !== o.phe) { tu.no = Math.min(100, tu.no + (v / MAU) * 55 * (D.BAN[tu.ban]?.no || 1)); tu.diem += that; }
+    kb.push({ t, k: "mau", i: o.id, v, hp: o.hp, l: loai }); if (o.hp <= 0) kb.push({ t, k: "chet", i: o.id }); return that;
+  }
+  // Rơi khỏi đáy bản đồ là bị loại. Riêng phiêu lưu: người chơi và trùm được mây đưa lên chỗ gần nhất, mất 1/4 máu.
+  function roiVuc(s, dat, o, kb, t) {
+    if (s.che === "phieu" && (o.phe === 0 || D.QUAI[o.quai]?.trum)) for (let i = 0; i < W; i++) {
+      const x = Math.round(o.x) + (i & 1 ? (i + 1) / 2 : -i / 2) * 4, y = x < 40 || x > W - 40 ? -1 : matDat(dat, x); if (y < 0 || y > H - 40) continue;
+      o.x = x; o.y = y; kb.push({ t: t + 30, k: "toi", i: o.id, x, y, may: 1 }); mau(s, null, o, o.max / 4, kb, t + 32); return;
+    }
+    o.hp = 0; kb.push({ t: t + 30, k: "chet", i: o.id, vuc: 1 });
+  }
+  // Hết chỗ đứng thì rơi.
+  function roi(s, dat, kb, t) {
+    for (const o of song(s)) { if (o.bay || co(dat, o.x, o.y)) continue; const y0 = o.y, y = chan(dat, o.x, o.y); if (y === y0) continue; o.y = y; kb.push({ t, k: "roi", i: o.id, x: Math.round(o.x), y0, y }); if (y >= H) roiVuc(s, dat, o, kb, t); }
+  }
+  // Đi bộ một bước 2 điểm ảnh. Dốc quá 8 điểm thì không leo được.
+  function buocDi(dat, o, h, roi = false) {
+    const x = o.x + h * 2; o.huong = h; if (x < 16 || x > W - 16 || o.di <= 0) return false; let y = o.y; if (co(dat, x, y - 9)) return false;
+    for (let k = 8; k >= 0; k--) if (co(dat, x, y - k)) { y -= k; break; } if (!co(dat, x, y)) y = chan(dat, x, y); if (y >= H && !roi) return false; // tự đi thì không bước xuống vực, chỉ bị đẩy mới rơi
+    o.x = x; o.di -= 2; o.y = y; return true;
+  }
+
+  // ---------- Đường đạn ----------
+  const tocDau = (vk, luc) => (NHANH * (vk.toc || 1) * kep(luc, 5, 100)) / 100;
+  const nong = (o) => { const a = o.goc * RAD, d = o.R + 12; return [o.x + o.huong * Math.cos(a) * d, o.y - o.R * 1.1 - Math.sin(a) * d]; }; // đầu nòng
+  const giua = (o) => o.y - (o.bay ? 0 : o.R); // tâm thân
+  function trung(s, x, y, phe) { for (const o of s.ng) if (o.hp > 0 && o.phe !== phe && (x - o.x) ** 2 + (y - giua(o)) ** 2 < (o.R + 5) ** 2) return o; return null; }
+  function buocDan(s, d) { // một nhịp bay (chưa xét va chạm)
+    d.vx += s.gio * GIO * d.gio; d.vy += TRONG;
+    if (d.duoi && d.vy > 0) { let g = null, xa = 520 + d.duoi * 160; for (const o of s.ng) if (o.hp > 0 && o.phe !== d.phe) { const k = Math.hypot(o.x - d.x, giua(o) - d.y); if (k < xa && giua(o) > d.y - 60) { xa = k; g = o; } } if (g) d.vx += kep((g.x - d.x) * 0.02 - d.vx * 0.12, -0.3, 0.3) * d.duoi; }
+  }
+  // Thử một phát đơn giản để ngắm: trả về nơi chạm và các điểm trên đường đi.
+  function thu(s, dat, o, vk, goc, luc, { gio = true, diem = false, max = 420 } = {}) {
+    const g0 = o.goc; o.goc = goc; const [x, y] = nong(o); o.goc = g0; const v = tocDau(vk, luc), a = goc * RAD, d = { x, y, vx: o.huong * Math.cos(a) * v, vy: -Math.sin(a) * v, gio: gio ? vk.gio ?? 1 : 0, duoi: vk.duoi || 0, phe: o.phe }, ds = [];
+    let khoan = vk.khoan || 0;
+    for (let t = 0; t < max; t++) {
+      buocDan(s, d); const n = Math.ceil(Math.hypot(d.vx, d.vy) / 7);
+      for (let k = 0; k < n; k++) { d.x += d.vx / n; d.y += d.vy / n; const q = trung(s, d.x, d.y, o.phe); if (q) return { x: d.x, y: d.y, q, t, ds }; if (co(dat, d.x, d.y)) { if (khoan > 0) { khoan -= Math.hypot(d.vx, d.vy) / n; continue; } return { x: d.x, y: d.y, q: null, t, ds }; } }
+      if (diem && t % 3 === 0) ds.push([d.x, d.y]); if (d.y > H + 40 || d.x < -300 || d.x > W + 300) return { x: d.x, y: d.y, q: null, t, ds, ra: 1 };
+    }
+    return { x: d.x, y: d.y, q: null, t: max, ds, ra: 1 };
+  }
+
+  const locDo = (o, dung) => { let con = nangLuong(o); return [...new Set(Array.isArray(dung) ? dung : [])].filter((k) => Object.hasOwn(D.DO, k) && (con -= D.DO[k].gia) >= 0); };
+  // Bắn: lệnh { goc, luc, vk, pow, dung }. Đổi thẳng vào s và dat, trả về kịch bản.
+  function ban(s, dat, lenh) {
+    const o = nguoiDi(s); if (!o || s.win !== null) return null;
+    const kb = [], dung = locDo(o, lenh.dung), cua = (k) => dung.includes(k); if (Object.hasOwn(D.SUNG, lenh.vk) && !o.quai) o.vk = lenh.vk;
+    const goc = D.SUNG[o.vk], pow = !!lenh.pow && o.no >= 100, vk = pow ? { ...goc, ...goc.pow, ten: goc.pow.ten } : { ...goc }, q = D.QUAI[o.quai];
+    o.goc = kep(Number(lenh.goc) || 0, goc.goc[0], goc.goc[1]); const luc = kep(Number(lenh.luc) || 0, 5, 100); if (pow) o.no = 0;
+    if (lenh.huong === 1 || lenh.huong === -1) o.huong = lenh.huong;
+    kb.push({ t: 0, k: "toi", i: o.id, x: Math.round(o.x), y: Math.round(o.y), h: o.huong }); // máy khác chưa thấy các bước vừa đi
+    if (cua("hoi")) hoi(o, 260, kb, 0); if (cua("hoidoi")) for (const x of song(s, o.phe)) hoi(x, 160, kb, 0); if (cua("khien")) { o.khien = 1; kb.push({ t: 0, k: "khien", i: o.id }); }
+    if (cua("langgio")) { s.gio = 0; kb.push({ t: 0, k: "gio", v: 0 }); } if (cua("hosau")) vk.ho *= 1.6; if (cua("tim")) vk.duoi = Math.max(vk.duoi || 0, 1.5);
+    const bay = cua("bay"); if (bay) Object.assign(vk, { n: 1, lien: 1, nay: 0, phan: 0, khoan: 0, manh: 0, mua: 0, duoi: 0 });
+    const luot = bay ? 1 : cua("ba") ? 3 : cua("doi") ? 2 : 1, he = [1, 1, 0.65, 0.5][luot] * (1 + (cua("manh") ? 0.3 : 0) + (cua("manh2") ? 0.5 : 0)) * (D.BAN[o.ban]?.st || 1) * (q ? q.st * s.nhe : 1);
+    let t0 = dung.length ? 24 : 0; if (dung.length) kb.push({ t: 0, k: "do", i: o.id, ds: dung }); if (pow) { kb.push({ t: t0, k: "pow", i: o.id, ten: vk.ten }); t0 += 55; }
+    const dan = [], lien = vk.lien || 1, n = vk.n || 1;
+    for (let l = 0; l < luot; l++) for (let j = 0; j < lien; j++) for (let i = 0; i < n; i++) dan.push({ tre: t0 + l * (lien * 13 + 30) + j * 13, g: o.goc + (i - (n - 1) / 2) * (vk.lech || 0), luc, moi: i === 0 });
+    chay(s, dat, o, vk, dan, he, kb, bay);
+    const het = kb.reduce((a, e) => Math.max(a, e.t + (e.p ? (e.p.length / 2) * 3 : 0)), 0) + 34; s.vong++;
+    o.cho += (bay ? 300 : 500 + dung.reduce((a, k) => a + D.DO[k].gia, 0) * 0.9 + (pow ? 90 : 0)) * (D.BAN[o.ban]?.nhanh || 1) * (q?.trum ? 0.72 : 1); doiGio(s);
+    chonLuot(s, dat, kb, het); return kb;
+  }
+  // Cho cả loạt đạn bay cùng lúc theo nhịp, nổ thì khoét đất và trừ máu ngay để viên sau bay qua hố.
+  function chay(s, dat, o, vk, dan, he, kb, bay) {
+    const phe = o.phe, rn = rung(s.hat * 13 + s.lan * 7919), song_ = [];
+    const tha = (t, x, y, vx, vy, them = {}) => { const e = { t, k: "dan", h: vk.dan, to: them.to || vk.to || 1, p: [Math.round(x), Math.round(y)] }; kb.push(e); song_.push({ t0: t, x, y, vx, vy, gio: vk.gio ?? 1, duoi: vk.duoi || 0, phe, nay: vk.nay || 0, khoan: vk.khoan || 0, phan: vk.phan || 0, manh: vk.manh || 0, st: vk.st, r: vk.r, ho: vk.ho, e, dn: 0, ...them }); };
+    const no = (d, t) => {
+      if (bay) { o.x = kep(d.x, 20, W - 20); o.y = d.y; for (let k = 0; k < 90 && co(dat, o.x, o.y); k++) o.y--; o.y += 1; kb.push({ t, k: "toi", i: o.id, x: Math.round(o.x), y: Math.round(o.y) }); roi(s, dat, kb, t); return; }
+      const st = d.st * he * (1 + d.dn * 0.25); dao(dat, d.x, d.y, d.ho); s.ho.push([Math.round(d.x), Math.round(d.y), Math.round(d.ho)]); kb.push({ t, k: "no", x: Math.round(d.x), y: Math.round(d.y), r: Math.round(d.r), ho: Math.round(d.ho), l: vk.lua ? "lua" : vk.doc ? "doc" : vk.lanh ? "bang" : "" });
+      for (const x of s.ng) {
+        if (x.hp <= 0) continue; const xa = Math.hypot(x.x - d.x, giua(x) - d.y) - x.R; if (xa >= d.r) continue;
+        if (x.phe === phe) { if (vk.hoiDoi) hoi(x, vk.hoiDoi, kb, t); continue; }
+        const chi = rn() < (D.BAN[o.ban]?.chi || 0) ? 1.5 : 1, v = mau(s, o, x, st * chi * (1 - 0.55 * Math.max(0, xa) / d.r), kb, t, chi > 1 ? "chi" : ""); if (vk.hut) hoi(o, v * vk.hut, kb, t); if (x.hp <= 0) continue;
+        if (vk.lua) x.lua = Math.max(x.lua, vk.lua); if (vk.doc) x.doc = Math.max(x.doc, vk.doc); if (vk.lanh && !x.lanhLan) { x.cho += vk.lanh * (D.QUAI[x.quai]?.trum ? 0.4 : 1); x.lanhLan = 1; }
+        if (vk.lua || vk.doc || vk.lanh) kb.push({ t, k: "dinh", i: x.id, l: vk.lua ? "lua" : vk.doc ? "doc" : "bang" });
+        if (vk.day && !x.bay && !D.QUAI[x.quai]?.trum) { const h = Math.sign(x.x - o.x) || 1, x0 = x.x, di = x.di, hg = x.huong; x.di = 999; for (let k = 0; k < vk.day / 2 && buocDi(dat, x, h, true); k++); x.di = di; x.huong = hg; if (x.x !== x0) kb.push({ t: t + 1, k: "toi", i: x.id, x: Math.round(x.x), y: Math.round(x.y), day: 1 }); if (x.y >= H) roiVuc(s, dat, x, kb, t); }
+      }
+      roi(s, dat, kb, t + 1);
+      if (d.manh) for (let i = 0; i < d.manh; i++) { const a = (20 + (140 * (i + 0.5)) / d.manh) * RAD, v = 6.5 + rn() * 3; tha(t, d.x, d.y - 8, Math.cos(a) * v, -Math.sin(a) * v, { to: 0.6, st: d.st * 0.42, r: d.r * 0.72, ho: d.ho * 0.6, manh: 0, nay: 0, mien: 5 }); }
+      if (vk.mua && d.moi) for (let i = 0; i < vk.mua; i++) tha(t + 26 + i * 9, d.x + (i - (vk.mua - 1) / 2) * 42 + (rn() - 0.5) * 24, -260, 0, 8, { to: 0.9, moi: 0, mien: 0 });
+    };
+    for (const d of dan) song_.push({ cho: d });
+    for (let t = 0; t < 1500 && song_.length; t++) for (let i = song_.length - 1; i >= 0; i--) {
+      let d = song_[i];
+      if (d.cho) { if (t < d.cho.tre) continue; const c = d.cho; song_.splice(i, 1); const g0 = o.goc; o.goc = c.g; const [x, y] = nong(o), a = c.g * RAD, v = tocDau(vk, c.luc); o.goc = g0; if (c.moi) kb.push({ t, k: "ban", i: o.id, g: Math.round(o.goc), h: o.huong }); tha(t, x, y, o.huong * Math.cos(a) * v, -Math.sin(a) * v, { moi: c.moi }); if (bay) song_[song_.length - 1].e.h = "bay"; continue; }
+      if (t < d.t0) continue; const vy0 = d.vy; buocDan(s, d); let xong = false; const n = Math.ceil(Math.hypot(d.vx, d.vy) / 7);
+      if (d.phan && vy0 < 0 && d.vy >= 0) { xong = true; for (let k = 0; k < d.phan; k++) tha(t, d.x, d.y, d.vx + (k - (d.phan - 1) / 2) * 1.15, d.vy, { phan: 0, to: 0.8 }); }
+      for (let k = 0; k < n && !xong; k++) {
+        d.x += d.vx / n; d.y += d.vy / n; if (d.mien > 0) { if (k === 0) d.mien--; continue; }
+        const q = bay ? null : trung(s, d.x, d.y, phe); if (q) { no(d, t); xong = true; break; }
+        if (!co(dat, d.x, d.y)) continue;
+        if (d.khoan > 0) { const b = Math.hypot(d.vx, d.vy) / n; d.khoan -= b; if ((d.dao = (d.dao || 0) + b) > 12) { d.dao = 0; dao(dat, d.x, d.y, 11); s.ho.push([Math.round(d.x), Math.round(d.y), 11]); kb.push({ t, k: "khoan", x: Math.round(d.x), y: Math.round(d.y), ho: 11 }); } continue; }
+        if (d.nay > 0) { // nảy theo hướng vuông góc với mặt đất quanh điểm chạm
+          let nx = 0, ny = 0; for (let j = -5; j <= 5; j++) for (let l = -5; l <= 5; l++) if (co(dat, d.x + l * 2, d.y + j * 2)) { nx -= l; ny -= j; } const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L || 1; if (!nx && !ny) ny = -1;
+          const p = d.vx * nx + d.vy * ny; d.vx = (d.vx - 2 * p * nx) * 0.72; d.vy = (d.vy - 2 * p * ny) * 0.72; if (d.vy > -3.5 && ny < -0.3) d.vy = -3.5; for (let k2 = 0; k2 < 14 && co(dat, d.x, d.y); k2++) { d.x += nx * 2; d.y += ny * 2; }
+          d.nay--; d.dn++; if (vk.noMoiNay) no({ ...d, manh: 0, moi: 0 }, t); else kb.push({ t, k: "nay", x: Math.round(d.x), y: Math.round(d.y) }); break;
+        }
+        no(d, t); xong = true;
+      }
+      if ((t - d.t0) % 3 === 0 || xong) d.e.p.push(Math.round(d.x), Math.round(d.y));
+      if (!xong && (d.y > H + 40 || d.x < -400 || d.x > W + 400)) { xong = true; if (vk.mua && d.moi) no({ ...d, x: kep(d.x, 60, W - 60), y: H + 300, ho: 0, r: 0 }, t); if (bay) no(d, t); }
+      if (xong) song_.splice(song_.indexOf(d), 1);
+    }
+    for (const x of s.ng) delete x.lanhLan;
+  }
+  // Hết giờ hoặc bỏ lượt.
+  function boLuot(s, dat) { const o = nguoiDi(s); if (!o || s.win !== null) return null; const kb = [{ t: 0, k: "bo", i: o.id }]; o.cho += 380 * (D.BAN[o.ban]?.nhanh || 1); doiGio(s); s.vong++; return chonLuot(s, dat, kb, 20); }
+
+  // Chiêu riêng của trùm.
+  function chieuTrum(s, dat, chieu) {
+    const o = nguoiDi(s), kb = [], [loai, phu] = chieu.split(":"), he = D.QUAI[o.quai].st * s.nhe, rn = rung(s.hat + s.lan * 17); kb.push({ t: 0, k: "pow", i: o.id, ten: { mua: "Mưa đạn", dap: "Dậm đất", hoi: "Hồi sức", goi: "Gọi lính" }[loai] });
+    if (loai === "mua") { const k = song(s, 1 - o.phe), d = k[Math.floor(rn() * k.length)]; for (let i = 0; i < 9; i++) roiDan(s, dat, o, { ...D.SUNG[o.vk], st: 130, r: 58, ho: 40 }, kep(d.x + (i - 4) * 48 + (rn() - 0.5) * 40, 20, W - 20), 60 + i * 10, he, kb); }
+    if (loai === "dap") for (const x of song(s, 1 - o.phe)) { const xa = Math.abs(x.x - o.x); if (!x.bay) mau(s, o, x, Math.max(60, 230 - xa * 0.16) * he, kb, 70); }
+    if (loai === "dap") kb.push({ t: 66, k: "dap", x: Math.round(o.x), y: Math.round(o.y) });
+    if (loai === "hoi") hoi(o, o.max * 0.12, kb, 60);
+    if (loai === "goi") for (let i = 0; i < 2 && song(s, o.phe).length < 5; i++) { const x = them(s, dat, { quai: phu, phe: o.phe }, kep(o.x - 190 + i * 380 - 60, 60, W - 60)); kb.push({ t: 60, k: "ra", o: { ...x } }); }
+    const het = kb.reduce((a, e) => Math.max(a, e.t + (e.p ? (e.p.length / 2) * 3 : 0)), 0) + 40; s.vong++; o.cho += 420; doiGio(s); return chonLuot(s, dat, kb, het);
+  }
+  function roiDan(s, dat, o, vk, x0, t0, he, kb) { // một viên rơi thẳng từ trời
+    let y = -200, vy = 8, t = t0, q = null; const e = { t, k: "dan", h: vk.dan, to: 1.1, p: [Math.round(x0), y] }; kb.push(e);
+    for (; t < t0 + 200 && y < H + 30; t++) { vy += TRONG; let xong = false; for (let k = 0; k < 4 && !xong; k++) { y += vy / 4; q = trung(s, x0, y, o.phe); xong = !!q || co(dat, x0, y); } if ((t - t0) % 3 === 0 || xong) e.p.push(Math.round(x0), Math.round(y)); if (xong) break; }
+    if (y >= H) return; dao(dat, x0, y, vk.ho); s.ho.push([Math.round(x0), Math.round(y), vk.ho]); kb.push({ t, k: "no", x: Math.round(x0), y: Math.round(y), r: vk.r, ho: vk.ho, l: vk.lua ? "lua" : "" });
+    for (const x of song(s, 1 - o.phe)) { const xa = Math.hypot(x.x - x0, giua(x) - y) - x.R; if (xa < vk.r) mau(s, o, x, vk.st * he * (1 - 0.55 * Math.max(0, xa) / vk.r), kb, t); } roi(s, dat, kb, t + 1);
+  }
+
+  // ---------- Máy ----------
+  // Trả về { di: bước đi (âm là lùi trái), lenh } hoặc { chieu }. muc: de, vua, kho, acmong. rn: hàm ngẫu nhiên.
+  const SAI = { de: [7, 11], vua: [3.4, 5.5], kho: [1.3, 2.2], acmong: [0.25, 0.4] };
+  function tinh(s, dat, o, vk) { // dò góc và lực cho kết quả tốt nhất
+    let nhat = { d: -1e9 }; const dich = song(s, 1 - o.phe), h0 = o.huong;
+    const cham = (r) => { let d = 0; for (const x of dich) { const xa = Math.hypot(x.x - r.x, giua(x) - r.y) - x.R; if (xa < vk.r) { const v = vk.st * (vk.n || 1) ** 0.5 * (vk.lien || 1) * (1 - 0.55 * Math.max(0, xa) / vk.r); d += v + (v >= x.hp ? 400 : 0) + 60 * (1 - x.hp / x.max); } else d = Math.max(d, -xa / 40); } return r.ra ? d - 60 : d === 0 ? Math.max(...dich.map((x) => -Math.hypot(x.x - r.x, giua(x) - r.y) / 10)) : d; };
+    const xet = (h, g, l) => { if (g < vk.goc[0] || g > vk.goc[1] || l < 8 || l > 100) return; o.huong = h; const r = thu(s, dat, o, vk, g, l), d = cham(r); if (d > nhat.d) nhat = { d, h, g, l }; };
+    for (const h of new Set(dich.map((x) => (x.x >= o.x ? 1 : -1)))) for (let g = vk.goc[0]; g <= vk.goc[1]; g += 6) for (let l = 16; l <= 100; l += 5) xet(h, g, l);
+    const { h, g, l } = nhat; for (let a = -4; a <= 4; a += 2) for (let b = -4; b <= 4; b++) xet(h, g + a, l + b); o.huong = h0; return nhat;
+  }
+  function mayNghi(s, dat, rn = Math.random) {
+    const o = nguoiDi(s), q = D.QUAI[o.quai], muc = SAI[o.may] ? o.may : "vua", gioi = muc === "kho" || muc === "acmong";
+    if (q?.trum && rn() < 0.42) { const c = q.chieu[Math.floor(rn() * q.chieu.length)]; if (!(c === "hoi" && o.hp > o.max * 0.6) && !(c.startsWith("goi") && song(s, o.phe).length > 3)) return { chieu: c }; }
+    let vk = o.vk, k = tinh(s, dat, o, D.SUNG[vk]), di = 0;
+    if (muc === "acmong" && !q) for (let i = 0; i < 3; i++) { const ds = Object.keys(D.SUNG), v = ds[Math.floor(rn() * ds.length)], r = tinh(s, dat, o, D.SUNG[v]); if (r.d > k.d + 25) { k = r; vk = v; } }
+    if (k.d <= 0 && !o.bay) { // không bắn tới ai: đi thử vài bước rồi dò lại
+      for (const h of rn() < 0.5 ? [1, -1] : [-1, 1]) { const b = { ...o }; let n = 0; while (n < 45 && buocDi(dat, b, h)) n++; if (n < 10) continue; const giu = [o.x, o.y]; o.x = b.x; o.y = b.y; const r = tinh(s, dat, o, D.SUNG[vk]); [o.x, o.y] = giu; if (r.d > k.d + 5) { k = r; di = h * n; } }
+    }
+    const [sg, sl] = SAI[muc], lech = () => rn() + rn() + rn() - 1.5, dung = []; let con = nangLuong(o); const mua = (m) => { if (con >= D.DO[m].gia) { con -= D.DO[m].gia; dung.push(m); } };
+    if (!q && (gioi || rn() < 0.45)) { if (o.hp < o.max * 0.4) mua("hoi"); else if (gioi && song(s, o.phe).some((x) => x !== o && x.hp < x.max * 0.35)) mua("hoidoi"); if (k.d > 0) { if (gioi) mua("manh2"); mua(rn() < 0.5 ? "doi" : "manh"); } if (muc === "acmong") mua("khien"); }
+    return { di, lenh: { vk, huong: k.h, goc: k.g + lech() * sg, luc: k.l + lech() * sl, pow: o.no >= 100 && k.d > 0, dung } };
+  }
+  const ra = { W, H, MAU, dungDat, co, dao, vanMoi, song, nguoiDi, quangDi, nangLuong, chonLuot, buocDi, nong, giua, thu, ban, boLuot, chieuTrum, mayNghi, tinh, locDo, rung };
+  goc.PM = ra; if (typeof module !== "undefined") module.exports = ra;
+})(typeof window === "undefined" ? globalThis : window);

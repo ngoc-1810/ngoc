@@ -1,0 +1,44 @@
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const PM = require("./luat.js"), D = require("./du-lieu.js");
+const nguoi = (phe, vk = "tao", them = {}) => ({ phe, vk, ban: "", nv: "mini_male_a", ...them });
+const van = (them = {}) => PM.vanMoi({ map: "doi", hat: 3, ds: [nguoi(0), nguoi(1)], ...them });
+const di = (s, dat, m) => { const o = PM.nguoiDi(s); for (let i = 0; i < Math.abs(m.di || 0); i++) PM.buocDi(dat, o, Math.sign(m.di)); return m.chieu ? PM.chieuTrum(s, dat, m.chieu) : PM.ban(s, dat, m.lenh); };
+
+test("dữ liệu: hình nào khai cũng có tệp, chặng nào cũng có trùm", () => {
+  const co = (f) => fs.existsSync(path.join(__dirname, f));
+  for (const n of D.NHAN_VAT) assert.ok(co(`anh/${n}.webp`), n); for (const q of Object.values(D.QUAI)) { assert.ok(co(`anh/${q.mo}.webp`), q.mo); assert.ok(D.SUNG[q.vk]); for (const c of q.chieu || []) if (c.startsWith("goi:")) assert.ok(D.QUAI[c.slice(4)], c); }
+  for (const b of Object.keys(D.BAN)) assert.ok(co(`../linh-thu/anh/${b}.webp`), b);
+  for (const c of D.CHANG) { assert.ok(D.BAN_DO[c.map]); assert.ok(c.dot.flat().every((q) => D.QUAI[q])); assert.ok(c.dot.at(-1).some((q) => D.QUAI[q].trum)); }
+});
+test("bản đồ nào cũng có chỗ đứng cho 8 người, cùng hạt thì ra cùng một bản đồ", () => {
+  for (const map of Object.keys(D.BAN_DO)) for (const hat of [1, 77, 4242]) { const { s, dat } = PM.vanMoi({ map, hat, ds: [0, 0, 0, 0, 1, 1, 1, 1].map((p) => nguoi(p)) }); for (const o of s.ng) assert.ok(o.y < PM.H && PM.co(dat, o.x, o.y) && !PM.co(dat, o.x, o.y - 40), `${map} ${hat} ${o.x},${o.y}`); assert.deepEqual(PM.dungDat(map, hat), dat); }
+});
+test("bắn trúng thì trừ máu, khoét đất, nổ có trong kịch bản; máy khách dựng lại được đất từ danh sách hố", () => {
+  const { s, dat } = van(), rn = PM.rung(4); for (const o of s.ng) o.may = "acmong"; let mat = 0;
+  for (let i = 0; i < 6 && s.win === null; i++) { const kb = di(s, dat, PM.mayNghi(s, dat, rn)); assert.ok(kb.some((e) => e.k === "dan" || e.k === "hoi")); mat += kb.filter((e) => e.k === "mau").length; assert.ok(JSON.stringify({ kb, s }).length < 60000); }
+  assert.ok(mat > 2); const lai = PM.dungDat(s.map, s.hat); for (const [x, y, r] of s.ho) PM.dao(lai, x, y, r); let lech = 0; for (let i = 0; i < lai.length; i++) lech += lai[i] !== dat[i]; assert.ok(lech < 1500, `lệch ${lech} điểm`);
+});
+test("đồ dùng: quá năng lượng thì bỏ bớt, món lạ thì bỏ; dùng nhiều đồ thì lâu tới lượt", () => {
+  const { s } = van(), o = PM.nguoiDi(s); assert.deepEqual(PM.locDo(o, ["manh2", "doi", "ba", "x", "doi"]), ["manh2", "doi"]); assert.deepEqual(PM.locDo(o, "abc"), []);
+  const cho = (dung) => { const v = van(), a = PM.nguoiDi(v.s); a.cho = 0; const truoc = v.s.ng.find((x) => x !== a); truoc.cho = 5000; PM.ban(v.s, v.dat, { goc: 45, luc: 20, dung }); return 5000 - truoc.cho; }; assert.ok(cho(["doi", "manh2"]) > cho([]) + 100);
+});
+test("lệnh bậy từ máy khách không làm hỏng ván", () => {
+  for (const l of [{}, { goc: "x", luc: NaN }, { goc: 1e9, luc: -5, dung: { length: 9 }, vk: "__proto__", huong: 7, pow: 1 }]) { const { s, dat } = van(); PM.ban(s, dat, l); for (const o of s.ng) assert.ok(Number.isFinite(o.x + o.y + o.hp + o.cho)); }
+});
+test("hố sâu dưới chân thì rơi khỏi bản đồ và thua", () => {
+  const { s, dat } = van(), a = PM.nguoiDi(s), b = s.ng.find((o) => o !== a); for (let y = 0; y < PM.H; y += 40) PM.dao(dat, b.x, y, 60); const kb = PM.ban(s, dat, { goc: 80, luc: 30, dung: [] }); assert.ok(kb.some((e) => e.k === "chet" && e.vuc && e.i === b.id)); assert.equal(s.win, a.phe);
+});
+test("phiêu lưu: rơi vực thì được mây đưa lên, mất 1/4 máu; quái thường thì bị loại", () => {
+  const { s, dat } = PM.vanMoi({ che: "phieu", chang: 0, map: "doi", hat: 3, ds: [nguoi(0), nguoi(0)] }), a = s.ng[0], q = s.ng.find((o) => o.quai), ho = [a.x, q.x]; for (const x of ho) for (let y = 0; y < PM.H; y += 30) PM.dao(dat, x, y, 40);
+  s.luot = s.ng[1].id; const kb = PM.ban(s, dat, { goc: 89, luc: 5, dung: [] }); assert.ok(kb.some((e) => e.k === "toi" && e.may && e.i === a.id)); assert.ok(a.hp > 0 && a.hp <= a.max * 0.76 && PM.co(dat, a.x, a.y)); assert.equal(q.hp, 0);
+});
+test("đi bộ: không leo vách, không tự bước xuống vực, hết sức thì đứng", () => {
+  const { s, dat } = van({ map: "dao" }), o = PM.nguoiDi(s); let n = 0; while (PM.buocDi(dat, o, -1)) n++; assert.ok(o.y < PM.H); o.di = 9999; while (PM.buocDi(dat, o, -1)); assert.ok(o.y < PM.H && n <= 65);
+});
+test("súng nào, tuyệt chiêu nào, chiêu trùm nào cũng chạy hết ván không lỗi", () => {
+  for (const vk of Object.keys(D.SUNG)) for (const pow of [false, true]) { const { s, dat } = van({ hat: 9 }), o = PM.nguoiDi(s); o.vk = vk; o.no = 100; const kb = PM.ban(s, dat, { goc: 45, luc: 62, pow, dung: ["ba"] }); assert.ok(kb.filter((e) => e.k === "dan").length >= 3, vk); assert.ok(kb.every((e) => Number.isFinite(e.t)), vk); }
+  for (const [k, q] of Object.entries(D.QUAI)) for (const c of q.chieu || []) { const { s, dat } = PM.vanMoi({ che: "phieu", chang: D.CHANG.findIndex((x) => x.dot[2].includes(k)), map: "doi", hat: 5, ds: [nguoi(0)] }); const o = s.ng[1]; Object.assign(o, { quai: k, R: q.R }); s.luot = o.id; assert.ok(PM.chieuTrum(s, dat, c).length > 0, `${k} ${c}`); }
+});
+test("phiêu lưu: hạ hết đợt thì ra đợt sau, đợt cuối xong là thắng", () => {
+  const { s, dat } = PM.vanMoi({ che: "phieu", chang: 0, map: "doi", hat: 2, ds: [nguoi(0)] }); for (let d = 0; d < 3; d++) { assert.equal(s.dot, d); assert.equal(s.win, null); for (const o of PM.song(s, 1)) o.hp = 0; s.luot = s.ng[0].id; PM.boLuot(s, dat); } assert.equal(s.win, 0);
+});

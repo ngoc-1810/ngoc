@@ -5,6 +5,26 @@ themMuc({
   moTa: "Tất cả game đều có thể chơi ngay trên trình duyệt.",
 }, [
   {
+    ten: "Pháo Mây",
+    moi: "2026-12-23",
+    nhomGame: "chien-thuat",
+    nhan: "Bắn súng toạ độ · Online",
+    anh: "phao-may.jpg",
+    moTa: "Canh góc, canh gió, giữ lực rồi thả. 18 khẩu súng đồ ăn, mỗi khẩu một tuyệt chiêu, 12 món đồ dùng và 9 bạn đồng hành, tất cả miễn phí. Đất bắn là thủng: đào hố cho đối thủ rơi khỏi bản đồ. Đấu máy từ 1 đấu 1 tới 4 đấu 4, 4 mức máy, 9 bản đồ. Phiêu lưu 8 chặng, mỗi chặng một trùm. Online 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm.",
+    anhThem: ["phao-may-trum.jpg"],
+    cachLam: [
+      "Nút + và − chỉnh góc, hoặc kéo từ nhân vật ra hướng muốn bắn. Máy tính: phím ↑ ↓.",
+      "Xem mũi tên gió ở giữa màn hình: số càng lớn thì đạn bị đẩy càng xa.",
+      "Giữ nút BẮN (hoặc phím cách) cho thanh lực chạy, thả ra là bắn.",
+      "Mỗi lượt có 240 năng lượng để dùng đồ: bắn đôi, bắn ba, tăng sức, khiên, hồi máu, bay. Dùng nhiều đồ thì lâu tới lượt sau.",
+      "Nộ đầy 100% thì bật POW rồi bắn để tung tuyệt chiêu của khẩu súng.",
+      "Chơi cùng bạn: tạo phòng, gửi link mời, chọn đấu đội hoặc cùng đánh trùm.",
+    ],
+    link: {
+      "Trình duyệt": "tro-choi/phao-may/index.html",
+    },
+  },
+  {
     ten: "Linh Thú Phiêu Lưu",
     moi: "2026-12-23",
     nhomGame: "nhap-vai",

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#4fb3f6">
+<title>Pháo Mây</title>
+<meta name="description" content="Pháo Mây: bắn súng toạ độ theo lượt, 18 khẩu súng đồ ăn, 12 món đồ dùng miễn phí, 9 bản đồ khoét được, 8 trùm, chơi cùng bạn tới 8 người ngay trên trình duyệt.">
+<link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sanh.css">
+<link rel="stylesheet" href="../nhap-vai.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="o-dau">
+<canvas id="c"></canvas>
+
+<div id="tran" hidden>
+  <div id="tren-trai"><button id="thoat" class="nut-tron" type="button" aria-label="Thoát trận"></button><button id="noi-mo" class="nut-tron" type="button" aria-label="Nhắn" hidden></button><button id="cai" class="nut-tron" type="button" aria-label="Cài đặt"></button></div>
+  <div id="gio" aria-live="polite"><div id="gio-so"><i></i><b>0</b></div><div id="dong-ho">25</div></div>
+  <ol id="hang-luot" aria-label="Thứ tự lượt"></ol>
+  <div id="bang-ron" aria-live="assertive"></div>
+  <div id="duoi" hidden>
+    <div id="do-bang" role="group" aria-label="Đồ dùng"></div>
+    <div class="hang-nut">
+      <div class="cum"><button id="trai" class="phim" type="button" aria-label="Đi trái"></button><button id="phai" class="phim" type="button" aria-label="Đi phải"></button></div>
+      <div class="cum goc"><button id="goc-xuong" class="phim nho" type="button" aria-label="Hạ nòng">−</button><output id="goc-so">45°</output><button id="goc-len" class="phim nho" type="button" aria-label="Nâng nòng">+</button></div>
+      <div class="cum"><button id="doi-sung" class="phim vuong" type="button" aria-label="Đổi súng"></button><button id="mo-do" class="phim vuong" type="button" aria-label="Đồ dùng"></button><button id="pow" class="phim vuong" type="button" aria-label="Tuyệt chiêu"><i></i><b>POW</b></button></div>
+      <button id="ban" type="button">BẮN<small>giữ rồi thả</small></button>
+    </div>
+    <div id="luc" aria-label="Lực bắn"><i></i><u hidden></u><span>25</span><span>50</span><span>75</span></div>
+    <div id="di-con"><i></i></div>
+  </div>
+</div>
+
+<div id="nv-bao" aria-live="polite"></div>
+<div id="nv-thoai" class="lop" hidden></div>
+<dialog id="nv-bang" aria-labelledby="nv-bang-ten"><header><h2 id="nv-bang-ten"></h2><nav></nav><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div class="s-than"></div></dialog>
+<div id="nv-man"></div>
+
+<div id="dau" class="lop">
+  <h1>Pháo Mây<small>Canh góc, canh gió, giữ lực rồi thả. Mọi súng và đồ đều miễn phí.</small></h1>
+  <button id="toi" type="button" aria-label="Đổi trang bị"></button>
+  <button id="nut-dau" class="chinh" type="button">Đấu với máy</button>
+  <button id="nut-phieu" class="chinh xanh" type="button">Phiêu lưu đánh trùm</button>
+  <div class="hang"><button id="mo-mang" class="phu" type="button">Chơi cùng bạn</button><button id="nut-cach" class="phu" type="button">Cách chơi</button><a class="phu" href="../../index.html#game">Trang chủ</a></div>
+</div>
+
+<dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
+  <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="s-than">
+    <p id="nv-phong">Tạo phòng rồi gửi link mời, tối đa 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm.</p>
+    <div class="online">
+      <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
+      <button id="tao" class="chinh" type="button">Tạo phòng</button>
+      <div class="hang"><input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng"><button id="vao-phong" type="button">Vào phòng</button></div>
+      <div id="trong-phong" hidden></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="../bieu-tuong.js"></script>
+<script src="../nhac.js"></script>
+<script src="../may-chu-phong.js"></script>
+<script src="../phong.js"></script>
+<script src="../nhap-vai.js"></script>
+<script src="du-lieu.js"></script>
+<script src="luat.js"></script>
+<script src="ve.js"></script>
+<script src="game.js"></script>
+<script src="../../giao-dien/app.js" data-them="anh/armored_bee.webp anh/bat.webp anh/blob_yeti.webp anh/crab.webp anh/demon.webp anh/do.webp anh/dragon.webp anh/goblin.webp anh/imp.webp anh/mech_heavy.webp anh/mini_female_a.webp anh/mini_female_b.webp anh/mini_female_c.webp anh/mini_female_d.webp anh/mini_female_e.webp anh/mini_female_f.webp anh/mini_male_a.webp anh/mini_male_b.webp anh/mini_male_c.webp anh/mini_male_d.webp anh/mini_male_e.webp anh/mini_male_f.webp anh/mushroom_king.webp anh/pirate.webp anh/robot_gunner.webp anh/skeleton.webp anh/slime_green.webp anh/slime_horned.webp anh/slime_spiky.webp anh/trex.webp anh/yeti.webp ../linh-thu/anh/longcon.webp ../linh-thu/anh/meodien.webp ../linh-thu/anh/cunvang.webp ../linh-thu/anh/onggiap.webp ../linh-thu/anh/robobay.webp ../linh-thu/anh/echphihanh.webp ../linh-thu/anh/chimgio.webp ../linh-thu/anh/giotnuoc.webp ../linh-thu/anh/matroi.webp"></script>
+</body>
+</html>
