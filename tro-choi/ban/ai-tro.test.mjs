@@ -29,7 +29,7 @@ test("caro: thấy trước bẫy tam mở, đỡ tam mở, nghĩ xong không l�
   const s = caro([o(7, 5), o(7, 6), o(5, 7), o(6, 7)], [o(0, 0), o(0, 14), o(14, 0), o(14, 14)]), truoc = s.cells.join(), r = caroAI(s, 3000, 8);
   assert.ok(r.score > 9e5, JSON.stringify(r)); assert.equal(s.cells.join(), truoc);
   const t = caroAI(caro([o(7, 5), o(7, 6), o(7, 7)], [o(3, 3), o(11, 11)], 1), 800, 6).i; assert.ok([o(7, 3), o(7, 4), o(7, 8), o(7, 9)].includes(t), "đỡ ở " + t);
-  for (const co of ["15", "10"]) { const v = start("caro", 2, null, { co, chan: "1" }); for (let k = 0; k < 40 && v.win === null; k++) { const L = moves(v), i = L.findIndex((m) => m[0] === caroAI(v, 30, 4).i); assert.ok(i >= 0, "nước sai luật"); play(v, L[k % 3 ? i : bot(L, "easy")]); } }
+  for (const co of ["15", "10"]) { const v = start("caro", 2, null, { co, chan: "1" }); for (let k = 0; k < 40 && v.win === null; k++) { const L = moves(v), nuoc = caroAI(v, 30, 4).i, i = L.findIndex((m) => m[0] === nuoc); assert.ok(i >= 0, "nước sai luật"); play(v, L[k % 3 ? i : bot(L, "easy")]); } }
 });
 test("cờ thú: máy sinh nước đúng như luật chơi", () => {
   const s = start("thu"); for (let k = 0; k < 400; k++) {

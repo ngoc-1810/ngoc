@@ -65,6 +65,7 @@ Sửa code
 - Đừng dùng `setTimeout` để kết thúc ván: người chơi bỏ ván rồi vào ván mới là nó nổ sang ván mới. Xét trong hàm chạy mỗi bước, theo giờ của ván.
 - Tin trong phòng Loạn chiến, Chiến sĩ gửi lúc một bên mất mạng là mất luôn, máy chủ không giữ hộ. Tin nào chỉ gửi một lần (kết quả, trúng đạn) thì phải gửi lại khi nhận tin `ve`.
 - Máy mới phải chạy `npm run build` trước `npm test`, nếu không `loan-chien.test.mjs` hỏng vì thiếu gói `ws`.
+- Trong test, gọi máy (`caroAI`, `thuAI`…) một lần rồi mới so. Đặt trong `findIndex` là máy nghĩ lại cho từng ô, máy chậm như GitHub mỗi lần ra một nước khác nên test lúc đạt lúc hỏng.
 - Sửa JS của Cổ Chiến hoặc file dùng chung thì chạy `node tro-choi/co-chien/tao-ban-offline.mjs`, nếu không `npm run check:offline` sẽ hỏng.
 - Thêm file vào `tro-choi/ban/` thì thêm tên vào danh sách trong `may-chu-co-chien/server.js`.
 - Thêm trò thì sửa số lượng ở `catalogue.test.mjs:11`. Thêm file test thì ghi tên vào `scripts.test` của `package.json`.
