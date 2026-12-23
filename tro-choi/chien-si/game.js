@@ -1057,7 +1057,6 @@
     t.g.scale.y = 0.5; t.g.rotation.z = 0.05;
     t.fireT = 40;
     say("Đã phá " + t.name + "!");
-    if (isHost() && mission === "pha" && targets.every((x) => !x.alive)) setTimeout(() => end(true), 1800);
   }
 
   // ---------- Tương tác (phím E): leo tháp, kéo xác, cởi trói, lấy tài liệu ----------
@@ -1156,6 +1155,7 @@
         if (d > 2.2) { walk(pow, l.pos, Math.min(6.5, d * 1.4), dt); pow.move = l.move === "dung" ? "di" : l.move; }
       }
     }
+    if (mission === "pha" && targets.every((t) => !t.alive && t.fireT < 38.2)) return end(true); // cháy đủ 1,8 giây (fireT đếm từ 40) mới báo thắng
     if (objDone()) {
       if (Math.random() < dt * 5) puff(EXIT.clone().add(V(0, 1, 0)), 1.6, 0x4fd06a, 3, 5); // khói xanh ở điểm rút
       const at = (p) => Math.hypot(p.x - EXIT.x, p.z - EXIT.z) < 12;
