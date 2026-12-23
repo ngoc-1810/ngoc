@@ -1,0 +1,61 @@
+# Trạng thái
+
+23/12/2026, 10:20 giờ Việt Nam. Toàn bộ code đã ở git và đã chạy trên https://ngoct1810.dpdns.org. Bản game mới nhất là commit `9c8ae5a` (thêm Cờ úp), `npm test` đạt hết, không có việc nào đang làm dở.
+
+# Đã xong
+
+| Việc | Commit | Bằng chứng |
+|---|---|---|
+| Bàn chơi: thêm Cờ úp, đấu máy 4 mức và phòng online giấu mặt quân | `9c8ae5a` | `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs`, `may-chu-co-chien/tables.mjs` |
+| Loạn chiến: chế độ Hỗn chiến, sảnh phòng hiện hai phe và nút Đổi phe | `d83e296` | `tro-choi/loan-chien/game.js`, `tro-choi/loan-chien/sim.test.cjs`, `tro-choi/mic.test.cjs` |
+| Sảnh phòng online hết chồng nút trên màn thấp; phòng Đua xe thấy 8/10 người | `d83e296` | `tro-choi/sanh.css`, `tro-choi/dua-xe/phong.css`, `tro-choi/co-chien/style.css` |
+| Chiến sĩ: Đấu súng 2 phe, đổi súng lúc chờ vào lại | `2d6b1d4`, `39c7fe5` | `tro-choi/chien-si/game.js`, `tro-choi/chien-si/sim.test.cjs` |
+| Cổ Chiến online: ra hiệu, nhắn tin, giữ ghế khi rớt mạng | `4ca4884` | `tro-choi/co-chien/client.js`, `tro-choi/co-chien/rooms.js` |
+| Đua xe online: bảng hạng trực tiếp, rớt mạng vào lại đúng chỗ | `0ea33f2` | `tro-choi/dua-xe/phong.js` |
+| Sâm lốc, Phỏm và phòng online Bàn chơi | `a925dea`, `1020ab4` | `tro-choi/ban/sam-phom.test.mjs`, `may-chu-co-chien/tables.test.mjs` |
+
+Các đợt cũ hơn: xem `git log`.
+
+Chưa kiểm tra:
+- Điện thoại thật. Mọi lần thử chỉ dùng trình duyệt giả lập.
+- Hỗn chiến với phòng đông: mới đánh thử 2 người, phòng 8 người chỉ soát sảnh.
+- Rớt mạng giữa trận Đấu súng: mới thử ở nhiệm vụ thường.
+
+# Bước tiếp theo
+
+Người dùng chưa giao việc mới. Đề xuất của phiên trước, chưa được chốt:
+1. Soát và sửa lỗi các game đang có trước khi thêm trò hay chế độ mới, bắt đầu từ ba mục "Chưa kiểm tra" ở trên.
+2. Cờ tướng chưa xử chiếu dai và lặp thế: chỉ hoà khi đủ 500 lượt đi (`tro-choi/ban/rules.mjs`, hàm `play`). Cờ úp đã có luật này trong `playUp` để tham khảo.
+
+# Chờ tôi quyết định
+
+- Đợt tới làm gì: sửa lỗi, nâng cấp game nào, hay thêm trò mới.
+- Phiên cũ được phép gộp thẳng vào `main` (tức là lên web ngay). Phiên mới có được làm vậy không?
+- File `.md` ở thư mục gốc, kể cả file này, ai cũng mở được trên web. Có cần chặn không?
+- Các script thử bằng trình duyệt nằm ngoài repo và sẽ mất cùng máy của phiên cũ. Có muốn phiên mới viết lại và lưu vào repo không?
+
+# Bẫy đã gặp
+
+Đưa lên web
+- Repo công khai và web phục vụ cả file ở thư mục gốc (`BAT-DAU-O-DAY.md` mở được trên web). Không ghi email, khoá hay thông tin riêng vào repo.
+- Mỗi lần đẩy lên `main`, Cloudflare cập nhật web sau 2–4 phút, còn Render khởi động lại máy chủ phòng nên các phòng đang chơi bị mất.
+- Máy chủ phòng https://ngoc-phong.onrender.com là gói miễn phí, ngủ khi vắng, mất khoảng 1 phút để thức.
+- Render báo đóng WebSocket chậm khoảng 10 giây. Phải gửi tin rời phòng và tự hỏi thăm đường truyền, đừng chỉ chờ sự kiện `close`.
+- Máy tính của người dùng tắt. Họ dặn làm thẳng trên git, đừng tìm cách kết nối máy họ.
+
+Sửa code
+- Sửa JS của Cổ Chiến hoặc file dùng chung thì chạy `node tro-choi/co-chien/tao-ban-offline.mjs`, nếu không `npm run check:offline` sẽ hỏng.
+- Thêm file vào `tro-choi/ban/` thì thêm tên vào danh sách trong `may-chu-co-chien/server.js`.
+- Thêm trò thì sửa số lượng ở `catalogue.test.mjs:11`. Thêm file test thì ghi tên vào `scripts.test` của `package.json`.
+- `#phong-nguoi` có ở cả Đua xe lẫn Loạn chiến. Kiểu của Loạn chiến phải viết `#phong-tin #phong-nguoi`.
+- Cờ úp: `s.that` là mặt thật của quân úp. Máy không được đọc nó, máy chủ phải gửi bàn qua `giauUp`. Không có xin đi lại online vì sẽ lộ quân.
+- Sảnh trên màn cao 360 px rất chật. Thêm nút hay dòng chữ là phải soát chồng chỗ ở 640×360, 740×360 và 844×390.
+- Khách bị hạ trong Chiến sĩ: xét `a.song`, đừng xét `a.hp > 0`, vì chủ phòng đã trừ máu trước.
+
+Thử bằng trình duyệt
+- Game 3D cần `--use-gl=angle --use-angle=swiftshader`, mức đồ hoạ `nhe`, tối đa 2–3 trình duyệt một lúc.
+- Thời gian trong game chậm hơn thời gian thật khi máy yếu. Hẹn giờ mạng dùng `performance.now()`.
+- Chủ phòng Chiến sĩ chặn khách nhảy cóc trên 15 m. Script dời khách đi xa thì phải dời cả bản sao bên chủ phòng.
+- Chọn nút theo chữ thì giới hạn trong `#actions`, vì chữ đó cũng có trong phần luật chơi đang ẩn.
+- Dựng thế cờ tướng, cờ úp thì đừng để hai tướng lộ mặt nhau, nước đi sẽ bị tính là sai luật.
+- Lỗi 403 của `static.cloudflareinsights.com` là do mạng của phiên chặn, không phải lỗi web.
