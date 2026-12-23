@@ -1,11 +1,15 @@
 # Trạng thái
 
-23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `e04bad7`. `npm test` đạt hết.
+23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `90b4ba7`. `npm test` đạt hết.
 
 # Đã xong
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Tập chơi từng bước ngay trong trận đầu với máy: Cổ Chiến 11 bước, Chiến sĩ 6, Loạn chiến 5; tập lại bằng nút trong Cách chơi | `90b4ba7` | `tro-choi/tap-choi.js`, `tro-choi/tap-choi.test.cjs`, đoạn `TapChoi.tao` trong `client.js` và `game.js` |
+| Cài web như app; trò đã mở một lần thì mất mạng vẫn chơi được; iPhone chơi toàn màn hình từ biểu tượng | `90b4ba7` | `sw.js`, `manifest.webmanifest`, `giao-dien/app.js`, `catalogue.test.mjs` |
+| Mở web là đánh thức máy chủ phòng, đỡ chờ khoảng 1 phút lúc vào phòng | `90b4ba7` | `tro-choi/may-chu-phong.js` |
+| Cổ Chiến: mức máy cách nhau rõ hơn. Khó thắng Dễ 17–3, Siêu khó thắng Khó 27–5, Ác mộng chỉ hơn Siêu khó một chút (23–17) | `90b4ba7` | `tro-choi/co-chien/ai.js` |
 | Cổ Chiến: máy biết đổ bộ ở Quần đảo; lên xuống thuyền được dù bờ kín cây | `e04bad7` | `ferry`, `cuts` trong `tro-choi/co-chien/ai.js`; `pier` trong `tro-choi/co-chien/sim.js`; `may-chu-co-chien/tactics.test.mjs` |
 | Chiến sĩ: phá xong mục tiêu rồi bỏ ván thì ván mới không còn tự thắng | `4d1e5cb` | `stepMission` trong `tro-choi/chien-si/game.js` |
 | Cờ vua: lặp thế 3 lần vẫn hoà sau khi lưu ván hoặc đi lại; tính nước nhanh gấp 5 lần | `c128003` | `moves`, `play` trong `tro-choi/ban/rules.mjs`, `tro-choi/ban/co-the.test.mjs` |
@@ -49,6 +53,8 @@ Người dùng chưa giao việc mới. Đề xuất của phiên trước, chư
 - Máy tính của người dùng tắt. Họ dặn làm thẳng trên git, đừng tìm cách kết nối máy họ.
 
 Sửa code
+- `sw.js` ở gốc lo việc mất mạng cho cả web (có mạng thì luôn tải bản mới, nên không phải đổi số phiên bản mỗi lần đẩy). File chỉ tải lúc vào trận phải khai ở `data-them` của thẻ `giao-dien/app.js`, nếu không lúc mất mạng sẽ thiếu. `tro-choi/ban/sw-coi.js` phải giữ lại cho máy đã đăng ký bản cũ.
+- Đổi luật hay nút của game thì soát lại các bước Tập chơi của game đó. Cách thử: script chỉ chạm vào giữa khung vàng `#tap-chi`, kẹt ở đâu là chỉ dẫn sai ở đó.
 - Sửa máy Cổ Chiến thì cho máy mới đấu máy cũ, đổi bên từng ván, trên đủ 4 loại bản đồ. Trận kẹt thường do dân số đầy 50 (quân nằm mãi trong hàng chờ) hoặc nhà tự xây bịt lối đi.
 - Đừng dùng `setTimeout` để kết thúc ván: người chơi bỏ ván rồi vào ván mới là nó nổ sang ván mới. Xét trong hàm chạy mỗi bước, theo giờ của ván.
 - Tin trong phòng Loạn chiến, Chiến sĩ gửi lúc một bên mất mạng là mất luôn, máy chủ không giữ hộ. Tin nào chỉ gửi một lần (kết quả, trúng đạn) thì phải gửi lại khi nhận tin `ve`.
@@ -62,6 +68,8 @@ Sửa code
 - Khách bị hạ trong Chiến sĩ: xét `a.song`, đừng xét `a.hp > 0`, vì chủ phòng đã trừ máu trước.
 
 Thử bằng trình duyệt
+- Mở trình duyệt với `serviceWorkers: 'block'`, trừ khi đang thử phần mất mạng.
+- Giả lập cảm ứng mà cần đổi cỡ màn hình giữa chừng thì chặn `Element.prototype.requestFullscreen` trước, vì game tự bật toàn màn hình.
 - Game 3D cần `--use-gl=angle --use-angle=swiftshader`, mức đồ hoạ `nhe`, tối đa 2–3 trình duyệt một lúc.
 - Thời gian trong game chậm hơn thời gian thật khi máy yếu. Hẹn giờ mạng dùng `performance.now()`.
 - Chủ phòng Chiến sĩ chặn khách nhảy cóc trên 15 m. Script dời khách đi xa thì phải dời cả bản sao bên chủ phòng.
