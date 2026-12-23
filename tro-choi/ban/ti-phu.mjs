@@ -238,7 +238,7 @@ function land(s, p, rand, sum) {
     const pho = s.map === "pho", deck = q.t === "chance" ? (pho ? CHANCE_PHO : CHANCE) : pho ? CHEST_PHO : CHEST, [text, act] = deck[rand(deck.length)];
     s.card = q.n + ": " + text;
     s.note += " · " + text;
-    if (typeof act === "number") s.money[p] += act;
+    if (typeof act === "number") pay(s, p, -act); // qua pay để nợ ngân hàng không bị tính cho chủ nợ cũ
     else if (act === "jail") toJail(s, p);
     else if (act === "back3") { s.pos[p] = (i + 37) % 40; land(s, p, rand, sum); }
     else if (act === "free") s.free[p] = (s.free[p] || 0) + 1;

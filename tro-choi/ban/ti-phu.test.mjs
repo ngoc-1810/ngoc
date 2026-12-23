@@ -157,6 +157,20 @@ test("phá sản: đất về tay chủ nợ, tổng tiền không tự sinh ra"
   assert.equal(s.cam[1], 1);
   assert.equal(s.money[1], 500 + 10 + 30);
 });
+test("phá sản vì thẻ trừ tiền: đất về ngân hàng, không về người mình từng nợ", () => {
+  const s = start("dat", 3);
+  s.money = [10, 500, 500];
+  s.owner[1] = 0; s.no = { 0: 1 }; // lần trước nợ Người 2 nhưng đã trả xong
+  s.pos[0] = 2 - 3 + 40;
+  const r = Math.random; let k = 0;
+  // tung 1 + 2 = 3, dừng ở ô Khí vận (ô 2), rút thẻ thứ hai: trả viện phí 100. Cộng 200 qua Xuất phát rồi trừ, nên hạ sẵn tiền.
+  s.money[0] = -160;
+  Math.random = () => [0, 1.5 / 6, 1.5 / 10][k++ % 3];
+  try { play(s, ["roll"]); } finally { Math.random = r; }
+  assert.match(s.card, /viện phí/);
+  assert.equal(s.out[0], true);
+  assert.deepEqual([s.owner[1], s.money[1]], [-1, 500]);
+});
 test("đấu giá: bỏ mua thì xoay vòng trả giá, người cuối cùng lấy đất, lượt về đúng chỗ", () => {
   const s = start("dat", 3);
   s.pos[0] = 1; s.buy = true;

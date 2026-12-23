@@ -5,11 +5,12 @@
 <style>@view-transition{navigation:auto}html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
 <script>
 // Bật cross-origin isolation qua service worker (cần cho AI VIP cờ tướng). Tải lại trang một lần khi worker vừa cài.
-if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureContext && !sessionStorage.getItem("coi-reload"))
+try { if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureContext && !sessionStorage.getItem("coi-reload"))
   navigator.serviceWorker.register("../../sw.js").then(() => navigator.serviceWorker.ready).then(() => {
     sessionStorage.setItem("coi-reload", "1");
     location.reload();
   }).catch(() => {});
+} catch {} // trình duyệt chặn lưu dữ liệu: khỏi tải lại, cờ tướng tự dùng máy dự phòng
 </script>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("contextmenu",e=>e.preventDefault());document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
   <title>Bàn chơi · Ngọc Trần</title>

@@ -6,6 +6,7 @@
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Soát và dọn cả repo. Máy chủ phòng không sập vì tin hỏng từ người lạ; trình duyệt chặn lưu dữ liệu vẫn mở được mọi trò; sai mã phòng thì báo đúng; máy cờ vẫn nghĩ khi trình duyệt chặn luồng phụ; Cờ tỷ phú phá sản vì thẻ thì đất về ngân hàng; Loạn chiến báo đúng khi chủ phòng hạ địch; Pháo Mây hiện lửa và độc. Xoá khoảng 1,2 MB mô hình không dùng | các commit ngày 23/12/2026 | `may-chu-co-chien/an-toan.test.mjs`, `tro-choi/ban/ti-phu.test.mjs`; bấm loạn đủ 18 trò không văng lỗi |
 | Đua xe: thách bạn bằng link, bạn chạy bên cạnh xe ma của mình (cùng đường, cùng trời) | commit có `goiMa` trong `tro-choi/dua-xe/xe-ma.js` | `tro-choi/thach.test.cjs`, `THACH` trong `tro-choi/dua-xe/su-nghiep.js` |
 | Caro: bộ não mới (bảng thế, bảng nhớ, chuỗi tứ), Cờ thú: tìm nước nhanh hơn, nhìn sâu gần gấp đôi; Caro, Cờ thú, Ô ăn quan có thêm mức Vô đối | `41b7f2d` | `tro-choi/ban/ai-tro.test.mjs`. Caro mới thắng cũ 14–2, Cờ thú 16–2 (cùng thời gian nghĩ) |
 | Trò mới Đông Tây Kỳ Hiệp (đánh theo lượt 3D, đội 5 người): 9 phái, 54 chiêu, 18 món đồ, 9 vùng, truyện 34 bước, 10 phụ bản ba mức, Tháp, Hầm Mộ, tỷ thí; chơi chung phụ bản và tỷ thí trong phòng | `46eb890` | `tro-choi/ky-hiep/ky-hiep.test.cjs`. Phụ bản Thường 12/12, Ác mộng 4–12/12; 9 phái thắng 44–54% |
@@ -67,7 +68,9 @@ Sửa code
 - Máy mới phải chạy `npm run build` trước `npm test`, nếu không `loan-chien.test.mjs` hỏng vì thiếu gói `ws`.
 - Trong test, gọi máy (`caroAI`, `thuAI`…) một lần rồi mới so. Đặt trong `findIndex` là máy nghĩ lại cho từng ô, máy chậm như GitHub mỗi lần ra một nước khác nên test lúc đạt lúc hỏng.
 - Sửa JS của Cổ Chiến hoặc file dùng chung thì chạy `node tro-choi/co-chien/tao-ban-offline.mjs`, nếu không `npm run check:offline` sẽ hỏng.
-- Thêm file vào `tro-choi/ban/` thì thêm tên vào danh sách trong `may-chu-co-chien/server.js`.
+- `giao-dien/app.js` dựng kho tạm khi trình duyệt chặn lưu dữ liệu, nên phải nạp trước mọi file đọc `localStorage`.
+- Mọi hàm nhận tin ở máy chủ phòng phải nằm trong `try/catch`: một tin hỏng của người lạ mà văng lỗi ra ngoài là sập cả máy chủ, mất hết các phòng.
+- Đừng viết `t % 7 === 0` với `t` cộng theo thời gian thật: `t` là số lẻ nên gần như không bao giờ đúng.
 - Thêm trò thì sửa số lượng ở `catalogue.test.mjs:11`. Thêm file test thì ghi tên vào `scripts.test` của `package.json`.
 - `#phong-nguoi` có ở cả Đua xe lẫn Loạn chiến. Kiểu của Loạn chiến phải viết `#phong-tin #phong-nguoi`.
 - Cờ úp: `s.that` là mặt thật của quân úp. Máy không được đọc nó, máy chủ phải gửi bàn qua `giauUp`. Không có xin đi lại online vì sẽ lộ quân.

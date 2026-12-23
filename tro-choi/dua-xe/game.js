@@ -711,7 +711,7 @@ function buocDoiThu(t, dt) {
 }
 
 // ---------- Màn hình ----------
-const so1 = v => v.toFixed(1).replace(".", ","), chuGio = t => `${Math.floor(t / 60)}:${so1(t % 60).padStart(4, "0")}`;
+const so1 = v => v.toFixed(1).replace(".", ","), chuGio = t => { t = Math.round(t * 10) / 10; return `${Math.floor(t / 60)}:${so1(t % 60).padStart(4, "0")}`; }; // làm tròn trước, khỏi ra 0:60,0
 const dat = (id, chu) => { if ($(id).textContent !== chu) $(id).textContent = chu; };
 const cham = matchMedia("(pointer: coarse)");
 let nhacTu = 0, nhacCu = "";

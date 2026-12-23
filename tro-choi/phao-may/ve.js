@@ -8,7 +8,7 @@ window.PMVe = (() => {
 
   function tao(cv) {
     const g = cv.getContext("2d"), dat = document.createElement("canvas"), gd = dat.getContext("2d"); dat.width = W; dat.height = H;
-    let b = D.BAN_DO.doi, ten = "doi", tl = 1, w = 0, h = 0, dpr = 1, t = 0, rungMan = 0; const cam = { x: W / 2, y: 500, dx: W / 2, dy: 500, phong: 1, le: 0 }; // le: phần dưới màn hình bị bảng điều khiển che
+    let b = D.BAN_DO.doi, ten = "doi", tl = 1, w = 0, h = 0, dpr = 1, t = 0, nhipVe = 1, rungMan = 0; const cam = { x: W / 2, y: 500, dx: W / 2, dy: 500, phong: 1, le: 0 }; // le: phần dưới màn hình bị bảng điều khiển che
     const hat = [], chu = [], vong = [], thoiTiet = Array.from({ length: 46 }, () => [Math.random(), Math.random(), 0.4 + Math.random()]);
     const doCo = () => { dpr = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; tl = Math.max(0.4, Math.min(1.15, Math.max(Math.min(w / 900, h / 560), Math.min(w / 640, h / 1300)))) * cam.phong; };
     addEventListener("resize", doCo); doCo();
@@ -76,7 +76,7 @@ window.PMVe = (() => {
       if (v.khien) { g.strokeStyle = "rgb(140 225 255 / .9)"; g.lineWidth = 3; g.fillStyle = "rgb(140 225 255 / .2)"; g.beginPath(); g.arc(0, -o.R * tl, (o.R + 17 + Math.sin(t * 0.1) * 2) * tl, 0, 7); g.fill(); g.stroke(); }
       g.restore(); if (v.hp <= 0) return;
       if (o.ban && !q) { const p = lay(o.ban, thu); if (xong(p)) { const s = 40 * tl, px = X - v.huong * 40 * tl, py = Y - 62 * tl + Math.sin(t * 0.07 + o.id * 2) * 5; g.save(); g.translate(px, py); g.scale(-v.huong, 1); g.drawImage(p, -s / 2, -s / 2, s, s); g.restore(); } }
-      if (v.lua && t % 7 === 0) them({ x: v.x + (Math.random() - 0.5) * o.R * 1.4, y: v.y - Math.random() * o.R * 1.6, vx: 0, vy: -1.2, g: -0.01, s: 5, c: "#ff8b2b", t: 0, d: 24 }); if (v.doc && t % 10 === 0) them({ x: v.x + (Math.random() - 0.5) * o.R * 1.4, y: v.y - Math.random() * o.R * 1.6, vx: 0, vy: -0.7, g: 0, s: 5, c: "#84cc2f", t: 0, d: 30 });
+      if (v.lua && Math.random() < nhipVe / 7) them({ x: v.x + (Math.random() - 0.5) * o.R * 1.4, y: v.y - Math.random() * o.R * 1.6, vx: 0, vy: -1.2, g: -0.01, s: 5, c: "#ff8b2b", t: 0, d: 24 }); if (v.doc && Math.random() < nhipVe / 10) them({ x: v.x + (Math.random() - 0.5) * o.R * 1.4, y: v.y - Math.random() * o.R * 1.6, vx: 0, vy: -0.7, g: 0, s: 5, c: "#84cc2f", t: 0, d: 30 });
       // tên và máu
       const y0 = Y - (q ? q.cao + 14 : 92) * tl - 10, r = Math.max(26, (q?.trum ? 62 : 32) * Math.max(0.75, tl)), ta = o.phe === tt.phe; g.textAlign = "center"; g.font = `700 ${q?.trum ? 14 : 12}px "Be Vietnam Pro", system-ui, sans-serif`; g.lineWidth = 3.5; g.strokeStyle = "rgb(20 18 40 / .8)"; g.strokeText(o.ten, X, y0 - 6); g.fillStyle = o.id === tt.toi ? "#ffe066" : ta ? "#b9f3ff" : "#ffc2b8"; g.fillText(o.ten, X, y0 - 6);
       g.fillStyle = "rgb(20 18 40 / .8)"; g.fillRect(X - r - 2, y0 - 2, r * 2 + 4, 10); g.fillStyle = "#fff"; g.fillRect(X - r, y0, r * 2 * Math.max(0, v.hien / o.max), 6); g.fillStyle = ta ? "#4fd46a" : "#ff5a48"; g.fillRect(X - r, y0, (r * 2 * v.hp) / o.max, 6);
@@ -84,7 +84,7 @@ window.PMVe = (() => {
     }
     // tt: { ng, V (id → hình đang hiện), dan (đạn đang bay), ngam, luot, toi, phe }
     function ve(tt, dt) {
-      const n = Math.min(3, dt * 60); t += n; const giua = (a, z, lo, hi) => (hi - lo < z ? (lo + hi) / 2 : Math.max(lo + z / 2, Math.min(hi - z / 2, a))); const zw = w / tl; cam.le += ((tt.le || 0) - cam.le) * (1 - 0.8 ** n); const zh = (h - cam.le) / tl;
+      const n = (nhipVe = Math.min(3, dt * 60)); t += n; const giua = (a, z, lo, hi) => (hi - lo < z ? (lo + hi) / 2 : Math.max(lo + z / 2, Math.min(hi - z / 2, a))); const zw = w / tl; cam.le += ((tt.le || 0) - cam.le) * (1 - 0.8 ** n); const zh = (h - cam.le) / tl;
       cam.dx = giua(cam.dx, zw, -60, W + 60); cam.dy = Math.max(-420 + zh / 2, Math.min(H + 40 - zh / 2, cam.dy)); const k = 1 - 0.88 ** n; cam.x += (cam.dx - cam.x) * k; cam.y += (cam.dy - cam.y) * k; rungMan *= 0.86 ** n;
       g.setTransform(dpr, 0, 0, dpr, 0, 0); nen(); const cx = cam.x, cy = cam.y; if (rungMan > 0.4) { cam.x += (Math.random() - 0.5) * rungMan; cam.y += (Math.random() - 0.5) * rungMan; }
       for (const k of cay) { const X = sx(k.x - 75); if (X < w && X > -150 * tl) g.drawImage(k.c, X, sy(k.y - 180), 150 * tl, 190 * tl); } g.drawImage(dat, sx(0), sy(0), W * tl, H * tl);

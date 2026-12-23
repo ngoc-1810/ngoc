@@ -809,7 +809,7 @@
   }
   function hitGuard(g, dmg, how, by = P) {
     g.hp -= dmg;
-    if (by === P) { trungs++; hitMark(g.hp <= 0); } else netSend({ t: "hit", to: by.id, k: g.hp <= 0 });
+    if (by === P) { trungs++; hitMark(g.hp <= 0); } else if (!by.L) netSend({ t: "hit", to: by.id, k: g.hp <= 0 });
     phat("trungNguoi", { p: g.pos.clone().setY(g.pos.y + 1.2) });
     puff(g.pos.clone().setY(g.pos.y + 1.2), 0.25, 0x8a1c1c, 0.3);
     if (g.hp <= 0) return killGuard(g, by.may ? `${by.ten}: ${how}` : how, by);

@@ -71,7 +71,7 @@ function lopThuMay(xe){
   return null;
 }
 let mucAm=.8;
-try{mucAm=Number(localStorage.getItem("phoviet.am")??80)/100}catch{}
+try{const a=Number(localStorage.getItem("phoviet.am")??80);if(a>=0&&a<=100)mucAm=a/100}catch{}
 function taoAmThanh() {
   const ac = new (window.AudioContext || window.webkitAudioContext)(), tong = ac.createGain();
   tong.gain.value=.65*mucAm;

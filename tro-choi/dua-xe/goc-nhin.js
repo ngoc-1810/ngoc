@@ -129,7 +129,6 @@ function taoDongHo(T,xe){
       if(k.canhBao)text("⚠",742,90,"700 34px","#ff9154","right");
     } else {
     b.fillStyle="#07111a";b.fillRect(0,0,768,356);
-    b.fillStyle="#07111a";b.fillRect(0,0,768,356);
     b.strokeStyle="#4d6b81";b.lineWidth=2;b.strokeRect(7,7,754,342);
     text(k.trai?"◀":"◁",25,45,"700 29px",k.trai?"#6efe9d":"#637b89");
     text(k.phai?"▶":"▷",742,45,"700 29px",k.phai?"#6efe9d":"#637b89","right");
@@ -242,7 +241,7 @@ function soiGuong(t,ms){
   cam.lookAt(t.x-x*10,y+1.15,t.z-z*10);
   cam.rotateZ(-t.nghieng*.66);
   const tuDong=ve.shadowMap.autoUpdate;
-  const xa=troi.scale.x;
+  const xa=troi.scale.x, coMui=muiTen.visible;
   t.ngoai.visible=false;
   muiTen.visible=false;
   troi.scale.setScalar(.18);
@@ -252,6 +251,6 @@ function soiGuong(t,ms){
   ve.setRenderTarget(null);
   ve.shadowMap.autoUpdate=tuDong;
   troi.scale.setScalar(xa);
-  muiTen.visible=pho.lo.length>0;
+  muiTen.visible=coMui;
   t.ngoai.visible=true;
 }

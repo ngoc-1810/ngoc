@@ -461,7 +461,7 @@
     const who = U[type].ten + " " + TEAM_NAME[team];
     if (killer === myId() && team !== myTeam) { kills++; kkThem(); lienN = now - lienT < 9 ? lienN + 1 : 1; lienT = now; haCuoi = { chu: "Hạ " + U[type].ten, phu: lienN > 1 ? `Liên tiếp ×${lienN}` : "", t: 2.2 }; trungDich(true); phat("ha", { to: 0.8 }); cd.lac(60); say("Bạn hạ " + who + "!"); }
     else if (isBuilding(type)) say(who + " bị phá!");
-    else if (killer > 0 && net) say(mic.ten(killer) + " hạ " + who);
+    else if (killer >= 0 && net) say(mic.ten(killer) + " hạ " + who);
   }
   function meDown() {
     chet++; say("Bạn bị hạ. Chọn lại phương tiện…");

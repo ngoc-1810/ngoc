@@ -29,7 +29,7 @@ async function nhanDon() {
     if (!lo || lo.length < 45 || lo.length > 450) continue;
     const [x, z, r, h] = lo.at(-1), le = Math.max(0, r / 2 - 1.4), { gio, gia } = giaDon(lo.length * 4, GIAO.so);
     GIAO.lo = lo; GIAO.i = 0; GIAO.lechTu = 0;
-    GIAO.don = { ten: HANG[Math.floor(Math.random() * HANG.length)], duong: noi.tenPho(x, z) || "khách", x: x - Math.sin(h) * le, z: z + Math.cos(h) * le, gio, con: gio, gia, te: 0 };
+    GIAO.don = { ten: HANG[Math.floor(Math.random() * HANG.length)], duong: noi.tenPho(x, z)?.replace(/[<>&]/g, "") || "khách", x: x - Math.sin(h) * le, z: z + Math.cos(h) * le, gio, con: gio, gia, te: 0 };
     datMoc(GIAO.don, caoPho(x, z, h)); luaMuiTen = -1; am?.bip(false);
     toi.canhBao = { chu: `Đơn mới: ${GIAO.don.ten} tới ${GIAO.don.duong}, ${nghin(gia)}`, den: performance.now() + 4000 };
     return;
