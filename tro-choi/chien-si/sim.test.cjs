@@ -114,3 +114,25 @@ test("Chiến sĩ: đồng đội máy luôn đứng phía sau người dẫn đ
     for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) assert.ok(Math.hypot(cho[a][0] - cho[b][0], cho[a][1] - cho[b][1]) > 2);
   }
 });
+
+test("Chiến sĩ: đấu súng chia lính máy cho bên thiếu người", () => {
+  assert.deepEqual(S.canBang(1, 0, 1), { phe: 1, so: 3 }); // một mình, mức Thường: ba lính địch
+  assert.deepEqual(S.canBang(0, 2, 0), { phe: 0, so: 3 });
+  assert.equal(S.canBang(8, 0, 2).so, S.DAU.may); // không quá số lính dựng sẵn
+  assert.deepEqual(S.canBang(1, 3, 2), { phe: 0, so: 2 });
+  assert.equal(S.canBang(2, 2, 2).so, 0);
+});
+
+test("Chiến sĩ: đấu súng vào trận xa địch, sát thương theo chỗ trúng và độ xa", () => {
+  for (const [x, z] of S.CHO_RA) {
+    const dich = [{ x: S.BASE.x + x, z: S.BASE.z + z }], r = S.choRa(dich, 0, () => 0.5);
+    assert.ok(Math.hypot(r.x - dich[0].x, r.z - dich[0].z) >= 70);
+  }
+  assert.ok(S.choRa([], 0, () => 0).x < S.BASE.x && S.choRa([], 1, () => 0).x > S.BASE.x);
+  for (const id of [...S.SUNG_CHINH, "pistol"]) {
+    const w = S.WEAPONS[id];
+    assert.ok(w.nguoi > 0, id);
+    assert.ok(S.satThuong(w, "dau", 5) > S.satThuong(w, "than", 5) && S.satThuong(w, "than", 5) > S.satThuong(w, "chan", 5));
+  }
+  assert.ok(S.satThuong(S.WEAPONS.sniper, "dau", 300) >= 100 && S.satThuong(S.WEAPONS.smg, "than", 70) < S.satThuong(S.WEAPONS.smg, "than", 10));
+});

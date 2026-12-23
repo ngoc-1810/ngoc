@@ -17,7 +17,10 @@ body.ong #ong { display: block; }
 /* Trong trận */
 #hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; text-shadow: 0 1px 2px rgb(0 0 0 / .7); }
 #bao { position: absolute; top: 72px; left: 50%; translate: -50% 0; padding: 4px 16px; border-radius: 99px; background: rgb(200 30 30 / .85); font-weight: 800; letter-spacing: .1em; animation: nhay 1s infinite; }
+#ti-so { position: absolute; top: 64px; left: 50%; translate: -50% 0; display: flex; align-items: center; border-radius: 10px; overflow: hidden; background: rgb(0 0 0 / .5); font-variant-numeric: tabular-nums; line-height: 1; } #ti-so[hidden] { display: none; }
+#ti-so b { min-width: 46px; padding: 6px 10px; text-align: center; font: 700 1.5rem/1 var(--tieu); background: #1f5fbf; } #ti-so b:last-child { background: #b3261e; } #ti-so span { padding: 0 11px; font-size: .85rem; font-weight: 600; }
 @keyframes nhay { 50% { opacity: .55; } }
+#doi-phe { border-left-width: 5px; } #doi-phe.phe0 { border-left-color: #3f8cff; } #doi-phe.phe1 { border-left-color: #ff4d42; }
 #muc { position: absolute; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); padding: 6px 12px; border-radius: 12px; background: rgb(0 0 0 / .4); font-size: .85rem; text-align: right; white-space: pre-line; }
 #log { position: absolute; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); display: grid; justify-items: start; gap: 4px; max-width: calc(50vw - 190px); font-size: .82rem; }
 #log span { padding: 3px 8px; border-radius: 8px; background: rgb(0 0 0 / .45); animation: mo-dan 4.5s forwards; }
@@ -74,6 +77,7 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #bao { top: 56px; padding: 2px 12px; font-size: .78rem; }
   #log { top: var(--tren); left: calc(var(--trai) + 50px); max-width: calc(33vw - 66px); font-size: .7rem; }
   #muc { font-size: .74rem; padding: 4px 10px; }
+  #ti-so { top: 54px; } #ti-so b { min-width: 32px; padding: 4px 7px; font-size: 1.1rem; } #ti-so span { padding: 0 8px; font-size: .72rem; }
   #vu-khi { display: none; }
   #goi-y { left: 50%; bottom: auto; top: 57%; }
 }

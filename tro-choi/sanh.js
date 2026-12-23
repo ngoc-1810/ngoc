@@ -14,6 +14,7 @@ window.Sanh = (() => {
     "am-sat": ve('<circle cx="12" cy="12" r="7.4"/><path d="M12 2v5.5M12 16.5V22M2 12h5.5M16.5 12H22"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>'),
     cuu: ve('<rect x="4.5" y="11" width="15" height="10" rx="2" fill="currentColor"/><path d="M8 11V7.2A4 4 0 0 1 15.6 5.6"/>'),
     "tai-lieu": ve('<path d="M6 2.8h8.5L19 7.4v13.8H6z" fill="currentColor" fill-opacity=".28"/><path d="M14 3v5h5M9 12.5h7M9 16.5h7"/>'),
+    dau: ve('<path d="M3 5h11l1 3h-5l-1 3H6.500L5 16H2l2-8H3z" fill="currentColor"/><path d="M21 12.500H12.500l-.8 2.500h4l.8 2.300h2L19.600 21H22l-1.500-6H21z" fill="currentColor" fill-opacity=".4"/>'),
     thu: ve('<path d="M12 2.6 4.4 5.4v6c0 4.8 3.1 8.2 7.6 10 4.5-1.8 7.6-5.2 7.6-10v-6z" fill="currentColor" fill-opacity=".28"/><path d="m8.6 11.8 2.5 2.5 4.5-4.8"/>'),
     cay: ve('<circle cx="12" cy="5" r="2.6" fill="currentColor"/><circle cx="5.5" cy="19" r="2.6" fill="currentColor"/><circle cx="18.5" cy="19" r="2.6" fill="currentColor"/><path d="M12 7.6V12M5.5 16.4V12h13v4.4"/>'),
     ve: ve('<path d="m14.5 5-7 7 7 7" stroke-width="2.2"/>'),

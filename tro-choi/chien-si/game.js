@@ -340,7 +340,7 @@
   const loaiLinh = (n, opt) => (opt.boss || opt.post || (level === 0 && opt.tower) ? "linh" : opt.tower ? (n % 2 ? "linh" : "tia") : level === 0 ? (n % 4 === 3 ? "xung" : "linh") : ["linh", "xung", "linh", "linh", "giap", "xung"][n % 6]);
   function addGuard(x, z, path, opt = {}) {
     const loai = loaiLinh(guards.length, opt), L = LINH[loai];
-    const linh = hinh.linh({ mau: opt.boss ? 0x3b3a34 : L.mau || 0x6d6448, mau2: opt.boss ? 0x2a2926 : L.mau2 || 0x4a4430, ran: 0.4, sungTen: L.sung, muDo: opt.boss || L.mu }), g = linh.g, y = opt.tower ? S.height(x, z) + 6.15 : S.height(x, z);
+    const linh = hinh.linh({ mau: opt.boss ? 0x3b3a34 : L.mau || 0x6d6448, mau2: opt.boss ? 0x2a2926 : L.mau2 || 0x4a4430, ran: 0.4, sungTen: L.sung, muDo: opt.boss || (tdm ? MAU_PHE[opt.phe] : L.mu) }), g = linh.g, y = opt.tower ? S.height(x, z) + 6.15 : S.height(x, z);
     const e = { pos: V(x, y, z), yaw: opt.yaw ?? yawOf(-1, 0), g, linh, path: path || [V(x, 0, z)], wp: 0, tower: !!opt.tower, post: !!opt.post, loai, L, stance: "dung", vong: null, nup: null, nupT: 0, state: "patrol", hp: L.hp, alive: true,
       meter: 0, interest: null, lastKnown: null, t: Math.random() * 10, wait: 0, senseT: Math.random() * 0.1, shootCd: 1.5, burst: 0, stepT: 0, anim: 0, careful: false, marked: 0, fall: 0, target: P, sees: false, speed: 0, baseYaw: opt.yaw ?? 0, neT: 0, ne: 0, nem: level ? 1 : 0, duong: null, lay: false };
     g.position.copy(e.pos);
@@ -351,6 +351,7 @@
   function spawnGuards() {
     guards = [];
     boss = pow = docs = null; dot = vien = null;
+    if (mission === "dau") return quanDuPhong(S.DAU.may, tdm.may);
     if (mission === "thu") return taoDot();
     const bx = S.BASE.x, bz = S.BASE.z, P = (x, z) => V(bx + x, 0, bz + z);
     const towers = level === 0 ? [[-1, -1], [1, 1]] : [[-1, -1], [1, -1], [-1, 1], [1, 1]];
@@ -415,12 +416,51 @@
     dot = { so: 0, cho: 12 };
     quanDuPhong(12);
   }
-  function quanDuPhong(n) { // lính nằm sẵn, chưa hiện: hai máy online luôn có cùng số lính
-    for (let i = 0; i < n; i++) { const g = addGuard(S.BASE.x, S.BASE.z, [V(S.BASE.x, 0, S.BASE.z)]); g.alive = false; g.hp = 0; g.g.visible = false; g.lay = g.chuaRa = true; }
+  function quanDuPhong(n, phe) { // lính nằm sẵn, chưa hiện: hai máy online luôn có cùng số lính
+    for (let i = 0; i < n; i++) { const g = addGuard(S.BASE.x, S.BASE.z, [V(S.BASE.x, 0, S.BASE.z)], { phe }); g.phe = phe; g.choT = 0; g.alive = false; g.hp = 0; g.g.visible = false; g.lay = g.chuaRa = true; }
   }
   function goiDay(g, x, z) { // cho lính đã gục đứng dậy ở chỗ mới
     Object.assign(g, { alive: true, hp: g.L.hp, stance: "dung", vong: null, nup: null, nupT: 0, queTay: false, queChan: false, lay: false, heldBy: null, chuaRa: false, meter: 1, state: "alert", t: 0, sees: false, marked: 0, nem: level ? 1 : 0, shootCd: 1, burst: 0, to: null });
     g.pos.set(x, S.height(x, z), z); g.g.visible = true;
+  }
+  // ---------- Đấu súng: hai phe tính điểm, chết thì vài giây sau vào lại ----------
+  // tdm: { may: phe của lính máy, diem: [Xanh, Đỏ], het: giây còn lại, thang: phe thắng }, null là đang làm nhiệm vụ khác.
+  let tdm = null, pheMinh = 0;
+  const PHE = ["Xanh", "Đỏ"], MAU_PHE = [0x1f5fbf, 0xb3261e], MAU_CHU = ["#7fd0ff", "#ff8a80"];
+  const dichCua = (phe) => [...actors(), ...guards.filter((g) => g.alive)].filter((a) => a.phe !== phe);
+  const tenTd = (a) => (a.L ? a.L.ten + " (máy)" : a === P && !net ? "Bạn" : tenNguoi(a));
+  function choVao(phe) { const c = S.choRa(dichCua(phe).map((a) => a.pos), phe), p = V(c.x, S.height(c.x, c.z), c.z); pushOut(p, 0.4, p.y); return p; }
+  function haNguoi(a) { // một người chơi hoặc đồng đội máy vừa bị hạ
+    const by = a.bi && now - a.bi.luc < 6 ? a.bi.by : null;
+    a.bi = null; tdm.diem[1 - a.phe]++;
+    if (by && by !== a && !by.L) { by.ha = (by.ha || 0) + 1; if (by === P) hitMark(true); else if (!by.may) netSend({ t: "hit", to: by.id, k: true }); }
+    sayAll(by && by !== a ? `${tenTd(by)} hạ ${tenTd(a)}` : `${tenTd(a)} bị nổ trúng`);
+  }
+  function trungNguoi(a, cho, s) { // đạn của người trúng người phe kia
+    if (s.by === P) { trungs++; hitMark(false); if (cho === "dau") dauN++; } else if (!s.by.may) netSend({ t: "hit", to: s.by.id, k: false });
+    puff(s.p.clone(), 0.25, 0x8a1c1c, 0.3); if (a !== P) phat("trungNguoi", { p: a.pos.clone().setY(a.pos.y + 1.2) });
+    hurtActor(a, S.satThuong(s.w, cho, s.p.distanceTo(s.by.pos)), cho, s.by.pos, s.by);
+  }
+  // Khách bắn theo hình họ thấy, trễ khoảng một phần tư giây: xét trúng theo chỗ người kia đứng lúc đó.
+  function ghiVet() { for (const a of actors()) { (a.vet ||= []).push({ t: now, x: a.pos.x, y: a.pos.y, z: a.pos.z, yaw: a.yaw, eye: a.eye }); while (a.vet[0].t < now - 0.6) a.vet.shift(); } }
+  const cuaLuc = (a, tre) => { const v = a.vet; if (v) for (let i = v.length - 1; i >= 0; i--) if (v[i].t <= now - tre) return v[i]; return { ...a.pos, yaw: a.yaw, eye: a.eye }; };
+  function stepTdm(dt) {
+    ghiVet();
+    tdm.het = Math.max(0, tdm.het - dt);
+    const dem = [0, 0]; for (const a of [P, ...mates.values()]) dem[a.phe]++;
+    const { phe, so } = S.canBang(...dem, level), can = phe === tdm.may ? so : 0;
+    let song = guards.filter((g) => g.alive).length;
+    for (const g of guards) {
+      if (!g.alive) { if ((g.choT -= dt) > 0 || song >= can) continue; const p = choVao(g.phe); goiDay(g, p.x, p.z); g.sanT = 0; song++; }
+      if (!g.sees && (g.sanT -= dt) <= 0) { // không thấy ai thì đi về phía địch gần nhất
+        g.sanT = 5 + Math.random() * 4;
+        const gan = dichCua(g.phe).sort((a, b) => a.pos.distanceTo(g.pos) - b.pos.distanceTo(g.pos))[0];
+        if (gan) { g.state = "alert"; g.t = 0; g.vong = null; g.lastKnown = gan.pos.clone().add(V((Math.random() - 0.5) * 14, 0, (Math.random() - 0.5) * 14)); }
+      }
+    }
+    for (const a of mates.values()) if (a.may && a.hp <= 0 && (a.choT -= dt) <= 0) { a.pos.copy(choVao(a.phe)); a.last.copy(a.pos); Object.assign(a, { hp: 100, dich: null, loi: null, cd: 1 }); }
+    const [x, d] = tdm.diem;
+    if (x !== d && (Math.max(x, d) >= S.DAU.diem || tdm.het <= 0)) { tdm.thang = x > d ? 0 : 1; end(P.phe === tdm.thang); } // hết giờ mà hoà thì ai hạ trước là thắng
   }
   // Bị phát hiện ở mức thường và khó: 25 giây sau có một tốp viện binh vào cổng xa bạn nhất. Mỗi trận một lần.
   let vien = null;
@@ -488,9 +528,13 @@
 
   // Cấu hình trận: bản đồ, độ khó, nhiệm vụ, giờ, thời tiết, gió. Khách nhận từ chủ phòng nên phải kiểm lại từng mục.
   const chonCfg = () => { const m = $("ban-do").value, tt = $("tt").value; return { m, k: Number($("kho").value), nv: $("nv").value, gio: $("gio").value, tt, g: S.taoGio(Math.random, m, tt) }; };
-  const cfgOk = (c) => Object.hasOwn(S.MAPS, c.m) && [0, 1, 2].includes(c.k) && ["pha", "am-sat", "cuu", "tai-lieu", "thu"].includes(c.nv) && ["ngay", "chieu", "dem"].includes(c.gio) && Object.hasOwn(S.THOI_TIET, c.tt) && Number.isFinite(c.g?.huong) && c.g.toc >= 0 && c.g.toc <= 20;
+  const cfgOk = (c) => Object.hasOwn(S.MAPS, c.m) && [0, 1, 2].includes(c.k) && ["pha", "am-sat", "cuu", "tai-lieu", "thu", "dau"].includes(c.nv) && (c.nv !== "dau" || c.may === 0 || c.may === 1) && ["ngay", "chieu", "dem"].includes(c.gio) && Object.hasOwn(S.THOI_TIET, c.tt) && Number.isFinite(c.g?.huong) && c.g.toc >= 0 && c.g.toc <= 20;
   function newMission(cfg = chonCfg()) {
     level = cfg.k; mission = cfg.nv; gio = cfg.gio; thoiTiet = cfg.tt; gioTran = cfg.g;
+    P.phe = net ? pheMinh : 0;
+    if (mission === "dau" && isHost()) { const dem = [0, 0]; for (const a of [P, ...mates.values()]) if (!a.may) dem[a.phe]++; cfg.may = S.canBang(...dem, level).phe; }
+    tdm = mission === "dau" ? { may: cfg.may, diem: [0, 0], het: S.DAU.giay, thang: null } : null;
+    if (net?.host) mic.xep([P, ...mates.values()].map((a) => [a.id ?? 0, tdm ? a.phe : 0])); // đấu súng thì mic chỉ nghe trong phe
     if (net?.host) { net.cfg = { ...cfg, so: (net.cfg?.so || 0) + 1 }; netSend({ t: "start", ...net.cfg }); }
     mans = [];
     buildWorld(cfg.m);
@@ -507,11 +551,12 @@
     thoiGio();
     revive(); lapDoi();
     if (CD.man && !net) say("Sao phụ: " + CD.dichRa());
-    say({ pha: "Nhiệm vụ: lẻn vào căn cứ phía đông, đặt C4 phá 3 mục tiêu.", "am-sat": "Nhiệm vụ: hạ chỉ huy đội mũ đỏ rồi quay về điểm rút.", cuu: "Nhiệm vụ: cởi trói tù binh rồi dẫn về điểm rút.", "tai-lieu": "Nhiệm vụ: lấy tài liệu mật rồi quay về điểm rút.", thu: "Nhiệm vụ: giữ căn cứ vừa chiếm, chặn 5 đợt phản công." }[mission]);
+    say({ pha: "Nhiệm vụ: lẻn vào căn cứ phía đông, đặt C4 phá 3 mục tiêu.", "am-sat": "Nhiệm vụ: hạ chỉ huy đội mũ đỏ rồi quay về điểm rút.", cuu: "Nhiệm vụ: cởi trói tù binh rồi dẫn về điểm rút.", "tai-lieu": "Nhiệm vụ: lấy tài liệu mật rồi quay về điểm rút.", thu: "Nhiệm vụ: giữ căn cứ vừa chiếm, chặn 5 đợt phản công.", dau: `Đấu súng: phe nào hạ đủ ${S.DAU.diem} trước là thắng. Bạn ở phe ${PHE[P.phe]}.` }[mission]);
   }
   function revive() {
-    const i = net ? net.id : 0, thu = mission === "thu";
-    Object.assign(P, MOI(), { id: i, pos: thu ? V(S.BASE.x - 22, 0, S.BASE.z + 2 + i * 1.5) : V(S.START.x, 0, S.START.z + i * 1.5), yaw: thu ? yawOf(-1, 0) : yawOf(1, 0), weapon: primary, nem: "grenade" });
+    const i = net ? net.id : 0, thu = mission === "thu", ra = tdm && choVao(P.phe);
+    Object.assign(P, MOI(), { id: i, pos: thu ? V(S.BASE.x - 22, 0, S.BASE.z + 2 + i * 1.5) : V(S.START.x, 0, S.START.z + i * 1.5), yaw: thu ? yawOf(-1, 0) : yawOf(1, 0), weapon: primary, nem: "grenade", bi: null, baoVe: now + 2 });
+    if (ra) { P.pos.copy(ra); P.yaw = yawOf(S.BASE.x - ra.x, S.BASE.z - ra.z); }
     for (const k of SUNG) W[k] = k === primary ? window.ChienDich.doSung(k, S.WEAPONS[k], CD.tb()) : S.WEAPONS[k]; // súng chính có phụ kiện
     P.ammo = {};
     for (const k of SUNG) P.ammo[k] = { mag: W[k].ammo, res: W[k].reserve, qui: 100 };
@@ -548,7 +593,7 @@
   function setAlert(g, pos, spread = true) {
     const was = g.state === "alert";
     g.state = "alert"; g.meter = 1; g.lastKnown = pos.clone(); g.t = 0; g.careful = true;
-    if (!alarm && !dot) { alarm = true; alarms++; sayAll("Bạn đã bị phát hiện!"); siren(); }
+    if (!alarm && !dot && !tdm) { alarm = true; alarms++; sayAll("Bạn đã bị phát hiện!"); siren(); }
     alarmT = now;
     if (!spread || was) return;
     for (const o of guards) if (o !== g && o.alive && o.state !== "alert" && o.pos.distanceTo(g.pos) < 70) { o.state = "alert"; o.meter = 1; o.lastKnown = pos.clone(); o.careful = true; o.t = 0; }
@@ -559,7 +604,8 @@
     const e = eye(g);
     let best = 0;
     for (const a of pow?.leader ? [...actors(), pow] : actors()) {
-      const pp = actorPoint(a), d = e.distanceTo(pp), kin = a.may && !alarm && !dot ? 0.5 : 1; // chưa lộ thì đồng đội máy khó bị thấy hơn, kẻo bạn bị lộ oan
+      if (tdm && a.phe === g.phe) continue;
+      const pp = actorPoint(a), d = e.distanceTo(pp), kin = a.may && !alarm && !dot && !tdm ? 0.5 : 1; // chưa lộ thì đồng đội máy khó bị thấy hơn, kẻo bạn bị lộ oan
       let range = S.seeRange(a.stance, a.move, a.outfit || outfit, a.up ? 0.8 : coverAt(a.pos.x, a.pos.z, a.stance), g.careful || alarm) * LEVEL_VIS[level] * (g.tower ? 1.15 : 1) * S.THOI_TIET[thoiTiet].nhin * kin;
       if (d >= Math.max(range, 3)) continue;
       if (night) range = S.nightRange(range, isLit(a));
@@ -640,7 +686,8 @@
     puff(from.clone().add(V(-Math.sin(g.yaw) * 1, 0, -Math.cos(g.yaw) * 1)), 0.15, 0xffd27a, 0.06);
     phat(L.sung, { p: from }); if (!hit && a === P) phat("veo", { p: end });
     cast(["tr", ...xyz(from), ...xyz(end), L.sung]);
-    if (hit) { const k = Math.random(); hurtActor(a, DMG[level] * L.dmg * (0.8 + Math.random() * 0.4), k < 0.2 ? "chan" : k < 0.4 ? "tay" : "than", g.pos); }
+    if (hit) { const k = Math.random(); hurtActor(a, DMG[level] * L.dmg * (0.8 + Math.random() * 0.4), k < 0.2 ? "chan" : k < 0.4 ? "tay" : "than", g.pos, g); }
+    if (tdm) g.marked = now + 1.5; // nổ súng là lộ chỗ
     if (++g.burst >= (g.queTay ? 1 : L.loat)) { // què tay: bắn từng phát
       g.burst = 0; g.shootCd = L.nghi + Math.random();
       if (!ghim && L === LINH.linh && Math.random() < 0.5) timNup(g);
@@ -673,7 +720,7 @@
     if (d < 11 || d > 34) return;
     g.nem--; nemT = now + 14;
     const dich = V(g.lastKnown.x + (Math.random() - 0.5) * 5, 0, g.lastKnown.z + (Math.random() - 0.5) * 5), v = V((dich.x - p.x) / t, (S.height(dich.x, dich.z) - p.y + 0.5 * S.G * t * t) / t, (dich.z - p.z) / t);
-    addNade(p, v, "grenade"); cast(["nade", ...xyz(p), ...xyz(v), "grenade", -1]);
+    addNade(p, v, "grenade", tdm ? g : undefined); cast(["nade", ...xyz(p), ...xyz(v), "grenade", -1]);
   }
   function updateGuard(g, dt) {
     if (g.marked && g.marked < now) g.marked = 0;
@@ -716,7 +763,7 @@
         if (tien) { if (walk(g, g.duong?.length ? g.duong[0] : g.target.pos, L.chay * 0.8, dt)) g.duong?.shift(); }
         else { if (L !== LINH.giap) neDan(g, dt); face(g, g.target.pos, dt, 4); }
         guardShoot(g, dt);
-      } else if (L === LINH.giap && !g.tower && g.t > 0.5 && g.t < 4 && !g.duong?.length) { face(g, g.lastKnown, dt); guardShoot(g, dt, true); } // ghìm cho đồng đội vòng sườn
+      } else if (L === LINH.giap && !tdm && !g.tower && g.t > 0.5 && g.t < 4 && !g.duong?.length) { face(g, g.lastKnown, dt); guardShoot(g, dt, true); } // ghìm cho đồng đội vòng sườn
       else if (!g.tower) {
         nemTra(g);
         // một nửa số lính không lao thẳng mà vòng sang bên
@@ -756,6 +803,7 @@
   function killGuard(g, how, by = P) {
     g.alive = false; g.hp = 0; if (by.may) doiHa++; else kills++;
     by.ha = (by.ha || 0) + 1;
+    if (tdm) { tdm.diem[1 - g.phe]++; g.choT = 4; return sayAll(`${tenTd(by)} hạ ${tenTd(g)}`); }
     bodies.push({ pos: g.pos, found: false });
     sayAll(how);
   }
@@ -784,11 +832,13 @@
     el.className = ""; void el.offsetWidth; el.className = kill ? "ha" : "co";
     phat(kill ? "ha" : "tich", { to: 0.6 }); cd.lac(kill ? 40 : 15);
   }
-  function hurtActor(a, n, cho, tu) { // tu: chỗ kẻ bắn, để chỉ hướng trúng đạn
+  function hurtActor(a, n, cho, tu, by) { // tu: chỗ kẻ bắn, để chỉ hướng trúng đạn. by: ai bắn, để tính điểm
+    if (tdm && by) a.bi = { by, luc: now };
     if (a === P) return hurt(n, cho, tu);
     a.hp -= n;
     if (a.may) {
       a.dauT = now;
+      if (a.hp <= 0 && tdm) { a.hp = 0; a.move = "dung"; a.choT = S.DAU.cho; return haNguoi(a); }
       if (a.hp <= 0) { a.hp = 0; a.move = "dung"; say(`${a.ten} bị gục! Lại gần để cứu`); }
       return;
     }
@@ -797,7 +847,7 @@
 
   // ---------- Người chơi ----------
   function hurt(n, cho, tu) {
-    if (over !== null || P.hp <= 0) return;
+    if (over !== null || P.hp <= 0 || (tdm && now < P.baoVe)) return;
     P.hp -= n; P.hurtT = now; P.rungMan = Math.max(P.rungMan, 0.02); cd.lac(60);
     phat("trungNguoi", { to: 0.8 });
     if (tu) P.huong.push({ x: tu.x, z: tu.z, t: 1.4 });
@@ -805,8 +855,9 @@
     if (cho === "tay" && !P.queTay) { P.queTay = true; say("Trúng đạn vào tay: rung tay, nạp đạn chậm. Băng cứu thương sẽ chữa được."); }
     document.body.classList.remove("dau"); void document.body.offsetWidth; document.body.classList.add("dau");
     if (P.hp > 0) return;
-    if (!net && !(cuuCon > 0 && [...mates.values()].some((m) => m.hp > 0))) return end(false);
+    if (!net && !tdm && !(cuuCon > 0 && [...mates.values()].some((m) => m.hp > 0))) return end(false);
     P.hp = 0; P.bangT = 0; P.stance = "nam"; P.move = "dung"; P.moving = P.aiming = false; P.up = null; P.respawnAt = now + 20; P.lanGuc = (P.lanGuc || 0) + 1;
+    if (tdm) { P.respawnAt = now + S.DAU.cho; if (isHost()) haNguoi(P); return; }
     if (!net) { cuuCon--; P.respawnAt = 0; gucT = now + 30; return say("Bạn bị gục! Đồng đội đang tới cứu"); }
     if (net.host) cast(["say", mic.ten(0) + " bị gục! Lại gần để cứu"]);
     say("Bạn bị gục! Chờ đồng đội tới cứu, hoặc 20 giây nữa hồi sinh ở điểm xuất phát.");
@@ -833,6 +884,7 @@
   function fire() {
     const w = W[P.weapon];
     if (P.cd > 0 || P.reloadT > 0 || P.hp <= 0 || P.leo) return;
+    P.baoVe = 0; // vừa vào trận được che chở 2 giây, tự nổ súng thì thôi
     if (w.loai === "sung") {
       const a = P.ammo[P.weapon];
       if (a.mag <= 0) { phat("hetDan"); if (a.res > 0) reload(); else say("Hết đạn. Nhặt đạn ở xác lính hoặc đổi súng"); P.cd = 0.3; return; }
@@ -851,7 +903,7 @@
       phat(keu, keu !== P.weapon ? { toc: 0.85 } : undefined);
       const heard = guards.some((g) => g.alive && g.pos.distanceTo(P.pos) < w.noise * 0.5);
       hear(P.pos, w.noise, "shot");
-      if (keu !== "pistol" && heard && !alarm && !dot) say("Tiếng súng làm lộ vị trí!");
+      if (keu !== "pistol" && heard && !alarm && !dot && !tdm) say("Tiếng súng làm lộ vị trí!");
       if (a.mag === 0 && a.res > 0) setTimeout(reload, w.cd * 1000 + 120);
     } else if (w.loai === "dao") damDao(); else if (w.loai === "nem") throwNade(P.weapon);
     else if (w.loai === "bom") placeC4();
@@ -892,11 +944,12 @@
   function stab(a, tk) { // tk: đánh tay không. Từ phía sau thì khoá cổ hạ êm như dao, đánh trước mặt thì cần vài đòn
     const w = tk ? W.tay : W.knife;
     const f = V(-Math.sin(a.yaw), 0, -Math.cos(a.yaw));
-    for (const g of guards) {
-      if (!g.alive) continue;
+    for (const g of tdm ? dichCua(a.phe) : guards) {
+      if (!g.L ? g.hp <= 0 : !g.alive) continue;
       const d = V(g.pos.x - a.pos.x, 0, g.pos.z - a.pos.z), dist = d.length();
       if (dist > w.tam || Math.abs(g.pos.y - a.pos.y) > 1.5 || d.normalize().dot(f) < 0.6) continue;
       const gf = V(-Math.sin(g.yaw), 0, -Math.cos(g.yaw)), behind = gf.dot(d) > 0.3; // địch quay lưng về phía mình
+      if (!g.L) { if (a === P) hitMark(false); return hurtActor(g, behind ? 200 : w.st, null, a.pos, a); } // người chơi phe kia
       if (behind || (!tk && g.state !== "alert")) killGuard(g, tk ? "Khoá cổ từ phía sau" : behind ? "Hạ gục bằng dao từ phía sau" : "Hạ gục bằng dao", a);
       else hitGuard(g, w.st, tk ? "Hạ gục bằng tay không" : "Hạ gục bằng dao", a);
       return;
@@ -968,10 +1021,9 @@
   function markEnemies() {
     const f = V(); camera.getWorldDirection(f);
     let n = 0;
-    for (const g of guards) {
-      if (!g.alive) continue;
+    for (const g of dichThay()) {
       const to = g.pos.clone().setY(g.pos.y + 1.2).sub(camera.position), d = to.length();
-      if (d < 400 && to.normalize().angleTo(f) < 0.06 + 2 / d) { g.marked = now + 60; n++; }
+      if (d < 400 && to.normalize().angleTo(f) < 0.06 + 2 / d) { g.marked = now + (tdm ? 6 : 60); n++; }
     }
     if (n) say("Đã đánh dấu " + n + " lính địch");
   }
@@ -990,13 +1042,13 @@
     boomFx(p, r);
     cast(["boom", ...xyz(p), r]);
     for (const g of guards) {
-      if (!g.alive) continue;
+      if (!g.alive || (tdm && g.phe === by?.phe)) continue;
       const d = g.pos.distanceTo(p);
       if (d < r * 0.45) killGuard(g, "Lính địch trúng bom nổ", by);
       else if (d < r) hitGuard(g, 110 * (1 - d / r), "Lính địch trúng bom nổ", by);
     }
-    for (const a of actors()) { const pd = a.pos.distanceTo(p); if (pd < r) hurtActor(a, 150 * (1 - pd / r) * (a.may ? 0.4 : 1), null, p); }
-    if (c4) for (const t of targets) if (t.alive && t.pos.distanceTo(p) < 9) destroyTarget(t);
+    for (const a of actors()) { const pd = a.pos.distanceTo(p); if (pd < r && !(tdm && a !== by && a.phe === by?.phe)) hurtActor(a, 150 * (1 - pd / r) * (a.may ? 0.4 : 1), null, p, by); }
+    if (c4 && !tdm) for (const t of targets) if (t.alive && t.pos.distanceTo(p) < 9) destroyTarget(t);
     hear(p, c4 ? W.c4.noise : W.grenade.noise, "boom");
   }
   function destroyTarget(t) {
@@ -1014,6 +1066,7 @@
     const near2 = (p, r) => a.pos.distanceTo(p) < r;
     if (a.drag) return { k: "tha", ten: "Thả xác" };
     if (a.up) return { k: "xuong", ten: "Xuống tháp" };
+    if (tdm) { const t = towers.find((p) => near2(p, 3)); return t ? { k: "leo", ten: "Leo lên tháp", t } : null; } // đấu súng: không cứu, không kéo xác
     if (pow && !pow.leader && near2(pow.pos, 2.4)) return { k: "coi", ten: "Cởi trói tù binh" };
     if (docs && !docs.by && near2(docs.pos, 2.4)) return { k: "lay", ten: "Lấy tài liệu" };
     const guc = [P, ...mates.values()].find((m) => m !== a && m.hp <= 0 && (m.may || (m === P ? m.respawnAt : m.guc)) && near2(m.pos, 2.4));
@@ -1033,7 +1086,7 @@
   }
   // Việc làm được ngay lúc này (phím E, nút giữa màn hình): đâm dao, đặt C4 cạnh mục tiêu, rồi tới useAt.
   function viec1() {
-    const f = V(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), dich = P.up || P.drag ? null : guards.find((g) => { const d = V(g.pos.x - P.pos.x, 0, g.pos.z - P.pos.z), l = d.length(); return g.alive && l < (P.weapon === "tay" ? W.tay : W.knife).tam && Math.abs(g.pos.y - P.pos.y) < 1.5 && d.dot(f) > l * 0.6; });
+    const f = V(-Math.sin(P.yaw), 0, -Math.cos(P.yaw)), dich = P.up || P.drag ? null : dichThay().find((g) => { const d = V(g.pos.x - P.pos.x, 0, g.pos.z - P.pos.z), l = d.length(); return l < (P.weapon === "tay" ? W.tay : W.knife).tam && Math.abs(g.pos.y - P.pos.y) < 1.5 && d.dot(f) > l * 0.6; });
     if (dich && P.weapon === "tay") return { ten: "Đánh tay không", lam: damDao };
     if (dich) return { ten: "Đâm dao", lam: () => { if (P.weapon !== "knife") setWeapon("knife"); damDao(); } };
     const u = useAt(P);
@@ -1108,6 +1161,7 @@
       const at = (p) => Math.hypot(p.x - EXIT.x, p.z - EXIT.z) < 12;
       if (mission === "am-sat" ? actors().some((a) => !a.may && at(a.pos)) : at((pow || docs.by).pos)) end(true);
     }
+    if (tdm) return stepTdm(dt);
     if (P.hp <= 0 && ([...mates.values()].every((m) => m.hp <= 0) || (!net && now > gucT))) end(false);
   }
 
@@ -1134,11 +1188,11 @@
       cho: (chu) => { info.textContent = chu; },
       hong(chu, daVao) { kenh = null; if (daVao) leaveRoom(chu); else info.textContent = chu; },
       vao(m) {
-        net = { host: m.host, id: m.id, code: m.code, cfg: null, ok: false };
+        net = { host: m.host, id: m.id, code: m.code, cfg: null, ok: false }; P.id = m.id; P.phe = pheMinh = 0;
         mic = window.Mic.phongChu({ id: m.id, host: m.host, doi: 0, gui: netSend, ten: $("ten-toi").value.trim() });
         tinDoi = window.Doi.vao({
           id: m.id, host: m.host, gui: netSend, ten: mic.ten, say, keu: () => phat("tich", { to: 1 }), dang: () => playing, cot: ["Hạ", "Cứu", "Gục"],
-          cungPhe: (id) => [0, ...mates.keys()].filter((i) => i !== id), ngam: diemNgam, minh: () => P.pos,
+          cungPhe: (id) => { const ds = [P, ...mates.values()], phe = ds.find((a) => a.id === id)?.phe; return ds.filter((a) => a.id !== id && (!tdm || a.phe === phe)).map((a) => a.id); }, ngam: diemNgam, minh: () => P.pos,
         });
         info.innerHTML = m.host ? `Phòng <b></b> <span id="phong-dem">1/4 người</span>` : `Đã vào phòng <b></b>. Chọn súng, áo rồi chờ chủ phòng bắt đầu…`;
         info.querySelector("b").textContent = m.code;
@@ -1160,18 +1214,18 @@
   }
   function leaveRoom(msg) { alert(msg); location.reload(); }
   // Áo, màu sơn và súng chính, để bạn cùng phòng thấy đúng đồ mình đang mang.
-  const doMinh = () => ({ o: outfit, s: window.HoSo?.son()?.ma, w: primary });
+  const doMinh = () => ({ o: outfit, s: window.HoSo?.son()?.ma, w: primary, f: net ? P.phe ?? pheMinh : 0 });
   function macDo(a, { o, s, w }) {
     o = Object.hasOwn(S.OUTFITS, o) ? o : "rung"; w = Object.hasOwn(W, w) && W[w].loai === "sung" ? w : "rifle";
-    const son = window.HoSo?.sonMa(s), khoa = [o, son?.ma, w].join();
+    const son = window.HoSo?.sonMa(s), khoa = [o, son?.ma, w, tdm && a.phe].join();
     if (a.doKhoa === khoa) return;
     if (a.g) scene.remove(a.g);
-    const linh = hinh.linh({ mau: S.OUTFITS[o].mau, mau2: S.OUTFITS[o].mau2, sungTen: w, son });
+    const linh = hinh.linh({ mau: S.OUTFITS[o].mau, mau2: S.OUTFITS[o].mau2, sungTen: w, son, muDo: tdm && MAU_PHE[a.phe] });
     scene.add(linh.g);
     Object.assign(a, { linh, g: linh.g, outfit: o, sonMa: son?.ma, sungChinh: w, doKhoa: khoa });
   }
   function addMate(id, d) {
-    const a = { id, pos: V(S.START.x, S.height(S.START.x, S.START.z), S.START.z), yaw: 0, stance: "dung", move: "dung", eye: 1.62, hp: 0, up: false, drag: null, speed: 0, anim: 0, stepT: 0, stepAcc: 0, nades: W.grenade.count, khoi: W.khoi.count, c4: W.c4.count, cdT: 0, last: V() };
+    const a = { id, phe: d.f ? 1 : 0, pos: V(S.START.x, S.height(S.START.x, S.START.z), S.START.z), yaw: 0, stance: "dung", move: "dung", eye: 1.62, hp: 0, up: false, drag: null, speed: 0, anim: 0, stepT: 0, stepAcc: 0, nades: W.grenade.count, khoi: W.khoi.count, c4: W.c4.count, cdT: 0, last: V() };
     a.last.copy(a.pos);
     macDo(a, d);
     mates.set(id, a);
@@ -1182,7 +1236,7 @@
     if (!a) return;
     dropBody(a); a.gone = true; scene.remove(a.g); mates.delete(id);
   }
-  const demPhong = () => { const d = $("phong-dem"); if (d) d.textContent = `${mates.size + 1}/4 người`; };
+  const demPhong = () => { const d = $("phong-dem"), do_ = [...mates.values()].filter((a) => a.phe).length + pheMinh; if (d) d.textContent = `${mates.size + 1}/4 người` + ($("nv").value === "dau" ? ` · Xanh ${mates.size + 1 - do_}, Đỏ ${do_}` : ""); };
   // Chủ phòng nhận tin của khách. Kiểm tra mọi số liệu khách gửi trước khi dùng.
   function hostReceive(m) {
     if (m.t === "left") { if (mates.has(m.id)) sayAll(mic.ten(m.id) + " rời phòng"); dropMate(m.id); demPhong(); return; }
@@ -1196,8 +1250,13 @@
     let a = mates.get(m.id);
     if (d.t === "hi") {
       if (d.g !== "cs" || (!a && mates.size >= 3)) return;
-      if (!a) addMate(m.id, d);
-      netSend({ t: "ok", to: m.id });
+      if (!a) { // người mới vào phe đang ít người hơn, sau đó tự đổi được
+        const do_ = [...mates.values()].filter((x) => x.phe).length + pheMinh;
+        addMate(m.id, { ...d, f: do_ * 2 < mates.size + 1 });
+      } else if (d.doi && !started) a.phe = d.f ? 1 : 0;
+      const ban = mates.get(m.id);
+      netSend({ t: "ok", to: m.id, f: ban.phe });
+      if (started && over === null && tdm) mic.xep([P, ...mates.values()].map((x) => [x.id, x.phe]));
       if (started && over === null) netSend({ t: "start", to: m.id, ...net.cfg });
       demPhong();
       return a || say(mic.ten(m.id) + " vào phòng");
@@ -1208,8 +1267,9 @@
       // hồi sinh hoặc mới vào trận thì được nhảy về điểm xuất phát, còn lại chặn nhảy cóc
       const luc = performance.now() / 1000;
       if (a.hp <= 0 || a.pos.distanceTo(V(x, y, z)) < 15 + 10 * (luc - (a.meLuc ?? luc))) a.pos.set(clamp(x, -S.HALF, S.HALF), clamp(y, gy - 1, gy + 8), clamp(z, -S.HALF, S.HALF));
-      if (hp <= 0 && a.hp > 0) { a.guc = true; a.lanGuc = (a.lanGuc || 0) + 1; sayAll(mic.ten(a.id) + " bị gục! Lại gần để cứu"); }
+      if (hp <= 0 && a.song) { a.guc = true; a.lanGuc = (a.lanGuc || 0) + 1; if (tdm) haNguoi(a); else sayAll(mic.ten(a.id) + " bị gục! Lại gần để cứu"); }
       if (hp > 0) a.guc = false;
+      a.song = hp > 0; // theo lời khách báo: máu chủ phòng trừ trước có thể đã về 0
       Object.assign(a, { meLuc: luc, yaw, stance: ST[st] || "dung", move: MV[mv] || "dung", hp: Math.min(100, hp), up: !!up });
       macDo(a, d);
       a.eye = { dung: 1.62, ngoi: 1.05, nam: 0.38 }[a.stance];
@@ -1223,7 +1283,7 @@
       const p = V(...d.p), v = V(...d.v).setLength(w.v);
       if (p.distanceTo(a.pos) > 4) p.copy(actorPoint(a));
       nhaDan(p, v, w, a);
-      phat(keu, { p: a.pos });
+      phat(keu, { p: a.pos }); if (tdm && keu !== "pistol") a.marked = now + 1.5;
       cast(["snd", keu, ...xyz(a.pos), a.id]);
       hear(a.pos, w.noise, "shot");
     } else if (d.t === "knife" && !(a.cdT > now)) { a.cdT = now + 0.5; stab(a, !!d.tay); }
@@ -1237,12 +1297,12 @@
     else if (d.t === "det") blast(a.id);
     else if (d.t === "use") { const u = useAt(a); if (u && u.k !== "leo" && u.k !== "xuong") doUse(a); }
   }
-  const bangDiem = () => [P, ...mates.values()].map((a) => [a.id, 0, a.ha || 0, a.cuu || 0, a.lanGuc || 0]);
+  const bangDiem = () => [P, ...mates.values()].map((a) => [a.id, tdm ? a.phe : 0, a.ha || 0, a.cuu || 0, a.lanGuc || 0]);
   // Chỗ đang ngắm để đánh dấu: lính địch gần tâm nhất, không có thì chỗ tia nhìn chạm đất.
   function diemNgam(dich) {
     const f = camera.getWorldDirection(V()), o = camera.position;
     if (dich) {
-      const goc = (g) => f.angleTo(g.pos.clone().setY(g.pos.y + 1.2).sub(o)), g = guards.filter((x) => x.alive && x.g.visible).sort((a, b) => goc(a) - goc(b))[0];
+      const goc = (g) => f.angleTo(g.pos.clone().setY(g.pos.y + 1.2).sub(o)), g = dichThay().filter((x) => x.g.visible).sort((a, b) => goc(a) - goc(b))[0];
       if (g && goc(g) < 0.06) return g.pos;
     }
     const p = o.clone();
@@ -1250,25 +1310,25 @@
     return p;
   }
   function hostSnapshot() {
-    const row = (a) => [a.id, ...xyz(a.pos), n1(a.yaw), ST.indexOf(a.stance), MV.indexOf(a.move), Math.ceil(a.hp), a.drag ? 1 : 0, ...(a === P ? Object.values(doMinh()) : [a.outfit, a.sonMa, a.sungChinh])];
+    const row = (a) => [a.id, ...xyz(a.pos), n1(a.yaw), ST.indexOf(a.stance), MV.indexOf(a.move), Math.ceil(a.hp), a.drag ? 1 : 0, ...(a === P ? Object.values(doMinh()) : [a.outfit, a.sonMa, a.sungChinh, a.phe])];
     netSend({
       t: "snap", g: guards.map((g) => [...xyz(g.pos), n1(g.yaw), STATE.indexOf(g.state), g.alive ? 1 : 0, n1(g.meter), n1(g.speed), (g.queTay ? 1 : 0) + (g.queChan ? 2 : 0) + (g.stance === "ngoi" ? 4 : 0)]),
       pl: [P, ...mates.values()].map(row), tg: targets.map((x) => (x.alive ? 1 : 0)), c4: c4s.map((c) => [...xyz(c.p), c.by]),
       pw: pow && [...xyz(pow.pos), n1(pow.yaw), pow.leader ? 1 : 0, n1(pow.speed), ST.indexOf(pow.stance)], dc: docs && [...xyz(docs.pos), docs.by ? 1 : 0],
-      al: alarm, n: [kills, alarms], ev: vang, o: over, dt: dot && [dot.so, Math.ceil(dot.cho)], bd: bangDiem(),
+      al: alarm, n: [kills, alarms], ev: vang, o: tdm && over !== null ? tdm.thang : over, td: tdm && [...tdm.diem, Math.ceil(tdm.het)], dt: dot && [dot.so, Math.ceil(dot.cho)], bd: bangDiem(),
     });
     window.Doi.diem(bangDiem());
     vang = [];
   }
   function guestReceive(m) {
-    if (m.t === "ok") { net.ok = true; return; }
+    if (m.t === "ok") { net.ok = true; if (Number.isInteger(m.f)) pheMinh = P.phe = m.f ? 1 : 0; return veDoiPhe(); }
     if (m.t === "start" && cfgOk(m)) {
       net.ok = true;
       if (m.so === net.so) return;
       net.so = m.so;
       $("ket").hidden = true;
       for (const id of [...mates.keys()]) dropMate(id);
-      newMission({ m: m.m, k: m.k, nv: m.nv, gio: m.gio, tt: m.tt, g: { huong: m.g.huong, toc: m.g.toc } });
+      newMission({ may: m.may, m: m.m, k: m.k, nv: m.nv, gio: m.gio, tt: m.tt, g: { huong: m.g.huong, toc: m.g.toc } });
       P.hp = 0; // chưa bấm vào trận
       openPick(false);
       $("phong-tin").textContent = "Chủ phòng đã bắt đầu. Bấm Vào trận!";
@@ -1282,13 +1342,14 @@
       const g = guards[i];
       g.to = { pos: V(x, y, z), yaw };
       g.state = STATE[st]; g.meter = meter; g.speed = speed; g.queTay = !!(que & 1); g.queChan = !!(que & 2); g.stance = que & 4 ? "ngoi" : "dung";
-      if (!alive) g.alive = false; else if (!g.alive && (dot || g.chuaRa)) goiDay(g, x, z); // đợt phản công mới, viện binh: lính đứng dậy ở chỗ mới
+      if (!alive) g.alive = false; else if (!g.alive && (dot || tdm || g.chuaRa)) goiDay(g, x, z); // đợt phản công mới, viện binh: lính đứng dậy ở chỗ mới
     });
     const seen = new Set();
-    for (const [id, x, y, z, yaw, st, mv, hp, drag, o, s, w] of m.pl) {
-      if (id === net.id) { P.drag = drag ? true : null; continue; }
+    for (const [id, x, y, z, yaw, st, mv, hp, drag, o, s, w, f] of m.pl) {
+      if (id === net.id) { P.drag = drag ? true : null; P.phe = f ? 1 : 0; continue; }
       seen.add(id);
-      const a = mates.get(id) || addMate(id, { o, s, w });
+      const a = mates.get(id) || addMate(id, { o, s, w, f });
+      a.phe = f ? 1 : 0;
       macDo(a, { o, s, w });
       a.guc = hp <= 0 && (a.hp > 0 || a.guc);
       Object.assign(a, { to: V(x, y, z), yaw, stance: ST[st], move: MV[mv], hp, drag: drag ? true : null });
@@ -1299,18 +1360,19 @@
     if (pow && m.pw) { const [x, y, z, yaw, free, sp, st] = m.pw; pow.to = V(x, y, z); Object.assign(pow, { yaw, leader: free || null, speed: sp, stance: ST[st] }); }
     if (docs && m.dc) { const [x, y, z, by] = m.dc; docs.pos.set(x, y, z); docs.by = by || null; docs.m.visible = !by; }
     if (dot && nums(m.dt, 2)) [dot.so, dot.cho] = m.dt;
+    if (tdm && nums(m.td, 3)) { tdm.diem = m.td.slice(0, 2); tdm.het = m.td[2]; }
     if (m.al && !alarm) siren();
     alarm = m.al; [kills, alarms] = m.n;
     for (const e of m.ev) {
       if (e[0] === "say") say(e[1]);
       if (e[0] === "boom") boomFx(V(e[1], e[2], e[3]), e[4]);
-      if (e[0] === "snd" && e[5] !== net.id && SUNG.includes(e[1])) phat(e[1], { p: V(e[2], e[3], e[4]) });
+      if (e[0] === "snd" && e[5] !== net.id && SUNG.includes(e[1])) { phat(e[1], { p: V(e[2], e[3], e[4]) }); const a = mates.get(e[5]); if (tdm && a && e[1] !== "pistol") a.marked = now + 1.5; }
       if (e[0] === "nade" && e[8] !== net.id) addNade(V(e[1], e[2], e[3]), V(e[4], e[5], e[6]), e[7] === "khoi" ? "khoi" : "grenade");
       if (e[0] === "dan") tiepTe();
       if (e[0] === "tr") { const f = V(e[1], e[2], e[3]); tracer(f, V(e[4], e[5], e[6])); phat(SUNG.includes(e[7]) ? e[7] : "ak", { p: f }); }
     }
-    if (Array.isArray(m.bd)) window.Doi.diem(m.bd);
-    if (m.o !== null) end(m.o);
+    if (Array.isArray(m.bd)) { window.Doi.diem(m.bd); const toi = m.bd.find((h) => h[0] === net.id); if (toi) [, , P.ha, , P.lanGuc] = toi; }
+    if (m.o !== null) end(tdm ? m.o === P.phe : m.o);
   }
   // ---------- Tiểu đội máy khi chơi một mình ----------
   // Là "mates" như đồng đội online nhưng máy này tự điều khiển. Chưa lộ thì im lặng đi theo, chỉ nổ súng ngay sau phát bắn của bạn; đã lộ thì bắn tự do.
@@ -1357,12 +1419,12 @@
     if (now - a.dauT > 8) a.hp = Math.min(100, a.hp + 4 * dt);
     a.cd -= dt;
     if ((a.quetT -= dt) <= 0) { a.quetT = 0.3; const g = timDich(a); if (g !== a.dich) { a.dich = g; a.ngamT = 0; } }
-    const g = a.dich?.alive ? a.dich : null, lo = alarm || !!dot || g?.state === "alert";
+    const g = a.dich?.alive ? a.dich : null, lo = alarm || !!dot || !!tdm || g?.state === "alert";
     if (g) a.ngamT += dt;
     if (!lo) a.san = !!g && a.ngamT > 1; else if (now > banTheo) a.san = false; // san: đã ngắm sẵn từ lúc chưa lộ, bạn nổ súng là bắn trúng ngay
     const toi = (den, v) => { a.stance = v > 3 ? "dung" : a.stance; a.move = v > 5 ? "chay" : v > 2 ? "di" : "cham"; return walk(a, den, v, dt); };
     // bạn bị gục: người gần nhất chạy tới, băng bó 2,5 giây
-    if (P.hp <= 0) {
+    if (P.hp <= 0 && !tdm) {
       const gan = [...mates.values()].filter((m) => m.hp > 0).sort((x, y) => x.pos.distanceTo(P.pos) - y.pos.distanceTo(P.pos))[0];
       if (a === gan) {
         const kc = Math.hypot(a.pos.x - P.pos.x, a.pos.z - P.pos.z);
@@ -1403,10 +1465,10 @@
     if (pow) pose(pow, dt);
   }
   function stepNet(dt) {
+    if (P.respawnAt && now > P.respawnAt) { revive(); say("Bạn đã hồi sinh"); }
     if (!net) return;
     if (net.host) { if ((snapT -= dt) <= 0) { snapT = 0.1; hostSnapshot(); } }
     else if (P.in && (meT -= dt) <= 0) { meT = 1 / 15; netSend({ t: "me", ...doMinh(), p: [...xyz(P.pos), n1(P.yaw), ST.indexOf(P.stance), MV.indexOf(P.move), Math.ceil(P.hp), P.up ? 1 : 0] }); }
-    if (P.respawnAt && now > P.respawnAt) { revive(); say("Bạn đã hồi sinh"); }
   }
 
   // ---------- Điều khiển ----------
@@ -1497,9 +1559,9 @@
       hoTro.t = 0.12; hoTro.g = null;
       let gan = 0.075 / Math.sqrt(zoomNow());
       const f = V(); camera.getWorldDirection(f);
-      for (const g of guards) { if (!g.alive) continue; const d = g.pos.clone().setY(g.pos.y + 1.15).sub(camera.position), l = d.length(), a = d.divideScalar(l).angleTo(f); if (l < 260 && a < gan && los(camera.position, g.pos.clone().setY(g.pos.y + 1.4))) { gan = a; hoTro.g = g; } }
+      for (const g of dichThay()) { const d = g.pos.clone().setY(g.pos.y + 1.15).sub(camera.position), l = d.length(), a = d.divideScalar(l).angleTo(f); if (l < 260 && a < gan && los(camera.position, g.pos.clone().setY(g.pos.y + 1.4))) { gan = a; hoTro.g = g; } }
     }
-    if (!hoTro.g?.alive) return 1;
+    if (!hoTro.g || (hoTro.g.L ? !hoTro.g.alive : hoTro.g.hp <= 0)) return 1;
     const d = hoTro.g.pos.clone().setY(hoTro.g.pos.y + 1.15).sub(camera.position), k = Math.min(1, dt * 2.2);
     P.yaw += clamp(angDiff(yawOf(d.x, d.z), P.yaw), -0.05, 0.05) * k; P.pitch += clamp(Math.atan2(d.y, Math.hypot(d.x, d.z)) - P.pitch, -0.05, 0.05) * k * 0.6;
     return 0.55;
@@ -1634,6 +1696,7 @@
 
   // ---------- Đạn, lựu đạn ----------
   function stepShots(dt) {
+    const nguoi = tdm && isHost() && shots.length ? actors() : [];
     for (const s of shots) {
       s.life -= dt;
       const steps = Math.ceil((s.v.length() * dt) / 0.6), h = dt / steps;
@@ -1642,9 +1705,16 @@
         S.dan(s.p, s.v, s.w.can, gioNow, h);
         s.bay += s.v.length() * h;
         if (isHost()) for (const g of guards) {
-          if (!g.alive || Math.abs(g.pos.x - s.p.x) > 1.2 || Math.abs(g.pos.z - s.p.z) > 1.2) continue;
+          if (!g.alive || (tdm && g.phe === s.by.phe) || Math.abs(g.pos.x - s.p.x) > 1.2 || Math.abs(g.pos.z - s.p.z) > 1.2) continue;
           const cho = S.hitSoldier(cu, [s.p.x, s.p.y, s.p.z], [g.pos.x, g.pos.y - thap(g), g.pos.z], g.yaw);
           if (cho) { s.dead = true; trungDan(g, cho, s.by); break; }
+        }
+        for (const a of nguoi) {
+          if (s.dead || a.phe === s.by.phe || a.hp <= 0) continue;
+          const c = cuaLuc(a, s.by === P || s.by.may ? 0 : 0.25);
+          if (Math.abs(c.x - s.p.x) > 1.2 || Math.abs(c.z - s.p.z) > 1.2) continue;
+          const cho = S.hitSoldier(cu, [s.p.x, s.p.y, s.p.z], [c.x, c.y - (1.62 - c.eye), c.z], c.yaw);
+          if (cho) { s.dead = true; trungNguoi(a, cho, s); }
         }
         if (Math.abs(s.p.x) > S.HALF || Math.abs(s.p.z) > S.HALF) s.dead = true; // bay ra ngoài bản đồ
         const cham = !s.dead && hardAt(s.p);
@@ -1668,7 +1738,9 @@
 
   // Ngắm đâu trúng đâu: dò dọc đường ngắm lấy cự ly, và bay thử một viên với gió hiện tại để biết điểm rơi.
   const ngam = { d: 0, p: null, t: 0 };
-  const coLinh = (p) => guards.some((g) => g.alive && Math.abs(g.pos.x - p.x) < 0.4 && Math.abs(g.pos.z - p.z) < 0.4 && p.y > g.pos.y && p.y < g.pos.y + 1.85);
+  // Kẻ địch mình nhắm được: lính địch còn sống, đấu súng thì thêm người chơi phe kia.
+  const dichThay = () => (tdm ? dichCua(P.phe) : guards.filter((g) => g.alive));
+  const coLinh = (p) => dichThay().some((g) => Math.abs(g.pos.x - p.x) < 0.4 && Math.abs(g.pos.z - p.z) < 0.4 && p.y > g.pos.y && p.y < g.pos.y + 1.85);
   function doNgam(dt) {
     if (!P.aiming) { ngam.d = 0; ngam.p = null; return; }
     if ((ngam.t -= dt) > 0) return;
@@ -1814,9 +1886,11 @@
     // lựu đạn rơi gần mình
     for (const n of nades) if (n.loai !== "khoi" && n.p.distanceTo(P.pos) < 13) { const a = -Math.PI / 2 - angDiff(yawOf(n.p.x - P.pos.x, n.p.z - P.pos.z), P.yaw), R = Math.min(Wd, H) * 0.21; hx.font = `800 ${13 * k}px system-ui`; hx.fillStyle = Math.sin(now * 18) > 0 ? "#ff5a3c" : "#ffd0a0"; hx.fillText("LỰU ĐẠN", cx + Math.cos(a) * R, cy + Math.sin(a) * R); }
     // mục tiêu
+    const dauDo = (g, s, ten) => { hx.fillStyle = "rgba(255,70,60,.95)"; hx.beginPath(); hx.moveTo(s.x, s.y + 6 * k); hx.lineTo(s.x - 6 * k, s.y - 4 * k); hx.lineTo(s.x + 6 * k, s.y - 4 * k); hx.fill(); if (ten) { hx.font = `700 ${12 * k}px system-ui`; hx.fillStyle = "#fff"; hx.strokeStyle = "rgba(0,0,0,.75)"; hx.lineWidth = 3 * k; hx.strokeText(ten, s.x, s.y + 19 * k); hx.fillText(ten, s.x, s.y + 19 * k); } };
     for (const a of mates.values()) {
       const s = toScreen(a.pos.clone().setY(a.pos.y + 2.1));
-      if (s.front) { hx.font = `700 ${12 * k}px system-ui`; hx.fillStyle = a.hp > 0 ? "#7fd0ff" : "#ff8a80"; const ten = a.may ? a.ten : mic.ten(a.id); hx.fillText(a.hp <= 0 ? `▼ ${ten} gục` : (a.san ? "◎ " : "▼ ") + ten, s.x, s.y); if (a.may && a.hp > 0 && a.hp < 100) { hx.fillStyle = "rgba(0,0,0,.5)"; hx.fillRect(s.x - 16 * k, s.y + 4 * k, 32 * k, 3 * k); hx.fillStyle = a.hp < 40 ? "#ff5a4a" : "#6fdc7a"; hx.fillRect(s.x - 16 * k, s.y + 4 * k, 0.32 * a.hp * k, 3 * k); } }
+      if (tdm && a.phe !== P.phe) { if (s.front && a.hp > 0 && a.marked > now) dauDo(a, s, mic.ten(a.id)); continue; } // địch chỉ hiện khi vừa nổ súng hoặc bị ống nhòm đánh dấu
+      if (s.front) { hx.font = `700 ${12 * k}px system-ui`; hx.fillStyle = a.hp > 0 ? (tdm ? MAU_CHU[a.phe] : "#7fd0ff") : "#ff8a80"; const ten = a.may ? a.ten : mic.ten(a.id); hx.fillText(a.hp <= 0 ? `▼ ${ten} gục` : (a.san ? "◎ " : "▼ ") + ten, s.x, s.y); if (a.may && a.hp > 0 && a.hp < 100) { hx.fillStyle = "rgba(0,0,0,.5)"; hx.fillRect(s.x - 16 * k, s.y + 4 * k, 32 * k, 3 * k); hx.fillStyle = a.hp < 40 ? "#ff5a4a" : "#6fdc7a"; hx.fillRect(s.x - 16 * k, s.y + 4 * k, 0.32 * a.hp * k, 3 * k); } }
     }
     if (net) window.Doi.ve(hx, k, (p) => { const s = toScreen(V(...p)); return { x: s.x, y: s.y, truoc: s.front }; }, (p) => P.pos.distanceTo(V(...p)));
     const daGhi = [];
@@ -1835,11 +1909,12 @@
       if (!g.alive) continue;
       const d = g.pos.distanceTo(P.pos), head = g.pos.clone().setY(g.pos.y + 2.1), s = toScreen(head);
       // đánh dấu bằng ống nhòm: thấy xuyên tường
-      if (g.marked && s.front) { hx.fillStyle = "rgba(255,70,60,.95)"; hx.beginPath(); hx.moveTo(s.x, s.y + 6 * k); hx.lineTo(s.x - 6 * k, s.y - 4 * k); hx.lineTo(s.x + 6 * k, s.y - 4 * k); hx.fill(); if (g.L !== LINH.linh && d < 250) { hx.font = `700 ${12 * k}px system-ui`; hx.fillStyle = "#fff"; hx.strokeStyle = "rgba(0,0,0,.75)"; hx.lineWidth = 3 * k; hx.strokeText(g.L.ten, s.x, s.y + 19 * k); hx.fillText(g.L.ten, s.x, s.y + 19 * k); } }
-      if (s.front && d < 90 && g.state !== "patrol") { hx.font = `800 ${18 * k}px system-ui`; hx.fillStyle = g.state === "alert" ? "#ff3b30" : "#ffd23a"; hx.fillText(g.state === "alert" ? "!" : "?", s.x, s.y - 8 * k); }
+      if (tdm && g.phe === P.phe) { if (s.front) { hx.font = `700 ${12 * k}px system-ui`; hx.fillStyle = MAU_CHU[P.phe]; hx.fillText("▼ Máy", s.x, s.y); } continue; }
+      if (g.marked && s.front) dauDo(g, s, g.L !== LINH.linh && d < 250 && g.L.ten);
+      if (!tdm && s.front && d < 90 && g.state !== "patrol") { hx.font = `800 ${18 * k}px system-ui`; hx.fillStyle = g.state === "alert" ? "#ff3b30" : "#ffd23a"; hx.fillText(g.state === "alert" ? "!" : "?", s.x, s.y - 8 * k); }
       // vạch báo hướng đang bị nhìn thấy
       const rel = angDiff(yawOf(g.pos.x - P.pos.x, g.pos.z - P.pos.z), P.yaw);
-      if (g.meter > 0.04) {
+      if (!tdm && g.meter > 0.04) {
         const R = Math.min(Wd, H) * 0.16, a = -Math.PI / 2 - rel;
         hx.strokeStyle = g.meter >= 1 ? "rgba(255,50,40,.9)" : `rgba(255,${Math.round(220 - g.meter * 150)},40,${0.35 + g.meter * 0.6})`;
         hx.lineWidth = (4 + g.meter * 6) * k;
@@ -1871,7 +1946,7 @@
     const viec = objDone() ? "Quay về điểm rút (khói xanh)" : { pha: `Mục tiêu còn ${left}/3`, "am-sat": "Hạ chỉ huy mũ đỏ", cuu: "Cởi trói tù binh", "tai-lieu": "Lấy tài liệu mật", thu: dot && (guards.some((g) => g.alive) ? `Đợt ${dot.so}/${SO_DOT} · còn ${guards.filter((g) => g.alive).length} lính` : `Đợt ${dot.so + 1}/${SO_DOT} sau ${Math.max(0, Math.ceil(dot.cho))} giây`) }[mission];
     const u = P.hp > 0 && viec1();
     $("goi-y").hidden = !u && P.hp > 0;
-    $("goi-y").textContent = P.hp <= 0 ? (net ? "Chờ đồng đội cứu, hoặc hồi sinh sau " : "Chờ đồng đội cứu · ") + Math.max(0, Math.ceil((net ? P.respawnAt : gucT) - now)) + " giây" : u ? (touch ? "" : "E · ") + u.ten : "";
+    $("goi-y").textContent = P.hp <= 0 ? (tdm ? "Vào lại sau " : net ? "Chờ đồng đội cứu, hoặc hồi sinh sau " : "Chờ đồng đội cứu · ") + Math.max(0, Math.ceil((net || tdm ? P.respawnAt : gucT) - now)) + " giây" : u ? (touch ? "" : "E · ") + u.ten : "";
     if (touch && (nutT -= dt) <= 0) { // 10 lần mỗi giây là đủ, đỡ bắt điện thoại tính lại giao diện mỗi khung
       nutT = 0.1;
       $("t-dem").hidden = !night; $("t-dem").classList.toggle("bat", nvg);
@@ -1888,9 +1963,12 @@
       }
     }
     const ha = `Hạ ${kills}${doiHa ? ` · Đội hạ ${doiHa}` : ""}`;
-    $("muc").textContent = dot ? `${viec}\n${ha}` : `${viec}\n${ha} · Bị phát hiện ${alarms} lần`;
+    if (tdm) { $("ti-so").children[0].textContent = tdm.diem[0]; $("ti-so").children[2].textContent = tdm.diem[1]; $("ti-so").children[1].textContent = phut(tdm.het); }
+    $("ti-so").hidden = !tdm;
+    $("muc").textContent = tdm ? `${tdm.het > 0 ? `Hạ đủ ${S.DAU.diem} là thắng` : "Hết giờ: ai hạ trước là thắng"}\nBạn phe ${PHE[P.phe]} · hạ ${P.ha || 0}, bị hạ ${P.lanGuc || 0}` : dot ? `${viec}\n${ha}` : `${viec}\n${ha} · Bị phát hiện ${alarms} lần`;
     $("bao").hidden = !alarm;
   }
+  const phut = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   function say(text) {
     const s = document.createElement("span");
     s.textContent = text;
@@ -1909,7 +1987,7 @@
   let tab = "sung", trung = null; // trung: người lính trưng bày giữa sảnh
   const NHIEM_VU = {
     pha: "Đặt bom C4 vào 3 mục tiêu trong căn cứ rồi kích nổ.", "am-sat": "Tìm và hạ chỉ huy đội mũ đỏ, sau đó quay về điểm rút.", cuu: "Lẻn vào cởi trói tù binh, dẫn về điểm rút an toàn.",
-    "tai-lieu": "Lấy tập tài liệu mật rồi thoát ra, càng ít bị thấy càng tốt.", thu: "Trụ lại trong căn cứ qua 5 đợt tấn công, mỗi đợt một đông hơn.",
+    dau: "Hai phe bắn nhau trong căn cứ, hạ đủ 20 trước là thắng. Chơi một mình thì đấu với máy, chơi cùng bạn thì chia phe đấu nhau.", "tai-lieu": "Lấy tập tài liệu mật rồi thoát ra, càng ít bị thấy càng tốt.", thu: "Trụ lại trong căn cứ qua 5 đợt tấn công, mỗi đợt một đông hơn.",
   };
   const hex = (n) => "#" + n.toString(16).padStart(6, "0");
   // Hình chiếc áo có vân rằn ri đúng màu của bộ đồ.
@@ -1982,7 +2060,14 @@
   }
   for (const id of ["kho", "gio", "tt", "doi"]) Sanh.nut($(id));
   for (const id of ["ban-do", "gio", "tt"]) $(id).onchange = onMap;
-  for (const id of ["nv", "kho", "doi"]) $(id).onchange = () => { veTin(); veNoi(); };
+  for (const id of ["nv", "kho", "doi"]) $(id).onchange = () => { veTin(); veNoi(); demPhong(); veDoiPhe(); };
+  // Phòng online: nút đổi phe, chỉ có tác dụng ở kiểu Đấu súng.
+  function veDoiPhe() {
+    const b = $("doi-phe");
+    b.hidden = !net || started || (net.host && $("nv").value !== "dau");
+    b.className = "s-nut phe" + pheMinh; b.textContent = `Đấu súng: bạn ở phe ${PHE[pheMinh]} · bấm để đổi`;
+  }
+  $("doi-phe").onclick = () => { pheMinh = P.phe = 1 - pheMinh; veDoiPhe(); demPhong(); if (!isHost()) netSend({ t: "hi", g: "cs", ...doMinh(), doi: 1 }); };
   // Kỷ lục từng bản đồ, nhiệm vụ, độ khó: nhớ trên máy.
   const KL = "ngoc.chien-si.ky-luc", khoaKL = (c) => `${c.m}|${c.nv}|${c.k}` + (net || CD.man || $("doi").value === "0" ? "" : "|doi"), docKL = () => { try { return JSON.parse(localStorage.getItem(KL)) || {}; } catch { return {}; } };
   const phutGiay = (t) => `${Math.floor(t / 60)} phút ${Math.floor(t % 60)} giây`;
@@ -2014,6 +2099,7 @@
     if (paused && net) $("s-noi").textContent = "Trận online vẫn đang chạy, bạn đứng yên";
     $("doi-o").hidden = !!net; $("tran").classList.toggle("ba", !!net);
     if (!paused) { boDoi(); linhTrung(); }
+    veDoiPhe();
   }
   $("bo").onclick = () => { if (net) return location.reload(); started = false; for (const g of guards) group.remove(g.g); guards = []; openPick(false); };
   function pause() { if (playing && over === null) openPick(true); }
@@ -2035,15 +2121,17 @@
     if (net?.host) hostSnapshot(); // báo kết quả cho khách
     document.exitPointerLock?.();
     canvas.style.filter = ""; document.body.classList.remove("ong"); Tieng.imLang();
-    const chuan = bans ? ` · Bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : "", moi = win && ghiKL(), dotCuoi = dot?.so;
+    const chuan = bans ? ` · Bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : "", moi = win && !tdm && ghiKL(), dotCuoi = dot?.so;
     const rank = alarms === 0 ? "Bóng ma (không bị phát hiện lần nào)" : alarms <= 1 ? "Sát thủ" : "Chiến binh";
     const sao = CD.ket({ thang: win, ha: kills, tg: now, trung: bans ? (Math.min(trungs, bans) / bans) * 100 : 0, dau: dauN, lo: alarms }), ke = win && CD.ke();
     $("lai").textContent = ke ? "Màn tiếp theo" : net && !net.host ? "Về phòng chờ" : "Chơi lại";
-    window.HoSo?.ghi({ game: "chien-si", thang: win, ha: kills, dau: dauN, ma: win && alarms === 0, sao }, win ? 900 : 1500);
+    window.HoSo?.ghi({ game: "chien-si", thang: win, ha: tdm ? P.ha || 0 : kills, dau: dauN, ma: win && !tdm && alarms === 0, sao }, win ? 900 : 1500);
+    const kd = tdm && `${PHE[0]} ${tdm.diem[0]} – ${tdm.diem[1]} ${PHE[1]} · Bạn hạ ${P.ha || 0}, bị hạ ${P.lanGuc || 0} lần${dauN ? `, ${dauN} phát trúng đầu` : ""}${chuan}.`;
     setTimeout(() => {
       $("ket").classList.toggle("thua", !win);
       $("ket-ten").textContent = win ? "Hoàn thành nhiệm vụ!" : net ? "Cả đội đã hi sinh" : "Bạn đã hi sinh";
       $("ket-mo").textContent = win ? `${moi ? "KỶ LỤC MỚI! " : ""}Thời gian ${phutGiay(now)} · Hạ ${kills} lính${doiHa ? `, đội hạ ${doiHa}` : ""}${chuan}${dotCuoi ? "." : ` · Bị phát hiện ${alarms} lần. Danh hiệu: ${rank}.`}` : `${dotCuoi !== undefined ? `Trụ được tới đợt ${dotCuoi}/${SO_DOT}, hạ` : mission === "pha" ? `Phá được ${targets.filter((t) => !t.alive).length}/3 mục tiêu, hạ` : "Hạ"} ${kills} lính. ${dotCuoi !== undefined ? "Thử nấp sau bao cát, ném lựu đạn vào cổng." : "Thử nấp kỹ hơn, đi chậm và tránh bắn súng to."}`;
+      if (kd) { $("ket-ten").textContent = win ? "Phe bạn thắng!" : "Phe bạn thua"; $("ket-mo").textContent = kd; }
       $("ket").hidden = false; $("hud").hidden = true; $("touch").hidden = true;
     }, win ? 600 : 1200);
   }
@@ -2074,7 +2162,7 @@
   }
   for (const b of khoa) b.disabled = false;
   if (!kenh) window.Phong.sanSang();
-  window.chienSi = { get phim() { return phim; }, P, cu, get shots() { return shots; }, trungDan, doiLenh, hurt, get doiHa() { return doiHa; }, get guards() { return guards; }, get targets() { return targets; }, get over() { return over; }, get alarm() { return alarm; }, camera, get kho() { return kho; }, step, fire, end, placeC4, detonate, setWeapon, use, toggleNvg, get mates() { return mates; }, get net() { return net; }, get pow() { return pow; }, get docs() { return docs; }, get boss() { return boss; }, get towers() { return towers; }, nhay, bangBo, doiQui, throwNade, reload, get gio() { return gioNow; }, set gioTran(g) { gioTran = g; }, get dot() { return dot; }, get mans() { return mans; }, get nades() { return nades; }, get ngam() { return ngam; }, get hinh() { return hinh; }, los };
+  window.chienSi = { get tdm() { return tdm; }, choVao, get phim() { return phim; }, P, cu, get shots() { return shots; }, trungDan, doiLenh, hurt, get doiHa() { return doiHa; }, get guards() { return guards; }, get targets() { return targets; }, get over() { return over; }, get alarm() { return alarm; }, camera, get kho() { return kho; }, step, fire, end, placeC4, detonate, setWeapon, use, toggleNvg, get mates() { return mates; }, get net() { return net; }, get pow() { return pow; }, get docs() { return docs; }, get boss() { return boss; }, get towers() { return towers; }, nhay, bangBo, doiQui, throwNade, reload, get gio() { return gioNow; }, set gioTran(g) { gioTran = g; }, get dot() { return dot; }, get mans() { return mans; }, get nades() { return nades; }, get ngam() { return ngam; }, get hinh() { return hinh; }, los };
   openPick(false);
   last = performance.now();
   requestAnimationFrame(frame);

@@ -22,6 +22,7 @@
 <div id="hud" hidden>
   <div id="trung" aria-hidden="true"></div>
   <div id="bao" hidden>BÁO ĐỘNG!</div>
+  <div id="ti-so" aria-label="Tỉ số: phe Xanh, thời gian còn lại, phe Đỏ" hidden><b></b><span></span><b></b></div>
   <div id="muc"></div>
   <div id="log" aria-live="polite"></div>
   <div id="than">
@@ -115,6 +116,7 @@
       <option value="cuu">Giải cứu tù binh</option>
       <option value="tai-lieu">Lấy tài liệu mật</option>
       <option value="thu">Phòng thủ 5 đợt</option>
+      <option value="dau">Đấu súng 2 phe</option>
     </select>
     <select id="ban-do" hidden></select>
   </section>
@@ -125,6 +127,7 @@
     <div class="s-khi-dung"><h2>Tạm dừng</h2></div>
     <p class="s-noi" data-s="ghim"><span id="s-noi"></span></p>
     <p id="phong-tin" class="phong-tin" aria-live="polite" hidden></p>
+    <button id="doi-phe" class="s-nut" type="button" hidden></button>
     <button id="vao" class="chinh" type="button">Vào trận</button>
     <div class="s-khi-dung hang">
       <button class="s-nut" type="button" data-s="cai" data-mo="cai-dat">Cài đặt</button>
@@ -141,7 +144,7 @@
 <dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
   <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
   <div class="s-than">
-    <p>Tạo phòng rồi gửi link mời cho bạn bè, tối đa 4 người cùng làm một nhiệm vụ.</p>
+    <p>Tạo phòng rồi gửi link mời cho bạn bè, tối đa 4 người. Cùng làm nhiệm vụ, hoặc chọn Đấu súng để chia phe bắn nhau.</p>
     <div id="online" class="online">
       <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
       <button id="tao" class="chinh" type="button">Tạo phòng</button>
@@ -186,6 +189,8 @@
     <p>Chơi một mình thì chọn được 0–3 đồng đội máy ở sảnh (chiến dịch thì bạn đi một mình). Chưa bị lộ, họ im lặng đi theo và ngắm sẵn: trên đầu hiện ◎ là sẵn sàng, bạn nổ súng thì họ hạ mục tiêu của mình cùng lúc. Bị lộ rồi thì họ bắn tự do. Ai gục thì lại gần để cứu; bạn gục thì họ chạy tới cứu, tối đa 2 lần mỗi trận.</p>
     <h3>Chơi online</h3>
     <p>Đồng đội bị gục thì lại gần rồi bấm nút cứu, người đó đứng dậy tại chỗ. Không ai cứu thì sau 20 giây hồi sinh ở điểm xuất phát. Cả đội cùng gục là thua.</p>
+    <h3>Đấu súng</h3>
+    <p>Hai phe Xanh và Đỏ (nhìn màu mũ) bắn nhau trong căn cứ, hạ đủ 20 trước là thắng, bị hạ thì 5 giây sau vào lại với đầy đạn. Chơi một mình thì đấu với máy; phòng online thì mỗi người chọn phe, bên ít người hơn được máy bù. Nổ súng to là lộ chỗ trong chốc lát, súng giảm thanh thì không.</p>
     <h3>Gió, đêm và mẹo</h3>
     <p><b>Gió và độ xa:</b> đạn càng bay xa càng rơi và bị gió đẩy lệch. Mũi tên dưới la bàn chỉ gió thổi về đâu so với hướng bạn nhìn, kèm sức gió. Khi ngắm, chấm đỏ báo đạn sẽ trúng đâu (tắt được trong Cài đặt, độ khó Khó thì không có). Súng có kính đổi được cự ly quy tâm: lăn chuột khi ngắm hoặc phím T, trên điện thoại chạm nút số mét. Vạch 2, 3, 4 trong kính là chỗ đạn rơi ở 200, 300, 400 m.</p>
     <p><b>Ban đêm:</b> lính chỉ nhìn được nửa tầm, nhưng đứng trong đèn pha hoặc gần cột đèn thì bị thấy như ban ngày. Hạ lính trên tháp thì đèn pha tắt.</p>

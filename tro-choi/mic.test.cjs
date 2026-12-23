@@ -21,3 +21,8 @@ test("mic: lời chào tới đúng người, không lọt sang phe kia, không 
   assert.deepEqual(m[3].nhan, [[1, "a"], [1, "giả"]]); assert.deepEqual(m[0].nhan, [[1, "b"]]); assert.deepEqual(m[1].nhan, [[0, "c"]]); assert.deepEqual(m[2].nhan, []);
   assert.equal(m[0].k.tin({ t: "from", id: 1, d: { t: "me" } }), false); assert.equal(m[1].k.tin({ t: "snap" }), false);
 });
+test("mic: chủ phòng chia lại phe thì tiếng đi theo phe mới", () => {
+  const m = phong(); m[0].k.xep([[0, 1], [1, 0], [2, 1], [3, 0], [9, 0]]);
+  assert.deepEqual([m[0].ds, m[1].ds, m[2].ds, m[3].ds], [[2], [3], [0], [1]]);
+  m[2].k.gui(0, "a"); m[1].k.gui(0, "lọt"); assert.deepEqual(m[0].nhan, [[2, "a"]]);
+});

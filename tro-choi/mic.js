@@ -8,6 +8,7 @@
     const phe = new Map([[0, doi]]), tenDs = new Map([[0, ten]]); // chủ phòng giữ: người chơi → phe, tên; tên gửi cho mọi người cùng thấy
     const chia = () => { gui({ t: "mic-ds", ds: [...phe].map(([i, p]) => [i, p, tenDs.get(i)]) }); ds([...phe].filter(([i, p]) => i !== 0 && p === doi).map(([i]) => i)); };
     return {
+      xep(bang) { for (const [i, p] of bang) if (phe.has(i)) phe.set(i, p); doi = phe.get(0); chia(); }, // chủ phòng chia lại phe
       ten: (i) => tenDs.get(i) || (i === 0 ? "Chủ phòng" : `Người chơi ${i}`),
       gui: (to, d) => gui(host ? { t: "mic", to, tu: 0, d } : { t: "mic", to, d }),
       tin(m) {
