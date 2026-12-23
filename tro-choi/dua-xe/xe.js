@@ -53,7 +53,7 @@ bienThe("mt03","ninja400","MT-03","xam xanh den",168,29.6,9000,30.9,10750,12300,
 bienThe("r3","mt03","YZF-R3","xanh den trang",169,29.6,9000,30.9,10750,12500,{dang:"pkl",gio:.37});
 bienThe("zx25","cbr650","ZX-25R","la den xanh",182,22.9,14500,34.5,15500,17300,{soCap:2.9,sen:[14,48],ghiChu:"249 cc, 4 máy",to:1.05});
 bienThe("mt09","z1000","MT-09","xanh xam den",193,93,7000,87,10000,11000,{xl:3,ghiChu:"890 cc, 3 máy",sen:[15,46]});
-bienThe("cb","cbr650","CB650R","nau do den",202,63,9500,70,12000,12800,{dang:"tran",tron:true,gio:.46});
+bienThe("cb","cbr650","CB650R","nau do den",202,63,9500,70,12000,12800,{dang:"tran",gio:.46});
 bienThe("r1","s1000rr","YZF-R1","xanh den trang",201,113,11500,147,13500,14500,{sen:[16,42],soCap:1.634});
 bienThe("zx10","s1000rr","ZX-10R","la den trang",207,115,11400,149,13200,14200,{sen:[17,43]});
 bienThe("dream","wave","Dream 100","nau den trang",94,7.7,5000,5.2,7500,7900,{dang:"so",sen:[14,39]});
@@ -74,7 +74,7 @@ XE.xipo = conTay("Suzuki RGV120 (Xì-po)","do xanh den trang",{
   so:[2.73,1.8,1.34,1.11,.95,.85],soCap:3.2,sen:[14,43],nang:98,mo:14.9,moTua:7700,cs:12100,csTua:8600,cat:10600,bam:4520,sau:.58
 });
 XE.rx135 = conTay("Yamaha RX135","nau den do xanh",{
-  thi:2, nhom:"Xe 2 thì", dang:"tran", tron:true, kieuHaiThi:"rx", amHaiThi:.84, ghiChu:"132 cc · 2 thì · 5 số",
+  thi:2, nhom:"Xe 2 thì", dang:"tran", kieuHaiThi:"rx", amHaiThi:.84, ghiChu:"132 cc · 2 thì · 5 số",
   so:[2.5,1.72,1.33,1.05,.91],soCap:3.3,sen:[15,40],nang:103,mo:12.2,moTua:6500,cs:9200,csTua:7500,cat:9250,bam:3820,sau:.62,gio:.51
 });
 XE.nsr150 = conTay("Honda NSR150","do trang xanh den",{

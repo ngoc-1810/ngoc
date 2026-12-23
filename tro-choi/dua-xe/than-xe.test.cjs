@@ -13,3 +13,8 @@ test("số đo thân xe: đúng vật liệu, viền đủ điểm và nằm tro
     });
   }
 });
+
+test("xe nào trong game cũng có số đo thân", () => {
+  const xe = vm.runInNewContext(fs.readFileSync(path.join(__dirname, "xe.js"), "utf8") + ";Object.keys(XE)", { window: {}, localStorage: { getItem() {}, setItem() {} } });
+  assert.deepEqual([...xe].filter(k => !ma[k]), []);
+});
