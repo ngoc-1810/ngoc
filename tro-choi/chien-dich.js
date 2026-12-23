@@ -128,7 +128,8 @@
     C.anh = (id) => o.anh(ds.find((m) => m.id === id));
     C.chon = (id) => (C.man = ds.find((m) => m.id === id) || null);
     C.dangLam = () => { const s = sao(); return ds.find((m, i) => mo(game, s, i) && !s[m.id]) || ds.at(-1); }; // màn mới nhất chưa qua
-    C.ke = () => { const m = ds[ds.indexOf(C.man) + 1]; return m && mo(game, sao(), m.so - 1) ? m : null; };
+    C.ke = () => { const m = C.man && ds[ds.indexOf(C.man) + 1]; // không chơi chiến dịch thì không có màn kế
+      return m && mo(game, sao(), m.so - 1) ? m : null; };
     C.the = () => { const s = sao(); return ds.map((m, i) => ({ id: m.id, ten: `${m.so}. ${m.ten}`, nen: o.anh(m), nhan: mo(game, s, i) ? hinhSao(s[m.id] || 0) : "🔒", khoa: !mo(game, s, i) })); };
     C.tin = () => { const s = sao(), m = C.man, b = s[m.id] || 0; return { nhan: `Chiến dịch · ${tong(game, s)}/${ds.length * 3} sao`, ten: m.ten, mo: m.mo, so: m.dk.map(([chu], i) => [chu, null, b >> i & 1 ? "★" : "☆"]) }; };
     C.dichRa = () => C.man.dk.slice(1).map(([chu]) => chu).join(" · ");

@@ -65,4 +65,5 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 @media (pointer: coarse) {
   #thoat { bottom: auto; top: var(--tren); left: var(--trai); }
   #log { top: calc(var(--tren) + 48px); max-width: 34vw; font-size: .72rem; }
+  body #hud:has(#hieu:not([hidden])) #log { margin-left: 112px; } /* chừa chỗ cho nút ra hiệu */
 }

@@ -259,7 +259,7 @@
     clearWorld();
     gio = $("gio").value; thoiTiet = $("tt").value; gioTran = S.taoGio(Math.random, thoiTiet); batDau = now;
     buildMap($("ban-do").value);
-    kills = 0; kkLai(); if (net) for (const q of net.peers.values()) q.ha = q.kk = 0; wave = 0; waveT = 3; over = null; world = true; gen++; donTrung();
+    kills = 0; kkLai(); if (net) for (const q of net.peers.values()) q.ha = q.kk = q.chet = 0; wave = 0; waveT = 3; over = null; world = true; gen++; donTrung();
     mode = $("che-do").value; chet = 0;
     if (CD.man && !net) say("Sao phụ: " + CD.dichRa());
     if (mode === "co") makeFlags();
@@ -448,6 +448,7 @@
     shrapnel(e.pos.clone().add(V(0, 2, 0)), isBuilding(e.type) ? 16 : 9, isBuilding(e.type) ? 1.6 : 0.7);
     makeWreck(e);
     const killer = by?.owner ?? -1, ban = net?.host && net.peers.get(killer); if (ban && ban.team !== e.team) ban.ha = (ban.ha || 0) + 1;
+    const chuXe = net?.host && net.peers.get(e.owner); if (chuXe) chuXe.chet = (chuXe.chet || 0) + 1;
     if (net?.host) events.push(["kill", TYPES.indexOf(e.type), e.team, killer, +e.pos.x.toFixed(1), +e.pos.y.toFixed(1), +e.pos.z.toFixed(1), r]);
     announceKill(e.type, e.team, killer);
     if (e.at && killer === myId() && haCuoi) { kk.co = Math.min(2, kk.co + 1); haCuoi.phu = "Át chủ bài! Thêm 1 lượt không kích"; }
@@ -950,7 +951,7 @@
 
   // ---------- Online ----------
   const SERVER = window.NGOC_ROOM_SERVER ? window.NGOC_ROOM_SERVER + "/loan-chien/ws" : "";
-  let mic = null, kenh = null; // mic: lọc tin mic, tên người chơi (../mic.js); kenh: đường tới máy chủ phòng (../phong.js)
+  let mic = null, tinDoi = null, kenh = null; // mic: lọc tin mic, tên người chơi (../mic.js); kenh: đường tới máy chủ phòng (../phong.js)
   let net = null, newShots = [], events = [], snapT = 0, meT = 0;
   const netSend = (m) => net && kenh?.gui(m);
   function connect(join) {
@@ -966,12 +967,17 @@
         net = { host: m.host, id: m.id, code: m.code, peers: new Map(), ghosts: new Map(), gen: -1 };
         myTeam = team;
         mic = window.Mic.phongChu({ id: m.id, host: m.host, doi: team, gui: netSend, ten: $("ten-toi").value.trim() });
+        tinDoi = window.Doi.vao({
+          id: m.id, host: m.host, gui: netSend, ten: mic.ten, say, keu: () => phat("tich", { to: 1 }), dang: () => playing, cot: ["Hạ", "Mất xe"],
+          cungPhe: (id) => { const phe = [[0, myTeam], ...[...net.peers].map(([i, q]) => [i, q.team])], minh = phe.find(([i]) => i === id)?.[1]; return phe.filter(([i, p]) => i !== id && p === minh).map(([i]) => i); },
+          ngam: (dich) => (dich && tieu.e ? tieu.e.pos : aimPoint()), minh: () => me?.pos || camera.position,
+        });
         openPick(false);
         info.innerHTML = m.host ? `Phòng <b>${m.code}</b>` : `Đã vào phòng <b>${m.code}</b>. Chờ chủ phòng bắt đầu trận…`;
         if (m.host) window.Phong.moi(info, "Loạn chiến", m.code);
         $("vao").disabled = !m.host;
       },
-      nhan(m) { if (mic.tin(m)) return; if (net.host) hostReceive(m); else guestReceive(m); },
+      nhan(m) { if (mic.tin(m) || tinDoi(m)) return; if (net.host) hostReceive(m); else guestReceive(m); },
     });
   }
   function leaveRoom(msg) {
@@ -1013,10 +1019,12 @@
     }
     else if (d.t === "crash" && e) damage(e, 99999, null);
   }
+  const bangDiem = () => [[0, myTeam, kills, chet], ...[...net.peers].map(([id, q]) => [id, q.team, q.ha || 0, q.chet || 0])];
   function hostSnapshot() {
     const e = ents.map((x) => [x.id, TYPES.indexOf(x.type), x.team, +x.pos.x.toFixed(1), +x.pos.y.toFixed(1), +x.pos.z.toFixed(1), +x.yaw.toFixed(2), +x.pitch.toFixed(2), +x.roll.toFixed(2), +x.aimYaw.toFixed(2), Math.round(x.hp), x.owner,
       (x.trackT > now ? 1 : 0) | (x.jamT > now ? 2 : 0) | (x.burnT > now ? 4 : 0), x.sonMa]);
-    netSend({ t: "snap", g: gen, m: S.mapId(), c: mode, d: wave, w: [gio, thoiTiet, +gioTran.huong.toFixed(2), gioTran.toc], f: flags.map((f) => +f.prog.toFixed(2)), e, s: newShots, x: events, o: over });
+    netSend({ t: "snap", g: gen, m: S.mapId(), c: mode, d: wave, w: [gio, thoiTiet, +gioTran.huong.toFixed(2), gioTran.toc], f: flags.map((f) => +f.prog.toFixed(2)), e, s: newShots, x: events, o: over, b: bangDiem() });
+    window.Doi.diem(bangDiem());
     newShots = []; events = [];
   }
   // Khách: dựng lại trận từ ảnh chụp của chủ phòng.
@@ -1067,6 +1075,7 @@
       if (ev[0] === "hit") announceHit(ev[1], ev[2], String(ev[3]), !!ev[4], ev[5] !== 0);
     }
     if (Array.isArray(m.f)) m.f.forEach((v, i) => { if (flags[i] && Number.isFinite(v)) setFlag(flags[i], v); });
+    if (Array.isArray(m.b)) window.Doi.diem(m.b);
     if (m.o !== null && over === null) end(m.o);
   }
 
@@ -1431,6 +1440,7 @@
     if (haCuoi && (haCuoi.t -= dt) > 0) { hx.globalAlpha = Math.min(1, haCuoi.t * 2); chu(haCuoi.chu, cx, cy + H * 0.2, 20, "#fff", 800); if (haCuoi.phu) chu(haCuoi.phu, cx, cy + H * 0.2 + 19 * k, 13, "#ffd34a", 800); hx.globalAlpha = 1; }
     if (me.suaT > 0) { const w = 150 * k, y = cy + H * 0.12; hx.fillStyle = "rgba(0,0,0,.5)"; hx.fillRect(cx - w / 2, y, w, 7 * k); hx.fillStyle = "#ffd34a"; hx.fillRect(cx - w / 2, y, w * (1 - me.suaT / SUA), 7 * k); chu("Đang sửa xe, đừng di chuyển", cx, y - 6 * k, 12, "#fff"); }
     hx.shadowBlur = 0;
+    if (net) window.Doi.ve(hx, k, (p) => { const s = manHinh(V(...p)); return { x: s.x, y: s.y, truoc: proj.z < 1 }; }, (p) => me.pos.distanceTo(V(...p)));
     const o = $("map").getBoundingClientRect(); // ô gió nằm cạnh bản đồ nhỏ, trong ống ngắm thì nằm trong vòng kính
     if (zoomed && !isAir(me.type)) HudChung.gio(hx, cx - H * 0.2, cy - H * 0.22, k, lookYaw, gioNow); else HudChung.gio(hx, (touch ? o.left - 48 : o.left + o.width / 2) * k, (touch ? o.top + 11 : o.bottom + 16) * k, k, lookYaw, gioNow); // điện thoại: bên trái bản đồ, chừa chỗ cho nút
   }
@@ -1544,7 +1554,7 @@
   let xinLuc = 0;
   function xinXe() { xinLuc = performance.now() + 3000; netSend({ t: "spawn", type: pick, s: window.HoSo?.son()?.ma, b: CD.tb() }); }
   function openPick(dead) {
-    playing = false;
+    playing = false; window.Doi.dong();
     cu.tha(); fireHeld = altHeld = false; ong(false); if (!net) Tieng.imLang();
     $("chon").classList.toggle("dung", !!me && !dead);
     document.exitPointerLock?.();
@@ -1606,7 +1616,7 @@
     if (!touch) canvas.requestPointerLock?.();
   };
   function end(winner) {
-    over = winner;
+    over = winner; window.Doi.dong();
     cu.tha(); fireHeld = altHeld = false; Tieng.imLang();
     if (net?.host) hostSnapshot();
     playing = false;

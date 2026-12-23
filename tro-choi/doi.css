@@ -1,0 +1,20 @@
+/* Ra hiệu và bảng điểm khi chơi online (doi.js) */
+#hieu { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 100px); width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .45); color: #fff; pointer-events: auto; cursor: pointer; }
+#hieu[hidden], #doi-bang[hidden], .doi-diem[hidden] { display: none; }
+#hieu svg { width: 22px; height: 22px; }
+#doi-bang { position: fixed; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 14px; border: 1px solid rgb(255 255 255 / .16); border-radius: 16px; background: rgb(9 15 23 / .84); color: #fff; font: 600 .9rem/1.3 "Be Vietnam Pro", system-ui, sans-serif; }
+.doi-hieu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.doi-hieu button { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 10px; border: 1px solid rgb(255 255 255 / .16); border-left: 4px solid var(--mau); border-radius: 10px; background: rgb(255 255 255 / .09); color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.doi-hieu button:active { background: rgb(255 255 255 / .22); }
+.doi-hieu kbd { font: inherit; opacity: .7; }
+.doi-diem { width: 100%; border-collapse: collapse; font: 600 .88rem/1.3 "Be Vietnam Pro", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.doi-diem th { padding: 3px 6px; color: rgb(255 255 255 / .7); font-size: .78rem; } .doi-diem td { padding: 5px 6px; border-top: 1px solid rgb(255 255 255 / .1); }
+.doi-diem :is(th, td) { text-align: right; } .doi-diem :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
+.doi-diem .phe0 td:first-child { color: #8cc8ff; } .doi-diem .phe1 td:first-child { color: #ff9d92; } .doi-diem .toi { background: rgb(255 255 255 / .1); }
+@media (pointer: coarse) { .doi-hieu kbd { display: none; } #hieu { bottom: auto; left: calc(var(--trai) + 68px); top: calc(var(--tren) + 50px); } }
+@media (orientation: portrait) and (max-width: 600px) { #doi-bang { grid-template-columns: 1fr; } }
+/* Điện thoại nằm ngang: bảng điểm nằm cạnh kết quả, khỏi phải cuộn */
+@media (max-height: 500px) and (orientation: landscape) {
+  .s-ket .hop:has(.doi-diem:not([hidden])) { grid-template-columns: 1fr 1fr; column-gap: 22px; width: min(700px, 100%); }
+  .s-ket .hop:has(.doi-diem:not([hidden])) > :not(.doi-diem) { grid-column: 1; } .s-ket .doi-diem { grid-column: 2; grid-row: 1 / span 8; align-self: center; font-size: .8rem; } .s-ket .doi-diem td { padding-block: 3px; }
+}
