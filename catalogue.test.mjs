@@ -8,7 +8,7 @@ test('Danh mục và các đường dẫn trò chơi hiện có khớp nhau', ()
   const read = file => readFileSync(new URL(file,root),'utf8');
   let list;
   runInNewContext(read('du-lieu/game.js'), { themMuc: (_,games) => {list = games;} });
-  assert.equal(list.length,17);
+  assert.equal(list.length,18);
   for (const item of list) {
     assert.ok(item.nhomGame,item.ten);
     const link = new URL(item.link['Trình duyệt'],root);
@@ -25,7 +25,7 @@ test('Cài như app và chơi khi mất mạng: file khai báo, biểu tượng,
   const app = JSON.parse(read('manifest.webmanifest'));
   for (const icon of app.icons) assert.ok(existsSync(new URL(icon.src,root)),icon.src);
   assert.ok(read('index.html').includes('manifest.webmanifest'));
-  for (const game of ['ban','co-chien','chien-si','loan-chien','dua-xe','linh-thu','phao-may']) {
+  for (const game of ['ban','co-chien','chien-si','loan-chien','dua-xe','linh-thu','phao-may','ky-hiep']) {
     const page = read(`tro-choi/${game}/index.html`), tag = page.match(/giao-dien\/app\.js"(?: data-them="([^"]*)")?/);
     assert.ok(tag,game);
     for (const file of (tag[1] || '').split(' ').filter(Boolean)) assert.ok(existsSync(new URL(`tro-choi/${game}/${file}`,root)),file);

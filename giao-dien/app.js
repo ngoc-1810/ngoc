@@ -3,7 +3,10 @@ if ("serviceWorker" in navigator && isSecureContext) {
   navigator.serviceWorker.register(new URL("../sw.js", document.currentScript.src)).catch(() => {});
   // data-them: file chỉ tải lúc vào trận, trang phải kể ra thì mới cất trước được.
   const the = document.currentScript, them = (the.dataset.them || "").split(" ").filter(Boolean).map((f) => new URL(f, location.href).href);
-  const cat = () => navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ cat: [location.href, ...them, ...performance.getEntriesByType("resource").map((x) => x.name)] }));
+  const cat = async () => {
+    await Promise.allSettled([...document.fonts].map((f) => f.load())); // phông chỉ dùng trong trận thì trình duyệt chưa tải, nạp trước để cất luôn
+    (await navigator.serviceWorker.ready).active?.postMessage({ cat: [location.href, ...them, ...performance.getEntriesByType("resource").map((x) => x.name)] });
+  };
   addEventListener("load", () => setTimeout(cat, 3000));
 }
 

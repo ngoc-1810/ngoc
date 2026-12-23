@@ -36,7 +36,18 @@
     function toi(ax, az) { const da = new Uint8Array(W * H), hang = [[Math.floor(ax), Math.floor(az)]]; da[i(...hang[0])] = 1; while (hang.length) { const [x, z] = hang.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = x + a, n = z + b; if (trong(m, n) && !da[i(m, n)] && o[i(m, n)] !== 4 && o[i(m, n)] !== 3) { da[i(m, n)] = 1; hang.push([m, n]); } } } return (x, z) => !!(trong(Math.floor(x), Math.floor(z)) && da[i(Math.floor(x), Math.floor(z))]); }
     return { W, H, o, loai, chan, toi, cau, cayBia, cayTrong, da, hoa };
   }
-  if (typeof module === "object") { module.exports = { luoi, ngau }; return; }
+  // Cổng của các vùng: khai một lần ở mỗi bên trong `lien`, [hướng B/N/T/D, vị trí dọc cạnh, vùng bên kia]. Trả về cách tính chỗ đứng.
+  function noiVung(V) {
+    for (const ma in V) { const v = V[ma]; v.ma = ma; v.cong = (v.lien || []).map(([h, p, den]) => ({ den, huong: h, ...(h === "B" ? { x: p - 1.5, z: 0, r: 3, s: 1.6 } : h === "N" ? { x: p - 1.5, z: v.dai - 1.6, r: 3, s: 1.6 } : h === "T" ? { x: 0, z: p - 1.5, r: 1.6, s: 3 } : { x: v.rong - 1.6, z: p - 1.5, r: 1.6, s: 3 }) })); }
+    // Chỗ đứng khi đi từ vùng a sang vùng b
+    function toi(a, b) { const [h, p] = V[b].lien.find(([, , d]) => d === a) || ["", 0], v = V[b]; return h === "B" ? [p, 3] : h === "N" ? [p, v.dai - 3] : h === "T" ? [3, p] : h === "D" ? [v.rong - 3, p] : cho(b); }
+    // Chỗ đứng khi dịch chuyển tới: trước nhà hồi sức, không có thì giữa đường.
+    function cho(b) { const v = V[b], n = (v.nha || []).find((n) => n.noi === "hoi"); return n ? [n.x + (n.r >> 1) + 0.5, n.z + n.s + 0.6] : v.lien.length ? toi(v.lien[0][2], b) : [v.duong[0][1], v.duong[0][2] - 2]; }
+    // Từ vùng a muốn tới vùng b thì sang vùng nào kế tiếp; không có đường thì null.
+    function keTiep(a, b) { const truoc = { [a]: "" }, hang = [a]; for (const v of hang) for (const [, , d] of V[v].lien) if (!(d in truoc)) { truoc[d] = v; hang.push(d); } let v = b; while (truoc[v] && truoc[v] !== a) v = truoc[v]; return v in truoc && v !== a ? v : null; }
+    return { toi, cho, keTiep };
+  }
+  if (typeof module === "object") { module.exports = { luoi, ngau, noiVung }; return; }
 
   // ---------- Phần vẽ ----------
   const T = root.Pho3D, O = 20; // O: điểm ảnh mỗi ô trên tấm nền
@@ -223,5 +234,5 @@
     tg.banDo = (c) => { const g = c.getContext("2d"), n = NEN[v.nen] || NEN.co, mau = [n.dat, n.duong, "#" + new T.Color(n.co).getHexString(), "#3d9bd0", "#2f5a34", n.duong, "#ffd35a"]; c.width = L.W; c.height = L.H; for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) { g.fillStyle = mau[L.loai(x, z)]; g.fillRect(x, z, 1, 1); } for (const h of v.nha || []) { g.fillStyle = "#" + new T.Color(h.mai ?? 0xd9573f).getHexString(); g.fillRect(h.x, h.z, h.r, h.s); } };
     return tg;
   }
-  root.TheGioi = { luoi, ngau, tao, NEN, vl, khoi, dungNha };
+  root.TheGioi = { luoi, ngau, noiVung, tao, NEN, vl, khoi, dungNha };
 })(globalThis);

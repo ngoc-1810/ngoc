@@ -32,7 +32,7 @@ window.NhapVai = (() => {
       h.onclick = toi; dongThoai = het; h.tiep = toi; toi();
     });
   }
-  const dangThoai = () => !$("nv-thoai").hidden, tiep = () => $("nv-thoai").tiep?.();
+  const huyThoai = () => dongThoai?.(-1), dangThoai = () => !$("nv-thoai").hidden, tiep = () => $("nv-thoai").tiep?.();
 
   // ---------- Bảng: một hộp dùng cho mọi màn hình phụ. the: [[mã, tên]], ve(hộp, mã thẻ) đổ nội dung ----------
   let bangVe = null;
@@ -89,5 +89,29 @@ window.NhapVai = (() => {
       moi: (o) => Phong.moi(o, tenGame, net.ma),
     };
   }
-  return { $, an, doc, ghi, dieuKhien, thoai, dangThoai, tiep, bang, veLai: () => bangVe?.(true), dongBang, bao, man, phong };
+
+  // ---------- Bản đồ nhỏ ở góc (#ban-nho): chấm đỏ là mình, chấm vàng là nơi cần tới ----------
+  function banNho(tg) {
+    const nho = $("ban-nho"), cv = document.createElement("canvas"), cham = document.createElement("i"), chamDich = document.createElement("i"); let noi = null; chamDich.className = "dich"; chamDich.hidden = true; nho.append(cv, chamDich, cham);
+    return {
+      ve: () => tg.banDo(cv), dich(d) { noi = d; chamDich.hidden = !d; tg.dich(d); },
+      buoc() { const k = 3.4, r = 43, tx = tg.ta.x * k, tz = tg.ta.z * k, dat = (e, x, z) => { const a = x * k - tx, b = z * k - tz, m = Math.max(1, Math.hypot(a, b) / 36); e.style.left = r + a / m + "px"; e.style.top = r + b / m + "px"; }; cv.style.width = tg.L.W * k + "px"; cv.style.left = r - tx + "px"; cv.style.top = r - tz + "px"; dat(cham, tg.ta.x, tg.ta.z); if (noi) dat(chamDich, ...noi); },
+    };
+  }
+
+  // ---------- Hộp Chơi cùng bạn (#choi-mang) cho game đi chung một thế giới ----------
+  function chat(t, chu) { const p = document.createElement("div"); p.innerHTML = `<b>${an(t)}:</b> ${an(chu)}`; $("ban-chat").append(p); while ($("ban-chat").children.length > 4) $("ban-chat").firstChild.remove(); setTimeout(() => p.remove(), 14000); if ($("tb-chat")) $("tb-chat").append(p.cloneNode(true)); }
+  // V: bảng vùng đất. toiCho({ vg, x, z }): dịch chuyển tới chỗ một người bạn.
+  function vePhong(phong, V, toiCho) {
+    const n = phong.net, h = $("trong-phong"); $("tao").hidden = $("ma").parentElement.hidden = !!n; h.hidden = !n; if (!n) { h.innerHTML = ""; return; } $("nv-phong").textContent = n.host ? "Phòng đã mở. Gửi link cho bạn bè, ai vào lúc nào cũng được." : "Đã vào phòng của bạn bè.";
+    h.innerHTML = `<p>Mã phòng <b></b> · ${phong.dong}/${phong.toiDa} người</p><div class="hang m"></div><ul></ul><div id="tb-chat"></div><div class="hang"><input id="chu-chat" maxlength="80" placeholder="Nhắn cả phòng" aria-label="Nhắn cả phòng"><button type="button" id="gui-chat">Gửi</button></div><button type="button" id="roi-phong">Rời phòng</button>`; h.querySelector("b").textContent = n.ma; phong.moi(h.querySelector(".m"));
+    for (const [id, o] of phong.nguoi) { const l = document.createElement("li"); l.textContent = `${o.ten} · ${Object.hasOwn(V, o.vg) ? V[o.vg].ten : ""} `; const b = document.createElement("button"); b.type = "button"; b.textContent = "Tới chỗ bạn ấy"; b.onclick = () => { const m = phong.nguoi.get(id); if (!m || !Object.hasOwn(V, m.vg)) return; $("choi-mang").close(); toiCho(m); }; l.append(b); h.querySelector("ul").append(l); }
+    const gui = () => { phong.noi($("chu-chat").value); $("chu-chat").value = ""; }; $("gui-chat").onclick = gui; $("chu-chat").onkeydown = (e) => { if (e.key === "Enter") gui(); }; $("roi-phong").onclick = () => phong.ra("Bạn đã rời phòng.");
+  }
+  // Nối các nút có sẵn trong hộp: tạo phòng, vào phòng bằng mã, mở, đóng.
+  function nutPhong(phong) {
+    $("tao").onclick = () => { Nhac.mo(); phong.vao(""); }; $("vao-phong").onclick = () => { const m = $("ma").value.trim(); Nhac.mo(); if (/^\d{6}$/.test(m)) phong.vao(m); else $("nv-phong").textContent = "Mã phòng gồm 6 chữ số."; };
+    $("choi-mang").querySelector(".s-dong").onclick = () => $("choi-mang").close(); $("mo-mang").onclick = () => $("choi-mang").showModal();
+  }
+  return { $, an, doc, ghi, dieuKhien, thoai, huyThoai, dangThoai, tiep, bang, veLai: () => bangVe?.(true), dongBang, bao, man, phong, banNho, chat, vePhong, nutPhong };
 })();

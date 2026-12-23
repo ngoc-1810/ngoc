@@ -5,6 +5,26 @@ themMuc({
   moTa: "Tất cả game đều có thể chơi ngay trên trình duyệt.",
 }, [
   {
+    ten: "Đông Tây Kỳ Hiệp",
+    moi: "2026-12-23",
+    nhomGame: "nhap-vai",
+    nhan: "Đánh theo lượt 3D · Online",
+    anh: "ky-hiep.jpg",
+    moTa: "Dẫn đội 5 người qua 9 vùng đất phương Đông và phương Tây. 9 môn phái, 54 chiêu học chéo phái thoải mái, 18 món trang bị với 9 bộ đồ, 12 thú cưng, thú cưỡi. 10 phụ bản ba mức khó, Tháp Thông Thiên không có điểm cuối, Hầm Mộ chọn phước lành, tỷ thí 5 đấu 5. Đổi phái, mặc đồ Vô Song +16, lên cấp 100 đều miễn phí ngay từ đầu. Online: rủ bạn đi chung phụ bản hoặc tỷ thí.",
+    anhThem: ["ky-hiep-tran.jpg"],
+    cachLam: [
+      "Đi theo mũi tên vàng tới Quản Gia Trầm, chọn đi từ đầu hoặc nhận luôn đồ xịn nhất.",
+      "Điện thoại: kéo ngón ở nửa trái màn hình để đi, nút vàng để nói chuyện. Máy tính: WASD hoặc mũi tên, phím E để nói chuyện, 1–8 chọn chiêu.",
+      "Tới lượt ai thì chọn chiêu của người đó, rồi bấm vào địch. Bấm lại chiêu lần nữa thì đánh mục tiêu có vòng vàng.",
+      "Nộ đầy 100% thì ra được tuyệt chiêu. Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim: khắc thì đau thêm 30%.",
+      "Nút Đội đổi phái, chiêu, uống đan lên cấp. Nút Đồ mặc cả bộ hoặc chỉnh từng món. Bấm bản đồ nhỏ để dịch chuyển.",
+      "Chơi cùng bạn: tạo phòng, gửi link mời, vào Thử thách chọn phụ bản rồi bấm Rủ cả phòng.",
+    ],
+    link: {
+      "Trình duyệt": "tro-choi/ky-hiep/index.html",
+    },
+  },
+  {
     ten: "Pháo Mây",
     moi: "2026-12-23",
     nhomGame: "chien-thuat",

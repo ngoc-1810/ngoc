@@ -6,7 +6,8 @@
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
-| Trò mới Pháo Mây (bắn súng toạ độ theo lượt): 18 súng, 12 món đồ, 9 bản đồ khoét được, 8 chặng đánh trùm, 4 mức máy, phòng 8 người | commit có tệp `tro-choi/phao-may/luat.js` | `tro-choi/phao-may/phao-may.test.cjs`. Máy Khó thắng Dễ 16–2, Ác mộng thắng Vừa 18–0 |
+| Trò mới Đông Tây Kỳ Hiệp (đánh theo lượt 3D, đội 5 người): 9 phái, 54 chiêu, 18 món đồ, 9 vùng, truyện 34 bước, 10 phụ bản ba mức, Tháp, Hầm Mộ, tỷ thí; chơi chung phụ bản và tỷ thí trong phòng | commit có tệp `tro-choi/ky-hiep/game.js` | `tro-choi/ky-hiep/ky-hiep.test.cjs`. Phụ bản Thường 12/12, Ác mộng 4–12/12; 9 phái thắng 44–54% |
+| Trò mới Pháo Mây (bắn súng toạ độ theo lượt): 18 súng, 12 món đồ, 9 bản đồ khoét được, 8 chặng đánh trùm, 4 mức máy, phòng 8 người | `aa6a189` | `tro-choi/phao-may/phao-may.test.cjs`. Máy Khó thắng Dễ 16–2, Ác mộng thắng Vừa 18–0 |
 | Cờ vua, cờ tướng: máy từ Elo 1400 dùng bộ não thật (Stockfish 19, Fairy-Stockfish + mạng nơ-ron 5 MB), chỉnh sức theo Elo; thêm mức Vô đối (không đi lại, không gợi ý). Trước đó "Elo 2200" chỉ nhìn 3 nước nên bị người thường thắng | `5e57aad` | `tro-choi/ban/engine.mjs`, `co-tuong.mjs` (máy JS dự phòng), `engine.test.mjs`. Vô đối thắng máy 2200 cũ 6–0 (cờ tướng), 3–0 (cờ vua) |
 | Trò mới Linh Thú Phiêu Lưu; mọi đồ miễn phí, không cần cấp; thách bạn bằng link ở Loạn chiến, Chiến sĩ | `85cf2ab` | `tro-choi/linh-thu/`, `tro-choi/thach.js`, `tro-choi/nhap-vai.js` |
 | Tập chơi từng bước ngay trong trận đầu với máy: Cổ Chiến 11 bước, Chiến sĩ 6, Loạn chiến 5; tập lại bằng nút trong Cách chơi | `90b4ba7` | `tro-choi/tap-choi.js`, `tro-choi/tap-choi.test.cjs`, đoạn `TapChoi.tao` trong `client.js` và `game.js` |
@@ -74,6 +75,11 @@ Sửa code
 - Bộ não cờ tướng cần trang cross-origin isolated (`sw.js` và `_headers`). Không có thì tự lùi về máy JS.
 
 - Pháo Mây: `luat.js` tính xong cả phát bắn rồi trả về kịch bản (danh sách sự kiện theo nhịp), `game.js` chỉ chiếu lại. Chủ phòng tính, khách nhận kịch bản kèm cả ván. Sửa luật thì sửa ở `luat.js`, đừng tính lại trong `game.js`.
+
+- Kỳ Hiệp: `luat.js` tính cả lượt rồi trả về danh sách sự kiện, `tran-ve.js` diễn lại, chủ trận gửi chính danh sách đó cho bạn. Sửa luật thì đo lại bằng test, đừng chỉ nhìn.
+- Linh Thú và Kỳ Hiệp dùng chung `the-gioi.js` (thế giới, cổng nối vùng) và `nhap-vai.js` (phòng, bản đồ nhỏ, thoại, bảng). Sửa hai tệp này thì mở thử cả hai game.
+- Số hiệu người trong phòng bắt đầu từ `0` (chủ phòng). Đừng viết `if (id)` hay `u.chu && …`, phải so với `null` hoặc `undefined`.
+- `.nut` là kiểu nút cảm ứng ghim góc màn trong `cam-ung.css`. Đừng đặt tên lớp này cho thứ khác, sẽ bị bay khỏi chỗ.
 
 Thử bằng trình duyệt
 - Mở trình duyệt với `serviceWorkers: 'block'`, trừ khi đang thử phần mất mạng.

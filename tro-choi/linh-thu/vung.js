@@ -53,12 +53,8 @@
       gym: { ten: "Nhà Vô Địch Minh Anh", mo: "mini_female_b", huy: "Cúp Liên Minh", he: "rong", doi: [["huouthan", 60], ["robophao", 61], ["nguoituyet", 61], ["caoma", 62], ["namde", 63], ["viemvuong", 65]], loi: ["Tôi đã chờ người đi hết con đường này. Cho tôi xem mọi thứ bạn có!", "Từ hôm nay, tên bạn khắc trên cúp Liên Minh. Chúc mừng nhà vô địch mới!"] },
       npc: [{ x: 10, z: 22.4, mo: "mini_male_b", ten: "Thiên Vương Thạch", dau: [["tamgiac", 57], ["cuada", 57], ["quyrung", 59]], loi: ["Đá không nhường đường cho ai."] }, { x: 28, z: 22.4, mo: "mini_female_d", ten: "Thiên Vương Điệp", dau: [["onggiap", 57], ["doihuyet", 58], ["chimgio", 59]], loi: ["Nhẹ như cánh bướm, đau như ong chích."] }] },
   };
-  for (const ma in V) { const v = V[ma]; v.ma = ma; v.cong = (v.lien || []).map(([h, p, den]) => ({ den, huong: h, ...(h === "B" ? { x: p - 1.5, z: 0, r: 3, s: 1.6 } : h === "N" ? { x: p - 1.5, z: v.dai - 1.6, r: 3, s: 1.6 } : h === "T" ? { x: 0, z: p - 1.5, r: 1.6, s: 3 } : { x: v.rong - 1.6, z: p - 1.5, r: 1.6, s: 3 }) })); }
-  // Chỗ đứng khi đi từ vùng a sang vùng b
-  function toi(a, b) { const [h, p] = V[b].lien.find(([, , d]) => d === a) || ["", 0], v = V[b]; return h === "B" ? [p, 3] : h === "N" ? [p, v.dai - 3] : h === "T" ? [3, p] : h === "D" ? [v.rong - 3, p] : cho(b); }
-  // Chỗ đứng khi dịch chuyển tới: trước Trạm Hồi Sức, không có thì giữa đường.
-  function cho(b) { const v = V[b], n = (v.nha || []).find((n) => n.noi === "hoi"); return n ? [n.x + (n.r >> 1) + 0.5, n.z + n.s + 0.6] : v.lien.length ? toi(v.lien[0][2], b) : [v.duong[0][1], v.duong[0][2] - 2]; }
+  const { toi, cho, keTiep } = (root.TheGioi || require("../the-gioi.js")).noiVung(V);
   const THU_TU = ["lang", "dong", "truc", "rung", "cang", "dao", "sa", "nui", "tuyet", "ma", "lua", "dinh"];
-  const api = { V, toi, cho, THU_TU };
+  const api = { V, toi, cho, keTiep, THU_TU };
   if (typeof module === "object") module.exports = api; else root.LTV = api;
 })(globalThis);

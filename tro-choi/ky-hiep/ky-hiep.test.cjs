@@ -1,0 +1,35 @@
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
+const D = require("./du-lieu.js"), K = require("./luat.js"), { V, toi, cho, keTiep, THU_TU, BUOC } = require("./vung.js"), { luoi } = require("../the-gioi.js");
+const tep = (p) => path.join(__dirname, p), co = (m) => fs.existsSync(tep(`../mo-hinh/${m}.glb`)), DOI = ["kiem", "tang", "phap", "y", "cung"];
+const boDo = (b, p, c) => K.chuanDo(Object.fromEntries(Object.keys(D.O).map((o) => [o, { b, p, c }]))), doi = (ds, c, d) => ds.map((p) => K.taoNguoi(K.chuanNguoi({ p }), c, K.congDo(d)));
+const danh = (s, rn, gioi = 1) => { K.tiep(s, [], rn); let n = 0; while (s.win === null && n++ < 600) K.ra(s, K.mayNghi(s, rn, K.nguoiDi(s).phe ? 0.8 : gioi), rn); assert.notEqual(s.win, null, "trận kẹt"); for (const u of s.u) for (const v of [u.hp, u.nl, u.no]) assert.ok(Number.isFinite(v) && v >= 0, `${u.ten} ${v}`); return s; };
+
+test("dữ liệu đủ mô hình, biểu tượng, ảnh; trang kê đủ tệp để mất mạng vẫn chơi được", () => {
+  const w = {}; vm.runInNewContext(fs.readFileSync(tep("../bieu-tuong.js"), "utf8"), { window: w }); const bt = (k) => assert.ok(!w.BT(k).includes('d=""'), "thiếu biểu tượng " + k), html = fs.readFileSync(tep("index.html"), "utf8"), ke = (m) => assert.ok(co(m) && html.includes(`/${m}.glb`), "thiếu mô hình " + m), anh = (a) => assert.ok(fs.existsSync(tep(`anh/${a}.webp`)) && html.includes(`anh/${a}.webp`), "thiếu ảnh " + a);
+  for (const k in D.CHIEU) if (k !== "thuong") bt(D.CHIEU[k].bt); for (const o in D.O) bt(o); for (const p of D.PHUOC) bt(p[2]);
+  for (const q in D.QUAI) { ke(D.QUAI[q].mo); anh(q); for (const c of D.QUAI[q].ch) assert.ok(D.CHIEU[c], `${q} ${c}`); } for (const k in D.PET) { ke(D.PET[k][1]); anh("pet-" + k); } for (const k in D.THU) { ke(D.THU[k][1]); anh("thu-" + k); } for (const n of D.NV) ke(n);
+  for (const p in D.PHAI) { assert.equal(D.PHAI[p].ch.length, 5); assert.ok(D.CHIEU[D.PHAI[p].x]); } assert.equal(Object.keys(D.O).length, 18); for (const p of D.PHUBAN) for (const d of p.dot) for (const q of d) assert.ok(D.QUAI[q], q);
+});
+test("mọi vùng đi lại được: cổng hai chiều, nhà, người, trùm, cỏ", () => {
+  for (const ma of THU_TU) {
+    const v = V[ma], L = luoi(v), di = L.toi(...cho(ma)); for (const [, , d] of v.lien) { assert.ok(V[d].lien.some(([, , x]) => x === ma), ma + d); assert.ok(di(...toi(d, ma)), `${d} sang ${ma}`); }
+    for (const n of v.nha || []) if (n.noi) assert.ok(di(n.x + (n.r >> 1) + 0.5, n.z + n.s + 0.5), ma + n.ten); for (const n of [...(v.npc || []), ...(v.trum ? [v.trum] : [])]) assert.ok(di(n.x, n.z) && !L.chan(n.x, n.z), ma + (n.ten || n.q)); for (const q in v.quai || {}) assert.ok(D.QUAI[q], q);
+    if (ma !== "thanh") assert.ok(keTiep("thanh", ma), ma);
+  }
+  for (const b of BUOC) { if (b.k === "noi") assert.ok(V[b.v].npc.some((n) => n.noi === "chuyen"), b.v); if (b.k === "pb") assert.ok(D.PHUBAN[b.p]); if (b.k === "trum") assert.ok(V[b.v].trum); }
+});
+test("chiêu nào cũng ra được, trận nào cũng kết thúc", () => {
+  const rn = K.ngau(5), P = Object.keys(D.PHAI), B = Object.keys(D.BO);
+  for (const k in D.CHIEU) { const s = K.vanMoi({ phe0: doi(DOI, 50, boDo("huyetlong", 3, 8)), phe1: doi(DOI, 50, boDo("kimo", 3, 8)) }); K.tiep(s, [], rn); const u = K.nguoiDi(s); u.ch = [k]; u.x = k; u.no = 100; u.nl = 999; const kb = K.ra(s, { ch: k, m: K.nham(s, u, k)[0].id }, rn); assert.equal(kb.find((e) => e.k === "chieu")?.ch, k); for (const x of s.u) assert.ok(Number.isFinite(x.hp) && x.hp <= x.max, k); }
+  for (let i = 0; i < 40; i++) { const r = () => [0, 1, 2, 3, 4].map(() => P[Math.floor(rn() * 9)]); danh(K.vanMoi({ phe0: doi(r(), 100, boDo(B[i % 9], 5, 16)), phe1: doi(r(), 100, boDo(B[(i * 4 + 1) % 9], 5, 16)), kieu: "pvp", han: 160 }), rn); }
+});
+test("truyện chơi tới cùng được: phụ bản mức Thường thắng bằng đồ thưởng nhiệm vụ; Tháp và Hầm Mộ khó dần", () => {
+  const rn = K.ngau(2), do_ = (c) => boDo("huyetlong", Math.min(5, Math.floor(c / 17)), Math.floor(c * 0.16));
+  D.PHUBAN.forEach((p, i) => { let t = 0; for (let k = 0; k < 5; k++) { const [a, ...dot] = K.doPhuBan(i, 0, p.cap, 0.5, 5); t += danh(K.vanMoi({ phe0: doi(DOI, p.cap, do_(p.cap)), phe1: a, dot }), rn).win === 0; } assert.ok(t >= 3, `${p.ten} ${t}/5`); });
+  const suc = (ds) => ds.reduce((t, u) => t + u.max * u.cong, 0); assert.ok(suc(K.doThap(41, 5)) > suc(K.doThap(1, 5)) * 4); assert.ok(suc(K.doHam(21, 50, 0.5, 5)) > suc(K.doHam(1, 50, 0.5, 5)) * 2);
+});
+test("dữ liệu lạ từ bản lưu và máy khác không làm hỏng", () => {
+  for (const x of [null, 5, "a", [], { p: "__proto__", ch: ["__proto__", "constructor", 3], nv: "../x", ten: {} }, { p: "kiem", ch: "abc" }]) { const n = K.chuanNguoi(x); assert.ok(Object.hasOwn(D.PHAI, n.p) && D.NV.includes(n.nv) && n.ch.length === 5); K.taoNguoi(n, 10, K.congDo(K.chuanDo(x))); }
+  const d = K.chuanDo({ vukhi: { b: "__proto__", p: 99, c: "x" }, pet: { b: "toString" } }); assert.deepEqual(d.vukhi, { b: Object.keys(D.BO)[0], p: 5, c: 0 }); assert.ok(Object.hasOwn(D.PET, d.pet.b));
+  const rn = K.ngau(1), s = K.vanMoi({ phe0: doi(DOI, 20, null), phe1: doi(DOI, 20, null) }); K.tiep(s, [], rn); for (const l of [null, {}, { ch: "__proto__", m: "x" }, { ch: "danX", m: -1 }, { ch: 7, m: {} }]) if (s.win === null) assert.ok(Array.isArray(K.ra(s, l, rn)));
+});

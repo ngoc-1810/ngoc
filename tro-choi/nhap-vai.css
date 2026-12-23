@@ -105,6 +105,9 @@ button.o:hover { border-color: var(--nut1); }
 .ban-chat { left: max(10px, env(safe-area-inset-left)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 176px); display: grid; gap: 3px; max-width: min(300px, 56vw); margin: 0; font-size: .78rem; text-shadow: 0 1px 3px #000; }
 .ban-chat b { color: var(--nhan); }
 
+/* hộp Chơi cùng bạn */
+#choi-mang .online, #trong-phong { display: grid; gap: 10px; } #choi-mang .chinh { width: 100%; } #choi-mang label { display: grid; gap: 5px; font-size: .84rem; } #choi-mang input { min-height: 46px; padding: 0 14px; border: 1px solid var(--vien); border-radius: 12px; background: rgb(255 255 255 / .08); color: #fff; min-width: 0; } #choi-mang .hang { display: flex; gap: 8px; margin: 0; } #choi-mang .hang input { flex: 1; } #choi-mang .hang button, #choi-mang li button, #roi-phong, #choi-mang .nut-moi { min-height: 46px; padding: 0 16px; border: 1px solid var(--vien); border-radius: 12px; background: rgb(255 255 255 / .12); color: #fff; font-weight: 600; } #choi-mang ul { padding: 0; list-style: none; margin: 0; } #choi-mang li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; } #trong-phong p { margin: 0; } #trong-phong p b { font: 700 1.5rem var(--tieu); color: var(--nhan); letter-spacing: .06em; }
+
 @media (max-height: 440px) {
   .goc-duoi { bottom: max(14px, env(safe-area-inset-bottom)); right: calc(max(14px, env(safe-area-inset-right)) + 210px); }
   #nv-thoai { padding: 8px 16px 10px; } #nv-thoai img { width: 66px; height: 66px; } #nv-thoai p { font-size: .88rem; min-height: 2.6em; }
