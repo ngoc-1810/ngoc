@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { start, moves, play, bot } from "./rules.mjs";
-import { caroAI, oaqAI, boBai, tienLenAI, thuAI, nguaAI } from "./ai-tro.mjs";
+import { caroAI, oaqAI, boBai, baiAI, thuAI, nguaAI } from "./ai-tro.mjs";
 import { playOAQ } from "./o-an-quan.mjs";
 
 const caro = (x, o, turn = 0, opt = {}) => { const s = start("caro", 2, null, { co: "15", chan: "0", ...opt }); x.forEach((i) => (s.cells[i] = 1)); o.forEach((i) => (s.cells[i] = -1)); s.turn = turn; return s; };
@@ -46,7 +46,7 @@ test("tiến lên: các bộ sinh ra đều hợp luật, máy không nhìn bài
       if (s.ply) for (const b of boBai(s.hands[s.turn], s.table)) assert.ok(co.has([...b].sort((x, y) => x - y).join()), "bộ lạ " + b);
       if (s.ply === 4) {
         const kin = { ...s, hands: s.hands.map((h, k) => (k === s.turn ? h : { length: h.length })) }; // tay người khác chỉ còn số lá
-        assert.ok(L[tienLenAI(kin, L, 5).index]);
+        assert.ok(L[baiAI(kin, L, 5).index]);
       }
       play(s, L[bot(L, "hard")]);
     }

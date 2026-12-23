@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { names, multiKinds, eloKinds, start, moves, play } from "../tro-choi/ban/rules.mjs";
+import { names, multiKinds, eloKinds, start, moves, play, vanMoi } from "../tro-choi/ban/rules.mjs";
 const rooms = new Map();
 const send = (ws, data) => {
   if (ws.readyState === 1) ws.send(JSON.stringify(data));
@@ -29,8 +29,9 @@ export function table(ws) {
   function update() {
     const s = room.state;
     room.players.forEach((player, p) => {
-      const state = s.hands
-        ? { ...s, hands: s.hands.map((h, i) => (i === p ? h : h.length)) }
+      // giấu bài người khác và nọc; hết ván thì lật hết
+      const state = s.hands && s.win === null
+        ? { ...s, hands: s.hands.map((h, i) => (i === p ? h : h.length)), ...(s.noc && { noc: s.noc.length }) }
         : s;
       send(player, {
         code: room.code,
@@ -40,6 +41,7 @@ export function table(ws) {
         ready: room.players.length === room.count,
         count: room.count,
         undoAsk: room.ask ?? null,
+        again: room.again?.size || 0,
       });
     });
   }
@@ -77,6 +79,22 @@ export function table(ws) {
       return update();
     }
     const s = room.state, p = room.players.indexOf(ws);
+    // Hết ván: đủ mọi người bấm Ván mới thì chia ván mới trong cùng phòng. Trò hai người thì đổi bên.
+    if (msg.again) {
+      if (s.win === null || room.players.length !== room.count) return;
+      (room.again ||= new Set()).add(ws);
+      if (room.again.size === room.count) {
+        room.again = room.ask = room.at = room.mover = null;
+        room.past = [];
+        room.state = vanMoi(s);
+        if (!multiKinds.has(s.kind)) room.players.reverse();
+        const min = Number(s.opt?.gio) || 0;
+        if (min) room.state.clock = [min * 6e4, min * 6e4];
+        room.revision++;
+        tick();
+      }
+      return update();
+    }
     // Xin đi lại (cờ 2 người): người này xin, người kia đồng ý thì lùi về trước nước gần nhất của người xin.
     if (msg.undo && eloKinds.has(s.kind) && room.players.length === room.count) {
       if (msg.undo === "ask" && room.ask == null && room.past.some((x) => x.turn === p)) room.ask = p;

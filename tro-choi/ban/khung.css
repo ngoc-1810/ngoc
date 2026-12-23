@@ -33,7 +33,7 @@ h1, h2, h3, p { margin: 0; }
 :where(#khung-ban) > #board { width: min(100cqw, 100cqh * var(--ti)); margin: 0; }
 #match { --le: 10px; display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100dvh; padding: max(8px, env(safe-area-inset-top)) max(var(--le), env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(var(--le), env(safe-area-inset-left)); }
 #khung-ban { flex: 0 1 calc((100vw - 2 * var(--le)) / var(--ti)); }
-:is(#khung-ban[data-kind="bai"], #khung-ban[data-kind="oaq"]) { flex: 1 1 0; }
+:is(#khung-ban.la-bai, #khung-ban[data-kind="oaq"]) { flex: 1 1 0; }
 .bar { display: flex; align-items: center; gap: 10px; margin-bottom: auto; }
 .bar > span { flex: 1; min-width: 0; font-weight: 700; user-select: all; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #loi-nhan { display: grid; gap: 2px; min-height: 44px; align-content: center; }
@@ -76,7 +76,7 @@ h1, h2, h3, p { margin: 0; }
   .dai { flex-wrap: wrap; }
   .dai .an:not(:empty) { flex: 1 0 100%; order: 3; } .dai .an.diem { flex: 1; order: 0; }
   .dai > b { flex: 1; }
-  #match:has([data-kind="bai"]) { grid-template-columns: minmax(0, 1fr) clamp(140px, 17vw, 230px); } #match:has([data-kind="bai"]) .bar > span { white-space: normal; font-size: .84rem; line-height: 1.2; }
+  #match:has(.la-bai) { grid-template-columns: minmax(0, 1fr) clamp(140px, 17vw, 230px); } #match:has(.la-bai) .bar > span { white-space: normal; font-size: .84rem; line-height: 1.2; }
 }
 @media (min-width: 900px) and (min-height: 620px) { #match { --le: 22px; padding-block: 18px; } #status { font-size: 1.4rem; } #note { font-size: .98rem; } .dai { padding: 8px 14px 8px 8px; } }
 @media (max-height: 500px) and (min-aspect-ratio: 11/10) {

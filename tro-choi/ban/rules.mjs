@@ -4,16 +4,20 @@ export const names = {
   vua: "Cờ vua",
   tuong: "Cờ tướng",
   bai: "Tiến lên miền Nam",
+  sam: "Sâm lốc",
+  phom: "Phỏm (tá lả)",
   ngua: "Cờ cá ngựa",
   dat: "Cờ tỉ phú",
   thu: "Cờ thú",
   caro: "Cờ caro",
   oaq: "Ô ăn quan",
 };
-export const multiKinds = new Set(["bai", "ngua", "dat"]);
+export const multiKinds = new Set(["bai", "sam", "phom", "ngua", "dat"]);
 export const eloKinds = new Set(["vua", "tuong", "thu"]);
 import { startDat, datMoves, playDat } from "./ti-phu.mjs";
 import { startCards, playCards } from "./tien-len.mjs";
+import { startSam, samMoves, playSam } from "./sam.mjs";
+import { startPhom, phomMoves, playPhom } from "./phom.mjs";
 import { startCaro, caroMoves, playCaro } from "./caro.mjs";
 import { startOAQ, oaqMoves, playOAQ } from "./o-an-quan.mjs";
 export { towns, price } from "./ti-phu.mjs";
@@ -22,6 +26,7 @@ const rand = (n) => Math.floor(Math.random() * n);
 // Tuỳ chọn luật: chỉ giữ khoá/giá trị hợp lệ vì phòng online nhận opt từ người chơi.
 export const OPTIONS = {
   bai: { trang: ["1", "0"], thoi: ["1", "0"], ba: ["0", "1"] },
+  sam: { bao: ["1", "0"], trang: ["1", "0"] },
   ngua: { ra: ["16", "6"], da: ["1", "0"] },
   dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"], gia: ["1", "0"] },
   vua: { gio: ["0", "3", "5", "10"] },
@@ -32,7 +37,8 @@ export const OPTIONS = {
 };
 export const cleanOpt = (kind, opt = {}) =>
   Object.fromEntries(Object.entries(OPTIONS[kind] || {}).map(([k, v]) => [k, v.includes(String(opt?.[k])) ? String(opt[k]) : v[0]]));
-export function start(kind, rawCount = 2, map, rawOpt) {
+// dau: người đi trước ở sâm lốc và phỏm (người thắng ván trước), không có thì rút thăm.
+export function start(kind, rawCount = 2, map, rawOpt, dau) {
   const count = multiKinds.has(kind) ? Math.min(4, Math.max(2, Number(rawCount) || 2)) : 2;
   const s = { kind, count, turn: 0, win: null, note: "", ply: 0, opt: cleanOpt(kind, rawOpt) };
   if (kind === "vua") s.fen = new Chess().fen();
@@ -81,15 +87,19 @@ export function start(kind, rawCount = 2, map, rawOpt) {
       s.board[27] = 0; s.board[36] = -8;
     }
   }
-  if (kind === "bai") {
+  if (kind === "bai" || kind === "sam" || kind === "phom") {
     const deck = range(52);
     for (let i = 51; i; i--) {
       let j = rand(i + 1);
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
+    const truoc = dau >= 0 && dau < count ? dau : rand(count);
+    if (kind === "phom") { startPhom(s, deck, truoc); return s; }
+    const la = kind === "sam" ? 10 : 13;
     s.hands = range(count).map((i) =>
-      deck.slice(i * 13, (i + 1) * 13).sort((a, b) => a - b),
+      deck.slice(i * la, (i + 1) * la).sort((a, b) => a - b),
     );
+    if (kind === "sam") { startSam(s, truoc); return s; }
     s.turn = s.hands.reduce((best, h, i) => (h[0] < s.hands[best][0] ? i : best), 0);
     s.table = [];
     startCards(s, count);
@@ -101,6 +111,12 @@ export function start(kind, rawCount = 2, map, rawOpt) {
   if (kind === "dat") Object.assign(s, startDat(count, map, s.opt));
   if (kind === "caro") Object.assign(s, startCaro(s.opt));
   if (kind === "oaq") Object.assign(s, startOAQ(s.opt));
+  return s;
+}
+// Ván kế tiếp trong cùng bàn: điểm các trò bài cộng dồn, người vừa thắng đi trước (sâm lốc, phỏm).
+export function vanMoi(cu) {
+  const s = start(cu.kind, cu.count, cu.map, cu.opt, cu.win);
+  if (s.tally && cu.tally) s.tally = s.tally.map((v, k) => v + cu.tally[k]);
   return s;
 }
 export const river = (i) => i >= 21 && i < 42 && [1, 2, 4, 5].includes(i % 7);
@@ -237,6 +253,7 @@ function moved(b, [i, j]) {
   return copy;
 }
 export const card = (c) => "3456789TJQKA2"[c >> 2] + "♠♣♦♥"[c % 4];
+const tenLa = (b) => b?.map(card).join(" ").replace(/T/g, "10");
 export function type(h) {
   let n = h.length,
     r = h.map((c) => c >> 2);
@@ -337,6 +354,10 @@ export function moves(s) {
       }
       return a;
     }
+    case "sam":
+      return samMoves(s);
+    case "phom":
+      return phomMoves(s);
     case "ngua":
       return s.die ? (s.horseRules === 2 ? classicHorseMoves(s) : horseMoves(s)) : [["roll"]];
     case "dat":
@@ -403,9 +424,11 @@ export function play(s, m) {
     s.board = moved(s.board, m);
     s.seen = [...(s.seen || []).slice(-60), s.board.join() + (p ? 1 : -1)]; // để AI tránh lặp nước
     s.last = [a, b];
-  } else if (s.hands) {
+  } else if (s.kind === "sam") next = playSam(s, a, b, tenLa(b));
+  else if (s.kind === "phom") next = playPhom(s, a, b, (c) => tenLa([c]));
+  else if (s.hands) {
     if (!s.done) Object.assign(s, { lead: -1, passed: Array(count).fill(false), done: [], tally: Array(count).fill(0) }); // ván lưu theo luật cũ
-    next = playCards(s, b, b?.map(card).join(" ").replace(/T/g, "10"), (h, t) => t.length > 0 && type(h) !== type(t));
+    next = playCards(s, b, tenLa(b), (h, t) => t.length > 0 && type(h) !== type(t));
   } else if (s.horses) {
     if (a === "roll") {
       s.die = rand(6) + 1;

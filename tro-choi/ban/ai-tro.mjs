@@ -1,9 +1,10 @@
-// Máy cho các trò không dùng engine: caro (tìm sâu + chuỗi tứ), ô ăn quan (alpha-beta), tiến lên (đánh thử nhiều ván giả định).
+// Máy cho các trò không dùng engine: caro (tìm sâu + chuỗi tứ), ô ăn quan (alpha-beta), tiến lên, sâm lốc (đánh thử nhiều ván giả định). Phỏm nhiều may rủi, đánh thử đo ra không hơn cách chấm nhanh nên không có ở đây.
 import { winLine } from "./caro.mjs";
 import { oaqMoves, thuOAQ } from "./o-an-quan.mjs";
 import { type, beats, cardScore, pseudo } from "./rules.mjs";
 import { GATE, classicHorseMoves, playClassicHorse } from "./ngua.mjs";
 import { playCards } from "./tien-len.mjs";
+import { playSam, boThuSam, diemSam } from "./sam.mjs";
 
 const HET = Symbol("hết giờ");
 const hen = (ms) => { const t = performance.now() + ms; return () => { if (performance.now() > t) throw HET; }; };
@@ -214,7 +215,7 @@ export function nguaAI(s, list, ms, xa = 15 * s.horses.length) {
   return { index, score: lan ? tong[index] / lan : 0, depth: lan };
 }
 
-// ---- Tiến lên ----
+// ---- Tiến lên, sâm lốc ----
 // Các bộ đáng đánh từ tay bài h: đủ kiểu, mỗi kiểu lấy lá nhỏ, lá chốt thử mọi chất.
 export function boBai(h, table) {
   const r = Array.from({ length: 13 }, () => []), ra = [];
@@ -234,15 +235,26 @@ export function boBai(h, table) {
   return table.length ? ra.filter((x) => beats(x, table)) : ra;
 }
 const xao = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const choi = (t, set) => { t.turn = playCards(t, set, "", (h, x) => x.length > 0 && type(h) !== type(x)); t.ply++; };
-const saoBai = (s) => ({ count: s.count, opt: s.opt, turn: s.turn, win: null, ply: s.ply, lead: s.lead, table: s.table, hands: s.hands.map((h) => h.slice?.() || h), passed: [...s.passed], done: [...s.done], tally: s.tally.map(() => 0) });
-export function tienLenAI(s, list, ms) {
-  if (list.length === 1 || !s.done) return { index: 0, score: 0, depth: 0 };
-  const p = s.turn, tay = new Set(s.hands[p]), ra = new Set([...(s.ra || []), ...s.table]);
-  const an = Array.from({ length: 52 }, (_, c) => c).filter((c) => !tay.has(c) && !ra.has(c)); // các lá mình không thấy
+// Bộ được chấm cao nhất trong ds; đang phải chặn mà không bộ nào đáng thì bỏ lượt.
+function boHay(t, ds, diem) {
+  let tot = null, d = t.table.length ? 0 : -1e9;
+  for (const y of ds) { const q = diem(t, t.turn, y) + Math.random() * 20; if (q > d) { d = q; tot = y; } }
+  return tot ? ["play", tot] : ["pass"];
+}
+// Mỗi trò bài: bo là các bộ đáng thử, may là nước máy đi nhanh khi thử ván, di là đi một nước.
+const BAI = {
+  bai: { bo: (t) => boBai(t.hands[t.turn], t.table), may: (t) => boHay(t, BAI.bai.bo(t), cardScore), di: (t, m) => playCards(t, m[1], "", (h, x) => x.length > 0 && type(h) !== type(x)) },
+  sam: { bo: boThuSam, may: (t) => (t.hoi < t.count ? ["khong"] : boHay(t, boThuSam(t), diemSam)), di: (t, m) => playSam(t, m[0], m[1], "") },
+};
+const sao = (x) => (Array.isArray(x) ? x.map(sao) : x);
+const saoBai = (s) => ({ ...Object.fromEntries(Object.entries(s).map(([k, v]) => [k, sao(v)])), win: null, tally: s.tally.map(() => 0) });
+export function baiAI(s, list, ms) {
+  if (list.length === 1 || !s.tally) return { index: 0, score: 0, depth: 0 };
+  const { bo, may, di } = BAI[s.kind], p = s.turn, thay = new Set([...s.hands[p], ...(s.ra || []), ...s.table]);
+  const an = Array.from({ length: 52 }, (_, c) => c).filter((c) => !thay.has(c)); // các lá mình không thấy
   // chọn khoảng chục nước đáng thử, luôn có Bỏ lượt
-  const hay = new Set(boBai(s.hands[p], s.table).map((x) => x.sort((a, b) => a - b).join()));
-  let thu = list.map((m, i) => ({ i, m, tong: 0, n: 0 })).filter((x) => x.m[0] === "pass" || hay.has(x.m[1].join()));
+  const hay = new Set(bo(s).map((x) => x.sort((a, b) => a - b).join())), choi = (t, m) => { t.turn = di(t, m); t.ply++; };
+  let thu = list.map((m, i) => ({ i, m, tong: 0, n: 0 })).filter((x) => x.m[0] !== "play" || hay.has(x.m[1].join()));
   if (!thu.length) return null;
   thu = [...thu.filter((x) => x.m[0] === "pass"), ...thu.filter((x) => x.m[0] !== "pass").sort((a, b) => b.m[2] - a.m[2]).slice(0, 14)];
   const cuoi = performance.now() + ms;
@@ -253,13 +265,8 @@ export function tienLenAI(s, list, ms) {
     t0.hands = t0.hands.map((h, q) => (q === p ? h : kho.slice(k, (k += h.length)).sort((a, b) => a - b)));
     for (const x of thu) {
       const t = saoBai(t0);
-      choi(t, x.m[1]);
-      for (let b = 0; t.win === null && b < 200; b++) {
-        const ds = boBai(t.hands[t.turn], t.table);
-        let tot = null, d = t.table.length ? 0 : -1e9;
-        for (const y of ds) { const q = cardScore(t, t.turn, y) + Math.random() * 20; if (q > d) { d = q; tot = y; } }
-        choi(t, tot);
-      }
+      choi(t, x.m);
+      for (let b = 0; t.win === null && b < 200; b++) choi(t, may(t));
       x.tong += t.tally[p];
       x.n++;
     }
@@ -275,7 +282,7 @@ export function nghiTro(s, list, ms, maxDepth) {
   return r && r.index >= 0 ? r : null;
 }
 function nghi(s, list, ms, maxDepth) {
-  if (s.kind === "bai") return tienLenAI(s, list, ms);
+  if (BAI[s.kind]) return baiAI(s, list, ms);
   if (s.kind === "ngua") return nguaAI(s, list, ms);
   if (s.kind === "thu") return thuAI(s, list, ms, maxDepth);
   if (s.kind === "caro" && s.cells.length > 9) { const r = caroAI(s, ms, maxDepth); return { ...r, index: list.findIndex((m) => m[0] === r.i) }; }

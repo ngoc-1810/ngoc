@@ -25,7 +25,7 @@ export function startCards(s, count) {
   }
 }
 // Người kế tiếp còn trong vòng (chưa hết bài, chưa bỏ lượt). -1 nếu không còn ai.
-function nextActive(s, from) {
+export function nextActive(s, from) {
   const n = s.count;
   for (let k = 1; k <= n; k++) {
     const q = (from + k) % n;
@@ -33,7 +33,7 @@ function nextActive(s, from) {
   }
   return -1;
 }
-function newRound(s, from) {
+export function newRound(s, from) {
   s.table = [];
   s.passed.fill(false);
   s.note += " · Vòng mới";

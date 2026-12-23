@@ -44,6 +44,15 @@ function suitMark(cls, suit) {
   return el;
 }
 
+// Lá nhỏ chỉ có số và chất: bài đã đánh, phỏm đã hạ, bài còn lại lúc hết ván.
+export function laNho(value) {
+  const [rank, suit] = split(value), el = mark("la-nho" + (value % 4 >= 2 ? " red" : ""), "");
+  el.append(mark("", rank), suitMark("", suit));
+  el.title = cardName(value);
+  el.dataset.nho = value;
+  return el;
+}
+
 export function cardFace(el, value) {
   const [rank, suit] = split(value);
   const face = mark("card-face", "");

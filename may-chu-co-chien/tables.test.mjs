@@ -103,3 +103,40 @@ test("phòng cờ online: đồng hồ máy chủ và xin đi lại", () => {
   assert.equal(w.data.state.turn, w.data.p);
   a.close();
 });
+test("phòng phỏm: giấu bài và nọc tới hết ván, đủ người bấm Ván mới thì chia lại, giữ điểm", () => {
+  const a = new Peer(), b = new Peer();
+  a.act({ kind: "phom" });
+  b.act({ kind: "phom", code: a.data.code });
+  a.act({ again: true }); // đang chơi thì không chia lại được
+  assert.equal(a.data.again, 0);
+  while (a.data.state.win === null) {
+    assert.equal(a.data.state.noc, b.data.state.noc);
+    assert.equal(typeof a.data.state.noc, "number");
+    assert.equal(typeof a.data.state.hands[1], "number");
+    const x = a.data.state.turn === a.data.p ? a : b, l = moves(x.data.state);
+    x.act({ move: bot(l), revision: x.data.revision });
+  }
+  assert.ok(Array.isArray(a.data.state.hands[1]));
+  const { tally, win } = a.data.state;
+  a.act({ again: true }); a.act({ again: true });
+  assert.equal(b.data.again, 1);
+  assert.notEqual(b.data.state.win, null);
+  b.act({ again: true });
+  assert.equal(a.data.again, 0);
+  if (a.data.state.win === null) {
+    assert.deepEqual(a.data.state.tally, tally);
+    assert.equal(a.data.state.turn, win);
+  }
+  a.close();
+});
+test("phòng cờ: ván mới thì đổi bên", () => {
+  const a = new Peer(), b = new Peer();
+  a.act({ kind: "caro", opt: { co: "3" } });
+  b.act({ kind: "caro", code: a.data.code });
+  for (const i of [0, 3, 1, 4, 2]) { const x = a.data.state.turn === a.data.p ? a : b; x.act({ move: moves(x.data.state).findIndex((m) => m[0] === i), revision: x.data.revision }); }
+  assert.equal(a.data.state.win, 0);
+  a.act({ again: true }); b.act({ again: true });
+  assert.equal(a.data.p, 1);
+  assert.equal(a.data.state.win, null);
+  a.close();
+});
