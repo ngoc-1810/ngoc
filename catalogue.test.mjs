@@ -34,6 +34,7 @@ test('Cài như app và chơi khi mất mạng: file khai báo, biểu tượng,
   const self = { location: 'https://a.b/tro-choi/ban/sw-coi.js', addEventListener() {} };
   const [khoa, goc] = runInNewContext(read('sw.js') + ';[khoa, goc]', { self, URL });
   assert.equal(goc,'https://a.b/');
+  for (const file of ['du-lieu/game.js','anh/logo/logo.svg']) { assert.ok(read('sw.js').includes(file),file); assert.ok(existsSync(new URL(file,root)),file); }
   for (const page of ['?game=vua','index.html?game=tuong&phong=1','#x']) assert.equal(khoa('https://a.b/tro-choi/ban/'+page),'https://a.b/tro-choi/ban/');
   assert.equal(khoa('https://a.b/tro-choi/ban/ui.mjs?v=1'),'https://a.b/tro-choi/ban/ui.mjs?v=1');
 });
