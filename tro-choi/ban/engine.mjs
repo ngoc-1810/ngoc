@@ -90,8 +90,10 @@ export function viTriVua(s) {
 export function engineMove(s, list, ms, elo = VO_DOI) {
   const job = queue.then(async () => {
     const xiangqi = s.kind === "tuong", e = xiangqi ? await xqEngine() : chessEngine();
-    // chỉ cho xét nước hợp lệ theo luật của web, và bỏ nước chiếu dai bị xử thua (bộ não tính lặp thế hơi khác luật web)
+    // chỉ cho xét nước hợp lệ theo luật của web, và bỏ nước chiếu dai, đuổi dai bị xử thua (bộ não tính lặp thế hơi khác luật web)
     const duoc = xiangqi ? list.filter((m) => xuLap(s, m) !== 1 - s.turn) : list;
+    const thang = xiangqi ? list.findIndex((m) => xuLap(s, m) === s.turn) : -1;
+    if (thang >= 0) return { index: thang, depth: 1, engine: "Luật lặp thế" }; // địch vừa chiếu dai hay đuổi dai, lặp lại là thắng
     const only = xiangqi ? " searchmoves " + (duoc.length ? duoc : list).map(([a, b]) => xqSq(a) + xqSq(b)).join(" ") : "";
     return new Promise((done, fail) => {
       let depth = 0;

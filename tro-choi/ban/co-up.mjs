@@ -64,13 +64,18 @@ export const biChieu = (b, side) => sinh(b, -side).some((m) => b[m % 90] === 5 *
 
 // Lặp thế sau khi người p đi ra bàn b, dùng chung cho cờ úp và cờ tướng. chieu: nước này có chiếu không.
 // Thế lặp 3 lần: bên nào chiếu ở mọi nước trong vòng lặp thì thua, không ai hoặc cả hai cùng chiếu thì hoà.
-export function lapThe(s, b, p, chieu) {
+// duoi (chỉ cờ tướng): không ai chiếu dai thì hỏi thêm ai đuổi dai. nhac: lặp lần 2 đã ghi lời nhắc cho bên sắp thua.
+export function lapThe(s, b, p, chieu, duoi, nhac) {
   const the = b.join() + (p ? 1 : -1), seen = [...(s.seen || [s.board.join() + (p ? -1 : 1)]), the], lien = [...(s.lien || [0, 0])];
   lien[p] = chieu ? lien[p] + 1 : 0;
-  if (seen.filter((x) => x === the).length < 3) return { seen, lien, win: null };
-  const vong = (seen.length - 1 - seen.indexOf(the)) / 2, dai = [0, 1].filter((q) => lien[q] >= vong);
+  const lan = seen.filter((x) => x === the).length;
+  if (lan < (nhac ? 2 : 3)) return { seen, lien, win: null };
+  const dau = seen.indexOf(the), vong = (seen.length - 1 - dau) / 2;
+  let dai = [0, 1].filter((q) => lien[q] >= vong), loi = "chiếu dai";
+  if (!dai.length && duoi) { dai = duoi(seen.slice(dau)); loi = "đuổi dai"; }
+  if (lan < 3) return { seen, lien, win: null, note: dai.length === 1 ? `Người ${dai[0] + 1} đang ${loi}, lặp thêm lần nữa là thua` : "" };
   return dai.length === 1
-    ? { seen, lien, win: 1 - dai[0], note: `Người ${dai[0] + 1} chiếu dai, xử thua` }
+    ? { seen, lien, win: 1 - dai[0], note: `Người ${dai[0] + 1} ${loi}, xử thua` }
     : { seen, lien, win: 2, note: "Lặp thế 3 lần, hoà" };
 }
 export const GIA = [0, 900, 420, 230, 230, 0, 450, 120], TB = 340; // TB: quân úp đáng giá trung bình

@@ -402,7 +402,36 @@ export function bot(list, level = 1200) {
 // Cờ tướng: người p có đang chiếu tướng bên kia không.
 const chieuTuong = (b, p) => pseudo(b, p ? -1 : 1, false).some(([, j]) => b[j] === (p ? 5 : -5));
 // Cờ tướng: đi nước m thì ván có dừng vì lặp thế không (null là chưa, 2 là hoà, 0 hoặc 1 là người thắng).
-export const xuLap = (s, m) => { const b = moved(s.board, m); return lapThe(s, b, s.turn, chieuTuong(b, s.turn)).win; };
+export const xuLap = (s, m) => { const b = moved(s.board, m); return lapThe(s, b, s.turn, chieuTuong(b, s.turn), duoiDai).win; };
+// Đuổi dai, theo luật châu Á như bộ não Fairy-Stockfish: mọi nước trong vòng lặp đều doạ ăn đúng một quân chạy trốn.
+// Các ô có quân địch bị phe side doạ ăn nhờ nước vừa đi (bàn truoc thành bàn sau, quân đi từ ô tu tới ô toi).
+function biDuoi(truoc, sau, side, tu, toi) {
+  const an = (b, phe, o) => pseudo(b, phe, false).filter(([i, j]) => j === o && !chieuTuong(moved(b, [i, j]), phe === 1 ? 1 : 0)); // nước ăn ở ô o mà không hở tướng mình
+  const cu = new Set(pseudo(truoc, side, false).map(([i, j]) => i * 90 + j)), ra = new Set();
+  for (const [i, j] of pseudo(sau, side, false)) {
+    const q = Math.abs(sau[i]), t = Math.abs(sau[j]);
+    if (!t || t === 5 || q === 5 || q === 7 || ra.has(j) || cu.has((i === toi ? tu : i) * 90 + j)) continue; // tướng, tốt được đuổi thoải mái; doạ sẵn từ trước không tính
+    if (t === 7 && (side === 1 ? j < 45 : j > 44)) continue; // tốt chưa qua sông
+    const b = moved(sau, [i, j]);
+    if (chieuTuong(b, side === 1 ? 1 : 0)) continue;
+    const hon = ((q === 2 || q === 6) && t === 1) || ((q === 3 || q === 4) && [1, 2, 6].includes(t)); // doạ quân mạnh hơn thì có bảo vệ vẫn là đuổi
+    if (!hon && ((q === t && an(sau, -side, i).some(([k]) => k === j)) || an(b, -side, j).length)) continue; // mời đổi quân, hoặc có quân bảo vệ
+    ra.add(j);
+  }
+  return ra;
+}
+// Những người đuổi dai trong một vòng lặp. the: các thế liên tiếp, dạng chữ như s.seen.
+function duoiDai(the) {
+  const ban = the.map((x) => x.match(/^(.*,-?\d)(-?1)$/)), bi = [null, null]; // bi[p]: ô của các quân bị người p đuổi ở mọi nước tới giờ
+  for (let k = 1; k < ban.length; k++) {
+    const truoc = ban[k - 1][1].split(",").map(Number), sau = ban[k][1].split(",").map(Number), p = ban[k][2] === "1" ? 1 : 0;
+    const toi = sau.findIndex((v, i) => v && v !== truoc[i]), tu = truoc.findIndex((v, i) => v && !sau[i]);
+    if (bi[1 - p]?.delete(tu)) bi[1 - p].add(toi); // quân bị đuổi chạy sang ô khác
+    const moi = biDuoi(truoc, sau, p ? -1 : 1, tu, toi);
+    bi[p] = bi[p] ? new Set([...bi[p]].filter((o) => moi.has(o))) : moi;
+  }
+  return [0, 1].filter((p) => bi[p]?.size);
+}
 export function play(s, m) {
   const count = s.count || 2,
     p = s.turn,
@@ -437,9 +466,9 @@ export function play(s, m) {
     if (beast) s.seen = [...(s.seen || []).slice(-60), sau.join() + (p ? 1 : -1)]; // để AI tránh lặp nước
     else {
       if (s.board[b]) s.seen = []; // ăn quân thì thế cũ không lặp lại được nữa
-      const lap = lapThe(s, sau, p, chieuTuong(sau, p));
+      const lap = lapThe(s, sau, p, chieuTuong(sau, p), duoiDai, true);
       s.seen = lap.seen.slice(-60); s.lien = lap.lien;
-      if (s.win === null && lap.win !== null) { s.win = lap.win; s.note = lap.note; }
+      if (s.win === null) { s.win = lap.win; s.note = lap.note || ""; }
     }
     s.board = sau;
     s.last = [a, b];

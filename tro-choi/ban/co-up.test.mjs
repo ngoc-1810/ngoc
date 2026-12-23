@@ -102,6 +102,33 @@ test("cờ tướng: lặp thế không chiếu thì hoà, ăn quân thì đếm
   di(an, 45, 47); assert.equal(an.seen.length, 1); assert.equal(an.win, null);
   assert.equal(vong(tuong({ 5: -5, 85: 5, 66: -1 }, 1), [[66, 67], [85, 84], [67, 66], [84, 85]]).win, 0);
 });
+// Đuổi dai. Mỗi dòng: tên, quân trên bàn, bên đi trước, vòng nước đi, kết quả (2 là hoà).
+const TUONG = { 3: -5, 85: 5 }, NGANG = [[18, 19], [72, 73], [19, 18], [73, 72]]; // pháo đen chạy qua lại, xe đỏ bám theo cột
+const DUOI_DAI = [
+  ["xe đuổi pháo không có bảo vệ", { 72: 1, 18: -6 }, 1, NGANG, 1],
+  ["pháo có xe bảo vệ thì không tính là đuổi", { 72: 1, 18: -6, 26: -1 }, 1, NGANG, 2],
+  ["xe với xe là mời đổi quân", { 72: 1, 18: -1 }, 1, NGANG, 2],
+  ["mã đuổi xe thì có bảo vệ vẫn thua", { 40: 2, 23: -1, 5: -1 }, 1, [[23, 32], [40, 51], [32, 23], [51, 40]], 1],
+  ["đen đuổi thì đen thua", { 17: -1, 71: 6 }, 0, [[71, 70], [17, 16], [70, 71], [16, 17]], 0],
+  ["tốt chưa qua sông được đuổi", { 72: 1, 27: -7, 29: -7, 8: -1 }, 1, [[8, 7], [72, 74], [7, 8], [74, 72]], 2],
+  ["quân đứng yên bị doạ sẵn, xe đi chỗ khác rồi về: vòng có nước không đuổi thì hoà", { 72: 1, 18: -6 }, 1, [[18, 19], [72, 73], [19, 20], [73, 82], [20, 19], [82, 73], [19, 18], [73, 72]], 2],
+];
+for (const [ten, quan, turn, ds, kq] of DUOI_DAI)
+  test("cờ tướng đuổi dai: " + ten, () => {
+    const s = vong(tuong({ ...TUONG, ...quan }, turn), ds, 24);
+    assert.equal(s.win, kq, s.note);
+    assert.match(s.note, kq === 2 ? /Lặp thế/ : /đuổi dai, xử thua/);
+  });
+test("cờ tướng đuổi dai: lặp lần hai có lời nhắc, ván lưu rồi mở lại vẫn xử đúng, máy tránh nước thua", () => {
+  let s = vong(tuong({ ...TUONG, 72: 1, 18: -6 }, 1), NGANG, 4);
+  assert.match(s.note, /Người 1 đang đuổi dai/);
+  s = JSON.parse(JSON.stringify(s));
+  vong(s, NGANG, 3);
+  assert.equal(s.win, null);
+  assert.equal(xuLap(s, [73, 72]), 1);
+  const l = moves(s), r = bestMove(s, l, 1000, 2);
+  assert.notDeepEqual(l[r.index].slice(0, 2), [73, 72]);
+});
 test("máy không đi nước chiếu dai bị xử thua, bị chiếu dai thì đi nước lặp để thắng", () => {
   for (const ban of [trong, tuong]) {
     const thua = vong(ban({ 5: -5, 84: 5, 22: 1 }), DUOI, 7); // đen đi 4 → 5 là đỏ thua

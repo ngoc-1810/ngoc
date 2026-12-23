@@ -6,6 +6,7 @@
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cờ tướng: đuổi dai thì thua (theo luật châu Á của Fairy-Stockfish), lặp lần hai có lời nhắc | commit có `duoiDai` trong `tro-choi/ban/rules.mjs` | `tro-choi/ban/co-up.test.mjs`; đối chiếu 1.111 vòng lặp ngẫu nhiên với bộ não, lệch 1 |
 | Cổ Chiến: máy từ mức Khó biết Báo động; nhà có dân nấp bắn mạnh hơn (+2) và tính tầm từ mép nhà | commit có `giac` trong `tro-choi/co-chien/ai.js` | Bên bị ép trụ lâu hơn 3–18%, hạ nhiều hơn 10–80% (mỗi phép đo 4–9 cặp trận). Tỉ lệ thắng giữa hai máy không đổi |
 | Cổ Chiến: Báo động (dân nấp vào nhà chính, chòi canh và bắn ra), Luyện lặp, ruộng hết tự gieo lại, ngựa tự do thám | commit có `raNgoai` trong `tro-choi/co-chien/sim.js` | 5 bài cuối `may-chu-co-chien/tactics.test.mjs` |
 | Cờ úp: bộ não mới (bảng nhớ, bỏ lượt thử, rút độ sâu), nhìn sâu hơn khoảng 1,5 nước; Siêu khó nghĩ 2,5 giây | commit có `tro-choi/ban/co-up-may.mjs` | `tro-choi/ban/co-up.test.mjs`. Máy mới thắng cũ 59–25, hoà 1 (cùng thời gian nghĩ); Khó thắng Vừa 60–9, Siêu khó thắng Khó 15–3 |
@@ -44,7 +45,7 @@ Chưa kiểm tra:
 
 Người dùng chưa giao việc mới. Đề xuất của phiên trước, chưa được chốt:
 1. Đã soát chạy dài bằng script ngày 23/12/2026: Cổ Chiến 20 trận máy đấu máy, Loạn chiến 6 bản đồ × 4 chế độ, Chiến sĩ 5 bản đồ × mọi nhiệm vụ (Đấu súng: 2 trận trọn), Đua xe 3 thành phố và 17 km chạy tự do. Không văng lỗi, không rò bộ nhớ. Muốn tìm thêm lỗi thì cần người chơi thử trên điện thoại thật.
-2. Cờ tướng chưa xử đuổi dai (đuổi bắt mãi một quân): hiện tính là lặp thế, hoà.
+2. Máy cờ tướng dự phòng bằng JS chỉ biết đuổi dai ở nước đi đầu, sâu trong cây vẫn coi là hoà. Bộ não thật thì biết đủ.
 
 # Chờ tôi quyết định
 
