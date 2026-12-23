@@ -1,11 +1,12 @@
 # Trạng thái
 
-23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `bddfeb7`. `npm test` đạt hết, không có việc nào đang làm dở.
+23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `bddfeb7`. Bản sửa Cờ vua nằm ở nhánh `claude/focused-allen-muni1q`, chưa gộp vào `main`. `npm test` đạt hết.
 
 # Đã xong
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cờ vua: lặp thế 3 lần vẫn hoà sau khi lưu ván hoặc đi lại; tính nước nhanh gấp 5 lần | nhánh `claude/focused-allen-muni1q` | `moves`, `play` trong `tro-choi/ban/rules.mjs`, `tro-choi/ban/co-the.test.mjs` |
 | Chiến sĩ, Loạn chiến: chủ phòng rớt mạng rồi vào lại thì biết khách nào còn, mất mạng hay đã rời; Đấu súng tính đủ điểm, khách không kẹt khi hết trận | `bddfeb7` | `relay` trong `may-chu-co-chien/loan-chien.mjs`, `may-chu-co-chien/loan-chien.test.mjs` |
 | Chiến sĩ online: trúng đạn lúc rớt mạng ở Đấu súng vẫn tính bị hạ; hết trận lúc đang rớt mạng thì vào lại vẫn nhận kết quả | `2e716ec` | `hostReceive` trong `tro-choi/chien-si/game.js` |
 | Cờ tướng: lặp thế 3 lần thì hoà, chiếu dai thì thua; sửa Cờ úp xử nhầm khi bên bị chiếu đi nước lặp cuối; máy và AI VIP tránh nước chiếu dai bị xử thua | `ddd02f0` | `lapThe` trong `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs` |
@@ -20,7 +21,7 @@
 Các đợt cũ hơn: xem `git log`.
 
 Chưa kiểm tra:
-- Điện thoại thật. Mọi lần thử chỉ dùng trình duyệt giả lập.
+- Điện thoại thật. Mọi lần thử chỉ dùng trình duyệt giả lập (đã soát 15 trò ở 640×360, 740×360, 844×390 và màn dọc: không lỗi trang, không nút chồng hay tràn).
 - Hỗn chiến 8 người bằng 8 máy thật: mới thử 2 trình duyệt và 6 khách giả, điểm, hồi sinh, kết quả đều đúng.
 
 # Bước tiếp theo

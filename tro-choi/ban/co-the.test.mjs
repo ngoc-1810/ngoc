@@ -42,3 +42,14 @@ for (const kind of ["vua", "tuong"])
       assert.equal(s.win, 0, `thế ${i + 1}: đi hết ${n} nước mà chưa chiếu bí`);
     });
   });
+
+test("cờ vua: lặp thế 3 lần thì hoà, kể cả khi giữa chừng có lưu ván hay đi lại", () => {
+  const vong = [["g1", "f3"], ["g8", "f6"], ["f3", "g1"], ["f6", "g8"]];
+  let s = start("vua");
+  for (let n = 0; n < 8; n++) {
+    assert.equal(s.win, null);
+    play(s, moves(s).find((m) => m[0] === vong[n % 4][0] && m[1] === vong[n % 4][1]));
+    s = JSON.parse(JSON.stringify(s));
+  }
+  assert.equal(s.win, 2);
+});

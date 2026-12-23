@@ -316,6 +316,7 @@ function horseMoves(s) {
   });
   return a.length ? a : [["pass"]];
 }
+const theVua = (fen) => fen.split(" ").slice(0, 4).join(" "); // bỏ hai số đếm nước
 const chessCache = new WeakMap();
 function chess(s) {
   if (!chessCache.has(s)) chessCache.set(s, new Chess(s.fen));
@@ -333,7 +334,7 @@ export function moves(s) {
           const c = chess(s), V = { q: 9, r: 5, n: 3, b: 3, p: 1 };
           // trừ quân có thể bị ăn lại ngay sau nước này
           c.move(m);
-          const risk = c.isCheckmate() ? 0 : Math.max(0, ...c.moves({ verbose: true }).map((r) => V[r.captured] || 0));
+          const risk = Math.max(0, ...c._moves({ legal: true }).map((r) => V[r.captured] || 0)); // _moves: không dựng tên nước, nhanh hơn nhiều
           c.undo();
           return [m.from, m.to,
             (V[m.captured] || 0) - 0.9 * risk +
@@ -427,7 +428,7 @@ export function play(s, m) {
     s.seen = [...(s.seen || []).slice(-60), s.fen]; // thế cờ đã qua, để AI tránh lặp nước thành hoà
     s.fen = c.fen();
     if (c.isCheckmate()) s.win = p;
-    else if (c.isDraw()) s.win = count;
+    else if (c.isDraw() || s.seen.filter((f) => theVua(f) === theVua(s.fen)).length > 1) s.win = count; // c quên các thế đã qua khi mở lại ván hoặc đi lại
   } else if (s.kind === "up") playUp(s, m);
   else if (s.board) {
     const beast = s.kind === "thu";
