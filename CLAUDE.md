@@ -6,6 +6,7 @@
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cờ úp: bộ não mới (bảng nhớ, bỏ lượt thử, rút độ sâu), nhìn sâu hơn khoảng 1,5 nước; Siêu khó nghĩ 2,5 giây | commit có `tro-choi/ban/co-up-may.mjs` | `tro-choi/ban/co-up.test.mjs`. Máy mới thắng cũ 59–25, hoà 1 (cùng thời gian nghĩ); Khó thắng Vừa 60–9, Siêu khó thắng Khó 15–3 |
 | Soát và dọn cả repo. Máy chủ phòng không sập vì tin hỏng từ người lạ; trình duyệt chặn lưu dữ liệu vẫn mở được mọi trò; sai mã phòng thì báo đúng; máy cờ vẫn nghĩ khi trình duyệt chặn luồng phụ; Cờ tỷ phú phá sản vì thẻ thì đất về ngân hàng; Loạn chiến báo đúng khi chủ phòng hạ địch; Pháo Mây hiện lửa và độc. Xoá khoảng 1,2 MB mô hình không dùng | các commit ngày 23/12/2026 | `may-chu-co-chien/an-toan.test.mjs`, `tro-choi/ban/ti-phu.test.mjs`; bấm loạn đủ 18 trò không văng lỗi |
 | Đua xe: thách bạn bằng link, bạn chạy bên cạnh xe ma của mình (cùng đường, cùng trời) | commit có `goiMa` trong `tro-choi/dua-xe/xe-ma.js` | `tro-choi/thach.test.cjs`, `THACH` trong `tro-choi/dua-xe/su-nghiep.js` |
 | Caro: bộ não mới (bảng thế, bảng nhớ, chuỗi tứ), Cờ thú: tìm nước nhanh hơn, nhìn sâu gần gấp đôi; Caro, Cờ thú, Ô ăn quan có thêm mức Vô đối | `41b7f2d` | `tro-choi/ban/ai-tro.test.mjs`. Caro mới thắng cũ 14–2, Cờ thú 16–2 (cùng thời gian nghĩ) |
@@ -80,7 +81,7 @@ Sửa code
 - `tro-choi/ban/co-tuong-hoc.mjs` là bảng điểm quân học từ mạng nơ-ron, đừng sửa tay. Cờ thế gọi máy với độ sâu giới hạn (dưới 30) thì máy không được tìm tắt, nếu không chấm sai lời giải.
 - Bộ não cờ tướng cần trang cross-origin isolated (`sw.js` và `_headers`). Không có thì tự lùi về máy JS.
 
-- Cờ úp: đã thử cho máy nhìn sâu thêm 2 nước (hoà 30–30 với máy cũ) và bốc mặt ngẫu nhiên cho quân úp trong cây (thua 13–25). Cả hai không hơn nên bỏ; muốn mạnh hơn phải đổi cách chấm điểm quân úp.
+- Cờ úp: đã thử cho máy nhìn sâu thêm 2 nước (hoà 30–30 với máy cũ) và bốc mặt ngẫu nhiên cho quân úp trong cây (thua 13–25). Cả hai không hơn nên bỏ. Máy nằm ở `co-up-may.mjs`, luật ở `co-up.mjs`; sửa máy thì đo bằng ít nhất 60 ván vì trò này nhiều may rủi.
 
 - Pháo Mây: `luat.js` tính xong cả phát bắn rồi trả về kịch bản (danh sách sự kiện theo nhịp), `game.js` chỉ chiếu lại. Chủ phòng tính, khách nhận kịch bản kèm cả ván. Sửa luật thì sửa ở `luat.js`, đừng tính lại trong `game.js`.
 

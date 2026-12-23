@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { start, moves, play, xuLap } from "./rules.mjs";
 import { bestMove } from "./ai-co.mjs";
-import { upAI, giauUp, xaoUp } from "./co-up.mjs";
+import { giauUp, xaoUp } from "./co-up.mjs";
+import { upAI } from "./co-up-may.mjs";
 
 const trong = (quan, that = {}, turn = 0) => {
   const s = start("up");
@@ -52,6 +53,18 @@ test("cờ úp: máy không cần mặt quân úp vẫn tính được, thấy c
   assert.equal(s.win, 0);
   const d = start("up"), r2 = upAI({ ...d, that: undefined }, moves(d), 500, 2);
   assert.ok(moves(d)[r2.index]);
+});
+
+test("cờ úp: máy tự đánh trọn đoạn đầu ván, nước nào cũng hợp lệ và không sửa bàn cờ đưa vào", () => {
+  const s = start("up");
+  for (let k = 0; k < 60 && s.win === null; k++) {
+    const l = moves(s);
+    if (!l.length) break;
+    const truoc = JSON.stringify(s), r = upAI({ ...s, that: undefined }, l, 15);
+    assert.equal(JSON.stringify(s), truoc);
+    assert.ok(r === null || (l[r.index] && Number.isFinite(r.score)));
+    play(s, l[r ? r.index : 0]);
+  }
 });
 
 test("cờ úp: chiếu dai thì thua, lặp thế không chiếu thì hoà", () => {

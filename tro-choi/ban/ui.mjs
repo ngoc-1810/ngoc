@@ -91,7 +91,7 @@ for (const [k, vals] of Object.entries(OPTIONS[kind] || {})) {
 }
 const chosenOpt = () => Object.fromEntries([...optBox.querySelectorAll("select[data-opt]")].map((x) => [x.dataset.opt, x.value]));
 // Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
-const NGHI = { vua: { 1400: [300, 1], 1800: [600, 4], 2200: [1200, 6], 3000: [3500, 30] }, caro: { hard: [250, 3], super: [1200, 7], vodoi: [3500, 40] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12], vodoi: [3000, 40] }, bai: { hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [1500, 12] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 9], 3000: [3500, 40] }, ngua: { hard: [60], super: [400] } };
+const NGHI = { vua: { 1400: [300, 1], 1800: [600, 4], 2200: [1200, 6], 3000: [3500, 30] }, caro: { hard: [250, 3], super: [1200, 7], vodoi: [3500, 40] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12], vodoi: [3000, 40] }, bai: { hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [2500, 30] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 9], 3000: [3500, 40] }, ngua: { hard: [60], super: [400] } };
 NGHI.tuong = NGHI.vua;
 NGHI.sam = NGHI.bai;
 if (!isElo && !NGHI[kind]?.vodoi) $("difficulty").lastElementChild.remove(); // mức Vô đối chỉ có ở trò máy tính được sâu, không may rủi

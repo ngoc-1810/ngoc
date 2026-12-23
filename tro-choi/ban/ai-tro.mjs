@@ -3,7 +3,7 @@ import { caroAI } from "./caro-ai.mjs";
 import { oaqMoves, thuOAQ } from "./o-an-quan.mjs";
 import { type, beats, cardScore, river, trap } from "./rules.mjs";
 import { GATE, classicHorseMoves, playClassicHorse } from "./ngua.mjs";
-import { upAI } from "./co-up.mjs";
+import { upAI } from "./co-up-may.mjs";
 import { playCards } from "./tien-len.mjs";
 import { playSam, boThuSam, diemSam } from "./sam.mjs";
 

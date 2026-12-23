@@ -4,7 +4,7 @@
 const TREN = [1, 2, 3, 4, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 6, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7];
 export const TEN_UP = ["", "Xe", "Mã", "Tượng", "Sĩ", "Tướng", "Pháo", "Tốt"];
 const BO = [0, 2, 2, 2, 2, 0, 2, 5]; // mỗi bên có mấy quân mỗi loại, không kể tướng
-const LAT = 9; // chỉ dùng khi máy tính trước: quân vừa lật, chưa biết là gì
+export const LAT = 9; // chỉ dùng khi máy tính trước: quân vừa lật, chưa biết là gì
 
 const xao = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // Xáo lại mặt thật của các quân còn úp mỗi bên: dùng lúc chia bàn và lúc đi lại, để không ai đi lại mà biết trước quân.
@@ -73,7 +73,7 @@ export function lapThe(s, b, p, chieu) {
     ? { seen, lien, win: 1 - dai[0], note: `Người ${dai[0] + 1} chiếu dai, xử thua` }
     : { seen, lien, win: 2, note: "Lặp thế 3 lần, hoà" };
 }
-const GIA = [0, 900, 420, 230, 230, 0, 450, 120], TB = 340; // TB: quân úp đáng giá trung bình
+export const GIA = [0, 900, 420, 230, 230, 0, 450, 120], TB = 340; // TB: quân úp đáng giá trung bình
 const gia = (v) => (v >= LAT ? TB : GIA[v]);
 export function upMoves(s) {
   const b = s.board, side = s.turn ? -1 : 1, ra = [];
@@ -103,86 +103,11 @@ export function playUp(s, [i, j]) {
   if (lap.win !== null) { s.win = lap.win; s.note = lap.note; } else if (s.yen >= 120) { s.win = 2; s.note = "60 nước không ăn quân, hoà"; }
 }
 
-// ---- Máy: alpha-beta. Nước lật quân ở gốc tính trung bình theo các quân còn có thể ra; lật sâu trong cây thì coi là quân giá trung bình chưa đi được. ----
-const HET = Symbol("hết giờ"), BI = 1e6;
 // Các loại quân úp của phe side còn có thể là gì, theo những gì người đang đi (s.turn) biết. Không đụng tới s.that.
-function tuiUp(s, side) {
+export function tuiUp(s, side) {
   const con = BO.slice(), an = s.an[side === 1 ? 1 : 0];
   for (const v of s.board) if (v * side > 0 && v * side < LAT && v * side !== 5) con[v * side]--;
   const biet = side !== (s.turn ? -1 : 1); // quân địch mình ăn thì biết mặt; quân mình bị ăn lúc còn úp thì không
   for (const v of an) if (v < LAT) con[v]--; else if (biet) con[v - 10]--;
   return con;
 }
-export function upAI(s, list, ms, maxDepth = 30) {
-  const han = performance.now() + ms, ta = s.turn ? -1 : 1, goc = Int16Array.from(s.board), b = goc.slice(), tui = tuiUp(s, ta), tuiDich = tuiUp(s, -ta);
-  const tb = (t) => { const n = t.reduce((a, k) => a + k, 0); return n ? t.reduce((a, k, i) => a + k * GIA[i], 0) / n : 0; }, tbTa = tb(tui), tbDich = tb(tuiDich);
-  const su = new Int32Array(8100), qua = new Set(s.seen || []);
-  let nut = 0;
-  const giaTri = (v, side) => (v < LAT ? GIA[v] : (side === ta ? tbTa : tbDich) * (v === LAT ? 1 : 0.92)); // giữ quân úp mãi thì phí, lật ra lời hơn chút
-  const cham = (side) => {
-    let d = 0;
-    for (let i = 0; i < 90; i++) {
-      const v = b[i];
-      if (!v) continue;
-      const cua = v > 0 ? 1 : -1, q = v * cua, y = cua === 1 ? 9 - ((i / 9) | 0) : (i / 9) | 0, x = Math.abs((i % 9) - 4); // y: đã tiến mấy hàng
-      let k = giaTri(q, cua);
-      if (q === 7) k += y > 4 ? (y > 8 ? 30 : 70 + (y - 5) * 15 - x * 8) : 0;
-      else if (q === 1 || q === 2 || q === 6) k += (y > 0 ? 18 : 0) + (4 - x) * 3 + (q !== 6 && y > 4 ? 15 : 0);
-      else if (q === 3 || q === 4) k += y > 4 ? 30 - x * 3 : 0;
-      else if (q === 5) k -= y * 15;
-      d += k * cua;
-    }
-    return d * side;
-  };
-  const xep = (ds, side) => { const d = ds.map((m) => { const v = b[m % 90]; return [v ? 1e7 + giaTri(Math.abs(v), -side) * 16 - giaTri(Math.abs(b[(m / 90) | 0]), side) : su[m], m]; }); return d.sort((x, y) => y[0] - x[0]).map((x) => x[1]); };
-  const tim = (side, sau, al, be, xa) => {
-    if (++nut % 512 === 0 && performance.now() > han) throw HET;
-    let ds = sinh(b, side);
-    for (const m of ds) if (b[m % 90] === -5 * side) return BI - xa;
-    if (sau <= 0) {
-      const dung = cham(side);
-      if (dung >= be || sau < -5) return dung;
-      if (dung > al) al = dung;
-      ds = ds.filter((m) => b[m % 90]);
-    }
-    let hay = sau <= 0 ? al : -BI + xa;
-    for (const m of xep(ds, side)) {
-      const i = (m / 90) | 0, j = m % 90, v = b[i], cu = b[j];
-      b[j] = v * side > 10 ? LAT * side : v; b[i] = 0;
-      const r = -tim(-side, sau - 1, -be, -al, xa + 1);
-      b[i] = v; b[j] = cu;
-      if (r > hay) hay = r;
-      if (r > al) al = r;
-      if (al >= be) { if (!cu) su[m] += sau * sau; break; }
-    }
-    return hay;
-  };
-  const tong = tui.reduce((a, k) => a + k, 0);
-  const xu = new Map(list.map((m) => { const c = diTruoc(goc, m); return [m, lapThe(s, c, s.turn, biChieu(c, -ta)).win]; })); // nước làm ván dừng vì lặp thế
-  let ds = xao(list.map((m, index) => [m[2], m, index])).sort((x, y) => y[0] - x[0]), kq = null;
-  for (let sau = 1; sau <= maxDepth && ds.length; sau++) {
-    const diem = [];
-    let al = -Infinity;
-    try {
-      for (const [, m, index] of ds) {
-        const [i, j] = m, up = b[i] * ta > 10;
-        const thu = (v, a) => { b[j] = v * ta; b[i] = 0; const r = -tim(-ta, sau - 1, -Infinity, -a, 1); b[i] = goc[i]; b[j] = goc[j]; return r; };
-        let r;
-        if (!up && xu.get(m) !== null) r = xu.get(m) === 2 ? 0 : xu.get(m) === s.turn ? BI - 1 : 1 - BI;
-        else if (!up) { r = thu(goc[i] * ta, al); if (qua.has(diTruoc(goc, m).join() + -ta)) r = Math.min(r, 0) - 60; } // thế đã qua thì ngại lặp
-        else {
-          r = thu(LAT, al - 250); // kém xa nước tốt nhất thì khỏi tính từng mặt
-          if (r > al - 250) { r = 0; for (let k = 1; k < 8; k++) if (tui[k]) r += thu(k, -Infinity) * tui[k] / tong; }
-        }
-        diem.push([r, m, index]);
-        if (r > al) al = r;
-      }
-    } catch (e) { b.set(goc); if (e !== HET) throw e; break; }
-    ds = diem.sort((x, y) => y[0] - x[0]);
-    kq = { index: ds[0][2], score: ds[0][0], depth: sau };
-    if (Math.abs(kq.score) > BI - 100) break;
-    if (sau === 3) ds.length = Math.min(ds.length, 14); // sâu hơn thì chỉ xét các nước đứng đầu
-  }
-  return kq;
-}
-const diTruoc = (b, [i, j]) => { const c = [...b]; c[j] = c[i]; c[i] = 0; return c; };
