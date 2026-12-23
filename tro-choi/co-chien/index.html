@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../sanh.css">
   <link rel="stylesheet" href="../ho-so.css">
   <link rel="stylesheet" href="../mic.css">
-  <link rel="stylesheet" href="style.css?v=sanh-1">
+  <link rel="stylesheet" href="style.css?v=hieu-1">
   <link rel="stylesheet" href="cay-cong-nghe.css">
   <script src="../ngon-ngu.js" defer></script>
 <style>html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
@@ -37,12 +37,14 @@
       <option value="5">5.0×</option>
     </select>
     <button type="button" data-mic hidden></button>
+    <button id="nhan" type="button" title="Ra hiệu, nhắn tin (Enter)" aria-label="Ra hiệu, nhắn tin" hidden>💬</button>
     <button id="pause">Tạm dừng</button>
     <button id="mo-cai-dat" title="Cài đặt" aria-label="Cài đặt">⚙</button>
     <div id="speed" hidden><button data-n="0">Dừng</button><button data-n="1">1×</button><button data-n="2">2×</button><button data-n="4">4×</button><button data-n="8">8×</button></div>
   </header>
   <aside id="who" aria-label="Người chơi" hidden></aside>
   <form id="chat" hidden>
+    <div id="hieu" role="group" aria-label="Ra hiệu cho đồng đội" hidden></div>
     <input id="line" maxlength="120" autocomplete="off" placeholder="Nhắn tin (Enter)" aria-label="Tin nhắn">
     <label><input id="only" type="checkbox"> chỉ đội</label>
     <button type="button" data-mic hidden></button>
@@ -170,8 +172,9 @@
         <p id="room-number" hidden>Mã phòng <strong id="room-code"></strong></p>
         <div class="hang" id="invite">
           <input id="link" readonly aria-label="Link phòng">
-          <button id="copy" class="s-nut" type="button">Chép link mời</button>
+          <button id="copy" class="s-nut" type="button">Gửi link mời</button>
         </div>
+        <label id="ten-muc" class="s-muc" hidden><span>Tên của bạn</span><input id="ten" maxlength="16" placeholder="Nhập tên để bạn bè nhận ra" autocomplete="off"></label>
         <table id="seats"></table>
         <button id="bot" class="s-nut" type="button">+ Thêm máy</button>
         <p class="outpost-tip">Tiền đồn: khởi đầu với 3 dân, 2 lính chùy, 1 cung thủ và 1 ngựa do thám.</p>
@@ -249,7 +252,7 @@
   <script>
     const game = document.createElement('script');
     if (location.protocol === 'file:') game.src = 'mot-file.js';
-    else { game.type = 'module'; game.src = 'client.js?v=chien-dich-1'; }
+    else { game.type = 'module'; game.src = 'client.js?v=hieu-1'; }
     document.body.append(game);
   </script>
 </body>

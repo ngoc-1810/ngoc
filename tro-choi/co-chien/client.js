@@ -1,6 +1,7 @@
 import {
   N, setSize, TICK, POP_MAX, SEATS, WILD, CARGO, GOODS, AGES, MODES, WAVES, MAPS, LEVELS, UNITS, BUILDINGS, TECHS, CIVS, RES, NOT_OURS,
   stats, item, price, refuse, shoreFits, reveal,
+  HIEU,
 } from './rules.js';
 import { SERVER } from './may-chu.js';
 import { TEAM, FRAMES, iso, blit, solid, building, site, nature, unit, ground, icon } from './art.js';
@@ -101,25 +102,36 @@ const SOUND = {
 
 // ---------- connection ----------
 
-let ws, room = null, token = null, over = false, watching = false, local = false; // local: the match runs inside this page
+let ws, nghe = 0, room = null, token = null, over = false, watching = false, local = false; // local: the match runs inside this page
 const send = m => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 
 async function connect(hello) {
   $('phu').hidden = $('start').hidden = true;
   if (!local && !room) banner('Đang nối máy chủ…');
-  ws = local ? await (await import('./local.js')).localSocket(hello.room) : new WebSocket(SERVER);
-  ws.onopen = () => send(hello);
-  ws.onmessage = e => { const m = JSON.parse(e.data); ON[m.k](m); };
-  ws.onclose = e => {
-    if (over) return;
+  nghe = performance.now();
+  const s = ws = local ? await (await import('./local.js')).localSocket(hello.room) : new WebSocket(SERVER);
+  if (!local && !room) setTimeout(() => { if (s === ws && s.readyState === 0) banner('Máy chủ miễn phí đang thức dậy, chờ khoảng 1 phút…'); }, 4000);
+  s.onopen = () => send(hello);
+  s.onmessage = e => { if (s !== ws) return; nghe = performance.now(); const m = JSON.parse(e.data); ON[m.k]?.(m); };
+  s.onclose = e => {
+    if (over || s !== ws) return;
     if (e.code === 4000) return banner('Phòng này đang mở ở tab khác.');
     if (e.code === 4001) return fail('Chủ phòng đã mời bạn ra.');
     if (watching) return fail('Mất kết nối.');
     if (!room) { if (!$('error').textContent) fail('Không kết nối được server. Thử lại sau.'); return; }
     banner('Mất kết nối, đang nối lại…');
-    setTimeout(() => connect({ c: 'join', room, token }), 1000);
+    setTimeout(() => { if (s === ws) noiLai(); }, 1000);
   };
 }
+const noiLai = () => connect({ c: 'join', room, token, ...self() });
+// Đổi wifi sang 4G hay máy vừa ngủ dậy thì trình duyệt có khi không báo đứt: lâu không nghe tin gì thì tự nối đường mới.
+function hoiMang() {
+  if (!room || local || watching || over || document.hidden) return;
+  if (performance.now() - nghe > (live ? 8000 : 15000)) { banner('Mất kết nối, đang nối lại…'); const s = ws; noiLai(); s.close(); }
+  else if (!live) send({ c: 'hoi' });
+}
+setInterval(hoiMang, 5000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; nghe = Math.min(nghe, performance.now() - (live ? 4000 : 11000)); if (!live) hoiMang(); });
 
 const dongDoi = lai => window.Mic?.ds(players.flatMap((p, i) => (i !== me && p.ai === undefined && p.team === players[me]?.team ? [i] : [])), lai);
 const ON = {
@@ -133,10 +145,12 @@ const ON = {
     }
     ({ room, token } = m);
     sessionStorage.setItem(room, token); // per tab, so a reload returns to the same seat
+    if (!local) localStorage.setItem('cc-ghe', JSON.stringify([room, token])); // lỡ đóng thẻ, mở lại link vẫn về đúng ghế
     history.replaceState(null, '', (local ? '#may-' : '#') + room);
     $('room-number').hidden = $('invite').hidden = local;
     $('room-code').textContent = room;
     $('link').value = location.href;
+    $('ten-muc').hidden = local || !!$('name').value; // vào bằng link thì chưa qua chỗ đặt tên
     if (!local) window.Mic?.vaoPhong({ gui: (to, d) => send({ c: 'mic', to, d }), ten: i => players[i]?.name });
     $('start').hidden = true;
     $('chat').hidden = local; // chơi với máy thì không cần ô nhắn tin
@@ -153,7 +167,7 @@ const ON = {
     const teams = Array.from({ length: SEATS }, (_, i) => 'Đội ' + (i + 1));
     $('seats').innerHTML = m.seats.map((s, i) => {
       const bot = s.ai !== undefined, mine = i === m.i, edit = m.host && bot;
-      return `<tr style="--doi:${TEAM[i]}"><td><img src="${icon(QUAN[s.civ], i)}" alt=""></td><td>${bot && m.host ? pick(LEVELS, s.ai, `data-ai="${i}" aria-label="Độ khó"`) : esc(s.name)}${mine ? ' (bạn)' : ''}</td>`
+      return `<tr style="--doi:${TEAM[i]}"><td><img src="${icon(QUAN[s.civ], i)}" alt=""></td><td>${bot && m.host ? pick(LEVELS, s.ai, `data-ai="${i}" aria-label="Độ khó"`) : esc(s.name)}${mine ? ' (bạn)' : s.mat ? ' <small>mất mạng</small>' : ''}</td>`
         + `<td>${edit ? pick(CIVS, s.civ, `data-civ="${i}" aria-label="Dân tộc"`) : CIVS[s.civ].name}</td><td>${pick(teams, s.team, `data-team="${i}" aria-label="Đội"`, !mine && !m.host)}</td>`
         + `<td>${m.host && !mine ? `<button data-kick="${i}" aria-label="Bỏ ${esc(s.name)}">✕</button>` : ''}</td></tr>`;
     }).join('');
@@ -172,6 +186,12 @@ const ON = {
     SOUND.pick();
   },
   mic(m) { window.Mic?.nhan(m.from, m.d); },
+  hieu(m) {
+    const [chu, mau] = HIEU[m.i], ten = m.from === me ? 'Bạn' : players[m.from].name, p = toast(`${ten}: ${chu}`, false, 8000);
+    p.style.color = mau; p.className = 'hieu'; p.onclick = () => { [cam.x, cam.y] = iso(m.x, m.y); };
+    fx = [...fx.filter(e => e.k !== 'hieu' || e.from !== m.from), { k: 'hieu', from: m.from, x: m.x, y: m.y, chu: `${ten}: ${chu}`, color: mau, at: performance.now() }];
+    if (m.from !== me) { lastAlarm = iso(m.x, m.y); SOUND.ready(); }
+  },
   hold(m) { banner(m.wait.length ? 'Đang chờ: ' + m.wait.join(', ') : 'Đang tạm dừng'); },
   start(m) {
     for (const pool of [units, blds, res]) pool.clear();
@@ -194,6 +214,8 @@ const ON = {
     datLuuNhom(false);
     datNoiCham(false);
     $('touch-groups').hidden = $('econ-open').hidden = watching;
+    $('nhan').hidden = local || watching;
+    $('hieu').hidden = !players.some((p, i) => i !== me && p.ai === undefined && p.team === players[me]?.team);
     fx = [];
     live = fresh = true;
     boGoiYNgang = false; hienGoiYNgang();
@@ -506,7 +528,7 @@ function drawBuilding(b, now) {
   if (h > 2) g.drawImage(s.c, 0, (s.c.height * (s.h - h)) / s.h, s.c.width, (s.c.height * h) / s.h, x - s.ax, y - s.ay + s.h - h, s.w, h);
 }
 
-const LASTS = { hit: 300, dmg: 700, die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900 };
+const LASTS = { hit: 300, dmg: 700, die: 5000, shot: 260, mark: 450, ping: 4000, holy: 900, hieu: 8000 };
 function drawEffect(e, now) {
   const k = (now - e.at) / LASTS[e.k], [x, y] = iso(e.x, e.y);
   if (e.k === 'hit') {
@@ -527,6 +549,14 @@ function drawEffect(e, now) {
     g.restore();
   }
   if (e.k === 'mark') ring(x, y, 18 * (1 - k), e.color);
+  if (e.k === 'hieu') {
+    ring(x, y, 26 + 6 * Math.sin(now / 180), e.color);
+    g.save();
+    g.font = `bold ${15 / cam.z}px system-ui, sans-serif`;
+    g.textAlign = 'center'; g.lineWidth = 4 / cam.z; g.strokeStyle = '#000'; g.fillStyle = e.color;
+    g.strokeText(e.chu, x, y - 34); g.fillText(e.chu, x, y - 34);
+    g.restore();
+  }
   if (e.k === 'dmg') {
     g.save();
     g.globalAlpha = Math.max(0, 1 - k * k);
@@ -673,6 +703,7 @@ function draw(now) {
   list.sort((a, b) => a[0] - b[0]);
   for (const [, paint] of list) paint();
   for (const e of fx) if (e.k !== 'die') drawEffect(e, now);
+  if (live && !$('chat').hidden && !$('hieu').hidden) ring(cam.x, cam.y, 26, '#fff'); // chỗ sắp được đánh dấu
 
   if (netVe === 1) { // bóng mây trôi; máy yếu (đã hạ độ nét) thì bỏ
     g.save();
@@ -838,8 +869,8 @@ function drawMap(now) {
     mg.strokeStyle = '#fff';
     mg.strokeRect(lead.x-2,lead.y-2,4,4);
   }
-  for (const e of fx) if (e.k === 'ping') {
-    mg.strokeStyle = '#ff3b22';
+  for (const e of fx) if (e.k === 'ping' || e.k === 'hieu') {
+    mg.strokeStyle = e.color ?? '#ff3b22';
     mg.lineWidth = 0.8;
     const s = 3 + (((now - e.at) / 60) % 10);
     mg.strokeRect(e.x - s / 2, e.y - s / 2, s, s);
@@ -1180,6 +1211,14 @@ $('chat').onsubmit = e => {
   $('line').blur();
 };
 $('line').onkeydown = e => { if (e.key === 'Escape') { $('chat').hidden = live; $('line').blur(); } };
+$('nhan').onclick = e => { $('chat').hidden = !$('chat').hidden; e.currentTarget.blur(); };
+$('hieu').innerHTML = HIEU.map(([chu, mau], i) => `<button type="button" data-i="${i}" style="--mau:${mau}">${chu}</button>`).join('');
+$('hieu').onclick = e => {
+  if (!e.target.dataset.i) return;
+  const [x, y] = toTile(cam.x, cam.y).map(v => Math.min(N, Math.max(0, v))); // đánh dấu giữa màn hình đang xem
+  send({ c: 'hieu', i: +e.target.dataset.i, x, y });
+  $('chat').hidden = true;
+};
 $('quit').onclick = () => { $('cai-dat').close(); if (confirm('Đầu hàng và kết thúc trận?')) send({ c: 'resign' }); };
 
 // ---------- mouse and keyboard ----------
@@ -1719,18 +1758,20 @@ function dressed() {
   if (room && !live) send({ c: 'me', ...self() });
 }
 $('name').onchange = $('civ').onchange = dressed;
+$('ten').onchange = () => { $('name').value = $('ten').value; dressed(); };
+const vao = code => ({ c: 'join', room: code, token: sessionStorage.getItem(code), cu: new Map([JSON.parse(localStorage.getItem('cc-ghe')) ?? []]).get(code), ...self() });
 $('join').hidden = !SERVER;
 { // "Màn tiếp" ở bảng kết quả nạp lại trang với ?man=
   const id = new URLSearchParams(location.search).get('man');
   if (location.hash.length > 1 || !CD.chon(id)) doiThe('tu-do'); else { history.replaceState(null, '', location.pathname); doiThe('chien-dich'); }
 }
-$('leave').onclick = () => { const s = ws; ws = null; fail(''); s.onclose = () => {}; s.close(); };
+$('leave').onclick = () => { send({ c: 'leave' }); const s = ws; ws = null; fail(''); s.onclose = () => {}; s.close(); };
 $('join').onsubmit = e => {
   e.preventDefault();
   const code = $('code').value;
   $('error').textContent = '';
   local = false;
-  connect({ c: 'join', room: code, token: sessionStorage.getItem(code), ...self() });
+  connect(vao(code));
 };
 $('create').onclick = $('solo').onclick = e => {
   $('error').textContent = '';
@@ -1759,6 +1800,7 @@ $('go').onclick = async () => {
 $('replay').onclick = () => { location.hash = (local ? 'may-' : '') + 'xem-' + room; location.reload(); };
 $('link').onfocus = () => $('link').select();
 $('copy').onclick = async () => {
+  if (dtTouch.matches && navigator.share) try { return await navigator.share({ title: 'Cổ Chiến', text: 'Vào chơi Cổ Chiến với mình, mã phòng ' + room, url: $('link').value }); } catch (e) { if (e.name === 'AbortError') return; }
   $('link').select();
   // The clipboard API is missing on plain http addresses other than localhost.
   try { await navigator.clipboard.writeText($('link').value); } catch { document.execCommand('copy'); }
@@ -1776,5 +1818,5 @@ if (location.hash.length > 1) {
   local = location.hash.startsWith('#may-');
   const code = location.hash.slice(local ? 5 : 1);
   if (!local && !SERVER) fail('Chưa có máy chủ để chơi cùng bạn bè.');
-  else connect(code.startsWith('xem-') ? { c: 'watch', room: code.slice(4) } : { c: 'join', room: code, token: sessionStorage.getItem(code), ...self() });
+  else connect(code.startsWith('xem-') ? { c: 'watch', room: code.slice(4) } : vao(code));
 }

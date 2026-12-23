@@ -187,8 +187,8 @@
     let t=anhEm.get(p.id); if(!t){
       if(imLang.has(p.id))return;
       try {
-        const ten=Object.hasOwn(XE,p.model)?p.model:"wave", xe=rapXe(ten), ban=pa.players.find(k=>k.id===p.id);
-        t=taoTay(xe,xe.mau[0],"#287d70");t.x=p.x;t.z=p.z;t.huong=p.h;
+        const ten=Object.hasOwn(XE,p.model)?p.model:"wave", xe=rapXe(ten), so=pa.players.findIndex(k=>k.id===p.id), ban=pa.players[so];
+        t=Object.assign(taoTay(xe,xe.mau[so%xe.mau.length],["#287d70","#6b2d2d","#5a4a86","#8a5a1e","#2f4f7a"][so%5]),{nghieng:0,nga:0,lai:0});t.x=p.x;t.z=p.z;t.huong=p.h;
         const c=document.createElement("canvas");c.width=384;c.height=96;const g=c.getContext("2d");
         g.fillStyle="#082639df";g.fillRect(0,9,384,78);g.fillStyle="#b5fff1";g.font="bold 39px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(ban.name,192,49,360);
         const texture=new THREE.CanvasTexture(c);t.bien=new THREE.Sprite(new THREE.SpriteMaterial({ map:texture, depthTest:false, depthWrite:false }));
@@ -202,7 +202,8 @@
     for(const [k,b] of anhEm){
       if(t-b.thay>6000){boXeBan(k);continue;}
       const u=b.tien;if(!u)continue;
-      const m=Math.min(1,dt*12);b.x+=(u.x-b.x)*m;b.z+=(u.z-b.z)*m;b.huong+=goc(u.h-b.huong)*m;b.s.v+=(u.v-b.s.v)*m;
+      const m=Math.min(1,dt*12);b.x+=(u.x-b.x)*m;b.z+=(u.z-b.z)*m;const xoay=goc(u.h-b.huong)*m;b.huong+=xoay;b.s.v+=(u.v-b.s.v)*m;
+      if(dt)b.nghieng+=(Math.max(-.7,Math.min(.7,Math.atan(b.s.v*xoay/dt/9.8)))-b.nghieng)*Math.min(1,dt*6); // xe tự nghiêng theo cua
       b.ngoai.visible=t-b.thay<2400;
       datXe(b,dt);
     }

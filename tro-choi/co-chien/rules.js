@@ -11,6 +11,7 @@ export const QUEUE_MAX = 10;
 export const CARRY = 10;
 export const COOLDOWN = 1.5; // game seconds between two blows
 export const SEATS = 10;
+export const HIEU = [['Đánh chỗ này', '#ff7054'], ['Giữ chỗ này', '#84e4fc'], ['Cần giúp ở đây', '#ffd34a'], ['Để ý chỗ này', '#ffffff']]; // ra hiệu cho đồng đội
 export const WILD = 10; // owner number of animals and of artifacts nobody has found
 export const HOLD = 600; // game seconds to keep a wonder or all artifacts to win
 export const CARGO = 10; // people on one transport

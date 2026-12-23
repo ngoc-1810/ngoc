@@ -9,6 +9,7 @@
 #hop-phong details{font-size:13px;color:#b4cfe0;grid-column:1/-1}
 #hop-phong summary{cursor:pointer;margin-block:3px 7px}
 #hop-phong .phong-nut{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+@media(max-height:500px){#hop-phong{padding-block:12px 0}#phong-san .phong-nut{position:sticky;bottom:0;margin:0 -22px;padding:8px 22px 10px;background:#0a1d2b}#phong-san:not([hidden])~#phong-bao{margin:0 0 8px}}
 #hop-phong button,#mo-phong{border-radius:10px;font-weight:700}
 #hop-phong button{min-height:39px;padding:7px 12px}
 #hop-phong button:disabled{opacity:.42!important;cursor:not-allowed}

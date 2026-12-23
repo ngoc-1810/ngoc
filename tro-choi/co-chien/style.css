@@ -85,6 +85,12 @@ i { display: inline-block; width: 14px; height: 14px; border: 1px solid #000; bo
 #who .clock { color: #ffdb8c; }
 #chat { position: fixed; left: 18px; bottom: 218px; display: flex; gap: 8px; z-index: 2; padding: 6px; background: #1a1007d9; border: 1px solid #8a6532; border-radius: 4px; }
 #line { width: 280px; }
+#chat { flex-wrap: wrap; } #hieu { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; } #hieu[hidden], body:has(#lobby:not([hidden])) #hieu { display: none; }
+#hieu button { flex: 1 1 40%; min-height: 40px; border-left: 4px solid var(--mau); }
+@media (max-width: 700px) and (orientation: landscape) { #pause { font-size: 0 !important; } #pause::before { content: '⏸'; font-size: 15px; } }
+@media (any-pointer: coarse) and (orientation: portrait) { body:has(#lobby[hidden]) #chat { top: 110px !important; z-index: 6; } }
+#toasts .hieu { pointer-events: auto; cursor: pointer; font-weight: 700; }
+@media (any-pointer: coarse) { body:has(#lobby[hidden]) #chat { left: 50%; right: auto; top: 46px; bottom: auto; translate: -50%; width: min(380px, calc(100vw - 24px)); } body:has(#lobby[hidden]) #line { flex: 1; width: 0; min-width: 120px; } }
 #gift { margin: auto; padding: 24px 30px; background: #3b2716; color: var(--paper); border: 2px solid var(--edge); border-radius: 8px; text-align: center; }
 #gift[open] { display: grid; gap: 14px; }
 #link { flex: 1; min-width: 0; font: 15px Consolas, monospace; padding: 8px 10px; color: var(--ink); background: var(--paper); border: 1px solid #000; border-radius: 4px; user-select: text; }

@@ -1,6 +1,6 @@
 // Lobbies and matches. The server runs this for everyone, local.js runs it inside the page for a match against computers.
 import { Game } from './sim.js';
-import { TICK, SEATS, CIVS, MODES, MAPS, AGES, LEVELS, WAVES } from './rules.js';
+import { TICK, SEATS, CIVS, MODES, MAPS, AGES, LEVELS, WAVES, HIEU } from './rules.js';
 
 const GRACE = 60_000; // ms a player may stay disconnected before losing
 // shortcut: rooms live in this process's memory, move them out when one server is not enough
@@ -21,7 +21,7 @@ function newCode() {
   } while (rooms.has(code) || store.read(code, 'save') || store.read(code, 'replay'));
   return code;
 }
-const hostOf = room => room.seats.find(s => s.token);
+const hostOf = room => room.seats.find(s => s.ws) ?? room.seats.find(s => s.token);
 
 // ---------- saved matches and replays ----------
 
@@ -40,7 +40,7 @@ function restore(code) {
 // ---------- lobby ----------
 
 function lobby(room) {
-  const seats = room.seats.map(({ name, civ, team, ai }) => ({ name, civ, team, ai }));
+  const seats = room.seats.map(({ name, civ, team, ai, token, ws }) => ({ name, civ, team, ai, mat: !!token && !ws }));
   room.seats.forEach((s, i) => send(s.ws, { k: 'lobby', seats, opts: room.opts, i, host: s === hostOf(room) }));
 }
 
@@ -102,6 +102,14 @@ function mic(room, seat, m) {
   if (whole(m.to, room.seats.length) && m.to !== from && team(m.to) === team(from)) send(room.seats[m.to].ws, { k: 'mic', from, d: m.d });
 }
 
+// Ra hiệu: đánh dấu một chỗ trên bản đồ cho cả đội, mỗi giây tối đa một lần.
+function hieu(room, seat, m) {
+  const from = room.seats.indexOf(seat), team = room.game?.players[from]?.team, now = Date.now();
+  if (team === undefined || !whole(m.i, HIEU.length) || !Number.isFinite(m.x) || !Number.isFinite(m.y) || now - (seat.hieu ?? 0) < 1000) return;
+  seat.hieu = now;
+  room.seats.forEach((s, i) => { if (room.game.players[i].team === team) send(s.ws, { k: 'hieu', from, i: m.i, x: m.x, y: m.y }); });
+}
+
 function play(room, seat, m) {
   const { game } = room, p = room.seats.indexOf(seat);
   if (room.replay) { if (m.c === 'speed' && [0, 1, 2, 4, 8].includes(m.n)) room.speed = m.n; return; }
@@ -112,7 +120,7 @@ function play(room, seat, m) {
     if (Date.now() - (room.savedAt ?? 0) < 5000) return;
     room.savedAt = Date.now();
     try {
-      store.write(room.code, 'save', { code: room.code, opts: room.opts, log: room.log, game: game.save(), seats: room.seats.map(({ ws, left, said, ...s }) => s) });
+      store.write(room.code, 'save', { code: room.code, opts: room.opts, log: room.log, game: game.save(), seats: room.seats.map(({ ws, left, said, hieu, ...s }) => s) });
       return tell(room, { k: 'say', from: -1, text: 'Đã lưu. Mở lại đúng link này để chơi tiếp.' });
     } catch (err) { console.error('save', err); return send(seat.ws, { k: 'say', from: -1, text: 'Không lưu được trận.' }); }
   }
@@ -132,7 +140,7 @@ export function welcome(ws) {
     if (seat?.ws !== ws) return;
     seat.ws = null;
     seat.left = Date.now();
-    if (!room.game && room.seats.filter(s => s.ws).length) { room.seats.splice(room.seats.indexOf(seat), 1); lobby(room); }
+    if (!room.game) lobby(room); // giữ ghế một lúc: mở Zalo gửi link mời là điện thoại hay ngắt mạng
   });
   ws.on('message', raw => {
     let m;
@@ -142,6 +150,9 @@ export function welcome(ws) {
       if (seat.ws !== ws || !room.seats.includes(seat)) return;
       if (m.c === 'say') say(room, seat, m);
       else if (m.c === 'mic') mic(room, seat, m);
+      else if (m.c === 'hoi') send(ws, { k: 'con' });
+      else if (m.c === 'hieu') hieu(room, seat, m);
+      else if (m.c === 'leave' && !room.game) { room.seats.splice(room.seats.indexOf(seat), 1); ws.close(); lobby(room); }
       else if (room.game) play(room, seat, m);
       else arrange(room, seat, m);
       return;
@@ -164,7 +175,7 @@ export function welcome(ws) {
     } else room = rooms.get(m.room) ?? restore(m.room);
     if (!room || room.replay) { room = null; return send(ws, { k: 'err', m: 'Phòng không tồn tại hoặc đã kết thúc.' }); }
 
-    seat = room.seats.find(s => s.token && s.token === m.token) ?? (room.loaded && room.seats.find(s => s.token && !s.ws));
+    seat = room.seats.find(s => s.token && s.token === m.token) ?? (m.cu && room.seats.find(s => !s.ws && s.token === m.cu)) ?? (room.loaded && room.seats.find(s => s.token && !s.ws)); // cu: khoá cũ khi thẻ trước đã đóng
     if (!seat) {
       const full = room.game ? 'Trận đã bắt đầu.' : room.seats.length >= SEATS && `Phòng đã đủ ${SEATS} người.`;
       if (full) return send(ws, { k: 'err', m: full });
@@ -217,6 +228,10 @@ setInterval(() => {
   for (const [code, room] of rooms) {
     if (room.seats.some(s => s.ws)) room.seen = now;
     else if (now - room.seen > (room.replay ? 0 : GRACE)) { rooms.delete(code); continue; }
+    if (!room.game && room.seen === now) {
+      const con = room.seats.filter(s => !s.token || s.ws || now - s.left <= GRACE);
+      if (con.length < room.seats.length) { room.seats = con; lobby(room); }
+    }
     if (!room.game || room.over) continue;
     try { advance(room); } catch (err) {
       console.error('room', code, err); // one broken match must not stop the others
