@@ -431,3 +431,32 @@ test('Luyện lặp: tự luyện tiếp khi đủ tiền, đủ chỗ; huỷ ho
   g.command(0, { c: 'lap', id: tc.id, on: false });
   assert.equal(tc.lap, undefined);
 });
+
+test('Máy rung báo động khi giặc đông hơn quân nhà, giặc đi thì cho dân ra; máy dễ thì không', () => {
+  for (const [level, rung] of [[2, true], [0, false]]) {
+    const g = new Game({ seed: 77 }), tc = nhaChinh(g), me = g.players[0];
+    const giac = [0, 1, 2, 3].map(i => g.born(1, 'clubman', ...g.beside(tc, i)));
+    think(g, 0, level);
+    assert.equal(me.chuong, rung);
+    if (!rung) continue;
+    for (let i = 0; i < 100 && danCua(g).length; i++) g.step();
+    assert.ok(tc.cargo.length);
+    me.mind.next = 0;
+    think(g, 0, level);
+    assert.equal(me.chuong, true); // giặc còn đó thì chưa cho ra
+    for (const u of giac) g.remove(u);
+    me.mind.next = 0;
+    think(g, 0, level);
+    assert.equal(me.chuong, false);
+    assert.equal(danCua(g).length, 3);
+  }
+});
+
+test('Nhà có dân nấp bắn tới lính cung đang đứng bắn từ xa', () => {
+  const g = new Game({ seed: 77 }), tc = nhaChinh(g);
+  g.command(0, { c: 'chuong', on: true });
+  for (let i = 0; i < 300 && danCua(g).length; i++) g.step();
+  const foe = g.born(1, 'bowman', tc.x + tc.w + 5, tc.y + 1.5), dau = foe.hp;
+  for (let i = 0; i < 20; i++) g.step();
+  assert.ok(foe.hp < dau);
+});

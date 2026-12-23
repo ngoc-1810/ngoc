@@ -6,6 +6,7 @@
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cổ Chiến: máy từ mức Khó biết Báo động; nhà có dân nấp bắn mạnh hơn (+2) và tính tầm từ mép nhà | commit có `giac` trong `tro-choi/co-chien/ai.js` | Bên bị ép trụ lâu hơn 3–18%, hạ nhiều hơn 10–80% (mỗi phép đo 4–9 cặp trận). Tỉ lệ thắng giữa hai máy không đổi |
 | Cổ Chiến: Báo động (dân nấp vào nhà chính, chòi canh và bắn ra), Luyện lặp, ruộng hết tự gieo lại, ngựa tự do thám | commit có `raNgoai` trong `tro-choi/co-chien/sim.js` | 5 bài cuối `may-chu-co-chien/tactics.test.mjs` |
 | Cờ úp: bộ não mới (bảng nhớ, bỏ lượt thử, rút độ sâu), nhìn sâu hơn khoảng 1,5 nước; Siêu khó nghĩ 2,5 giây | commit có `tro-choi/ban/co-up-may.mjs` | `tro-choi/ban/co-up.test.mjs`. Máy mới thắng cũ 59–25, hoà 1 (cùng thời gian nghĩ); Khó thắng Vừa 60–9, Siêu khó thắng Khó 15–3 |
 | Soát và dọn cả repo. Máy chủ phòng không sập vì tin hỏng từ người lạ; trình duyệt chặn lưu dữ liệu vẫn mở được mọi trò; sai mã phòng thì báo đúng; máy cờ vẫn nghĩ khi trình duyệt chặn luồng phụ; Cờ tỷ phú phá sản vì thẻ thì đất về ngân hàng; Loạn chiến báo đúng khi chủ phòng hạ địch; Pháo Mây hiện lửa và độc. Xoá khoảng 1,2 MB mô hình không dùng | các commit ngày 23/12/2026 | `may-chu-co-chien/an-toan.test.mjs`, `tro-choi/ban/ti-phu.test.mjs`; bấm loạn đủ 18 trò không văng lỗi |
@@ -65,7 +66,7 @@ Sửa code
 - `sw.js` ở gốc lo việc mất mạng cho cả web (có mạng thì luôn tải bản mới, nên không phải đổi số phiên bản mỗi lần đẩy). File chỉ tải lúc vào trận phải khai ở `data-them` của thẻ `giao-dien/app.js`, nếu không lúc mất mạng sẽ thiếu. `tro-choi/ban/sw-coi.js` phải giữ lại cho máy đã đăng ký bản cũ.
 - Đổi luật hay nút của game thì soát lại các bước Tập chơi của game đó. Cách thử: script chỉ chạm vào giữa khung vàng `#tap-chi`, kẹt ở đâu là chỉ dẫn sai ở đó.
 - Sửa máy Cổ Chiến thì cho máy mới đấu máy cũ, đổi bên từng ván, trên đủ 4 loại bản đồ. Trận kẹt thường do dân số đầy 50 (quân nằm mãi trong hàng chờ) hoặc nhà tự xây bịt lối đi.
-- Cổ Chiến: dân đang nấp nằm trong `cargo` của nhà, không có trong `g.units`. Thêm chỗ nào xoá nhà hay đổi chủ nhà thì gọi `raNgoai`. Máy chưa biết dùng Báo động: muốn dạy thì phải đếm cả dân đang nấp, nếu không nó luyện thừa dân.
+- Cổ Chiến: dân đang nấp nằm trong `cargo` của nhà, không có trong `g.units`. Thêm chỗ nào xoá nhà hay đổi chủ nhà thì gọi `raNgoai`. Máy cũng rung chuông: đếm dân phải tính cả dân đang nấp (`folks` trong `ai.js`), nếu không nó luyện thừa. Đừng đặt hạn giờ nấp: hết giờ mà giặc còn đứng ngoài là dân chạy ra chết hết.
 - Đừng dùng `setTimeout` để kết thúc ván: người chơi bỏ ván rồi vào ván mới là nó nổ sang ván mới. Xét trong hàm chạy mỗi bước, theo giờ của ván.
 - Tin trong phòng Loạn chiến, Chiến sĩ gửi lúc một bên mất mạng là mất luôn, máy chủ không giữ hộ. Tin nào chỉ gửi một lần (kết quả, trúng đạn) thì phải gửi lại khi nhận tin `ve`.
 - Máy mới phải chạy `npm run build` trước `npm test`, nếu không `loan-chien.test.mjs` hỏng vì thiếu gói `ws`.

@@ -813,7 +813,7 @@ export class Game {
     const d = this.st(b.o, b.t), me = this.players[b.o], trong = b.cargo?.length || 0;
     b.cd -= dt;
     if ((d.atk || trong) && b.cd <= 0) {
-      const ban = trong ? { ...d, atk: d.atk || 3, range: d.range || 6, wait: COOLDOWN / (1 + trong / 4) } : d, e = this.foe(b, ban.range);
+      const ban = trong ? { ...d, atk: (d.atk || 3) + 2, range: (d.range || 6) + b.w / 2, wait: COOLDOWN / (1 + trong / 4) } : d, e = this.foe(b, ban.range);
       if (e) this.strike(b, e, ban);
     }
     // Luyện lặp: hàng chờ trống thì tự luyện tiếp loại vừa chọn, khi đủ tiền và đủ chỗ ở.

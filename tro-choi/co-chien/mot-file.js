@@ -357,7 +357,9 @@ function think(g, p, level) {
   me.mind.next = g.tick + pause * 10;
   const order = m => g.command(p, m);
   const units = [...g.units.values()].filter(u => u.o === p), blds = [...g.blds.values()].filter(b => b.o === p);
-  const men = units.filter(u => u.t === 'villager'), tc = blds.find(b => b.t === 'tc' && b.p === 1) || blds.find(b => b.t !== 'farm');
+  const men = units.filter(u => u.t === 'villager' && u.order?.k !== 'hide'); // dân đang làm việc được
+  const folks = units.filter(u => u.t === 'villager').length + blds.reduce((n, b) => n + (b.cargo?.length || 0), 0); // kể cả dân đang nấp, để không luyện thừa
+  const tc = blds.find(b => b.t === 'tc' && b.p === 1) || blds.find(b => b.t !== 'farm');
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), near = (list, to) => list.reduce((a, b) => (a && dist(a, to) <= dist(b, to) ? a : b), null);
   const can = t => !refuse(t, me, g.finished(p)), have = t => blds.filter(b => b.t === t).length;
   if (!tc) return;
@@ -378,6 +380,10 @@ function think(g, p, level) {
       .slice(0, needed);
     if (defenders.length) order({ c:'act', ids:defenders.map(u => u.id), id:target.id, x:target.x, y:target.y });
   }
+
+  // Báo động khi giặc sát nhà chính đông hơn quân mình. Giặc đi hẳn hoặc quân mình đủ sức mới cho dân ra, ra sớm là chết hết.
+  const giac = level ? raid.filter(e => UNITS[e.t].atk && e.t !== 'villager' && dist(e, tc) < 12).length : 0;
+  if (me.chuong ? !giac || tc.t !== 'tc' || army.length > giac * 1.3 : giac > 2 && tc.t === 'tc' && tc.p === 1 && army.length < giac) return order({ c: 'chuong', on: !me.chuong }); // dừng lượt nghĩ này, kẻo phần dưới gọi dân vừa vào nấp ra làm
 
   // ---------- buildings ----------
   // Nhà ở đây có cắt đôi lối đi không: đi một vòng sát quanh nhà, chỗ trống phải liền một dải.
@@ -426,7 +432,7 @@ function think(g, p, level) {
     // Chỗ chật (đảo nhỏ) không đặt được nhà này thì thử nhà kế tiếp, khỏi kẹt mãi ở đời 1.
     for (const t of PLAN.slice(0, me.age + 1).flat().filter(t => !have(t) && can(t))) if (raise(t, { granary: berry, pit: wood }[t] || tc)) return;
     if (wet && raise('dock', wet)) return;
-    if (farms < Math.ceil(men.length * JOBS[me.age].f) - (berry ? 5 : 0) && raise('farm', blds.find(b => b.t === 'granary') || tc)) return;
+    if (farms < Math.ceil(folks * JOBS[me.age].f) - (berry ? 5 : 0) && raise('farm', blds.find(b => b.t === 'granary') || tc)) return;
     if (siege && have('tower') < 2 + level * 2 && raise('tower')) return;
     if (distant(wood, 'w')) raise('pit', wood);
     else if (me.age && distant(gold, 'g')) raise('pit', gold);
@@ -472,12 +478,12 @@ function think(g, p, level) {
   const overseas = g.setup.map === 'islands' && !siege, boats = units.filter(u => u.t === 'transport'), load = Math.min(wave, 8); // load: đủ chừng này lính thì thuyền đi
   const done = blds.filter(b => b.p === 1 && b.queue.length < (level ? 2 : 1) && b.queue.length < QUEUE_MAX);
   const ageing = blds.some(b => b.queue.includes('age')), aim = AGES[me.age + 1];
-  const saving = aim && !ageing && !missing && men.length >= folk[me.age] * 0.7 && me.age < 1 + level;
+  const saving = aim && !ageing && !missing && folks >= folk[me.age] * 0.7 && me.age < 1 + level;
   for (const b of done) {
     const queued = blds.flatMap(v => v.queue);
     if (b.t === 'tc' && !ageing) {
-      if (men.length >= folk[me.age] * 0.7 && me.age < 2 + level && can('age')) { order({ c: 'train', id: b.id, t: 'age' }); continue; }
-      if (men.length < folk[me.age] && can('villager') && !b.queue.length) { order({ c: 'train', id: b.id, t: 'villager' }); continue; }
+      if (folks >= folk[me.age] * 0.7 && me.age < 2 + level && can('age')) { order({ c: 'train', id: b.id, t: 'age' }); continue; }
+      if (folks < folk[me.age] && !me.chuong && can('villager') && !b.queue.length) { order({ c: 'train', id: b.id, t: 'villager' }); continue; }
     }
     if (b.t === 'dock' && overseas && army.length >= load && boats.length + queued.filter(t => t === 'transport').length < Math.ceil(wave / CARGO) && can('transport')) { order({ c: 'train', id: b.id, t: 'transport' }); continue; }
     // Để dành lên đời, nhưng máy giỏi vẫn giữ một toán lính để không bị đánh úp lúc đang nghèo.
@@ -1352,7 +1358,7 @@ class Game {
     const d = this.st(b.o, b.t), me = this.players[b.o], trong = b.cargo?.length || 0;
     b.cd -= dt;
     if ((d.atk || trong) && b.cd <= 0) {
-      const ban = trong ? { ...d, atk: d.atk || 3, range: d.range || 6, wait: COOLDOWN / (1 + trong / 4) } : d, e = this.foe(b, ban.range);
+      const ban = trong ? { ...d, atk: (d.atk || 3) + 2, range: (d.range || 6) + b.w / 2, wait: COOLDOWN / (1 + trong / 4) } : d, e = this.foe(b, ban.range);
       if (e) this.strike(b, e, ban);
     }
     // Luyện lặp: hàng chờ trống thì tự luyện tiếp loại vừa chọn, khi đủ tiền và đủ chỗ ở.
