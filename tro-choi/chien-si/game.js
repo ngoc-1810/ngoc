@@ -1405,7 +1405,7 @@
   }
   function banDoi(a, g, lo) {
     const tu = actorPoint(a), p = g.pos.clone().setY(g.pos.y + 1.2 - thap(g)), d = tu.distanceTo(p), san = a.san;
-    const trung = Math.random() < (san ? 0.9 : clamp(0.14 - d / 900, 0.04, 0.12) * (g.speed > 3 ? 0.6 : 1)), dir = p.clone().sub(tu).normalize(), nong = tu.clone().addScaledVector(dir, 0.8), keu = lo && !san ? a.sungChinh : "pistol";
+    const trung = Math.random() < (san ? 0.9 : clamp(0.14 - d / 900, 0.04, 0.12) * (g.speed > 3 ? 0.6 : 1) * (tdm ? 0.5 : 1)), dir = p.clone().sub(tu).normalize(), nong = tu.clone().addScaledVector(dir, 0.8), keu = lo && !san ? a.sungChinh : "pistol";
     tracer(nong, trung ? p : p.clone().add(V((Math.random() - 0.5) * 2, (Math.random() - 0.3) * 1.4, (Math.random() - 0.5) * 2)));
     if (keu !== "pistol") loe(nong, 6, 0.05); puff(nong, 0.13, 0xffd27a, 0.06); phat(keu, { p: tu });
     hear(a.pos, W[keu].noise * (lo ? 0.5 : 1), "shot");
@@ -1480,7 +1480,7 @@
     keys[e.code] = true;
     if (!playing) return;
     const slot = e.key.length === 1 ? "123456789".indexOf(e.key) : -1;
-    if (slot >= 0) setWeapon(SLOTS()[slot]);
+    if (slot >= 0) { if (tdm && P.hp <= 0) chonLuotSau(S.SUNG_CHINH[slot]); else setWeapon(SLOTS()[slot]); }
     if (e.code === "KeyC") toggleStance("ngoi");
     if (e.code === "KeyZ") toggleStance("nam");
     if (e.code === "KeyV") { P.slow = !P.slow; say(P.slow ? "Đi chậm: không có tiếng chân" : "Đi bình thường"); }
@@ -1548,6 +1548,22 @@
       cu.nut(b, lam);
       return b;
     }));
+  }
+
+  function chonLuotSau(w) { // bị hạ ở Đấu súng: chọn súng chính cho lượt sau
+    if (!w || P.hp > 0) return;
+    primary = w; phat("keoKhoa", { to: 0.35 }); veLuotSau();
+  }
+  function veLuotSau() {
+    const o = $("doi-sung");
+    o.hidden = !tdm || P.hp > 0;
+    if (o.hidden) return;
+    if (!o.children.length) S.SUNG_CHINH.forEach((w, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.vk = w; b.append(Object.assign(document.createElement("kbd"), { textContent: i + 1 }), Object.assign(new Image(), { src: anhVK[w], alt: "" }), W[w].ten);
+      cu.nut(b, () => chonLuotSau(w)); o.append(b);
+    });
+    for (const b of o.children) b.setAttribute("aria-pressed", String(b.dataset.vk === primary));
   }
 
   const zoomNow = () => (P.aiming ? W[P.weapon].zoom || 1.3 : 1);
@@ -1944,6 +1960,7 @@
     $("vk-do").textContent = `Lựu đạn ${P.counts.grenade} · Khói ${P.counts.khoi} · Băng ${P.counts.bang} · C4 ${P.counts.c4}${mine ? " (đã đặt " + mine + ", G nổ)" : ""}`;
     const left = targets.filter((t) => t.alive).length;
     const viec = objDone() ? "Quay về điểm rút (khói xanh)" : { pha: `Mục tiêu còn ${left}/3`, "am-sat": "Hạ chỉ huy mũ đỏ", cuu: "Cởi trói tù binh", "tai-lieu": "Lấy tài liệu mật", thu: dot && (guards.some((g) => g.alive) ? `Đợt ${dot.so}/${SO_DOT} · còn ${guards.filter((g) => g.alive).length} lính` : `Đợt ${dot.so + 1}/${SO_DOT} sau ${Math.max(0, Math.ceil(dot.cho))} giây`) }[mission];
+    veLuotSau();
     const u = P.hp > 0 && viec1();
     $("goi-y").hidden = !u && P.hp > 0;
     $("goi-y").textContent = P.hp <= 0 ? (tdm ? "Vào lại sau " : net ? "Chờ đồng đội cứu, hoặc hồi sinh sau " : "Chờ đồng đội cứu · ") + Math.max(0, Math.ceil((net || tdm ? P.respawnAt : gucT) - now)) + " giây" : u ? (touch ? "" : "E · ") + u.ten : "";
@@ -2065,7 +2082,7 @@
   function veDoiPhe() {
     const b = $("doi-phe");
     b.hidden = !net || started || (net.host && $("nv").value !== "dau");
-    b.className = "s-nut phe" + pheMinh; b.textContent = `Đấu súng: bạn ở phe ${PHE[pheMinh]} · bấm để đổi`;
+    b.className = "s-nut phe" + pheMinh; b.replaceChildren(`Phe ${PHE[pheMinh]}`, Object.assign(document.createElement("small"), { textContent: "Đấu súng · đổi phe" }));
   }
   $("doi-phe").onclick = () => { pheMinh = P.phe = 1 - pheMinh; veDoiPhe(); demPhong(); if (!isHost()) netSend({ t: "hi", g: "cs", ...doMinh(), doi: 1 }); };
   // Kỷ lục từng bản đồ, nhiệm vụ, độ khó: nhớ trên máy.

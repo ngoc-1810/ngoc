@@ -20,7 +20,9 @@ body.ong #ong { display: block; }
 #ti-so { position: absolute; top: 64px; left: 50%; translate: -50% 0; display: flex; align-items: center; border-radius: 10px; overflow: hidden; background: rgb(0 0 0 / .5); font-variant-numeric: tabular-nums; line-height: 1; } #ti-so[hidden] { display: none; }
 #ti-so b { min-width: 46px; padding: 6px 10px; text-align: center; font: 700 1.5rem/1 var(--tieu); background: #1f5fbf; } #ti-so b:last-child { background: #b3261e; } #ti-so span { padding: 0 11px; font-size: .85rem; font-weight: 600; }
 @keyframes nhay { 50% { opacity: .55; } }
-#doi-phe { border-left-width: 5px; } #doi-phe.phe0 { border-left-color: #3f8cff; } #doi-phe.phe1 { border-left-color: #ff4d42; }
+/* Nút đổi phe đứng cạnh nút Vào trận cho đỡ tốn chiều cao */
+.s-vao:has(#doi-phe:not([hidden])) { grid-template-columns: auto minmax(0, 1fr); } .s-vao:has(#doi-phe:not([hidden])) > :not(#doi-phe, #vao) { grid-column: 1 / -1; }
+#doi-phe { display: grid; justify-items: center; align-content: center; gap: 1px; height: auto; border-left-width: 5px; } #doi-phe[hidden] { display: none; } #doi-phe small { font-size: .62rem; font-weight: 500; opacity: .8; white-space: nowrap; } #doi-phe.phe0 { border-left-color: #3f8cff; } #doi-phe.phe1 { border-left-color: #ff4d42; }
 #muc { position: absolute; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); padding: 6px 12px; border-radius: 12px; background: rgb(0 0 0 / .4); font-size: .85rem; text-align: right; white-space: pre-line; }
 #log { position: absolute; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); display: grid; justify-items: start; gap: 4px; max-width: calc(50vw - 190px); font-size: .82rem; }
 #log span { padding: 3px 8px; border-radius: 8px; background: rgb(0 0 0 / .45); animation: mo-dan 4.5s forwards; }
@@ -61,6 +63,12 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 #kho-sung span { position: absolute; inset: auto 4px 1px; font: 700 .64rem/1.3 system-ui; text-align: right; text-shadow: 0 1px 2px #000; }
 
 [hidden] { display: none !important; }
+/* Đấu súng: chọn súng cho lượt sau trong lúc chờ vào lại */
+#doi-sung { position: absolute; left: 50%; top: 38%; translate: -50% 0; z-index: 4; display: flex; gap: 5px; padding: 6px; border-radius: 12px; background: rgb(0 0 0 / .5); } #doi-sung[hidden] { display: none; }
+#doi-sung button { position: relative; pointer-events: auto; display: grid; justify-items: center; width: 78px; padding: 6px 4px 4px; border: 1px solid rgb(255 255 255 / .22); border-radius: 8px; background: rgb(12 16 20 / .5); color: #fff; font: 700 .72rem/1.2 system-ui; touch-action: none; }
+#doi-sung button[aria-pressed="true"] { border-color: #ffd34a; background: rgb(255 196 40 / .28); }
+#doi-sung img { width: 66px; height: 28px; object-fit: contain; filter: brightness(0) invert(1); }
+#doi-sung kbd { position: absolute; left: 5px; top: 3px; font: 700 .68rem/1 system-ui; opacity: .7; }
 #goi-y { position: absolute; left: 50%; bottom: 27%; translate: -50% 0; z-index: 4; min-height: 40px; padding: 6px 18px; border: 1px solid rgb(255 255 255 / .5); border-radius: 999px; background: rgb(0 0 0 / .6); color: #ffe48a; font: 700 .95rem system-ui; pointer-events: auto; cursor: pointer; }
 #trung { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; translate: -50% -50%; opacity: 0;
   background: linear-gradient(45deg, transparent 46%, currentColor 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, currentColor 46% 54%, transparent 54%);
@@ -80,6 +88,7 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #ti-so { top: 54px; } #ti-so b { min-width: 32px; padding: 4px 7px; font-size: 1.1rem; } #ti-so span { padding: 0 8px; font-size: .72rem; }
   #vu-khi { display: none; }
   #goi-y { left: 50%; bottom: auto; top: 57%; }
+  #doi-sung { top: 33%; } #doi-sung button { width: 62px; } #doi-sung img { width: 54px; } #doi-sung kbd { display: none; }
 }
 
 /* Nút lệnh đồng đội máy: đứng đúng chỗ nút mic (mic chỉ có khi chơi online, đồng đội máy chỉ có khi chơi một mình) */
