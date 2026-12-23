@@ -12,7 +12,7 @@ GitHub Pages chỉ chạy trang tĩnh, nên máy chủ phải đặt ở dịch 
 
 Máy chủ tắt hoặc khởi động lại thì mất trận đang chơi. Trận đã bấm **Lưu** nằm trong thư mục `saves`; dịch vụ không có ổ đĩa lâu dài sẽ xóa thư mục này khi khởi động lại.
 
-Muốn sửa game thì sửa trong `D:\gameAOE`, rồi chạy `node dua-len-webshare.mjs` ở đó. Sửa trực tiếp trong `tro-choi/co-chien` sẽ bị chép đè, trừ file `may-chu.js`.
+Sửa game thì sửa thẳng trong `tro-choi/co-chien`, rồi chạy `node tro-choi/co-chien/tao-ban-offline.mjs`.
 
 ## Chơi bằng mã phòng
 

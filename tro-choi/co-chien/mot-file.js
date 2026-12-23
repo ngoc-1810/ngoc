@@ -1612,7 +1612,7 @@ const freeTeam = room => [...Array(SEATS).keys()].find(t => !room.seats.some(s =
 const anyCiv = () => { const all = Object.keys(CIVS); return all[Math.floor(Math.random() * all.length)]; };
 
 function arrange(room, seat, m) {
-  const host = seat === hostOf(room), other = room.seats[m.i];
+  const host = seat === hostOf(room), other = whole(m.i, room.seats.length) ? room.seats[m.i] : undefined;
   if (m.c === 'me') dress(seat, m);
   else if (!host) return;
   else if (m.c === 'set') {
@@ -1700,6 +1700,9 @@ function welcome(ws) {
     let m;
     try { m = JSON.parse(raw); } catch { return ws.close(); }
     if (!m || typeof m !== 'object') return ws.close();
+    try { handle(m); } catch (err) { console.error('message', err); } // m comes from strangers: a broken one must not stop the server
+  });
+  function handle(m) {
     if (seat) {
       if (seat.ws !== ws || !room.seats.includes(seat)) return;
       if (m.c === 'say') say(room, seat, m);
@@ -1743,7 +1746,7 @@ function welcome(ws) {
     if (room.game) send(ws, room.game.memory(room.seats.indexOf(seat)));
     else lobby(room);
     if (room.loaded && room.seats.every(s => !s.token || s.ws)) { room.loaded = false; room.paused = false; } // everyone is back
-  });
+  }
 }
 
 function advance(room) {

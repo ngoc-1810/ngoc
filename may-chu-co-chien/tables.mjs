@@ -13,7 +13,7 @@ const send = (ws, data) => {
   if (ws?.readyState === 1) ws.send(JSON.stringify(data));
 };
 const hen = (viec, ms) => {
-  const t = setTimeout(viec, ms);
+  const t = setTimeout(() => { try { viec(); } catch (err) { console.error(err); } }, ms); // một ván hỏng không được kéo sập các ván khác
   t.unref?.();
   return t;
 };
@@ -133,16 +133,19 @@ function batDau(room) {
 export function table(ws) {
   let room, ghe;
   ws.on("message", (raw) => {
-    let msg;
+    // Tin từ người lạ: sai kiểu thì chỉ đóng đường truyền đó, đừng để lỗi văng ra làm sập cả máy chủ.
     try {
-      msg = JSON.parse(raw);
-    } catch {
-      return ws.close();
+      const msg = JSON.parse(raw);
+      if (msg && typeof msg === "object") nhan(msg);
+    } catch (err) {
+      if (!(err instanceof SyntaxError)) console.error(err);
+      ws.close();
     }
-    if (!msg || typeof msg !== "object") return;
+  });
+  function nhan(msg) {
     const error = (error) => send(ws, { error });
     if (!room) {
-      if (!Object.hasOwn(names, msg.kind)) return ws.close();
+      if (typeof msg.kind !== "string" || !Object.hasOwn(names, msg.kind)) return ws.close();
       // Khoá riêng của máy người chơi: rớt mạng hay tải lại trang thì đưa khoá này để ngồi lại đúng ghế.
       const key = typeof msg.key === "string" && msg.key.length >= 16 && msg.key.length <= 64 ? msg.key : randomUUID();
       const ten = typeof msg.ten === "string" ? [...msg.ten.replace(/\p{C}/gu, "").trim()].slice(0, 14).join("") : "";
@@ -226,7 +229,7 @@ export function table(ws) {
     }
     if (!du(room) || s.turn !== p || msg.revision !== room.revision || !Number.isInteger(msg.move)) return;
     danh(room, msg.move);
-  });
+  }
   ws.on("close", () => {
     if (!room || ghe.ws !== ws || rooms.get(room.code) !== room) return;
     ghe.ws = null;

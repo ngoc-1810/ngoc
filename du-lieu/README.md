@@ -61,4 +61,4 @@ Bản đồ lấy từ OpenStreetMap, giấy phép ODbL, tải trực tiếp qua
 
 ## Game Cổ Chiến
 
-Nằm trong `tro-choi/co-chien`. Sửa game ở `D:\gameAOE` rồi chạy `node dua-len-webshare.mjs` tại đó. Chơi với bạn bè cần máy chủ, xem `may-chu-co-chien/README.md`.
+Nằm trong `tro-choi/co-chien`. Sửa xong thì chạy `node tro-choi/co-chien/tao-ban-offline.mjs`. Chơi với bạn bè cần máy chủ, xem `may-chu-co-chien/README.md`.

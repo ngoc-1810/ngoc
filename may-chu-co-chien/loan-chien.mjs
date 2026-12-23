@@ -27,9 +27,13 @@ export function relay(ws) {
     budget = Math.min(80, budget + ((now - last) / 1000) * 60);
     last = now;
     if ((budget -= 1) < 0) return;
-    let msg;
-    try { msg = JSON.parse(raw); } catch { return ws.close(); }
-    if (!msg || typeof msg !== "object") return;
+    // Tin từ người lạ: sai kiểu thì chỉ đóng đường truyền đó, đừng để lỗi văng ra làm sập cả máy chủ.
+    try {
+      const msg = JSON.parse(raw);
+      if (msg && typeof msg === "object") nhan(msg);
+    } catch (err) { if (!(err instanceof SyntaxError)) console.error(err); ws.close(); }
+  });
+  function nhan(msg) {
     if (!room) {
       const name = typeof msg.name === "string" ? [...msg.name.replace(/\p{C}/gu, "").trim()].slice(0, 14).join("") : "";
       const key = typeof msg.key === "string" && msg.key.length >= 16 && msg.key.length <= 64 ? msg.key : null;
@@ -83,7 +87,7 @@ export function relay(ws) {
       if (Number.isInteger(msg.to)) send(room.peers.get(msg.to)?.ws, out);
       else toiKhach(room, out);
     } else send(room.host.ws, { t: "from", id, d: msg });
-  });
+  }
   ws.on("close", () => {
     if (!room || cho.ws !== ws) return;
     cho.ws = null;

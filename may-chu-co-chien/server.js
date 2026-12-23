@@ -8,37 +8,22 @@ import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { welcome, store } from '../tro-choi/co-chien/rooms.js';
 
-const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml', wasm: 'application/wasm' };
-const FILES = ['index.html', 'style.css', 'cay-cong-nghe.css', 'cay-cong-nghe.js', 'client.js', 'art.js', 'rules.js', 'sim.js', 'ai.js', 'rooms.js', 'local.js', 'may-chu.js'];
+const ROOT = new URL('../', import.meta.url);
+const TYPES = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', svg: 'image/svg+xml', wasm: 'application/wasm', webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', woff2: 'font/woff2' };
 
+// The website itself, for playing over the same Wi-Fi without any other server.
 export const server = http.createServer(async (req, res) => {
-  const name = req.url.split('?')[0].slice(1) || 'index.html';
-  if (name === 'ban') return res.writeHead(302, {location: '/ban/'}).end();
-  if ([
-    'sanh.css', 'sanh.js', 'mic.css', 'mic.js', 'ho-so.css', 'ho-so.js', 'ban/', 'ban/index.html', 'ban/style.css', 'ban/khung.css', 'ban/sanh-ban.css', 'ban/tuy-chinh.mjs', 'ban/xuc-xac.mjs', 'ban/ui.mjs', 'ban/rules.mjs',
-    'ban/chess.mjs', 'ban/chess.LICENSE.txt', 'ban/quan-co-vua.mjs', 'ban/ban-co-tuong.svg',
-    'ban/ngua.mjs', 'ban/ngua-ui.mjs', 'ban/ngua.css', 'ban/jungle.css', 'ban/jungle-pieces.mjs',
-    'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/sam.mjs', 'ban/phom.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/ai-tro.mjs', 'ban/caro-ai.mjs', 'ban/nha-dat.mjs', 'ban/phan-tich.mjs', 'ban/co-the.mjs', 'ban/co-up.mjs', 'ban/engine.mjs', 'ban/sw-coi.js',
-    'ban/engine/stockfish/stockfish-19-lite-single.js', 'ban/engine/stockfish/stockfish-19-lite-single.wasm',
-    'ban/engine/fairy/stockfish.js', 'ban/engine/fairy/stockfish.wasm', 'ban/engine/fairy/stockfish.worker.js', 'ban/engine/fairy/xiangqi-c07e94a5c7cb.nnue.gz', 'ban/co-tuong.mjs', 'ban/co-tuong-hoc.mjs', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs', 'ban/caro.mjs', 'ban/o-an-quan.mjs',
-  ].includes(name)) {
-    const path = name === 'ban/' ? 'ban/index.html' : name;
-    try {
-      const data = await readFile(new URL('../tro-choi/' + path, import.meta.url));
-      const ext = path.split('.').pop();
-      return res.writeHead(200, {'content-type': (TYPES[ext] || 'text/plain') + (ext === 'wasm' ? '' : '; charset=utf-8'),
-        'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp'}).end(data);
-    } catch { return res.writeHead(404).end(); }
-  }
-  if (!FILES.includes(name)) return res.writeHead(404).end('Not found');
   try {
+    const { pathname, search } = new URL(req.url, 'http://x'), home = { '/': '/tro-choi/co-chien/', '/ban': '/tro-choi/ban/', '/ban/': '/tro-choi/ban/' }[pathname];
+    if (home) return res.writeHead(302, { location: home + search }).end();
+    const file = new URL('.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''), ROOT), path = file.href.slice(ROOT.href.length);
+    if (!/^(tro-choi|giao-dien|anh|du-lieu)\/|^(index\.html|sw\.js|manifest\.webmanifest)$/.test(path)) throw Error('not served');
     // This server is the one to play on, whatever address the static site uses.
-    const body = name === 'may-chu.js' ? "export const SERVER = location.origin.replace('http', 'ws');" : await readFile(new URL('../tro-choi/co-chien/' + name, import.meta.url));
-    res.writeHead(200, { 'content-type': TYPES[name.split('.')[1]] + '; charset=utf-8', 'cache-control': 'no-cache' }).end(body);
-  } catch (err) {
-    console.error(err);
-    res.writeHead(500).end('Server error');
-  }
+    const body = path === 'tro-choi/may-chu-phong.js' ? "window.NGOC_ROOM_SERVER = location.origin.replace('http', 'ws');" : await readFile(file);
+    const type = TYPES[path.split('.').pop()] || 'application/octet-stream';
+    res.writeHead(200, { 'content-type': type + (type.startsWith('text/') ? '; charset=utf-8' : ''), 'cache-control': 'no-cache',
+      ...(path.startsWith('tro-choi/ban/') && { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'require-corp' }) }).end(body);
+  } catch { res.writeHead(404).end('Not found'); }
 });
 
 // ---------- saved matches and replays ----------
@@ -74,7 +59,7 @@ setInterval(() => {
     ws.alive = false;
     ws.ping();
   }
-}, 20_000);
+}, 20_000).unref();
 
 export function upgradeGame(req, socket, head) {
   if (req.url === '/loan-chien/ws') return upgradeLoanChien(req, socket, head);
@@ -84,5 +69,4 @@ export function upgradeGame(req, socket, head) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   server.on('upgrade', upgradeGame);
   server.listen(process.env.PORT ?? 3000, () => console.log(`Cổ Chiến: http://localhost:${server.address().port}`));
-
 }
