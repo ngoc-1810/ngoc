@@ -1,6 +1,6 @@
 // One match. The server owns the only real copy; browsers just draw what view() sends them.
 import {
-  N, setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, CARGO, COOLDOWN, HOLD, WILD, GOODS, MODES, WAVES, WAVE_FIRST, WAVE_GAP, WAVE_SIZE, UNITS, BUILDINGS, TECHS, RES,
+  N, setSize, sizeFor, TICK, SPEED, POP_MAX, QUEUE_MAX, CARRY, CARGO, NUP, COOLDOWN, HOLD, WILD, GOODS, MODES, WAVES, WAVE_FIRST, WAVE_GAP, WAVE_SIZE, UNITS, BUILDINGS, TECHS, RES,
   bag, stats, item, price, refuse, shoreFits, reveal,
 } from './rules.js';
 import { think, raid } from './ai.js';
@@ -98,7 +98,7 @@ export class Game {
     this.relicAt = 0;
     this.wave = 0; // đợt giặc đã tới, chỉ dùng cho Thủ thành
     this.players = players.map(({ civ, team, horde }) => ({
-      ...MODES[mode].stock, age, team, pop: 0, cap: 0, out: false, kills: 0, lost: 0, got: 0, horde,
+      ...MODES[mode].stock, age, team, pop: 0, cap: 0, out: false, kills: 0, lost: 0, got: 0, horde, gieo: true, chuong: false,
       tech: new Set(civ ? [civ] : []), stats: new Map(), mind: {},
       vis: new Uint8Array(N * N), seen: new Uint8Array(N * N), known: new Map(),
     }));
@@ -289,6 +289,14 @@ export class Game {
     if (this.units.delete(e.id) || this.blds.delete(e.id)) this.events.push({ k: 'die', t: e.t, o: e.o, x: e.x, y: e.y, f: e.f });
     else this.res.delete(e.id);
     if (e.w && e.t !== 'meat') this.fill(e, 0); // meat lies on the ground and blocks nothing
+    this.raNgoai(e);
+  }
+
+  // Dân nấp trong nhà ra ngoài và làm tiếp việc cũ.
+  raNgoai(b) {
+    if (!b.w || !b.cargo) return;
+    b.cargo.forEach((u, i) => { [u.x, u.y] = this.beside(b, i); this.units.set(u.id, u); this.give(u, u.order.truoc); });
+    delete b.cargo;
   }
 
   sees(p, e) {
@@ -522,7 +530,7 @@ export class Game {
     if (own) { t.hp = Math.min(max, t.hp + (d.heal || 3) * dt); return; }
     o.time = (o.time || 0) + dt;
     if (o.time < 4 || this.rand() > d.faith * dt) return;
-    if (t.w) { t.queue = []; t.qt = 0; } else this.give(t, null);
+    if (t.w) { this.raNgoai(t); t.queue = []; t.qt = 0; delete t.lap; } else this.give(t, null);
     t.o = u.o;
     t.hp = Math.min(t.hp, this.st(t.o, t.t).hp);
     u.rest = this.tick + d.rest / SPEED / TICK;
@@ -609,7 +617,14 @@ export class Game {
     const n = Math.min(this.st(u.o, o.t).v * dt, CARRY - u.cn, t.n);
     t.n -= n;
     u.cn = CARRY - u.cn - n < 1e-6 ? CARRY : u.cn + n;
-    if (t.n < 1e-6) this.remove(t);
+    if (t.n >= 1e-6) return;
+    const me = this.players[u.o], cost = t.t === 'farm' && price('farm', me);
+    if (!cost || !me.gieo || me.w < cost.w) return this.remove(t);
+    // Ruộng hết thì tự trả gỗ gieo lại, tốn công như làm ruộng mới.
+    this.pay(u.o, cost);
+    t.n = this.st(u.o, 'farmFood').v;
+    t.p = 0;
+    this.give(u, { k: 'build', id: t.id });
   }
 
   deliver(u, b, dt) {
@@ -639,6 +654,28 @@ export class Game {
     const pays = ['f', 'w', 's'].sort((a, b) => me[b] - me[a])[0];
     if (me[pays] >= 20) { me[pays] -= 20; me.g += u.cn; me.got += u.cn; }
     u.cn = 0;
+  }
+
+  // Báo động: chạy vào nhà nấp. truoc là việc đang làm dở.
+  hide(u, o, dt) {
+    const b = this.blds.get(o.id), r = b?.o === u.o && (b.cargo?.length || 0) < NUP[b.t] ? this.walk(u, b, TOUCH, dt) : -1;
+    if (r < 0) return this.give(u, o.truoc);
+    if (!r) return;
+    this.units.delete(u.id);
+    (b.cargo ??= []).push(u);
+  }
+
+  // Do thám: đi tới ô chưa thấy gần nhất mà đi bộ tới được, hết chỗ thì dừng.
+  explore(u, o, dt) {
+    if (o.x !== undefined && !this.walk(u, o, 1, dt)) return;
+    const seen = this.players[u.o].seen, from = idx(u.x, u.y), qua = new Uint8Array(N * N), todo = [from];
+    qua[from] = 1;
+    for (const i of todo) {
+      const x = i % N, y = Math.floor(i / N);
+      if (!seen[i]) { u.path = null; return Object.assign(o, { x: x + 0.5, y: y + 0.5, w: 0 }); }
+      for (const [a, b] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) if (this.open(a, b, afloat(u)) && !qua[idx(a, b)]) { qua[idx(a, b)] = 1; todo.push(idx(a, b)); }
+    }
+    this.give(u, null);
   }
 
   board(u, o, dt) {
@@ -679,6 +716,7 @@ export class Game {
     if (this.nextWave() <= 0) this.assault();
     for (const p of this.players) p.pop = p.cap = 0;
     for (const u of this.units.values()) if (u.o !== WILD) this.players[u.o].pop += [u, ...u.cargo].reduce((n, v) => n + this.st(v.o, v.t).pop, 0);
+    for (const b of this.blds.values()) for (const u of b.cargo || []) this.players[b.o].pop += this.st(u.o, u.t).pop;
     for (const b of this.blds.values()) if (b.p === 1) this.players[b.o].cap = Math.min(POP_MAX, this.players[b.o].cap + (BUILDINGS[b.t].pop || 0));
 
     for (const b of this.blds.values()) if (b.p === 1) this.run(b, dt);
@@ -766,17 +804,24 @@ export class Game {
   // A beaten player's things disappear; artifacts are free again.
   quit(p) {
     this.players[p].out = true;
+    for (const b of this.blds.values()) if (b.o === p) delete b.cargo;
     for (const e of [...this.units.values(), ...this.blds.values()])
       if (e.o === p && e.t === 'artifact') { e.o = WILD; this.give(e, null); } else if (e.o === p) this.remove(e);
   }
 
   run(b, dt) {
-    const d = this.st(b.o, b.t), me = this.players[b.o], t = b.queue[0];
+    const d = this.st(b.o, b.t), me = this.players[b.o], trong = b.cargo?.length || 0;
     b.cd -= dt;
-    if (d.atk && b.cd <= 0) {
-      const e = this.foe(b, d.range);
-      if (e) this.strike(b, e, d);
+    if ((d.atk || trong) && b.cd <= 0) {
+      const ban = trong ? { ...d, atk: d.atk || 3, range: d.range || 6, wait: COOLDOWN / (1 + trong / 4) } : d, e = this.foe(b, ban.range);
+      if (e) this.strike(b, e, ban);
     }
+    // Luyện lặp: hàng chờ trống thì tự luyện tiếp loại vừa chọn, khi đủ tiền và đủ chỗ ở.
+    if (UNITS[b.lap] && !b.queue.length && (this.tick + b.id) % 5 === 0 && me.pop + this.st(b.o, b.lap).pop <= me.cap && !refuse(b.lap, me, this.finished(b.o))) {
+      this.pay(b.o, price(b.lap, me));
+      b.queue.push(b.lap);
+    }
+    const t = b.queue[0];
     if (!t) return;
     b.qt += dt;
     const room = UNITS[t] ? this.st(b.o, t).pop : 0;
@@ -858,6 +903,7 @@ export class Game {
       if (!UNITS[m.t] && [...this.blds.values()].some(b => b.o === p && b.queue.includes(m.t))) return; // only once
       const pool = producers(), done = this.finished(p);
       const count = UNITS[m.t] && m.count === 5 ? 5 : 1;
+      if (UNITS[m.t]) for (const b of pool) if (b.lap) b.lap = m.t;
       // Compare actual time remaining, since a technology may occupy a building.
       const wait = b => b.queue.reduce((n,t) => n + item(t, me.age).time, -b.qt);
       for (let i = 0; i < count; i++) {
@@ -877,7 +923,14 @@ export class Game {
       const [t] = own.queue.splice(index, 1);
       this.pay(p, price(t, me), 1);
       if (!index) own.qt = 0;
-    } else if (m.c === 'stance' && STANCES.has(m.stance)) {
+      if (own.lap === t) own.lap = true; // huỷ thì đừng tự luyện lại ngay, chờ chọn loại khác
+    } else if (m.c === 'lap' && own?.o === p && own.w && own.p === 1 && Object.values(UNITS).some(d => d.from === own.t)) {
+      for (const b of producers()) if (m.on === true) b.lap = b.queue.find(t => UNITS[t]) || true; else delete b.lap;
+    } else if (m.c === 'explore') {
+      for (const u of mine) if (u.t !== 'villager' && u.t !== 'artifact' && !u.cargo.length) this.give(u, { k: 'explore' });
+    } else if (m.c === 'gieo') me.gieo = m.on === true;
+    else if (m.c === 'chuong') this.chuong(p, m.on === true);
+    else if (m.c === 'stance' && STANCES.has(m.stance)) {
       for (const u of mine) if (u.t !== 'villager' && this.st(u.o,u.t).atk) {
         u.stance = m.stance;
         if (u.order?.auto && !u.order.resume) this.give(u,null);
@@ -908,6 +961,26 @@ export class Game {
         me[m.k] += 100;
       }
     } else if (m.c === 'resign') { this.quit(p); this.judge(); }
+  }
+
+  // Báo động: dân chạy vào nhà chính, chòi canh gần nhất còn chỗ. Hết báo động thì ra làm tiếp.
+  chuong(p, on) {
+    const me = this.players[p];
+    if (me.chuong === on) return;
+    me.chuong = on;
+    const nha = [...this.blds.values()].filter(b => b.o === p && b.p === 1 && NUP[b.t]), dan = [...this.units.values()].filter(u => u.o === p && u.t === 'villager');
+    if (!on) {
+      for (const u of dan) if (u.order?.k === 'hide') this.give(u, u.order.truoc);
+      for (const b of nha) this.raNgoai(b);
+      return;
+    }
+    const cho = new Map(nha.map(b => [b, NUP[b.t]]));
+    for (const u of dan) {
+      const b = nearest(nha, u.x, u.y, e => cho.get(e) > 0);
+      if (!b) return;
+      cho.set(b, cho.get(b) - 1);
+      this.give(u, { k: 'hide', id: b.id, truoc: u.order });
+    }
   }
 
   // Send each unit to its own tile around the point.
@@ -979,7 +1052,7 @@ export class Game {
     const show = pool => [...pool.values()].filter(e => e.o === p || p < 0 || this.sees(p, e));
     return {
       k: 'snap',
-      me: { f: Math.floor(me.f), w: Math.floor(me.w), g: Math.floor(me.g), s: Math.floor(me.s), tech: [...me.tech], age: me.age, pop: me.pop, cap: me.cap },
+      me: { f: Math.floor(me.f), w: Math.floor(me.w), g: Math.floor(me.g), s: Math.floor(me.s), tech: [...me.tech], age: me.age, pop: me.pop, cap: me.cap, gieo: me.gieo, chuong: me.chuong },
       who: this.players.map(({ age, out, kills, lost, got, tech }) => ({ age, out, kills, lost, got, tech: tech.size })),
       ...(this.players.some(q => q.horde) && { wave: [this.wave, Number.isFinite(this.nextWave()) ? Math.ceil(this.nextWave() / SPEED) : null, [...this.units.values()].filter(u => this.players[u.o]?.horde).length] }),
       clocks: this.clocks().map(c => ({ ...c, left: Math.ceil(c.left / SPEED) })),
@@ -989,7 +1062,7 @@ export class Game {
       })),
       b: show(this.blds).map(b => ({
         id: b.id, o: b.o, t: b.t, x: b.x, y: b.y, hp: Math.ceil(b.hp), m: Math.ceil(this.st(b.o, b.t).hp), p: Math.floor(b.p * 100) / 100, ...far(b),
-        ...(b.o === p && { rally: b.rally, q: b.queue, qt: round(b.qt), n: b.n && Math.ceil(b.n) }),
+        ...(b.o === p && { rally: b.rally, lap: b.lap, nup: b.cargo?.length, q: b.queue, qt: round(b.qt), n: b.n && Math.ceil(b.n) }),
       })),
       r,
       e: this.events.filter(e => e.o === p || e.to === p || me.vis[idx(e.x, e.y)] || (e.k === 'shot' && me.vis[idx(e.tx, e.ty)])),

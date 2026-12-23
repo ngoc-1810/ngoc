@@ -341,3 +341,93 @@ test('Lính lên thuyền được dù bờ gần thuyền nhất kín cây', ()
   for (let i = 0; i < 900; i++) g.step();
   assert.equal(ship.cargo.length, 10);
 });
+
+const nhaChinh = (g, o = 0) => [...g.blds.values()].find(b => b.o === o && b.t === 'tc');
+const danCua = (g, o = 0) => [...g.units.values()].filter(u => u.o === o && u.t === 'villager');
+
+test('Báo động: dân vào nhà chính nấp và bắn địch, hết báo động thì ra làm tiếp việc cũ', () => {
+  let g = new Game({ seed: 77 });
+  const tree = [...g.res.values()].find(r => r.t === 'tree' && g.sees(0, r)), ids = danCua(g).map(u => u.id);
+  g.command(0, { c: 'act', ids, id: tree.id, x: tree.x, y: tree.y });
+  g.command(0, { c: 'chuong', on: true });
+  for (let i = 0; i < 300 && danCua(g).length; i++) g.step();
+  assert.equal(nhaChinh(g).cargo.length, 3);
+  g = Game.load(g.save());
+  g.step();
+  assert.equal(g.players[0].pop, 3);
+  const tc = nhaChinh(g), foe = g.born(1, 'clubman', ...g.beside(tc));
+  for (let i = 0; i < 400 && g.units.has(foe.id); i++) g.step();
+  assert.ok(!g.units.has(foe.id));
+  g.command(0, { c: 'chuong', on: false });
+  assert.deepEqual(danCua(g).map(u => u.order.k), ['gather', 'gather', 'gather']);
+  assert.equal(tc.cargo, undefined);
+});
+
+test('Báo động: nhà bị phá thì dân thoát ra, đầu hàng thì không sót dân', () => {
+  const g = new Game({ seed: 77 });
+  const nap = () => { g.command(0, { c: 'chuong', on: true }); for (let i = 0; i < 300 && danCua(g).length; i++) g.step(); assert.equal(danCua(g).length, 0); };
+  nap();
+  g.command(0, { c: 'chuong', on: false });
+  assert.equal(danCua(g).length, 3);
+  nap();
+  const sau = Game.load(g.save());
+  g.remove(nhaChinh(g));
+  assert.equal(danCua(g).length, 3);
+  sau.command(0, { c: 'resign' });
+  assert.ok(![...sau.units.values(), ...sau.blds.values()].some(e => e.o === 0));
+});
+
+test('Ruộng hết thức ăn thì tự trả gỗ gieo lại; tắt hoặc thiếu gỗ thì mất ruộng', () => {
+  for (const [gieo, go, con] of [[true, 100, true], [false, 100, false], [true, 10, false]]) {
+    const g = field(), u = danCua(g)[0], farm = g.raise(0, 'farm', 30, 30);
+    Object.assign(farm, { p: 1, n: 0.1 });
+    Object.assign(u, { x: 31.5, y: 31.5 });
+    g.players[0].w = go;
+    g.command(0, { c: 'gieo', on: gieo });
+    g.command(0, { c: 'act', ids: [u.id], id: farm.id, x: 30, y: 30 });
+    for (let i = 0; i < 20; i++) g.step();
+    assert.equal(g.blds.has(farm.id), con);
+    assert.equal(g.players[0].w, con ? go - 75 : go);
+    if (!con) continue;
+    for (let i = 0; i < 400 && farm.p < 1; i++) g.step();
+    g.step();
+    assert.equal(farm.p, 1);
+    assert.deepEqual([u.order.k, u.order.id], ['gather', farm.id]);
+  }
+});
+
+test('Ngựa do thám tự mở bản đồ, không đánh ai, xong thì dừng', () => {
+  const g = new Game({ seed: 77 }), u = g.born(0, 'scout', ...g.beside(nhaChinh(g))), thay = () => g.players[0].seen.reduce((n, v) => n + v, 0);
+  g.step();
+  const dau = thay();
+  g.command(1, { c: 'explore', ids: [u.id] });
+  assert.equal(u.order, null);
+  g.command(0, { c: 'explore', ids: [u.id, danCua(g)[0].id] });
+  assert.equal(danCua(g)[0].order, null);
+  for (let i = 0; i < 6000 && u.order; i++) { u.hp = 60; g.step(); }
+  assert.equal(u.order, null);
+  assert.ok(thay() > g.size ** 2 * 0.8 && thay() > dau * 3);
+});
+
+test('Luyện lặp: tự luyện tiếp khi đủ tiền, đủ chỗ; huỷ hoặc tắt thì thôi', () => {
+  const g = new Game({ seed: 77 }), tc = nhaChinh(g), me = g.players[0], chay = n => { for (let i = 0; i < n; i++) g.step(); };
+  me.f = 1000;
+  g.command(1, { c: 'lap', id: tc.id, on: true });
+  assert.equal(tc.lap, undefined);
+  g.command(0, { c: 'lap', id: tc.id, on: true });
+  chay(20);
+  assert.equal(tc.queue.length, 0); // chưa chọn loại quân
+  g.command(0, { c: 'train', id: tc.id, t: 'villager' });
+  chay(700);
+  assert.equal(danCua(g).length, 4); // nhà chính chỉ đủ chỗ cho 4 người
+  assert.equal(me.f, 950); // hết chỗ thì không giữ tiền trong hàng chờ
+  me.f = 1000;
+  Object.assign(g.raise(0, 'house', ...g.beside(tc).map(Math.floor)), { p: 1 });
+  chay(300);
+  assert.ok(danCua(g).length > 4);
+  g.command(0, { c: 'cancel', id: tc.id });
+  chay(20);
+  assert.equal(tc.queue.length, 0);
+  g.command(0, { c: 'lap', id: tc.id, on: false });
+  assert.equal(tc.lap, undefined);
+});

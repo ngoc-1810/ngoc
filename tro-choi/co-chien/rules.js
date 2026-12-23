@@ -15,6 +15,7 @@ export const HIEU = [['Đánh chỗ này', '#ff7054'], ['Giữ chỗ này', '#84
 export const WILD = 10; // owner number of animals and of artifacts nobody has found
 export const HOLD = 600; // game seconds to keep a wonder or all artifacts to win
 export const CARGO = 10; // people on one transport
+export const NUP = { tc: 15, tower: 5 }; // báo động: mỗi nhà giấu được mấy dân, dân ở trong bắn ra
 
 // f food, w wood, g gold, s stone
 export const GOODS = { f: 'thức ăn', w: 'gỗ', g: 'vàng', s: 'đá' };

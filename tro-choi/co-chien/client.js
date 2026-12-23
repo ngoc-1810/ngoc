@@ -990,6 +990,7 @@ function danTheoViec() {
 }
 function veKinhTe() {
   const buckets = danTheoViec();
+  $('gieo').checked = !!stock.gieo;
   const count = Object.values(buckets).reduce((n, list) => n + list.length, 0);
   const info = count + ' dân · ' + buckets.idle.length + ' đang rảnh';
   const summary = $('econ-summary');
@@ -1053,6 +1054,9 @@ function hud() {
   if ((advancing || patrolling) && $('tactics').hidden) aimAttack(false);
   $('advance').setAttribute('aria-pressed', String(advancing));
   $('rally').hidden = !production();
+  $('explore').hidden = watching || !sel.length || sel.some(id => units.get(id)?.o !== me || units.get(id).t !== 'scout');
+  $('lap').setAttribute('aria-pressed', String(!!blds.get(sel[0])?.lap));
+  $('chuong').setAttribute('aria-pressed', String(!!stock.chuong));
   $('clear-flag').hidden = !sel.some(id => blds.get(id)?.rally);
   const idle = idlers().length;
   $('idle').textContent = 'Dân rảnh: ' + idle;
@@ -1085,6 +1089,8 @@ function hud() {
     d.bonus && `Khắc ${Object.entries(d.bonus).map(([k, v]) => `${({ inf: 'bộ', arch: 'cung', cav: 'kỵ', siege: 'máy', priest: 'thầy tu', wall: 'tường', tower: 'chòi' }[k] || k)} +${v}`).join(', ')}`,
     e.c && e.n ? `Đang mang ${e.n} ${GOODS[e.c]}` : '',
     (res.has(e.id) || e.t === 'farm') && e.n ? `Còn ${e.n} ${GOODS[RES[e.t].gives]}` : '',
+    e.nup && `${e.nup} dân đang nấp`,
+    UNITS[e.lap] && `Luyện lặp ${stats(e.lap, stock.tech).name}`,
     e.p < 1 && 'Đang xây',
     UNITS[now] && e.qt >= time && 'Cần xây thêm nhà dân',
   ].filter(Boolean).join(' · ');
@@ -1146,6 +1152,19 @@ function aimPatrol() {
 }
 $('patrol').onclick = aimPatrol;
 $('halt').onclick = () => { aimAttack(false); send({ c: 'stop', ids: sel }); };
+$('explore').onclick = () => { aimAttack(false); send({ c: 'explore', ids: sel }); toast('Ngựa tự đi do thám. Ra lệnh khác để dừng.'); };
+$('lap').onclick = () => {
+  const on = !blds.get(sel[0])?.lap;
+  send({ c: 'lap', id: sel[0], ids: sel, on });
+  toast(on ? 'Luyện lặp: bấm loại quân muốn luyện liên tục' : 'Đã tắt luyện lặp');
+};
+$('chuong').onclick = () => {
+  if (!live || watching || !stock) return;
+  send({ c: 'chuong', on: !stock.chuong });
+  if (!stock.chuong) SOUND.alarm();
+  toast(stock.chuong ? 'Hết báo động, dân ra làm tiếp' : 'Báo động! Dân chạy vào nhà chính và chòi canh', !stock.chuong);
+};
+$('gieo').onchange = e => send({ c: 'gieo', on: e.target.checked });
 $('clear-flag').onclick = () => send({ c: 'rally', id: sel[0], ids: sel, clear: true });
 $('shape').onchange = () => $('shape').blur();
 

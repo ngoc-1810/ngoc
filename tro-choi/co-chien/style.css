@@ -142,6 +142,7 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 #quick { display:flex; gap:4px; }
 #quick button { flex:1 auto; font: bold 12px system-ui; padding:4px; }
 #quick button[aria-pressed=true] { color:#2d190b; background:#efc879; }
+#quick #chuong[aria-pressed=true] { color:#fff; background:#b3341d; }
 #top span[data-workers], #top span:has(#pop) {
   position:relative; padding:4px 8px; border:1px solid #896339;
   background:linear-gradient(#21150c,#372214); border-radius:5px;
@@ -233,12 +234,14 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
   #cmds {display:grid;grid-template-columns:minmax(178px,.78fr) minmax(0,1fr);grid-auto-rows:min-content;gap:3px;}
   #touch-tools {grid-column:1;grid-row:1;}
   #touch-groups:not([hidden]) {grid-column:1;grid-row:2;}
-  #tactics {grid-column:2;grid-row:1;}
+  #tactics {grid-column:2;grid-row:1/3;}
+  #buttons:empty {display:none;} /* chọn quân thì ô này trống, nhường chỗ cho lệnh quân */
   #buttons {grid-column:2;grid-row:2;min-height:36px;max-height:45px;}
   #hint {grid-column:1/-1;}
   #rally {grid-column:2;grid-row:1;}
   #touch-tools button,#touch-groups button,#tactics button,#tactics select {min-height:34px;padding:2px 4px;font-size:12px;}
   #tactics {gap:3px;}
+  #explore:not([hidden]) ~ #shape {display:none;} /* đủ chỗ cho hai hàng nút */
   #map {max-width:104px;max-height:52px;}
   #quick button {min-height:26px;}
 }
@@ -254,7 +257,7 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 
 #info .producer { position: relative; }
 #info .producer b { position: absolute; right: 0; bottom: 0; padding: 1px 4px; background: #25190f; color: #ffe398; border-radius: 4px; }
-#batch[aria-pressed="true"] { color: #25190f; background: #efc776; }
+#batch[aria-pressed="true"], #lap[aria-pressed="true"] { color: #25190f; background: #efc776; }
 #queue { overflow-x: auto; }
 #queue button { flex-shrink: 0; }
 
