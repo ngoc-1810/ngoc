@@ -128,7 +128,7 @@ Sửa code
 - Máy chấp quân chỉ có khi đấu với máy: nằm ở `chapQuan`, không nằm trong `OPTIONS`, vì `OPTIONS` được gửi lên phòng online.
 - Người dùng từng xin đưa Pokémon thật vào Linh Thú (nói là có giấy phép). Đã từ chối: chỉ dùng linh thú tự đặt.
 - Nền đất của hai trò nhập vai nằm ở `NEN` trong `the-gioi.js`. Mô hình cảnh bề ngang rộng phải ghi chiều cao riêng (số thứ ba trong `cay`), nếu không nó che kín đường đi.
-- Thân xe Đua xe nằm ở `than-xe.js`: mỗi mảng là một viền đo trên ảnh, cách ghi có ở đầu tệp. Mảng dán (`+`) và đèn phải đứng ngay sau mảng nền của nó. Đèn bọc mép (`l+^`) phải dùng chung đỉnh với viền mảng nền, nền không dùng `~`, nếu không mép đèn bị rách. Xe mới bắt buộc có số đo trong tệp này. Ảnh chỉ dùng để đo, đừng đưa vào repo.
+- Thân xe Đua xe nằm ở `than-xe.js`: mỗi mảng là một viền đo trên ảnh, cách ghi có ở đầu tệp. Mảng dán (`+`) và đèn phải đứng ngay sau mảng nền của nó. Đèn bọc mép (`l+^`) phải dùng chung đỉnh với viền mảng nền, nền không dùng `~`, nếu không mép đèn bị rách. Xe mới bắt buộc có số đo trong tệp này. Ảnh chỉ dùng để đo, đừng đưa vào repo. Sửa đầu xe thì mở góc Mắt lái: đồng hồ tự nổi lên theo viền thân (`taoDongHo`), gương soi đứng theo `userData.guong` do `mo-hinh.js` ghi.
 
 Thử bằng trình duyệt
 - Mở trình duyệt với `serviceWorkers: 'block'`, trừ khi đang thử phần mất mạng.

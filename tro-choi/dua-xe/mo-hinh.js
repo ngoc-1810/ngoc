@@ -32,7 +32,7 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
     const nham = P("#1d2024", 8); nham.specular.set(0x1c2024);
     const vl = { s: son, d: nham, x: xam, b: bac, y: da, k: kinhDen, l: matDen, t: do_, c: cam }; let nen = null;
     for (const [ma, rong, vien, z = 0] of ds) {
-      const dan = ma.includes("+"), k = khoiNhua(THREE, vien, rong, ma.includes("~"), dan ? nen : null, z / 100, hinhThap ? .07 : .045, ma[0] === "l" ? .02 : .009, ma.includes("^"));
+      const dan = ma.includes("+"), k = khoiNhua(THREE, vien, rong, ma.includes("~"), dan ? nen : null, z / 100, hinhThap ? .07 : .045, ma[0] === "l" ? .025 : .009, ma.includes("^"));
       them(k.geo, vl[ma[0]]);
       if (ma[0] === "l" && !ma.includes("^")) { // viền tối quanh mặt đèn
         const p = vien.split(" ").map(q => q.split(",").map(Number)), tx = p.reduce((t, q) => t + q[0], 0) / p.length, ty = p.reduce((t, q) => t + q[1], 0) / p.length;
@@ -321,8 +321,8 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
       for(let k=0;k<3;k++)uongPo(s,k);
     }
     function uongPo(s,k){
-      const z=s*(.045+k*.026);
-      uon([[.86,.61,z],[.91,.44,z],[.8,.225,z],[.54,.195,z],[.22,.21,z]],.019,ongXa);
+      const z=s*(.045+k*.026), lui=pkl?.075:0; // yếm che cổ xả: lùi vào sau mép yếm
+      uon([[.86-lui*.5,.61,z],[.91-lui,.44,z],[.8-lui*.5,.225,z],[.54,.195,z],[.22,.21,z]],.019,ongXa);
     }
     loXo(.19,.425,0,.255,.047,phuocM||vang);
     if(phuocM)ong(V(.25,.62,.06),V(.33,.62,.06),.024,phuocM); // phuộc độ có bình dầu phụ
@@ -335,11 +335,19 @@ function taoMoHinh(THREE, xe, mauSon, mauAo) {
   bien.position.set(than.bien[0] / 100 - .012, than.bien[1] / 100, 0); bien.rotation.set(0, -Math.PI / 2, 0); bien.rotateX(-.55);
 
   // Tay lái
+  const kinhGio = pkl && than.p.filter(m => m[0][0] === "k").map(m => m[2].split(" ").map(q => q.split(",").map(q => q / 100)).reduce((a, b) => b[1] > a[1] ? b : a))[0]; // đỉnh kính gió
   ong(V(.93, 1.06, -.3), V(.97, 1.05, 0), .012, den); ong(V(.97, 1.05, 0), V(.93, 1.06, .3), .012, den);
-  for (const z of [-1, 1]) { ong(V(.935, 1.06, z * .2), V(.925, 1.062, z * .33), .019, da); if (xe.mon.guong.ten === "Zin") { ong(V(.95, 1.06, z * .2), V(.93, 1.25, z * .27), .006, den); them(new THREE.SphereGeometry(.05, 12, 8).scale(.25, .7, 1), den).position.set(.925, 1.27, z * .29); }
+  for (const z of [-1, 1]) { ong(V(.935, 1.06, z * .2), V(.925, 1.062, z * .33), .019, da);
+    if (xe.mon.guong.ten === "Zin") { // mô tô thể thao: gương mọc từ yếm, cạnh kính gió; xe khác: cần ngắn trên ghi đông
+      const [x, y] = kinhGio || [.93, 1.21], gz = z * (kinhGio ? .33 : .3);
+      g.userData.guong = [x - .024, y, Math.abs(gz)]; // góc nhìn người lái đặt mặt gương soi thật ở đây
+      if (kinhGio) { ong(V(x + .02, y - .1, z * .09), V(x, y - .015, gz - z * .05), .011, den); }
+      else ong(V(.95, 1.06, z * .2), V(.93, y - .02, gz - z * .03), .007, den);
+      them(new THREE.SphereGeometry(.05, 16, 10).scale(.42, .84, 1.45), den).position.set(x, y, gz);
+      them(new THREE.SphereGeometry(.05, 16, 10).scale(.1, .7, 1.28), P("#7e93aa", 175)).position.set(x - .018, y, gz);
+    }
     else if (xe.mon.guong.ten === "Gù") { ong(V(.925, 1.06, z * .33), V(.97, 1.13, z * .37), .006, den); them(new THREE.CylinderGeometry(.045, .045, .012, 18).rotateZ(Math.PI / 2), den).position.set(.97, 1.15, z * .38); } }
   for(const s of [-1,1]){
-    if(mon.guong.ten==="Zin")bau(.914,1.27,s*.29,.008,.031,.046,P("#7e93aa",175));
     if(mon.guong.ten==="Gù")bau(.963,1.15,s*.38,.006,.04,.04,P("#7e93aa",175));
   }
   if (!ga) for (const z of [-.16, .16]) ong(V(.5, .3, 0), V(.48, .3, z * 1.35), .012, den);

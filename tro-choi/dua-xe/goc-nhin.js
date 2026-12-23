@@ -63,7 +63,17 @@ function taoDongHo(T,xe){
   const hop=vo(.326,.177,.025,.028,0x151923,-.014),
     vien=vo(.304,.156,.005,.021,0x333c45,.011),
     man=new T.Mesh(new T.PlaneGeometry(.278,.130),new T.MeshBasicMaterial({map}));
-  nhom.position.set(.849,1.132,0);
+  // Đặt mặt đồng hồ nổi trên nhựa đầu xe: đẩy theo hướng mặt kính (nx,ny) tới khi viền thân trong tầm mặt kính không còn chồi lên.
+  const nx=-Math.cos(.72),ny=Math.sin(.72);let day=0;
+  for(const [,,vien,tam=0] of THAN_XE[xe.loai].p){
+    if(tam)continue;
+    const d=vien.trim().split(" ").map(q=>q.split(",").map(v=>v/100));
+    d.forEach((p,i)=>{const q=d.at(i-1);for(let k=0;k<1;k+=.1){
+      const x=p[0]+(q[0]-p[0])*k-.849,y=p[1]+(q[1]-p[1])*k-1.132;
+      if(Math.abs(x*ny-y*nx)<.1)day=Math.max(day,x*nx+y*ny+.02);
+    }});
+  }
+  nhom.position.set(.849+nx*day,1.132+ny*day,0);
   nhom.rotation.y=-Math.PI/2;
   nhom.rotateX(-.72);
   man.position.z=.0166;
@@ -207,7 +217,7 @@ function datMat(t,cam,doc,dt,thoiGian){
 }
 
 // Hai gương cùng lấy mẫu từ một camera nhìn về sau. Không vẽ xe mình lần thứ hai.
-function guongChieuHau(T,t){
+function guongChieuHau(T,t){ // t.cho: tâm mặt gương zin do taoMoHinh ghi lại
   const nhom=new T.Group(),gu=t.xe.mon.guong.ten;
   if(gu==="Tháo")return nhom;
   const thuong=gu==="Zin";
@@ -223,9 +233,10 @@ function guongChieuHau(T,t){
       uv.setXY(i,.5-s*.182+(.5-uv.getX(i))*.425,.5+(uv.getY(i)-.5)*.64);
     }
     const o=new T.Mesh(g,vl);
-    o.scale.set(thuong?.047:.043,thuong?.032:.043,1);
+    o.scale.set(thuong?.064:.043,thuong?.035:.043,1);
     o.rotation.y=-Math.PI/2;
-    o.position.set(thuong?.904:.952,thuong?1.27:1.15,s*(thuong?.29:.38));
+    const [x,y,z]=thuong?t.cho:[.952,1.15,.38];
+    o.position.set(x,y,s*z);
     nhom.add(o);
   }
   nhom.visible=false;

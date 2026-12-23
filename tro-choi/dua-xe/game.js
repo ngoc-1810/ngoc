@@ -130,7 +130,7 @@ function taoChumDen() {
 }
 function taoTay(xe, mau, ao) {
   const mh = taoMoHinh(THREE, xe, mau, ao), ngoai = new THREE.Group(), nghiengG = new THREE.Group();
-  if(!ao){mh.dongHo=taoDongHo(THREE,xe);mh.guong=guongChieuHau(THREE,{xe});mh.g.add(mh.dongHo.nhom,mh.guong)}
+  if(!ao){mh.dongHo=taoDongHo(THREE,xe);mh.guong=guongChieuHau(THREE,{xe,cho:mh.g.userData.guong});mh.g.add(mh.dongHo.nhom,mh.guong)}
   const tam = (map, w, h, x, y, opacity, them) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity, ...them }));
     m.position.set(x, y, 0);
