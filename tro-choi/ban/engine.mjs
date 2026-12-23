@@ -1,4 +1,5 @@
 // AI VIP dùng engine mạnh nhất có sẵn: Stockfish 19 (cờ vua), Fairy-Stockfish (cờ tướng). Giấy phép GPL-3, xem engine/.
+import { xuLap } from "./rules.mjs";
 const here = (f) => new URL(f, import.meta.url).href;
 let chess, xq, queue = Promise.resolve();
 
@@ -53,7 +54,9 @@ export function engineMove(s, list, ms) {
     const xiangqi = s.kind === "tuong", e = xiangqi ? await xqEngine() : chessEngine();
     const fen = xiangqi ? xqFen(s) : s.fen;
     // chỉ cho engine xét nước hợp lệ theo luật của web (ví dụ tốt liệt không đi, không bị ăn)
-    const only = xiangqi ? " searchmoves " + list.map(([a, b]) => xqSq(a) + xqSq(b)).join(" ") : "";
+    // và bỏ nước chiếu dai bị xử thua, vì engine không biết các thế đã qua
+    const duoc = xiangqi ? list.filter((m) => xuLap(s, m) !== 1 - s.turn) : list;
+    const only = xiangqi ? " searchmoves " + (duoc.length ? duoc : list).map(([a, b]) => xqSq(a) + xqSq(b)).join(" ") : "";
     return new Promise((done, fail) => {
       let depth = 0;
       const timer = setTimeout(() => fail(new Error("engine timeout")), ms + 8000);

@@ -62,6 +62,17 @@ function sinh(b, side) {
 }
 export const biChieu = (b, side) => sinh(b, -side).some((m) => b[m % 90] === 5 * side);
 
+// Lặp thế sau khi người p đi ra bàn b, dùng chung cho cờ úp và cờ tướng. chieu: nước này có chiếu không.
+// Thế lặp 3 lần: bên nào chiếu ở mọi nước trong vòng lặp thì thua, không ai hoặc cả hai cùng chiếu thì hoà.
+export function lapThe(s, b, p, chieu) {
+  const the = b.join() + (p ? 1 : -1), seen = [...(s.seen || [s.board.join() + (p ? -1 : 1)]), the], lien = [...(s.lien || [0, 0])];
+  lien[p] = chieu ? lien[p] + 1 : 0;
+  if (seen.filter((x) => x === the).length < 3) return { seen, lien, win: null };
+  const vong = (seen.length - 1 - seen.indexOf(the)) / 2, dai = [0, 1].filter((q) => lien[q] >= vong);
+  return dai.length === 1
+    ? { seen, lien, win: 1 - dai[0], note: `Người ${dai[0] + 1} chiếu dai, xử thua` }
+    : { seen, lien, win: 2, note: "Lặp thế 3 lần, hoà" };
+}
 const GIA = [0, 900, 420, 230, 230, 0, 450, 120], TB = 340; // TB: quân úp đáng giá trung bình
 const gia = (v) => (v >= LAT ? TB : GIA[v]);
 export function upMoves(s) {
@@ -77,7 +88,7 @@ export function upMoves(s) {
   return ra;
 }
 export function playUp(s, [i, j]) {
-  const p = s.turn, side = p ? -1 : 1, b = s.board.slice(), up = b[i] * side > 10, mat = Math.abs(b[j]), moi = up ? side * s.that[i] : b[i];
+  const p = s.turn, side = p ? -1 : 1, truoc = s.board, b = truoc.slice(), up = b[i] * side > 10, mat = Math.abs(b[j]), moi = up ? side * s.that[i] : b[i];
   if (mat) s.an[p].push(mat > 10 ? 10 + s.that[j] : mat);
   b[j] = moi; b[i] = 0;
   s.that[i] = s.that[j] = 0;
@@ -85,17 +96,11 @@ export function playUp(s, [i, j]) {
   s.last = [i, j];
   s.lat = up;
   s.note = [up && "Lật ra " + TEN_UP[Math.abs(moi)], mat > 10 && "Ăn một quân úp"].filter(Boolean).join(" · ");
-  // Lặp thế 3 lần: bên chiếu liền tay thua, không thì hoà. Mỗi bên 60 nước không ăn, không lật cũng hoà.
-  const the = b.join() + -side;
-  s.lien = [...(s.lien || [0, 0])];
-  s.lien[p] = biChieu(b, -side) ? s.lien[p] + 1 : 0;
+  // Ăn hoặc lật quân thì thế cũ không lặp lại được nữa. Mỗi bên 60 nước không ăn, không lật thì hoà.
   if (up || mat) { s.yen = 0; s.seen = []; } else s.yen++;
-  s.seen = [...s.seen || [], the];
-  if (s.seen.filter((x) => x === the).length > 2) {
-    const dai = s.lien[p] > 2;
-    s.win = dai ? 1 - p : 2;
-    s.note = dai ? `Người ${p + 1} chiếu dai, xử thua` : "Lặp thế 3 lần, hoà";
-  } else if (s.yen >= 120) { s.win = 2; s.note = "60 nước không ăn quân, hoà"; }
+  const lap = lapThe({ ...s, board: truoc }, b, p, biChieu(b, -side));
+  s.seen = lap.seen; s.lien = lap.lien;
+  if (lap.win !== null) { s.win = lap.win; s.note = lap.note; } else if (s.yen >= 120) { s.win = 2; s.note = "60 nước không ăn quân, hoà"; }
 }
 
 // ---- Máy: alpha-beta. Nước lật quân ở gốc tính trung bình theo các quân còn có thể ra; lật sâu trong cây thì coi là quân giá trung bình chưa đi được. ----
@@ -153,6 +158,7 @@ export function upAI(s, list, ms, maxDepth = 30) {
     return hay;
   };
   const tong = tui.reduce((a, k) => a + k, 0);
+  const xu = new Map(list.map((m) => { const c = diTruoc(goc, m); return [m, lapThe(s, c, s.turn, biChieu(c, -ta)).win]; })); // nước làm ván dừng vì lặp thế
   let ds = xao(list.map((m, index) => [m[2], m, index])).sort((x, y) => y[0] - x[0]), kq = null;
   for (let sau = 1; sau <= maxDepth && ds.length; sau++) {
     const diem = [];
@@ -162,7 +168,8 @@ export function upAI(s, list, ms, maxDepth = 30) {
         const [i, j] = m, up = b[i] * ta > 10;
         const thu = (v, a) => { b[j] = v * ta; b[i] = 0; const r = -tim(-ta, sau - 1, -Infinity, -a, 1); b[i] = goc[i]; b[j] = goc[j]; return r; };
         let r;
-        if (!up) { r = thu(goc[i] * ta, al); if (qua.has(diTruoc(goc, m).join() + -ta)) r = Math.min(r, 0) - 60; } // thế đã qua thì ngại lặp
+        if (!up && xu.get(m) !== null) r = xu.get(m) === 2 ? 0 : xu.get(m) === s.turn ? BI - 1 : 1 - BI;
+        else if (!up) { r = thu(goc[i] * ta, al); if (qua.has(diTruoc(goc, m).join() + -ta)) r = Math.min(r, 0) - 60; } // thế đã qua thì ngại lặp
         else {
           r = thu(LAT, al - 250); // kém xa nước tốt nhất thì khỏi tính từng mặt
           if (r > al - 250) { r = 0; for (let k = 1; k < 8; k++) if (tui[k]) r += thu(k, -Infinity) * tui[k] / tong; }

@@ -1,11 +1,12 @@
 # Trạng thái
 
-23/12/2026, 10:20 giờ Việt Nam. Toàn bộ code đã ở git và đã chạy trên https://ngoct1810.dpdns.org. Bản game mới nhất là commit `9c8ae5a` (thêm Cờ úp), `npm test` đạt hết, không có việc nào đang làm dở.
+23/12/2026. Bản đang chạy trên https://ngoct1810.dpdns.org là `main` (commit game mới nhất `9c8ae5a`, thêm Cờ úp). Luật lặp thế, chiếu dai của Cờ tướng và bản sửa Cờ úp nằm ở nhánh `claude/focused-allen-muni1q`, chưa gộp vào `main`. `npm test` đạt hết.
 
 # Đã xong
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cờ tướng: lặp thế 3 lần thì hoà, chiếu dai thì thua; sửa Cờ úp xử nhầm khi bên bị chiếu đi nước lặp cuối; máy và AI VIP tránh nước chiếu dai bị xử thua | nhánh `claude/focused-allen-muni1q` | `lapThe` trong `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs` |
 | Bàn chơi: thêm Cờ úp, đấu máy 4 mức và phòng online giấu mặt quân | `9c8ae5a` | `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs`, `may-chu-co-chien/tables.mjs` |
 | Loạn chiến: chế độ Hỗn chiến, sảnh phòng hiện hai phe và nút Đổi phe | `d83e296` | `tro-choi/loan-chien/game.js`, `tro-choi/loan-chien/sim.test.cjs`, `tro-choi/mic.test.cjs` |
 | Sảnh phòng online hết chồng nút trên màn thấp; phòng Đua xe thấy 8/10 người | `d83e296` | `tro-choi/sanh.css`, `tro-choi/dua-xe/phong.css`, `tro-choi/co-chien/style.css` |
@@ -25,7 +26,7 @@ Chưa kiểm tra:
 
 Người dùng chưa giao việc mới. Đề xuất của phiên trước, chưa được chốt:
 1. Soát và sửa lỗi các game đang có trước khi thêm trò hay chế độ mới, bắt đầu từ ba mục "Chưa kiểm tra" ở trên.
-2. Cờ tướng chưa xử chiếu dai và lặp thế: chỉ hoà khi đủ 500 lượt đi (`tro-choi/ban/rules.mjs`, hàm `play`). Cờ úp đã có luật này trong `playUp` để tham khảo.
+2. Cờ tướng chưa xử đuổi dai (đuổi bắt mãi một quân): hiện tính là lặp thế, hoà.
 
 # Chờ tôi quyết định
 
@@ -44,6 +45,7 @@ Người dùng chưa giao việc mới. Đề xuất của phiên trước, chư
 - Máy tính của người dùng tắt. Họ dặn làm thẳng trên git, đừng tìm cách kết nối máy họ.
 
 Sửa code
+- Máy mới phải chạy `npm run build` trước `npm test`, nếu không `loan-chien.test.mjs` hỏng vì thiếu gói `ws`.
 - Sửa JS của Cổ Chiến hoặc file dùng chung thì chạy `node tro-choi/co-chien/tao-ban-offline.mjs`, nếu không `npm run check:offline` sẽ hỏng.
 - Thêm file vào `tro-choi/ban/` thì thêm tên vào danh sách trong `may-chu-co-chien/server.js`.
 - Thêm trò thì sửa số lượng ở `catalogue.test.mjs:11`. Thêm file test thì ghi tên vào `scripts.test` của `package.json`.

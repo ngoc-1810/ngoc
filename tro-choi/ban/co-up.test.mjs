@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { start, moves, play } from "./rules.mjs";
+import { start, moves, play, xuLap } from "./rules.mjs";
+import { bestMove } from "./ai-co.mjs";
 import { upAI, giauUp, xaoUp } from "./co-up.mjs";
 
 const trong = (quan, that = {}, turn = 0) => {
@@ -61,6 +62,45 @@ test("cờ úp: chiếu dai thì thua, lặp thế không chiếu thì hoà", ()
   assert.equal(chieu.win, 1);
   for (let k = 0; k < 12 && s.win === null; k++) { const [a, b] = [[45, 54], [0, 9], [54, 45], [9, 0]][k % 4]; di(s, a, b); }
   assert.equal(s.win, 2);
+});
+
+// Chạy vòng nước đi cho tới khi xử xong, tối đa n nước.
+const vong = (s, ds, n = 16) => { for (let k = 0; k < n && s.win === null; k++) di(s, ...ds[k % ds.length]); return s; };
+const tuong = (quan, turn = 0) => {
+  const s = start("tuong", 2, null, { liet: "0", gio: "0" });
+  s.board = Array(90).fill(0); s.turn = turn;
+  for (const [i, v] of Object.entries(quan)) s.board[i] = v;
+  return s;
+};
+const DUOI = [[22, 23], [5, 4], [23, 22], [4, 5]]; // xe đỏ đuổi chiếu tướng đen qua lại
+for (const [ten, ban] of [["cờ úp", trong], ["cờ tướng", tuong]])
+  test(`${ten}: xử lặp thế đúng cả khi bên bị chiếu là người đi nước lặp thứ ba`, () => {
+    const s = vong(ban({ 5: -5, 84: 5, 22: 1 }), DUOI);
+    assert.equal(s.win, 1); assert.equal(s.ply, 8); assert.match(s.note, /Người 1 chiếu dai/);
+    const xen = ban({ 5: -5, 84: 5, 22: 1 }); // mỗi vòng có một nước không chiếu thì hoà
+    vong(xen, [[22, 23], [5, 4], [23, 32], [4, 13], [32, 23], [13, 4], [23, 22], [4, 5]], 20);
+    assert.equal(xen.win, 2);
+  });
+test("cờ tướng: lặp thế không chiếu thì hoà, ăn quân thì đếm lại, đen chiếu dai cũng thua", () => {
+  const nen = { 4: -5, 84: 5, 45: 1, 0: -1 }, qua = [[45, 54], [0, 9], [54, 45], [9, 0]];
+  const s = vong(tuong(nen), qua);
+  assert.equal(s.win, 2); assert.equal(s.ply, 8); assert.match(s.note, /Lặp thế/);
+  const an = vong(tuong({ ...nen, 47: -7 }), qua, 4);
+  di(an, 45, 47); assert.equal(an.seen.length, 1); assert.equal(an.win, null);
+  assert.equal(vong(tuong({ 5: -5, 85: 5, 66: -1 }, 1), [[66, 67], [85, 84], [67, 66], [84, 85]]).win, 0);
+});
+test("máy không đi nước chiếu dai bị xử thua, bị chiếu dai thì đi nước lặp để thắng", () => {
+  for (const ban of [trong, tuong]) {
+    const thua = vong(ban({ 5: -5, 84: 5, 22: 1 }), DUOI, 7); // đen đi 4 → 5 là đỏ thua
+    if (ban === tuong) assert.equal(xuLap(thua, [4, 5]), 1);
+    let l = moves(thua), r = bestMove(thua, l, 1500, 2);
+    assert.deepEqual(l[r.index].slice(0, 2), [4, 5]);
+    const chieu = ban({ 4: -5, 84: 5, 26: 1, 9: -1, 11: -1 }); // đỏ đang kém xe, muốn hoà, nhưng 23 → 22 lần nữa là thua
+    di(chieu, 26, 22); vong(chieu, [[4, 5], [22, 23], [5, 4], [23, 22]], 7);
+    assert.equal(chieu.win, null);
+    l = moves(chieu); r = bestMove(chieu, l, 1500, 2);
+    assert.notDeepEqual(l[r.index].slice(0, 2), [23, 22]);
+  }
 });
 
 test("cờ úp: đi lại thì xáo lại quân úp, vẫn đủ loại", () => {

@@ -21,7 +21,7 @@ import { startSam, samMoves, playSam } from "./sam.mjs";
 import { startPhom, phomMoves, playPhom } from "./phom.mjs";
 import { startCaro, caroMoves, playCaro } from "./caro.mjs";
 import { startOAQ, oaqMoves, playOAQ } from "./o-an-quan.mjs";
-import { startUp, upMoves, playUp } from "./co-up.mjs";
+import { startUp, upMoves, playUp, lapThe } from "./co-up.mjs";
 export { towns, price } from "./ti-phu.mjs";
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
@@ -398,6 +398,10 @@ export function bot(list, level = 1200) {
   });
   return index;
 }
+// Cờ tướng: người p có đang chiếu tướng bên kia không.
+export const chieuTuong = (b, p) => pseudo(b, p ? -1 : 1, false).some(([, j]) => b[j] === (p ? 5 : -5));
+// Cờ tướng: đi nước m thì ván có dừng vì lặp thế không (null là chưa, 2 là hoà, 0 hoặc 1 là người thắng).
+export const xuLap = (s, m) => { const b = moved(s.board, m); return lapThe(s, b, s.turn, chieuTuong(b, s.turn)).win; };
 export function play(s, m) {
   const count = s.count || 2,
     p = s.turn,
@@ -428,8 +432,15 @@ export function play(s, m) {
   else if (s.board) {
     const beast = s.kind === "thu";
     if (beast ? [3, 59].includes(b) : Math.abs(s.board[b]) === 5) s.win = p;
-    s.board = moved(s.board, m);
-    s.seen = [...(s.seen || []).slice(-60), s.board.join() + (p ? 1 : -1)]; // để AI tránh lặp nước
+    const sau = moved(s.board, m);
+    if (beast) s.seen = [...(s.seen || []).slice(-60), sau.join() + (p ? 1 : -1)]; // để AI tránh lặp nước
+    else {
+      if (s.board[b]) s.seen = []; // ăn quân thì thế cũ không lặp lại được nữa
+      const lap = lapThe(s, sau, p, chieuTuong(sau, p));
+      s.seen = lap.seen.slice(-60); s.lien = lap.lien;
+      if (s.win === null && lap.win !== null) { s.win = lap.win; s.note = lap.note; }
+    }
+    s.board = sau;
     s.last = [a, b];
   } else if (s.kind === "sam") next = playSam(s, a, b, tenLa(b));
   else if (s.kind === "phom") next = playPhom(s, a, b, (c) => tenLa([c]));

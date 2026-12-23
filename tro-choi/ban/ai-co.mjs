@@ -1,7 +1,7 @@
 // AI tìm nước sâu cho cờ vua và cờ tướng: alpha-beta, đào sâu dần trong giới hạn thời gian,
 // sắp nước ăn quân trước (MVV-LVA), ở lá tìm tiếp các nước ăn quân (quiescence) để khỏi đánh giá sai giữa lúc đổi quân.
 import { Chess } from "./chess.mjs";
-import { pseudo } from "./rules.mjs";
+import { pseudo, xuLap } from "./rules.mjs";
 import { nghiTro } from "./ai-tro.mjs";
 
 const MATE = 1e6;
@@ -149,8 +149,8 @@ function make(b, [i, j]) {
   c[i] = 0;
   return c;
 }
-function searchXiangqi(board, side, ms, seen = [], maxDepth = 30) {
-  const past = new Set(seen);
+function searchXiangqi(s, ms, maxDepth = 30) {
+  const board = s.board, side = s.turn ? -1 : 1, past = new Set(s.seen);
   const end = Date.now() + ms;
   let nodes = 0;
   const tick = () => { if (++nodes % 1024 === 0 && Date.now() > end) throw new Timeout(); };
@@ -189,13 +189,15 @@ function searchXiangqi(board, side, ms, seen = [], maxDepth = 30) {
     const b = make(board, m);
     return !pseudo(b, -side, false).some(([, j]) => b[j] === 5 * side);
   }));
+  const xu = new Map(root.map((m) => [m, xuLap(s, m)])); // nước làm ván dừng vì lặp thế
   let result = null;
   for (let depth = 1; depth <= maxDepth && root.length; depth++) {
     try {
       let alpha = -Infinity, bestMove = null;
       const scored = [];
       for (const m of root) {
-        const v = -negamax(make(board, m), -side, depth - 1, -Infinity, -alpha, 1);
+        const w = xu.get(m);
+        const v = w !== null ? (w === 2 ? 0 : w === s.turn ? MATE - 1 : 1 - MATE) : -negamax(make(board, m), -side, depth - 1, -Infinity, -alpha, 1);
         scored.push([v, m]);
         if (v > alpha) { alpha = v; bestMove = m; }
       }
@@ -214,7 +216,7 @@ function searchXiangqi(board, side, ms, seen = [], maxDepth = 30) {
 export function bestMove(s, list, ms = 1000, maxDepth = 30) {
   let r = null;
   if (s.kind === "vua") r = searchChess(s.fen, ms, s.seen, maxDepth);
-  else if (s.kind === "tuong") r = searchXiangqi(s.board, s.turn ? -1 : 1, ms, s.seen, maxDepth);
+  else if (s.kind === "tuong") r = searchXiangqi(s, ms, maxDepth);
   if (!r) return nghiTro(s, list, ms, maxDepth);
   const index = list.findIndex((m) => m[0] === r.from && m[1] === r.to && (s.kind !== "vua" || (m[3] || undefined) === r.promotion));
   return index < 0 ? null : { index, score: r.score, depth: r.depth };
