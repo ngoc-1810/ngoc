@@ -126,12 +126,14 @@ $("rules").textContent = $("hd-luat").textContent =
 let worker = null, jobs = new Map(), jobId = 0;
 try {
   worker = new Worker(new URL("./ai-worker.mjs", import.meta.url), { type: "module" });
-  worker.onmessage = ({ data }) => { jobs.get(data.id)?.(data.result); jobs.delete(data.id); };
+  worker.onmessage = ({ data }) => { jobs.get(data.id)?.(data.result ?? null); jobs.delete(data.id); };
+  worker.onerror = () => { worker = null; for (const lam of jobs.values()) lam(); jobs.clear(); }; // không nạp được worker thì nghĩ ngay trên trang, đừng để máy đứng im mãi
 } catch {}
 const think = (list, ms, depth = 30, the = s) => {
   const state = JSON.parse(JSON.stringify(the));
-  if (!worker) return Promise.resolve(bestMove(state, list, ms, depth));
-  return new Promise((done) => { jobs.set(++jobId, done); worker.postMessage({ id: jobId, state, list, ms, depth }); });
+  const tuNghi = () => bestMove(state, list, ms, depth);
+  if (!worker) return Promise.resolve(tuNghi());
+  return new Promise((done) => { jobs.set(++jobId, (r = tuNghi()) => done(r)); worker.postMessage({ id: jobId, state, list, ms, depth }); });
 };
 // Nút ẩn góc dưới phải: bấm 20 lần bật/tắt AI VIP chỉ đường (cờ vua, cờ tướng).
 const VIP_MS = 4000;
@@ -512,10 +514,9 @@ const board = $("board"),
 khung.dataset.kind = kind;
 khung.classList.toggle("la-bai", laBai);
 const mine = () => ready && s.win === null && s.turn === me;
-let maPhong, choT, ban = 0;
-// Bàn đang diễn hoạt cảnh: giấu nút và ô gợi ý, máy cũng đợi xong mới đi.
+let maPhong, choT;
+// Bàn đang diễn hoạt cảnh: giấu nút và ô gợi ý.
 function cho(ms) {
-  ban = performance.now() + ms;
   clearTimeout(choT);
   $("match").classList.toggle("cho", ms > 0);
   if (ms > 0) choT = setTimeout(() => $("match").classList.remove("cho"), ms);

@@ -52,7 +52,7 @@
   function chuan(o, ngay) {
     const h = { xp: 0, dem: {}, hh: {}, ngay, nv: {}, khoa: "", sao: {}, tb: {} }; // sao: màn chiến dịch → bit sao đã có, tb: game → trang bị đang lắp (chien-dich.js)
     if (o && typeof o === "object") {
-      h.xp = Math.floor(so(o.xp));
+      h.xp = Math.min(1e9, Math.floor(so(o.xp))); // số quá lớn trong mã hồ sơ tự chế làm cap() lặp mãi, treo trang
       for (const k of Object.keys(o.dem || {})) h.dem[k] = so(o.dem[k]);
       for (const [k] of HH) if (o.hh?.[k]) h.hh[k] = 1;
       if (SON.some((s) => s.ma === o.son)) h.son = o.son;

@@ -66,13 +66,13 @@ window.KHTran = (() => {
     }
     async function dien(kb, s) { // diễn một danh sách sự kiện rồi khớp lại theo ván s
       const d = dang; if (!d) return; d.s = s; $("k-nut").hidden = true;
-      for (let i = 0; i < kb.length && dang === d; i++) await mot(kb[i], kb[i + 1], s, kb, i); if (dang !== d) return;
+      for (let i = 0; i < kb.length && dang === d; i++) await mot(kb[i], kb[i + 1], s); if (dang !== d) return;
       for (const u of s.u) { const x = d.con.get(u.id) || (u.hp > 0 ? await dungCon(u) : null); if (dang !== d) return; if (x) { x.u = { ...u, tt: { ...u.tt } }; the(x); } } veHang(s); veDot(s);
     }
     const LAO = (x, dich) => { const p = x.goc, q = dich.goc, dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz) || 1, k = Math.max(0.1, (l - 0.95 - dich.m.cao * 0.18) / l); return sd.tung((t) => x.m.g.position.set(p.x + dx * k * t, Math.sin(t * 3.14) * 0.35, p.z + dz * k * t), 0.2); };
     const VE = (x) => { const a = x.m.g.position.clone(); return sd.tung((t) => x.m.g.position.set(a.x + (x.goc.x - a.x) * t, Math.sin(t * 3.14) * 0.3, a.z + (x.goc.z - a.z) * t), 0.22); };
     let laoRa = null; // người đang áp sát địch, về chỗ khi hết đòn
-    async function mot(e, sau, s, kb, vt) {
+    async function mot(e, sau, s) {
       const x = e.i === undefined ? null : dang.con.get(e.i); if (e.i !== undefined && !x) return; const conDon = sau && (sau.k === "mat" || sau.k === "ne") && sau.l !== undefined;
       if (laoRa && !["mat", "ne", "hoi", "chet", "song", "tt", "mien"].includes(e.k)) { VE(laoRa); laoRa = null; }
       if (e.k === "luot") { x.u.nl = e.nl; x.u.no = e.no; veHang(s); for (const y of dang.con.values()) y.nut.classList.toggle("nay", y === x); }

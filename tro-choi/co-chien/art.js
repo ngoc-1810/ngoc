@@ -491,7 +491,7 @@ const DRAW = [
     box(g, 0.4, 0.4, 2.6, 2.3, 6, 40, '#c9b48a', r);
     onWall(g, 0.4, 2.3, 2.6, 2.3, len => { doorway(g, len / 2 - 8, 16, 32); banner(g, 8, -37, 12, 26, c); banner(g, len - 20, -37, 12, 26, c); });
     box(g, 0.8, 0.8, 2.2, 1.9, 40, 60, '#c9b48a', r);
-    onWall(g, 0.8, 1.9, 2.2, 1.9, len => { g.fillStyle = '#1d120a'; for (const x of [10, 22, 34]) g.fillRect(x, -56, 6, 10); });
+    onWall(g, 0.8, 1.9, 2.2, 1.9, () => { g.fillStyle = '#1d120a'; for (const x of [10, 22, 34]) g.fillRect(x, -56, 6, 10); });
     flag(g, 1.5, 1.3, 60, 24, c);
   },
   temple(g, c, r) {
@@ -507,7 +507,7 @@ const DRAW = [
   academy(g, c, r) {
     box(g, 0.15, 0.15, 2.85, 2.85, 0, 5, STONE, r);
     box(g, 0.3, 0.3, 2.7, 1.3, 5, 38, '#c4ad80', r);
-    onWall(g, 0.3, 1.3, 2.7, 1.3, len => { for (const x of [8, 27, 46, 65]) { g.fillStyle = '#1d120a'; g.fillRect(x, -32, 10, 27); } });
+    onWall(g, 0.3, 1.3, 2.7, 1.3, () => { for (const x of [8, 27, 46, 65]) { g.fillStyle = '#1d120a'; g.fillRect(x, -32, 10, 27); } });
     roof(g, 0.15, 0.15, 2.85, 1.45, 37, 18, '#b5643a', r, 0.9);
     poly(g, [iso(0.5, 1.6, 5), iso(2.6, 1.6, 5), iso(2.6, 2.7, 5), iso(0.5, 2.7, 5)], '#d9c48e', INK);
     for (const [x, y] of [[0.9, 2.2], [2.2, 2.2]]) { // shields and spears

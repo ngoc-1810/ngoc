@@ -48,7 +48,6 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #map { width: 140px; height: 87px; }
 }
 
-#me .ten-nguoi { font-size: .75rem; opacity: .8; }
 
 #ngam { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, transparent 0 min(40vh, 40vw), rgb(0 0 0 / .92) calc(min(40vh, 40vw) + 2px)); }
 #ngam i { position: absolute; left: 50%; top: 50%; width: min(60vh, 60vw); height: min(60vh, 60vw); translate: -50% -50%;

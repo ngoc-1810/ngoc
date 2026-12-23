@@ -23,7 +23,7 @@ function line(c, n, i, v, [dx, dy]) {
 }
 
 // Trả về các ô của hàng thắng (hoặc null).
-export function winLine(c, n, i, v, chan) {
+function winLine(c, n, i, v, chan) {
   for (const d of DIRS) {
     const [run, open] = line(c, n, i, v, d);
     if (run.length >= need(n) && !(chan && n > 3 && open === 0)) return run;

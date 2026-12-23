@@ -23,7 +23,6 @@
     cai: G('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>'),
     phao: G('<g transform="rotate(45 12 12)"><path fill="currentColor" d="M8.5 10.5C8.5 7 10 4 12 1.5c2 2.5 3.5 5.5 3.5 9z"/><path d="M8.5 13h7v9h-7zM8.5 19.5h7"/></g>'),
     ten: G('<g transform="rotate(45 12 12)"><path fill="currentColor" d="M10 8c0-2.5.8-4.5 2-6 1.2 1.5 2 3.5 2 6v9h-4z"/><path d="M10 13l-3 4v2h10v-2l-3-4M12 19v3"/></g>'),
-    bom: G('<path fill="currentColor" d="M8 8h8c1.5 3 1.5 7-4 12-5.5-5-5.5-9-4-12z"/><path d="M8 8L6.5 3 12 5l5.5-2L16 8"/>'),
     bom: G('<path fill="currentColor" d="M12 1.8 14 7l7.5 4v2.2L14 11.6l-.6 4 2.6 1.9v1.4L12 18l-4 .9v-1.4l2.6-1.9-.6-4-7.5 1.6V11L10 7z"/><path d="M7 21.5v.1M12 21.5v.1M17 21.5v.1"/>'), khoi: G('<path fill="currentColor" d="M7 17a4 4 0 0 1-.6-7.95A5 5 0 0 1 16 7.6 4.7 4.7 0 0 1 17 17z"/><path d="M6 20.5h5M14 20.5h4"/>'), sua: G('<path fill="currentColor" d="M20.5 7.2a5 5 0 0 1-6.6 5.6l-6.6 6.7a2 2 0 0 1-2.8-2.8l6.7-6.6A5 5 0 0 1 16.8 3.5L13.9 6.4l.7 3 3 .7z"/>'),
     len: G('<path stroke-width="2.6" d="M5 15l7-7 7 7"/>'), xuong: G('<path stroke-width="2.6" d="M5 9l7 7 7-7"/>'),
   };

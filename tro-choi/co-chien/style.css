@@ -94,8 +94,6 @@ i { display: inline-block; width: 14px; height: 14px; border: 1px solid #000; bo
 #gift { margin: auto; padding: 24px 30px; background: #3b2716; color: var(--paper); border: 2px solid var(--edge); border-radius: 8px; text-align: center; }
 #gift[open] { display: grid; gap: 14px; }
 #link { flex: 1; min-width: 0; font: 15px Consolas, monospace; padding: 8px 10px; color: var(--ink); background: var(--paper); border: 1px solid #000; border-radius: 4px; user-select: text; }
-.dots::after { content: "..."; animation: blink 1.4s infinite; }
-@keyframes blink { 50% { opacity: .15; } }
 #error { color: #ffac94; }
 #error:empty { display: none; }
 details { text-align: left; }
@@ -107,7 +105,6 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 #end[open] { display: grid; gap: 14px; justify-items: center; }
 #end h2 { font-size: 44px; color: #ffdb8c; }
 #end::backdrop { background: #0009; }
-@media (prefers-reduced-motion: reduce) { .dots::after { animation: none; } }
 
 
 @media (max-width: 960px) {

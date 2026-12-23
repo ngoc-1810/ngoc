@@ -5,8 +5,8 @@ const db = await new Promise(done => {
   const open = indexedDB.open('co-chien', 1);
   open.onupgradeneeded = () => open.result.createObjectStore('files');
   open.onsuccess = () => done(open.result);
-  open.onerror = () => done(null); // private windows may refuse: play on, saving reports the failure
-});
+  open.onerror = () => done(null);
+}).catch(() => null); // private windows may refuse: play on, saving reports the failure
 const files = mode => db.transaction('files', mode).objectStore('files');
 const found = new Map();
 store.read = (code, kind) => found.get(`${code}.${kind}`);

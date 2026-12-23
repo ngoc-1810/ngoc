@@ -2,7 +2,7 @@
 // Trang cần có: #touch, #joy, #nv-thoai, #nv-bang, #nv-bao, #nv-man (xem linh-thu/index.html).
 window.NhapVai = (() => {
   const $ = (id) => document.getElementById(id), an = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-  const doc = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ghi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const doc = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ghi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return !window.KHO_TAM; } catch { return false; } };
 
   // ---------- Đi lại: phím mũi tên hoặc WASD, cần cảm ứng, chuột cuộn để phóng ----------
   function dieuKhien(tg, { lam }) {

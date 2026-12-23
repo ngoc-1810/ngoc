@@ -26,7 +26,7 @@
     }
     function mo() {
       const s = (ws = new WebSocket(url));
-      const het = setTimeout(() => rotS(), ma ? 8000 : 75000), thuc = setTimeout(() => ma || cho("Máy chủ miễn phí đang thức dậy, chờ khoảng 1 phút…"), 4000);
+      const het = setTimeout(() => rotS(), ma ? 8000 : 75000), thuc = setTimeout(() => ma || xong || cho("Máy chủ miễn phí đang thức dậy, chờ khoảng 1 phút…"), 4000);
       const rotS = (rot = () => {
         if (s !== ws || xong) return;
         clearTimeout(het); clearTimeout(thuc);

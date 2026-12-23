@@ -101,7 +101,7 @@ const gop = (i) => (SQUARES[i].t === "land" ? group(SQUARES[i].g) : [i]);
 const trong = (s, i) => gop(i).every((j) => !s.houses[j]); // nhóm chưa có nhà thì mới cầm hoặc đổi được
 export const tienCam = (i, s) => price(i, s) / 2;
 export const tienChuoc = (i, s) => Math.ceil(tienCam(i, s) * 1.1);
-export const BU = [0, 50, 100, 200, 300, 400, 600, 800, -50, -100, -200, -300, -400]; // tiền bù khi đổi: dương là người hỏi trả thêm
+const BU = [0, 50, 100, 200, 300, 400, 600, 800, -50, -100, -200, -300, -400]; // tiền bù khi đổi: dương là người hỏi trả thêm
 const chuNhom = (owner, i) => { const g = gop(i), o = owner[g[0]]; return g.length > 1 && o >= 0 && g.every((j) => owner[j] === o) ? o : -1; };
 // Giá trị đất của người p: giá mua, đất cầm còn nửa, đủ nhóm đáng gấp nhiều, sắp đủ nhóm nhích lên, ga đi theo bộ.
 function giaTri(s, p, owner) {

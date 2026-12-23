@@ -15,7 +15,7 @@
   const hoiCa = () => { for (const c of [...G.doi, ...G.kho]) { c.hp = LT.toiDa(c.l, c.c); c.tt = null; } };
 
   // ---------- Thế giới ----------
-  const tg = TheGioi.tao($("c"), { nhe }), DAU = LTTran.tao(tg); let ban = true, dung = null, ngua = null, boThu = 0, hoanDau = 0, phong = null, choMoi = 0, hangTin = [], choTin = null, dichDau = 0;
+  const tg = TheGioi.tao($("c"), { nhe }), DAU = LTTran.tao(tg); let ban = true, dung = null, ngua = null, hoanDau = 0, phong = null, choMoi = null, hangTin = [], choTin = null, dichDau = null;
   const dk = NhapVai.dieuKhien(tg, { lam: phim });
   async function taoTa() { const cu = tg.ta, m = await tg.them({ mo: G.nv, cao: 1.25, x: cu?.x ?? 0, z: cu?.z ?? 0, h: cu?.h ?? 0, giu: true }); tg.ta = m; if (cu) tg.bo(cu); }
   async function taoTheo() { const cu = dung; dung = null; if (cu) tg.bo(cu); const o = G.doi[0]; if (!o || G.cuoi) return; const e = await tg.them({ mo: LT.L(o.l).mo, cao: Math.min(1.7, LT.L(o.l).cao), mau: SAC(o), x: tg.ta.x - 0.9, z: tg.ta.z + 0.3, theo: tg.ta }); if (!e) return; if (dung || G.cuoi) return tg.bo(e); dung = e; }
@@ -77,7 +77,7 @@
     const ma = G.vung + ":" + n.ten, da = G.ha.includes(ma); n.thoi = true; const c = await thoai(n.ten, n.loi[0] + (da ? " Đấu lại không?" : ""), { chon: da ? ["Đấu", "Thôi"] : ["Đấu luôn!", "Để sau"], anh: `../mo-hinh/anh/${n.mo}.webp` }); if (c) { hoanDau = 2; return; }
     const r = await danh({ b: doiNguoi(n.dau), kieu: "nguoi", ten: n.ten, kho: 0.6 }); if (r.thang && !da) G.ha.push(ma); await thuong(r, true); await xong(r); if (!r.thang) await veTram();
   }
-  async function thuLinh(n) {
+  async function thuLinh() {
     const g = V[G.vung].gym, da = G.huy.includes(G.vung), a = `../mo-hinh/anh/${g.mo}.webp`, cuoi = G.vung === "dinh";
     if (!G.doi.length) return thoai(g.ten, "Bạn chưa có linh thú nào.", { anh: a });
     if (cuoi && !da && G.huy.length < GYM.length - 1) return thoai(g.ten, `Cần đủ ${GYM.length - 1} huy hiệu mới được thách đấu nhà vô địch. Bạn đang có ${G.huy.length}.`, { anh: a });
@@ -97,7 +97,7 @@
   const CHU = { vien: "Vào Viện", hoi: "Hồi sức", kho: "Lấy đồ", nha: "Vào nhà", gym: "Thách đấu", do: "Đi đò", than: "Lại gần", ban: "Tương tác", giaosu: "Nói chuyện" };
   async function lam() {
     if (NhapVai.dangThoai()) return NhapVai.tiep(); const n = tg.gan; if (!n || ban || $("nv-bang").open) return; dk.tha(); const a = n.mo?.startsWith("mini") ? `../mo-hinh/anh/${n.mo}.webp` : "";
-    if (n.dau) return dauSi(n); if (n.noi === "gym") return thuLinh(n);
+    if (n.dau) return dauSi(n); if (n.noi === "gym") return thuLinh();
     if (n.noi === "giaosu") return giaoSu(a); if (n.noi === "vien") return moDoi("free"); if (n.noi === "kho") return moTui(); if (n.noi === "nha") return moTui("nv");
     if (n.noi === "hoi") { hoiCa(); Nhac.phat("hoi"); bao("Cả đội đã đầy máu", "vui"); veHud(); return moDoi("kho"); }
     if (n.noi === "do") { if (await thoai(n.ten, n.loi[0], { chon: ["Lên đò", "Thôi"], anh: a })) return; return G.vung === "cang" ? sang("dao", 20, 31) : sang("cang", 32.5, 24.5); }
@@ -180,15 +180,15 @@
   const nhanTin = (d) => { hangTin.push(d); choTin?.(); }, choKieu = (kieu) => new Promise((r) => { const xet = () => { const i = hangTin.findIndex((d) => d.k === kieu || d.k === "thua"); if (i < 0) return; choTin = null; clearTimeout(het); r(hangTin.splice(i, 1)[0]); }, het = setTimeout(() => { choTin = null; r(null); }, 70000); choTin = xet; xet(); });
   async function voiBan(id) { const o = phong.nguoi.get(id); if (!o) return; if (await thoai(o.ten, "Muốn làm gì cùng bạn này?", { chon: ["Thách đấu", "Thôi"] })) return; if (!G.doi.length) return bao("Bạn chưa có linh thú nào."); choMoi = id; phong.gui(id, { k: "moi" }); bao(`Đã gửi lời thách đấu tới ${o.ten}`); }
   async function dauBan(id, b, toiLa, hat) {
-    dichDau = id; hangTin = []; const ds = (Array.isArray(b) ? b : []).slice(0, 6).map(LT.chuan).filter(Boolean).map((c) => LT.chuan({ ...c, c: 50, hp: undefined })), o = phong.nguoi.get(id); if (!ds.length || !o) { dichDau = 0; return; }
-    dongBang(); const r = await danh({ a: banDoi().map(LT.chuan), b: ds, kieu: "pvp", ten: o.ten, toi: toiLa, hat, nhac: "trum", mang: { gui: (d) => phong.gui(id, d), cho: choKieu } }); dichDau = 0; bao(r.thang ? `Bạn đã thắng ${o.ten}!` : `${o.ten} đã thắng.`, r.thang ? "vui" : ""); await xong(r);
+    dichDau = id; hangTin = []; const ds = (Array.isArray(b) ? b : []).slice(0, 6).map(LT.chuan).filter(Boolean).map((c) => LT.chuan({ ...c, c: 50, hp: undefined })), o = phong.nguoi.get(id); if (!ds.length || !o) { dichDau = null; return; }
+    dongBang(); const r = await danh({ a: banDoi().map(LT.chuan), b: ds, kieu: "pvp", ten: o.ten, toi: toiLa, hat, nhac: "trum", mang: { gui: (d) => phong.gui(id, d), cho: choKieu } }); dichDau = null; bao(r.thang ? `Bạn đã thắng ${o.ten}!` : `${o.ten} đã thắng.`, r.thang ? "vui" : ""); await xong(r);
   }
   async function rieng(id, d) {
     const o = phong.nguoi.get(id); if (!o || !d || typeof d !== "object") return;
     if (["lenh", "thay", "thua"].includes(d.k)) { if (dichDau === id) nhanTin(d); return; }
     if (d.k === "moi") { if (ban || NhapVai.dangThoai() || !G.doi.length) return phong.gui(id, { k: "ban" }); dongBang(); dk.tha(); const c = await thoai(o.ten, "Đấu với mình một trận nhé! Hai bên đều được tính cấp 50.", { chon: ["Nhận lời", "Để sau"] }); phong?.gui(id, c === 0 ? { k: "nhan", doi: banDoi() } : { k: "ban" }); return; }
-    if (d.k === "ban") { if (choMoi === id) { choMoi = 0; bao(`${o.ten} đang bận`); } return; }
-    if (d.k === "nhan" && choMoi === id) { choMoi = 0; if (ban) return phong.gui(id, { k: "ban" }); const hat = ngauN(2 ** 31); phong.gui(id, { k: "bat", doi: banDoi(), hat }); return dauBan(id, d.doi, 0, hat); }
+    if (d.k === "ban") { if (choMoi === id) { choMoi = null; bao(`${o.ten} đang bận`); } return; }
+    if (d.k === "nhan" && choMoi === id) { choMoi = null; if (ban) return phong.gui(id, { k: "ban" }); const hat = ngauN(2 ** 31); phong.gui(id, { k: "bat", doi: banDoi(), hat }); return dauBan(id, d.doi, 0, hat); }
     if (d.k === "bat" && !ban) return dauBan(id, d.doi, 1, Number(d.hat) | 0);
     if (d.k === "tang") { const c = LT.chuan(d.o); if (c) { bao(`${o.ten} tặng bạn ${ten(c)}, đã vào ${them(c)}`, "vui"); Nhac.phat("batDuoc"); veHud(); luu(); } }
   }

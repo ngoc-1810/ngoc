@@ -242,8 +242,7 @@ function nutGui(item) {
   const nut = el("button", { className: "button light", type: "button" }, "Gửi bạn bè");
   nut.onclick = async () => {
     if (navigator.share) return navigator.share({ title: item.ten, url: location.href }).catch(() => {});
-    await navigator.clipboard.writeText(location.href);
-    nut.textContent = "Đã chép link";
+    try { await navigator.clipboard.writeText(location.href); nut.textContent = "Đã chép link"; } catch { nut.textContent = "Chép link trên thanh địa chỉ nhé"; }
   };
   return nut;
 }
@@ -277,7 +276,7 @@ function moChiTiet() {
     el("div", { className: "moi-hang" }, ...khac.map(x => el("a", { href: diaChi(x) }, anhBia(x), el("b", {}, x.ten)))));
 
   const dau = item.kieu === "meo" || item.kieu === "tai" ? [] : [anhBia(item)];
-  $("chi-tiet-muc").textContent = muc ? muc.ten : "";
+  $("chi-tiet-muc").textContent = muc.ten;
   $("chi-tiet-noi-dung").className = `wrap chi-tiet-than ${item.kieu}`;
   $("chi-tiet-noi-dung").replaceChildren(...dau, chu);
 

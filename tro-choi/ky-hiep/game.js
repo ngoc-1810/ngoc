@@ -10,7 +10,7 @@
   }
   let G = docLuu(), daBao = false; const tg = TheGioi.tao($("c"), { nhe }), DAU = KHTran.tao(tg); let ban = true, dung = null, ngua = null, hoanDau = 0, phong = null, tran = null, moiCho = null, oCho = null;
   const luu = () => { if (tg.ta && !ban) { G.x = tg.ta.x; G.z = tg.ta.z; } if (!NhapVai.ghi(KHOA, G) && !daBao) { daBao = true; bao("Trình duyệt không cho lưu, đóng trang là mất tiến độ."); } };
-  const tenToi = () => (localStorage.getItem("name") || "Chủ trận").slice(0, 14), toiId = () => phong?.net?.id ?? "toi", sucDo = () => KH.sucDo(G.do), donVi = (o, i, c, t, pet, chu) => KH.taoNguoi(o, c, t, { ...(i ? {} : { pet }), chu });
+  const tenToi = () => ($("ten-toi").value.trim() || "Chủ trận").slice(0, 14), toiId = () => phong?.net?.id ?? "toi", sucDo = () => KH.sucDo(G.do), donVi = (o, i, c, t, pet, chu) => KH.taoNguoi(o, c, t, { ...(i ? {} : { pet }), chu });
   const doiTran = (them = [], c = G.c, d = G.do) => { const t = KH.congDo(d, them); return G.doi.map((o, i) => donVi(o, i, c, t, d.pet.b, toiId())); };
   const lucChien = () => doiTran().reduce((t, u) => t + Math.round(u.max / 3 + u.cong * 4 + u.thu * 2 + u.chi * 8 + u.ne * 8), 0);
 
@@ -92,7 +92,7 @@
   async function gapQuai(e) {
     const v = V[G.vung], { q, c } = e.quai; tg.bo(e); const ds = [q, ...Array.from({ length: 2 + ngauN(3) }, () => chonQuai(v))], s = KH.vanMoi({ phe0: doiTran(), phe1: quai5(c, ds, 1, 1.35), nen: v.nen, ten: v.ten }), thang = await danh(s, { ten: v.ten }); if (thang) thuong(s); await veBanDo(); if (thang) await buocXong("quai", (b) => b.v === G.vung); else await loiKhuyen();
   }
-  async function danhTrum(e) {
+  async function danhTrum() {
     const v = V[G.vung], t = D.QUAI[v.trum.q]; if (await thoai(t.ten, G.b > BUOC.findIndex((b) => b.k === "trum" && b.v === G.vung) ? "Ngươi lại tới à? Lần này ta không nương tay đâu!" : "Kẻ nào dám bước vào đất của ta?", { chon: ["Thách đấu", "Lùi lại"], anh: `anh/${v.trum.q}.webp` })) return;
     const linh = Object.keys(v.quai), dich = quai5(v.cap[1], [v.trum.q, linh[0], linh[1]], 1.15, 1.6), s = KH.vanMoi({ phe0: doiTran(), phe1: dich, nen: v.nen }); s.linh = dich.slice(1); const thang = await danh(s, { ten: t.ten, nhac: "trum" }); if (thang) thuong(s); await veBanDo(); if (thang) await buocXong("trum", (b) => b.v === G.vung); else await loiKhuyen();
   }
@@ -124,7 +124,9 @@
   const doTy = (d) => Object.fromEntries(Object.entries(KH.chuanDo(d)).map(([o, m]) => [o, { ...m, p: 5, c: D.CUONG }])), doiTy = (doi, d, chu) => { const t = KH.congDo(d); return doi.map((o, i) => donVi(o, i, 100, t, d.pet.b, chu)); };
   async function tyThi(id) {
     const d0 = doTy(G.do); let doi1, d1, ten; const nguoi = id !== undefined; if (nguoi) { const x = await ru({ k: "ru", loai: "pvp" }, "Mời tỷ thí", [id]); if (!x) return; if (!x.length) return bao("Bạn ấy chưa sẵn sàng."); doi1 = x[0].doi; d1 = doTy(x[0].d); ten = x[0].ten; } else { const bo = Object.keys(D.BO), b = bo[ngauN(bo.length)], c = bo[ngauN(bo.length)], P = Object.keys(D.PHAI).sort(() => Math.random() - 0.5); ten = D.TEN_BAN[ngauN(D.TEN_BAN.length)]; d1 = doTy(Object.fromEntries(Object.keys(D.O).map((o, i) => [o, { b: o === "pet" ? Object.keys(D.PET)[ngauN(12)] : i % 3 ? b : c }]))); doi1 = P.slice(0, 5).map((p, i) => KH.chuanNguoi({ p, ten: i ? "" : ten, nv: D.NV[ngauN(12)] })); }
-    const s = KH.vanMoi({ phe0: doiTy(G.doi, d0, toiId()), phe1: doiTy(doi1, d1, nguoi ? id : null), kieu: "pvp", nen: "co", han: 160 }), mac = Object.fromEntries(s.u.map((u) => [u.id, u.phe ? d1 : d0])), _ = nguoi && ((s.u[0].ten = tenToi()), (s.u.find((u) => u.phe).ten = ten)), thang = await danh(s, { mac, ten: nguoi ? `${tenToi()} tỷ thí ${ten}` : `Tỷ thí với ${ten}`, nhac: "trum", ban_: nguoi ? [id] : [], gioi: 1 }); if (thang) G.thang++; bao(thang ? `Bạn đã thắng ${ten}!` : `${ten} đã thắng.`, thang ? "vui" : ""); await veBanDo();
+    const s = KH.vanMoi({ phe0: doiTy(G.doi, d0, toiId()), phe1: doiTy(doi1, d1, nguoi ? id : null), kieu: "pvp", nen: "co", han: 160 }), mac = Object.fromEntries(s.u.map((u) => [u.id, u.phe ? d1 : d0]));
+    if (nguoi) { s.u[0].ten = tenToi(); s.u.find((u) => u.phe).ten = ten; }
+    const thang = await danh(s, { mac, ten: nguoi ? `${tenToi()} tỷ thí ${ten}` : `Tỷ thí với ${ten}`, nhac: "trum", ban_: nguoi ? [id] : [], gioi: 1 }); if (thang) G.thang++; bao(thang ? `Bạn đã thắng ${ten}!` : `${ten} đã thắng.`, thang ? "vui" : ""); await veBanDo();
   }
 
   // ---------- Chơi chung ----------
@@ -159,7 +161,7 @@
   const CHU = { phuban: "Phụ bản", thap: "Vào tháp", doi: "Đội hình", ren: "Rèn đồ", hoi: "Nghỉ chân", pvp: "Tỷ thí", ham: "Xuống mộ", trum: "Thách đấu", ban: "Tương tác" };
   async function lam() {
     if (NhapVai.dangThoai()) return NhapVai.tiep(); const n = tg.gan; if (!n || ban || $("nv-bang").open) return; dk.tha(); const a = n.mo?.startsWith("mini") ? anhNv(n.mo) : "";
-    if (n.noi === "trum") return danhTrum(n); if (n.noi === "ban") return voiBan(n.id); if (n.noi === "doi") return moDoi(); if (n.noi === "ren") return moDo(); if (n.noi === "phuban") return moThuThach("pb"); if (["thap", "ham", "pvp"].includes(n.noi)) return moThuThach(n.noi); if (n.noi === "quangia") return quanGia(a);
+    if (n.noi === "trum") return danhTrum(); if (n.noi === "ban") return voiBan(n.id); if (n.noi === "doi") return moDoi(); if (n.noi === "ren") return moDo(); if (n.noi === "phuban") return moThuThach("pb"); if (["thap", "ham", "pvp"].includes(n.noi)) return moThuThach(n.noi); if (n.noi === "quangia") return quanGia(a);
     if (n.noi === "hoi") { Nhac.phat("hoi"); return thoai(n.ten, "Cứ nghỉ chân thoải mái. Đội của bạn luôn đầy máu trước mỗi trận, hết đan dược thì có đan dược."); }
     if (n.noi === "chuyen") { const b = BUOC[G.b]; await thoai(n.ten, n.loi, { anh: a }); if (b?.k === "noi" && b.v === G.vung) { if (G.moi) G.moi = false; await buocXong("noi", (x) => x.v === G.vung); await thoai(n.ten, `Hạ giúp 3 nhóm quái trong cỏ, rồi tới ${D.QUAI[V[G.vung].trum.q].ten}. Mũi tên vàng dưới chân sẽ chỉ đường.`, { anh: a }); } return; }
     if (n.loi) return thoai(n.ten, n.loi, { anh: a });
@@ -184,7 +186,7 @@
         for (const n of D.NV) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<img src="${anhNv(n)}" alt="Kiểu ${D.NV.indexOf(n) + 1}">`; b.setAttribute("aria-pressed", n === o.nv); b.onclick = () => { o.nv = n; if (!i) taoTa(); doiXong(); lai(); }; s.querySelector(".ngoai").append(b); }
       } else if (the === "chieu") {
         s.innerHTML = `<p class="ghi-chu">Mang 5 chiêu, học được chiêu của mọi phái. Tuyệt chiêu theo phái, dùng khi nộ đầy. Đang mang ${o.ch.length}/5.</p><div class="luoi" style="--o:230px"><div class="o mon-chieu tuyet">${BT(D.CHIEU[P.x].bt)}<span>${D.CHIEU[P.x].ten} · tuyệt chiêu</span><small>${KHTran.moTa(P.x)}</small></div></div>`;
-        for (const [k, p] of [[o.p, P], ...Object.entries(D.PHAI).filter(([k]) => k !== o.p)]) { const t = document.createElement("h3"), g = document.createElement("div"); t.textContent = p.ten; g.className = "luoi"; g.style.setProperty("--o", "230px"); s.append(t, g); for (const c of p.ch) { const C = D.CHIEU[c], b = document.createElement("button"); b.type = "button"; b.className = "o mon-chieu"; b.setAttribute("aria-pressed", o.ch.includes(c)); b.innerHTML = `${BT(C.bt)}<span>${C.ten} · ${C.nl} nội lực${C.cho ? ` · chờ ${C.cho}` : ""}</span><small>${KHTran.moTa(c)}</small>`; b.onclick = () => { if (o.ch.includes(c)) { if (o.ch.length < 2) return bao("Phải giữ ít nhất một chiêu."); o.ch = o.ch.filter((x) => x !== c); } else { if (o.ch.length >= 5) return bao("Đã đủ 5 chiêu, bỏ bớt một chiêu trước."); o.ch.push(c); } Nhac.phat("bam"); luu(); lai(); }; g.append(b); } }
+        for (const p of [P, ...Object.values(D.PHAI).filter((x) => x !== P)]) { const t = document.createElement("h3"), g = document.createElement("div"); t.textContent = p.ten; g.className = "luoi"; g.style.setProperty("--o", "230px"); s.append(t, g); for (const c of p.ch) { const C = D.CHIEU[c], b = document.createElement("button"); b.type = "button"; b.className = "o mon-chieu"; b.setAttribute("aria-pressed", o.ch.includes(c)); b.innerHTML = `${BT(C.bt)}<span>${C.ten} · ${C.nl} nội lực${C.cho ? ` · chờ ${C.cho}` : ""}</span><small>${KHTran.moTa(c)}</small>`; b.onclick = () => { if (o.ch.includes(c)) { if (o.ch.length < 2) return bao("Phải giữ ít nhất một chiêu."); o.ch = o.ch.filter((x) => x !== c); } else { if (o.ch.length >= 5) return bao("Đã đủ 5 chiêu, bỏ bớt một chiêu trước."); o.ch.push(c); } Nhac.phat("bam"); luu(); lai(); }; g.append(b); } }
       } else { s.innerHTML = `<div class="tt-lon">${BT("thuoc")}<div><b>Cả đội cấp ${G.c}</b><p class="ghi-chu">Đánh quái cũng lên cấp. Uống đan thì lên ngay, miễn phí, không giới hạn. Uống nhầm thì chọn hạ cấp.</p></div></div><div class="hang">${[["+1 cấp", 1], ["+10 cấp", 10], ["Lên thẳng cấp 100", 100], ["−10 cấp", -10], ["Về cấp 1", -100]].map(([t, n]) => `<button class="${n > 0 ? "chinh" : "phu"}" type="button" data-n="${n}">${t}</button>`).join("")}</div>`; for (const b of s.querySelectorAll("[data-n]")) b.onclick = () => { G.c = so(G.c + Number(b.dataset.n), 1, 100); G.xp = KH.canXp(G.c); Nhac.phat("len"); doiXong(); lai(); }; }
     });
   }
@@ -259,7 +261,7 @@
     if (matchMedia("(pointer: coarse)").matches) document.documentElement.requestFullscreen?.().catch(() => {}); if (G.moi) thoai("Quản Gia Trầm", "Hiệp khách ơi, lại đây một chút! Đi theo mũi tên vàng nhé.", { anh: anhNv("mini_male_a") });
   }
   $("choi").onclick = batDau; if (!G.moi) $("choi").textContent = "Chơi tiếp"; addEventListener("pagehide", luu); document.addEventListener("visibilitychange", () => { if (document.hidden && !document.body.classList.contains("o-dau")) luu(); });
-  addEventListener("touchstart", (e) => { if ($("touch").hidden && !document.body.classList.contains("o-dau")) $("touch").hidden = false; }, { passive: true });
+  addEventListener("touchstart", () => { if ($("touch").hidden && !document.body.classList.contains("o-dau")) $("touch").hidden = false; }, { passive: true });
   Phong.sanSang(); requestAnimationFrame(khung);
   window.kyHiep = { tg, get G() { return G; }, DAU, vaoVung, phong, gapQuai, danh, phuBan, leoThap, hamMo, tyThi, doiTran, macBo, macTa, taoTa, moDo, moDoi, moThuThach, veHud, get ban() { return ban; }, get tran() { return tran; } }; // cho script thử
   try { await vaoVung(G.vung, G.x, G.z); $("nv-man").classList.remove("toi"); $("choi").disabled = false; } catch (e) { $("nv-man").textContent = "Không tải được game. Kiểm tra mạng rồi tải lại trang."; throw e; }

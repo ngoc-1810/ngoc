@@ -2,7 +2,7 @@
 // Lá bài như tiến lên: hạng = c >> 2 (0 là 3 ... 11 là A, 12 là heo).
 import { nextActive, newRound } from "./tien-len.mjs";
 const hang = (c) => c >> 2, heo = (c) => hang(c) === 12;
-export const PHAT_SAM = 20, PHAT_CONG = 15, PHAT_CHAT = 10, PHAT_HEO = 5;
+const PHAT_SAM = 20, PHAT_CONG = 15, PHAT_CHAT = 10, PHAT_HEO = 5;
 // Kiểu bộ: [kiểu, lớn cỡ nào]. Kiểu 1–4 là lẻ, đôi, sám, tứ quý; 10 + n là sảnh n lá. Trong sảnh heo là lá 2, đi với A thì A là lá 1 (A-2-3).
 export function boSam(h) {
   const n = h.length, r = h.map(hang);
@@ -36,7 +36,7 @@ function traHet(s, p, phat) { // mọi người trả cho p
   s.win = p;
 }
 // Đánh bộ này có đúng luật không: chặn được bài trên bàn, không để lại toàn heo, người kế còn 1 lá thì đánh lẻ phải ra lá to nhất.
-export function hopLeSam(s, set) {
+function hopLeSam(s, set) {
   const p = s.turn, h = s.hands[p];
   if (!honSam(set, s.table)) return false;
   const con = h.length - set.length;

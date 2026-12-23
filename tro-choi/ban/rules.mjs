@@ -279,7 +279,7 @@ export function cardScore(s, p, set) {
   let v = set.length * 60 - set.at(-1);
   if (!left) return 1e4;
   if (danger) return v + set.at(-1) * 2;
-  const pigs = set.filter((c) => c >> 2 === 12).length, bomb = type(set) === 4 || type(set) >= 36;
+  const bomb = type(set) === 4 || type(set) >= 36;
   const same = (r) => s.hands[p].filter((c) => c >> 2 === r).length;
   if (set.length === 1 && same(set[0] >> 2) >= 2 && set[0] >> 2 < 12) v -= 200; // tách đôi
   if (bomb && !s.table.some((c) => c >> 2 === 12)) v -= 300;
@@ -400,7 +400,7 @@ export function bot(list, level = 1200) {
   return index;
 }
 // Cờ tướng: người p có đang chiếu tướng bên kia không.
-export const chieuTuong = (b, p) => pseudo(b, p ? -1 : 1, false).some(([, j]) => b[j] === (p ? 5 : -5));
+const chieuTuong = (b, p) => pseudo(b, p ? -1 : 1, false).some(([, j]) => b[j] === (p ? 5 : -5));
 // Cờ tướng: đi nước m thì ván có dừng vì lặp thế không (null là chưa, 2 là hoà, 0 hoặc 1 là người thắng).
 export const xuLap = (s, m) => { const b = moved(s.board, m); return lapThe(s, b, s.turn, chieuTuong(b, s.turn)).win; };
 export function play(s, m) {

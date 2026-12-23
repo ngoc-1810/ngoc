@@ -288,7 +288,7 @@
     Tieng.nghe(camera);
     if ((nenT -= dt) > 0) return;
     nenT = 0.12;
-    const s = Math.hypot(gioNow[0], gioNow[1]), minh = me && playing && !me.dead ? me : null, u = minh && U[minh.type], sp = minh ? Math.min(1, minh.vel.length() / (minh.u.vmax || minh.u.speed)) : 0;
+    const s = Math.hypot(gioNow[0], gioNow[1]), minh = me && playing && !me.dead ? me : null, sp = minh ? Math.min(1, minh.vel.length() / (minh.u.vmax || minh.u.speed)) : 0;
     nen.gio.to(0.12 + s * 0.035 + (minh && isAir(minh.type) ? sp * 0.4 : 0)); nen.mua.to(thoiTiet === "mua" ? 0.55 : 0); nen.de.to(gio === "dem" && thoiTiet !== "mua" && minh && !isAir(minh.type) ? 0.12 : 0);
     const cua = minh && loaiMay(minh), ga = minh && isAir(minh.type) ? sp : minh ? Math.max(Math.abs(minh.ga || 0), sp) : 0;
     for (const m of MAY) {

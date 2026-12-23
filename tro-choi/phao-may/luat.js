@@ -198,8 +198,8 @@
     const het = kb.reduce((a, e) => Math.max(a, e.t + (e.p ? (e.p.length / 2) * 3 : 0)), 0) + 40; s.vong++; o.cho += 420; doiGio(s); return chonLuot(s, dat, kb, het);
   }
   function roiDan(s, dat, o, vk, x0, t0, he, kb) { // một viên rơi thẳng từ trời
-    let y = -200, vy = 8, t = t0, q = null; const e = { t, k: "dan", h: vk.dan, to: 1.1, p: [Math.round(x0), y] }; kb.push(e);
-    for (; t < t0 + 200 && y < H + 30; t++) { vy += TRONG; let xong = false; for (let k = 0; k < 4 && !xong; k++) { y += vy / 4; q = trung(s, x0, y, o.phe); xong = !!q || co(dat, x0, y); } if ((t - t0) % 3 === 0 || xong) e.p.push(Math.round(x0), Math.round(y)); if (xong) break; }
+    let y = -200, vy = 8, t = t0; const e = { t, k: "dan", h: vk.dan, to: 1.1, p: [Math.round(x0), y] }; kb.push(e);
+    for (; t < t0 + 200 && y < H + 30; t++) { vy += TRONG; let xong = false; for (let k = 0; k < 4 && !xong; k++) { y += vy / 4; xong = !!trung(s, x0, y, o.phe) || co(dat, x0, y); } if ((t - t0) % 3 === 0 || xong) e.p.push(Math.round(x0), Math.round(y)); if (xong) break; }
     if (y >= H) return; dao(dat, x0, y, vk.ho); s.ho.push([Math.round(x0), Math.round(y), vk.ho]); kb.push({ t, k: "no", x: Math.round(x0), y: Math.round(y), r: vk.r, ho: vk.ho, l: vk.lua ? "lua" : "" });
     for (const x of song(s, 1 - o.phe)) { const xa = Math.hypot(x.x - x0, giua(x) - y) - x.R; if (xa < vk.r) mau(s, o, x, vk.st * he * (1 - 0.55 * Math.max(0, xa) / vk.r), kb, t); } roi(s, dat, kb, t + 1);
   }

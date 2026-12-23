@@ -1,7 +1,7 @@
 // Phỏm (tá lả): 9 lá mỗi người, người đi trước 10 lá. Mỗi lượt bốc hoặc ăn một lá rồi đánh một lá; đủ 4 lượt thì hạ phỏm, gửi bài, tính điểm lá lẻ.
 // Lá bài như tiến lên (c >> 2: 0 là 3 ... 11 là A, 12 là 2), nhưng ở đây A nhỏ nhất (1 điểm), K lớn nhất (13 điểm).
 export const nut = (c) => (((c >> 2) + 2) % 13) + 1;
-export const theoNut = (a, b) => nut(a) - nut(b) || (a % 4) - (b % 4);
+const theoNut = (a, b) => nut(a) - nut(b) || (a % 4) - (b % 4);
 export const LUOT = 4, PHAT_U = 5, PHAT_MOM = 4;
 const tong = (ds) => ds.reduce((n, c) => n + nut(c), 0);
 // Mọi phỏm có thể có trong bài: 3–4 lá cùng số, hoặc dây từ 3 lá liền cùng chất.

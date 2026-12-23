@@ -1,3 +1,11 @@
+// Trình duyệt chặn lưu dữ liệu thì chỉ đụng vào localStorage là văng lỗi, trò không mở được: thay bằng kho tạm, đóng trang là mất.
+// Vì vậy file này phải nạp trước các file có đọc localStorage lúc mở trang.
+for (const ten of ["localStorage", "sessionStorage"]) try { window[ten].length; } catch {
+  const kho = new Map();
+  window.KHO_TAM = true;
+  Object.defineProperty(window, ten, { value: { getItem: (k) => kho.get(String(k)) ?? null, setItem: (k, v) => { kho.set(String(k), String(v)); }, removeItem: (k) => { kho.delete(String(k)); } } });
+}
+
 // Mọi trang: cất file vào máy để mất mạng vẫn chơi được.
 if ("serviceWorker" in navigator && isSecureContext) {
   navigator.serviceWorker.register(new URL("../sw.js", document.currentScript.src)).catch(() => {});

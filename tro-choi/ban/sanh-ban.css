@@ -20,7 +20,7 @@ body[data-tro="oaq"] { --c1: #96602c; --c2: #281505; }
 .s-dau > #lang-switch { display: none; } #cai-dat #lang-switch { width: calc(100% - 40px); margin: 0 20px 6px; font: inherit !important; }
 .s-kho .s-nen .s-anh { background-position: top; background-size: 138%; }
 .s-hop { text-align: left; }
-.sanh :disabled { opacity: 1; } .sanh.cho-noi { cursor: progress; }
+.sanh :disabled { opacity: 1; }
 
 /* Bàn dựng nghiêng. --n: độ ngả, --g: góc xoay (kéo để đổi) */
 #s-giua { --n: 50deg; --g: -16deg; --day: 22px; display: grid; place-items: center; perspective: 1500px; perspective-origin: 50% 20%; container: giua / size; }

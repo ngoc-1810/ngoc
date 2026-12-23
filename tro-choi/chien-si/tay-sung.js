@@ -1,6 +1,6 @@
 // Chiến sĩ: súng và hai tay trước mắt. Giật, trễ theo tay xoay, nạp đạn, lên đạn, vỏ đạn văng, lửa nòng.
 // Chỉ lo phần nhìn và tiếng thao tác; bắn, sát thương, đếm đạn nằm ở game.js.
-window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
+window.ChienSiTay = ({ T, hinh, camera, scene, lua, tieng }) => {
   const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const doan = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
   const khung = new T.Group(); // dựng theo mét thật rồi thu nhỏ quanh mắt: nhìn y hệt mà nòng súng không đâm xuyên tường
@@ -17,7 +17,7 @@ window.ChienSiTay = ({ T, S, hinh, camera, scene, lua, tieng }) => {
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S1 = V(1, 1, 1), S0 = V(0, 0, 0);
   for (let i = 0; i < VO; i++) vo.setMatrixAt(i, M.makeScale(0, 0, 0));
 
-  let ten = "", sung = null, L = null, R = null, bang = null, bom = null, khoa = null, nap0 = 0, dam0 = 0, ben = 0, doi = 1, len = -1, nem = 0, lua1 = 0, gN = 0;
+  let ten = "", sung = null, L = null, R = null, bang = null, bom = null, khoa = null, nap0 = 0, dam0 = 0, ben = 0, doi = 1, len = -1, nem = 0, lua1 = 0;
   const p = V(), r = V(), vp = V(), vr = V(), tre = V(); // lò xo vị trí và góc, độ trễ theo tay xoay
   // Cần thao tác sau mỗi phát: súng tỉa kéo khoá, súng hoa cải kéo ốp.
   const LEN = { sniper: [0.28, 1.0], shotgun: [0.2, 0.62] };
