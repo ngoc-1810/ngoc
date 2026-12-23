@@ -50,6 +50,7 @@
       than.prepend(lai);
     }
     if (!nho()) batDau();
+    return batDau; // gọi để tập lại
   }
   const api = { tao, doc, trinhTu };
   if (typeof module === "object") module.exports = api; else root.TapChoi = api;

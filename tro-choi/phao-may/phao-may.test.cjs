@@ -42,3 +42,16 @@ test("súng nào, tuyệt chiêu nào, chiêu trùm nào cũng chạy hết ván
 test("phiêu lưu: hạ hết đợt thì ra đợt sau, đợt cuối xong là thắng", () => {
   const { s, dat } = PM.vanMoi({ che: "phieu", chang: 0, map: "doi", hat: 2, ds: [nguoi(0)] }); for (let d = 0; d < 3; d++) { assert.equal(s.dot, d); assert.equal(s.win, null); for (const o of PM.song(s, 1)) o.hp = 0; s.luot = s.ng[0].id; PM.boLuot(s, dat); } assert.equal(s.win, 0);
 });
+test("thùng tiếp tế: đi chạm hoặc bắn trúng thì được, đất mất thì thùng rơi theo", () => {
+  for (const [l, dung] of [["mau", (o) => o.hp === 800], ["no", (o) => o.no === 100], ["khien", (o) => o.khien === 1], ["manh", (o) => o.manh === 1]]) { const { s } = van(), o = PM.nguoiDi(s), kb = []; o.hp = 500; s.thung.push({ id: 1, x: o.x + 20, y: o.y, l }); assert.ok(PM.nhat(s, o, kb)); assert.ok(dung(o), l); assert.equal(kb[0].k, "nhat"); assert.equal(s.thung.length, 0); assert.ok(!PM.nhat(s, o, kb)); }
+  const { s, dat } = van({ hat: 9 }), o = PM.nguoiDi(s), m = PM.thu(s, dat, o, D.SUNG.tao, 45, 50); s.thung.push({ id: 2, x: Math.round(m.x), y: Math.round(m.y), l: "no" }, { id: 3, x: 900, y: 100, l: "mau" }); const kb = PM.ban(s, dat, { goc: 45, luc: 50, dung: [] });
+  assert.ok(kb.some((e) => e.k === "nhat" && e.id === 2 && e.i === o.id)); assert.ok(kb.some((e) => e.k === "thung" && e.id === 3 && e.y > 100));
+});
+test("sinh tồn: đợt nối đợt, đợt thứ năm có trùm, hạ trùm thì sang bản đồ mới và người gục đứng dậy", () => {
+  const { s, dat } = PM.vanMoi({ che: "sinh", map: "doi", hat: 2, ds: [nguoi(0), nguoi(0)] }), map = s.map; let kb;
+  for (let d = 0; d < 12; d++) { assert.equal(s.dot, d); assert.equal(PM.song(s, 1).some((o) => D.QUAI[o.quai].trum), d % 5 === 4, `đợt ${d}`); if (d === 4) { s.ng.find((o) => !o.quai).hp = 0; s.ho.push([1, 1, 5]); } for (const o of PM.song(s, 1)) o.hp = 0; s.luot = PM.song(s, 0)[0].id; kb = PM.boLuot(s, dat); if (d === 4) { assert.ok(kb.some((e) => e.k === "map")); assert.notEqual(s.map, map); assert.equal(PM.song(s, 0).length, 2); assert.equal(s.ho.length, 0); assert.deepEqual(dat, PM.dungDat(s.map, s.hat)); for (const o of PM.song(s, 0)) assert.ok(PM.co(dat, o.x, o.y)); } }
+  assert.ok(s.ng.length < 16, "xác quái cũ phải được dọn"); for (const o of s.ng) o.hp = o.phe ? o.hp : 0; PM.chonLuot(s, dat); assert.equal(s.win, 1);
+});
+test("khách dựng lại đất từ danh sách hố thì giống hệt đất của chủ phòng", () => {
+  for (const vk in D.SUNG) { const { s, dat } = van({ ds: [nguoi(0, vk), nguoi(1, vk)] }); for (let k = 0; k < 6 && s.win === null; k++) PM.ban(s, dat, { goc: 40 + k * 4, luc: 35 + k * 7, dung: [] }); const m = PM.dungDat(s.map, s.hat); for (const h of s.ho) PM.dao(m, ...h); assert.ok(s.ho.length, vk); assert.ok(m.every((v, i) => v === dat[i]), vk); }
+});

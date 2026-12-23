@@ -105,6 +105,18 @@
   // Phước lành chọn giữa các tầng Hầm Mộ, cộng dồn tới hết chuyến.
   const PHUOC = [["Công +25%", { cong: 0.25 }, "no"], ["Máu +30%", { mau: 0.3 }, "hoiMau"], ["Thủ +40%", { thu: 0.4 }, "khien"], ["Nhanh +12%", { nhanh: 0.12 }, "tocBien"], ["Chí mạng +15%", { chi: 15 }, "mat"], ["Né +10%", { ne: 10 }, "gio"], ["Hút máu 10%", { hut: 0.1 }, "huViet"], ["Bỏ qua 20% thủ", { xuyen: 0.2 }, "giap"], ["Mỗi lượt hồi 5% máu", { hoiLuot: 0.05 }, "hoiDoi"], ["Chí mạng đau thêm 50%", { chiHe: 0.5 }, "boss"], ["20% đánh thêm tia sét", { set: 0.2 }, "set"], ["Nộ nhanh thêm 50%", { noHe: 0.5 }, "lua"]];
   const TEN_BAN = ["Tiểu Vân", "Hắc Phong", "Arthur", "Luna", "A Tú", "Robin", "Bạch Hổ", "Elsa", "Thiết Đầu", "Merlin"], NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((k) => `mini_${g}_${k}`));
-  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TEN_BAN, NV };
+  // Trận pháp: [tên, lời tả, biểu tượng, cộng cho hàng trước, cộng cho hàng sau]. mau, cong, thu, nhanh nhân thẳng vào chỉ số cuối; còn lại cộng thêm.
+  const cung = (x) => [x, x], TRAN = {
+    tudo: ["Tự Do", "Không được gì, không mất gì.", "chay", ...cung({})],
+    thietbich: ["Thiết Bích", "Hàng trước thủ +35%, máu +12%. Hàng sau công −6%.", "khien", { thu: 0.35, mau: 0.12 }, { cong: -0.06 }],
+    muinhon: ["Mũi Nhọn", "Hàng trước công +15%, thủ −20%.", "no", { cong: 0.15, thu: -0.2 }, {}],
+    hacduc: ["Hạc Dực", "Hàng sau công +22%. Hàng trước nhanh −6%.", "tocBien", { nhanh: -0.06 }, { cong: 0.22 }],
+    phongvan: ["Phong Vân", "Cả đội nhanh +10%, máu −12%.", "gio", ...cung({ nhanh: 0.1, mau: -0.12 })],
+    batquai: ["Bát Quái", "Cả đội né +9%, công −4%.", "mat", ...cung({ ne: 9, cong: -0.04 })],
+    huyetchien: ["Huyết Chiến", "Cả đội hút máu 10%, thủ −12%.", "huViet", ...cung({ hut: 0.1, thu: -0.12 })],
+    nonuong: ["Nộ Dương", "Cả đội tăng nộ nhanh thêm 40%, máu −8%.", "lua", ...cung({ noHe: 0.4, mau: -0.08 })],
+    truongsinh: ["Trường Sinh", "Mỗi lượt hồi 4% máu, công −5%.", "hoiDoi", ...cung({ hoiLuot: 0.04, cong: -0.05 })],
+  };
+  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV };
   goc.KHD = ra; if (typeof module !== "undefined") module.exports = ra;
 })(typeof window === "undefined" ? globalThis : window);

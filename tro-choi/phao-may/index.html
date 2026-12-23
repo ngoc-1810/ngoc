@@ -41,14 +41,14 @@
   <h1>Pháo Mây<small>Canh góc, canh gió, giữ lực rồi thả. Mọi súng và đồ đều miễn phí.</small></h1>
   <button id="toi" type="button" aria-label="Đổi trang bị"></button>
   <button id="nut-dau" class="chinh" type="button">Đấu với máy</button>
-  <button id="nut-phieu" class="chinh xanh" type="button">Phiêu lưu đánh trùm</button>
+  <div class="hang doi-nut"><button id="nut-phieu" class="chinh xanh" type="button">Phiêu lưu</button><button id="nut-sinh" class="chinh tim" type="button">Sinh tồn</button></div>
   <div class="hang"><button id="mo-mang" class="phu" type="button">Chơi cùng bạn</button><button id="nut-cach" class="phu" type="button">Cách chơi</button><a class="phu" href="../../index.html#game">Trang chủ</a></div>
 </div>
 
 <dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
   <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
   <div class="s-than">
-    <p id="nv-phong">Tạo phòng rồi gửi link mời, tối đa 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm.</p>
+    <p id="nv-phong">Tạo phòng rồi gửi link mời, tối đa 8 người: chia hai đội bắn nhau, cùng đánh trùm hoặc cùng sinh tồn.</p>
     <div class="online">
       <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
       <button id="tao" class="chinh" type="button">Tạo phòng</button>
@@ -67,6 +67,7 @@
 <script src="du-lieu.js"></script>
 <script src="luat.js"></script>
 <script src="ve.js"></script>
+<script src="../tap-choi.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

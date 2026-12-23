@@ -55,7 +55,7 @@ window.KHTran = (() => {
     const dong = (x, t, toc = 1.35) => { if (x.u.hp <= 0 && t !== "chet") return; x.m.choi(t, { lap: false, toc, xong: () => { if (x.u.hp > 0) x.m.choi("dung"); } }); };
     const chu = (t, ten = "") => { $("k-chu").textContent = t; $("k-chu").dataset.ten = ten; };
     function veHang(s) { const n = innerWidth < 560 ? 6 : 8; $("k-hang").innerHTML = KH.thuTu(s, n).map((id, i) => { const u = s.u[id]; return `<img class="${u.phe === dang.phe ? "ta" : "dich"}${i ? "" : " nay"}" src="${anhU(u)}" alt="${an(u.ten)}">`; }).join(""); }
-    const veDot = (s) => { $("k-dot").textContent = s.soDot > 1 ? `Đợt ${Math.min(s.soDot, s.dot + 1)}/${s.soDot}` : dang.ten || ""; };
+    const veDot = (s) => { $("k-dot").textContent = s.kieu === "ngay" ? `Còn ${Math.max(0, s.han - s.lan)} lượt · ${KH.diemTrum(s).toLocaleString("vi")} điểm` : s.soDot > 1 ? `Đợt ${Math.min(s.soDot, s.dot + 1)}/${s.soDot}` : dang.ten || ""; };
     const nghi = () => sd.nhin(innerWidth < innerHeight ? { x: 0, y: -1.5, z: 0, xa: 10.4, cao: 7, goc: -0.5 } : { x: 0, y: 0.6, z: 0, xa: 11.8, cao: 6.2, goc: 0.02 }); // màn dọc: nhìn từ sau lưng phe mình, chừa phần dưới cho nút
 
     // Mở màn: s là ván, phe là phe của mình, doMac là đồ để mặc lên người, theo số hiệu của từng nhân vật.
@@ -75,7 +75,7 @@ window.KHTran = (() => {
     async function mot(e, sau, s) {
       const x = e.i === undefined ? null : dang.con.get(e.i); if (e.i !== undefined && !x) return; const conDon = sau && (sau.k === "mat" || sau.k === "ne") && sau.l !== undefined;
       if (laoRa && !["mat", "ne", "hoi", "chet", "song", "tt", "mien"].includes(e.k)) { VE(laoRa); laoRa = null; }
-      if (e.k === "luot") { x.u.nl = e.nl; x.u.no = e.no; veHang(s); for (const y of dang.con.values()) y.nut.classList.toggle("nay", y === x); }
+      if (e.k === "luot") { x.u.nl = e.nl; x.u.no = e.no; veHang(s); veDot(s); for (const y of dang.con.values()) y.nut.classList.toggle("nay", y === x); }
       else if (e.k === "chieu") {
         const C = D.CHIEU[e.ch]; if (!C) return; const ds = e.ds.map((id) => dang.con.get(id)).filter(Boolean), lon = e.ch === x.u.x; x.u.no = e.no; for (const y of dang.con.values()) y.nut.classList.toggle("nay", y === x);
         const phep = C.h === "thuong" && x.u.p ? ({ dao: "dien", y: "co", phap: "lua", cung: "bay" })[x.u.p] || "thuong" : C.h, kieu = SanDau.HE[phep][2]; if (e.ch !== "thuong") chu(C.ten, x.u.ten); else chu(""); x.nut.classList.add("noi"); setTimeout(() => x.nut.classList.remove("noi"), 900);

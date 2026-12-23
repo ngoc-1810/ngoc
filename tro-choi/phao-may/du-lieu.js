@@ -33,6 +33,8 @@
     khien: { ten: "Khiên", gia: 90, mo: "Đòn trúng kế tiếp chỉ còn 40%." }, bay: { ten: "Bay", gia: 110, mo: "Bắn đi đâu, mình tới đó. Không gây đau." },
   };
   const NANG = 240;
+  // Thùng tiếp tế thả từ trời. Đi chạm vào hoặc bắn trúng là được.
+  const THUNG = { mau: ["Hồi 300 máu", "#ff6b7d"], no: ["Đầy nộ, sẵn sàng POW", "#ffb52e"], khien: ["Khiên", "#5cc8ff"], manh: ["Phát sau đau gấp rưỡi", "#b06bff"] };
   // Bạn đồng hành (hình lấy từ Linh Thú Phiêu Lưu). Mỗi con một nội tại.
   const BAN = {
     longcon: { ten: "Long Con", mo: "Sát thương +10%.", st: 1.1 }, meodien: { ten: "Mèo Điện", mo: "15% ra đòn chí mạng gấp rưỡi.", chi: 0.15 }, cunvang: { ten: "Cún Vàng", mo: "Hồi 45 máu đầu mỗi lượt.", hoi: 45 },
@@ -80,6 +82,9 @@
     { ten: "Hang Quỷ", map: "lua", dot: [["quydo", "doi"], ["quydo", "quydo", "doi"], ["quyvuong"]] },
     { ten: "Tổ Rồng", map: "dao", dot: [["ong", "doi", "ong"], ["quydo", "robo", "doi"], ["rong"]] },
   ];
-  const ra = { SUNG, DO, NANG, BAN, NHAN_VAT, TEN_MAY, BAN_DO, QUAI, CHANG };
+  // Sinh tồn: đợt thứ n (từ 0). Cứ 5 đợt gặp một trùm, hạ xong thì sang bản đồ mới.
+  const NHO = Object.keys(QUAI).filter((k) => !QUAI[k].trum), TRUM = Object.keys(QUAI).filter((k) => QUAI[k].trum), THU_MAP = Object.keys(BAN_DO);
+  const dotSinh = (n, rn) => { const con = (k) => Array.from({ length: k }, () => NHO[Math.floor(rn() * Math.min(NHO.length, 3 + n))]); return n % 5 === 4 ? [TRUM[((n - 4) / 5) % TRUM.length], ...con(Math.min(2, Math.floor(n / 10)))] : con(Math.min(5, 2 + Math.floor(n / 4))); };
+  const ra = { SUNG, DO, NANG, THUNG, dotSinh, THU_MAP, BAN, NHAN_VAT, TEN_MAY, BAN_DO, QUAI, CHANG };
   goc.PMD = ra; if (typeof module !== "undefined") module.exports = ra;
 })(typeof window === "undefined" ? globalThis : window);

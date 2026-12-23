@@ -39,3 +39,13 @@ test("bản đồ: từ mỗi cổng đi bộ tới được mọi cổng, nhà,
     if (v.thu) { let n = 0; for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) if (L.o[z * L.W + x] === 2 && di(x, z)) n++; assert.ok(n > 40, ma + " ít cỏ quá: " + n); }
   }
 });
+test("vật giữ: món nào cũng chạy trọn trận, món lạ thì bỏ, khăn và quả mọng dùng một lần, chuông chặn trạng thái", () => {
+  const rn = ngau(5), G = Object.keys(LT.VAT); assert.equal(LT.chuan({ l: "longcon", c: 5, g: "__proto__" }).g, undefined); assert.equal(LT.chuan({ l: "longcon", c: 5, g: "dai" }).g, "dai");
+  for (const g of G) for (let i = 0; i < 12; i++) { const r = () => ({ ...LT.moi(LT.DS[Math.floor(rn() * LT.DS.length)], 50), g }), s = LT.taoTran([r(), r()], [r(), r()], "nguoi"); let k = 0; while (s.thang === null && k++ < 200) { LT.luot(s, LT.mayChon(s, 0, 1, rn), LT.mayChon(s, 1, 1, rn), rn); for (const b of [0, 1]) { for (const x of s.ben[b].doi) assert.ok(x.hp >= 0 && x.hp <= x.max, g); if (s.thay[b] && s.thang === null) LT.thay(s, b, LT.mayThay(s, b)); } } assert.notEqual(s.thang, null, g); }
+  const yeu = (g) => ({ ...LT.moi("ongmat", 5, ["lacat"]), g }), k = LT.taoTran([LT.moi("viemvuong", 100, ["phunlua"])], [yeu("khan")], "nguoi"), sk = LT.luot(k, { k: "chieu", i: 0 }, { k: "chieu", i: 0 }, () => 0.5); assert.ok(sk.some((e) => e.k === "vat" && e.g === "khan")); assert.equal(k.ben[1].doi[0].hp, 1); LT.luot(k, { k: "chieu", i: 0 }, { k: "chieu", i: 0 }, () => 0.5); assert.equal(k.thang, 0);
+  const c = LT.taoTran([LT.moi("namcon", 50, ["phanngu"])], [{ ...LT.moi("longcon", 50), g: "chuong" }], "nguoi"); LT.luot(c, { k: "chieu", i: 0 }, { k: "chieu", i: 0 }, () => 0.1); assert.equal(c.ben[1].doi[0].tt, null);
+});
+test("câu cá: loài có thật, vùng nào có nước cũng tới được mép nước và có cấp", () => {
+  const { CAU, CAP_CAU } = require("./vung.js"); for (const l in CAU) assert.ok(LT.LOAI[l], l);
+  for (const ma in V) { const v = V[ma]; if (!v.nuoc.length) continue; assert.ok(v.cap || CAP_CAU[ma], ma); const L = luoi(v), di = L.toi(...cho(ma)); let n = 0; for (let z = 1; z < L.H - 1; z++) for (let x = 1; x < L.W - 1; x++) if (L.o[z * L.W + x] === 3 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => di(x + a + 0.5, z + b + 0.5))) n++; assert.ok(n > 3, ma); }
+});

@@ -6,6 +6,9 @@
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Pháo Mây: chế độ Sinh tồn (một mình, với máy, trong phòng), thùng tiếp tế, vệt đạn phát trước, tập chơi 6 bước. Sửa đất chủ phòng và khách lệch vài điểm ảnh | commit có `tiepTe` trong `tro-choi/phao-may/luat.js` | `phao-may.test.cjs`. Máy Vừa trụ 4–9 đợt, Ác mộng 4–14; hai trình duyệt chung phòng qua đợt trùm, đất và ván giống hệt |
+| Linh Thú: 12 vật giữ, câu cá ở mép nước. Sửa máy chọn mãi chiêu trạng thái mà đối thủ miễn, làm kẹt trận | commit có `VAT` trong `tro-choi/linh-thu/loai.js` | `linh-thu.test.cjs`. Các vật giữ thắng nhau 47–55% |
+| Kỳ Hiệp: 9 trận pháp, Săn trùm ngày (60 lượt, tính điểm, thách bạn bằng link) | commit có `trumNgay` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Trận pháp thắng Tự Do 49–62% |
 | Cờ tướng: đuổi dai thì thua (theo luật châu Á của Fairy-Stockfish), lặp lần hai có lời nhắc | commit có `duoiDai` trong `tro-choi/ban/rules.mjs` | `tro-choi/ban/co-up.test.mjs`; đối chiếu 1.111 vòng lặp ngẫu nhiên với bộ não, lệch 1 |
 | Cổ Chiến: máy từ mức Khó biết Báo động; nhà có dân nấp bắn mạnh hơn (+2) và tính tầm từ mép nhà | commit có `giac` trong `tro-choi/co-chien/ai.js` | Bên bị ép trụ lâu hơn 3–18%, hạ nhiều hơn 10–80% (mỗi phép đo 4–9 cặp trận). Tỉ lệ thắng giữa hai máy không đổi |
 | Cổ Chiến: Báo động (dân nấp vào nhà chính, chòi canh và bắn ra), Luyện lặp, ruộng hết tự gieo lại, ngựa tự do thám | commit có `raNgoai` trong `tro-choi/co-chien/sim.js` | 5 bài cuối `may-chu-co-chien/tactics.test.mjs` |
@@ -92,6 +95,7 @@ Sửa code
 - Kỳ Hiệp: `luat.js` tính cả lượt rồi trả về danh sách sự kiện, `tran-ve.js` diễn lại, chủ trận gửi chính danh sách đó cho bạn. Sửa luật thì đo lại bằng test, đừng chỉ nhìn.
 - Linh Thú và Kỳ Hiệp dùng chung `the-gioi.js` (thế giới, cổng nối vùng) và `nhap-vai.js` (phòng, bản đồ nhỏ, thoại, bảng). Sửa hai tệp này thì mở thử cả hai game.
 - Số hiệu người trong phòng bắt đầu từ `0` (chủ phòng). Đừng viết `if (id)` hay `u.chu && …`, phải so với `null` hoặc `undefined`.
+- Pháo Mây: khoét đất trong luật thì gọi `khoet` (làm tròn trước khi đào), đừng gọi thẳng `dao`, nếu không đất của khách lệch với chủ phòng. Quái gục được giữ thêm một đợt trong `s.ng` để diễn cho xong.
 - `.nut` là kiểu nút cảm ứng ghim góc màn trong `cam-ung.css`. Đừng đặt tên lớp này cho thứ khác, sẽ bị bay khỏi chỗ.
 
 Thử bằng trình duyệt

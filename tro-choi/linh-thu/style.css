@@ -4,6 +4,7 @@
 .tg-nhan > .than { background: linear-gradient(90deg, #7a4dff, #ff6adf); font-size: .85rem; }
 .tg-nhan > .dau-si { background: #c4362a; }
 .tg-nhan > .ban { background: #2a6fd8; }
+#noi-nut.giat { background: linear-gradient(180deg, #ffe45c, #ff8a1f); animation: giat .16s linear infinite alternate; } @keyframes giat { from { transform: translateX(-3px); } to { transform: translateX(3px); } } @media (prefers-reduced-motion: reduce) { #noi-nut.giat { animation: none; } }
 .o-dau .tg-nhan, .dang-dau .tg-nhan, .dang-dau #hud, .dang-dau #touch, .dang-dau .goc-duoi, .dang-dau #noi-nut, .o-dau #hud { display: none; }
 .goc-duoi .nut-tron { width: 56px; height: 56px; border: 2px solid rgb(255 255 255 / .5); border-radius: 50%; }
 

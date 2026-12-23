@@ -53,8 +53,10 @@
       gym: { ten: "Nhà Vô Địch Minh Anh", mo: "mini_female_b", huy: "Cúp Liên Minh", he: "rong", doi: [["huouthan", 60], ["robophao", 61], ["nguoituyet", 61], ["caoma", 62], ["namde", 63], ["viemvuong", 65]], loi: ["Tôi đã chờ người đi hết con đường này. Cho tôi xem mọi thứ bạn có!", "Từ hôm nay, tên bạn khắc trên cúp Liên Minh. Chúc mừng nhà vô địch mới!"] },
       npc: [{ x: 10, z: 22.4, mo: "mini_male_b", ten: "Thiên Vương Thạch", dau: [["tamgiac", 57], ["cuada", 57], ["quyrung", 59]], loi: ["Đá không nhường đường cho ai."] }, { x: 28, z: 22.4, mo: "mini_female_d", ten: "Thiên Vương Điệp", dau: [["onggiap", 57], ["doihuyet", 58], ["chimgio", 59]], loi: ["Nhẹ như cánh bướm, đau như ong chích."] }] },
   };
+  // Câu cá: đứng cạnh nước là câu được. Loài và cơ hội; vùng không có cấp riêng thì theo CAP_CAU.
+  const CAU = { giotnuoc: 4, cuado: 3, echsuoi: 2, suakhong: 1, cuada: 0.8, echphihanh: 0.8, thuyquai: 0.5 }, CAP_CAU = { lang: [3, 6], truc: [8, 12], dinh: [55, 60] };
   const { toi, cho, keTiep } = (root.TheGioi || require("../the-gioi.js")).noiVung(V);
   const THU_TU = ["lang", "dong", "truc", "rung", "cang", "dao", "sa", "nui", "tuyet", "ma", "lua", "dinh"];
-  const api = { V, toi, cho, keTiep, THU_TU };
+  const api = { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU };
   if (typeof module === "object") module.exports = api; else root.LTV = api;
 })(globalThis);
