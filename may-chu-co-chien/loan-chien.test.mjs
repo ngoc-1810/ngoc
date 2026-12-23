@@ -1,4 +1,4 @@
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { relay } from "./loan-chien.mjs";
@@ -29,4 +29,52 @@ test("Loạn chiến: tạo phòng, khách vào, chuyển tin hai chiều, chủ
   host.close();
   assert.equal(guest.last.t, "closed");
   assert.equal(guest.readyState, 3);
+});
+const KA = "khoa-cua-chu-phong", KB = "khoa-cua-khach-b";
+test("Loạn chiến: rớt mạng thì giữ chỗ, đúng khoá mới vào lại được, quá 60 giây mới mất chỗ", () => {
+  mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1e6 });
+  try {
+    const host = new Peer(), b = new Peer();
+    host.act({ t: "create", key: KA });
+    const { code } = host.last;
+    b.act({ t: "join", code, key: KB, name: " Tí\u0000 " });
+    assert.deepEqual(host.last, { t: "peer", id: 1, name: "Tí", team: 0 });
+    b.close();
+    assert.deepEqual(host.last, { t: "mat", id: 1 });
+    const la = new Peer();
+    la.act({ t: "join", code, key: "khoa-doan-mo-ne-nha", lai: true });
+    assert.equal(la.last.t, "error");
+    const b2 = new Peer();
+    b2.act({ t: "join", code, key: KB, lai: true });
+    assert.deepEqual(b2.last, { t: "room", code, id: 1, host: false });
+    assert.deepEqual(host.last, { t: "ve", id: 1 });
+    b2.act({ t: "me" });
+    assert.deepEqual(host.last, { t: "from", id: 1, d: { t: "me" } });
+    b2.act({ t: "hoi" });
+    assert.deepEqual(b2.last, { t: "con" });
+    host.close();
+    assert.deepEqual(b2.last, { t: "chu", mat: true });
+    const moi = new Peer();
+    moi.act({ t: "join", code });
+    assert.equal(moi.last.t, "error");
+    mock.timers.tick(59e3);
+    const host2 = new Peer();
+    host2.act({ t: "join", code, key: KA, lai: true });
+    assert.deepEqual(host2.last, { t: "room", code, id: 0, host: true });
+    assert.deepEqual(b2.last, { t: "chu", mat: false });
+    mock.timers.tick(5e3);
+    host2.act({ t: "snap" });
+    assert.deepEqual(b2.last, { t: "snap" });
+    b2.close();
+    mock.timers.tick(61e3);
+    assert.deepEqual(host2.last, { t: "left", id: 1 });
+    const c = new Peer();
+    c.act({ t: "join", code, key: KB });
+    c.act({ t: "leave" });
+    assert.deepEqual(host2.last, { t: "left", id: 2 });
+    const d = new Peer();
+    d.act({ t: "join", code });
+    host2.act({ t: "leave" });
+    assert.equal(d.last.t, "closed");
+  } finally { mock.timers.reset(); }
 });

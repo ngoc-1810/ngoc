@@ -188,7 +188,7 @@
   by("phong-san-sang").onclick=()=>{if(sanXong&&pa?.phase==="lobby")gui({type:"ready",ready:!pa.players.find(p=>p.id===id)?.ready});};
   by("phong-bat-dau").onclick=()=>gui({type:"start"});
   by("phong-lai").onclick=()=>gui({type:"reset"});
-  by("phong-chep").onclick=async()=>{try{await navigator.clipboard.writeText(pa.code);bao("Đã sao chép mã. Gửi cho bạn bè cùng địa chỉ website.");}catch{bao("Không sao chép tự động được. Chọn mã "+pa.code+" và sao chép thủ công.");}};
+  by("phong-chep").onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+"?phong="+pa.code);bao("Đã sao chép link mời. Bạn bè mở link là có sẵn mã phòng.");}catch{bao("Không sao chép tự động được. Chọn mã "+pa.code+" và sao chép thủ công.");}};
   const p=new URLSearchParams(location.search), ma=p.get("phong")||"";
   by("phong-ten").value=nho("webshare-phong-ten");
   by("phong-may-chu").value=window.WEBSHARE_ROOM_SERVER||nho("webshare-phong-server")||"";

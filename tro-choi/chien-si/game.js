@@ -491,7 +491,7 @@
   const cfgOk = (c) => Object.hasOwn(S.MAPS, c.m) && [0, 1, 2].includes(c.k) && ["pha", "am-sat", "cuu", "tai-lieu", "thu"].includes(c.nv) && ["ngay", "chieu", "dem"].includes(c.gio) && Object.hasOwn(S.THOI_TIET, c.tt) && Number.isFinite(c.g?.huong) && c.g.toc >= 0 && c.g.toc <= 20;
   function newMission(cfg = chonCfg()) {
     level = cfg.k; mission = cfg.nv; gio = cfg.gio; thoiTiet = cfg.tt; gioTran = cfg.g;
-    if (net?.host) { net.cfg = cfg; netSend({ t: "start", ...cfg }); }
+    if (net?.host) { net.cfg = { ...cfg, so: (net.cfg?.so || 0) + 1 }; netSend({ t: "start", ...net.cfg }); }
     mans = [];
     buildWorld(cfg.m);
     spawnGuards();
@@ -1103,44 +1103,43 @@
   // Dùng chung máy chủ chuyển tin của Loạn chiến; tin "hi" có g = "cs" để không lẫn phòng hai game.
   const SERVER = window.NGOC_ROOM_SERVER ? window.NGOC_ROOM_SERVER + "/loan-chien/ws" : "";
   const ST = ["dung", "ngoi", "nam"], MV = ["dung", "cham", "di", "chay"], STATE = ["patrol", "suspicious", "alert", "search"];
-  let mic = null; // lọc tin của mic (../mic.js)
+  let mic = null, kenh = null; // mic: lọc tin mic, tên người chơi (../mic.js); kenh: đường tới máy chủ phòng (../phong.js)
   let net = null, vang = [], snapT = 0, meT = 0, nvg = false;
   const n1 = (v) => +v.toFixed(2), xyz = (p) => [n1(p.x), n1(p.y), n1(p.z)];
   const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
-  const netSend = (m) => net?.ws.readyState === 1 && net.ws.send(JSON.stringify(m));
+  const netSend = (m) => net && kenh?.gui(m);
   const cast = (e) => { if (net?.host) vang.push(e); };
   const sayAll = (text) => { say(text); cast(["say", text]); };
   function connect(join) {
-    if (net) return;
+    if (kenh) return;
     const info = $("phong-tin");
     info.hidden = false;
     if (!SERVER) { info.textContent = "Chưa có máy chủ phòng."; return; }
-    const CHO = "Đang kết nối máy chủ phòng…";
-    info.textContent = CHO;
-    const ws = new WebSocket(SERVER);
-    const timeout = setTimeout(() => { if (!net) { info.textContent = "Máy chủ chưa phản hồi. Máy chủ miễn phí có thể mất khoảng 1 phút để thức dậy, bấm lại nhé."; ws.close(); } }, 15000);
-    ws.onopen = () => ws.send(JSON.stringify(join ? { t: "join", code: $("ma").value.trim() } : { t: "create" }));
-    ws.onmessage = (ev) => {
-      let m;
-      try { m = JSON.parse(ev.data); } catch { return; }
-      if (m.t === "error" || m.t === "closed") { clearTimeout(timeout); if (net) leaveRoom(m.error); else info.textContent = m.error; return; }
-      if (m.t === "room") {
-        clearTimeout(timeout);
-        net = { ws, host: m.host, id: m.id, code: m.code, cfg: null, ok: false };
-        mic = window.Mic.phongChu({ id: m.id, host: m.host, doi: 0, gui: netSend });
-        info.innerHTML = m.host ? `Mã phòng: <b></b> · gửi mã này cho bạn bè (tối đa 4 người)` : `Đã vào phòng <b></b>. Chọn súng, áo rồi chờ chủ phòng bắt đầu…`;
+    info.textContent = "Đang kết nối máy chủ phòng…";
+    kenh = window.Phong.noi({
+      url: SERVER, dau: join ? { t: "join", code: $("ma").value.trim() } : { t: "create" },
+      cho: (chu) => { info.textContent = chu; },
+      hong(chu, daVao) { kenh = null; if (daVao) leaveRoom(chu); else info.textContent = chu; },
+      vao(m) {
+        net = { host: m.host, id: m.id, code: m.code, cfg: null, ok: false };
+        mic = window.Mic.phongChu({ id: m.id, host: m.host, doi: 0, gui: netSend, ten: $("ten-toi").value.trim() });
+        info.innerHTML = m.host ? `Phòng <b></b> <span id="phong-dem">1/4 người</span>` : `Đã vào phòng <b></b>. Chọn súng, áo rồi chờ chủ phòng bắt đầu…`;
         info.querySelector("b").textContent = m.code;
-        if (!m.host) {
-          netSend({ t: "hi", g: "cs", ...doMinh() });
-          setTimeout(() => { if (!net.ok) leaveRoom("Mã này không phải phòng Chiến sĩ, hoặc phòng đã đủ người."); }, 6000);
+        if (m.host) window.Phong.moi(info, "Chiến sĩ", m.code);
+        else {
+          let lan = 0;
+          const chao = () => { // tin chào hoặc tin nhận có thể mất vì rớt mạng, nên chào lại vài lần
+            if (net.ok) return;
+            if (++lan > 3) return leaveRoom("Mã này không phải phòng Chiến sĩ, hoặc phòng đã đủ người.");
+            netSend({ t: "hi", g: "cs", ...doMinh() });
+            setTimeout(chao, 4000);
+          };
+          chao();
         }
         openPick(false);
-        return;
-      }
-      if (!net || mic(m)) return;
-      if (net.host) hostReceive(m); else guestReceive(m);
-    };
-    ws.onclose = () => { clearTimeout(timeout); if (net) leaveRoom("Mất kết nối với máy chủ phòng."); else if (info.textContent === CHO) info.textContent = "Không vào được máy chủ phòng. Kiểm tra mạng rồi bấm lại nhé."; };
+      },
+      nhan(m) { if (mic.tin(m)) return; if (net.host) hostReceive(m); else guestReceive(m); },
+    });
   }
   function leaveRoom(msg) { alert(msg); location.reload(); }
   // Áo, màu sơn và súng chính, để bạn cùng phòng thấy đúng đồ mình đang mang.
@@ -1166,26 +1165,33 @@
     if (!a) return;
     dropBody(a); a.gone = true; scene.remove(a.g); mates.delete(id);
   }
+  const demPhong = () => { const d = $("phong-dem"); if (d) d.textContent = `${mates.size + 1}/4 người`; };
   // Chủ phòng nhận tin của khách. Kiểm tra mọi số liệu khách gửi trước khi dùng.
   function hostReceive(m) {
-    if (m.t === "left") { if (mates.has(m.id)) sayAll("Một đồng đội rời phòng"); dropMate(m.id); return; }
+    if (m.t === "left") { if (mates.has(m.id)) sayAll(mic.ten(m.id) + " rời phòng"); dropMate(m.id); demPhong(); return; }
+    if (m.t === "mat") return sayAll(mic.ten(m.id) + " mất mạng, đang chờ vào lại");
+    if (m.t === "ve") {
+      if (started && over === null) netSend({ t: "start", to: m.id, ...net.cfg }); // lỡ tin bắt đầu thì nhận lại, đang chơi thì bỏ qua
+      return mates.has(m.id) && sayAll(mic.ten(m.id) + " đã vào lại");
+    }
     if (m.t !== "from") return;
     const d = m.d || {};
     let a = mates.get(m.id);
-    if (d.t === "hi" && !a) {
-      if (d.g !== "cs" || mates.size >= 3) return;
-      addMate(m.id, d);
+    if (d.t === "hi") {
+      if (d.g !== "cs" || (!a && mates.size >= 3)) return;
+      if (!a) addMate(m.id, d);
       netSend({ t: "ok", to: m.id });
       if (started && over === null) netSend({ t: "start", to: m.id, ...net.cfg });
-      $("phong-tin").append(` · ${mates.size + 1} người`);
-      return say("Đồng đội mới vào phòng");
+      demPhong();
+      return a || say(mic.ten(m.id) + " vào phòng");
     }
     if (!a || !started || over !== null) return;
     if (d.t === "me" && nums(d.p, 8)) {
       const [x, y, z, yaw, st, mv, hp, up] = d.p, gy = S.height(x, z);
       // hồi sinh hoặc mới vào trận thì được nhảy về điểm xuất phát, còn lại chặn nhảy cóc
-      if (a.hp <= 0 || a.pos.distanceTo(V(x, y, z)) < 15) a.pos.set(clamp(x, -S.HALF, S.HALF), clamp(y, gy - 1, gy + 8), clamp(z, -S.HALF, S.HALF));
-      Object.assign(a, { yaw, stance: ST[st] || "dung", move: MV[mv] || "dung", hp: Math.min(100, hp), up: !!up });
+      const luc = performance.now() / 1000;
+      if (a.hp <= 0 || a.pos.distanceTo(V(x, y, z)) < 15 + 10 * (luc - (a.meLuc ?? luc))) a.pos.set(clamp(x, -S.HALF, S.HALF), clamp(y, gy - 1, gy + 8), clamp(z, -S.HALF, S.HALF));
+      Object.assign(a, { meLuc: luc, yaw, stance: ST[st] || "dung", move: MV[mv] || "dung", hp: Math.min(100, hp), up: !!up });
       macDo(a, d);
       a.eye = { dung: 1.62, ngoi: 1.05, nam: 0.38 }[a.stance];
       return;
@@ -1226,6 +1232,8 @@
     if (m.t === "ok") { net.ok = true; return; }
     if (m.t === "start" && cfgOk(m)) {
       net.ok = true;
+      if (m.so === net.so) return;
+      net.so = m.so;
       $("ket").hidden = true;
       for (const id of [...mates.keys()]) dropMate(id);
       newMission({ m: m.m, k: m.k, nv: m.nv, gio: m.gio, tt: m.tt, g: { huong: m.g.huong, toc: m.g.toc } });
@@ -1773,7 +1781,7 @@
     // mục tiêu
     for (const a of mates.values()) {
       const s = toScreen(a.pos.clone().setY(a.pos.y + 2.1));
-      if (s.front) { hx.font = `700 ${12 * k}px system-ui`; hx.fillStyle = a.hp > 0 ? "#7fd0ff" : "#ff8a80"; hx.fillText(a.hp <= 0 ? `▼ ${a.ten || "Đồng đội"} gục` : a.may ? (a.san ? "◎ " : "▼ ") + a.ten : "▼ Đồng đội", s.x, s.y); if (a.may && a.hp > 0 && a.hp < 100) { hx.fillStyle = "rgba(0,0,0,.5)"; hx.fillRect(s.x - 16 * k, s.y + 4 * k, 32 * k, 3 * k); hx.fillStyle = a.hp < 40 ? "#ff5a4a" : "#6fdc7a"; hx.fillRect(s.x - 16 * k, s.y + 4 * k, 0.32 * a.hp * k, 3 * k); } }
+      if (s.front) { hx.font = `700 ${12 * k}px system-ui`; hx.fillStyle = a.hp > 0 ? "#7fd0ff" : "#ff8a80"; const ten = a.may ? a.ten : mic.ten(a.id); hx.fillText(a.hp <= 0 ? `▼ ${ten} gục` : (a.san ? "◎ " : "▼ ") + ten, s.x, s.y); if (a.may && a.hp > 0 && a.hp < 100) { hx.fillStyle = "rgba(0,0,0,.5)"; hx.fillRect(s.x - 16 * k, s.y + 4 * k, 32 * k, 3 * k); hx.fillStyle = a.hp < 40 ? "#ff5a4a" : "#6fdc7a"; hx.fillRect(s.x - 16 * k, s.y + 4 * k, 0.32 * a.hp * k, 3 * k); } }
     }
     const daGhi = [];
     for (const tg of objectives()) {
@@ -2029,6 +2037,7 @@
     return;
   }
   for (const b of khoa) b.disabled = false;
+  if (!kenh) window.Phong.sanSang();
   window.chienSi = { get phim() { return phim; }, P, cu, get shots() { return shots; }, trungDan, doiLenh, hurt, get doiHa() { return doiHa; }, get guards() { return guards; }, get targets() { return targets; }, get over() { return over; }, get alarm() { return alarm; }, camera, get kho() { return kho; }, step, fire, end, placeC4, detonate, setWeapon, use, toggleNvg, get mates() { return mates; }, get net() { return net; }, get pow() { return pow; }, get docs() { return docs; }, get boss() { return boss; }, get towers() { return towers; }, nhay, bangBo, doiQui, throwNade, reload, get gio() { return gioNow; }, set gioTran(g) { gioTran = g; }, get dot() { return dot; }, get mans() { return mans; }, get nades() { return nades; }, get ngam() { return ngam; }, get hinh() { return hinh; }, los };
   openPick(false);
   last = performance.now();

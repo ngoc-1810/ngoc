@@ -458,7 +458,7 @@
     const who = U[type].ten + " " + TEAM_NAME[team];
     if (killer === myId() && team !== myTeam) { kills++; kkThem(); lienN = now - lienT < 9 ? lienN + 1 : 1; lienT = now; haCuoi = { chu: "Hạ " + U[type].ten, phu: lienN > 1 ? `Liên tiếp ×${lienN}` : "", t: 2.2 }; trungDich(true); phat("ha", { to: 0.8 }); cd.lac(60); say("Bạn hạ " + who + "!"); }
     else if (isBuilding(type)) say(who + " bị phá!");
-    else if (killer > 0 && net) say((killer === 0 ? "Chủ phòng" : "Người chơi " + killer) + " hạ " + who);
+    else if (killer > 0 && net) say(mic.ten(killer) + " hạ " + who);
   }
   function meDown() {
     chet++; say("Bạn bị hạ. Chọn lại phương tiện…");
@@ -950,35 +950,29 @@
 
   // ---------- Online ----------
   const SERVER = window.NGOC_ROOM_SERVER ? window.NGOC_ROOM_SERVER + "/loan-chien/ws" : "";
-  let mic = null; // lọc tin của mic (../mic.js)
+  let mic = null, kenh = null; // mic: lọc tin mic, tên người chơi (../mic.js); kenh: đường tới máy chủ phòng (../phong.js)
   let net = null, newShots = [], events = [], snapT = 0, meT = 0;
-  const netSend = (m) => net?.ws.readyState === 1 && net.ws.send(JSON.stringify(m));
+  const netSend = (m) => net && kenh?.gui(m);
   function connect(join) {
-    if (!SERVER || net) return;
-    const ws = new WebSocket(SERVER), team = Number($("phe").value), info = $("phong-tin");
+    if (!SERVER || kenh) return;
+    const team = Number($("phe").value), info = $("phong-tin");
     info.hidden = false;
-    const CHO = "Đang kết nối máy chủ phòng…";
-    info.textContent = CHO;
-    const timeout = setTimeout(() => { if (!net) { info.textContent = "Máy chủ chưa phản hồi. Máy chủ miễn phí có thể mất khoảng 1 phút để thức dậy, bấm lại nhé."; ws.close(); } }, 15000);
-    ws.onopen = () => ws.send(JSON.stringify(join ? { t: "join", code: $("ma").value.trim(), team } : { t: "create" }));
-    ws.onmessage = (ev) => {
-      let m;
-      try { m = JSON.parse(ev.data); } catch { return; }
-      if (m.t === "error" || m.t === "closed") { clearTimeout(timeout); if (net) leaveRoom(m.error); else info.textContent = m.error; return; }
-      if (m.t === "room") {
-        clearTimeout(timeout);
-        net = { ws, host: m.host, id: m.id, code: m.code, peers: new Map(), ghosts: new Map(), gen: -1 };
+    info.textContent = "Đang kết nối máy chủ phòng…";
+    kenh = window.Phong.noi({
+      url: SERVER, dau: join ? { t: "join", code: $("ma").value.trim(), team } : { t: "create" },
+      cho: (chu) => { info.textContent = chu; },
+      hong(chu, daVao) { kenh = null; if (daVao) leaveRoom(chu); else info.textContent = chu; },
+      vao(m) {
+        net = { host: m.host, id: m.id, code: m.code, peers: new Map(), ghosts: new Map(), gen: -1 };
         myTeam = team;
-        mic = window.Mic.phongChu({ id: m.id, host: m.host, doi: team, gui: netSend });
+        mic = window.Mic.phongChu({ id: m.id, host: m.host, doi: team, gui: netSend, ten: $("ten-toi").value.trim() });
         openPick(false);
-        info.innerHTML = m.host ? `Mã phòng: <b>${m.code}</b> · gửi mã này cho bạn bè (tối đa 8 người)` : `Đã vào phòng <b>${m.code}</b>. Chờ chủ phòng bắt đầu trận…`;
+        info.innerHTML = m.host ? `Phòng <b>${m.code}</b>` : `Đã vào phòng <b>${m.code}</b>. Chờ chủ phòng bắt đầu trận…`;
+        if (m.host) window.Phong.moi(info, "Loạn chiến", m.code);
         $("vao").disabled = !m.host;
-        return;
-      }
-      if (!net || mic(m)) return;
-      if (net.host) hostReceive(m); else guestReceive(m);
-    };
-    ws.onclose = () => { clearTimeout(timeout); if (net && net.ws === ws) leaveRoom("Mất kết nối với máy chủ phòng."); else if (info.textContent === CHO) info.textContent = "Không vào được máy chủ phòng. Kiểm tra mạng rồi bấm lại nhé."; };
+      },
+      nhan(m) { if (mic.tin(m)) return; if (net.host) hostReceive(m); else guestReceive(m); },
+    });
   }
   function leaveRoom(msg) {
     alert(msg);
@@ -987,8 +981,10 @@
   // Chủ phòng nhận tin của khách. Kiểm tra mọi số liệu khách gửi trước khi dùng.
   const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
   function hostReceive(m) {
-    if (m.t === "peer") { net.peers.set(m.id, { team: m.team }); say("Người chơi " + m.id + " vào phòng (phe " + TEAM_NAME[m.team] + ")"); return; }
-    if (m.t === "left") { const e = ents.find((x) => x.owner === m.id); if (e) { e.dead = true; scene.remove(e.g); } net.peers.delete(m.id); say("Người chơi " + m.id + " rời phòng"); return; }
+    if (m.t === "peer") { net.peers.set(m.id, { team: m.team }); say(mic.ten(m.id) + " vào phòng (phe " + TEAM_NAME[m.team] + ")"); return; }
+    if (m.t === "left") { const e = ents.find((x) => x.owner === m.id); if (e) { e.dead = true; scene.remove(e.g); } net.peers.delete(m.id); say(mic.ten(m.id) + " rời phòng"); return; }
+    if (m.t === "mat") return say(mic.ten(m.id) + " mất mạng, đang chờ vào lại");
+    if (m.t === "ve") return say(mic.ten(m.id) + " đã vào lại");
     if (m.t !== "from") return;
     const id = m.id, d = m.d || {}, peer = net.peers.get(id);
     if (!peer || !world) return;
@@ -997,7 +993,9 @@
       spawn(d.type, peer.team, ...spawnPoint(d.type, peer.team), { ai: false, owner: id, son: window.HoSo?.sonMa(d.s), tb: window.ChienDich.chuanDo("loan-chien", d.b) }).remote = true;
     } else if (d.t === "me" && e && nums(d.p, 8)) {
       const [x, y, z, yaw, pitch, roll, aimYaw, speed] = d.p;
-      if (Math.hypot(x - e.pos.x, z - e.pos.z) < 60) e.pos.set(x, y, z); // chặn nhảy cóc bất thường
+      const luc = performance.now() / 1000;
+      if (Math.hypot(x - e.pos.x, z - e.pos.z) < 60 + 200 * (luc - (e.meLuc ?? luc))) e.pos.set(x, y, z); // chặn nhảy cóc bất thường, rớt mạng càng lâu thì được đi càng xa
+      e.meLuc = luc;
       Object.assign(e, { yaw, pitch, roll, aimYaw, speed: Math.min(speed, 200) });
     } else if (d.t === "fire" && e && nums(d.v, 3) && nums(d.p, 3)) {
       const w = d.w ? e.u.alt : e.u.weapon, key = d.w ? "netCd2" : "netCd";
@@ -1047,7 +1045,7 @@
         g = spawn(type, team, x, z, { id, ai: false, owner, son: owner === net.id ? window.HoSo?.son() : window.HoSo?.sonMa(sonMa), tb: owner === net.id ? CD.tb() : null });
         g.pos.set(x, y, z); g.yaw = yaw;
         net.ghosts.set(id, g);
-        if (owner === net.id && !me) { me = g; lookYaw = yaw; lookPitch = isAir(type) ? 0 : -0.12; }
+        if (owner === net.id && !me) { me = g; xinLuc = 0; lookYaw = yaw; lookPitch = isAir(type) ? 0 : -0.12; }
       }
       g.hp = hp; g.max = Math.max(g.max, hp);
       if (g !== me) g.to = { pos: V(x, y, z), yaw, pitch, roll, aimYaw };
@@ -1212,6 +1210,7 @@
     if (flags.length && host && over === null) stepFlags(dt);
     if (net) {
       if (net.host && (snapT -= dt) <= 0) { hostSnapshot(); snapT = 0.1; }
+      if (xinLuc && !me && playing && over === null && performance.now() > xinLuc) { netSend({ t: "crash" }); xinXe(); } // bỏ xe cũ nếu chủ phòng còn giữ
       if (!net.host && me && playing && (meT -= dt) <= 0) {
         netSend({ t: "me", p: [me.pos.x, me.pos.y, me.pos.z, me.yaw, me.pitch, me.roll, me.aimYaw, me.speed].map((n) => +n.toFixed(2)) });
         meT = 1 / 15;
@@ -1410,7 +1409,7 @@
       const ta = e.team === myTeam, d = e.pos.distanceTo(me.pos);
       if (ta ? d > 350 || isBuilding(e.type) : !e.lo && e.type !== "hq") continue;
       const s = manHinh(V(0, isBuilding(e.type) ? (e.type === "hq" ? 27 : 13) : isAir(e.type) ? 3.5 : 5, 0).add(e.pos)); if (!s.truoc) continue;
-      if (ta) { hx.globalAlpha = 0.75; muiTen(s.x, s.y, 4, "#6ec3ff"); hx.globalAlpha = 1; continue; }
+      if (ta) { hx.globalAlpha = 0.75; muiTen(s.x, s.y, 4, "#6ec3ff"); hx.globalAlpha = 1; if (net && e.owner >= 0) chu(mic.ten(e.owner), s.x, s.y - 10 * k, 11, "#bfe3ff"); continue; }
       muiTen(s.x, s.y, e === tieu.e || e.at ? 6 : 4.5, e.at ? "#ffc93a" : "#ff5a4a");
       if (e === tieu.e || e.type === "hq") chu((e === tieu.e ? (e.at ? "Át chủ bài · " : "") + U[e.type].ten + " · " : "") + Math.round(d) + " m", s.x, s.y - 12 * k, 11, "#ffd9d3");
       if (e === tieu.e) { const w = 46 * k; hx.fillStyle = "rgba(0,0,0,.55)"; hx.fillRect(s.x - w / 2, s.y - 30 * k, w, 4 * k); hx.fillStyle = "#ff6a55"; hx.fillRect(s.x - w / 2, s.y - 30 * k, w * lim(e.hp / e.max, 0, 1), 4 * k); }
@@ -1541,6 +1540,9 @@
   $("tao").onclick = () => { $("choi-mang").close(); connect(false); };
   $("vao-phong").onclick = () => { if (!/^\d{6}$/.test($("ma").value.trim())) return $("ma").focus(); $("choi-mang").close(); connect(true); };
 
+  // Khách xin xe: chủ phòng tạo xe, ảnh chụp kế tiếp giao xe cho mình. Tin bị mất vì rớt mạng thì 3 giây sau xin lại.
+  let xinLuc = 0;
+  function xinXe() { xinLuc = performance.now() + 3000; netSend({ t: "spawn", type: pick, s: window.HoSo?.son()?.ma, b: CD.tb() }); }
   function openPick(dead) {
     playing = false;
     cu.tha(); fireHeld = altHeld = false; ong(false); if (!net) Tieng.imLang();
@@ -1579,7 +1581,7 @@
         if (!net || net.host) { me.ai = true; me.owner = -1; } else netSend({ t: "crash" });
         me = null;
       }
-      if (net && !net.host) netSend({ t: "spawn", type: pick, s: window.HoSo?.son()?.ma, b: CD.tb() }); // chủ phòng tạo xe, ảnh chụp kế tiếp giao xe cho mình
+      if (net && !net.host) xinXe();
       else {
         me = spawn(pick, myTeam, ...spawnPoint(pick, myTeam), { ai: false, owner: myId(), son: window.HoSo?.son(), tb: CD.tb() });
         lookYaw = me.yaw; lookPitch = isAir(pick) ? 0 : -0.12;
@@ -1655,6 +1657,7 @@
     return;
   }
   for (const b of khoa) b.disabled = false;
+  if (!kenh) window.Phong.sanSang();
   openPick(false);
 
   // Cho kiểm thử tự động đọc trạng thái.

@@ -10,6 +10,10 @@ test("mic: ai cũng biết đúng đồng đội cùng phe, rời phòng thì m�
   const m = phong(); assert.deepEqual([m[0].ds, m[1].ds, m[2].ds, m[3].ds], [[1, 3], [0, 3], [], [0, 1]]);
   assert.equal(m[0].k.tin({ t: "left", id: 3 }), false, "game vẫn phải nhận tin rời phòng"); assert.deepEqual([m[0].ds, m[1].ds], [[1], [0]]);
 });
+test("mic: tên người chơi tới mọi người, ai chưa đặt tên thì gọi theo số", () => {
+  const m = phong(); m[0].k.tin({ t: "peer", id: 1, team: 0, name: "Tí" });
+  assert.deepEqual([m[3].k.ten(1), m[3].k.ten(2), m[3].k.ten(0), m[0].k.ten(1)], ["Tí", "Người chơi 2", "Chủ phòng", "Tí"]);
+});
 test("mic: lời chào tới đúng người, không lọt sang phe kia, không giả danh được", () => {
   const m = phong();
   m[1].k.gui(3, "a"); m[1].k.gui(0, "b"); m[0].k.gui(1, "c"); m[1].k.gui(2, "lọt"); m[2].k.gui(0, "lọt"); m[1].k.gui(1, "lọt"); m[1].k.gui(99, "lọt"); m[1].k.gui("0", "lọt");

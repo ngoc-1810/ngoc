@@ -131,8 +131,9 @@
 <dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
   <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
   <div class="s-than">
-    <p>Tạo phòng rồi gửi mã 6 số cho bạn bè, tối đa 8 người. Bạn bè cùng phe hoặc khác phe đều được.</p>
+    <p>Tạo phòng rồi gửi link mời cho bạn bè, tối đa 8 người. Bạn bè cùng phe hoặc khác phe đều được.</p>
     <div id="online" class="online">
+      <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
       <div class="s-muc" id="phe-o"><div><span>Phe của bạn</span></div>
         <select id="phe" aria-label="Phe của bạn">
           <option value="0">Phe Xanh</option>
@@ -199,6 +200,7 @@
 <script src="sim.js"></script>
 <script src="../cam-ung.js"></script>
 <script src="../mic.js"></script>
+<script src="../phong.js"></script>
 <script src="../sanh.js"></script>
 <script src="../ho-so.js"></script>
 <script src="../chien-dich.js"></script>

@@ -4,18 +4,20 @@
 (function (root) {
   // Loạn chiến, Chiến sĩ: khách không gửi thẳng cho nhau được nên chủ phòng chuyển hộ, và chỉ chuyển giữa người cùng phe.
   // Trả về hàm nhận mọi tin của phòng, trả true nếu tin đó là của mic.
-  function quaChu({ id, host, doi, gui, ds, nhan }) {
-    const phe = new Map([[0, doi]]); // chủ phòng giữ: người chơi → phe
-    const chia = () => { gui({ t: "mic-ds", ds: [...phe] }); ds([...phe].filter(([i, p]) => i !== 0 && p === doi).map(([i]) => i)); };
+  function quaChu({ id, host, doi, gui, ds, nhan, ten = "" }) {
+    const phe = new Map([[0, doi]]), tenDs = new Map([[0, ten]]); // chủ phòng giữ: người chơi → phe, tên; tên gửi cho mọi người cùng thấy
+    const chia = () => { gui({ t: "mic-ds", ds: [...phe].map(([i, p]) => [i, p, tenDs.get(i)]) }); ds([...phe].filter(([i, p]) => i !== 0 && p === doi).map(([i]) => i)); };
     return {
+      ten: (i) => tenDs.get(i) || (i === 0 ? "Chủ phòng" : `Người chơi ${i}`),
       gui: (to, d) => gui(host ? { t: "mic", to, tu: 0, d } : { t: "mic", to, d }),
       tin(m) {
         if (!host) {
-          if (m.t === "mic-ds" && Array.isArray(m.ds)) { const minh = m.ds.find(([i]) => i === id)?.[1]; ds(m.ds.filter(([i, p]) => i !== id && p === minh).map(([i]) => i)); return true; }
+          if (m.t === "mic-ds" && Array.isArray(m.ds)) { for (const [i, , t] of m.ds) tenDs.set(i, String(t || "")); const minh = m.ds.find(([i]) => i === id)?.[1]; ds(m.ds.filter(([i, p]) => i !== id && p === minh).map(([i]) => i)); return true; }
           if (m.t === "mic") { nhan(m.tu, m.d); return true; }
           return false;
         }
-        if (m.t === "peer") { phe.set(m.id, m.team); chia(); }
+        if (m.t === "peer") { phe.set(m.id, m.team); tenDs.set(m.id, m.name); chia(); }
+        if (m.t === "ve") chia(); // khách vừa vào lại có thể đã lỡ danh sách
         if (m.t === "left") { phe.delete(m.id); chia(); }
         if (m.t !== "from" || m.d?.t !== "mic") return false;
         const { to, d } = m.d;
@@ -119,11 +121,11 @@
   const vaoPhong = (p) => { phong = p; ve(); };
   root.Mic = {
     vaoPhong, ds, nhan, ra, vao,
-    // Phòng kiểu Loạn chiến, Chiến sĩ. gui(m): gửi tin vào phòng. Trả về hàm lọc tin.
-    phongChu({ id, host, doi, gui }) {
-      const k = quaChu({ id, host, doi, gui, ds, nhan });
-      vaoPhong({ gui: k.gui, ten: (i) => (i === 0 ? "Chủ phòng" : `Người chơi ${i}`), phim: true });
-      return k.tin;
+    // Phòng kiểu Loạn chiến, Chiến sĩ. gui(m): gửi tin vào phòng. Trả về { tin: hàm lọc tin, ten(id) }.
+    phongChu({ id, host, doi, gui, ten }) {
+      const k = quaChu({ id, host, doi, gui, ds, nhan, ten });
+      vaoPhong({ gui: k.gui, ten: k.ten, phim: true });
+      return k;
     },
   };
   ve();

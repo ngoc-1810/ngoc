@@ -140,8 +140,9 @@
 <dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
   <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
   <div class="s-than">
-    <p>Tạo phòng rồi gửi mã 6 số cho bạn bè, tối đa 4 người cùng làm một nhiệm vụ.</p>
+    <p>Tạo phòng rồi gửi link mời cho bạn bè, tối đa 4 người cùng làm một nhiệm vụ.</p>
     <div id="online" class="online">
+      <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
       <button id="tao" class="chinh" type="button">Tạo phòng</button>
       <div class="hang">
         <input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng">
@@ -213,6 +214,7 @@
 <script src="../nhe-may.js"></script>
 <script src="../cam-ung.js"></script>
 <script src="../mic.js"></script>
+<script src="../phong.js"></script>
 <script src="../tieng.js"></script>
 <script src="../sanh.js"></script>
 <script src="../ho-so.js"></script>
