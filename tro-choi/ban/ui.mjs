@@ -861,7 +861,6 @@ function dai() {
 }
 const diem = (ds) => { for (const e of document.querySelectorAll(".diem")) e.textContent = ds[e.dataset.p] + " điểm"; };
 // Đồng hồ cờ: trừ thời gian bên vừa đi mỗi lần vẽ, hết giờ thì thua.
-// shortcut: chỉ tính giờ khi chơi với máy; phòng online cần máy chủ giữ giờ.
 let clockSide = null, clockAt = 0, undoAsk = null;
 const fmt = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 function showClock() {

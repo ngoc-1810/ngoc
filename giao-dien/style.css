@@ -527,3 +527,12 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 .row .nhan-moi { top: .125rem; left: .125rem; padding: 0 .3rem; font-size: .55rem; }
 #loc button[aria-pressed="true"] span { color: #fff; opacity: 1; }
 .hang-box .row > div { flex: 1; min-width: 0; }
+
+/* Nút cài vào máy và bảng chỉ cách cài trên iPhone */
+#cai { justify-self: start; background: #fff; color: #0877b5; }
+#cai:hover { background: #e6f4fd; }
+#cai-iphone { margin: auto; max-width: min(26rem, calc(100vw - 2rem)); padding: 1.25rem; border: 0; border-radius: var(--radius-lg); background: #fff; color: var(--text); }
+#cai-iphone::backdrop { background: rgb(4 19 31 / .6); }
+#cai-iphone ol { margin: .75rem 0; padding-left: 1.25rem; display: grid; gap: .6rem; }
+#cai-iphone li svg { width: 1.3em; height: 1.3em; vertical-align: -.3em; fill: none; stroke: #0877b5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#cai-iphone .button { width: 100%; margin-top: 1rem; }

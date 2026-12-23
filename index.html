@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="anh/logo/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="anh/logo/logo-iphone.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Phông tải song song, không chặn trang hiện ra -->
@@ -56,6 +57,7 @@ function hienThongBao() {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20"/></svg>
       <input id="tim" type="search" placeholder="Tìm game, mẹo" aria-label="Tìm game, mẹo">
     </label>
+    <button id="cai" class="button" type="button" hidden>Cài vào máy, mất mạng vẫn chơi</button>
     <div id="trung-bay" aria-hidden="true"></div>
   </div>
   <svg class="song" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true">
@@ -86,6 +88,19 @@ function hienThongBao() {
   <main id="chi-tiet-noi-dung" class="wrap chi-tiet-than"></main>
 </div>
 
+<dialog id="cai-iphone" aria-labelledby="cai-ten">
+  <h2 id="cai-ten">Cài vào iPhone, iPad</h2>
+  <ol>
+    <li>Mở trang này bằng <b>Safari</b>. Đang ở trong Zalo, Facebook thì chọn mở bằng trình duyệt trước.</li>
+    <li>Bấm nút <b>Chia sẻ</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></li>
+    <li>Chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b>.</li>
+  </ol>
+  <p>Mở từ biểu tượng mới thì game chạy toàn màn hình. Trò nào từng mở thì mất mạng vẫn chơi được.</p>
+  <form method="dialog"><button class="button">Đã hiểu</button></form>
+</dialog>
+
+<script src="tro-choi/may-chu-phong.js"></script>
+<script src="giao-dien/app.js"></script>
 <script src="giao-dien/web.js"></script>
 </body>
 </html>

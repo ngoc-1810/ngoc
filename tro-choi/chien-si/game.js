@@ -2183,6 +2183,14 @@
   for (const b of khoa) b.disabled = false;
   if (!kenh) window.Phong.sanSang();
   window.chienSi = { get tdm() { return tdm; }, choVao, get phim() { return phim; }, P, cu, get shots() { return shots; }, trungDan, doiLenh, hurt, get doiHa() { return doiHa; }, get guards() { return guards; }, get targets() { return targets; }, get over() { return over; }, get alarm() { return alarm; }, camera, get kho() { return kho; }, step, fire, end, placeC4, detonate, setWeapon, use, toggleNvg, get mates() { return mates; }, get net() { return net; }, get pow() { return pow; }, get docs() { return docs; }, get boss() { return boss; }, get towers() { return towers; }, nhay, bangBo, doiQui, throwNade, reload, get gio() { return gioNow; }, set gioTran(g) { gioTran = g; }, get dot() { return dot; }, get mans() { return mans; }, get nades() { return nades; }, get ngam() { return ngam; }, get hinh() { return hinh; }, los };
+  TapChoi.tao({ ten: "chien-si", dang: () => playing && !net && over === null && P.hp > 0 && !phim, buoc: [
+    { cham: "Đặt ngón trái vào vòng tròn rồi kéo để đi.", chuot: "Bấm W A S D để đi, giữ Shift để chạy.", moc: () => P.pos.clone(), xong: (m) => P.pos.distanceTo(m) > 4, chi: () => $("joy") },
+    { cham: "Vuốt nửa phải màn hình để nhìn quanh.", chuot: "Rê chuột để nhìn quanh.", moc: () => P.yaw, xong: (m) => Math.abs(angDiff(P.yaw, m)) > 0.5 },
+    { cham: "Bấm nút này để ngồi, giữ để nằm. Càng thấp thì địch càng khó thấy.", chuot: "Bấm C để ngồi, Z để nằm. Càng thấp thì địch càng khó thấy.", xong: () => P.stance !== "dung", chi: () => $("t-ngoi") },
+    { cham: "Bấm nút này để đưa súng lên ngắm cho chuẩn.", chuot: "Giữ chuột phải để đưa súng lên ngắm cho chuẩn.", xong: () => P.aiming, chi: () => $("t-ngam") },
+    { cham: "Nút này để bắn. Tiếng súng làm địch báo động, nên lại gần sau lưng thì dùng dao.", chuot: "Chuột trái để bắn. Tiếng súng làm địch báo động, nên lại gần sau lưng thì dùng dao (phím 3).", chi: () => $("t-ban"), ...TapChoi.doc(9) },
+    { cham: "Hình thoi vàng là mục tiêu, dải trên cùng là la bàn. Tới đó làm nhiệm vụ rồi quay về điểm rút.", ...TapChoi.doc(10) },
+  ] });
   openPick(false);
   last = performance.now();
   requestAnimationFrame(frame);

@@ -128,7 +128,8 @@ export function think(g, p, level) {
   }
 
   // ---------- villagers ----------
-  const jobs = siege && me.age ? { ...JOBS[me.age], s: 0.2 } : JOBS[me.age]; // cần đá xây chòi
+  const jobs = !me.age ? JOBS[0] : siege ? { ...JOBS[me.age], s: 0.2 } // cần đá xây chòi
+    : level && me.s >= 60 && me.age < 3 ? { ...JOBS[me.age], s: 0 } : JOBS[me.age]; // không xây chòi thì đá chỉ để ném, đừng phí dân đào
   const share = Object.fromEntries(Object.entries(jobs).map(([k, v]) => [k, me[k] > 700 ? v / 4 : v])), busy = { f: 0, w: 0, g: 0, s: 0 };
   for (const u of men) for (const k in FROM) if (u.order?.k === 'gather' && FROM[k].includes(u.order.t)) busy[k]++;
   for (const u of men) if (u.order?.prey) busy.f++;
@@ -172,8 +173,9 @@ export function think(g, p, level) {
       if (men.length < folk[me.age] && can('villager') && !b.queue.length) { order({ c: 'train', id: b.id, t: 'villager' }); continue; }
     }
     if (b.t === 'dock' && overseas && army.length >= load && boats.length + queued.filter(t => t === 'transport').length < Math.ceil(wave / CARGO) && can('transport')) { order({ c: 'train', id: b.id, t: 'transport' }); continue; }
-    if (saving && (siege ? army.length > 8 : !raid.length)) continue; // keep the food for the next age
-    const tech = Object.keys(TECHS).find(t => TECHS[t].at === b.t && can(t) && Object.entries(TECHS[t].cost).every(([k, n]) => me[k] > n * (3 - level * 0.5)));
+    // Để dành lên đời, nhưng máy giỏi vẫn giữ một toán lính để không bị đánh úp lúc đang nghèo.
+    if (saving && (siege ? army.length > 8 : !raid.length && !(level > 1 && me.age && army.length < 4 + 2 * level))) continue;
+    const tech = Object.keys(TECHS).find(t => !(level && !siege && /^(tower|wall|stone)\d/.test(t)) && TECHS[t].at === b.t && can(t) && Object.entries(TECHS[t].cost).every(([k, n]) => me[k] > n * (3 - level * 0.5)));
     if (tech && (level || g.rnd(4) === 0)) { order({ c: 'train', id: b.id, t: tech }); continue; }
     const fish = units.filter(u => u.t === 'fishboat').length;
     const kinds = Object.keys(UNITS).filter(t => UNITS[t].from === b.t && can(t) && (t === 'fishboat' ? fish < 3 : UNITS[t].atk && t !== 'villager' && t !== 'scout' && !(overseas && UNITS[t].sea && navy.length > 2)));
@@ -181,7 +183,7 @@ export function think(g, p, level) {
     const cap = me.age ? 50 : raid.length ? 8 : 2;
     // Quần đảo: chừa dân số cho 3 thuyền cá, 2 thuyền chở quân, không thì thuyền kẹt mãi trong hàng chờ.
     const full = overseas ? army.length + navy.length + queued.filter(t => UNITS[t]?.atk && t !== 'villager').length >= 45 - folk[me.age] : army.length + navy.length >= 50 - folk[me.age];
-    if (kinds.length && army.length < cap && !full) order({ c: 'train', id: b.id, t: kinds[Math.max(g.rnd(kinds.length), g.rnd(kinds.length))] });
+    if (kinds.length && army.length < cap && !full) order({ c: 'train', id: b.id, t: level > 2 ? kinds.at(-1) : kinds[Math.max(g.rnd(kinds.length), g.rnd(kinds.length))] });
   }
 
   // ---------- fishing and attacks ----------
@@ -191,6 +193,7 @@ export function think(g, p, level) {
   }
   const go = (list, size) => {
     const idle = list.filter(u => !u.order);
+    if (level > 1 && size === wave) size = Math.min(wave, 6 + 2 * me.age); // đời thấp thì đánh sớm bằng toán nhỏ, đừng ngồi chờ đủ quân
     if (idle.length < size || g.tick < calm) return;
     const to = near(rivals.filter(e => e.w && e.t !== 'wall'), idle[0]) || near(rivals, idle[0]);
     if (!to) return;

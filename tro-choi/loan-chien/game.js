@@ -1692,6 +1692,13 @@
   if (!kenh) window.Phong.sanSang();
   openPick(false);
 
+  TapChoi.tao({ ten: "loan-chien", dang: () => playing && !net && over === null && me && !me.dead && isGround(me.type), buoc: [
+    { cham: "Đặt ngón trái vào vòng tròn rồi kéo để lái xe.", chuot: "Bấm W S để tiến lùi, A D để quay xe.", moc: () => me.pos.clone(), xong: (m) => me.pos.distanceTo(m) > 8, chi: () => $("joy") },
+    { cham: "Vuốt nửa phải màn hình để quay nòng súng.", chuot: "Rê chuột để quay nòng súng.", moc: () => lookYaw, xong: (m) => Math.abs(angDiff(lookYaw, m)) > 0.4 },
+    { cham: "Bấm nút đỏ để bắn, chờ nạp đạn rồi bắn tiếp.", chuot: "Bấm chuột trái để bắn, chờ nạp đạn rồi bắn tiếp.", moc: () => bans, xong: (m) => bans > m, chi: () => $("ban") },
+    { cham: "Bấm nút này để nhìn qua ống ngắm. Địch ở xa thì nhắm cao hơn một chút.", chuot: "Giữ chuột phải để nhìn qua ống ngắm. Địch ở xa thì nhắm cao hơn một chút.", xong: () => zoomed, chi: () => $("phu") },
+    { cham: "Chấm đỏ trên bản đồ nhỏ là địch. Xe hỏng nặng thì đứng yên rồi bấm nút sửa xe.", chuot: "Chấm đỏ trên bản đồ nhỏ là địch. Xe hỏng nặng thì đứng yên rồi bấm R để sửa.", ...TapChoi.doc(10) },
+  ] });
   // Cho kiểm thử tự động đọc trạng thái.
   window.loanChien = { get hon() { return hon; }, get phe() { return myTeam; }, cu, S, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, batSua, batKhoi, goiKK, get kk() { return kk; }, get kks() { return kks; }, kill, damage, tieu, get mans() { return mans; }, get rois() { return rois; }, get wrecks() { return wrecks; }, get gio() { return gioNow; }, set gioTran(v) { gioTran = v; }, get trungs() { return trungs; }, get shots() { return shots; }, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };
   last = performance.now();

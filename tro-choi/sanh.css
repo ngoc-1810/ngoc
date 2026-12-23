@@ -229,3 +229,15 @@
 }
 @media (orientation: portrait) and (max-height: 700px) { #s-mo { display: none; } .s-kho button { min-height: 72px; } .s-kho .s-anh, .s-kho .s-anh img { height: 34px; } }
 @media (prefers-reduced-motion: reduce) { .sanh *, .s-hop, .s-ket *, #c { transition: none !important; animation: none !important; } }
+/* Tập chơi: khung chỉ từng bước trong trận đầu (tap-choi.js) */
+#tap { position: fixed; z-index: 5; left: 50%; top: calc(env(safe-area-inset-top) + 64px); translate: -50% 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; width: max-content; max-width: min(520px, calc(100vw - 24px)); padding: 8px 8px 8px 14px; border: 1px solid #ffd35a; border-radius: 12px; background: rgb(12 16 22 / .9); color: #fff; pointer-events: none; font: 600 .92rem/1.35 "Be Vietnam Pro", system-ui, sans-serif; }
+#tap[hidden], #tap-chi[hidden] { display: none; }
+#tap b { color: #ffd35a; font-size: .78rem; white-space: nowrap; } #tap p { margin: 0; text-wrap: pretty; }
+#tap button { pointer-events: auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: rgb(255 255 255 / .16); color: #fff; font: inherit; font-size: .8rem; white-space: nowrap; cursor: pointer; }
+#tap-chi { position: fixed; z-index: 5; border: 3px solid #ffd35a; border-radius: 14px; pointer-events: none; animation: tap-chi 1s ease-in-out infinite alternate; }
+@keyframes tap-chi { from { box-shadow: 0 0 0 0 rgb(255 211 90 / .8); } to { box-shadow: 0 0 0 9px rgb(255 211 90 / 0); } }
+.tap-lai { display: block; width: 100%; min-height: 44px; margin-bottom: 12px; border: 1px solid #ffd35a; border-radius: 10px; background: rgb(255 211 90 / .16); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+/* Màn ngang hẹp: né nút bắn thứ hai bên trái, bản đồ nhỏ và bảng người chơi bên phải */
+@media (orientation: landscape) and (max-width: 840px) { #tap { left: calc(env(safe-area-inset-left) + 80px); translate: none; max-width: calc(100vw - 236px - env(safe-area-inset-left) - env(safe-area-inset-right)); } }
+@media (orientation: portrait) and (max-width: 600px) { #tap { top: calc(env(safe-area-inset-top) + 212px); width: calc(100vw - 24px); grid-template-columns: minmax(0, 1fr) auto; } #tap p { grid-column: 1; } #tap button { grid-column: 2; grid-row: 1 / span 2; } }
+@media (prefers-reduced-motion: reduce) { #tap-chi { animation: none; } }

@@ -19,3 +19,21 @@ test('Danh mục và các đường dẫn trò chơi hiện có khớp nhau', ()
     }
   }
 });
+
+test('Cài như app và chơi khi mất mạng: file khai báo, biểu tượng, file cất sẵn đều có thật', () => {
+  const root = new URL('./', import.meta.url), read = file => readFileSync(new URL(file,root),'utf8');
+  const app = JSON.parse(read('manifest.webmanifest'));
+  for (const icon of app.icons) assert.ok(existsSync(new URL(icon.src,root)),icon.src);
+  assert.ok(read('index.html').includes('manifest.webmanifest'));
+  for (const game of ['ban','co-chien','chien-si','loan-chien','dua-xe']) {
+    const page = read(`tro-choi/${game}/index.html`), tag = page.match(/giao-dien\/app\.js"(?: data-them="([^"]*)")?/);
+    assert.ok(tag,game);
+    for (const file of (tag[1] || '').split(' ').filter(Boolean)) assert.ok(existsSync(new URL(`tro-choi/${game}/${file}`,root)),file);
+  }
+  // Một trang mở bằng nhiều địa chỉ thì chỉ cất một bản; file có ?v= thì giữ nguyên.
+  const self = { location: 'https://a.b/tro-choi/ban/sw-coi.js', addEventListener() {} };
+  const [khoa, goc] = runInNewContext(read('sw.js') + ';[khoa, goc]', { self, URL });
+  assert.equal(goc,'https://a.b/');
+  for (const page of ['?game=vua','index.html?game=tuong&phong=1','#x']) assert.equal(khoa('https://a.b/tro-choi/ban/'+page),'https://a.b/tro-choi/ban/');
+  assert.equal(khoa('https://a.b/tro-choi/ban/ui.mjs?v=1'),'https://a.b/tro-choi/ban/ui.mjs?v=1');
+});

@@ -1812,6 +1812,45 @@ window.moSoTayCoChien?.({AGES, GOODS, UNITS, BUILDINGS, TECHS, CIVS, stats, refu
   current: () => ({civ: live ? players[me]?.civ : $('civ').value,
     stock: live&&!watching ? stock : null, done: live&&!watching ? finished() : new Set()})});
 
+// ---------- tập chơi trận đầu ----------
+if (window.TapChoi) {
+  const cua = t => [...blds.values()].filter(b => b.o === me && b.t === t), dan = () => [...units.values()].filter(u => u.o === me && u.t === 'villager');
+  const lam = t => dan().some(u => u.task === t), chonDan = () => sel.some(id => units.get(id)?.o === me && units.get(id).t === 'villager'), chonNha = t => blds.get(sel[0])?.o === me && blds.get(sel[0]).t === t;
+  // Chỗ cần chỉ: vật trên bản đồ (ra ngoài màn hình thì thôi), hoặc nút trong bảng lệnh.
+  const diem = (x, y, cao = 0) => { const [ix, iy] = iso(x, y), q = [(ix - cam.x) * cam.z + innerWidth / 2, (iy - cam.y - cao) * cam.z + innerHeight / 2]; return q[0] > 0 && q[0] < innerWidth && q[1] > ($('tap')?.getBoundingClientRect().bottom ?? 40) && q[1] < $('panel').getBoundingClientRect().top ? q : undefined; };
+  const vat = e => e && diem(e.x + (defOf(e).w || 0) / 2, e.y + (defOf(e).w || 0) / 2, units.has(e.id) ? 14 : 0);
+  // Ô trống xây được, gần nhà chính (kho gỗ thì gần rừng) và đang thấy trên màn hình.
+  const choTrong = t => {
+    const g = (t === 'pit' && ganNha('tree')) || cua('tc')[0], w = BUILDINGS[t].w; let gan = 1e9, ra;
+    for (let x = g.x - 12; x < g.x + 13; x++) for (let y = g.y - 12; y < g.y + 13; y++) {
+      const xa = Math.hypot(x - g.x, y - g.y), q = xa < gan && canPlace(t, x, y) && diem(x + w / 2, y + w / 2);
+      if (q) { gan = xa; ra = q; }
+    }
+    return ra;
+  };
+  const ganNha = t => { const n = cua('tc')[0]; return n && [...res.values()].filter(r => r.t === t).sort((a, b) => Math.hypot(a.x - n.x, a.y - n.y) - Math.hypot(b.x - n.x, b.y - n.y))[0]; };
+  const nut = t => $('buttons').children[commands().findIndex(c => c.t === t)];
+  // Tài nguyên cần chỉ đang khuất thì đưa màn hình tới đó, mỗi chỗ một lần để không giằng với người chơi.
+  let daDua; const dua = e => { if (e && !vat(e) && daDua !== e.id) { daDua = e.id; lookAt(e); } return vat(e); };
+  const chiDan = () => vat(dan().find(u => u.idle) || dan()[0]), chiHai = t => (!chonDan() ? chiDan() : dtTouch.matches && !lenhCham ? $('touch-order') : dua(ganNha(t)));
+  const chiXay = t => (placing ? choTrong(placing) : chonDan() ? nut(t) : chiDan()), chiLuyen = (nha, t) => (chonNha(nha) ? nut(t) : nha === 'tc' ? $('home-base') : vat(cua(nha)[0]));
+  const linh = () => [...units.values()].filter(u => u.o === me && u.t !== 'villager' && UNITS[u.t].atk).length + cua('barracks').reduce((n, b) => n + (b.q?.length || 0), 0);
+  TapChoi.tao({ ten: 'co-chien', dang: () => local && live && !over && !watching && stock, buoc: [
+    { cham: 'Chạm vào một người dân để chọn.', chuot: 'Bấm chuột trái vào một người dân để chọn.', xong: () => chonDan() || lam('berry'), chi: chiDan },
+    { cham: 'Bấm Ra lệnh, rồi chạm bụi quả đỏ: dân sẽ hái thức ăn.', chuot: 'Bấm chuột phải vào bụi quả đỏ: dân sẽ hái thức ăn.', xong: () => lam('berry') || lam('farm'), chi: () => chiHai('berry') },
+    { cham: 'Bấm nút Nhà chính, rồi bấm hình người dân để sinh thêm. Đông dân thì mau giàu.', xong: () => dan().length > 3 || cua('tc').some(b => b.q?.length), chi: () => chiLuyen('tc', 'villager') },
+    { cham: 'Chọn một người dân khác, bấm Ra lệnh rồi chạm vào cây để chặt gỗ.', chuot: 'Chọn một người dân khác, bấm chuột phải vào cây để chặt gỗ.', xong: () => lam('tree'), chi: () => chiHai('tree') },
+    { cham: 'Sắp hết chỗ ở. Chọn một người dân, bấm hình Nhà dân rồi chạm chỗ trống để xây.', chuot: 'Sắp hết chỗ ở. Chọn một người dân, bấm hình Nhà dân rồi bấm chỗ trống để xây.', xong: () => cua('house').length, chi: () => chiXay('house') },
+    { cham: 'Xây thêm Nhà lính cũng y như vậy. Thiếu gỗ thì cho thêm dân đi chặt cây.', xong: () => cua('barracks').length, chi: () => chiXay('barracks') },
+    { cham: 'Dân xây xong sẽ đứng không. Bấm Dân rảnh ở trên, bấm Ra lệnh rồi chạm vào cây hoặc bụi quả.', chuot: 'Dân xây xong sẽ đứng không. Bấm Dân rảnh ở trên, rồi bấm chuột phải vào cây hoặc bụi quả.', xong: () => cua('barracks').some(b => b.p === 1) && !dan().some(u => u.idle),
+      chi: () => (units.get(sel[0])?.idle && chonDan() ? chiHai('tree') : dan().some(u => u.idle) ? $('idle') : undefined) },
+    { cham: 'Chọn Nhà lính, luyện 3 lính để giữ làng.', xong: () => linh() > 2, chi: () => chiLuyen('barracks', 'clubman') },
+    { cham: 'Muốn lên đời phải có 2 loại nhà. Xây thêm Kho gỗ mỏ ở sát rừng, dân đỡ phải vác gỗ đi xa.', xong: () => ['pit', 'granary', 'dock'].some(t => cua(t).length), chi: () => chiXay('pit') },
+    { cham: 'Đủ 500 thức ăn thì chọn Nhà chính, bấm Lên đời để có nhà và lính mới. Nút còn mờ thì bấm vào để xem thiếu gì.', xong: () => stock.age || cua('tc').some(b => b.q?.includes('age')), chi: () => chiLuyen('tc', 'age') },
+    { cham: 'Bạn biết chơi rồi! Luyện thêm quân, bấm Toàn quân, bấm Ra lệnh rồi chạm vào nhà địch. Phá hết là thắng.', chuot: 'Bạn biết chơi rồi! Luyện thêm quân, bấm Toàn quân rồi bấm chuột phải vào nhà địch. Phá hết là thắng.', chi: () => $('all-army'), ...TapChoi.doc(12) },
+  ] });
+}
+
 scenery();
 requestAnimationFrame(loop);
 if (location.hash.length > 1) {
