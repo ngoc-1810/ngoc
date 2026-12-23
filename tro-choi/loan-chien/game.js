@@ -260,7 +260,8 @@
     gio = $("gio").value; thoiTiet = $("tt").value; gioTran = S.taoGio(Math.random, thoiTiet); batDau = now;
     buildMap($("ban-do").value);
     kills = 0; kkLai(); if (net) for (const q of net.peers.values()) q.ha = q.kk = q.chet = 0; wave = 0; waveT = 3; over = null; world = true; gen++; donTrung();
-    mode = $("che-do").value; chet = 0;
+    mode = $("che-do").value; chet = 0; hon = mode === "hon" ? { diem: [0, 0], het: S.HON.giay } : null;
+    if (hon) say(`Hỗn chiến: phe nào hạ đủ ${S.HON.diem} xe, máy bay trước là thắng.`);
     if (CD.man && !net) say("Sao phụ: " + CD.dichRa());
     if (mode === "co") makeFlags();
     if (mode === "giu") for (const l of ["tank", "tank_nhe", "tank_pk"]) spawn(l, 0, ...spawnPoint(l, 0));
@@ -427,7 +428,7 @@
 
   let hinted = false;
   function damage(e, n, by) {
-    if (e.dead || over !== null) return;
+    if (e.dead || over !== null || (hon && isBuilding(e.type))) return; // Hỗn chiến: công trình chỉ để giữ chỗ hồi sinh, không phá được
     if (e.type === "hq" && by) {
       const towers = ents.filter((o) => o.type === "tower" && o.team === e.team && !o.dead).length;
       n *= S.hqMult(towers, wave);
@@ -453,6 +454,7 @@
     announceKill(e.type, e.team, killer);
     if (e.at && killer === myId() && haCuoi) { kk.co = Math.min(2, kk.co + 1); haCuoi.phu = "Át chủ bài! Thêm 1 lượt không kích"; }
     if (e === me) meDown();
+    if (hon) hon.diem[1 - e.team]++;
     if (e.type === "hq") end(1 - e.team);
   }
   function announceKill(type, team, killer) {
@@ -666,7 +668,7 @@
   function nearestEnemy(e, range, ok = () => true) {
     let best = null, bd = range * range;
     for (const o of ents) {
-      if (o.dead || o.team === e.team || !ok(o)) continue;
+      if (o.dead || o.team === e.team || (hon && isBuilding(o.type)) || !ok(o)) continue;
       const d = (o.pos.x - e.pos.x) ** 2 + (o.pos.z - e.pos.z) ** 2 + (o.pos.y - e.pos.y) ** 2 * 0.3;
       if (d < bd) { bd = d; best = o; }
     }
@@ -674,6 +676,7 @@
   }
 
   // ---------- Máy điều khiển ----------
+  const honDiem = (e) => { const [x, z] = S.points()[e.id % 3]; return V(x, 0, z); }; // Hỗn chiến: quân máy chia nhau ra ba chỗ giữa bản đồ tìm địch
   function flagGoal(e) {
     if (e.flagT > now && e.flag && e.flag.own !== e.team) return e.flag;
     e.flagT = now + 8;
@@ -705,7 +708,7 @@
     const dx = t.pos.x - e.pos.x, dz = t.pos.z - e.pos.z, d = Math.hypot(dx, dz), aimAt = yawOf(dx, dz);
     // vượt địa hình: qua đèo/khúc cạn, hoặc men theo hẻm núi
     // chế độ chiếm cờ: không có địch gần thì đi chiếm điểm chưa phải của phe mình
-    const fl = t.type === "hq" && flags.length ? flagGoal(e) : null, goal = fl ? fl.pos : t.pos;
+    const fl = t.type !== "hq" ? null : hon ? { pos: honDiem(e) } : flags.length ? flagGoal(e) : null, goal = fl ? fl.pos : t.pos;
     let gx = goal.x, gz = goal.z;
     const route = S.map().route;
     if (route === "pass" && Math.sign(gx) !== Math.sign(e.pos.x) && Math.abs(e.pos.x) > 45) { gx = Math.sign(e.pos.x) * 30; gz = e.pass; }
@@ -734,7 +737,7 @@
   }
   function aiPlane(e, dt) {
     const u = U[e.type], hunter = e.type === "plane_tk" || e.type === "plane";
-    const t = (hunter && nearestEnemy(e, 600, (o) => isAir(o.type))) || nearestEnemy(e, 900, (o) => (e.type === "plane_no" ? isBuilding(o.type) : true)) || hq(1 - e.team);
+    const t = (hunter && nearestEnemy(e, 600, (o) => isAir(o.type))) || nearestEnemy(e, 900, (o) => (e.type === "plane_no" && !hon ? isBuilding(o.type) : true)) || hq(1 - e.team);
     if (!t) { steerPlane(e, V(baseX(e.team) - e.pos.x, 90 - e.pos.y, -e.pos.z).normalize(), dt, u.turn * 0.4); return movePlane(e, dt); } // hết địch thì lượn quanh nhà
     const tp = t.pos.clone().add(V(0, BODY[t.type][1], 0)), to = tp.clone().sub(e.pos), dist = to.length();
     const alt = e.pos.y - ground(e.pos.x, e.pos.z), dir = to.clone().normalize();
@@ -784,7 +787,7 @@
   function spawnWave() {
     if (mode === "giu") return spawnGiu();
     wave++;
-    if (wave === 19) say("Tổng tấn công! Sở chỉ huy hai bên chịu sát thương mạnh hơn.");
+    if (wave === 19 && !hon) say("Tổng tấn công! Sở chỉ huy hai bên chịu sát thương mạnh hơn.");
     for (const team of [0, 1]) {
       const alive = ents.filter((e) => e.team === team && !e.dead && e.ai && !isBuilding(e.type)).length;
       const enemy = !net && team !== myTeam;
@@ -975,11 +978,24 @@
         openPick(false);
         info.innerHTML = m.host ? `Phòng <b>${m.code}</b>` : `Đã vào phòng <b>${m.code}</b>. Chờ chủ phòng bắt đầu trận…`;
         if (m.host) window.Phong.moi(info, "Loạn chiến", m.code);
-        $("vao").disabled = !m.host;
+        $("vao").disabled = !m.host; vePhong();
       },
-      nhan(m) { if (mic.tin(m) || tinDoi(m)) return; if (net.host) hostReceive(m); else guestReceive(m); },
+      nhan(m) { const xong = mic.tin(m) || tinDoi(m); if (m.t !== "snap" && m.t !== "from") vePhong(); if (xong) return; if (net.host) hostReceive(m); else guestReceive(m); },
     });
   }
+  // Sảnh phòng: ai ở phe nào, nút đổi phe (chỉ khi chưa có xe trong trận).
+  function vePhong() {
+    if (!net || !mic) return;
+    const bang = mic.bang(), minh = bang.find(([i]) => i === net.id);
+    if (minh) myTeam = minh[1];
+    let o = $("phong-nguoi");
+    if (!o) { o = Object.assign(document.createElement("span"), { id: "phong-nguoi" }); $("phong-tin").append(o); }
+    o.replaceChildren(...[0, 1].map((p) => { const ds = bang.filter((x) => x[1] === p); return Object.assign(document.createElement("span"), { className: "phe" + p, textContent: `${TEAM_NAME[p]} ${ds.length}${ds.length ? ": " + ds.map(([i]) => mic.ten(i)).join(", ") : ""}` }); }));
+    const b = $("doi-phe");
+    b.hidden = !!me || !bang.length; b.className = "s-nut phe" + myTeam;
+    b.replaceChildren(`Phe ${TEAM_NAME[myTeam]}`, Object.assign(document.createElement("small"), { textContent: "Đổi phe" }));
+  }
+  $("doi-phe").onclick = () => { if (net.host) { myTeam = 1 - myTeam; mic.xep([[0, myTeam]]); vePhong(); } else netSend({ t: "phe", p: 1 - myTeam }); };
   function leaveRoom(msg) {
     alert(msg);
     location.reload();
@@ -992,9 +1008,9 @@
     if (m.t === "mat") return say(mic.ten(m.id) + " mất mạng, đang chờ vào lại");
     if (m.t === "ve") return say(mic.ten(m.id) + " đã vào lại");
     if (m.t !== "from") return;
-    const id = m.id, d = m.d || {}, peer = net.peers.get(id);
+    const id = m.id, d = m.d || {}, peer = net.peers.get(id), e = ents.find((x) => x.owner === id && !x.dead);
+    if (peer && d.t === "phe" && (d.p === 0 || d.p === 1) && !e) { peer.team = d.p; mic.xep([[id, d.p]]); return vePhong(); } // đang có xe trong trận thì không đổi phe
     if (!peer || !world) return;
-    const e = ents.find((x) => x.owner === id && !x.dead);
     if (d.t === "spawn" && !e && TYPES.includes(d.type) && !isBuilding(d.type) && over === null) {
       spawn(d.type, peer.team, ...spawnPoint(d.type, peer.team), { ai: false, owner: id, son: window.HoSo?.sonMa(d.s), tb: window.ChienDich.chuanDo("loan-chien", d.b) }).remote = true;
     } else if (d.t === "me" && e && nums(d.p, 8)) {
@@ -1017,13 +1033,14 @@
     else if (d.t === "kk" && e && nums(d.p, 2)) { // khách có đủ điểm hạ thì mới được gọi
       if (Math.floor((peer.ha || 0) / KK_MOI) > (peer.kk || 0) && Math.hypot(d.p[0] - e.pos.x, d.p[1] - e.pos.z) < 950) { peer.kk = (peer.kk || 0) + 1; thaKK(...d.p, e.team, e); }
     }
+    else if (d.t === "doi" && e) { e.ai = true; e.owner = -1; e.remote = false; } // đổi phương tiện: xe cũ thành quân máy
     else if (d.t === "crash" && e) damage(e, 99999, null);
   }
   const bangDiem = () => [[0, myTeam, kills, chet], ...[...net.peers].map(([id, q]) => [id, q.team, q.ha || 0, q.chet || 0])];
   function hostSnapshot() {
     const e = ents.map((x) => [x.id, TYPES.indexOf(x.type), x.team, +x.pos.x.toFixed(1), +x.pos.y.toFixed(1), +x.pos.z.toFixed(1), +x.yaw.toFixed(2), +x.pitch.toFixed(2), +x.roll.toFixed(2), +x.aimYaw.toFixed(2), Math.round(x.hp), x.owner,
       (x.trackT > now ? 1 : 0) | (x.jamT > now ? 2 : 0) | (x.burnT > now ? 4 : 0), x.sonMa]);
-    netSend({ t: "snap", g: gen, m: S.mapId(), c: mode, d: wave, w: [gio, thoiTiet, +gioTran.huong.toFixed(2), gioTran.toc], f: flags.map((f) => +f.prog.toFixed(2)), e, s: newShots, x: events, o: over, b: bangDiem() });
+    netSend({ t: "snap", g: gen, m: S.mapId(), c: mode, d: wave, w: [gio, thoiTiet, +gioTran.huong.toFixed(2), gioTran.toc], f: flags.map((f) => +f.prog.toFixed(2)), k: hon && [...hon.diem, Math.ceil(hon.het)], e, s: newShots, x: events, o: over, b: bangDiem() });
     window.Doi.diem(bangDiem());
     newShots = []; events = [];
   }
@@ -1036,13 +1053,14 @@
       gio = ["chieu", "dem"].includes(g0) ? g0 : "ngay"; thoiTiet = ["mua", "suong"].includes(t0) ? t0 : "quang";
       if (Number.isFinite(h0) && Number.isFinite(s0)) gioTran = { huong: h0, toc: lim(s0, 0, 20) };
       buildMap(S.MAPS[m.m] ? m.m : "dao");
-      mode = ["co", "giu"].includes(m.c) ? m.c : "can-cu";
+      mode = ["co", "giu", "hon"].includes(m.c) ? m.c : "can-cu"; hon = mode === "hon" ? { diem: [0, 0], het: S.HON.giay } : null;
       if (mode === "co") makeFlags();
       $("ket").hidden = true;
-      $("phong-tin").innerHTML = `Phòng <b>${net.code}</b> · trận đã bắt đầu, chọn phương tiện rồi vào trận.`;
+      $("phong-tin").innerHTML = `Phòng <b>${net.code}</b> · trận đã bắt đầu, chọn phương tiện rồi vào trận.`; vePhong();
       if (!playing) openPick(false);
     }
     if (Number.isInteger(m.d)) wave = m.d;
+    if (hon && nums(m.k, 3)) { hon.diem = m.k.slice(0, 2); hon.het = m.k[2]; }
     const seen = new Set();
     for (const r of m.e) {
       const [id, ti, team, x, y, z, yaw, pitch, roll, aimYaw, hp, owner, flags, sonMa] = r, type = TYPES[ti];
@@ -1055,7 +1073,7 @@
         net.ghosts.set(id, g);
         if (owner === net.id && !me) { me = g; xinLuc = 0; lookYaw = yaw; lookPitch = isAir(type) ? 0 : -0.12; }
       }
-      g.hp = hp; g.max = Math.max(g.max, hp);
+      g.owner = owner; g.hp = hp; g.max = Math.max(g.max, hp);
       if (g !== me) g.to = { pos: V(x, y, z), yaw, pitch, roll, aimYaw };
       else if (hp < (g.lastHp ?? hp) - 1) flashHurt();
       g.lastHp = hp;
@@ -1122,6 +1140,7 @@
     thoiGio();
     const host = !net || net.host;
     stepKK(dt);
+    if (host && hon && over === null) { hon.het = Math.max(0, hon.het - dt); const t = S.honThang(hon.diem, hon.het); if (t !== null) end(t); }
     if (host && over === null && mode === "giu" && wave && waveT > (wave < S.GIU_DOT ? 12 : 1) && !conDich()) { waveT = wave < S.GIU_DOT ? 12 : 1; if (wave < S.GIU_DOT) say(`Đã chặn đợt ${wave}! 12 giây nữa tới đợt kế`); }
     if (host && over === null && (waveT -= dt) <= 0) { spawnWave(); waveT = mode === "giu" ? 100 : [26, 22, 19][level]; }
     for (const e of ents) {
@@ -1287,7 +1306,7 @@
   }
 
   // ---------- Chiếm cờ ----------
-  let mode = "can-cu", flags = [];
+  let mode = "can-cu", flags = [], hon = null; // hon: tỉ số Hỗn chiến { diem: [Xanh, Đỏ], het: giây còn lại }
   const FLAG_C = [new T.Color(TEAM[0]), new T.Color(0xf2f2f2), new T.Color(TEAM[1])];
   function makeFlags() {
     flags = S.points().map(([x, z], i) => {
@@ -1331,10 +1350,11 @@
   let rangeT = 0;
   function hud(dt) {
     const bars = document.querySelectorAll("#bases i");
-    for (const team of [0, 1]) { const h = hq(team); bars[team].style.width = (h ? (h.hp / h.max) * 100 : 0) + "%"; }
+    for (const team of [0, 1]) { const h = hq(team); bars[+(team !== myTeam)].style.width = (hon ? Math.min(1, hon.diem[team] / S.HON.diem) : h ? h.hp / h.max : 0) * 100 + "%"; }
     const giu = mode === "giu"; // không có căn cứ địch: thanh bên phải đếm đợt
-    $("bar-dich").textContent = giu ? `Đợt ${Math.min(wave, S.GIU_DOT)}/${S.GIU_DOT} · Còn ${conDich()} địch` : "Căn cứ địch";
-    if (giu) bars[1].style.width = (Math.min(wave, S.GIU_DOT) / S.GIU_DOT) * 100 + "%";
+    $("bar-ta").textContent = hon ? `Phe ta · ${hon.diem[myTeam]}/${S.HON.diem}` : giu && myTeam ? `Đợt ${Math.min(wave, S.GIU_DOT)}/${S.GIU_DOT}` : "Căn cứ ta";
+    $("bar-dich").textContent = hon ? `Phe địch · ${hon.diem[1 - myTeam]}/${S.HON.diem}` : giu && myTeam ? "Căn cứ địch" : giu ? `Đợt ${Math.min(wave, S.GIU_DOT)}/${S.GIU_DOT} · Còn ${conDich()} địch` : "Căn cứ địch";
+    if (giu) bars[+!myTeam].style.width = (Math.min(wave, S.GIU_DOT) / S.GIU_DOT) * 100 + "%";
     if (me && !me.dead) {
       const u = me.u;
       $("me-hp").style.width = Math.max(0, (me.hp / me.max) * 100) + "%";
@@ -1357,7 +1377,8 @@
       }
     }
     $("dem").textContent = "Hạ " + kills;
-    $("co").hidden = !flags.length;
+    $("co").hidden = !flags.length && !hon;
+    if (hon) $("co").innerHTML = `<b class="gio">${hon.het > 0 ? phutGiay(hon.het) : "Ai hạ trước thắng"}</b>`;
     if (flags.length) $("co").innerHTML = flags.map((f) => `<b class="${["xanh", "trung", "do"][f.own + 1]}">${f.name}</b>`).join("");
     if (zoomed && me && !isAir(me.type) && (rangeT -= dt) <= 0) { rangeT = 0.15; $("ngam-cu").textContent = Math.round(aimPoint().distanceTo(me.pos)) + " m"; }
     if ((mapT -= dt) > 0) return;
@@ -1569,7 +1590,8 @@
     $("bo").textContent = net ? "Rời phòng" : "Bỏ trận, chọn lại";
     $("vao").textContent = dead ? "Hồi sinh" : me ? "Tiếp tục" : world ? "Vào trận" : net?.host ? "Bắt đầu trận" : net ? "Vào trận" : "Vào trận";
     doiThe((tab === "ban-do" && (world || guest)) || (tab === "chien-dich" && (world || net)) ? U[pick].loai : tab);
-    $("s-noi").textContent = dead ? "Bị hạ! Chọn phương tiện" : guest && !world ? "Chờ chủ phòng chọn bản đồ" : `${CD.man ? `Màn ${CD.man.so}: ${CD.man.ten}` : S.MAPS[world ? S.mapId() : $("ban-do").value].ten} · ${{ co: "Chiếm cờ", giu: "Giữ căn cứ" }[world ? mode : $("che-do").value] || "Phá căn cứ"}`;
+    $("s-noi").textContent = dead ? "Bị hạ! Chọn phương tiện" : guest && !world ? "Chờ chủ phòng chọn bản đồ" : `${CD.man ? `Màn ${CD.man.so}: ${CD.man.ten}` : S.MAPS[world ? S.mapId() : $("ban-do").value].ten} · ${{ co: "Chiếm cờ", giu: "Phòng thủ", hon: "Hỗn chiến" }[world ? mode : $("che-do").value] || "Tấn công"}`;
+    vePhong();
     if (dead) {
       const tick = () => {
         const left = Math.ceil(respawnAt - performance.now() / 1000);
@@ -1588,7 +1610,7 @@
     if (!world) { if (net && !net.host) return; level = Number($("kho").value); setup(); }
     if (!me || me.dead || me.type !== pick) {
       if (me && !me.dead) { // đổi phương tiện khi tạm dừng: xe cũ thành quân máy (khách thì bỏ xe cũ)
-        if (!net || net.host) { me.ai = true; me.owner = -1; } else netSend({ t: "crash" });
+        if (!net || net.host) { me.ai = true; me.owner = -1; } else netSend({ t: "doi" });
         me = null;
       }
       if (net && !net.host) xinXe();
@@ -1628,7 +1650,7 @@
     setTimeout(() => {
       $("ket").classList.toggle("thua", !win);
       $("ket-ten").textContent = win ? "Chiến thắng!" : "Thất bại";
-      $("ket-mo").textContent = (mode === "giu" ? (winner ? `Căn cứ Phe Xanh thất thủ ở đợt ${wave}.` : `Phe Xanh giữ vững căn cứ qua cả ${S.GIU_DOT} đợt.`) : win ? "Sở chỉ huy địch đã bị phá." : "Sở chỉ huy của ta đã bị phá.") + ` Bạn hạ ${kills} mục tiêu${bans ? `, bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : ""}. Thời gian ${phutGiay(now - batDau)}.` + (moi ? " Kỷ lục mới!" : "");
+      $("ket-mo").textContent = (hon ? `Phe ta ${hon.diem[myTeam]} – ${hon.diem[1 - myTeam]} phe địch.` : mode === "giu" ? (winner ? `Căn cứ Phe Xanh thất thủ ở đợt ${wave}.` : `Phe Xanh giữ vững căn cứ qua cả ${S.GIU_DOT} đợt.`) : win ? "Sở chỉ huy địch đã bị phá." : "Sở chỉ huy của ta đã bị phá.") + ` Bạn hạ ${kills} mục tiêu${bans ? `, bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : ""}. Thời gian ${phutGiay(now - batDau)}.` + (moi ? " Kỷ lục mới!" : "");
       $("lai").hidden = !!net && !net.host;
       if (net && !net.host) $("ket-mo").textContent += " Chờ chủ phòng mở trận mới…";
       $("ket").hidden = false;
@@ -1671,7 +1693,7 @@
   openPick(false);
 
   // Cho kiểm thử tự động đọc trạng thái.
-  window.loanChien = { cu, S, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, batSua, batKhoi, goiKK, get kk() { return kk; }, get kks() { return kks; }, kill, damage, tieu, get mans() { return mans; }, get rois() { return rois; }, get wrecks() { return wrecks; }, get gio() { return gioNow; }, set gioTran(v) { gioTran = v; }, get trungs() { return trungs; }, get shots() { return shots; }, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };
+  window.loanChien = { get hon() { return hon; }, get phe() { return myTeam; }, cu, S, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, batSua, batKhoi, goiKK, get kk() { return kk; }, get kks() { return kks; }, kill, damage, tieu, get mans() { return mans; }, get rois() { return rois; }, get wrecks() { return wrecks; }, get gio() { return gioNow; }, set gioTran(v) { gioTran = v; }, get trungs() { return trungs; }, get shots() { return shots; }, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };
   last = performance.now();
   requestAnimationFrame(frame);
 })();

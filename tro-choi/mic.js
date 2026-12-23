@@ -5,15 +5,17 @@
   // Loạn chiến, Chiến sĩ: khách không gửi thẳng cho nhau được nên chủ phòng chuyển hộ, và chỉ chuyển giữa người cùng phe.
   // Trả về hàm nhận mọi tin của phòng, trả true nếu tin đó là của mic.
   function quaChu({ id, host, doi, gui, ds, nhan, ten = "" }) {
+    let bang = []; // khách giữ: danh sách phe chủ phòng gửi lần cuối
     const phe = new Map([[0, doi]]), tenDs = new Map([[0, ten]]); // chủ phòng giữ: người chơi → phe, tên; tên gửi cho mọi người cùng thấy
     const chia = () => { gui({ t: "mic-ds", ds: [...phe].map(([i, p]) => [i, p, tenDs.get(i)]) }); ds([...phe].filter(([i, p]) => i !== 0 && p === doi).map(([i]) => i)); };
     return {
-      xep(bang) { for (const [i, p] of bang) if (phe.has(i)) phe.set(i, p); doi = phe.get(0); chia(); }, // chủ phòng chia lại phe
+      bang: () => (host ? [...phe] : bang).map(([i, p]) => [i, p]), // ai đang ở phe nào
+      xep(moi) { for (const [i, p] of moi) if (phe.has(i)) phe.set(i, p); doi = phe.get(0); chia(); }, // chủ phòng chia lại phe
       ten: (i) => tenDs.get(i) || (i === 0 ? "Chủ phòng" : `Người chơi ${i}`),
       gui: (to, d) => gui(host ? { t: "mic", to, tu: 0, d } : { t: "mic", to, d }),
       tin(m) {
         if (!host) {
-          if (m.t === "mic-ds" && Array.isArray(m.ds)) { for (const [i, , t] of m.ds) tenDs.set(i, String(t || "")); const minh = m.ds.find(([i]) => i === id)?.[1]; ds(m.ds.filter(([i, p]) => i !== id && p === minh).map(([i]) => i)); return true; }
+          if (m.t === "mic-ds" && Array.isArray(m.ds)) { bang = m.ds; for (const [i, , t] of m.ds) tenDs.set(i, String(t || "")); const minh = m.ds.find(([i]) => i === id)?.[1]; ds(m.ds.filter(([i, p]) => i !== id && p === minh).map(([i]) => i)); return true; }
           if (m.t === "mic") { nhan(m.tu, m.d); return true; }
           return false;
         }

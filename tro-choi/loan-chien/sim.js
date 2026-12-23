@@ -165,6 +165,7 @@
 
   // Chế độ Giữ căn cứ: danh sách địch của từng đợt, càng về sau càng đông và nặng; đợt chẵn từ đợt 4 có xe át chủ bài đứng đầu.
   const GIU_DOT = 8;
+  const HON = { diem: 30, giay: 600 }; // Hỗn chiến: phe hạ đủ trước là thắng; hết giờ thì phe hơn điểm thắng, hoà thì ai hạ trước
   function dotGiu(dot, kho, ngau) {
     const xe = ["tank_nhe", "tank_tg", "tank", "tank", "arty_tl", "tank_td", "tank_nang"], bay = ["heli", "plane", "plane_ck", "plane_no"], ds = [];
     const n = 2 + Math.floor(dot * 0.6) + kho, mo = Math.min(xe.length, 2 + dot); // mo: số loại xe đã mở
@@ -181,7 +182,10 @@
     return true;
   }
 
-  const api = { GIU_DOT, dotGiu, taoGio, gioLuc, chiuGio, nhin, sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
+  // Phe thắng của Hỗn chiến, null là chưa ngã ngũ.
+  const honThang = ([x, d], het) => (x !== d && (Math.max(x, d) >= HON.diem || het <= 0) ? (x > d ? 0 : 1) : null);
+
+  const api = { HON, honThang, GIU_DOT, dotGiu, taoGio, gioLuc, chiuGio, nhin, sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LoanChienSim = api;
 })(typeof self !== "undefined" ? self : this);

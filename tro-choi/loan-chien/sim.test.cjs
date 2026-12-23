@@ -109,3 +109,12 @@ test("Loạn chiến: Giữ căn cứ, đợt sau đông hơn, đợt đầu ch�
     for (let i = 0; i < 50; i++) assert.ok(!S.dotGiu(1, 0, ngau).some((t) => t === "tank_nang" || S.PLANES.includes(t)));
   }
 });
+
+test("Loạn chiến: Hỗn chiến, phe đủ điểm trước thắng, hết giờ thì hơn điểm thắng, hoà thì đánh tiếp", () => {
+  const D = S.HON.diem;
+  assert.equal(S.honThang([D - 1, 3], 100), null);
+  assert.equal(S.honThang([D, 3], 100), 0);
+  assert.equal(S.honThang([3, D], 100), 1);
+  assert.equal(S.honThang([5, 9], 0), 1);
+  assert.equal(S.honThang([9, 9], 0), null);
+});

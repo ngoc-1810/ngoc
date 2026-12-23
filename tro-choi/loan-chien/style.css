@@ -58,6 +58,7 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 #ngam-cu { position: absolute; left: calc(50% + 24px); top: calc(50% + 24px); padding: 2px 10px; border-radius: 6px; background: rgb(0 0 0 / .55); color: #9dff7a; font: 700 .95rem ui-monospace, monospace; }
 #co { position: absolute; top: max(40px, calc(env(safe-area-inset-top) + 34px)); left: 50%; translate: -50% 0; display: flex; gap: 8px; }
 #co b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: rgb(0 0 0 / .45); font-size: .9rem; }
+#co .gio { width: auto; min-width: 58px; padding: 0 12px; border-radius: 99px; border-width: 1px; font-variant-numeric: tabular-nums; }
 #co .xanh { background: #2f78d6; } #co .do { background: #cf3b31; }
 /* điện thoại nằm ngang: ô máu nhỏ lại, khỏi đè lên ống ngắm */
 #me { width: 260px; padding: 6px 12px; gap: 4px; font-size: .85rem; grid-template-columns: 1fr auto; text-align: left; } #me > :nth-child(n+3) { grid-column: 1 / -1; }
