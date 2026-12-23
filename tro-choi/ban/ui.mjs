@@ -28,7 +28,7 @@ import { cd, nhip, dungCaiDat } from "./tuy-chinh.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 import { bestMove, deepKinds } from "./ai-co.mjs";
-import { engineMove, xqSq } from "./engine.mjs";
+import { engineMove, napSan, VO_DOI, xqSq } from "./engine.mjs";
 import { cham } from "./phan-tich.mjs";
 import { THE, banTuong } from "./co-the.mjs";
 const $ = (id) => document.getElementById(id);
@@ -60,7 +60,7 @@ const OPT_TEXT = {
   gio: ["Đồng hồ (phút mỗi bên)", "Không"], // các mức còn lại hiện đúng số phút
 };
 const MO_TA = {
-  vua: "Chiếu hết vua đối thủ. Máy đấu được từ Elo 600 tới 2200.",
+  vua: "Chiếu hết vua đối thủ. Máy đấu từ Elo 600 tới Vô đối: bộ não Stockfish chạy hết sức.",
   tuong: "Xe, pháo, mã qua sông vây tướng. Chữ Hán hoặc chữ Việt tuỳ chọn.",
   up: "Quân nào cũng úp mặt, lật ra mới biết là gì. Sĩ, tượng được qua sông.",
   bai: "Mười ba lá trên tay, ai hết bài trước thì thắng.",
@@ -90,6 +90,7 @@ for (const [k, vals] of Object.entries(OPTIONS[kind] || {})) {
   optBox.append(muc);
 }
 const chosenOpt = () => Object.fromEntries([...optBox.querySelectorAll("select[data-opt]")].map((x) => [x.dataset.opt, x.value]));
+if (!deepKinds.has(kind)) $("elo").lastElementChild.remove(); // mức Vô đối cần bộ não Stockfish, chỉ có cho cờ vua, cờ tướng
 $("o-elo").hidden = !isElo;
 $("o-difficulty").hidden = isElo;
 // Ai đi trước khi đấu máy (trò hai người).
@@ -101,8 +102,9 @@ const benMinh = (truoc) => (canMulti ? 0 : { may: 1, luot: truoc == null ? 0 : 1
 for (const sel of optBox.querySelectorAll("select")) Sanh.nut(sel);
 optBox.classList.toggle("nhieu", optBox.querySelectorAll(".s-muc:not([hidden])").length > 3);
 const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
+const voDoi = () => isElo && !ws && !the && botLevel() >= VO_DOI; // mức cao nhất: không đi lại, không gợi ý, không AI VIP chỉ nước
 // Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
-const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [1500, 12] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 12] }, ngua: { hard: [60], super: [400] } };
+const NGHI = { vua: { 1400: [300, 1], 1800: [600, 4], 2200: [1200, 6], 3000: [3500, 30] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [1500, 12] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 12] }, ngua: { hard: [60], super: [400] } };
 NGHI.tuong = NGHI.vua;
 NGHI.sam = NGHI.bai;
 $("rules").textContent = $("hd-luat").textContent =
@@ -577,7 +579,7 @@ function render(code) {
   $("ket-qua").hidden = true;
   $("exit").setAttribute("aria-label", ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu");
   $("cam-nut").hidden = !ws || !ready;
-  $("mode").textContent = the ? `Cờ thế ${the.i + 1} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (isElo && !ws ? " · Elo " + $("elo").value : "");
+  $("mode").textContent = the ? `Cờ thế ${the.i + 1} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (isElo && !ws ? (voDoi() ? " · Vô đối" : " · Elo " + $("elo").value) : "");
   const luot = !ready
     ? `Chờ đủ người (${ghe.length}/${s.count || 2})`
     : s.win === (s.count || 2)
@@ -616,7 +618,7 @@ function render(code) {
   const ms = veBan();
   cho(ms);
   // AI VIP: tới lượt bạn thì tự tìm nước rất sâu và sáng ô đi, ô đến.
-  if (vip && !the && deepKinds.has(kind) && mine() && list.length) {
+  if (vip && !the && !voDoi() && deepKinds.has(kind) && mine() && list.length) {
     if (hint) $("note").textContent = "👑 AI VIP chỉ: " + hint.text;
     else {
       $("note").textContent = "👑 AI VIP đang tính nước…";
@@ -631,7 +633,7 @@ function render(code) {
     }
   }
   // Đi lại (chơi với máy): nhớ thế cờ mỗi lần tới lượt bạn, bấm thì quay về lượt trước của bạn.
-  if (!ws && !canMulti && !Number(s.opt?.gio)) {
+  if (!ws && !canMulti && !Number(s.opt?.gio) && !voDoi()) {
     const now = JSON.stringify(s);
     if (mine() && history.at(-1) !== now) history.push(now);
     if (history.length > (mine() ? 1 : 0) && (mine() || s.win !== null))
@@ -644,7 +646,7 @@ function render(code) {
         render();
       }, "phu");
   }
-  if (!ws && GOI_Y.has(kind) && mine() && !hint) button(actions, "💡 Gợi ý", goiY, "phu");
+  if (!ws && GOI_Y.has(kind) && mine() && !hint && !voDoi()) button(actions, "💡 Gợi ý", goiY, "phu");
   // Xin đi lại khi online: bên kia đồng ý thì máy chủ lùi về trước nước của bạn.
   if (ws && ready && isElo && s.win === null) {
     const say = (undo) => gui({ undo });
@@ -661,6 +663,7 @@ function render(code) {
     ketQua(ms, luot);
   }
   feedback(ms);
+  if (!ws && !the && deepKinds.has(kind) && botLevel() >= 1400) napSan(kind); // tải trong lúc bạn đang nghĩ
   // cá ngựa không có nước nào thì tự chuyển lượt, phỏm không ăn được thì tự bốc, khỏi bắt bấm
   if (mine() && list.length === 1 && ((kind === "ngua" && list[0][0] === "pass") || list[0][0] === "boc")) {
     const state = s, ply = s.ply;
@@ -669,14 +672,21 @@ function render(code) {
   if (hetNuoc) button(actions, "Thử lại", () => moThe(the.i), "primary");
   else if (s.win === null && !ws && !mine())
     timer = setTimeout(async () => {
-      // máy mức cao: tìm nước sâu như tuyển thủ, giới hạn độ sâu để AI VIP (tính hết 4 giây) luôn nhìn xa hơn
-      const state = s, ply = s.ply, [ms, depth] = the ? [4000, 2 * conNuoc() + 1] : NGHI[kind]?.[botLevel()] || [0];
-      const r = ms ? await think(list, ms, depth) : null;
+      const state = s, ply = s.ply, [lau, depth] = the ? [4000, 2 * conNuoc() + 1] : NGHI[kind]?.[botLevel()] || [0];
+      const ms = Math.min(lau, s.clock ? Math.max(60, s.clock[s.turn] / 25) : lau); // có đồng hồ thì chia đều giờ, đừng để thua vì hết giờ
+      // Cờ vua, cờ tướng từ Elo 1400: bộ não thật (Stockfish), chỉnh đúng sức theo Elo. Trình duyệt không chạy được thì dùng máy tính nước của web.
+      const r = !ms ? null : !the && deepKinds.has(kind) ? await naoNghi(ms, depth) : await think(list, ms, depth);
       if (s !== state || s.ply !== ply || s.win !== null) return;
       if (the && r && r.score > -1e6 + 2 * conNuoc() + 1 && (r.depth >= depth || r.score < -9e5)) the.sai = true; // tìm đủ sâu mà không bị chiếu bí kịp số nước còn lại
       play(s, list[r ? r.index : bot(list, botLevel())]);
       render();
     }, Math.max(550, ms + 300));
+}
+async function naoNghi(ms, depth) {
+  const state = s, ds = list;
+  napSan(kind).then(() => clearTimeout(cham));
+  const cham = setTimeout(() => { if (s === state && !mine()) $("note").textContent = "Máy đang tải bộ não, chỉ lâu ở lần đầu…"; }, 1500);
+  return engineMove(JSON.parse(JSON.stringify(s)), ds, ms, botLevel()).catch(() => think(ds, ms, depth, state)).finally(() => clearTimeout(cham));
 }
 function choiLai() {
   if (the) return moThe(s.win === me ? theSau() : the.i);

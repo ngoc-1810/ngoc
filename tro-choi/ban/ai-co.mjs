@@ -1,7 +1,7 @@
-// AI tìm nước sâu cho cờ vua và cờ tướng: alpha-beta, đào sâu dần trong giới hạn thời gian,
+// AI tìm nước sâu cho cờ vua (cờ tướng ở co-tuong.mjs): alpha-beta, đào sâu dần trong giới hạn thời gian,
 // sắp nước ăn quân trước (MVV-LVA), ở lá tìm tiếp các nước ăn quân (quiescence) để khỏi đánh giá sai giữa lúc đổi quân.
 import { Chess } from "./chess.mjs";
-import { pseudo, xuLap } from "./rules.mjs";
+import { timCoTuong } from "./co-tuong.mjs";
 import { nghiTro } from "./ai-tro.mjs";
 
 const MATE = 1e6;
@@ -124,99 +124,11 @@ function searchChess(fen, ms, seen = [], maxDepth = 30) {
   return result;
 }
 
-// ---------- Cờ tướng (bàn 9×10, đỏ dương ở dưới; 1 xe, 2 mã, 3 tượng, 4 sĩ, 5 tướng, 6 pháo, 7 tốt, 8 tốt liệt) ----------
-const XV = [0, 900, 400, 200, 200, 0, 450, 100, 0];
-function evalXiangqi(b, side) {
-  let v = 0;
-  for (let i = 0; i < 90; i++) {
-    const t = b[i];
-    if (!t) continue;
-    const p = Math.abs(t), red = t > 0, x = i % 9, y = (i / 9) | 0;
-    let s = XV[p];
-    if (p === 7) {
-      const crossed = red ? y <= 4 : y >= 5, deep = red ? 4 - y : y - 5;
-      if (crossed) s += 80 + deep * 15 - Math.abs(x - 4) * 8;
-    } else if (p === 2 || p === 6) s += 12 - Math.abs(x - 4) * 3;
-    else if (p === 1) s += red ? (y <= 4 ? 30 : 0) : (y >= 5 ? 30 : 0);
-    v += red ? s : -s;
-  }
-  return side === 1 ? v : -v;
-}
-const orderX = (b, ms) => ms.sort((m, n) => (n[2] ? n[2] * 10 - XV[Math.abs(b[n[0]])] / 100 : 0) - (m[2] ? m[2] * 10 - XV[Math.abs(b[m[0]])] / 100 : 0));
-function make(b, [i, j]) {
-  const c = b.slice();
-  c[j] = c[i];
-  c[i] = 0;
-  return c;
-}
-function searchXiangqi(s, ms, maxDepth = 30) {
-  const board = s.board, side = s.turn ? -1 : 1, past = new Set(s.seen);
-  const end = Date.now() + ms;
-  let nodes = 0;
-  const tick = () => { if (++nodes % 1024 === 0 && Date.now() > end) throw new Timeout(); };
-  // Nước giả hợp lệ + bắt tướng: ăn được tướng địch nghĩa là nước trước đó phạm luật.
-  function quiesce(b, side, alpha, beta, depth) {
-    tick();
-    const ms = pseudo(b, side, false);
-    if (ms.some(([, j]) => b[j] === -5 * side)) return MATE;
-    const stand = evalXiangqi(b, side);
-    if (stand >= beta || depth <= 0) return stand;
-    if (stand > alpha) alpha = stand;
-    for (const m of orderX(b, ms.filter(([, j]) => b[j]))) {
-      const v = -quiesce(make(b, m), -side, -beta, -alpha, depth - 1);
-      if (v >= beta) return v;
-      if (v > alpha) alpha = v;
-    }
-    return alpha;
-  }
-  function negamax(b, side, depth, alpha, beta, ply) {
-    tick();
-    if (past.size && past.has(b.join() + side)) return 0; // lặp thế cờ: coi như hoà
-    const ms = pseudo(b, side, false);
-    if (ms.some(([, j]) => b[j] === -5 * side)) return MATE - ply;
-    if (depth <= 0) return quiesce(b, side, alpha, beta, 5);
-    let best = -MATE;
-    for (const m of orderX(b, ms)) {
-      const v = -negamax(make(b, m), -side, depth - 1, -beta, -alpha, ply + 1);
-      if (v > best) best = v;
-      if (v > alpha) alpha = v;
-      if (alpha >= beta) break;
-    }
-    return best; // không nước nào cứu được tướng: thua (cờ tướng hết nước cũng là thua)
-  }
-  // Gốc: chỉ xét nước hợp lệ thật (không để tướng bị ăn ngay).
-  let root = orderX(board, pseudo(board, side, false).filter((m) => {
-    const b = make(board, m);
-    return !pseudo(b, -side, false).some(([, j]) => b[j] === 5 * side);
-  }));
-  const xu = new Map(root.map((m) => [m, xuLap(s, m)])); // nước làm ván dừng vì lặp thế
-  let result = null;
-  for (let depth = 1; depth <= maxDepth && root.length; depth++) {
-    try {
-      let alpha = -Infinity, bestMove = null;
-      const scored = [];
-      for (const m of root) {
-        const w = xu.get(m);
-        const v = w !== null ? (w === 2 ? 0 : w === s.turn ? MATE - 1 : 1 - MATE) : -negamax(make(board, m), -side, depth - 1, -Infinity, -alpha, 1);
-        scored.push([v, m]);
-        if (v > alpha) { alpha = v; bestMove = m; }
-      }
-      root = scored.sort((a, b) => b[0] - a[0]).map((x) => x[1]);
-      result = { from: bestMove[0], to: bestMove[1], score: alpha, depth };
-      if (Math.abs(alpha) > MATE - 100) break;
-    } catch (e) {
-      if (!(e instanceof Timeout)) throw e;
-      break;
-    }
-  }
-  return result;
-}
-
 // Trả về { index trong danh sách moves(s), score (điểm, dương là lợi cho bên đang đi), depth } hoặc null.
 export function bestMove(s, list, ms = 1000, maxDepth = 30) {
   let r = null;
   if (s.kind === "vua") r = searchChess(s.fen, ms, s.seen, maxDepth);
-  else if (s.kind === "tuong") r = searchXiangqi(s, ms, maxDepth);
+  else if (s.kind === "tuong") r = timCoTuong(s, ms, maxDepth);
   if (!r) return nghiTro(s, list, ms, maxDepth);
   const index = list.findIndex((m) => m[0] === r.from && m[1] === r.to && (s.kind !== "vua" || (m[3] || undefined) === r.promotion));
   return index < 0 ? null : { index, score: r.score, depth: r.depth };

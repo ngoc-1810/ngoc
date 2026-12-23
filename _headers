@@ -1,0 +1,4 @@
+# Cloudflare đọc tệp này. Bàn chơi cần hai dòng dưới để bộ não cờ tướng (đa luồng) chạy được, kể cả nơi không cho cài service worker.
+/tro-choi/ban/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp

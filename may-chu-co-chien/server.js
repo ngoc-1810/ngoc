@@ -20,7 +20,7 @@ export const server = http.createServer(async (req, res) => {
     'ban/ngua.mjs', 'ban/ngua-ui.mjs', 'ban/ngua.css', 'ban/jungle.css', 'ban/jungle-pieces.mjs',
     'ban/property-board.mjs', 'ban/ti-phu.mjs', 'ban/hieu-ung.mjs', 'ban/tien-len.mjs', 'ban/sam.mjs', 'ban/phom.mjs', 'ban/ai-co.mjs', 'ban/ai-worker.mjs', 'ban/ai-tro.mjs', 'ban/nha-dat.mjs', 'ban/phan-tich.mjs', 'ban/co-the.mjs', 'ban/co-up.mjs', 'ban/engine.mjs', 'ban/sw-coi.js',
     'ban/engine/stockfish/stockfish-19-lite-single.js', 'ban/engine/stockfish/stockfish-19-lite-single.wasm',
-    'ban/engine/fairy/stockfish.js', 'ban/engine/fairy/stockfish.wasm', 'ban/engine/fairy/stockfish.worker.js', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs', 'ban/caro.mjs', 'ban/o-an-quan.mjs',
+    'ban/engine/fairy/stockfish.js', 'ban/engine/fairy/stockfish.wasm', 'ban/engine/fairy/stockfish.worker.js', 'ban/engine/fairy/xiangqi-c07e94a5c7cb.nnue.gz', 'ban/co-tuong.mjs', 'ban/co-tuong-hoc.mjs', 'ban/bai-ban.css', 'ban/bai-mat-la.mjs', 'ban/caro.mjs', 'ban/o-an-quan.mjs',
   ].includes(name)) {
     const path = name === 'ban/' ? 'ban/index.html' : name;
     try {

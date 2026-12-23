@@ -1,11 +1,13 @@
 # Trạng thái
 
-23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `90b4ba7`. `npm test` đạt hết.
+23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất xem `git log`. `npm test` đạt hết.
 
 # Đã xong
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cờ vua, cờ tướng: máy từ Elo 1400 dùng bộ não thật (Stockfish 19, Fairy-Stockfish + mạng nơ-ron 5 MB), chỉnh sức theo Elo; thêm mức Vô đối (không đi lại, không gợi ý). Trước đó "Elo 2200" chỉ nhìn 3 nước nên bị người thường thắng | commit có tệp `tro-choi/ban/co-tuong.mjs` | `tro-choi/ban/engine.mjs`, `co-tuong.mjs` (máy JS dự phòng), `engine.test.mjs`. Vô đối thắng máy 2200 cũ 6–0 (cờ tướng), 3–0 (cờ vua) |
+| Trò mới Linh Thú Phiêu Lưu; mọi đồ miễn phí, không cần cấp; thách bạn bằng link ở Loạn chiến, Chiến sĩ | `85cf2ab` | `tro-choi/linh-thu/`, `tro-choi/thach.js`, `tro-choi/nhap-vai.js` |
 | Tập chơi từng bước ngay trong trận đầu với máy: Cổ Chiến 11 bước, Chiến sĩ 6, Loạn chiến 5; tập lại bằng nút trong Cách chơi | `90b4ba7` | `tro-choi/tap-choi.js`, `tro-choi/tap-choi.test.cjs`, đoạn `TapChoi.tao` trong `client.js` và `game.js` |
 | Cài web như app; trò đã mở một lần thì mất mạng vẫn chơi được; iPhone chơi toàn màn hình từ biểu tượng | `90b4ba7` | `sw.js`, `manifest.webmanifest`, `giao-dien/app.js`, `catalogue.test.mjs` |
 | Mở web là đánh thức máy chủ phòng, đỡ chờ khoảng 1 phút lúc vào phòng | `90b4ba7` | `tro-choi/may-chu-phong.js` |
@@ -66,6 +68,9 @@ Sửa code
 - Cờ úp: `s.that` là mặt thật của quân úp. Máy không được đọc nó, máy chủ phải gửi bàn qua `giauUp`. Không có xin đi lại online vì sẽ lộ quân.
 - Sảnh trên màn cao 360 px rất chật. Thêm nút hay dòng chữ là phải soát chồng chỗ ở 640×360, 740×360 và 844×390.
 - Khách bị hạ trong Chiến sĩ: xét `a.song`, đừng xét `a.hp > 0`, vì chủ phòng đã trừ máu trước.
+
+- `tro-choi/ban/co-tuong-hoc.mjs` là bảng điểm quân học từ mạng nơ-ron, đừng sửa tay. Cờ thế gọi máy với độ sâu giới hạn (dưới 30) thì máy không được tìm tắt, nếu không chấm sai lời giải.
+- Bộ não cờ tướng cần trang cross-origin isolated (`sw.js` và `_headers`). Không có thì tự lùi về máy JS.
 
 Thử bằng trình duyệt
 - Mở trình duyệt với `serviceWorkers: 'block'`, trừ khi đang thử phần mất mạng.
