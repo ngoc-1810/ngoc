@@ -6,7 +6,8 @@
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
-| Caro: bộ não mới (bảng thế, bảng nhớ, chuỗi tứ), Cờ thú: tìm nước nhanh hơn, nhìn sâu gần gấp đôi; Caro, Cờ thú, Ô ăn quan có thêm mức Vô đối | commit có tệp `tro-choi/ban/caro-ai.mjs` | `tro-choi/ban/ai-tro.test.mjs`. Caro mới thắng cũ 14–2, Cờ thú 16–2 (cùng thời gian nghĩ) |
+| Đua xe: thách bạn bằng link, bạn chạy bên cạnh xe ma của mình (cùng đường, cùng trời) | commit có `goiMa` trong `tro-choi/dua-xe/xe-ma.js` | `tro-choi/thach.test.cjs`, `THACH` trong `tro-choi/dua-xe/su-nghiep.js` |
+| Caro: bộ não mới (bảng thế, bảng nhớ, chuỗi tứ), Cờ thú: tìm nước nhanh hơn, nhìn sâu gần gấp đôi; Caro, Cờ thú, Ô ăn quan có thêm mức Vô đối | `41b7f2d` | `tro-choi/ban/ai-tro.test.mjs`. Caro mới thắng cũ 14–2, Cờ thú 16–2 (cùng thời gian nghĩ) |
 | Trò mới Đông Tây Kỳ Hiệp (đánh theo lượt 3D, đội 5 người): 9 phái, 54 chiêu, 18 món đồ, 9 vùng, truyện 34 bước, 10 phụ bản ba mức, Tháp, Hầm Mộ, tỷ thí; chơi chung phụ bản và tỷ thí trong phòng | `46eb890` | `tro-choi/ky-hiep/ky-hiep.test.cjs`. Phụ bản Thường 12/12, Ác mộng 4–12/12; 9 phái thắng 44–54% |
 | Trò mới Pháo Mây (bắn súng toạ độ theo lượt): 18 súng, 12 món đồ, 9 bản đồ khoét được, 8 chặng đánh trùm, 4 mức máy, phòng 8 người | `aa6a189` | `tro-choi/phao-may/phao-may.test.cjs`. Máy Khó thắng Dễ 16–2, Ác mộng thắng Vừa 18–0 |
 | Cờ vua, cờ tướng: máy từ Elo 1400 dùng bộ não thật (Stockfish 19, Fairy-Stockfish + mạng nơ-ron 5 MB), chỉnh sức theo Elo; thêm mức Vô đối (không đi lại, không gợi ý). Trước đó "Elo 2200" chỉ nhìn 3 nước nên bị người thường thắng | `5e57aad` | `tro-choi/ban/engine.mjs`, `co-tuong.mjs` (máy JS dự phòng), `engine.test.mjs`. Vô đối thắng máy 2200 cũ 6–0 (cờ tướng), 3–0 (cờ vua) |

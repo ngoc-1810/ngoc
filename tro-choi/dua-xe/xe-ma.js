@@ -7,9 +7,11 @@ function docMa() {
 }
 function boMa() { if (XE_MA.xe) boTay(XE_MA.xe); XE_MA.xe = null; }
 function dungMa(online) { // gọi lúc xếp hàng xuất phát
-  boMa(); XE_MA.ghi = []; XE_MA.ma = online || !pho.lo.length ? null : docMa();
+  const thach = !online && pho.lo.length && THACH.dangLam() ? moMa(THACH.loi) : null; // đang nhận lời thách thì chạy cùng xe ma của bạn mình
+  boMa(); XE_MA.ghi = []; XE_MA.ma = online || !pho.lo.length ? null : thach || docMa();
   if (!XE_MA.ma || !XE_MA.bat) return;
-  const t = taoTay(rapXe(Object.hasOwn(XE, XE_MA.ma.xe) ? XE_MA.ma.xe : "wave"), "#8fdcff", "#5ab4e0");
+  const t = taoTay(rapXe(Object.hasOwn(XE, XE_MA.ma.xe) ? XE_MA.ma.xe : "wave"), ...(thach ? ["#ffd35a", "#e0a43a"] : ["#8fdcff", "#5ab4e0"]));
+  if (thach) toi.canhBao = { chu: `Xe vàng mờ là lượt chạy của ${THACH.loi.t || "người thách"}`, den: performance.now() + 6000 };
   t.ngoai.traverse(o => { // vật liệu dùng chung với xe khác nên phải chép ra rồi mới làm trong
     if (!o.material) return;
     const mo = m => Object.assign(m.clone(), { transparent: true, opacity: m.opacity * .32, depthWrite: false });
@@ -25,6 +27,33 @@ function chayMa(gio, dt) {
   datXe(t, dt);
 }
 function ghiMa(gio) { while (XE_MA.ghi.length * XE_MA.nhip <= gio && XE_MA.ghi.length < 6000) XE_MA.ghi.push([toi.x, toi.z, toi.huong, toi.nghieng, toi.s.v].map(n => Math.round(n * 100) / 100)); }
+// Xe ma gửi theo link thách: tối đa khoảng 160 điểm, mỗi điểm 7 byte: x, z (0,1 m, tính từ điểm trước), hướng, nghiêng, tốc độ. Mở ra thì nối các điểm bằng đường cong.
+function goiMa(ghi) {
+  const L = ghi.length; if (L < 2) return "";
+  const cach = Math.max(4, Math.ceil(L / 160)), n = Math.ceil((L - 1) / cach) + 1, b = new DataView(new ArrayBuffer(3 + n * 7));
+  b.setUint8(0, cach); b.setUint16(1, L);
+  for (let i = 0, x = 0, z = 0; i < n; i++) {
+    const [gx, gz, h, ng, v] = ghi[Math.min(i * cach, L - 1)], dx = Math.round(gx * 10) - x, dz = Math.round(gz * 10) - z, o = 3 + i * 7;
+    if (Math.max(Math.abs(dx), Math.abs(dz)) > 32767) return "";
+    x += dx; z += dz;
+    b.setInt16(o, dx); b.setInt16(o + 2, dz); b.setUint8(o + 4, Math.round(h * 128 / Math.PI) & 255); b.setInt8(o + 5, Math.max(-127, Math.min(127, Math.round(ng * 100)))); b.setUint8(o + 6, Math.min(255, Math.round(v * 2)));
+  }
+  return Thach.sang64(new Uint8Array(b.buffer));
+}
+function moMa({ duoi, k }) { // link bị cắt cụt hoặc bị sửa thì trả về null
+  try {
+    const u = Thach.tu64(duoi), b = new DataView(u.buffer), cach = b.getUint8(0), L = b.getUint16(1), n = Math.ceil((L - 1) / cach) + 1, p = [];
+    if (!cach || L < 2 || L > 6000 || u.length !== 3 + n * 7) return null;
+    for (let i = 0, x = 0, z = 0; i < n; i++) { const o = 3 + i * 7; p.push([x += b.getInt16(o), z += b.getInt16(o + 2), b.getUint8(o + 4) * Math.PI / 128, b.getInt8(o + 5) / 100, b.getUint8(o + 6) / 2, Math.min(i * cach, L - 1)]); }
+    const doc = (i, c) => { const a = p[Math.max(0, i - 1)], e = p[Math.min(n - 1, i + 1)]; return (e[c] - a[c]) / (e[5] - a[5]); }; // độ dốc tại điểm i
+    const d = Array.from({ length: L }, (_, t) => {
+      const i = Math.min(n - 2, Math.floor(t / cach)), a = p[i], e = p[i + 1], T = e[5] - a[5], f = (t - a[5]) / T, g = f * f, q = g * f, thang = c => a[c] + (e[c] - a[c]) * f;
+      const cong = c => ((2 * q - 3 * g + 1) * a[c] + (q - 2 * g + f) * T * doc(i, c) + (3 * g - 2 * q) * e[c] + (q - g) * T * doc(i + 1, c)) / 10;
+      return [cong(0), cong(1), a[2] + Math.atan2(Math.sin(e[2] - a[2]), Math.cos(e[2] - a[2])) * f, thang(3), thang(4)];
+    });
+    return { gio: k.g, xe: k.x, d };
+  } catch { return null; }
+}
 // Về đích: nhanh hơn thì lưu đè. Trả về { cu, moi }: kỷ lục cũ (giây) và có phá được không.
 function luuMa(gio) {
   const cu = docMa()?.gio || 0, moi = !cu || gio < cu;

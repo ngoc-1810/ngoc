@@ -30,7 +30,7 @@
     };
   }
   // cach: { doc() cách chơi của trận vừa xong (null là không thách được), hop(d) link có hợp lệ không, moTa(d) kể ra bằng chữ, dat(d, loi) bày sẵn trận }
-  function tao({ game, ten, cach, chu = chuKq, danhLai = false }) {
+  function tao({ game, ten, cach, chu = chuKq }) {
     const ra = { loi: null }, tham = new URLSearchParams(location.search), chuoi = tham.get("thach");
     const link = (s) => `${location.origin}${location.pathname}?thach=${s}`, tenMinh = () => { try { return (localStorage.getItem("name") || "").trim().slice(0, 14); } catch { return ""; } };
     const dangLam = () => !!ra.loi && JSON.stringify(ra.loi.d) === JSON.stringify(cach.doc()); // đổi bản đồ, độ khó thì không còn là trận được thách
@@ -44,7 +44,7 @@
         than.append(E("p", "", cach.moTa(loi.d)), E("p", "thach-diem", chu(loi.k)), E("p", "", "Vượt được không?"), nhan, thoi);
         h.append(dau, than); document.body.append(h);
         h.addEventListener("close", () => h.remove()); thoi.onclick = () => h.close();
-        nhan.onclick = () => { ra.loi = { ...loi, chuoi }; h.close(); cach.dat(loi.d, loi); };
+        nhan.onclick = () => { ra.loi = loi; h.close(); cach.dat(loi.d, loi); };
         h.showModal();
       }
     }
@@ -54,7 +54,6 @@
       const d = truoc && cach.doc(); if (!d) return;
       const o = E("div"), loi = dangLam() ? ra.loi : null, vuot = loi && hon(k, loi.k); o.id = "thach";
       if (loi) o.append(E("p", vuot ? "vuot" : "", `${vuot ? "Bạn đã vượt" : "Chưa vượt được"} ${loi.t || "người thách"}: ${chu(loi.k)}.`));
-      if (loi && danhLai) { const a = E("a", "", "Đánh lại trận này"); a.href = link(loi.chuoi); o.append(a); }
       if ((k.w || k.h) && location.protocol !== "file:") {
         const hang = E("div", "hang"), nut = E("button", "", vuot ? `Thách lại${loi.t ? " " + loi.t : ""}` : "Thách bạn bè"), oTen = E("input"); nut.type = "button";
         if (!tenMinh()) { Object.assign(oTen, { maxLength: 14, placeholder: "Tên của bạn", ariaLabel: "Tên của bạn" }); oTen.onchange = () => { try { localStorage.setItem("name", oTen.value.trim()); } catch { /* không nhớ được thì thôi */ } }; hang.append(oTen); }

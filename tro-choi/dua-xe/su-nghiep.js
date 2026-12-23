@@ -45,5 +45,23 @@ function ketChang() {
 }
 const changKe = () => { const m = CHANG[CHANG.indexOf(SN.man) + 1]; return m && ChienDich.mo("dua-xe", saoSN(), m.so - 1) ? m : null; };
 $("kq-ke").onclick = async () => { const m = changKe(); veGaraLai(); await chonChang(m); vaoDua(); };
+// Thách bạn bằng link: cùng đường, cùng trời, bạn chạy bên cạnh xe ma của mình. So bằng thời gian về đích.
+const DUA = Object.values(NOI).flat().filter(n => !n.toa), tenNoi = n => n.khu || n.ten, noiThach = d => DUA.find(n => tenNoi(n) === d.noi);
+const oCo = (ten, v) => [...document.querySelectorAll(`[name=${ten}]`)].some(o => o.value === String(v));
+const THACH = Thach.tao({
+  game: "dua-xe", ten: "Đua xe phố Việt", chu: k => `về đích sau ${chuGio(k.g)}${Object.hasOwn(XE, k.x) ? " bằng " + XE[k.x].ten : ""}`,
+  cach: {
+    doc: () => { const n = chonLua.noi; return pho?.lo.length && pho.noi === n ? { noi: tenNoi(n), canh: n.thu ? chonLua.canh : undefined, cuLy: n.thang ? chonLua.cuLy : undefined, troi: chonLua.troi, uot: +!!chonLua.uot } : null; },
+    hop: d => { const n = noiThach(d); return !!n && oCo("troi", d.troi) && (!n.thu || oCo("canh", d.canh)) && (!n.thang || oCo("cuLy", d.cuLy)); },
+    moTa: d => { const n = noiThach(d); return [n.ten, n.thang && `${d.cuLy} m`, { ngay: "sáng", chieu: "chiều tối", dem: "đêm" }[d.troi], d.uot && "đường ướt"].filter(Boolean).join(" · "); },
+    dat: d => {
+      boChang();
+      const n = chonLua.noi = noiThach(d); chonLua.troi = d.troi; if (n.thu) chonLua.canh = d.canh; if (n.thang) chonLua.cuLy = +d.cuLy;
+      chonLua.uot = $("mat-duong-uot").checked = !!d.uot;
+      datOChon("noi", Object.values(NOI).flat().indexOf(n)); datOChon("troi", d.troi); datOChon("canh", chonLua.canh); datOChon("cuLy", chonLua.cuLy);
+      if (luot) doiKhu(); // chưa dựng cảnh 3D xong thì lúc xong game tự dựng đường đang chọn
+    },
+  },
+});
 addEventListener("hs-son", veSuNghiep); // nhập mã hồ sơ từ máy khác
 veSuNghiep();

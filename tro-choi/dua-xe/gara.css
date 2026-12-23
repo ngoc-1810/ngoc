@@ -197,3 +197,15 @@ footer{gap:3vw;background:linear-gradient(transparent,#07090fbd)}
 }
 @media(max-width:350px){#gara #vao-dua{white-space:nowrap;font-size:16px;padding-inline:8px}}
 @media(orientation:landscape) and (max-width:760px){#logo em{display:none}#gara #logo{font-size:0}#phan label{font-size:13px;padding-inline:4px}}
+/* Thách bạn bằng link (../thach.js) */
+#ket-qua #thach{display:grid;gap:6px;margin:0 0 10px;font-size:.92rem;text-align:center}
+#thach p,#thach-hop p{margin:0}
+#thach .vuot{color:#7fe3a0;font-weight:700}
+#thach .hang{display:flex;flex-wrap:wrap;gap:8px}
+#thach input{flex:1 1 140px;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--vien);border-radius:10px;background:var(--dem);color:inherit;font:inherit}
+#thach-hop header{position:static;padding:0;border:0;background:none}
+#thach-hop h2{font-size:22px;margin-bottom:6px}
+#thach-hop .thach-diem::first-letter{text-transform:uppercase}
+#thach-hop .s-than{display:grid;gap:8px}
+#thach-hop .thach-diem{color:#ffd35a;font-size:1.25rem;font-weight:700}
+#thach-hop .chinh{color:#16100b}

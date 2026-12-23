@@ -946,7 +946,8 @@ function ketThuc() {
   $("kq-ke").hidden = !ke; $("dua-lai").classList.toggle("chinh", !ke);
   globalThis.HoSo?.ghi({ game: "dua-xe", thang: toi.hang === 1, kl: kl.moi && kl.cu > 0, sao: saoMoi }, 500);
   $("ket-qua").querySelector("dl").innerHTML = [["Thời gian", chuGio(gio)], ["Kỷ lục của bạn", !kl.cu ? "Lượt đầu, đã lưu xe ma" : kl.moi ? `Mới! Nhanh hơn ${lech.toFixed(2)} giây` : `${chuGio(kl.cu)} (chậm hơn ${lech.toFixed(2)} giây)`], ["Tốc độ cao nhất", `${Math.round(toi.tocNhat)} km/h`], ["Bốc đầu lâu nhất", toi.bocNhat ? `${so1(toi.bocNhat)} giây` : "Chưa bốc"]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
-  $("ket-qua").showModal();
+  THACH.ket($("dua-lai").parentNode, { w: 1, g: Math.round(gio * 1000) / 1000, h: 0, x: chonLua.xe }, goiMa(XE_MA.ghi));
+  $("ket-qua").showModal(); $(ke ? "kq-ke" : "dua-lai").focus(); // đừng để ô nhập tên bật bàn phím điện thoại
 }
 function coMan() {
   xem.daVe=null;

@@ -61,7 +61,7 @@ function hetCa() { // trễ 3 đơn hoặc bấm Nghỉ giao
   if (so) globalThis.HoSo?.ghi({ game: "dua-xe", thang: false, kl: cu > 0 && tien > cu }, 500);
   $("ket-qua").querySelector("h2").textContent = "Hết ca giao hàng";
   $("ket-qua").querySelector("dl").innerHTML = [["Đơn đã giao", so], ["Đơn bị trễ", tre], ["Tiền công", `${tien.toLocaleString("vi-VN")}đ`], ["Ca cao nhất", tien > cu ? "Kỷ lục mới!" : `${cu.toLocaleString("vi-VN")}đ`]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
-  $("dua-lai").textContent = "Ca mới"; $("ket-qua").showModal();
+  THACH.ket(null); $("dua-lai").textContent = "Ca mới"; $("ket-qua").showModal();
 }
 function chayGiao(dt, t) { // mỗi khung hình, khi không mở hộp thoại
   if (!GIAO.bat || trangThai !== "dua") return;
