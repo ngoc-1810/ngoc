@@ -385,7 +385,7 @@ export function bot(list, level = 1200) {
     noise = 1.5;
   } else if (level === "hard") {
     noise = 1.2;
-  } else if (level === "super") {
+  } else if (level === "super" || level === "vodoi") {
     noise = 0.05;
   }
   let best = -Infinity,

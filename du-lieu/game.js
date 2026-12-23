@@ -176,7 +176,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-caro.svg",
-    moTa: "Bàn 15×15, ai xếp đủ 5 quân liền hàng trước thì thắng. Có luật chặn 2 đầu, máy 4 mức. Chơi với máy hoặc mời bạn bằng mã phòng.",
+    moTa: "Bàn 15×15, ai xếp đủ 5 quân liền hàng trước thì thắng. Có luật chặn 2 đầu. Máy 5 mức, cao nhất là Vô đối. Chơi với máy hoặc mời bạn bằng mã phòng.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=caro" },
   },
   {
@@ -185,7 +185,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-oaq.svg",
-    moTa: "Trò dân gian rải sỏi ăn dân, ăn quan. Chọn ô và chiều rải, gom nhiều điểm hơn đối thủ khi hết quan. Chơi với máy hoặc mời bạn bằng mã phòng.",
+    moTa: "Trò dân gian rải sỏi ăn dân, ăn quan. Chọn ô và chiều rải, gom nhiều điểm hơn đối thủ khi hết quan. Máy có mức Vô đối. Chơi với máy hoặc mời bạn bằng mã phòng.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=oaq" },
   },
   {
@@ -237,7 +237,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-thu.svg",
-    moTa: "Dẫn đàn thú vượt sông và chiếm hang đối thủ. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Dẫn đàn thú vượt sông và chiếm hang đối thủ. Máy từ Elo 600 tới Vô đối. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=thu" },
   },
 ]);

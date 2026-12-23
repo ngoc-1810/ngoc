@@ -68,8 +68,8 @@ const MO_TA = {
   phom: "Bốc, ăn, đánh. Xếp được phỏm, ít điểm lẻ nhất thì thắng.",
   ngua: "Tung xúc xắc, đưa đủ bốn ngựa về chuồng.",
   dat: "Mua đất, xây nhà, thu tiền thuê cho tới khi đối thủ cạn túi.",
-  thu: "Tám con thú vượt sông, vào hang đối thủ là thắng.",
-  caro: "Nối đủ quân liền nhau trước. Có cả bàn 3×3.",
+  thu: "Tám con thú vượt sông, vào hang đối thủ là thắng. Máy đấu từ Elo 600 tới Vô đối.",
+  caro: "Nối đủ quân liền nhau trước. Có cả bàn 3×3. Máy có mức Vô đối.",
   oaq: "Rải sỏi, ăn dân, ăn quan như hồi nhỏ.",
 };
 const optBox = $("chon-luat");
@@ -90,7 +90,11 @@ for (const [k, vals] of Object.entries(OPTIONS[kind] || {})) {
   optBox.append(muc);
 }
 const chosenOpt = () => Object.fromEntries([...optBox.querySelectorAll("select[data-opt]")].map((x) => [x.dataset.opt, x.value]));
-if (!deepKinds.has(kind)) $("elo").lastElementChild.remove(); // mức Vô đối cần bộ não Stockfish, chỉ có cho cờ vua, cờ tướng
+// Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
+const NGHI = { vua: { 1400: [300, 1], 1800: [600, 4], 2200: [1200, 6], 3000: [3500, 30] }, caro: { hard: [250, 3], super: [1200, 7], vodoi: [3500, 40] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12], vodoi: [3000, 40] }, bai: { hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [1500, 12] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 9], 3000: [3500, 40] }, ngua: { hard: [60], super: [400] } };
+NGHI.tuong = NGHI.vua;
+NGHI.sam = NGHI.bai;
+if (!isElo && !NGHI[kind]?.vodoi) $("difficulty").lastElementChild.remove(); // mức Vô đối chỉ có ở trò máy tính được sâu, không may rủi
 $("o-elo").hidden = !isElo;
 $("o-difficulty").hidden = isElo;
 // Ai đi trước khi đấu máy (trò hai người).
@@ -102,11 +106,7 @@ const benMinh = (truoc) => (canMulti ? 0 : { may: 1, luot: truoc == null ? 0 : 1
 for (const sel of optBox.querySelectorAll("select")) Sanh.nut(sel);
 optBox.classList.toggle("nhieu", optBox.querySelectorAll(".s-muc:not([hidden])").length > 3);
 const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
-const voDoi = () => isElo && !ws && !the && botLevel() >= VO_DOI; // mức cao nhất: không đi lại, không gợi ý, không AI VIP chỉ nước
-// Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
-const NGHI = { vua: { 1400: [300, 1], 1800: [600, 4], 2200: [1200, 6], 3000: [3500, 30] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [1500, 12] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 12] }, ngua: { hard: [60], super: [400] } };
-NGHI.tuong = NGHI.vua;
-NGHI.sam = NGHI.bai;
+const voDoi = () => !ws && !the && (isElo ? botLevel() >= VO_DOI : botLevel() === "vodoi"); // mức cao nhất: không đi lại, không gợi ý, không AI VIP chỉ nước
 $("rules").textContent = $("hd-luat").textContent =
   {
     vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới.",
@@ -579,7 +579,7 @@ function render(code) {
   $("ket-qua").hidden = true;
   $("exit").setAttribute("aria-label", ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu");
   $("cam-nut").hidden = !ws || !ready;
-  $("mode").textContent = the ? `Cờ thế ${the.i + 1} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (isElo && !ws ? (voDoi() ? " · Vô đối" : " · Elo " + $("elo").value) : "");
+  $("mode").textContent = the ? `Cờ thế ${the.i + 1} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (voDoi() ? " · Vô đối" : isElo && !ws ? " · Elo " + $("elo").value : "");
   const luot = !ready
     ? `Chờ đủ người (${ghe.length}/${s.count || 2})`
     : s.win === (s.count || 2)

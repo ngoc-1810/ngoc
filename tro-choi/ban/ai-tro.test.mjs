@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { start, moves, play, bot } from "./rules.mjs";
-import { caroAI, oaqAI, boBai, baiAI, thuAI, nguaAI } from "./ai-tro.mjs";
+import { start, moves, play, bot, pseudo } from "./rules.mjs";
+import { caroAI } from "./caro-ai.mjs";
+import { oaqAI, boBai, baiAI, thuAI, sinhThu, nguaAI } from "./ai-tro.mjs";
 import { playOAQ } from "./o-an-quan.mjs";
 
 const caro = (x, o, turn = 0, opt = {}) => { const s = start("caro", 2, null, { co: "15", chan: "0", ...opt }); x.forEach((i) => (s.cells[i] = 1)); o.forEach((i) => (s.cells[i] = -1)); s.turn = turn; return s; };
@@ -22,6 +23,20 @@ test("caro: tìm ra chuỗi tứ, đánh tới cùng thì thắng", () => {
 test("caro: luật chặn hai đầu không tính là thắng", () => {
   const s = caro([o(7, 3), o(7, 4), o(7, 5), o(7, 6)], [o(7, 2), o(7, 8)], 0, { chan: "1" });
   assert.ok(caroAI(s, 200, 3).score < 1e6);
+});
+test("caro: thấy trước bẫy tam mở, đỡ tam mở, nghĩ xong không làm đổi bàn cờ", () => {
+  // hai hàng hai hở cắt nhau ở (7, 7): đặt vào đó thành hai tam mở, không đỡ được
+  const s = caro([o(7, 5), o(7, 6), o(5, 7), o(6, 7)], [o(0, 0), o(0, 14), o(14, 0), o(14, 14)]), truoc = s.cells.join(), r = caroAI(s, 3000, 8);
+  assert.ok(r.score > 9e5, JSON.stringify(r)); assert.equal(s.cells.join(), truoc);
+  const t = caroAI(caro([o(7, 5), o(7, 6), o(7, 7)], [o(3, 3), o(11, 11)], 1), 800, 6).i; assert.ok([o(7, 3), o(7, 4), o(7, 8), o(7, 9)].includes(t), "đỡ ở " + t);
+  for (const co of ["15", "10"]) { const v = start("caro", 2, null, { co, chan: "1" }); for (let k = 0; k < 40 && v.win === null; k++) { const L = moves(v), i = L.findIndex((m) => m[0] === caroAI(v, 30, 4).i); assert.ok(i >= 0, "nước sai luật"); play(v, L[k % 3 ? i : bot(L, "easy")]); } }
+});
+test("cờ thú: máy sinh nước đúng như luật chơi", () => {
+  const s = start("thu"); for (let k = 0; k < 400; k++) {
+    if (s.win !== null || k % 80 === 79) Object.assign(s, start("thu")); const ben = s.turn ? -1 : 1, su = new Int32Array(63 * 63), ra = [], luat = pseudo(s.board, ben, true), n = sinhThu(Int8Array.from(s.board), ben, false, ra, su);
+    if (n < 0) assert.ok(luat.some((m) => m[2] >= 100)); else assert.deepEqual(ra.map((m) => m & 4095).sort((x, y) => x - y), luat.map((m) => m[0] * 63 + m[1]).sort((x, y) => x - y));
+    const L = moves(s); play(s, L[Math.floor(Math.random() * L.length)]);
+  }
 });
 test("ô ăn quan: dân kẹt trong ô quan thì ván vẫn dừng", () => {
   const s = { pits: [2, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0, 1], quan: [0, 0], score: [44, 19], turn: 0, win: null };

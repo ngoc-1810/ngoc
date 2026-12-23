@@ -71,3 +71,5 @@ body[data-tro="oaq"] { --c1: #96602c; --c2: #281505; }
   #chon-luat.nhieu .s-doan:has(button:nth-child(4)) button { padding: 0; font-size: .62rem; letter-spacing: -.03em; }
 }
 @media (max-width: 700px) and (max-height: 500px) { #chon-luat.nhieu .s-doan:has(button:nth-child(5)) button { font-size: .54rem; } }
+/* Độ khó có 5 mức: chia đều, tên hai chữ xuống dòng */
+#o-difficulty .s-doan:has(button:nth-child(5)) button { flex: 1 1 0; min-width: 0; }

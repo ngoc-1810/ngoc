@@ -1,125 +1,14 @@
-// Máy cho các trò không dùng engine: caro (tìm sâu + chuỗi tứ), ô ăn quan (alpha-beta), tiến lên, sâm lốc (đánh thử nhiều ván giả định). Phỏm nhiều may rủi, đánh thử đo ra không hơn cách chấm nhanh nên không có ở đây.
-import { winLine } from "./caro.mjs";
+// Máy cho các trò không dùng engine: caro (caro-ai.mjs), ô ăn quan, cờ thú (alpha-beta), tiến lên, sâm lốc (đánh thử nhiều ván giả định). Phỏm nhiều may rủi, đánh thử đo ra không hơn cách chấm nhanh nên không có ở đây.
+import { caroAI } from "./caro-ai.mjs";
 import { oaqMoves, thuOAQ } from "./o-an-quan.mjs";
-import { type, beats, cardScore, pseudo } from "./rules.mjs";
+import { type, beats, cardScore, river, trap } from "./rules.mjs";
 import { GATE, classicHorseMoves, playClassicHorse } from "./ngua.mjs";
 import { upAI } from "./co-up.mjs";
 import { playCards } from "./tien-len.mjs";
 import { playSam, boThuSam, diemSam } from "./sam.mjs";
 
-const HET = Symbol("hết giờ");
+const HET = Symbol("hết giờ"), THANG = 1e6;
 const hen = (ms) => { const t = performance.now() + ms; return () => { if (performance.now() > t) throw HET; }; };
-
-// ---- Caro: bàn chia thành các dãy 5 ô, mỗi dãy đếm quân hai bên; dãy có quân của cả hai thì vô dụng. ----
-const MAU = [0, 1, 12, 90, 700, 0], THANG = 1e6, day5 = {};
-function dayCuaBan(n) {
-  if (day5[n]) return day5[n];
-  const w = [], o = Array.from({ length: n * n }, () => []);
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
-    const er = r + dr * 4, ec = c + dc * 4;
-    if (er >= n || ec < 0 || ec >= n) continue;
-    const d = [0, 1, 2, 3, 4].map((k) => (r + dr * k) * n + c + dc * k);
-    d.forEach((i) => o[i].push(w.length));
-    w.push(d);
-  }
-  return (day5[n] = { w, o });
-}
-export function caroAI(s, ms, maxDepth) {
-  const c = s.cells.slice(), n = Math.sqrt(c.length), chan = s.opt?.chan === "1", { w, o } = dayCuaBan(n);
-  const a = new Int8Array(w.length), b = new Int8Array(w.length); // số quân của X (+1) và O (−1) trong từng dãy
-  let het = hen(ms), diem = 0, nut = 0;
-  const gt = (k) => (a[k] && b[k] ? 0 : MAU[a[k]] - MAU[b[k]]);
-  const dat = (i, v, d) => {
-    c[i] = d > 0 ? v : 0;
-    for (const k of o[i]) { diem -= gt(k); (v > 0 ? a : b)[k] += d; diem += gt(k); }
-  };
-  c.forEach((v, i) => { if (v) dat(i, v, 1); });
-  const an = (i, v) => { c[i] = v; const r = winLine(c, n, i, v, chan); c[i] = 0; return r; };
-  // ô làm bên v thắng ngay
-  const oThang = (v) => {
-    const m = v > 0 ? a : b, t = v > 0 ? b : a, ra = [];
-    for (let k = 0; k < w.length; k++) if (m[k] === 4 && !t[k]) { const i = w[k].find((j) => !c[j]); if (i != null && !ra.includes(i) && an(i, v)) ra.push(i); }
-    return ra;
-  };
-  // Chuỗi tứ: liên tục tạo 4 quân bắt đối thủ chặn cho tới khi có hai đường thắng. Trả về nước đầu, −1 nếu không có.
-  const chuoiTu = (v, sau) => {
-    if (++nut % 64 === 0) het();
-    const m = v > 0 ? a : b, t = v > 0 ? b : a, thu = new Set();
-    for (let k = 0; k < w.length; k++) if (m[k] === 3 && !t[k]) for (const j of w[k]) if (!c[j]) thu.add(j);
-    for (const i of thu) {
-      dat(i, v, 1);
-      const x = oThang(v);
-      let duoc = x.length > 1 && !oThang(-v).length;
-      if (x.length === 1 && sau > 1) {
-        dat(x[0], -v, 1);
-        const doi = winLine(c, n, x[0], -v, chan) || oThang(-v).length;
-        if (!doi) duoc = oThang(v).length > 0 || chuoiTu(v, sau - 1) >= 0;
-        dat(x[0], -v, -1);
-      }
-      dat(i, v, -1);
-      if (duoc) return i;
-    }
-    return -1;
-  };
-  const chon = (v, max) => {
-    const ra = [];
-    for (let i = 0; i < c.length; i++) {
-      if (c[i]) continue;
-      let d = 0;
-      for (const k of o[i]) { const m = v > 0 ? a[k] : b[k], t = v > 0 ? b[k] : a[k]; if (!t) d += (MAU[m + 1] || THANG) - MAU[m]; if (!m) d += 0.8 * ((MAU[t + 1] || THANG) - MAU[t]); }
-      ra.push([d, i]);
-    }
-    return ra.sort((x, y) => y[0] - x[0]).slice(0, max).map((x) => x[1]);
-  };
-  const tim = (v, sau, al, be, xa) => {
-    if (++nut % 64 === 0) het();
-    if (oThang(v).length) return THANG - xa;
-    const ep = oThang(-v);
-    if (ep.length > 1) return -THANG + xa + 1;
-    if (sau <= 0 && (!ep.length || xa > 24)) return diem * v + 40;
-    const ds = ep.length ? ep : chon(v, 10);
-    if (!ds.length) return 0;
-    for (const i of ds) {
-      dat(i, v, 1);
-      const r = -tim(-v, ep.length ? sau : sau - 1, -be, -al, xa + 1);
-      dat(i, v, -1);
-      if (r > al) al = r;
-      if (al >= be) break;
-    }
-    return al;
-  };
-  const v = s.turn ? -1 : 1, x = oThang(v), y = oThang(-v);
-  if (x.length) return { i: x[0], score: THANG, depth: 1 };
-  if (y.length) return { i: y[0], score: 0, depth: 1 };
-  if (!c.some(Boolean)) return { i: ((n * n) >> 1) + (n % 2 ? 0 : n / 2), score: 0, depth: 1 };
-  let ds = chon(v, 16), kq = { i: ds[0], score: 0, depth: 0 };
-  const goc = [c.slice(), a.slice(), b.slice(), diem];
-  const lui = () => { goc[0].forEach((q, i) => (c[i] = q)); a.set(goc[1]); b.set(goc[2]); diem = goc[3]; };
-  if (maxDepth > 2) {
-    try { het = hen(ms * 0.35); const i = chuoiTu(v, 12); if (i >= 0) return { i, score: THANG, depth: 12 }; } catch (e) { if (e !== HET) throw e; lui(); }
-    // đối thủ đang có chuỗi tứ: chỉ giữ các nước phá được chuỗi
-    try {
-      het = hen(ms * 0.3);
-      if (chuoiTu(-v, 8) >= 0) {
-        const giu = ds.filter((i) => { dat(i, v, 1); const hong = chuoiTu(-v, 8) >= 0; dat(i, v, -1); return !hong; });
-        if (giu.length) { ds = giu; kq.i = ds[0]; }
-      }
-    } catch (e) { if (e !== HET) throw e; lui(); }
-  }
-  het = hen(ms * 0.5);
-  for (let sau = 1; sau <= maxDepth; sau++) {
-    const cham = [];
-    let al = -Infinity;
-    try {
-      for (const i of ds) { dat(i, v, 1); const r = -tim(-v, sau - 1, -Infinity, -al, 1); dat(i, v, -1); cham.push([r, i]); if (r > al) al = r; }
-    } catch (e) { if (e !== HET) throw e; lui(); break; }
-    cham.sort((p, q) => q[0] - p[0]);
-    ds = cham.map((p) => p[1]);
-    kq = { i: ds[0], score: cham[0][0], depth: sau };
-    if (Math.abs(al) > THANG - 100) break;
-  }
-  return kq;
-}
 
 // ---- Ô ăn quan ----
 export function oaqAI(s, ms, maxDepth) {
@@ -148,44 +37,67 @@ export function oaqAI(s, ms, maxDepth) {
 // ---- Cờ thú ----
 const THU = [0, 500, 200, 300, 400, 550, 800, 950, 1000]; // chuột đáng giá vì ăn được voi và lội sông
 const xaHang = (i, den) => Math.abs((i % 7) - 3) + Math.abs(((i / 7) | 0) - ((den / 7) | 0));
-export function thuAI(s, list, ms, maxDepth) {
-  const het = hen(ms), b = s.board.slice(), v = s.turn ? -1 : 1, qua = new Set(s.seen || []);
-  let nut = 0, kq = null;
-  const cham = (side) => { let d = 0; for (let i = 0; i < 63; i++) { const q = b[i]; if (q) d += q > 0 ? THU[q] + 12 * (12 - xaHang(i, 3)) : -THU[-q] - 12 * (12 - xaHang(i, 59)); } return d * side; };
-  const tim = (side, sau, al, be, xa) => {
-    if (++nut % 64 === 0) het();
-    const ds = pseudo(b, side, true);
-    if (!ds.length) return -THANG + xa;
-    if (ds.some((m) => m[2] >= 100)) return THANG - xa;
-    const dung = cham(side);
-    if (sau <= 0) { if (dung >= be || sau < -4) return dung; if (dung > al) al = dung; }
-    for (const [i, j, an] of ds.sort((x, y) => y[2] - x[2])) {
-      if (sau <= 0 && !an) break;
-      const cu = b[j];
-      b[j] = b[i]; b[i] = 0;
-      let r; try { r = -tim(-side, sau - 1, -be, -al, xa + 1); } finally { b[i] = b[j]; b[j] = cu; }
-      if (r > al) al = r;
-      if (al >= be) break;
+// Các bước đi tính sẵn cho từng loại quân ở từng ô: [ô tới, các ô sông phải trống để nhảy qua (sư tử, hổ)].
+const DI_THU = Array.from({ length: 9 }, (_, p) => Array.from({ length: 63 }, (_, i) => {
+  const ra = [];
+  if (p) for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const buoc = a + d * 7, qua = []; if ((i % 7) + a < 0 || (i % 7) + a > 6 || i + d * 7 < 0 || i + d * 7 > 62) continue;
+    if (p === 6 || p === 7) while (river(i + buoc * (qua.length + 1))) qua.push(i + buoc * (qua.length + 1));
+    const j = i + buoc * (qua.length + 1); if (j >= 0 && j < 63 && (p === 1 || !river(j))) ra.push([j, qua]);
+  }
+  return ra;
+}));
+const diemThu = (p, i) => (p > 0 ? THU[p] + 12 * (12 - xaHang(i, 3)) : -THU[-p] - 12 * (12 - xaHang(i, 59)));
+const CO_THU = 1 << 19, Z_THU = ((x) => Int32Array.from({ length: 2 * 17 * 63 + 2 }, () => { x ^= x << 13; x ^= x >>> 17; return (x ^= x << 5); }))(0x51f15e3); let nhoThu = null;
+// Sinh nước theo đúng luật trong rules.mjs (có test đối chiếu). Trả về −1 nếu vào hang được ngay.
+export function sinhThu(b, ben, chiAn, ra, su) {
+  const nha = ben > 0 ? 59 : 3, hang = 62 - nha;
+  for (let i = 0; i < 63; i++) {
+    const q = b[i] * ben; if (q <= 0) continue;
+    for (const [j, song] of DI_THU[q][i]) {
+      const c = -b[j] * ben; if (c < 0 || j === nha || (song.length && song.some((x) => b[x]))) continue; if (j === hang) return -1;
+      if (c) { if (!(trap(j) && (ben > 0 ? j > 31 : j < 31)) && (river(i) !== river(j) || (q === 8 && c === 1) || (q < c && !(q === 1 && c === 8)))) continue; ra.push((1 << 26) + ((THU[c] * 8 - THU[q]) << 12) + i * 63 + j); }
+      else if (!chiAn) ra.push((Math.min(su[i * 63 + j], 8000) << 12) + i * 63 + j);
     }
-    return al;
+  }
+  return ra.length;
+}
+export function thuAI(s, list, ms, maxDepth) {
+  const het = hen(ms), b = Int8Array.from(s.board), v = s.turn ? -1 : 1, qua = new Set(s.seen || []), N = 17 * 63;
+  nhoThu ??= { k: new Int32Array(CO_THU), v: new Int32Array(CO_THU), d: new Int16Array(CO_THU), m: new Int16Array(CO_THU) }; nhoThu.k.fill(0);
+  const nho = nhoThu, su = new Int32Array(63 * 63), duong = []; let nut = 0, kq = null, tong = 0, h1 = 0, h2 = 0;
+  const doi = (p, i) => { const z = (p + 8) * 63 + i; h1 ^= Z_THU[z]; h2 ^= Z_THU[N + z]; }; for (let i = 0; i < 63; i++) if (b[i]) { tong += diemThu(b[i], i); doi(b[i], i); }
+  const di = (i, j) => { const p = b[i], c = b[j]; if (c) { tong -= diemThu(c, j); doi(c, j); } tong += diemThu(p, j) - diemThu(p, i); doi(p, i); doi(p, j); b[j] = p; b[i] = 0; return c; };
+  const lui = (i, j, c) => { const p = b[j]; tong += diemThu(p, i) - diemThu(p, j); doi(p, j); doi(p, i); b[i] = p; b[j] = c; if (c) { tong += diemThu(c, j); doi(c, j); } };
+  const tim = (ben, sau, al, be, xa) => {
+    if ((++nut & 127) === 0) het(); const ds = [], n = sinhThu(b, ben, sau <= 0, ds, su); if (n < 0) return THANG - xa;
+    if (sau <= 0) { const dung = tong * ben; if (dung >= be || sau < -6) return dung; if (dung > al) al = dung; }
+    else { if (!n) return -THANG + xa; if (duong.includes(h1)) return 0; } // lặp lại thế trên đường đang xét thì coi như ngang
+    const khoa = (h2 ^ ben) | 1, k = h1 & (CO_THU - 1); let nh = -1;
+    if (sau > 0 && nho.k[k] === khoa) { nh = nho.m[k]; const D = nho.d[k], loai = D & 3; if (D >> 2 >= sau) { let x = nho.v[k]; if (x > THANG - 500) x -= xa; else if (x < 500 - THANG) x += xa; if (!loai || (loai === 1 && x >= be) || (loai === 2 && x <= al)) return x; } }
+    if (nh >= 0) for (let t = 0; t < n; t++) if ((ds[t] & 4095) === nh) ds[t] += 1 << 27; ds.sort((x, y) => y - x);
+    const al0 = al; let tot = sau > 0 ? -THANG : al, nuoc = -1; if (sau > 0) duong.push(h1);
+    try {
+      for (let t = 0; t < n; t++) {
+        const m = ds[t] & 4095, i = (m / 63) | 0, j = m % 63, c = di(i, j); let r;
+        try { const giam = t > 3 && sau > 2 && !c ? (t > 10 ? 2 : 1) : 0; if (!t || sau <= 0) r = -tim(-ben, sau - 1, -be, -al, xa + 1); else { r = -tim(-ben, sau - 1 - giam, -al - 1, -al, xa + 1); if (r > al && (giam || r < be)) r = -tim(-ben, sau - 1, -be, -al, xa + 1); } } finally { lui(i, j, c); }
+        if (r > tot) { tot = r; nuoc = m; } if (r > al) al = r; if (al >= be) { if (!c && sau > 0) su[m] += sau * sau; break; }
+      }
+    } finally { if (sau > 0) duong.pop(); }
+    if (sau > 0) { nho.k[k] = khoa; nho.m[k] = nuoc; nho.d[k] = (sau << 2) | (tot >= be ? 1 : tot <= al0 ? 2 : 0); nho.v[k] = tot > THANG - 500 ? tot + xa : tot < 500 - THANG ? tot - xa : tot; } return tot;
   };
   let ds = xao(list.map((m, index) => [0, m, index]));
   for (let sau = 1; sau <= maxDepth; sau++) {
-    const diem = [];
-    let al = -Infinity;
+    const diem = []; let al = -Infinity;
     try {
       for (const [, m, index] of ds) {
-        const [i, j] = m, cu = b[j];
         if (m[2] >= 100) return { index, score: THANG, depth: 1 };
-        b[j] = b[i]; b[i] = 0;
-        let r;
-        try { r = -tim(-v, sau - 1, -Infinity, -al, 1); if (qua.has(b.join() + -v)) r -= 150; } finally { b[i] = b[j]; b[j] = cu; } // thế đã qua thì ngại lặp
-        diem.push([r, m, index]);
-        if (r > al) al = r;
+        const c = di(m[0], m[1]); let r;
+        try { const phat = qua.has(b.join() + -v) ? 150 : 0; r = -tim(-v, sau - 1, -Infinity, -(al + phat), 1) - phat; } finally { lui(m[0], m[1], c); } // thế đã qua thì ngại lặp
+        diem.push([r, m, index]); if (r > al) al = r;
       }
-    } catch (e) { if (e !== HET) throw e; break; }
-    ds = diem.sort((x, y) => y[0] - x[0]);
-    kq = { index: ds[0][2], score: ds[0][0], depth: sau };
+    } catch (e) { if (e !== HET) throw e; if (diem.length > 1 && diem[0][2] === ds[0][2]) { const [t] = diem.sort((x, y) => y[0] - x[0]); kq = { index: t[2], score: t[0], depth: sau, nut }; } break; }
+    ds = diem.sort((x, y) => y[0] - x[0]); kq = { index: ds[0][2], score: ds[0][0], depth: sau, nut };
     if (Math.abs(kq.score) > THANG - 100) break;
   }
   return kq;
