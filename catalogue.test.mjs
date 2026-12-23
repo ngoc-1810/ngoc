@@ -8,7 +8,7 @@ test('Danh mục và các đường dẫn trò chơi hiện có khớp nhau', ()
   const read = file => readFileSync(new URL(file,root),'utf8');
   let list;
   runInNewContext(read('du-lieu/game.js'), { themMuc: (_,games) => {list = games;} });
-  assert.equal(list.length,14);
+  assert.equal(list.length,15);
   for (const item of list) {
     assert.ok(item.nhomGame,item.ten);
     const link = new URL(item.link['Trình duyệt'],root);

@@ -28,7 +28,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* Khung trận. --ti: rộng chia cao của từng bàn */
 #khung-ban { --ti: 1; position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; container: khung / size; }
-#khung-ban[data-kind="tuong"] { --ti: .9; }
+#khung-ban:is([data-kind="tuong"], [data-kind="up"]) { --ti: .9; }
 #khung-ban[data-kind="thu"] { --ti: .79; }
 :where(#khung-ban) > #board { width: min(100cqw, 100cqh * var(--ti)); margin: 0; }
 #match { --le: 10px; display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100dvh; padding: max(8px, env(safe-area-inset-top)) max(var(--le), env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(var(--le), env(safe-area-inset-left)); }

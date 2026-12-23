@@ -21,6 +21,7 @@ import { Chess } from "./chess.mjs";
 import { quanCoVua } from "./quan-co-vua.mjs";
 import { cardFace, cardName, laNho } from "./bai-mat-la.mjs";
 import { honSam } from "./sam.mjs";
+import { xaoUp, biChieu, TEN_UP } from "./co-up.mjs";
 import { xep, laAn, LUOT } from "./phom.mjs";
 import { sound, confetti, shake, bao, bayChu, nhacNen } from "./hieu-ung.mjs";
 import { cd, nhip, dungCaiDat } from "./tuy-chinh.mjs";
@@ -61,6 +62,7 @@ const OPT_TEXT = {
 const MO_TA = {
   vua: "Chiếu hết vua đối thủ. Máy đấu được từ Elo 600 tới 2200.",
   tuong: "Xe, pháo, mã qua sông vây tướng. Chữ Hán hoặc chữ Việt tuỳ chọn.",
+  up: "Quân nào cũng úp mặt, lật ra mới biết là gì. Sĩ, tượng được qua sông.",
   bai: "Mười ba lá trên tay, ai hết bài trước thì thắng.",
   sam: "Mười lá, không phân chất. Đủ gan thì báo sâm ăn cả bàn.",
   phom: "Bốc, ăn, đánh. Xếp được phỏm, ít điểm lẻ nhất thì thắng.",
@@ -100,7 +102,7 @@ for (const sel of optBox.querySelectorAll("select")) Sanh.nut(sel);
 optBox.classList.toggle("nhieu", optBox.querySelectorAll(".s-muc:not([hidden])").length > 3);
 const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
 // Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
-const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 12] }, ngua: { hard: [60], super: [400] } };
+const NGHI = { vua: { 1400: [300, 1], 1800: [800, 2], 2200: [1500, 3] }, caro: { hard: [250, 3], super: [1500, 14] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12] }, bai: { hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [1500, 12] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 12] }, ngua: { hard: [60], super: [400] } };
 NGHI.tuong = NGHI.vua;
 NGHI.sam = NGHI.bai;
 $("rules").textContent = $("hd-luat").textContent =
@@ -108,6 +110,7 @@ $("rules").textContent = $("hd-luat").textContent =
     vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới.",
     tuong:
       "Đỏ đi trước. Chọn quân rồi chọn điểm đến. Mã bị cản chân, tượng không qua sông, pháo ăn qua một ngòi. Chiếu bí hoặc làm đối thủ hết nước để thắng. Luật liệt tốt (bật ở menu): mỗi bên có một con tốt liệt, cùng nằm ở cột ngoài cùng (bên trái của đỏ, bên phải của đen). Hai con đứng sẵn lên một bước, đối mặt nhau, không đi được và không bị ăn, chỉ chắn đường.",
+    up: "Đỏ đi trước. Bàn cờ và cách chiếu bí như cờ tướng, nhưng trừ tướng thì mọi quân đều úp mặt và đã xáo trộn. Quân úp đi nước đầu theo ô nó đang đứng (đứng ở ô xe thì đi như xe), đi xong lật ra, từ đó đi theo mặt thật. Sĩ và tượng đã lật được đi khắp bàn, qua sông được; tượng vẫn bị cản mắt. Tốt đứng bên sân nhà chỉ tiến, qua sông mới đi ngang. Ăn quân còn úp thì chỉ người ăn biết đó là quân gì. Lặp thế 3 lần thì hoà, nhưng bên chiếu liền tay thì thua. Mỗi bên 60 nước không ăn, không lật quân cũng hoà. Chơi với máy, bấm Đi lại thì các quân úp được xáo lại.",
     thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
     bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Ván đầu ai có lá thấp nhất đánh trước và phải đánh kèm lá đó. Đánh lẻ, đôi, ba, tứ quý, sảnh từ 3 lá hoặc đôi thông (không dùng heo trong dây). Đánh cùng kiểu lớn hơn, hoặc bỏ lượt: đã bỏ thì ra khỏi vòng đó. Khi mọi người khác đều bỏ, người đánh cuối mở vòng mới. Ba đôi thông chặt một heo, tứ quý chặt đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý; bị chặt thì mất điểm heo (đen 1, đỏ 2) cho người chặt. Đánh tiếp tới khi xếp hạng hết: 4 người nhất +3, nhì +1, ba −1, bét −3 (3 người +2, 0, −2; 2 người +1, −1). Người bét còn heo trên tay bị thối heo. Tới trắng ngay khi chia: sảnh rồng, tứ quý heo, sáu đôi, năm đôi thông. Điểm cộng dồn khi bấm Chơi lại.",
     sam: "Chơi 2–4 người, mỗi người 10 lá, không phân chất. Ván đầu rút thăm, ván sau người thắng đi trước. Đánh lẻ, đôi, sám (ba lá), tứ quý, sảnh từ 3 lá khác chất cũng được; A-2-3 và 2-3-4 là sảnh, K-A-2 thì không. Chặn bằng bộ cùng kiểu lớn hơn hẳn, cùng số không chặn được. Tứ quý chặt được một con heo: người bị chặt mất 10 điểm. Bỏ lượt là ra khỏi vòng đó. Trước khi đánh, mỗi người được hỏi báo sâm: báo thì đi trước, đánh hết bài mà không ai chặn được thì mỗi nhà trả 20 điểm, bị chặn một lần là đền mỗi nhà 20 điểm. Người kế còn 1 lá thì bạn đánh lẻ phải ra lá to nhất. Không được để lại toàn heo. Ai hết bài trước thì thắng: người thua trả mỗi lá còn lại 1 điểm, chưa đánh được lá nào (cóng) thì trả 15, còn heo trên tay thêm 5 mỗi con. Ăn trắng ngay khi chia: tứ quý heo, sảnh rồng 10 lá, năm đôi, 10 lá cùng màu.",
@@ -526,7 +529,7 @@ function veBan() {
 }
 // Ván mẫu để trưng bày: thế cờ giữa ván cho bàn có quân, có nhà.
 function vanMau() {
-  const buoc = { vua: 0, tuong: 14, bai: 0, sam: 0, phom: 0, ngua: 90, dat: 70, thu: 14, caro: chosenOpt().co === "3" ? 4 : 18, oaq: 3 }[kind];
+  const buoc = { vua: 0, tuong: 14, up: 16, bai: 0, sam: 0, phom: 0, ngua: 90, dat: 70, thu: 14, caro: chosenOpt().co === "3" ? 4 : 18, oaq: 3 }[kind];
   for (let lan = 0; ; lan++) {
     s = start(kind, chosenCount(), $("map").value, chosenOpt());
     if (kind === "vua") s.fen = "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6";
@@ -636,6 +639,7 @@ function render(code) {
         if (mine()) history.pop();
         s = JSON.parse(history.pop()); // render sẽ đẩy lại thế này vào history
         if (the) the.sai = false;
+        if (kind === "up") xaoUp(s); // đi lại không được biết trước quân úp
         clockSide = null;
         render();
       }, "phu");
@@ -692,7 +696,7 @@ function doiVan() {
   if (b) b.textContent = chuVan();
 }
 // Gợi ý một nước tốt khi đấu với máy: cờ vua, cờ tướng tính sâu; các trò khác lấy nước máy mức khó nhất sẽ đi.
-const GOI_Y = new Set(["vua", "tuong", "thu", "caro", "oaq", "bai", "sam", "phom"]);
+const GOI_Y = new Set(["vua", "tuong", "up", "thu", "caro", "oaq", "bai", "sam", "phom"]);
 async function goiY(e) {
   const state = s, ply = s.ply;
   e.target.disabled = true;
@@ -810,6 +814,7 @@ function quanNho(v, side) {
   return glyph(side ? -v : v);
 }
 function biAn(p) { // quân của bên kia mà bên p đã ăn
+  if (kind === "up") return s.an[p].map((v) => (v < 10 ? v : s.win !== null || p === me ? v - 10 || 10 : 10)).sort((a, b) => a - b); // 10: quân úp chưa biết mặt
   const q = 1 - p, dau = {}, con = {};
   const dem = (o, ds) => ds.forEach((x) => (o[x] = (o[x] || 0) + 1));
   if (kind === "vua") {
@@ -835,8 +840,8 @@ function dai() {
     mat.className = "mat";
     if (kind === "caro") mat.innerHTML = p ? "◯" : "✕", mat.classList.add(p ? "o" : "x");
     else if (kind === "oaq") mat.textContent = p === me ? "🙂" : ws ? "😎" : "🤖";
-    else mat.append(quanNho({ vua: "k", tuong: 5, thu: 8 }[kind], p));
-    chu.textContent = ten(p) + ({ vua: [" · Trắng", " · Đen"], tuong: [" · Đỏ", " · Đen"], thu: [" · Đỏ", " · Lam"], caro: [" · X", " · O"] }[kind]?.[p] || "");
+    else mat.append(quanNho({ vua: "k", tuong: 5, up: 5, thu: 8 }[kind], p));
+    chu.textContent = ten(p) + ({ vua: [" · Trắng", " · Đen"], tuong: [" · Đỏ", " · Đen"], up: [" · Đỏ", " · Đen"], thu: [" · Đỏ", " · Lam"], caro: [" · X", " · O"] }[kind]?.[p] || "");
     an.className = "an";
     if (kind === "oaq") { an.classList.add("diem"); an.dataset.p = p; }
     else if (kind !== "caro") {
@@ -938,22 +943,34 @@ function slide(el, from, ms, tre = 0, xoay = 0) {
 const HAN = [" 俥傌相仕帥砲兵兵", " 車馬象士將炮卒卒"], VIET = ["", "Xe", "Mã", "Tượng", "Sĩ", "Tướng", "Pháo", "Tốt", "Tốt"];
 function glyph(v) {
   const p = document.createElement("span"), k = Math.abs(v), viet = cd.chu === "viet";
-  p.className = "piece-glyph" + (v < 0 ? " den" : " do") + (k === 8 ? " liet" : "") + (viet ? " viet" : "");
-  p.textContent = viet ? VIET[k] : HAN[+(v < 0)][k];
+  p.className = "piece-glyph" + (k > 9 ? " up" : "") + (v < 0 ? " den" : " do") + (k === 8 ? " liet" : "") + (viet ? " viet" : "");
+  p.textContent = k > 9 ? "" : viet ? VIET[k] : HAN[+(v < 0)][k];
   return p;
+}
+// Cờ úp: quân còn úp trượt tới ô mới rồi lật mặt. Trả về lúc lật xong.
+function latQuan(o, quan, tu, ms, lau) {
+  const lung = glyph(quan.classList.contains("den") ? -11 : 11);
+  lung.classList.add("dang-lat");
+  o.append(lung);
+  slide(lung, tu, ms);
+  lung.animate([{ scale: "1 1" }, { scale: "0 1.08" }], { duration: lau / 2, delay: ms, fill: "forwards", easing: "ease-in" }).onfinish = () => lung.remove();
+  quan.animate([{ scale: "0 1.08" }, { scale: "1.12 1.12", offset: 0.7 }, { scale: "1 1" }], { duration: lau, delay: ms + lau / 2, fill: "backwards" });
+  sound("card", (ms + lau / 2) / 1000);
+  return ms + lau * 1.5;
 }
 function grid() {
   const royal = kind === "vua",
     animal = kind === "thu",
+    up = kind === "up",
     w = royal ? 8 : animal ? 7 : 9;
   const c = royal ? new Chess(s.fen) : null;
-  const pieces = c ? c.board().flat() : s.board;
+  const pieces = c ? c.board().flat() : up && s.win !== null && s.that ? s.board.map((v, i) => (Math.abs(v) > 9 && s.that[i] ? Math.sign(v) * s.that[i] : v)) : s.board; // cờ úp hết ván thì lật hết
   const key = (i) => (royal ? "abcdefgh"[i % 8] + (8 - Math.floor(i / 8)) : i);
   const phe = s.turn ? -1 : 1;
-  const chieu = s.win === null && (royal ? c.isCheck() : kind === "tuong" && pseudo(s.board, -phe, false).some(([, j]) => s.board[j] === 5 * phe));
-  board.className = "grid " + kind;
+  const chieu = s.win === null && (royal ? c.isCheck() : up ? biChieu(s.board, phe) : kind === "tuong" && pseudo(s.board, -phe, false).some(([, j]) => s.board[j] === 5 * phe));
+  board.className = "grid " + (up ? "tuong up" : kind);
   board.style.setProperty("--w", w);
-  if (chieu) $("note").textContent += " · Chiếu!";
+  if (chieu) $("note").textContent += ($("note").textContent ? " · " : "") + "Chiếu!";
   const cuaMinh = (id) => mine() && list.some((m) => String(m[0]) === id);
   const toSang = () => {
     for (const t of board.querySelectorAll(".tile")) {
@@ -999,8 +1016,10 @@ function grid() {
       ? ({ k:"Vua",q:"Hậu",r:"Xe",b:"Tượng",n:"Mã",p:"Tốt" })[v.type] + (side ? " đen" : " trắng")
       : kind === "tuong" && v
         ? ["", "Xe", "Mã", "Tượng", "Sĩ", "Tướng", "Pháo", "Tốt", "Tốt liệt"][Math.abs(v)] + (side ? " đen" : " đỏ")
+        : up && v ? (Math.abs(v) > 9 ? `Quân úp ${side ? "đen" : "đỏ"}, đi như ${TEN_UP[Math.abs(v) - 10]}` : TEN_UP[Math.abs(v)] + (side ? " đen" : " đỏ"))
         : animal ? jungleLabel(v) : "";
     tile.dataset.ten = [viTri, terrain?.label, tenQuan || "Ô trống"].filter(Boolean).join(", ");
+    if (up && s.win !== null && Math.abs(s.board[i]) > 9) tile.classList.add("con-up");
     if (v) tile.append(animal ? junglePiece(v) : royal ? quanCoVua(v.type, v.color) : glyph(v));
     if (royal) {
       const toaDo = (lop, chu) => { const r = document.createElement("span"); r.className = lop; r.textContent = chu; tile.append(r); };
@@ -1051,6 +1070,7 @@ function grid() {
     const [a, b] = s.last, den = at(b), quan = den.firstElementChild, biAn = truocO.get(String(b)), nguoi = den.classList.contains("blue") ? 1 : 0;
     ms = vuaTha ? 0 : 330 * k;
     slide(quan, at(a).getBoundingClientRect(), ms);
+    if (s.lat && k) ms = latQuan(den, quan, at(a).getBoundingClientRect(), ms, 220 * k);
     if (royal && /^O-O/.test(s.note)) { // nhập thành: xe chạy theo vua
       const h = b[1], [tu, toi] = b[0] === "g" ? ["h", "f"] : ["a", "d"];
       slide(at(toi + h).firstElementChild, at(tu + h).getBoundingClientRect(), 330 * k, ms * 0.4);

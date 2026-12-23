@@ -1,6 +1,6 @@
 /* Sảnh bàn chơi: bàn thật dựng nghiêng trên mặt gỗ dưới ánh đèn. Khung chung ở ../sanh.css. --c1, --c2: màu phòng của từng trò. */
 body { --c1: #33508c; --c2: #0c1528; --nut1: #ffd98a; --nut2: #c77f1e; --nut-chu: #2a1604; }
-body[data-tro="tuong"] { --c1: #8a3326; --c2: #210a08; }
+body[data-tro="tuong"] { --c1: #8a3326; --c2: #210a08; } body[data-tro="up"] { --c1: #8c2f5a; --c2: #240a18; }
 body[data-tro="bai"] { --c1: #1f7a56; --c2: #06201a; } body[data-tro="sam"] { --c1: #a8472c; --c2: #2a0d0a; } body[data-tro="phom"] { --c1: #2c6c8f; --c2: #071c2b; }
 body[data-tro="ngua"] { --c1: #22707a; --c2: #08212a; }
 body[data-tro="dat"] { --c1: #6a4596; --c2: #1a0f2e; }

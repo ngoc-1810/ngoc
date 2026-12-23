@@ -260,6 +260,10 @@ body:not([data-ban="go"]) .tuong { background: url("ban-co-tuong.svg") center / 
 @keyframes nhap-nhay { to { box-shadow: inset 0 0 0 4px #ffb300, 0 0 4px #ffb300; } }
 /* Nút ẩn góc dưới phải (bấm 20 lần bật AI VIP) */
 #bi-mat { position: fixed; right: 0; bottom: 0; width: 56px; height: 56px; padding: 0; border: 0; background: transparent; opacity: 0; z-index: 50; }
+/* Cờ úp: lưng quân úp, viền và hoa văn theo màu bên */
+.piece-glyph.up::before { content: ""; position: absolute; inset: 15%; border-radius: 50%; background: radial-gradient(circle, #ffe3a3 0 9%, #0000 10% 20%, #ffe3a366 21% 24%, #0000 25%), repeating-conic-gradient(#ffffff2e 0 15deg, #0000 15deg 30deg), radial-gradient(circle at 38% 30%, color-mix(in srgb, currentColor, #fff 24%), currentColor 70%); box-shadow: inset 0 1px 3px #0009; }
+.tuong .piece-glyph.up::after { inset: 13%; border-color: #ffe3a3aa; } .piece-glyph.up.den { color: #26415c; }
+.up .tile { position: relative; } .piece-glyph.dang-lat { position: absolute; inset: 4%; } .up .tile.con-up .piece-glyph { opacity: .62; }
 .tuong .piece-glyph.liet { filter: grayscale(.85) brightness(.9); opacity: .75; }
 
 /* Ô ăn quan: bàn gỗ, 2 ô quan hình bán nguyệt ở hai đầu. Cầm dọc thì bàn dựng đứng, ruộng mình bên phải. */

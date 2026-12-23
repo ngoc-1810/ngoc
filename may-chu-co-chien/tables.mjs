@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { names, multiKinds, eloKinds, start, moves, play, vanMoi, bot } from "../tro-choi/ban/rules.mjs";
+import { giauUp } from "../tro-choi/ban/co-up.mjs";
 const rooms = new Map();
 // Mất mạng thì giữ ghế bao lâu: đang chơi 2 phút, đang chờ người 10 phút (chủ phòng hay chuyển sang Zalo gửi mã).
 const GIU = 12e4, GIU_CHO = 6e5;
@@ -43,8 +44,8 @@ function tick(room) {
 function update(room) {
   const s = room.state, ghe = room.ghe.map((g) => ({ ten: g.ten, may: !!g.may, vang: !g.may && !g.ws }));
   room.ghe.forEach((g, p) => {
-    // giấu bài người khác và nọc; hết ván thì lật hết
-    const state = s.hands && s.win === null
+    // giấu bài người khác, nọc, mặt quân úp; hết ván thì lật hết
+    const state = s.kind === "up" && s.win === null ? giauUp(s, p) : s.hands && s.win === null
       ? { ...s, hands: s.hands.map((h, i) => (i === p ? h : h.length)), ...(s.noc && { noc: s.noc.length }) }
       : s;
     send(g.ws, {

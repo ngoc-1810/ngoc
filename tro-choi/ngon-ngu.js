@@ -47,6 +47,7 @@
     // sảnh Bàn chơi
     "Cờ vua": "Chess",
     "Cờ tướng": "Chinese Chess",
+    "Cờ úp": "Blind Chinese Chess",
     "Tiến lên miền Nam": "Southern Tien Len",
     "Tiến lên": "Tien Len",
     "Cờ cá ngựa": "Horse Race Ludo",

@@ -102,6 +102,15 @@ themMuc({
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=tuong" },
   },
   {
+    ten: "Cờ úp",
+    moi: "2026-12-23",
+    nhomGame: "ban",
+    nhan: "Đấu máy · Phòng 2 người",
+    anh: "ban-up.svg",
+    moTa: "Cờ tướng mà quân nào cũng úp mặt, đi một nước mới lật ra biết là quân gì. Sĩ, tượng lật rồi được qua sông. Máy 4 mức, không nhìn trộm quân úp. Chơi với máy hoặc mời bạn bằng mã phòng 8 số.",
+    link: { "Trình duyệt": "tro-choi/ban/index.html?game=up" },
+  },
+  {
     ten: "Cờ caro",
     moi: "2026-12-22",
     nhomGame: "ban",
@@ -151,7 +160,7 @@ themMuc({
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2–4 người",
     anh: "ban-ngua.svg",
-    moTa: "Đua bốn ngựa về đích trên đường vòng 28 ô (2, 3 hoặc 4 người). Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Đua bốn ngựa về đích trên đường vòng 52 ô (2, 3 hoặc 4 người). Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=ngua" },
   },
   {

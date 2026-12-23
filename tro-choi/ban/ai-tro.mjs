@@ -3,6 +3,7 @@ import { winLine } from "./caro.mjs";
 import { oaqMoves, thuOAQ } from "./o-an-quan.mjs";
 import { type, beats, cardScore, pseudo } from "./rules.mjs";
 import { GATE, classicHorseMoves, playClassicHorse } from "./ngua.mjs";
+import { upAI } from "./co-up.mjs";
 import { playCards } from "./tien-len.mjs";
 import { playSam, boThuSam, diemSam } from "./sam.mjs";
 
@@ -285,6 +286,7 @@ function nghi(s, list, ms, maxDepth) {
   if (BAI[s.kind]) return baiAI(s, list, ms);
   if (s.kind === "ngua") return nguaAI(s, list, ms);
   if (s.kind === "thu") return thuAI(s, list, ms, maxDepth);
+  if (s.kind === "up") return upAI(s, list, ms, maxDepth);
   if (s.kind === "caro" && s.cells.length > 9) { const r = caroAI(s, ms, maxDepth); return { ...r, index: list.findIndex((m) => m[0] === r.i) }; }
   if (s.kind === "oaq") { const r = oaqAI(s, ms, maxDepth); return r && { ...r, index: list.findIndex((m) => m[0] === r.m[0] && m[1] === r.m[1]) }; }
   return null;

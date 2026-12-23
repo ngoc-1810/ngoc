@@ -3,6 +3,7 @@ import { classicHorseMoves, playClassicHorse } from "./ngua.mjs";
 export const names = {
   vua: "Cờ vua",
   tuong: "Cờ tướng",
+  up: "Cờ úp",
   bai: "Tiến lên miền Nam",
   sam: "Sâm lốc",
   phom: "Phỏm (tá lả)",
@@ -20,6 +21,7 @@ import { startSam, samMoves, playSam } from "./sam.mjs";
 import { startPhom, phomMoves, playPhom } from "./phom.mjs";
 import { startCaro, caroMoves, playCaro } from "./caro.mjs";
 import { startOAQ, oaqMoves, playOAQ } from "./o-an-quan.mjs";
+import { startUp, upMoves, playUp } from "./co-up.mjs";
 export { towns, price } from "./ti-phu.mjs";
 export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
@@ -31,6 +33,7 @@ export const OPTIONS = {
   dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"], gia: ["1", "0"] },
   vua: { gio: ["0", "3", "5", "10"] },
   tuong: { gio: ["0", "5", "10", "15"], liet: ["1", "0"] },
+  up: { gio: ["0", "5", "10", "15"] },
   thu: { gio: ["0", "3", "5", "10"] },
   oaq: { non: ["5", "0"] },
   caro: { co: ["15", "10", "3"], chan: ["1", "0"] },
@@ -109,6 +112,7 @@ export function start(kind, rawCount = 2, map, rawOpt, dau) {
     s.horses = range(count).map(() => [-1, -1, -1, -1]);
   }
   if (kind === "dat") Object.assign(s, startDat(count, map, s.opt));
+  if (kind === "up") startUp(s);
   if (kind === "caro") Object.assign(s, startCaro(s.opt));
   if (kind === "oaq") Object.assign(s, startOAQ(s.opt));
   return s;
@@ -344,6 +348,8 @@ export function moves(s) {
         const b = moved(s.board, m);
         return !pseudo(b, -side, false).some(([, j]) => b[j] === 5 * side);
       }));
+    case "up":
+      return upMoves(s);
     case "bai": {
       const h = s.hands[p],
         a = s.table.length ? [["pass"]] : [];
@@ -418,7 +424,8 @@ export function play(s, m) {
     s.fen = c.fen();
     if (c.isCheckmate()) s.win = p;
     else if (c.isDraw()) s.win = count;
-  } else if (s.board) {
+  } else if (s.kind === "up") playUp(s, m);
+  else if (s.board) {
     const beast = s.kind === "thu";
     if (beast ? [3, 59].includes(b) : Math.abs(s.board[b]) === 5) s.win = p;
     s.board = moved(s.board, m);

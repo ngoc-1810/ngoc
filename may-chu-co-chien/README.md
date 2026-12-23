@@ -26,7 +26,7 @@ Mã phòng dùng để tìm phòng. Ai biết mã cũng có thể vào khi còn 
 
 ## Sáu trò chơi theo lượt
 
-Máy chủ này cũng phục vụ Cờ vua, Cờ tướng, Tiến lên miền Nam, Cờ cá ngựa, Cờ tỉ phú và Cờ thú tại `/ban/`. Chọn trò trên thanh đầu trang. Một người tạo phòng, người kia mở cùng trò trên cùng máy chủ rồi nhập mã 8 số. Mỗi phòng có hai chỗ. Rời trang hoặc mất kết nối sẽ đóng phòng. Không có lưu ván cho sáu trò này.
+Máy chủ này cũng phục vụ Cờ vua, Cờ tướng, Cờ úp, Tiến lên miền Nam, Cờ cá ngựa, Cờ tỉ phú và Cờ thú tại `/ban/`. Chọn trò trên thanh đầu trang. Một người tạo phòng, người kia mở cùng trò trên cùng máy chủ rồi nhập mã 8 số. Mỗi phòng có hai chỗ. Rời trang hoặc mất kết nối sẽ đóng phòng. Không có lưu ván cho sáu trò này.
 
 - Khi chạy cục bộ, mở http://localhost:3000/ban/ hoặc dùng đường dẫn trong danh mục trên http://localhost:8000/. Chơi với máy chỉ cần phục vụ tệp tĩnh qua HTTP.
 - Khi triển khai, giữ cả thư mục `tro-choi/ban` trong kho. Web Service phải cho phép WebSocket tại `/ban/ws` và dùng một tiến trình vì phòng lưu trong RAM. Trang tĩnh dùng chung địa chỉ renderURL trong `tro-choi/may-chu-phong.js`. Đua xe vẫn dùng máy chủ riêng.
