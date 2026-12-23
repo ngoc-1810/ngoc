@@ -1,11 +1,12 @@
 # Trạng thái
 
-23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `c128003`. `npm test` đạt hết.
+23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `4d1e5cb`. `npm test` đạt hết.
 
 # Đã xong
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Chiến sĩ: phá xong mục tiêu rồi bỏ ván thì ván mới không còn tự thắng | `4d1e5cb` | `stepMission` trong `tro-choi/chien-si/game.js` |
 | Cờ vua: lặp thế 3 lần vẫn hoà sau khi lưu ván hoặc đi lại; tính nước nhanh gấp 5 lần | `c128003` | `moves`, `play` trong `tro-choi/ban/rules.mjs`, `tro-choi/ban/co-the.test.mjs` |
 | Chiến sĩ, Loạn chiến: chủ phòng rớt mạng rồi vào lại thì biết khách nào còn, mất mạng hay đã rời; Đấu súng tính đủ điểm, khách không kẹt khi hết trận | `bddfeb7` | `relay` trong `may-chu-co-chien/loan-chien.mjs`, `may-chu-co-chien/loan-chien.test.mjs` |
 | Chiến sĩ online: trúng đạn lúc rớt mạng ở Đấu súng vẫn tính bị hạ; hết trận lúc đang rớt mạng thì vào lại vẫn nhận kết quả | `2e716ec` | `hostReceive` trong `tro-choi/chien-si/game.js` |
@@ -27,7 +28,7 @@ Chưa kiểm tra:
 # Bước tiếp theo
 
 Người dùng chưa giao việc mới. Đề xuất của phiên trước, chưa được chốt:
-1. Soát và sửa lỗi các game đang có trước khi thêm trò hay chế độ mới, bắt đầu từ các mục "Chưa kiểm tra" ở trên.
+1. Đã soát chạy dài bằng script ngày 23/12/2026: Cổ Chiến 20 trận máy đấu máy, Loạn chiến 6 bản đồ × 4 chế độ, Chiến sĩ 5 bản đồ × mọi nhiệm vụ (Đấu súng: 2 trận trọn), Đua xe 3 thành phố và 17 km chạy tự do. Không văng lỗi, không rò bộ nhớ. Muốn tìm thêm lỗi thì cần người chơi thử trên điện thoại thật.
 2. Cờ tướng chưa xử đuổi dai (đuổi bắt mãi một quân): hiện tính là lặp thế, hoà.
 
 # Chờ tôi quyết định
@@ -47,6 +48,7 @@ Người dùng chưa giao việc mới. Đề xuất của phiên trước, chư
 - Máy tính của người dùng tắt. Họ dặn làm thẳng trên git, đừng tìm cách kết nối máy họ.
 
 Sửa code
+- Đừng dùng `setTimeout` để kết thúc ván: người chơi bỏ ván rồi vào ván mới là nó nổ sang ván mới. Xét trong hàm chạy mỗi bước, theo giờ của ván.
 - Tin trong phòng Loạn chiến, Chiến sĩ gửi lúc một bên mất mạng là mất luôn, máy chủ không giữ hộ. Tin nào chỉ gửi một lần (kết quả, trúng đạn) thì phải gửi lại khi nhận tin `ve`.
 - Máy mới phải chạy `npm run build` trước `npm test`, nếu không `loan-chien.test.mjs` hỏng vì thiếu gói `ws`.
 - Sửa JS của Cổ Chiến hoặc file dùng chung thì chạy `node tro-choi/co-chien/tao-ban-offline.mjs`, nếu không `npm run check:offline` sẽ hỏng.
