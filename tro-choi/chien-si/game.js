@@ -2098,6 +2098,7 @@
     return true;
   }
   doiThe("sung"); veNoi();
+  const THACH = window.Thach.tao({ game: "chien-si", ten: "Chiến sĩ", cach: window.Thach.oChon(["ban-do", "nv", "kho", "gio", "tt", "doi"], ["ban-do", "nv", "kho"], () => { CD.man = null; doiThe("sung"); if (kho) onMap(); }) });
 
   function openPick(paused) {
     playing = false; window.Doi.dong();
@@ -2141,7 +2142,7 @@
     if (net?.host) hostSnapshot(); // báo kết quả cho khách
     document.exitPointerLock?.();
     canvas.style.filter = ""; document.body.classList.remove("ong"); Tieng.imLang();
-    const chuan = bans ? ` · Bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : "", moi = win && !tdm && ghiKL(), dotCuoi = dot?.so;
+    const chuan = bans ? ` · Bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : "", moi = win && !tdm && ghiKL(), dotCuoi = dot?.so, tg = Math.round(now);
     const rank = alarms === 0 ? "Bóng ma (không bị phát hiện lần nào)" : alarms <= 1 ? "Sát thủ" : "Chiến binh";
     const sao = CD.ket({ thang: win, ha: kills, tg: now, trung: bans ? (Math.min(trungs, bans) / bans) * 100 : 0, dau: dauN, lo: alarms }), ke = win && CD.ke();
     $("lai").textContent = ke ? "Màn tiếp theo" : net && !net.host ? "Về phòng chờ" : "Chơi lại";
@@ -2151,6 +2152,7 @@
       $("ket").classList.toggle("thua", !win);
       $("ket-ten").textContent = win ? "Hoàn thành nhiệm vụ!" : net ? "Cả đội đã hi sinh" : "Bạn đã hi sinh";
       $("ket-mo").textContent = win ? `${moi ? "KỶ LỤC MỚI! " : ""}Thời gian ${phutGiay(now)} · Hạ ${kills} lính${doiHa ? `, đội hạ ${doiHa}` : ""}${chuan}${dotCuoi ? "." : ` · Bị phát hiện ${alarms} lần. Danh hiệu: ${rank}.`}` : `${dotCuoi !== undefined ? `Trụ được tới đợt ${dotCuoi}/${SO_DOT}, hạ` : mission === "pha" ? `Phá được ${targets.filter((t) => !t.alive).length}/3 mục tiêu, hạ` : "Hạ"} ${kills} lính. ${dotCuoi !== undefined ? "Thử nấp sau bao cát, ném lựu đạn vào cổng." : "Thử nấp kỹ hơn, đi chậm và tránh bắn súng to."}`;
+      THACH.ket(!net && $("lai"), { w: +win, g: tg, h: tdm ? P.ha || 0 : kills });
       if (kd) { $("ket-ten").textContent = win ? "Phe bạn thắng!" : "Phe bạn thua"; $("ket-mo").textContent = kd; }
       $("ket").hidden = false; $("hud").hidden = true; $("touch").hidden = true;
     }, win ? 600 : 1200);

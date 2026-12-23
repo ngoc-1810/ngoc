@@ -1,0 +1,11 @@
+NGUỒN MÔ HÌNH 3D TRONG THƯ MỤC NÀY
+
+Lấy qua gói npm @netforge/asset-library-files 0.2.0 (bản gom lại các bộ hình miễn phí), đã bỏ bớt động tác thừa và đổi tên động tác.
+Tất cả theo giấy phép CC0 1.0 (dùng tự do, không bắt buộc ghi công): https://creativecommons.org/publicdomain/zero/1.0/
+
+- Quaternius (https://quaternius.com): quái vật, động vật, rồng, khủng long, robot, bộ xương, cướp biển, zombie, nhân vật phiêu lưu, vũ khí.
+- Kenney (https://kenney.nl): mini_male_*, mini_female_* (Mini Characters); cây, đá, bụi, nấm, hoa, rương, lều, cột (Nature Kit và các bộ khác).
+
+BỘ GIẢI NÉN: ../do-hoa/meshopt.js là meshoptimizer 1.3 của Arseny Kapoulkine, giấy phép MIT (https://github.com/zeux/meshoptimizer).
+BIỂU TƯỢNG: ../bieu-tuong.js lấy từ Game Icons (https://game-icons.net) của Lorc, Delapouite và cộng sự, giấy phép CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+ẢNH CHÂN DUNG trong mo-hinh/anh và linh-thu/anh: chụp từ chính các mô hình trên.

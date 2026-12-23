@@ -89,9 +89,10 @@
 .s-mon { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
 .s-mon button { position: relative; display: grid; align-content: start; gap: 2px; min-height: 84px; padding: 11px 12px; border: 1px solid var(--vien); border-radius: 12px; background: rgb(255 255 255 / .06); text-align: left; }
 .s-mon button[aria-pressed="true"] { border-color: var(--nhan); background: color-mix(in srgb, var(--nhan) 26%, transparent); box-shadow: inset 0 0 0 1px var(--nhan); }
-.s-mon button:disabled { cursor: default; background: rgb(0 0 0 / .3); } .s-mon button:disabled b, .s-mon button:disabled small { opacity: .62; }
 .s-mon b { font-weight: 700; font-size: .95rem; } .s-mon small { font-size: .8rem; color: rgb(255 255 255 / .78); } .s-mon .tot { color: #7fe3a0; } .s-mon .xau { color: #ff9d8c; }
-.s-mon i { position: absolute; top: 9px; right: 10px; font: 700 .78rem/1.4 "Be Vietnam Pro", system-ui, sans-serif; color: #ffd35a; }
+#thach { display: grid; gap: 6px; margin: 0 0 10px; font-size: .92rem; } #thach p { margin: 0; } #thach .vuot { color: #7fe3a0; font-weight: 700; } #thach .hang { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#thach :is(button, input) { flex: 1 1 140px; min-height: 44px; min-width: 0; padding: 0 14px; border: 1px solid rgb(255 255 255 / .28); border-radius: 10px; background: rgb(255 255 255 / .12); color: #fff; font: 600 .95rem/1.2 "Be Vietnam Pro", system-ui, sans-serif; } #thach button { cursor: pointer; }
+.s-hop .thach-diem { font: 700 1.5rem/1.1 var(--tieu); color: #ffd35a; } #thach-hop .s-nut { width: 100%; justify-content: center; margin-top: 8px; min-height: 46px; }
 .s-ket-sao { display: grid; gap: 4px; margin: 0 0 8px; padding: 0; list-style: none; text-align: left; } .s-ket-sao[hidden] { display: none; }
 .s-ket-sao li { display: flex; align-items: center; gap: 9px; color: rgb(255 255 255 / .66); } .s-ket-sao li.co { color: #fff; font-weight: 600; }
 .s-ket-sao i { font-style: normal; font-size: 1.35rem; line-height: 1; color: rgb(255 255 255 / .4); } .s-ket-sao .co i { color: #ffd35a; animation: s-sao .5s both cubic-bezier(.2, 1.8, .4, 1); }

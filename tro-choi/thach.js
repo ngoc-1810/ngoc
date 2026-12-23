@@ -1,0 +1,76 @@
+// Thách bạn bằng link: link mang theo cách chơi và thành tích cần vượt, hai người không cần online cùng lúc.
+// Game gọi Thach.tao một lần khi mở trang, rồi gọi ket(...) khi hết trận với máy.
+// Thành tích k: { w: 1 là thắng, g: số giây, h: số hạ, x: xe đã dùng (chỉ Đua xe) }.
+((root) => {
+  // Thắng hơn thua; cùng thắng thì ai nhanh hơn, cùng thua thì ai hạ nhiều hơn.
+  const hon = (a, b) => (a.w !== b.w ? a.w > b.w : a.w ? a.g < b.g : a.h > b.h);
+  const sang64 = (b) => btoa(Array.from(b, (c) => String.fromCharCode(c)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const tu64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  // Chuỗi trong link: thông tin trận, rồi tới xe ma nếu có. Link bị cắt cụt thì chỉ mất xe ma.
+  const goi = (o, duoi) => sang64(new TextEncoder().encode(JSON.stringify(o))) + (duoi ? "." + duoi : "");
+  // Link do người khác gửi nên không tin được: sai kiểu là bỏ, còn từng giá trị trong d thì game tự soát (hop).
+  function mo(chuoi, game) {
+    try {
+      const [dau, duoi = ""] = chuoi.split("."), { c, t, d, k } = JSON.parse(new TextDecoder().decode(tu64(dau)));
+      const so = (n, max) => Number.isFinite(n) && n >= 0 && n <= max;
+      if (c !== game || !d || typeof d !== "object" || !k || !so(k.g, 86400) || !so(k.h, 99999)) return null;
+      return { t: typeof t === "string" ? t.replace(/\s+/g, " ").trim().slice(0, 14) : "", d, k: { w: +!!k.w, g: k.g, h: Math.floor(k.h), ...(typeof k.x === "string" && { x: k.x }) }, duoi };
+    } catch { return null; }
+  }
+  const phut = (g) => `${Math.floor(g / 60)}:${String(Math.floor(g % 60)).padStart(2, "0")}`;
+  const chuKq = (k) => [k.w ? `thắng trong ${phut(k.g)}` : "", k.h ? `hạ ${k.h}` : ""].filter(Boolean).join(", ");
+
+  const E = (the, lop, chu = "") => Object.assign(document.createElement(the), { className: lop, textContent: chu });
+  // Cách chơi nằm trong các ô chọn của sảnh (Loạn chiến, Chiến sĩ). ke: những ô cần kể ra bằng chữ.
+  function oChon(ids, ke, dat) {
+    const o = (id) => document.getElementById(id), muc = (id, v) => [...o(id).options].find((x) => x.value === v);
+    return {
+      doc: () => Object.fromEntries(ids.map((id) => [id, o(id).value])), hop: (d) => ids.every((id) => muc(id, d[id])), moTa: (d) => ke.map((id) => muc(id, d[id]).text).join(" · "),
+      dat: (d) => { for (const id of ids) { o(id).value = d[id]; o(id).veNut?.(); } dat(); },
+    };
+  }
+  // cach: { doc() cách chơi của trận vừa xong (null là không thách được), hop(d) link có hợp lệ không, moTa(d) kể ra bằng chữ, dat(d, loi) bày sẵn trận }
+  function tao({ game, ten, cach, chu = chuKq, danhLai = false }) {
+    const ra = { loi: null }, tham = new URLSearchParams(location.search), chuoi = tham.get("thach");
+    const link = (s) => `${location.origin}${location.pathname}?thach=${s}`, tenMinh = () => { try { return (localStorage.getItem("name") || "").trim().slice(0, 14); } catch { return ""; } };
+    const dangLam = () => !!ra.loi && JSON.stringify(ra.loi.d) === JSON.stringify(cach.doc()); // đổi bản đồ, độ khó thì không còn là trận được thách
+    if (chuoi) {
+      tham.delete("thach");
+      history.replaceState(null, "", location.pathname + (String(tham) && "?" + tham) + location.hash);
+      const loi = mo(chuoi, game);
+      if (loi && cach.hop(loi.d)) {
+        const h = E("dialog", "s-hop"), dau = E("header"), than = E("div", "s-than"), nhan = E("button", "chinh", "Nhận lời"), thoi = E("button", "s-nut", "Để sau");
+        h.id = "thach-hop"; nhan.type = thoi.type = "button"; dau.append(E("h2", "", `${loi.t || "Có người"} thách bạn`));
+        than.append(E("p", "", cach.moTa(loi.d)), E("p", "thach-diem", chu(loi.k)), E("p", "", "Vượt được không?"), nhan, thoi);
+        h.append(dau, than); document.body.append(h);
+        h.addEventListener("close", () => h.remove()); thoi.onclick = () => h.close();
+        nhan.onclick = () => { ra.loi = { ...loi, chuoi }; h.close(); cach.dat(loi.d, loi); };
+        h.showModal();
+      }
+    }
+    // Hết trận: khoe đã vượt hay chưa, và nút thách bạn. truoc: đặt ngay trước nút này. duoi: xe ma đã gói.
+    ra.ket = (truoc, k, duoi) => {
+      document.getElementById("thach")?.remove();
+      const d = truoc && cach.doc(); if (!d) return;
+      const o = E("div"), loi = dangLam() ? ra.loi : null, vuot = loi && hon(k, loi.k); o.id = "thach";
+      if (loi) o.append(E("p", vuot ? "vuot" : "", `${vuot ? "Bạn đã vượt" : "Chưa vượt được"} ${loi.t || "người thách"}: ${chu(loi.k)}.`));
+      if (loi && danhLai) { const a = E("a", "", "Đánh lại trận này"); a.href = link(loi.chuoi); o.append(a); }
+      if ((k.w || k.h) && location.protocol !== "file:") {
+        const hang = E("div", "hang"), nut = E("button", "", vuot ? `Thách lại${loi.t ? " " + loi.t : ""}` : "Thách bạn bè"), oTen = E("input"); nut.type = "button";
+        if (!tenMinh()) { Object.assign(oTen, { maxLength: 14, placeholder: "Tên của bạn", ariaLabel: "Tên của bạn" }); oTen.onchange = () => { try { localStorage.setItem("name", oTen.value.trim()); } catch { /* không nhớ được thì thôi */ } }; hang.append(oTen); }
+        nut.onclick = async () => {
+          const t = oTen.value.trim() || tenMinh(), url = link(goi({ c: game, t, d, k }, duoi)), text = `${t || "Mình"} thách bạn chơi ${ten}: ${cach.moTa(d)}, ${chu(k)}. Vượt được không?`;
+          const chep = async () => { try { await navigator.clipboard.writeText(`${text}\n${url}`); nut.textContent = "Đã chép, dán gửi bạn"; } catch { prompt("Chép link này gửi bạn bè:", url); } };
+          if (!navigator.share) return chep();
+          try { await navigator.share({ title: ten, text, url }); } catch (e) { if (e.name !== "AbortError") chep(); }
+        };
+        hang.append(nut); o.append(hang);
+      }
+      if (o.childNodes.length) truoc.before(o);
+    };
+    ra.dangLam = dangLam;
+    return ra;
+  }
+  const api = { tao, oChon, hon, goi, mo, chuKq, sang64, tu64 };
+  if (typeof module === "object") module.exports = api; else root.Thach = api;
+})(globalThis);

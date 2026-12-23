@@ -5,6 +5,26 @@ themMuc({
   moTa: "Tất cả game đều có thể chơi ngay trên trình duyệt.",
 }, [
   {
+    ten: "Linh Thú Phiêu Lưu",
+    moi: "2026-12-23",
+    nhomGame: "nhap-vai",
+    nhan: "Bắt thú 3D · Online",
+    anh: "linh-thu.jpg",
+    moTa: "Đi khắp 12 vùng đất, bắt và nuôi 66 linh thú thuộc 12 hệ, cho tiến hoá, hạ 8 thủ lĩnh rồi giành cúp Liên Minh. Đánh theo lượt, chọn chiêu khắc hệ. Có 4 linh thú huyền thoại, màu hiếm, thú cưỡi, Tháp Thử Thách. Mọi vật phẩm và mọi linh thú đều lấy miễn phí. Online 8 người cùng đi một thế giới: thấy nhau, trò chuyện, tặng linh thú, thách đấu.",
+    anhThem: ["linh-thu-di.jpg"],
+    cachLam: [
+      "Chọn nhân vật, bấm Bắt đầu, tới gặp Giáo sư Trầm nhận linh thú đầu tiên. Mũi tên vàng dưới chân chỉ đường tới mục tiêu.",
+      "Điện thoại: kéo ngón ở nửa trái màn hình để đi, nút vàng để nói chuyện và vào nhà. Máy tính: WASD hoặc mũi tên, phím E để nói chuyện, 1–4 ra chiêu.",
+      "Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi bấm Bắt / Túi để ném ngọc.",
+      "Chiêu viền vàng là khắc hệ, đánh mạnh gấp đôi. Bảng khắc hệ nằm trong Sách.",
+      "Bấm Đội để cho ăn Kẹo Cấp, tiến hoá, đổi chiêu; thẻ Nhận miễn phí có đủ 66 loài. Bấm bản đồ nhỏ để dịch chuyển.",
+      "Chơi cùng bạn: tạo phòng, gửi link mời. Đứng cạnh bạn rồi bấm Tương tác để thách đấu.",
+    ],
+    link: {
+      "Trình duyệt": "tro-choi/linh-thu/index.html",
+    },
+  },
+  {
     ten: "Cổ Chiến",
     moi: "2026-12-22",
     nhomGame: "chien-thuat",

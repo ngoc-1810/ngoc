@@ -9,7 +9,7 @@ const el = (tag, props, ...children) => {
 const cacMuc = [];
 const traMuc = new Map();
 const boDau = chu => chu.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
-const NHOM_GAME = [["", "Tất cả"], ["dua-xe", "Đua xe"], ["chien-thuat", "Chiến thuật"], ["ban", "Cờ & bài"], ["phan-xa", "Phản xạ"]];
+const NHOM_GAME = [["", "Tất cả"], ["dua-xe", "Đua xe"], ["chien-thuat", "Chiến thuật"], ["nhap-vai", "Nhập vai"], ["ban", "Cờ & bài"], ["phan-xa", "Phản xạ"]];
 const tenNhomGame = new Map(NHOM_GAME);
 // Các file trong du-lieu gọi hai hàm này. kieu: "danh-sach", "meo", không ghi thì là thẻ ảnh.
 function themMuc(muc, danhSach) {

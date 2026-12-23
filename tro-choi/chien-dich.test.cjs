@@ -7,7 +7,7 @@ test("màn chơi: mã không trùng, bản đồ, nhiệm vụ, phương tiện 
       assert.ok(g === "chien-si" ? ["pha", "am-sat", "cuu", "tai-lieu", "thu"].includes(m.dat.nv) : ["can-cu", "co"].includes(m.dat["che-do"]));
       for (const x of m.chi || []) assert.ok(kho[x], x);
     }
-    const mon = C.DO[g].flatMap((o) => o.ds); assert.ok(Math.max(...mon.map((m) => m.sao || 0)) <= 36);
+    const mon = C.DO[g].flatMap((o) => o.ds); assert.ok(mon.every((m) => !("sao" in m)), "đồ nào cũng miễn phí");
     for (const m of mon) { const t = C.moTa(m); if (t.length) assert.ok(t.some((x) => !x.tot), m.ten + " phải có mặt trái"); }
   }
 });
@@ -26,8 +26,8 @@ test("chấm sao: thua không có sao, từng điều kiện tính riêng, sao d
   assert.equal(C.cham(m, { thang: true, ha: 5, chet: 3 }), 3); assert.equal(C.cham(m, { thang: true, ha: 2, chet: 2 }), 5); assert.equal(C.dem(3 | 5), 3);
   assert.equal(C.tong("loan-chien", { lc1: 7, lc2: 1, cs1: 7 }), 4); assert.ok(C.mo("loan-chien", {}, 0)); assert.ok(!C.mo("loan-chien", {}, 1)); assert.ok(C.mo("loan-chien", { lc1: 1 }, 1));
 });
-test("trang bị: chưa đủ sao hay dữ liệu lạ thì về đồ gốc, không sửa số gốc của game", () => {
-  assert.deepEqual(C.chuanDo("loan-chien", [1, 1, 3], 5), [1, 1, 0]); for (const x of [null, "a", [9, -1, 0.5], [{}, "1"], {}]) assert.deepEqual(C.chuanDo("loan-chien", x), [0, 0, 0]);
+test("trang bị: món nào cũng lắp được ngay, dữ liệu lạ thì về đồ gốc, không sửa số gốc của game", () => {
+  assert.deepEqual(C.chuanDo("loan-chien", [2, 2, 3]), [2, 2, 3]); for (const x of [null, "a", [9, -1, 0.5], [{}, "1"], {}]) assert.deepEqual(C.chuanDo("loan-chien", x), [0, 0, 0]);
   const u = L.UNITS.tank, x = C.doXe(u, [1, 1, 1]); assert.equal(u.hp, 170); assert.ok(x.hp > 170 && x.weapon.cd < u.weapon.cd && x.weapon.dmg < u.weapon.dmg); assert.deepEqual(C.doXe(u, [0, 0, 0]), { ...u, alt: undefined });
   assert.ok(C.doXe(L.UNITS.plane, [1, 0, 0]).vmax > L.UNITS.plane.vmax);
   const w = S.WEAPONS.rifle, y = C.doSung("rifle", w, [1, 1, 1, 1]); assert.equal(w.ammo, 30); assert.equal(y.ammo, 42); assert.ok(y.em && y.scope && y.zoom === 3 && y.noise < 100);

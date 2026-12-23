@@ -1,0 +1,41 @@
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
+const LT = require("./loai.js"), { V, toi, cho, THU_TU } = require("./vung.js"), { luoi, ngau } = require("../the-gioi.js");
+const co = (m) => fs.existsSync(path.join(__dirname, "../mo-hinh", m + ".glb"));
+
+test("mọi loài có mô hình, tiến hoá đúng, đủ chiêu", () => {
+  for (const id of LT.DS) {
+    const l = LT.L(id); assert.ok(co(l.mo), id); if (l.tien) assert.ok(LT.LOAI[l.tien.l], id);
+    assert.ok(LT.chieuGoc(id, 3).length >= 2 && LT.chieuGoc(id, 50).length === 4, id); for (const c of LT.chieuGoc(id, 50)) assert.ok(LT.hocDuoc(id).includes(c));
+  }
+});
+test("trang kê đủ mô hình và ảnh để mất mạng vẫn chơi được", () => {
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  for (const id of LT.DS) { assert.ok(html.includes(`/${LT.L(id).mo}.glb`), id); assert.ok(html.includes(`anh/${id}.webp`) && fs.existsSync(path.join(__dirname, "anh", id + ".webp")), id); }
+});
+test("mọi trận đều kết thúc, máu không âm, trạng thái hợp lệ", () => {
+  const rn = ngau(1);
+  for (let i = 0; i < 300; i++) {
+    const c = [5, 25, 60, 100][i % 4], r = () => LT.moi(LT.DS[Math.floor(rn() * LT.DS.length)], c), s = LT.taoTran([r(), r(), r()], [r(), r()], "nguoi"); let k = 0;
+    while (s.thang === null && k++ < 150) { LT.luot(s, LT.mayChon(s, 0, 1, rn), LT.mayChon(s, 1, 0.3, rn), rn); for (const b of [0, 1]) { for (const x of s.ben[b].doi) assert.ok(x.hp >= 0 && x.hp <= x.max); if (s.thay[b] && s.thang === null) assert.ok(LT.thay(s, b, LT.mayThay(s, b))); } }
+    assert.notEqual(s.thang, null, "trận kẹt");
+  }
+});
+test("bắt linh thú: Ngọc Thần luôn trúng, chạy được khi gặp thú hoang, không chạy được khi đấu người", () => {
+  const a = [LT.moi("longcon", 5)], s = LT.taoTran(a, [LT.moi("kimlong", 55)]); LT.luot(s, { k: "bong", l: "than" }, { k: "chieu", i: 0 }); assert.equal(s.bat.l, "kimlong"); assert.equal(s.thang, 0);
+  const n = LT.taoTran(a, [LT.moi("ongmat", 3)], "nguoi"); assert.equal(LT.luot(n, { k: "chay" }, { k: "chieu", i: 0 }).find((x) => x.k === "chay").duoc, false); assert.equal(n.thang, null);
+});
+test("lên cấp, tiến hoá, dữ liệu lạ", () => {
+  const o = LT.moi("longcon", 15), r = LT.them(o, LT.canXp(17) - o.xp); assert.deepEqual([o.c, r.tien], [17, "hoalong"]); LT.tienHoa(o, "hoalong"); assert.equal(o.l, "hoalong"); assert.ok(o.ch.length === 4 && o.hp <= LT.toiDa("hoalong", 17));
+  assert.equal(LT.chuan({ l: "__proto__" }), null); assert.equal(LT.chuan(null), null); assert.equal(LT.chuan({ l: "longcon", c: 1e9 }).c, 100); assert.equal(LT.chuan({ l: "longcon", c: 5, ch: ["thienthach", "x"] }).ch.includes("thienthach"), false);
+});
+test("bản đồ: từ mỗi cổng đi bộ tới được mọi cổng, nhà, người; cổng hai bên khớp nhau", () => {
+  assert.deepEqual([...THU_TU].sort(), Object.keys(V).sort());
+  for (const ma in V) {
+    const v = V[ma], L = luoi(v), [x0, z0] = cho(ma), di = L.toi(x0, z0); assert.ok(!L.chan(x0, z0), ma + " chỗ dịch chuyển");
+    for (const [, , den] of v.lien) { assert.ok(V[den].lien.some(([, , d]) => d === ma), `${ma}-${den}`); const [x, z] = toi(den, ma); assert.ok(di(x, z) && !L.chan(x, z), `${ma} cổng ${den}`); }
+    for (const n of v.nha || []) if (n.noi) assert.ok(di(n.x + (n.r >> 1) + 0.5, n.z + n.s + 0.5), `${ma} ${n.ten}`);
+    for (const n of v.npc || []) { assert.ok(di(n.x, n.z), `${ma} ${n.ten} đứng chỗ không tới được`); if (n.mo) assert.ok(co(n.mo)); for (const [l] of n.dau || []) assert.ok(LT.LOAI[l], l); }
+    for (const l in v.thu || {}) assert.ok(LT.LOAI[l], l); for (const [l] of v.gym?.doi || []) assert.ok(LT.LOAI[l], l);
+    if (v.thu) { let n = 0; for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) if (L.o[z * L.W + x] === 2 && di(x, z)) n++; assert.ok(n > 40, ma + " ít cỏ quá: " + n); }
+  }
+});

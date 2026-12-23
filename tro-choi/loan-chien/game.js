@@ -1567,6 +1567,7 @@
   for (const id of ["che-do", "kho", "gio", "tt", "phe"]) Sanh.nut($(id));
   for (const id of ["ban-do", "gio", "tt", "kho", "che-do"]) $(id).onchange = showMapInfo;
   doiThe("dat"); showMapInfo();
+  const THACH = window.Thach.tao({ game: "loan-chien", ten: "Loạn chiến", cach: window.Thach.oChon(["ban-do", "che-do", "kho", "gio", "tt"], ["ban-do", "che-do", "kho"], () => { CD.man = null; doiThe("dat"); showMapInfo(); }) });
   $("mo-mang").hidden = $("online").hidden = $("phe-o").hidden = !SERVER;
   $("tao").onclick = () => { $("choi-mang").close(); connect(false); };
   $("vao-phong").onclick = () => { if (!/^\d{6}$/.test($("ma").value.trim())) return $("ma").focus(); $("choi-mang").close(); connect(true); };
@@ -1643,7 +1644,7 @@
     if (net?.host) hostSnapshot();
     playing = false;
     document.exitPointerLock?.();
-    const win = winner === myTeam, moi = win && !net && ghiKL();
+    const win = winner === myTeam, moi = win && !net && ghiKL(), tg = Math.round(now - batDau);
     const sao = CD.ket({ thang: win, ha: kills, chet, tg: now - batDau, trung: bans ? (Math.min(trungs, bans) / bans) * 100 : 0, kk: kk.dung }), ke = win && CD.ke();
     $("lai").textContent = ke ? "Màn tiếp theo" : "Chơi lại";
     window.HoSo?.ghi({ game: "loan-chien", thang: win, ha: kills, kk: kk.dung, sao }, 1700);
@@ -1652,6 +1653,7 @@
       $("ket-ten").textContent = win ? "Chiến thắng!" : "Thất bại";
       $("ket-mo").textContent = (hon ? `Phe ta ${hon.diem[myTeam]} – ${hon.diem[1 - myTeam]} phe địch.` : mode === "giu" ? (winner ? `Căn cứ Phe Xanh thất thủ ở đợt ${wave}.` : `Phe Xanh giữ vững căn cứ qua cả ${S.GIU_DOT} đợt.`) : win ? "Sở chỉ huy địch đã bị phá." : "Sở chỉ huy của ta đã bị phá.") + ` Bạn hạ ${kills} mục tiêu${bans ? `, bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : ""}. Thời gian ${phutGiay(now - batDau)}.` + (moi ? " Kỷ lục mới!" : "");
       $("lai").hidden = !!net && !net.host;
+      THACH.ket(!net && $("lai"), { w: +win, g: tg, h: kills });
       if (net && !net.host) $("ket-mo").textContent += " Chờ chủ phòng mở trận mới…";
       $("ket").hidden = false;
       $("chon").hidden = true;

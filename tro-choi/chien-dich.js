@@ -1,4 +1,4 @@
-// Chiến dịch 3 sao và trang bị mở bằng sao, dùng chung cho Loạn chiến và Chiến sĩ. Cổ Chiến dùng phần sảnh, không có trang bị. Đua xe chỉ dùng bảng màn và cách chấm (sảnh riêng ở dua-xe/su-nghiep.js). Sao và đồ đã lắp nằm trong hồ sơ (ho-so.js).
+// Chiến dịch 3 sao và trang bị (mở sẵn hết, miễn phí), dùng chung cho Loạn chiến và Chiến sĩ. Cổ Chiến dùng phần sảnh, không có trang bị. Đua xe chỉ dùng bảng màn và cách chấm (sảnh riêng ở dua-xe/su-nghiep.js). Sao và đồ đã lắp nằm trong hồ sơ (ho-so.js).
 // Mỗi màn: đặt sẵn bản đồ, chế độ, độ khó…; sao 1 = thắng, sao 2 và 3 = hai điều kiện phụ. Qua một màn thì mở màn kế.
 (function (root) {
   // Điều kiện phụ: [chữ, đạt chưa]. kq là kết quả trận: { thang, ha, chet, tg, trung, kk, dau, lo }, Đua xe: { thang, hang, tg, nga, boc, toc }, Cổ Chiến: { thang, ha, mat, tg }.
@@ -77,25 +77,25 @@
   };
   for (const g in MAN) MAN[g] = MAN[g].map(([id, ten, mo, dat, phu, chi], i) => ({ id, so: i + 1, ten, mo, dat, chi, dk: [[g === "dua-xe" ? "Về trong hai người đầu" : "Thắng trận", (k) => !!k.thang], ...phu.map(([d, n]) => DK[d](n))] }));
 
-  // Trang bị: mỗi ô chọn một món, món nào cũng được này mất kia. he: hệ số nhân, dat: gán thẳng, sao: tổng sao cần có.
+  // Trang bị: mỗi ô chọn một món, món nào cũng được này mất kia. he: hệ số nhân, dat: gán thẳng.
   const DO = {
     "loan-chien": [
-      { ten: "Động cơ", ds: [{ ten: "Nguyên bản" }, { ten: "Tăng áp", sao: 2, he: { speed: 1.15, hp: 0.9 } }, { ten: "Mô-men lớn", sao: 12, he: { speed: 1.08, cd: 1.06 } }] },
-      { ten: "Giáp", ds: [{ ten: "Nguyên bản" }, { ten: "Ốp thêm giáp", sao: 4, he: { hp: 1.22, speed: 0.88 } }, { ten: "Bỏ bớt giáp", sao: 9, he: { hp: 0.86, speed: 1.12 } }] },
-      { ten: "Vũ khí", ds: [{ ten: "Nguyên bản" }, { ten: "Nạp nhanh", sao: 6, he: { cd: 0.84, dmg: 0.9 } }, { ten: "Nòng dài", sao: 15, he: { v: 1.2, cd: 1.08 } }, { ten: "Đạn nặng", sao: 20, he: { dmg: 1.2, cd: 1.18 } }] },
+      { ten: "Động cơ", ds: [{ ten: "Nguyên bản" }, { ten: "Tăng áp", he: { speed: 1.15, hp: 0.9 } }, { ten: "Mô-men lớn", he: { speed: 1.08, cd: 1.06 } }] },
+      { ten: "Giáp", ds: [{ ten: "Nguyên bản" }, { ten: "Ốp thêm giáp", he: { hp: 1.22, speed: 0.88 } }, { ten: "Bỏ bớt giáp", he: { hp: 0.86, speed: 1.12 } }] },
+      { ten: "Vũ khí", ds: [{ ten: "Nguyên bản" }, { ten: "Nạp nhanh", he: { cd: 0.84, dmg: 0.9 } }, { ten: "Nòng dài", he: { v: 1.2, cd: 1.08 } }, { ten: "Đạn nặng", he: { dmg: 1.2, cd: 1.18 } }] },
     ],
     "chien-si": [
-      { ten: "Đầu nòng", ds: [{ ten: "Không lắp" }, { ten: "Giảm thanh", sao: 2, he: { noise: 0.35, v: 0.92 }, dat: { em: true } }, { ten: "Bù giật", sao: 7, he: { kick: 0.62, noise: 1.15 } }] },
-      { ten: "Băng đạn", ds: [{ ten: "Thường" }, { ten: "Mở rộng", sao: 4, he: { ammo: 1.4, reload: 1.2 } }, { ten: "Thay nhanh", sao: 10, he: { reload: 0.68, ammo: 0.8 } }] },
-      { ten: "Tay cầm", ds: [{ ten: "Thường" }, { ten: "Tay cầm đứng", sao: 6, he: { tan: 0.72, toc: 0.96 } }, { ten: "Báng nhẹ", sao: 14, he: { toc: 1.08, kick: 1.15 } }] },
-      { ten: "Kính", ds: [{ ten: "Theo súng" }, { ten: "Kính 3×", sao: 12, he: { chum: 0.7, toc: 0.97 }, dat: { zoom: 3, scope: true }, mo: "Phóng 3 lần, chỉnh được cự ly", bo: ["dmr", "sniper", "shotgun"] }] },
+      { ten: "Đầu nòng", ds: [{ ten: "Không lắp" }, { ten: "Giảm thanh", he: { noise: 0.35, v: 0.92 }, dat: { em: true } }, { ten: "Bù giật", he: { kick: 0.62, noise: 1.15 } }] },
+      { ten: "Băng đạn", ds: [{ ten: "Thường" }, { ten: "Mở rộng", he: { ammo: 1.4, reload: 1.2 } }, { ten: "Thay nhanh", he: { reload: 0.68, ammo: 0.8 } }] },
+      { ten: "Tay cầm", ds: [{ ten: "Thường" }, { ten: "Tay cầm đứng", he: { tan: 0.72, toc: 0.96 } }, { ten: "Báng nhẹ", he: { toc: 1.08, kick: 1.15 } }] },
+      { ten: "Kính", ds: [{ ten: "Theo súng" }, { ten: "Kính 3×", he: { chum: 0.7, toc: 0.97 }, dat: { zoom: 3, scope: true }, mo: "Phóng 3 lần, chỉnh được cự ly", bo: ["dmr", "sniper", "shotgun"] }] },
     ],
   };
   // Tên từng chỉ số và chiều nào là tốt, để viết ra "Tốc độ +15%".
   const CHU = { speed: ["Tốc độ", 1], hp: ["Độ bền", 1], cd: ["Thời gian nạp", -1], dmg: ["Sát thương", 1], v: ["Tốc độ đạn", 1], noise: ["Tiếng súng", -1], kick: ["Độ giật", -1], ammo: ["Số đạn", 1], reload: ["Thời gian thay đạn", -1], tan: ["Độ toả khi không ngắm", -1], toc: ["Tốc độ chạy", 1], chum: ["Độ toả khi ngắm", -1] };
   const moTa = (m) => Object.entries(m.he || {}).map(([k, h]) => { const p = Math.round((h - 1) * 100); return { chu: `${CHU[k][0]} ${p > 0 ? "+" : "−"}${Math.abs(p)}%`, tot: p * CHU[k][1] > 0 }; });
   // Mảng số thứ tự món đã lắp. Nhận cả dữ liệu lạ từ máy khác gửi tới: sai thì coi như đồ gốc.
-  const chuanDo = (game, tb, sao = Infinity) => DO[game].map((o, i) => { const m = Array.isArray(tb) && Number.isInteger(tb[i]) ? o.ds[tb[i]] : null; return m && (m.sao || 0) <= sao ? tb[i] : 0; });
+  const chuanDo = (game, tb) => DO[game].map((o, i) => { const m = Array.isArray(tb) && Number.isInteger(tb[i]) ? o.ds[tb[i]] : null; return m ? tb[i] : 0; });
   function lap(game, tb, loai) { // gộp hệ số của mọi món đang lắp
     const he = {}, dat = {};
     chuanDo(game, tb).forEach((n, i) => { const m = DO[game][i].ds[n]; if (m.bo?.includes(loai)) return; for (const k in m.he) he[k] = (he[k] || 1) * m.he[k]; Object.assign(dat, m.dat); });
@@ -124,7 +124,7 @@
   // o: { game, ten: tên nút mở trang bị, anh(man): ảnh nền, doi(): gọi khi đổi trang bị }
   api.tao = (o) => {
     const { game } = o, ds = MAN[game], doc = () => root.HoSo.doc(), sao = () => doc().sao, C = { man: null }; let veNut;
-    C.tb = () => { const h = doc(); return chuanDo(game, h.tb[game], tong(game, h.sao)); };
+    C.tb = () => chuanDo(game, doc().tb[game]);
     C.anh = (id) => o.anh(ds.find((m) => m.id === id));
     C.chon = (id) => (C.man = ds.find((m) => m.id === id) || null);
     C.dangLam = () => { const s = sao(); return ds.find((m, i) => mo(game, s, i) && !s[m.id]) || ds.at(-1); }; // màn mới nhất chưa qua
@@ -148,14 +148,14 @@
     nut.type = dong.type = "button"; dong.innerHTML = root.Sanh.HINH.dong; dong.setAttribute("aria-label", "Đóng"); hop.setAttribute("aria-label", o.ten);
     dau.append(E("h2", "", o.ten), dong); hop.append(dau, than); document.body.append(hop); document.querySelector(".s-thong").append(nut);
     hop.onclick = (e) => { if (e.target === hop || e.target.closest(".s-dong")) hop.close(); };
-    veNut = () => { nut.innerHTML = root.Sanh.HINH.do; nut.append(E("span", "", o.ten), E("b", "", `${tong(game, sao())}★`)); };
+    veNut = () => { nut.innerHTML = root.Sanh.HINH.do; nut.append(E("span", "", o.ten)); };
     function veHop() {
-      const n = tong(game, sao()), tb = C.tb();
-      than.replaceChildren(E("p", "", `Bạn có ${n} sao chiến dịch. Đủ sao thì mở món mới, không mất sao. Món nào cũng được này mất kia, chơi online cũng dùng được.`), ...DO[game].flatMap((o2, i) => {
+      const tb = C.tb();
+      than.replaceChildren(E("p", "", "Tất cả đều miễn phí, thích món nào lắp món đó. Món nào cũng được này mất kia, chơi online cũng dùng được."), ...DO[game].flatMap((o2, i) => {
         const hang = E("div", "s-mon"); hang.setAttribute("role", "group"); hang.setAttribute("aria-label", o2.ten);
         hang.append(...o2.ds.map((m, k) => {
-          const b = E("button"), co = (m.sao || 0) <= n; b.type = "button"; b.disabled = !co; b.setAttribute("aria-pressed", String(tb[i] === k));
-          b.append(E("b", "", m.ten)); if (m.mo) b.append(E("small", "tot", m.mo)); for (const t of moTa(m)) b.append(E("small", t.tot ? "tot" : "xau", t.chu)); if (!m.he) b.append(E("small", "", "Không đổi gì")); if (!co) b.append(E("i", "", `🔒 ${m.sao}★`));
+          const b = E("button"); b.type = "button"; b.setAttribute("aria-pressed", String(tb[i] === k));
+          b.append(E("b", "", m.ten)); if (m.mo) b.append(E("small", "tot", m.mo)); for (const t of moTa(m)) b.append(E("small", t.tot ? "tot" : "xau", t.chu)); if (!m.he) b.append(E("small", "", "Không đổi gì"));
           b.onclick = () => { root.HoSo.sua((h) => { const t = chuanDo(game, h.tb[game]); t[i] = k; h.tb[game] = t; }); for (const x of hang.children) x.setAttribute("aria-pressed", String(x === b)); o.doi(); };
           return b;
         }));

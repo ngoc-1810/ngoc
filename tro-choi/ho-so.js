@@ -32,11 +32,11 @@
     ["danh-tuong", "⭐", "Danh tướng", "Được 30 sao chiến dịch", "sao", 30],
     ["da-tai", "🌟", "Đa tài", "Chơi đủ cả 5 game", "da", 5],
   ];
-  // Màu sơn mở theo cấp, dùng cho xe trong Loạn chiến và súng trong Chiến sĩ: [mã, tên, cấp cần, màu, màu đậm, ánh kim]
+  // Màu sơn miễn phí, dùng cho xe trong Loạn chiến và súng trong Chiến sĩ: [mã, tên, màu, màu đậm, ánh kim]
   const SON = [
-    ["goc", "Nguyên bản", 1, 0x68716f, 0x3e4648], ["cat", "Cát vàng", 2, 0xb8995f, 0x7d6338], ["rung", "Rừng rậm", 3, 0x4f6638, 0x2c3a20], ["tuyet", "Tuyết trắng", 4, 0xdfe5ea, 0x98a5b0],
-    ["dem", "Bóng đêm", 6, 0x26292e, 0x121417], ["bien", "Biển sâu", 8, 0x2f6b82, 0x173a4a], ["ho", "Vằn hổ", 10, 0xc9742c, 0x2a1a10], ["vang", "Vàng kim", 14, 0xe0ae3c, 0x9a6d16, 1],
-  ].map(([ma, ten, cap, mau, mau2, kim]) => ({ ma, ten, cap, mau, mau2, kim }));
+    ["goc", "Nguyên bản", 0x68716f, 0x3e4648], ["cat", "Cát vàng", 0xb8995f, 0x7d6338], ["rung", "Rừng rậm", 0x4f6638, 0x2c3a20], ["tuyet", "Tuyết trắng", 0xdfe5ea, 0x98a5b0],
+    ["dem", "Bóng đêm", 0x26292e, 0x121417], ["bien", "Biển sâu", 0x2f6b82, 0x173a4a], ["ho", "Vằn hổ", 0xc9742c, 0x2a1a10], ["vang", "Vàng kim", 0xe0ae3c, 0x9a6d16, 1],
+  ].map(([ma, ten, mau, mau2, kim]) => ({ ma, ten, mau, mau2, kim }));
   const XP_NV = 60;
   const so = (n) => (Number.isFinite(n) && n > 0 ? n : 0);
   const can = (cap) => 50 * cap * (cap + 1) - 100; // tổng điểm để lên cấp cap: cấp 1 = 0, cấp 2 = 200, cấp 3 = 500…
@@ -55,7 +55,7 @@
       h.xp = Math.floor(so(o.xp));
       for (const k of Object.keys(o.dem || {})) h.dem[k] = so(o.dem[k]);
       for (const [k] of HH) if (o.hh?.[k]) h.hh[k] = 1;
-      if (SON.some((s) => s.ma === o.son && s.cap <= cap(h.xp).cap)) h.son = o.son;
+      if (SON.some((s) => s.ma === o.son)) h.son = o.son;
       for (const k of Object.keys(o.sao || {})) if (Number.isInteger(o.sao[k]) && o.sao[k] > 0 && o.sao[k] < 8) h.sao[k] = o.sao[k];
       for (const k of Object.keys(o.tb || {})) if (GAME[k] && Array.isArray(o.tb[k])) h.tb[k] = o.tb[k].slice(0, 6);
       if (typeof o.khoa === "string") h.khoa = o.khoa;
@@ -81,7 +81,7 @@
     const hh = HH.filter(([k, , , , dem, c]) => !h.hh[k] && (h.dem[dem] || 0) >= c); for (const [k] of hh) h.hh[k] = 1;
     h.xp += xp;
     const sau = cap(h.xp);
-    return { xp, nv, hh, len: sau.cap > truoc.cap ? sau : null, son: SON.filter((s) => s.cap > truoc.cap && s.cap <= sau.cap) };
+    return { xp, nv, hh, len: sau.cap > truoc.cap ? sau : null };
   }
   // Mã chuyển hồ sơ sang máy khác: chữ base64 của hồ sơ. Đọc sai thì trả null.
   const raMa = (h) => btoa(JSON.stringify(h));
@@ -108,12 +108,12 @@
   const sonMa = (m) => (m && m !== "goc" && SON.find((s) => s.ma === m)) || null; // cũng dùng cho mã sơn người chơi khác gửi qua phòng, mã lạ thì về màu gốc
   const son = () => sonMa(doc().son); // null: màu gốc của game
   const hex = (n) => "#" + n.toString(16).padStart(6, "0");
-  function khoSon(h, c) {
+  function khoSon(h) {
     const ul = E("ul", "hs-son");
     for (const s of SON) {
-      const mo = s.cap <= c.cap, li = E("li"), b = E("button"), o = E("i"); b.type = "button"; b.disabled = !mo;
+      const li = E("li"), b = E("button"), o = E("i"); b.type = "button";
       b.setAttribute("aria-pressed", String((h.son || "goc") === s.ma)); o.style.background = `repeating-linear-gradient(120deg, ${hex(s.mau)} 0 11px, ${hex(s.mau2)} 11px 17px)`;
-      b.append(o, E("b", "", s.ten), E("small", "", mo ? "" : `🔒 Cấp ${s.cap}`));
+      b.append(o, E("b", "", s.ten));
       b.onclick = () => { const m = doc(); m.son = s.ma; ghiLai(m); for (const x of ul.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b)); dispatchEvent(new Event("hs-son")); };
       li.append(b); ul.append(li);
     }
@@ -143,7 +143,7 @@
     for (const [k, hinh, ten, mo, dem, can] of HH) { const li = E("li", h.hh[k] ? "co" : ""); li.append(E("i", "", hinh), E("b", "", ten), E("small", "", h.hh[k] ? mo : `${mo} (${Math.min(can, h.dem[dem] || 0)}/${can})`)); hh.append(li); }
     const tk = E("table"), hang = (o, the) => { const tr = E("tr"); for (const x of o) tr.append(E(the, "", String(x))); return tr; };
     tk.append(hang(["Game", "Trận", "Thắng"], "th"), ...Object.keys(GAME).map((g) => hang([GAME[g], h.dem["tran." + g] || 0, h.dem["thang." + g] || 0], "td")));
-    than.append(E("h3", "", `Nhiệm vụ hôm nay · mỗi việc +${XP_NV} điểm`), nv, E("h3", "", "Màu sơn · xe Loạn chiến và súng Chiến sĩ"), khoSon(h, c), E("h3", "", `Huy hiệu ${Object.keys(h.hh).length}/${HH.length}`), hh, E("h3", "", "Thành tích"), tk, E("h3", "", "Chuyển sang máy khác"), chuyenMay(), E("p", "hs-chu", "Hồ sơ lưu trên máy này. Xoá dữ liệu trình duyệt là mất, nên giữ lại mã hồ sơ."));
+    than.append(E("h3", "", `Nhiệm vụ hôm nay · mỗi việc +${XP_NV} điểm`), nv, E("h3", "", "Màu sơn miễn phí · xe Loạn chiến và súng Chiến sĩ"), khoSon(h), E("h3", "", `Huy hiệu ${Object.keys(h.hh).length}/${HH.length}`), hh, E("h3", "", "Thành tích"), tk, E("h3", "", "Chuyển sang máy khác"), chuyenMay(), E("p", "hs-chu", "Hồ sơ lưu trên máy này. Xoá dữ liệu trình duyệt là mất, nên giữ lại mã hồ sơ."));
     hop.replaceChildren(dau, than);
   }
   // Thẻ báo nhận điểm. popover nằm trên cả hộp thoại kết quả đang mở.
@@ -153,7 +153,6 @@
     bao = E("div", "hs-bao"); bao.setAttribute("role", "status");
     bao.append(E("b", "", `+${r.xp} điểm`));
     if (r.len) bao.append(E("strong", "", `⬆ Lên cấp ${r.len.cap}: ${r.len.bac}`));
-    for (const s of r.son) bao.append(E("span", "", `🎨 Mở khoá sơn: ${s.ten}`));
     for (const n of r.nv) bao.append(E("span", "", `✓ Nhiệm vụ: ${n}`));
     for (const [, hinh, ten] of r.hh) bao.append(E("span", "", `${hinh} Huy hiệu: ${ten}`));
     document.body.append(bao);
