@@ -1,5 +1,5 @@
 // Computer player. It gives the same orders a person could, through Game.command.
-import { N, UNITS, BUILDINGS, TECHS, WILD, AGES, QUEUE_MAX, refuse, shoreFits } from './rules.js';
+import { N, UNITS, BUILDINGS, TECHS, WILD, AGES, QUEUE_MAX, CARGO, refuse, shoreFits } from './rules.js';
 
 // By level: villagers wanted, soldiers in a wave, ticks between two thoughts about money, sides of the army.
 const LEVEL = [
@@ -24,6 +24,24 @@ export function raid(g, p) {
   const near = idle.filter(u => Math.hypot(u.x - to.x, u.y - to.y) < 8), rest = idle.filter(u => !near.includes(u));
   if (near.length) g.command(p, { c: 'act', ids: near.map(u => u.id), id: to.id, x: to.x, y: to.y });
   if (rest.length) g.command(p, { c: 'move', ids: rest.map(u => u.id), x: to.x, y: to.y, advance: true, shape: 'line' });
+}
+
+// Mỗi ô đất mang số của đảo chứa nó, nước là 0. Nước không đổi trong trận nên chỉ tính một lần.
+const isles = new WeakMap();
+function islesOf(g) {
+  if (isles.has(g.water)) return isles.get(g.water);
+  const at = new Int32Array(N * N);
+  let n = 0;
+  for (let i = 0; i < N * N; i++) {
+    if (g.water[i] || at[i]) continue;
+    at[i] = ++n;
+    for (const todo = [i]; todo.length;) {
+      const j = todo.pop(), x = j % N;
+      for (const k of [x && j - 1, x < N - 1 && j + 1, j - N, j + N]) if (k !== false && k >= 0 && k < N * N && !g.water[k] && !at[k]) { at[k] = n; todo.push(k); }
+    }
+  }
+  isles.set(g.water, at);
+  return at;
 }
 
 export function think(g, p, level) {
@@ -55,6 +73,15 @@ export function think(g, p, level) {
   }
 
   // ---------- buildings ----------
+  // Nhà ở đây có cắt đôi lối đi không: đi một vòng sát quanh nhà, chỗ trống phải liền một dải.
+  const cuts = (x, y, w) => {
+    const ring = [];
+    for (let i = -1; i < w; i++) ring.push(g.open(x + i, y - 1));
+    for (let i = -1; i < w; i++) ring.push(g.open(x + w, y + i));
+    for (let i = w; i > -1; i--) ring.push(g.open(x + i, y + w));
+    for (let i = w; i > -1; i--) ring.push(g.open(x - 1, y + i));
+    return ring.filter((v, i) => v && !ring.at(i - 1)).length > 1;
+  };
   // First free place close to a point, with a lane left open around it.
   const site = (t, to, room = t === 'farm' ? 0 : 1) => {
     const w = BUILDINGS[t].w;
@@ -65,7 +92,7 @@ export function think(g, p, level) {
         let ok = x > 0 && y > 0 && x + w < N && y + w < N && shoreFits(g.water, t, x, y);
         for (let j = y - room; ok && j < y + w + room; j++)
           for (let i = x - room; ok && i < x + w + room; i++) ok = !g.grid[j * N + i] && !!me.seen[j * N + i];
-        if (ok) return { x, y };
+        if (ok && (BUILDINGS[t].shore || t === 'farm' || !cuts(x, y, w))) return { x, y };
       }
     return null;
   };
@@ -134,22 +161,27 @@ export function think(g, p, level) {
     else if (me.g < 150 && me.w > 600) order({ c: 'trade', side: 'sell', k: 'w' });
     else if (AGES[me.age + 1] && me.f < (AGES[me.age + 1].cost.f || 0) && me.g >= buyCost + 200) order({ c: 'trade', side: 'buy', k: 'f' });
   }
+  const overseas = g.setup.map === 'islands' && !siege, boats = units.filter(u => u.t === 'transport'), load = Math.min(wave, 8); // load: đủ chừng này lính thì thuyền đi
   const done = blds.filter(b => b.p === 1 && b.queue.length < (level ? 2 : 1) && b.queue.length < QUEUE_MAX);
   const ageing = blds.some(b => b.queue.includes('age')), aim = AGES[me.age + 1];
   const saving = aim && !ageing && !missing && men.length >= folk[me.age] * 0.7 && me.age < 1 + level;
   for (const b of done) {
+    const queued = blds.flatMap(v => v.queue);
     if (b.t === 'tc' && !ageing) {
       if (men.length >= folk[me.age] * 0.7 && me.age < 2 + level && can('age')) { order({ c: 'train', id: b.id, t: 'age' }); continue; }
       if (men.length < folk[me.age] && can('villager') && !b.queue.length) { order({ c: 'train', id: b.id, t: 'villager' }); continue; }
     }
+    if (b.t === 'dock' && overseas && army.length >= load && boats.length + queued.filter(t => t === 'transport').length < Math.ceil(wave / CARGO) && can('transport')) { order({ c: 'train', id: b.id, t: 'transport' }); continue; }
     if (saving && (siege ? army.length > 8 : !raid.length)) continue; // keep the food for the next age
     const tech = Object.keys(TECHS).find(t => TECHS[t].at === b.t && can(t) && Object.entries(TECHS[t].cost).every(([k, n]) => me[k] > n * (3 - level * 0.5)));
     if (tech && (level || g.rnd(4) === 0)) { order({ c: 'train', id: b.id, t: tech }); continue; }
     const fish = units.filter(u => u.t === 'fishboat').length;
-    const kinds = Object.keys(UNITS).filter(t => UNITS[t].from === b.t && can(t) && (t === 'fishboat' ? fish < 3 : UNITS[t].atk && t !== 'villager' && t !== 'scout'));
+    const kinds = Object.keys(UNITS).filter(t => UNITS[t].from === b.t && can(t) && (t === 'fishboat' ? fish < 3 : UNITS[t].atk && t !== 'villager' && t !== 'scout' && !(overseas && UNITS[t].sea && navy.length > 2)));
     // The last kinds are the strongest.
     const cap = me.age ? 50 : raid.length ? 8 : 2;
-    if (kinds.length && army.length < cap && army.length + navy.length < 50 - folk[me.age]) order({ c: 'train', id: b.id, t: kinds[Math.max(g.rnd(kinds.length), g.rnd(kinds.length))] });
+    // Quần đảo: chừa dân số cho 3 thuyền cá, 2 thuyền chở quân, không thì thuyền kẹt mãi trong hàng chờ.
+    const full = overseas ? army.length + navy.length + queued.filter(t => UNITS[t]?.atk && t !== 'villager').length >= 45 - folk[me.age] : army.length + navy.length >= 50 - folk[me.age];
+    if (kinds.length && army.length < cap && !full) order({ c: 'train', id: b.id, t: kinds[Math.max(g.rnd(kinds.length), g.rnd(kinds.length))] });
   }
 
   // ---------- fishing and attacks ----------
@@ -157,7 +189,6 @@ export function think(g, p, level) {
     const to = near(known('fish'), u);
     if (to) order({ c: 'act', ids: [u.id], id: to.id, x: to.x, y: to.y });
   }
-  // shortcut: on islands only ships attack, teach it transports when people ask for a stronger sea game
   const go = (list, size) => {
     const idle = list.filter(u => !u.order);
     if (idle.length < size || g.tick < calm) return;
@@ -173,7 +204,25 @@ export function think(g, p, level) {
         advance:true, shape:slow ? 'loose' : 'line' });
     } else order({ c:'act', ids:idle.map(u => u.id), id:to.id, x:to.x, y:to.y });
   };
-  if (!raid.length && g.setup.map !== 'islands' && !siege) go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
+  // Quần đảo: lính có địch trên cùng đảo thì đánh, còn lại xuống thuyền sang đổ bộ cạnh nhà địch gần nhất.
+  const ferry = () => {
+    const isle = islesOf(g), on = u => isle[Math.floor(u.y) * N + Math.floor(u.x)], groups = new Map(), homes = rivals.filter(e => e.w && e.t !== 'wall');
+    const shares = (e, n) => { for (let y = Math.floor(e.y) - 1; y <= e.y + (e.w || 0); y++) for (let x = Math.floor(e.x) - 1; x <= e.x + (e.w || 0); x++) if (isle[y * N + x] === n) return true; };
+    for (const u of army.filter(v => !v.order)) groups.set(on(u), [...(groups.get(on(u)) || []), u]);
+    for (const [n, list] of groups) {
+      const to = near(homes.filter(e => shares(e, n)), list[0]) || near(rivals.filter(e => shares(e, n)), list[0]);
+      if (to) { order({ c: 'move', ids: list.map(u => u.id), x: to.x, y: to.y, advance: true, shape: 'line' }); groups.delete(n); }
+      else if (n === on(tc)) list.sort((a, b) => dist(a, tc) - dist(b, tc)).splice(0, Math.min(level * 2, Math.floor(army.length / 4))); // để lại quân giữ nhà
+    }
+    for (const s of boats.filter(v => !v.order && !army.some(u => u.order?.k === 'board' && u.order.id === v.id))) {
+      const to = near(homes.filter(e => e.t !== 'dock'), s) || near(rivals.filter(e => !UNITS[e.t]?.sea && e.t !== 'dock'), s), room = CARGO - s.cargo.length;
+      if (s.cargo.length >= load / 2) { if (to) order({ c: 'move', ids: [s.id], x: to.x, y: to.y }); continue; }
+      const crew = [...groups.values()].find(list => list.length >= load - s.cargo.length);
+      if (crew && !raid.length && g.tick >= calm) order({ c: 'act', ids: crew.splice(0, room).map(u => u.id), id: s.id, x: s.x, y: s.y });
+    }
+  };
+  if (overseas) ferry();
+  else if (!raid.length && !siege) go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
   go(navy, 3);
 }

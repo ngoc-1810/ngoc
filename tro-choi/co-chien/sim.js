@@ -322,6 +322,23 @@ export class Game {
   // ---------- walking ----------
 
   // A* over tiles. Returns points to walk through, ending as close to the goal as it is possible to get.
+  // Bến: chỗ bờ trống (bờ thường kín cây) đi bộ được từ `from`, gần `to` nhất. Trả về ô đất và ô biển cạnh nhau.
+  pier(from, to) {
+    const seen = new Uint8Array(N * N), todo = [], edge = from.w ? 1 : 0;
+    const add = (x, y) => { if (this.open(x, y) && !seen[idx(x, y)]) { seen[idx(x, y)] = 1; todo.push([x, y]); } };
+    for (let y = Math.floor(from.y) - edge; y <= from.y + (from.w || 0); y++) for (let x = Math.floor(from.x) - edge; x <= from.x + (from.w || 0); x++) add(x, y);
+    let best = null;
+    while (todo.length) {
+      const [x, y] = todo.pop();
+      for (const [a, b] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+        if (!this.open(a, b, true)) { add(a, b); continue; }
+        const d = Math.hypot(a + 0.5 - to.x, b + 0.5 - to.y);
+        if (!best || d < best.d) best = { d, shore: [x, y], sea: [a, b] };
+      }
+    }
+    return best;
+  }
+
   findPath(u, goal, reach) {
     const start = idx(u.x, u.y), cost = new Float64Array(N * N).fill(Infinity), from = new Int32Array(N * N).fill(-1);
     const done = new Uint8Array(N * N), heap = new Heap(), sea = afloat(u);
@@ -627,9 +644,11 @@ export class Game {
   board(u, o, dt) {
     const t = this.units.get(o.id);
     if (!t || t.cargo.length >= CARGO) return this.give(u, null);
+    if (o.wait && t.order) return; // the ship is on its way
     const r = this.walk(u, t, 2, dt);
-    if (!r || (r < 0 && t.order)) return;
-    if (r < 0 && !o.called) { o.called = true; return this.march([t], Math.floor(u.x), Math.floor(u.y)); } // too far out: the ship comes closer
+    if (!r) return;
+    if (r < 0 && t.order) { o.wait = true; return; }
+    if (r < 0 && !o.called) { o.called = o.wait = true; return this.march([t], ...(this.pier(u, t)?.sea || [Math.floor(u.x), Math.floor(u.y)])); } // too far out: the ship comes closer
     this.give(u, null);
     if (r < 0) return;
     this.units.delete(u.id);
@@ -799,7 +818,8 @@ export class Game {
         return this.march(army, x, y, m.shape, true, false, true);
       }
       const ashore = u => u.cargo.length && !this.water[idx(x, y)]; // a loaded transport sent to land unloads there
-      for (const u of mine.filter(ashore)) this.give(u, { k: 'land', x: x + 0.5, y: y + 0.5, w: 0 });
+      const [lx, ly] = (mine.some(ashore) && this.pier({ x, y, w: 1 }, { x, y })?.shore) || [x, y];
+      for (const u of mine.filter(ashore)) this.give(u, { k: 'land', x: lx + 0.5, y: ly + 0.5, w: 0 });
       this.march(mine.filter(u => !ashore(u)), x, y, m.shape, m.advance === true, m.append === true);
     }
     else if (m.c === 'act' && placed) {

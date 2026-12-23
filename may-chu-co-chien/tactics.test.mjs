@@ -320,3 +320,24 @@ test('Thủ thành: giặc kéo tới từng đợt, phá trại chưa thắng, 
   assert.equal(Game.load(g.save()).wave, WAVES.length);
   assert.equal(new Game({ seed: 5, players: [{}, { ai: 1 }] }).nextWave(), Infinity);
 });
+
+test('Quần đảo: máy chở lính sang đổ bộ rồi phá nhà địch', () => {
+  const g = new Game({ map: 'islands', seed: 11, players: [{ ai: 1 }, {}] });
+  const [home, foe] = [0, 1].map(o => [...g.blds.values()].find(b => b.o === o && b.t === 'tc'));
+  for (let i = 0; i < 14; i++) g.born(0, 'axeman', ...g.beside(home, i));
+  g.born(0, 'transport', ...g.beside(home, 0, true));
+  g.tick = 3000; // qua thời gian máy chưa đánh
+  for (let i = 0; i < 4000 && g.blds.has(foe.id); i++) g.step();
+  assert.ok(!g.blds.has(foe.id), 'nhà chính địch phải bị phá');
+  assert.ok([...g.units.values()].filter(u => u.o === 0 && u.t === 'axeman').some(u => Math.hypot(u.x - home.x, u.y - home.y) < 18), 'vẫn để lại lính giữ nhà');
+});
+
+test('Lính lên thuyền được dù bờ gần thuyền nhất kín cây', () => {
+  const g = new Game({ map: 'islands', seed: 11 });
+  const home = [...g.blds.values()].find(b => !b.o && b.t === 'tc');
+  const team = Array.from({ length: 10 }, (_, i) => g.born(0, 'axeman', ...g.beside(home, i)));
+  const ship = g.born(0, 'transport', ...g.beside(home, 0, true));
+  g.command(0, { c: 'act', ids: team.map(u => u.id), id: ship.id, x: ship.x, y: ship.y });
+  for (let i = 0; i < 900; i++) g.step();
+  assert.equal(ship.cargo.length, 10);
+});
