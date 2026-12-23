@@ -1,4 +1,4 @@
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { start, moves, play, bot, names } from "../tro-choi/ban/rules.mjs";
@@ -44,8 +44,10 @@ for (const kind of Object.keys(names)) {
     active.act({ revision: 0, move: 0 });
     assert.equal(b.data.revision, 1);
     assert.equal(a.data.state.turn, b.data.state.turn);
-    a.emit("close");
-    assert.ok(b.data.error);
+    a.act({ leave: true });
+    if (["bai", "sam", "phom", "ngua", "dat"].includes(kind)) assert.deepEqual(b.data.ghe.map((g) => g.may), [true, false]);
+    else assert.ok(b.data.error);
+    b.act({ leave: true });
   });
   test(kind + " · máy chơi trọn ván", () => {
     const s = start(kind);
@@ -101,7 +103,8 @@ test("phòng cờ online: đồng hồ máy chủ và xin đi lại", () => {
   assert.equal(w.data.undoAsk, null);
   assert.notEqual(w.data.state.fen, fen);
   assert.equal(w.data.state.turn, w.data.p);
-  a.close();
+  a.act({ leave: true });
+  b.act({ leave: true });
 });
 test("phòng phỏm: giấu bài và nọc tới hết ván, đủ người bấm Ván mới thì chia lại, giữ điểm", () => {
   const a = new Peer(), b = new Peer();
@@ -127,7 +130,8 @@ test("phòng phỏm: giấu bài và nọc tới hết ván, đủ người bấ
     assert.deepEqual(a.data.state.tally, tally);
     assert.equal(a.data.state.turn, win);
   }
-  a.close();
+  a.act({ leave: true });
+  b.act({ leave: true });
 });
 test("phòng cờ: ván mới thì đổi bên", () => {
   const a = new Peer(), b = new Peer();
@@ -138,5 +142,89 @@ test("phòng cờ: ván mới thì đổi bên", () => {
   a.act({ again: true }); b.act({ again: true });
   assert.equal(a.data.p, 1);
   assert.equal(a.data.state.win, null);
-  a.close();
+  a.act({ leave: true });
+  b.act({ leave: true });
+});
+const KHOA = "khoa-rieng-cua-may-a";
+test("rớt mạng: vào lại đúng ghế bằng khoá, đi tiếp được, người lạ không ngồi vào được", () => {
+  const a = new Peer(), b = new Peer(), la = new Peer(), a2 = new Peer();
+  a.act({ kind: "caro", key: KHOA, ten: " Lan\u0000 " });
+  const { code } = a.data;
+  a.close(); // chủ phòng sang Zalo gửi mã, trang bị ngủ
+  b.act({ kind: "caro", code });
+  assert.deepEqual(b.data.ghe, [{ ten: "Lan", may: false, vang: true }, { ten: "", may: false, vang: false }]);
+  la.act({ kind: "caro", code });
+  assert.ok(la.data.error);
+  a2.act({ kind: "caro", code, key: KHOA });
+  assert.equal(a2.data.p, 0);
+  assert.equal(b.data.ghe[0].vang, false);
+  assert.equal(JSON.stringify(b.data).includes(KHOA), false);
+  a2.act({ move: 0, revision: 0 });
+  assert.equal(b.data.revision, 1);
+  const a3 = new Peer(); // mở thêm thẻ khác cùng khoá: thẻ cũ bị mời ra, thẻ mới chơi tiếp
+  a3.act({ kind: "caro", code, key: KHOA });
+  assert.ok(a2.data.error);
+  assert.equal(a3.data.revision, 1);
+  assert.equal(b.data.ghe[0].vang, false);
+  a3.act({ leave: true });
+  assert.ok(b.data.error);
+});
+test("vắng quá lâu: trò hai người đóng phòng, trò nhiều người máy chơi thay rồi vẫn vào lại được", () => {
+  mock.timers.enable({ apis: ["setTimeout", "Date"], now: 1e6 });
+  try {
+    const a = new Peer(), b = new Peer();
+    a.act({ kind: "vua" });
+    b.act({ kind: "vua", code: a.data.code });
+    a.close();
+    mock.timers.tick(119e3);
+    assert.equal(b.data.error, undefined);
+    mock.timers.tick(2e3);
+    assert.ok(b.data.error);
+
+    const c = new Peer(), d = new Peer();
+    c.act({ kind: "bai", count: 3, key: KHOA, opt: { trang: "0" } });
+    const { code } = c.data;
+    c.act({ themMay: true }); // một mình thì chưa thêm máy được
+    assert.equal(c.data.ready, false);
+    d.act({ kind: "bai", code });
+    d.act({ themMay: true });
+    assert.equal(d.data.ready, true);
+    assert.deepEqual(d.data.ghe.map((g) => g.may), [false, false, true]);
+    assert.equal(d.data.nguoi, 2);
+    c.close();
+    // tới lượt mình thì mình đi, còn lại máy đi: ván phải chạy tới hết
+    for (let i = 0; i < 400 && d.data.state.win === null; i++) {
+      if (d.data.state.turn === d.data.p) d.act({ move: bot(moves(d.data.state)), revision: d.data.revision });
+      else { const r = d.data.revision; mock.timers.tick(20001); assert.ok(d.data.revision > r); }
+    }
+    assert.notEqual(d.data.state.win, null);
+    mock.timers.tick(121e3);
+    assert.equal(d.data.ghe[0].may, true);
+    const c2 = new Peer();
+    c2.act({ kind: "bai", code, key: KHOA });
+    assert.equal(d.data.ghe[0].may, false);
+    c2.act({ again: true });
+    assert.equal(d.data.again, 1);
+    c2.act({ leave: true });
+    d.act({ again: true }); // còn một người thì một mình bấm là đủ
+    assert.equal(d.data.again, 0);
+    assert.equal(d.data.state.ply < 5, true);
+    d.act({ leave: true });
+    const e = new Peer();
+    e.act({ kind: "bai", code });
+    assert.ok(e.data.error); // hết người thì phòng đóng
+  } finally { mock.timers.reset(); }
+});
+test("biểu cảm: báo cho cả phòng, chặn số lạ và bấm dồn", () => {
+  const a = new Peer(), b = new Peer();
+  a.act({ kind: "caro" });
+  b.act({ kind: "caro", code: a.data.code });
+  b.act({ cam: 3 });
+  assert.deepEqual(a.data, { cam: [1, 3] });
+  a.data = null;
+  for (const cam of [4, 99, -1, "1", null]) b.act({ cam });
+  assert.equal(a.data, null);
+  b.act({ hoi: 1 });
+  assert.deepEqual(b.data, { con: true });
+  a.act({ leave: true });
 });

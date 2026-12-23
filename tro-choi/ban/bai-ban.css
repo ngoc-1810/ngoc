@@ -130,3 +130,4 @@ body[data-lung="xanh"] #board.cards-table { --lung: #1d4f9e; } body[data-lung="d
 .seat.tren .khay { width: max-content; }
 @container khung (max-height: 420px) { .cards-table.phom .phom-giua { --lt: calc(var(--la) * .8); } .cards-table.phom :is(.noc, .cho-la) { width: var(--lt); } }
 .cards-table.phom.het .phom-giua { display: none; }
+.seat-name { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }

@@ -199,3 +199,19 @@ h1, h2, h3, p { margin: 0; }
   .nd-dau { padding-block: 4px; } .nd-than h4 { margin-top: 4px; }
   .nd-day { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-block: 8px; } .nd-day .nd-bu { flex: 1; } .nd-day .nd-y { flex: 1 0 100%; order: 3; margin: 0 !important; } #nha-dat .nd-hoi { width: auto; min-height: 44px; }
 }
+
+/* Phòng online: phòng chờ, báo mất mạng, biểu cảm */
+.phong-cho { display: grid; justify-items: center; gap: 8px; width: min(94cqw, 520px); padding: clamp(10px, 4cqh, 26px) 16px; border: 1px solid var(--vien); border-radius: 22px; background: var(--the); color: var(--chu); box-shadow: var(--bong); }
+.phong-cho .pc-ma { font: 800 clamp(30px, 11cqw, 52px)/1 system-ui; letter-spacing: .08em; color: var(--nhan); user-select: all; -webkit-user-select: all; }
+.pc-ghe { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.pc-o { display: grid; justify-items: center; align-content: start; gap: 3px; width: 100px; padding: 9px 6px; border-radius: 16px; background: var(--the2); }
+.pc-o .seat-face { width: 42px; font-size: 25px; } .pc-o b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; } .pc-o small { color: #c0392b; font-weight: 700; }
+.pc-o.trong { background: none; box-shadow: inset 0 0 0 2px var(--vien); color: var(--mo); } .pc-o.trong .seat-face { opacity: .45; }
+.vang > :is(.seat-face, .mini-fan) { opacity: .4; }
+.mat-mang { position: absolute; z-index: 18; inset: 0; display: grid; place-items: center; padding: 20px; border-radius: 18px; background: rgb(4 14 26 / .62); color: #fff; font-weight: 700; font-size: 1.1rem; animation: hien .3s; }
+.bar { position: relative; }
+#cam-ds { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 236px; padding: 8px; border: 1px solid var(--vien); border-radius: 18px; background: #fff; color: #0c2a43; box-shadow: 0 14px 40px rgb(0 20 40 / .35); }
+#cam-ds button { min-height: 46px; padding: 0; border: 0; border-radius: 12px; background: #eef7fd; font-size: 24px; } #cam-ds .chu { grid-column: span 2; font-size: 14px; }
+.cam-bong { position: fixed; z-index: 45; pointer-events: none; padding: 2px 8px; border-radius: 18px; font-size: 52px; line-height: 1.2; filter: drop-shadow(0 4px 8px #0007); animation: cam-hien 2.6s ease-out both; }
+.cam-bong.chu { padding: 8px 16px; background: #fff; color: #0c2a43; font-size: 17px; font-weight: 800; white-space: nowrap; }
+@keyframes cam-hien { 0% { opacity: 0; scale: .3; } 10% { opacity: 1; scale: 1.2; } 18%, 80% { opacity: 1; scale: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -26px; } }

@@ -71,6 +71,7 @@ export function renderPropertyBoard(board, actions, s, me, list, canPlay, send, 
   const players = tag("div", "property-players"), tien = [];
   for (let p = 0; p < count; p++) {
     const row = tag("div", "property-player " + team[p] + (p === turn && s.win === null ? " current" : "") + (out[p] ? " broke" : ""));
+    row.dataset.ghe = p;
     const who = tag("div", "property-identity");
     who.append(tag("strong", "", ten(p)), tag("small", "", out[p] ? "Phá sản" : (s.jail[p] ? "🔒 Ở tù · " : "") + nameOf(s, pos[p])));
     const dat = tag("div", "property-lands"); // mỗi chấm là một lô đất, đúng màu nhóm

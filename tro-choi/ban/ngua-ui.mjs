@@ -49,6 +49,7 @@ export function renderHorseBoard({ board, actions, state, me, canMove, list, sen
     const head = add(base, "div", "horse-base-title");
     add(head, "strong", "", HORSE_COLORS[c]);
     add(head, "small", "", p < 0 ? "Trống" : ten(p));
+    if (p >= 0) head.dataset.ghe = p;
     const depot = add(base, "div", "horse-depot");
     const slots = Array.from({length: 4}, () => add(depot, "div", "horse-slot"));
     if (p < 0) continue;

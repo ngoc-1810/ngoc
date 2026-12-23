@@ -31,7 +31,7 @@ import { engineMove, xqSq } from "./engine.mjs";
 import { cham } from "./phan-tich.mjs";
 import { THE, banTuong } from "./co-the.mjs";
 const $ = (id) => document.getElementById(id);
-const kind = new URLSearchParams(location.search).get("game") || "vua";
+const tham = new URLSearchParams(location.search), kind = tham.get("game") || "vua";
 if (!Object.hasOwn(names, kind)) {
   location.replace("?game=vua");
   throw Error("Trò chơi không hợp lệ");
@@ -164,7 +164,12 @@ let hint = null, // nước AI VIP chỉ: { ply, move }
   selected = [],
   timer;
 const colors = ["coral", "blue", "green", "amber"];
-const ten = (p) => (p === me ? "Bạn" : ws ? (s.count > 2 ? "Người " + (p + 1) : "Bạn kia") : s.count > 2 ? "Máy " + p : "Máy");
+const ten = (p) => {
+  if (p === me) return "Bạn";
+  if (!ws) return s.count > 2 ? "Máy " + p : "Máy";
+  const g = ghe[p];
+  return g?.ten ? g.ten + (g.may ? " (máy)" : "") : g?.may ? "Máy " + (p + 1) : s.count > 2 ? "Người " + (p + 1) : "Bạn kia";
+};
 // Luật chơi ghi "Người k" theo số ghế; đổi sang tên đang hiện trên bàn.
 const doiTen = (chu) => chu.replace(/(Nhất|Nhì|Ba|Bét|[Nn]gười) (\d)/g, (_, w, n) => (/người/i.test(w) ? "" : w + " ") + ten(n - 1));
 function button(parent, label, fn, cls = "") {
@@ -178,7 +183,7 @@ function button(parent, label, fn, cls = "") {
 function send(i) {
   if (!ready || s.turn !== me || !list[i]) return;
   if (ws) {
-    ws.send(JSON.stringify({ move: i, revision }));
+    gui({ move: i, revision });
     list = [];
   } else {
     play(s, list[i]);
@@ -295,7 +300,13 @@ function lobby(message = "") {
   ready = false;
   const socket = ws;
   ws = null;
-  if (socket) socket.close();
+  if (socket) {
+    if (socket.readyState === 1) socket.send('{"leave":true}'); // rời hẳn, khác với rớt mạng
+    socket.close();
+  }
+  nhoPhong(null);
+  clearTimeout(henNoi); clearTimeout(henHoi);
+  matLuc = 0; revision = -1; ghe = [];
   s = the = null;
   list = []; dien = []; clearTimeout(chayT); $("match").classList.remove("xem-lai");
   $("match").hidden = true;
@@ -317,14 +328,27 @@ function pending(value) {
   for (const el of $("menu").querySelectorAll("button,input,select"))
     if (!el.closest("#khung-ban")) el.disabled = value; // bàn trưng bày ở sảnh rồi chuyển sang trận, đừng khoá thẻ kết quả theo
 }
-let connecting = false;
-async function connect(code) {
-  if (connecting || ws) return;
+// ---------- Phòng online ----------
+const KHOA_PHONG = "webshare.ban.phong";
+let phong = null, // phòng đang ở: { code, key }. Nhớ theo thẻ trình duyệt nên tải lại trang vẫn về đúng ghế
+  ghe = [], songNguoi = 0, // ghế từng người do máy chủ báo; số người thật còn trong phòng
+  connecting = false, rot = null, nghe = true, matLuc = 0, henNoi, henHoi;
+function nhoPhong(v) {
+  phong = v;
+  try { v ? sessionStorage.setItem(KHOA_PHONG, JSON.stringify({ ...v, kind })) : sessionStorage.removeItem(KHOA_PHONG); } catch {}
+}
+const gui = (tin) => { if (ws?.readyState === 1) ws.send(JSON.stringify(tin)); };
+const khoaMoi = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+async function connect(code, key = khoaMoi()) {
+  if (connecting) return;
   connecting = true;
-  $("choi-mang").close();
-  pending(true);
-  try {
+  const lai = !!phong; // đang chơi mà rớt mạng: giữ bàn trên màn hình
+  if (!lai) {
+    $("choi-mang").close();
+    pending(true);
     $("error").textContent = "Đang kết nối…";
+  }
+  try {
     let address;
     if (location.pathname.startsWith("/ban/"))
       address = location.origin.replace("http", "ws");
@@ -342,26 +366,34 @@ async function connect(code) {
     }
     const url = new URL("/ban/ws", address);
     const socket = (ws = new WebSocket(url));
-    const timeout = setTimeout(() => fail("Máy chủ phòng chưa phản hồi. Thử lại hoặc chơi với máy."), 8000);
-    socket.onopen = () => {
-      if (socket === ws) socket.send(JSON.stringify({ kind, code, count: chosenCount(), map: $("map").value, opt: chosenOpt() }));
-    };
-    function fail(message) {
+    const timeout = setTimeout(() => fail("Máy chủ phòng chưa phản hồi. Thử lại hoặc chơi với máy."), lai ? 8000 : 75000);
+    const thuc = setTimeout(() => { if (socket === ws && !phong) $("error").textContent = "Máy chủ miễn phí đang thức dậy, chờ khoảng 1 phút…"; }, 4000);
+    socket.onopen = () => gui({ kind, code, key, ten: $("ten-toi").value.trim(), count: chosenCount(), map: $("map").value, opt: chosenOpt() });
+    const fail = (rot = (message) => {
       if (socket !== ws) return;
-      clearTimeout(timeout);
-      lobby(message);
-    }
+      clearTimeout(timeout); clearTimeout(thuc);
+      socket.onclose = null;
+      socket.close();
+      if (phong) matMang(); else lobby(message);
+    });
     socket.onclose = () => fail("Mất kết nối với máy chủ phòng.");
     socket.onmessage = (e) => {
       if (socket !== ws) return;
       let msg;
-      try { msg = JSON.parse(e.data); } catch { return fail("Máy chủ trả về dữ liệu không hợp lệ."); }
-      if (!msg || (!msg.error && msg.state?.kind !== kind))
-        return fail("Máy chủ trả về dữ liệu không hợp lệ.");
-      if (msg.error) return fail(msg.error);
-      clearTimeout(timeout);
+      try { msg = JSON.parse(e.data); } catch { return lobby("Máy chủ trả về dữ liệu không hợp lệ."); }
+      nghe = true;
+      if (msg?.error) return lobby(msg.error);
+      if (msg?.con) return;
+      if (msg?.cam) return hienCam(...msg.cam);
+      if (msg?.state?.kind !== kind) return lobby("Máy chủ trả về dữ liệu không hợp lệ.");
+      clearTimeout(timeout); clearTimeout(thuc);
+      const vuaNoi = matLuc > 0;
+      matLuc = 0;
+      nhoPhong({ code: msg.code, key });
+      ghe = msg.ghe || [];
+      songNguoi = msg.nguoi || msg.count;
       dongY = msg.again || 0;
-      if (dongY && msg.revision === revision && msg.ready) return doiVan(); // chỉ có người bấm Ván mới, bàn không đổi
+      if (!vuaNoi && msg.ready && msg.revision === revision && msg.state.win !== null) return doiVan(); // hết ván: chỉ có người bấm Ván mới hoặc ra vào, bàn không đổi
       clearTimeout(chayT); $("match").classList.remove("xem-lai"); // đang xem lại ván cũ thì thôi
       s = msg.state;
       me = msg.p;
@@ -379,6 +411,81 @@ async function connect(code) {
     connecting = false;
   }
 }
+// Rớt mạng: giữ nguyên bàn trên màn hình, cứ 1,5 giây thử vào lại ghế cũ, quá 2 phút thì thôi.
+function matMang() {
+  matLuc ||= Date.now();
+  if (Date.now() - matLuc > 12e4) return lobby("Mất kết nối với máy chủ phòng.");
+  ready = false;
+  clockSide = null;
+  clearTimeout(timer);
+  if (!khung.querySelector(".mat-mang")) {
+    const b = document.createElement("div");
+    b.className = "mat-mang";
+    b.setAttribute("role", "alert");
+    b.textContent = "Mất mạng, đang vào lại phòng…";
+    khung.append(b);
+  }
+  clearTimeout(henNoi);
+  henNoi = setTimeout(noiLai, 1500);
+}
+const noiLai = () => { if (phong && ws?.readyState > 1) connect(phong.code, phong.key); };
+// Mở lại màn hình hoặc có mạng lại: vào phòng ngay. Đường truyền có thể đã chết lúc máy ngủ mà trình duyệt chưa biết nên hỏi thử.
+function tinhDay() {
+  if (!phong || document.hidden) return;
+  if (matLuc) { matLuc = Date.now(); clearTimeout(henNoi); return noiLai(); }
+  const hoi = rot;
+  nghe = false;
+  gui({ hoi: 1 });
+  clearTimeout(henHoi);
+  henHoi = setTimeout(() => { if (!nghe && hoi === rot) hoi(); }, 4000);
+}
+document.addEventListener("visibilitychange", tinhDay);
+addEventListener("online", tinhDay);
+
+// Phòng chờ: mã to, ghế nào có người, nút gửi link mời, thêm máy cho đủ người.
+function phongCho(code) {
+  const the = (lop, chu, ten = "div") => { const e = document.createElement(ten); e.className = lop; e.textContent = chu; return e; };
+  const hop = the("phong-cho", ""), hang = the("pc-ghe", ""), tong = s.count || 2;
+  for (let p = 0; p < tong; p++) {
+    const g = ghe[p], o = the("pc-o" + (g ? "" : " trong") + (g?.vang ? " vang" : ""), "");
+    o.append(the("seat-face", g ? MAT_MAY[p] : "?", "span"), the("", g ? ten(p) : "Còn trống", "b"));
+    if (g?.vang) o.append(the("", "mất mạng", "small"));
+    hang.append(o);
+  }
+  hop.append(the("", "Mã phòng"), the("pc-ma", code, "b"), hang);
+  khung.append(hop);
+  const link = `${location.origin}${location.pathname}?game=${kind}&phong=${code}`;
+  const chep = async (nut, chu) => {
+    try { await navigator.clipboard.writeText(chu); nut.textContent = "Đã chép"; } catch { $("note").textContent = "Máy không cho chép, bạn đọc mã phòng cho bạn bè nhé."; }
+  };
+  button(actions, "Gửi link mời", async (e) => {
+    const nut = e.target;
+    if (!navigator.share) return chep(nut, link);
+    try { await navigator.share({ title: names[kind], text: `Vào chơi ${names[kind]} với mình, mã phòng ${code}`, url: link }); } catch (x) { if (x.name !== "AbortError") chep(nut, link); }
+  }, "primary");
+  button(actions, "Chép mã", (e) => chep(e.target, code), "phu");
+  if (ghe.length > 1) button(actions, `Thêm ${tong - ghe.length} máy, chơi luôn`, () => gui({ themMay: true }));
+}
+
+// Biểu cảm và câu nói nhanh: gửi số thứ tự, máy chủ báo cho cả phòng.
+const CAM = ["😀", "😂", "😮", "😭", "😡", "👍", "❤️", "🎉", "Nhanh lên!", "Hay quá!", "Hên thôi!", "Chịu thua!"];
+CAM.forEach((chu, i) => button($("cam-ds"), chu, () => { gui({ cam: i }); $("cam-ds").hidden = true; }, i > 7 ? "chu" : ""));
+$("cam-nut").onclick = (e) => { e.stopPropagation(); $("cam-ds").hidden = !$("cam-ds").hidden; };
+document.addEventListener("click", (e) => { if (!$("cam-ds").contains(e.target)) $("cam-ds").hidden = true; });
+function hienCam(p, i) {
+  if (!CAM[i] || $("match").hidden) return;
+  const cho = [...$("match").querySelectorAll(`[data-ghe="${p}"]`)].find((e) => e.getClientRects().length) || khung, r = cho.getBoundingClientRect();
+  const b = document.createElement("div");
+  b.className = "cam-bong" + (i > 7 ? " chu" : "");
+  b.textContent = CAM[i];
+  $("match").append(b);
+  const w = b.offsetWidth, h = b.offsetHeight, kep = (v, max) => Math.max(6, Math.min(v, max - 6));
+  b.style.left = kep(r.left + r.width / 2 - w / 2, innerWidth - w) + "px";
+  b.style.top = kep(cho === khung ? r.top + 20 : r.top + r.height / 2 - h / 2, innerHeight - h) + "px";
+  if (p !== me) sound("card");
+  setTimeout(() => b.remove(), 2600);
+}
+
 $("host").onclick = () => { xoayNgang(); connect(""); };
 $("join").onsubmit = (e) => {
   e.preventDefault();
@@ -440,7 +547,7 @@ function trungBay(e) {
     for (const v of { bai: [35, 39, 43, 47, 51], sam: [47, 48, 49, 50, 51], phom: [19, 23, 27, 31, 35] }[kind]) { const la = document.createElement("span"); la.className = "playing-card red"; cardFace(la, v); board.append(la); }
   } else veBan();
   s = null;
-  for (const x of khung.querySelectorAll(".phong, .xx-ban")) x.remove();
+  for (const x of khung.querySelectorAll(".phong, .xx-ban, .phong-cho, .mat-mang")) x.remove();
   if (!khung.inert) { $("s-giua").append(khung); khung.inert = true; }
 }
 $("chon-luat").addEventListener("change", trungBay);
@@ -465,9 +572,10 @@ function render(code) {
   document.body.classList.add("dang-choi");
   $("ket-qua").hidden = true;
   $("exit").setAttribute("aria-label", ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu");
-  $("mode").textContent = ws ? "Mã phòng " + code : the ? `Cờ thế ${the.i + 1} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (isElo ? " · Elo " + $("elo").value : "");
+  $("cam-nut").hidden = !ws || !ready;
+  $("mode").textContent = the ? `Cờ thế ${the.i + 1} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (isElo && !ws ? " · Elo " + $("elo").value : "");
   const luot = !ready
-    ? "Chờ bạn nhập mã…"
+    ? `Chờ đủ người (${ghe.length}/${s.count || 2})`
     : s.win === (s.count || 2)
       ? "Hòa ván này"
       : s.win !== null
@@ -479,25 +587,21 @@ function render(code) {
           : ws
             ? "Lượt của " + ten(s.turn)
             : ten(s.turn) + " đang nghĩ…";
+  const vang = ws && ready && s.win === null ? ghe.findIndex((g) => g.vang) + 1 : 0; // số ghế + 1 của người đang mất mạng
   const hetNuoc = the && s.win === null && !mine() && conNuoc() < 1;
   $("status").textContent = !the ? luot : hetNuoc ? "Hết nước, chưa chiếu bí" : s.win === me ? "Giải đúng!" : s.win !== null ? "Chưa đúng" : mine() ? `Chiếu bí trong ${conNuoc()} nước` : luot;
   $("status").dataset.luot = s.win === null && mine() ? "minh" : "";
   $("note").textContent = !ready
-    ? "Gửi mã trên cho bạn bè và mở cùng trò chơi."
+    ? "Gửi link mời, bạn bè bấm vào là tới thẳng phòng này."
+    : vang ? `📡 ${ten(vang - 1)} mất mạng, ${canMulti ? "vắng quá 20 giây thì máy đi thay" : "chờ vào lại tối đa 2 phút"}.`
     : the?.sai && s.win === null ? "Nước vừa rồi chưa đúng, đối thủ thoát được. Bấm Đi lại để thử nước khác" : doiTen(s.note);
-  for (const x of khung.querySelectorAll(".phong, .xx-ban")) x.remove();
+  for (const x of khung.querySelectorAll(".phong, .xx-ban, .phong-cho, .mat-mang")) x.remove();
   board.replaceChildren();
   actions.replaceChildren();
   if (!ready) {
     for (const id of ["doi", "minh"]) $(id).hidden = true;
-    button(actions, "Sao chép mã", async (e) => {
-      try {
-        await navigator.clipboard.writeText(code);
-        e.target.textContent = "Đã chép mã";
-      } catch {
-        $("note").textContent = "Chọn và sao chép mã ở đầu bàn.";
-      }
-    }, "primary");
+    board.className = "";
+    phongCho(code);
     return;
   }
   while (dien.at(-1)?.[0] >= s.ply) dien.pop(); // đi lại hoặc ván mới thì bỏ các thế sau
@@ -538,7 +642,7 @@ function render(code) {
   if (!ws && GOI_Y.has(kind) && mine() && !hint) button(actions, "💡 Gợi ý", goiY, "phu");
   // Xin đi lại khi online: bên kia đồng ý thì máy chủ lùi về trước nước của bạn.
   if (ws && ready && isElo && s.win === null) {
-    const say = (undo) => ws.send(JSON.stringify({ undo }));
+    const say = (undo) => gui({ undo });
     if (undoAsk === me) actions.append("Đang chờ bạn kia cho đi lại…");
     else if (undoAsk === 1 - me) {
       actions.append("Bạn kia xin đi lại. ");
@@ -571,7 +675,7 @@ function render(code) {
 }
 function choiLai() {
   if (the) return moThe(s.win === me ? theSau() : the.i);
-  if (ws) return ws.send(JSON.stringify({ again: true }));
+  if (ws) return gui({ again: true });
   history = [];
   clockSide = null;
   s = vanMoi(s);
@@ -580,7 +684,7 @@ function choiLai() {
 }
 // Online: đủ người bấm Ván mới thì máy chủ chia ván mới; chưa đủ thì ghi số người đã bấm.
 let dongY = 0;
-const chuVan = () => "Ván mới" + (dongY ? ` (${dongY}/${s.count || 2} người đồng ý)` : "");
+const chuVan = () => "Ván mới" + (dongY ? ` (${dongY}/${songNguoi} người đồng ý)` : "");
 function doiVan() {
   $("kq-lai").textContent = chuVan();
   const b = !$("match").classList.contains("xem-lai") && actions.querySelector(".primary");
@@ -629,7 +733,7 @@ function xemLai(i, chay = i === 0) {
   $("ket-qua").hidden = true;
   s = state; ready = false; list = []; selected = []; hint = null;
   $("match").classList.add("xem-lai");
-  for (const x of khung.querySelectorAll(".phong, .xx-ban")) x.remove();
+  for (const x of khung.querySelectorAll(".phong, .xx-ban, .phong-cho, .mat-mang")) x.remove();
   board.replaceChildren(); actions.replaceChildren(); dai();
   if (deepKinds.has(kind) && worker && !the) phanTich();
   const nen = pt?.kq.loi[i + 1] && pt.ds[i].tot; // nước kế là nước sai: sáng nước nên đi
@@ -744,6 +848,7 @@ function dai() {
     }
     gio.className = "gio";
     gio.dataset.side = p;
+    el.dataset.ghe = p;
     gio.hidden = true;
     el.replaceChildren(mat, chu, an, gio);
   }
@@ -989,7 +1094,8 @@ function cards() {
   const ghe = new Map();
   range(count - 1).forEach((j) => {
     const p = (me + 1 + j) % count, n = s.hands[p].length ?? s.hands[p], hang = s.done?.indexOf(p) ?? -1;
-    const seat = the("seat " + [["tren"], ["phai", "trai"], ["phai", "tren", "trai"]][count - 2][j] + (s.turn === p && s.win === null ? " active-turn" : ""), "", "div");
+    const seat = the("seat " + [["tren"], ["phai", "trai"], ["phai", "tren", "trai"]][count - 2][j] + (s.turn === p && s.win === null ? " active-turn" : "") + (ws && ghe[p]?.vang ? " vang" : ""), "", "div");
+    seat.dataset.ghe = p;
     if (s.win !== null && Array.isArray(s.hands[p]) && n) { // hết ván: lật bài còn lại trên tay
       seat.classList.add("lat");
       const con = the("khay"), h = the("k-con");
@@ -1039,6 +1145,7 @@ function cards() {
   const cua = the("cua-minh" + (mine() ? " active-turn" : ""), "", "div"), picked = the("da-chon");
   picked.setAttribute("role", "status");
   const dong = the("hand-title", "", "div");
+  dong.dataset.ghe = me;
   dong.append(the("", `Bạn · ${s.hands[me].length} lá` + (s.tally ? " · " + diemCua(me) : "")), ...(phom ? [khay(me, "cua-toi")] : []), picked);
   const hand = the("cards-hand", "", "div"), la = new Map();
   const hit = button(actions, "Đánh bài", () => {}, "primary");
@@ -1149,3 +1256,20 @@ function phomDien(felt, la, ghe, k) {
   return ms;
 }
 trungBay();
+
+// Tên hiện cho bạn chơi thấy, nhớ trên máy này và dùng chung với Cổ Chiến.
+$("ten-toi").value = (localStorage.getItem("name") || "").slice(0, 14);
+$("ten-toi").onchange = (e) => localStorage.setItem("name", e.target.value.trim());
+// Tải lại trang giữa ván thì về lại phòng cũ; mở từ link mời thì vào thẳng phòng.
+{
+  let cu = null;
+  try { cu = JSON.parse(sessionStorage.getItem(KHOA_PHONG)); } catch {}
+  const moi = tham.get("phong");
+  if (moi) { tham.delete("phong"); window.history.replaceState(null, "", "?" + tham); }
+  if (cu?.kind === kind && (!moi || moi === cu.code)) connect(cu.code, cu.key);
+  else if (/^\d{8}$/.test(moi || "")) {
+    const key = khoaMoi();
+    try { sessionStorage.setItem(KHOA_PHONG, JSON.stringify({ code: moi, key, kind })); } catch {} // trang có thể tự tải lại một lần khi mới mở, nhớ khoá trước để không ngồi hai ghế
+    connect(moi, key);
+  }
+}
