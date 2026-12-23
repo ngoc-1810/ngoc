@@ -742,8 +742,9 @@ function loiNhac(dt) {
 let luc = 0;
 function veHud(dt) {
   const truocToi = d => d.xong || toi.xong ? (d.xong || 1e9) < (toi.xong || 1e9) : d.qd > toi.qd;
-  toi.hang = 1 + doiThu.filter(truocToi).length;
-  const hang = `${toi.hang}<small>/${doiThu.length + 1}</small>`;
+  const doi = globalThis.phongDua?.dangChoi() ? phongDua.ban() : doiThu; // đua phòng thì tính với bạn bè
+  toi.hang = 1 + doi.filter(truocToi).length;
+  const hang = `${toi.hang}<small>/${doi.length + 1}</small>`;
   if ($("hang").innerHTML !== hang) $("hang").innerHTML = hang;
   const chu = GIAO.bat ? chuGiao() : !pho.lo.length ? `${so1(toi.di / 1000)} km` : `${chuGio(gio)} <i>còn ${so1(Math.max(0, pho.dai - toi.qd) / 1000)} km</i>`;
   if($("gio").innerHTML!==chu)$("gio").innerHTML=chu;
@@ -759,7 +760,7 @@ function veHud(dt) {
   g.translate(150, 150); g.rotate(-may.userData.huong - Math.PI / 2);
   g.drawImage(nenBanDo, -(toi.x - nenBanDo.x0) * TL, -(toi.z - nenBanDo.z0) * TL);
   g.fillStyle = "#ffd66b";
-  for (const t of doiThu) { g.beginPath(); g.arc((t.x - toi.x) * TL, (t.z - toi.z) * TL, 7, 0, 7); g.fill(); }
+  for (const t of doi) { g.beginPath(); g.arc((t.x - toi.x) * TL, (t.z - toi.z) * TL, 7, 0, 7); g.fill(); }
   veGiao(g);
   if (XE_MA.xe) { g.fillStyle = "#8fdcff"; g.beginPath(); g.arc((XE_MA.xe.x - toi.x) * TL, (XE_MA.xe.z - toi.z) * TL, 6, 0, 7); g.fill(); }
   g.rotate(toi.huong); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(13, 0); g.lineTo(-9, 9); g.lineTo(-5, 0); g.lineTo(-9, -9); g.fill();

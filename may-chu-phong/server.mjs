@@ -8,7 +8,7 @@ const DEFAULT_ORIGINS='https://ngoct1810.dpdns.org,https://ngoc-1810.github.io,h
 const goodName=s=>typeof s==='string'?s.normalize('NFKC').trim().replace(/\s+/gu,' '):'';
 const nameOK=s=>s.length>=2&&s.length<=22&&/^[\p{L}\p{M}\p{N} _.-]+$/u.test(s);
 const number=(n,lo,hi)=>typeof n==='number'&&Number.isFinite(n)&&n>=lo&&n<=hi;
-export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEFAULT_ORIGINS,countdown=5000,raceTtl=900000,idleTtl=2700000}={}){
+export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEFAULT_ORIGINS,countdown=5000,raceTtl=900000,idleTtl=2700000,giu=60000}={}){
   const allow=new Set(origins.split(',').map(x=>x.trim()).filter(Boolean));
   const rooms=new Map(),peers=new Map(),remotes=new Map();
   const httpServer=http.createServer((req,res)=>{
@@ -35,7 +35,7 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
     p.ws.send(JSON.stringify(m),err=>{if(err)p.ws.terminate();});
   };
   const error=(p,code,message)=>send(p,{type:'error',code,message});
-  const snap=r=>({type:'room',code:r.code,track:r.track,checkpointCount:CP,round:r.round,maxRounds:ROUNDS,hostId:r.hostId,phase:r.phase,startsAt:r.startsAt,serverNow:Date.now(),players:[...r.players.values()].map(({id,name,ready,checkpoint,finishedMs,points,wins,sumMs})=>({id,name,ready,checkpoint,finishedMs,points,wins,sumMs,dnf:r.phase==='finished'&&finishedMs===null}))});
+  const snap=r=>({type:'room',code:r.code,track:r.track,checkpointCount:CP,round:r.round,maxRounds:ROUNDS,hostId:r.hostId,phase:r.phase,startsAt:r.startsAt,serverNow:Date.now(),players:[...r.players.values()].map(({id,name,away,ready,checkpoint,finishedMs,points,wins,sumMs})=>({id,name,away,ready,checkpoint,finishedMs,points,wins,sumMs,dnf:r.phase==='finished'&&finishedMs===null}))});
   const broadcast=r=>{const m=snap(r);for(const p of r.players.values())send(p,m);};
   const clear=r=>{clearTimeout(r.timer);r.timer=null;};
   function endRace(r){
@@ -46,6 +46,18 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
       p.wins+=Number(i===0);p.sumMs+=p.finishedMs;
     });
     r.phase='finished';r.touched=Date.now();broadcast(r);
+  }
+  // Rớt mạng: giữ chỗ một lúc. Khoá do máy người chơi tự tạo, đưa lại đúng khoá thì nhận lại đúng chỗ, điểm và mốc đã qua.
+  function mat(p){
+    if(!p.room||!p.key)return leave(p);
+    p.away=true;if(p.room.phase==='lobby')p.ready=false;
+    p.hen=setTimeout(leave,giu,p);p.hen.unref();broadcast(p.room);
+  }
+  function vaoLai(p,q,now){
+    const r=q.room;clearTimeout(q.hen);q.room=null;q.ws.terminate();
+    for(const k of ['id','name','key','ready','checkpoint','finishedMs','points','wins','sumMs','series'])p[k]=q[k];
+    Object.assign(p,{room:r,away:false,lastState:0});
+    r.players.set(p.id,p);r.touched=now;send(p,{type:'welcome',id:p.id});broadcast(r);
   }
   function leave(p,tell=false){
     const r=p.room;p.room=null;
@@ -63,7 +75,7 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
     if(tell)send(p,{type:'left'});
   }
   function admit(p,r,name){
-    Object.assign(p,{room:r,name,ready:false,checkpoint:-1,finishedMs:null,lastState:0});
+    Object.assign(p,{room:r,name,away:false,ready:false,checkpoint:-1,finishedMs:null,lastState:0});
     if(!Number.isFinite(p.points)||p.series!==r.code)Object.assign(p,{series:r.code,points:0,wins:0,sumMs:0});
     r.players.set(p.id,p);r.touched=Date.now();broadcast(r);
   }
@@ -78,6 +90,12 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
       if(p.room)return error(p,'in_room','Bạn đang ở trong phòng.');
       if(now-p.lastAdmission<700)return error(p,'throttled','Đợi một chút rồi thử lại.');
       p.lastAdmission=now;
+      const key=typeof m.key==='string'&&m.key.length>=16&&m.key.length<=64?m.key:null;
+      if(m.lai){
+        const q=key&&typeof m.code==='string'&&[...rooms.get(m.code)?.players.values()??[]].find(k=>k.key===key);
+        return q?vaoLai(p,q,now):error(p,'room_missing','Phòng đã đóng hoặc bạn mất mạng quá lâu.');
+      }
+      p.key=key;
       const name=goodName(m.name);
       if(!nameOK(name))return error(p,'invalid_name','Dùng 2–22 ký tự: chữ, số, khoảng trắng, dấu chấm, gạch dưới hoặc gạch ngang.');
       let r;
@@ -121,10 +139,10 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
     }
     if(type==='state'){
       if(!['race','countdown'].includes(r.phase)||now-p.lastState<45)return;
-      const {x,y,z,h,v,model}=m;
+      const {x,y,z,h,v,model}=m,qd=number(m.qd,-1000,1e6)?m.qd:undefined; // qd: quãng đường đã đi, để xếp hạng khi đang đua
       if(!number(x,-20000,20000)||!number(z,-20000,20000)||!number(y,-80,200)||!number(h,-7,7)||!number(v,0,160)||typeof model!=='string'||!/^[a-z0-9_-]{1,28}$/i.test(model))return;
       p.lastState=now;
-      for(const q of r.players.values())if(q!==p)send(q,{type:'state',id:p.id,x,y,z,h,v,model});
+      for(const q of r.players.values())if(q!==p)send(q,{type:'state',id:p.id,x,y,z,h,v,model,qd});
       return;
     }
     if(type==='checkpoint'){
@@ -150,7 +168,7 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
       let m;try{m=JSON.parse(data.toString());}catch{return error(p,'json','Tin không đúng định dạng.');}
       handle(p,m,at);
     });
-    ws.on('close',()=>{leave(p);peers.delete(id);const n=(remotes.get(ip)||1)-1;if(n)remotes.set(ip,n);else remotes.delete(ip);});
+    ws.on('close',()=>{mat(p);peers.delete(id);const n=(remotes.get(ip)||1)-1;if(n)remotes.set(ip,n);else remotes.delete(ip);});
     send(p,{type:'welcome',id});
   });
   const sweep=setInterval(()=>{

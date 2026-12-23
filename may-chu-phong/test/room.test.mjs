@@ -46,3 +46,20 @@ test('origin, room, ready, countdown, relay, checkpoints, results, replay and ho
   }
   a.send('leave');await a.next('left');assert.equal((await b.next('room',m=>m.players.length===1)).hostId,b.id);
 });
+test('rớt mạng giữ chỗ, đúng khoá mới vào lại được, quá hạn thì mất chỗ',{timeout:12000},async t=>{
+  const app=makeServer({origins:origin,countdown:60,giu:400});t.after(()=>app.stop());
+  app.httpServer.listen(0,'127.0.0.1');await once(app.httpServer,'listening');
+  const url='ws://127.0.0.1:'+app.httpServer.address().port+'/ws',ka='khoa-cua-a-dai-16-chu',kb='khoa-cua-b-dai-16-chu';
+  const a=await connect(url),b=await connect(url);
+  a.send('create',{name:'An',track:'sai-gon',key:ka});const {code}=await a.next('room');
+  b.send('join',{code,name:'Bình',key:kb});await a.next('room',m=>m.players.length===2);
+  a.send('ready',{ready:true});b.send('ready',{ready:true});await a.next('room',m=>m.players.every(p=>p.ready));a.send('start');await b.next('room',m=>m.phase==='race');
+  b.send('checkpoint',{index:0});await a.next('room',m=>m.players[1].checkpoint===0);
+  b.s.terminate();await a.next('room',m=>m.players[1].away);
+  const la=await connect(url);la.send('join',{code,key:'khoa-doan-mo-khong-dung',lai:true});await la.next('error',m=>m.code==='room_missing');
+  const b2=await connect(url);b2.send('join',{code,key:kb,lai:true});await b2.next('welcome',m=>m.id===b.id);
+  const r=await b2.next('room');assert.deepEqual([r.players[1].id,r.players[1].name,r.players[1].checkpoint,r.players[1].away],[b.id,'Bình',0,false]);
+  b2.send('state',{x:1,y:1,z:1,h:0,v:1,model:'wave',qd:88});assert.equal((await a.next('state')).qd,88);
+  await later(500);b2.send('checkpoint',{index:1});await a.next('room',m=>m.players.length===2&&m.players[1].checkpoint===1);
+  a.s.terminate();const con=await b2.next('room',m=>m.players.length===1);assert.equal(con.hostId,b.id);
+});
