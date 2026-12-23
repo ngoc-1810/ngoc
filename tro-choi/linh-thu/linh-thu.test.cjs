@@ -55,3 +55,18 @@ test("câu cá: loài có thật, vùng nào có nước cũng tới được m�
   const { CAU, CAP_CAU } = require("./vung.js"); for (const l in CAU) assert.ok(LT.LOAI[l], l);
   for (const ma in V) { const v = V[ma]; if (!v.nuoc.length) continue; assert.ok(v.cap || CAP_CAU[ma], ma); const L = luoi(v), di = L.toi(...cho(ma)); let n = 0; for (let z = 1; z < L.H - 1; z++) for (let x = 1; x < L.W - 1; x++) if (L.o[z * L.W + x] === 3 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => di(x + a + 0.5, z + b + 0.5))) n++; assert.ok(n > 3, ma); }
 });
+test("linh thú khổng lồ: đội chọn hệ khắc thắng được mọi loài, chiêu không hồi máu, máu chung cộng theo thứ tự nào cũng như nhau", () => {
+  const { trumNgay } = require("./vung.js"), rn = ngau(11), cuoi = LT.DS.filter((l) => !LT.L(l).tien), gap = new Set(); let thang = 0, tong = 0;
+  for (let i = 20000; i < 20400; i++) { assert.equal(trumNgay(i, cuoi), trumNgay(i, cuoi)); gap.add(trumNgay(i, cuoi)); } assert.equal(gap.size, cuoi.length);
+  for (const l of cuoi) {
+    const b = LT.khongLo(l), hop = (z) => Math.max(...LT.L(z).he.map((h) => LT.heSo(h, LT.L(l).he))) / Math.max(...b.ch.map((c) => LT.heSo(LT.C(c).he, LT.L(z).he))), tot = [...cuoi].sort((x, y) => hop(y) - hop(x)).slice(0, 12); let duoc = 0;
+    assert.equal(b.ch.length, 4, l); for (const c of b.ch) assert.ok(LT.C(c).luc && !LT.C(c).hq.hoi && !LT.C(c).hq.hut, l + c);
+    for (let j = 0; j < 12; j++) {
+      const st = LT.taoTran(Array.from({ length: 6 }, () => LT.moi(tot[Math.floor(rn() * 12)], 50)), [b], "khonglo"), o = st.ben[1].doi[0]; assert.equal(o.hp, o.max); let n = 0, cu = o.hp;
+      while (st.thang === null) { LT.luot(st, LT.mayChon(st, 0, 1, rn), LT.mayChon(st, 1, 0.8, rn), rn); assert.ok(o.hp <= cu && !o.tt); cu = o.hp; if (st.thay[0]) LT.thay(st, 0, LT.mayThay(st, 0)); assert.ok(++n < 200, l); } tong++; if (st.thang === 0) { thang++; duoc++; }
+    }
+    assert.ok(duoc > 0, "không ai hạ nổi " + l);
+  }
+  assert.ok(thang / tong > 0.6 && thang / tong < 0.95, `thắng ${thang}/${tong}`);
+  const bon = LT.khongLo("davuong", 4), c = LT.taoTran([LT.moi("namcon", 50)], [bon], "khonglo"), o = c.ben[1].doi[0]; assert.equal(LT.gop(c, 1, 120.7), 120); assert.equal(o.hp, o.max - 120); for (const x of [NaN, -5, "a", undefined, {}]) assert.equal(LT.gop(c, 1, x), 0); assert.equal(c.thang, null); assert.equal(LT.gop(c, 1, 1e12), o.max - 120); assert.equal(c.thang, 0);
+});

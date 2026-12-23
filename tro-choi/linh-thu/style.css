@@ -60,3 +60,7 @@
   #d-nut .chieu { grid-column: span 3; }
 }
 .dan-nay { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 4px 12px 4px 4px; border-radius: 14px; background: #fff3c9; font-size: .86rem; } .dan-nay img { width: 44px; height: 44px; object-fit: contain; }
+.d-so.ban { color: #8fd8ff; font-size: 1rem; } .d-the .cung { display: block; margin-top: 3px; font-size: .68rem; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cong { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; } .cong li { display: grid; grid-template-columns: minmax(60px, 96px) 1fr auto; align-items: center; gap: 8px; font-size: .88rem; } .cong span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cong i { height: 9px; border-radius: 5px; background: rgb(0 0 0 / .12); overflow: hidden; } .cong u { display: block; height: 100%; border-radius: 5px; background: #ec6420; }
+@media (max-width: 720px) and (orientation: landscape) { .thuc-don { gap: 2px; } .thuc-don button { width: 41px; } .thuc-don button::after { font-size: .56rem; } }
+@media (max-height: 440px) and (orientation: landscape) { #nv-bang .ct { grid-template-columns: 130px 1fr; } #nv-bang .ct-hinh img { width: 84px; height: 84px; } }

@@ -9,7 +9,7 @@
   // ---------- Bản lưu ----------
   function docLuu() {
     const o = NhapVai.doc(KHOA) || {}, ds = (a, dk) => (Array.isArray(a) ? [...new Set(a.filter(dk))] : []), thu = (a) => (Array.isArray(a) ? a.map(LT.chuan).filter(Boolean) : []);
-    const l = { nv: NV.includes(o.nv) ? o.nv : NV[ngauN(NV.length)], vung: Object.hasOwn(V, o.vung) ? o.vung : "lang", x: o.x, z: o.z, doi: thu(o.doi).slice(0, TOI_DA), kho: thu(o.kho), huy: ds(o.huy, (v) => GYM.includes(v)), ha: ds(o.ha, (v) => typeof v === "string"), thay: ds(o.thay, (v) => Object.hasOwn(LT.LOAI, v)), bat: ds(o.bat, (v) => Object.hasOwn(LT.LOAI, v)), than: ds(o.than, (v) => Object.hasOwn(LT.LOAI, v)), cuoi: Object.hasOwn(LT.LOAI, o.cuoi) ? o.cuoi : "", thap: Math.max(0, Math.floor(o.thap) || 0) };
+    const l = { nv: NV.includes(o.nv) ? o.nv : NV[ngauN(NV.length)], vung: Object.hasOwn(V, o.vung) ? o.vung : "lang", x: o.x, z: o.z, doi: thu(o.doi).slice(0, TOI_DA), kho: thu(o.kho), huy: ds(o.huy, (v) => GYM.includes(v)), ha: ds(o.ha, (v) => typeof v === "string"), thay: ds(o.thay, (v) => Object.hasOwn(LT.LOAI, v)), bat: ds(o.bat, (v) => Object.hasOwn(LT.LOAI, v)), than: ds(o.than, (v) => Object.hasOwn(LT.LOAI, v)), cuoi: Object.hasOwn(LT.LOAI, o.cuoi) ? o.cuoi : "", thap: Math.max(0, Math.floor(o.thap) || 0), kl: Number.isInteger(o.kl) ? o.kl : 0, klSo: Math.max(0, Math.floor(o.klSo) || 0) };
     for (const c of l.doi) if (c.hp <= 0) c.hp = LT.toiDa(c.l, c.c); return l;
   }
   let G = docLuu(), daBao = false;
@@ -132,6 +132,61 @@
     }
   }
 
+  // ---------- Linh thú khổng lồ ----------
+  // Mỗi ngày một con. Trong phòng thì mỗi người đánh trận của mình, sát thương cộng chung vào một thanh máu.
+  const CUOI = LT.DS.filter((l) => !LT.L(l).tien), trumNay = () => LTV.trumNgay(NhapVai.homNay(), CUOI), tenKL = (l) => `${LT.L(l).ten} khổng lồ`, soVn = (n) => n.toLocaleString("vi");
+  const KIET = "Đội bạn đã kiệt sức"; let kl = null, klCho = null, klMoi = null; // kl: trận đang đánh; klCho: đã nhận lời, chờ bắt đầu; klMoi: mình đang rủ
+  function moKhongLo() {
+    const l = trumNay(), i = LT.L(l), xong = G.kl === NhapVai.homNay(), khac = Object.keys(LT.HE).filter((a) => LT.heSo(a, i.he) > 1), ban = phong?.nguoi.size || 0;
+    bang("Linh thú khổng lồ", (h) => {
+      h.innerHTML = `<div class="ct"><div class="ct-hinh"><img src="${anh(l)}" alt=""><b>${an(tenKL(l))}</b><span>${i.he.map(chip).join("")}</span></div><div><p>${xong ? "Hôm nay bạn đã hạ nó và nhận quà rồi. Đánh lại vẫn có kinh nghiệm." : `Hạ nó lần đầu trong ngày thì được tặng một <b>${an(i.ten)} ✦ màu hiếm</b> cấp 50.`}</p><div class="hang"></div><p class="ghi-chu">Sợ hệ: ${khac.map(chip).join(" ")}</p><ul class="ghi-chu"><li>Cả đội được tính cấp 50, nên người mới cũng đánh được.</li><li>Nó không ngủ, không tê, không dính độc. Còn nửa máu thì nổi giận, đánh đau hơn.</li><li>Rủ bạn trong phòng thì mọi người cùng rút chung một thanh máu, ai ra đòn lúc nào cũng được.</li></ul><p class="ghi-chu">Mỗi ngày một con khác. Bạn đã hạ ${G.klSo} con khổng lồ.</p></div></div>`;
+      const nut = (chu, lam, lop) => { const b = document.createElement("button"); b.type = "button"; b.className = lop; b.textContent = chu; b.onclick = lam; h.querySelector(".hang").append(b); };
+      if (!G.doi.length) return nut("Nhận linh thú trước đã", () => { dongBang(); moDoi("free"); }, "chinh");
+      nut("Đánh một mình", () => { dongBang(); danhKL(l, [], 1, ""); }, "chinh"); nut(ban ? `Rủ cả phòng (${ban} bạn)` : "Rủ bạn bè", () => { dongBang(); if (ban) ruKL(l); else $("choi-mang").showModal(); }, ban ? "chinh" : "phu");
+    });
+  }
+  function ruKL(l) {
+    const ai = [...phong.nguoi.keys()], tra = new Map(), ma = Math.random().toString(36).slice(2, 10); let di = false; const het = setTimeout(() => { di = true; dongBang(); }, 25000), theo = () => ai.filter((id) => tra.get(id) && phong.nguoi.has(id));
+    klMoi = { ma, nhan(id, co) { if (!ai.includes(id) || tra.has(id)) return; tra.set(id, co); if (tra.size >= ai.length) { di = true; dongBang(); } else NhapVai.veLai(); } }; for (const id of ai) phong.gui(id, { k: "klm", l, ma });
+    bang(`Rủ đánh ${tenKL(l)}`, (h) => { h.innerHTML = `<p class="ghi-chu">Đang chờ mọi người trả lời.</p><ul>${ai.map((id) => `<li>${an(phong.nguoi.get(id)?.ten || "Bạn")}: ${!tra.has(id) ? "đang hỏi…" : tra.get(id) ? "<b>sẵn sàng</b>" : "đang bận"}</li>`).join("")}</ul><div class="hang"><button class="chinh" type="button">Vào luôn</button><button class="phu" type="button" data-dong>Huỷ</button></div>`; h.querySelector(".chinh").onclick = () => { di = true; dongBang(); }; }, { dong() {
+      clearTimeout(het); klMoi = null; const ds = di ? theo() : []; for (const id of ai) if (!ds.includes(id)) phong.gui(id, { k: "klh", ma }); if (!di) return; if (!ds.length) bao("Chưa ai rảnh, bạn đánh trước vậy.");
+      for (const id of ds) phong.gui(id, { k: "klb", ma, l, ds: [phong.net.id, ...ds] }); danhKL(l, ds, ds.length + 1, ma);
+    } });
+  }
+  // ban_: số hiệu các bạn cùng đánh. n: số người lúc bắt đầu, mọi máy phải dùng cùng một số để ra cùng một thanh máu.
+  async function danhKL(l, ban_, n, ma) {
+    const con = LT.khongLo(l, n), minh = { ten: "Bạn", m: 0 }, t = kl = { ma, l, n, max: con.hp, xong: false, tru: 0, minh, ban: new Map(ban_.map((id) => [id, { ten: phong.nguoi.get(id)?.ten || "Bạn", m: 0 }])), tong: () => [minh, ...t.ban.values()].reduce((a, x) => a + x.m, t.tru) };
+    const chung = n > 1 ? { hang: [], bao: null, ke: () => [minh, ...t.ban.values()].map((x) => `${an(x.ten)} ${soVn(x.m)}`).join(" · "), gui(m) { if (m > 0) guiKL({ k: "kld", m }); } } : { hang: [], bao: null, ke: () => `Bạn ${soVn(minh.m)}`, gui() {} }, gui = chung.gui; chung.gui = (m) => { minh.m += m; gui(m); }; t.chung = chung; thayLoai(l);
+    const r = await danh({ a: banDoi().map(LT.chuan), b: [con], kieu: "khonglo", ten: tenKL(l), kho: 0.8, nhac: "trum", nen: ["thu", "nui", "ma", "lua", "tuyet"][NhapVai.homNay() % 5], chung });
+    if (r.thang) await thuong(r, true); await xong(r); t.xong = true; if (r.thang || t.tong() >= t.max) quaKL(t); else ketKL(t);
+  }
+  const guiKL = (d) => { for (const id of kl.ban.keys()) phong.gui(id, { ...d, ma: kl.ma }); };
+  function rutKL(ten, m) { kl.chung.hang.push({ ten, m }); kl.chung.bao?.(); if (!kl.xong || kl.qua) return; if (kl.tong() >= kl.max) quaKL(kl); else if ($("nv-bang").open) NhapVai.veLai(); }
+  function nhanKL(id, m) { const b = kl.ban.get(id); if (!b || b.roi) return; m = Math.max(0, Math.min(kl.max, Math.floor(m) || 0)); b.m += m; rutKL(b.ten, m); } // một bạn vừa gây m sát thương
+  function roiKL(id) { const b = kl?.ban.get(id); if (!b || b.roi || kl.qua) return; b.roi = true; const m = Math.max(0, Math.floor(kl.max / kl.n) - b.m); kl.tru += m; bao(`${b.ten} rời trận, trùm mất phần máu của bạn ấy.`); rutKL(b.ten, m); }
+  function quaKL(t) {
+    if (t.qua) return; t.qua = true; if (t.minh.m > 0) { G.klSo++; if (G.kl !== NhapVai.homNay()) { G.kl = NhapVai.homNay(); const o = LT.moi(t.l, LT.CAP_KL, undefined, ngauN(360)); t.noi = them(o); Nhac.phat("batDuoc"); } veHud(); luu(); }
+    if (ban || $("nv-bang").open && $("nv-bang").dataset.ten !== KIET) bao(`Cả nhóm đã hạ ${tenKL(t.l)}!${t.noi ? ` Bạn được tặng ${LT.L(t.l).ten} ✦, đã vào ${t.noi}.` : ""}`, "vui"); else ketKL(t);
+  }
+  function ketKL(t) {
+    if ($("nv-bang").open) dongBang(); bang(t.qua ? `Đã hạ ${tenKL(t.l)}!` : KIET, (h) => {
+      const ds = [t.minh, ...t.ban.values()].sort((a, b) => b.m - a.m), con = Math.max(0, t.max - t.tong());
+      h.innerHTML = `<div class="ct"><div class="ct-hinh"><img src="${anh(t.l)}" alt=""><b>${an(tenKL(t.l))}</b>${vach(t.qua ? 0 : con, t.max)}</div><div><p>${t.noi ? `Quà hôm nay: <b>${an(LT.L(t.l).ten)} ✦ màu hiếm</b>, đã vào ${t.noi}.` : t.qua ? "Quà màu hiếm mỗi ngày chỉ có một lần. Mai có con khác." : t.n > 1 ? "Các bạn vẫn đang đánh. Họ hạ được thì bạn cũng có quà, cứ để bảng này mở hoặc đi chơi tiếp." : `Nó còn ${Math.ceil((con / t.max) * 100)}% máu. Thử đổi sang con có hệ khắc rồi đánh lại.`}</p><ol class="cong">${ds.map((x) => `<li><span>${an(x.ten)}</span><i><u style="width:${Math.min(100, (x.m / t.max) * 100)}%"></u></i><b>${soVn(x.m)}</b></li>`).join("")}</ol><div class="hang">${t.qua || t.n > 1 ? "" : '<button class="chinh" type="button">Đánh lại</button>'}<button class="phu" type="button" data-dong>Đóng</button></div></div></div>`;
+      const b = h.querySelector(".chinh"); if (b) b.onclick = () => { dongBang(); danhKL(t.l, [], 1, ""); };
+    });
+  }
+  async function riengKL(id, d) {
+    const o = phong.nguoi.get(id), ma = String(d.ma);
+    if (d.k === "klm") { if (!CUOI.includes(d.l)) return; if (ban || !G.doi.length || klCho || klMoi || NhapVai.dangThoai() || document.body.classList.contains("o-dau")) return phong.gui(id, { k: "klk", ma }); dongBang(); if ($("choi-mang").open) $("choi-mang").close(); dk.tha(); const t = klCho = { id, ma }, c = await thoai(o.ten, `Cùng mình đánh ${tenKL(d.l)} nhé! Ai cũng được tính cấp 50.`, { chon: ["Đi thôi!", "Để sau"] }); if (klCho !== t) return; if (c) klCho = null; else { bao("Chờ mọi người vào đủ…"); setTimeout(() => { if (klCho === t) klCho = null; }, 40000); } return phong?.gui(id, { k: c === 0 ? "klt" : "klk", ma }); }
+    if (d.k === "klt" || d.k === "klk") { if (klMoi?.ma === ma) klMoi.nhan(id, d.k === "klt"); else if (d.k === "klt" && kl?.ma !== ma) phong.gui(id, { k: "klh", ma }); return; }
+    if (d.k === "klh") { if (klCho?.id === id && klCho.ma === ma) { klCho = null; if (NhapVai.dangThoai()) NhapVai.huyThoai(); bao(`${o.ten} đã đi trước hoặc huỷ lời mời.`); } return; }
+    if (d.k === "klb") {
+      if (klCho?.id !== id || klCho.ma !== ma || !CUOI.includes(d.l) || !Array.isArray(d.ds)) return; klCho = null; const ds = [...new Set(d.ds)].slice(0, 8), ban_ = ds.filter((x) => x !== phong.net.id && phong.nguoi.has(x));
+      if (ban || NhapVai.dangThoai()) { for (const x of ban_) phong.gui(x, { k: "klr", ma }); return; } dongBang(); return danhKL(d.l, ban_, ds.length, ma);
+    }
+    if (kl?.ma !== ma || !ma) return; if (d.k === "kld") nhanKL(id, d.m); if (d.k === "klr") roiKL(id);
+  }
+
   // ---------- Nói chuyện, vào nhà ----------
   const CHU = { vien: "Vào Viện", hoi: "Hồi sức", kho: "Lấy đồ", nha: "Vào nhà", gym: "Thách đấu", do: "Đi đò", than: "Lại gần", ban: "Tương tác", giaosu: "Nói chuyện" };
   async function lam() {
@@ -204,7 +259,7 @@
   function moCaiDat() {
     bang("Cài đặt", (h) => {
       h.innerHTML = `<div class="hang"><label>Tiếng động <input id="cd-am" type="range" min="0" max="1" step="0.05" value="${Nhac.am}"></label><label>Nhạc <input id="cd-nhac" type="range" min="0" max="1" step="0.05" value="${Nhac.nhac}"></label></div><div class="hang"><button class="phu nho" id="cd-nhe" type="button">Đồ hoạ: ${nhe ? "Nhẹ" : "Đẹp"} (bấm để đổi)</button><button class="phu nho" id="cd-xoa" type="button">Chơi lại từ đầu</button><a class="phu nho" href="../../index.html#game">Về trang chủ</a></div>
-      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Kéo cần điều khiển là dừng. Lúc tự đi thì linh thú trong cỏ không chặn đường.</li><li>Một ngày trong game dài 24 phút. Đêm (18 giờ tới 6 giờ) có linh thú riêng. Mỗi ngày thật có một loài kéo đàn tới một vùng, xem trong Bản đồ.</li><li>Vuốt ở nửa phải màn hình, hoặc giữ chuột kéo, để xoay góc nhìn. Nút người lướt (phím F, phím cách) để nhảy qua nước và đá.</li><li>Tới gần linh thú hoang thì bấm Ném ngọc để bắt luôn, khỏi đánh. Vòng ra sau lưng nó thì dễ trúng gấp đôi. Trượt là nó nổi giận.</li><li>Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi chọn Bắt / Túi để ném ngọc.</li><li>Đứng cạnh nước thì có nút Câu cá: chờ phao chìm rồi bấm Giật ngay. Câu dễ gặp màu hiếm gấp ba.</li><li>Mỗi con mang được một vật giữ, đổi trong bảng của từng con.</li><li>Chiêu có viền sáng là khắc hệ, đánh mạnh gấp đôi. Chiêu trùng hệ của linh thú mạnh thêm một nửa.</li><li>Phím tắt: Q đội, B túi, L sách, M bản đồ, R cưỡi. Trong trận: phím 1–4 ra chiêu.</li><li>Thủ lĩnh và linh thú huyền thoại luôn mạnh ít nhất bằng con mạnh nhất của bạn.</li></ul><p class="ghi-chu">Linh thú, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
+      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Kéo cần điều khiển là dừng. Lúc tự đi thì linh thú trong cỏ không chặn đường.</li><li>Một ngày trong game dài 24 phút. Đêm (18 giờ tới 6 giờ) có linh thú riêng. Mỗi ngày thật có một loài kéo đàn tới một vùng, xem trong Bản đồ.</li><li>Vuốt ở nửa phải màn hình, hoặc giữ chuột kéo, để xoay góc nhìn. Nút người lướt (phím F, phím cách) để nhảy qua nước và đá.</li><li>Tới gần linh thú hoang thì bấm Ném ngọc để bắt luôn, khỏi đánh. Vòng ra sau lưng nó thì dễ trúng gấp đôi. Trượt là nó nổi giận.</li><li>Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi chọn Bắt / Túi để ném ngọc.</li><li>Đứng cạnh nước thì có nút Câu cá: chờ phao chìm rồi bấm Giật ngay. Câu dễ gặp màu hiếm gấp ba.</li><li>Mỗi con mang được một vật giữ, đổi trong bảng của từng con.</li><li>Chiêu có viền sáng là khắc hệ, đánh mạnh gấp đôi. Chiêu trùng hệ của linh thú mạnh thêm một nửa.</li><li>Nút Khổng lồ: mỗi ngày một con trùm, đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu. Hạ lần đầu trong ngày được một con màu hiếm.</li><li>Phím tắt: Q đội, B túi, L sách, M bản đồ, K linh thú khổng lồ, R cưỡi. Trong trận: phím 1–4 ra chiêu.</li><li>Thủ lĩnh và linh thú huyền thoại luôn mạnh ít nhất bằng con mạnh nhất của bạn.</li></ul><p class="ghi-chu">Linh thú, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
       const am = () => { Nhac.dat(+$("cd-am").value, +$("cd-nhac").value); }; $("cd-am").onchange = () => { am(); Nhac.phat("mo"); }; $("cd-nhac").oninput = am; $("cd-nhe").onclick = () => { NhapVai.ghi("ngoc.nhe", !nhe); luu(); location.reload(); };
       $("cd-xoa").onclick = (e) => { if (!e.target.dataset.chac) { e.target.dataset.chac = 1; e.target.textContent = "Xoá hết linh thú, bấm lần nữa để chắc chắn"; return; } localStorage.removeItem(KHOA); ban = true; removeEventListener("pagehide", luu); location.reload(); };
     });
@@ -217,7 +272,7 @@
     if (!cung || ban && !tg.ta) return; if (e && e.mo === nv) { e.toi = [o.x, o.z]; const l = Object.hasOwn(LT.LOAI, o.l) ? o.l : ""; if (e.l !== l) { e.l = l; if (e.pet) { tg.bo(e.pet); e.pet = null; } if (l) tg.them({ mo: LT.L(l).mo, cao: Math.min(1.7, LT.L(l).cao), mau: LT.L(l).mau, x: e.x, z: e.z, theo: e }).then((p) => { if (!p) return; if (!tg.vat.has(e) || e.pet) tg.bo(p); else e.pet = p; }); } return; }
     if (dangTao.has(id)) return; dangTao.add(id); tg.them({ mo: nv, ...mac(nv), cao: 1.25, x: o.x, z: o.z, id, noi: "ban", ten: o.ten, lop: "ban" }).then(() => dangTao.delete(id));
   }
-  const dangTao = new Set(), nguoiDi = (id) => { for (const e of [...tg.vat]) if (e.id === id) { if (e.pet) tg.bo(e.pet); tg.bo(e); } if (dichDau === id) nhanTin({ k: "thua" }); };
+  const dangTao = new Set(), nguoiDi = (id) => { for (const e of [...tg.vat]) if (e.id === id) { if (e.pet) tg.bo(e.pet); tg.bo(e); } if (dichDau === id) nhanTin({ k: "thua" }); roiKL(id); };
   const nhanTin = (d) => { hangTin.push(d); choTin?.(); }, choKieu = (kieu) => new Promise((r) => { const xet = () => { const i = hangTin.findIndex((d) => d.k === kieu || d.k === "thua"); if (i < 0) return; choTin = null; clearTimeout(het); r(hangTin.splice(i, 1)[0]); }, het = setTimeout(() => { choTin = null; r(null); }, 70000); choTin = xet; xet(); });
   async function voiBan(id) { const o = phong.nguoi.get(id); if (!o) return; if (await thoai(o.ten, "Muốn làm gì cùng bạn này?", { chon: ["Thách đấu", "Thôi"] })) return; if (!G.doi.length) return bao("Bạn chưa có linh thú nào."); choMoi = id; phong.gui(id, { k: "moi" }); bao(`Đã gửi lời thách đấu tới ${o.ten}`); }
   async function dauBan(id, b, toiLa, hat) {
@@ -225,7 +280,7 @@
     dongBang(); const r = await danh({ a: banDoi().map(LT.chuan), b: ds, kieu: "pvp", ten: o.ten, toi: toiLa, hat, nhac: "trum", mang: { gui: (d) => phong.gui(id, d), cho: choKieu } }); dichDau = null; bao(r.thang ? `Bạn đã thắng ${o.ten}!` : `${o.ten} đã thắng.`, r.thang ? "vui" : ""); await xong(r);
   }
   async function rieng(id, d) {
-    const o = phong.nguoi.get(id); if (!o || !d || typeof d !== "object") return;
+    const o = phong.nguoi.get(id); if (!o || !d || typeof d !== "object") return; if (/^kl/.test(d.k)) return riengKL(id, d);
     if (["lenh", "thay", "thua"].includes(d.k)) { if (dichDau === id) nhanTin(d); return; }
     if (d.k === "moi") { if (ban || NhapVai.dangThoai() || !G.doi.length) return phong.gui(id, { k: "ban" }); dongBang(); dk.tha(); const c = await thoai(o.ten, "Đấu với mình một trận nhé! Hai bên đều được tính cấp 50.", { chon: ["Nhận lời", "Để sau"] }); phong?.gui(id, c === 0 ? { k: "nhan", doi: banDoi() } : { k: "ban" }); return; }
     if (d.k === "ban") { if (choMoi === id) { choMoi = null; bao(`${o.ten} đang bận`); } return; }
@@ -240,13 +295,13 @@
 
   // ---------- Nút, phím ----------
   const veCuoi = () => { $("cuoi").innerHTML = BT(G.cuoi ? "chay" : "cuoi"); }, doiCuoi = () => { if (ban) return; if (G.cuoi) { G.cuoiCu = G.cuoi; G.cuoi = ""; } else G.cuoi = G.cuoiCu || "soixam"; Nhac.phat("mo"); taoNgua(); luu(); };
-  const MUC = [["doi", "Đội", () => moDoi()], ["tui", "Túi", () => moTui()], ["sach", "Sách", moSach], ["ban", "Bạn bè", () => $("choi-mang").showModal()], ["cai", "Cài đặt", moCaiDat]];
+  const MUC = [["doi", "Đội", () => moDoi()], ["tui", "Túi", () => moTui()], ["sach", "Sách", moSach], ["boss", "Khổng lồ", moKhongLo], ["ban", "Bạn bè", () => $("choi-mang").showModal()], ["cai", "Cài đặt", moCaiDat]];
   for (const [k, t, f] of MUC) { const b = document.createElement("button"); b.type = "button"; b.className = "lop"; b.style.position = "relative"; b.setAttribute("aria-label", t); b.innerHTML = BT(k); b.onclick = () => { if (!ban) { dk.tha(); f(); } }; $("thuc-don").append(b); }
   for (const id of ["the-toi", "muc", "ban-nho"]) $(id).classList.add("cham"); $("the-toi").onclick = () => !ban && moDoi(); $("ban-nho").onclick = () => !ban && moBanDo(); $("muc").onclick = tuDi; $("cuoi").onclick = doiCuoi; $("nhay").innerHTML = BT("tocBien"); $("nhay").onclick = nhay; $("noi-nut").onclick = lam;
   function tuDi() { if (ban) return; thuCan(); if (!nho.tuDi()) moBanDo(); }
   function phim(ma) {
     if (document.body.classList.contains("o-dau")) return; if ($("nv-bang").open || $("choi-mang").open) return; if (document.body.classList.contains("dang-dau")) { const k = /^Digit([1-4])$/.exec(ma)?.[1]; if (k && !$("d-nut").hidden) $("d-nut").querySelectorAll(".chieu")[k - 1]?.click(); return; }
-    if (ma === "Space" && !nutCu && !NhapVai.dangThoai()) return nhay(); if (ma === "KeyE" || ma === "Space" || ma === "Enter") return lam(); if (ban || NhapVai.dangThoai()) return; ({ KeyQ: () => moDoi(), KeyB: () => moTui(), KeyL: moSach, KeyM: moBanDo, KeyG: tuDi, KeyR: doiCuoi, KeyF: nhay })[ma]?.();
+    if (ma === "Space" && !nutCu && !NhapVai.dangThoai()) return nhay(); if (ma === "KeyE" || ma === "Space" || ma === "Enter") return lam(); if (ban || NhapVai.dangThoai()) return; ({ KeyQ: () => moDoi(), KeyB: () => moTui(), KeyL: moSach, KeyM: moBanDo, KeyK: moKhongLo, KeyG: tuDi, KeyR: doiCuoi, KeyF: nhay })[ma]?.();
   }
 
   // ---------- Vòng lặp ----------
@@ -267,7 +322,7 @@
   // ---------- Mở đầu ----------
   for (const n of NV) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = `<img src="${anhNV(n)}" alt="Kiểu ${NV.indexOf(n) + 1}">`; b.setAttribute("aria-pressed", n === G.nv); b.onclick = () => { G.nv = n; for (const x of $("nhan-vat").children) x.setAttribute("aria-pressed", x === b); if (tg.ta) taoTa(); }; $("nhan-vat").append(b); }
   async function batDau() {
-    if (!document.body.classList.contains("o-dau")) return; Nhac.mo(); if (tg.ta.mo !== G.nv) await taoTa(); document.body.classList.remove("o-dau"); $("dau").hidden = true; $("hud").hidden = $("goc-duoi").hidden = false; $("touch").hidden = !matchMedia("(pointer: coarse)").matches; Nhac.nen(V[G.vung].nhac); veHud(); luu(); if (G.doi.length) bao(chuDan());
+    if (!document.body.classList.contains("o-dau")) return; Nhac.mo(); if (tg.ta.mo !== G.nv) await taoTa(); document.body.classList.remove("o-dau"); $("dau").hidden = true; $("hud").hidden = $("goc-duoi").hidden = false; $("touch").hidden = !matchMedia("(pointer: coarse)").matches; Nhac.nen(V[G.vung].nhac); veHud(); luu(); if (G.doi.length) { bao(chuDan()); if (G.kl !== NhapVai.homNay()) bao(`${tenKL(trumNay())} đang chờ, hạ nó để nhận màu hiếm`); }
     if (matchMedia("(pointer: coarse)").matches) document.documentElement.requestFullscreen?.().catch(() => {}); if (!G.doi.length) thoai("Giáo sư Trầm", "Này bạn ơi, lại đây một chút! Đi theo mũi tên vàng nhé.", { anh: NhanVat.anh("mini_male_a", "giaoSu") });
   }
   $("choi").onclick = batDau; if (G.doi.length) $("choi").textContent = "Chơi tiếp"; addEventListener("pagehide", luu); document.addEventListener("visibilitychange", () => { if (document.hidden && !document.body.classList.contains("o-dau")) luu(); });

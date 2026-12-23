@@ -18,6 +18,7 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Linh Thú: Linh thú khổng lồ, mỗi ngày một con (nút Khổng lồ). Đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu; hạ lần đầu trong ngày được một con màu hiếm. Sửa lỗi nặng: trên điện thoại mọi nút trong bảng bị cần điều khiển nuốt cú chạm (Bắc Nam, Linh Thú, Loạn chiến, Chiến sĩ). Đua xe: Street Triple có hai đèn tròn | commit có `khongLo` trong `tro-choi/linh-thu/loai.js` | `linh-thu.test.cjs`. Đội đúng hệ khắc thắng khoảng 78%, đội bừa 45%. Hai trình duyệt chung phòng ra cùng số máu; một bạn rời giữa trận vẫn hạ được |
 | Đua xe: đủ 55/55 xe có thân dựng theo số đo từ ảnh (ảnh ngang của hãng hoặc Wikimedia; ảnh chéo thì nắn phẳng bằng bốn điểm trên hai bánh). CB500F đo theo CB500 Hornet (đời kế nhiệm), Street Triple theo đời 675, PCX theo đời 2015, R1 theo đời 2011, GSX-R750 theo đời 2007. Satria và Raider đen chung thân với Raider. Đã xoá các nhánh thân cũ trong `mo-hinh.js` | commit có `raiderBlade: THAN_XE.raider` trong `tro-choi/dua-xe/than-xe.js` | `tro-choi/dua-xe/than-xe.test.cjs`; trình duyệt ở 390×844, 640×360, 1366×768; mọi món độ dựng không lỗi |
 | Trận hôm nay ở Cổ Chiến, Loạn chiến, Chiến sĩ, Đua xe (ai cũng gặp cùng một trận, đếm ngày thắng liền); Cổ Chiến thách bạn bằng link. Bàn chơi: máy chấp quân (cờ vua, cờ tướng), chạm hai lần ở caro trên điện thoại, xem lại có phân tích cho caro, cờ thú, ô ăn quan, bảng bài đã ra (tiến lên, sâm, phỏm), quân chưa lật (cờ úp), cá ngựa 2 ngựa, Tỷ phú chia sẵn đất | commit có `homNay` trong `tro-choi/thach.js` | `tro-choi/thach.test.cjs`, `tro-choi/ban/van-moi.test.mjs`; trình duyệt ở 390×844, 640×360, 1366×768 |
 | Ba trò mới: nhân vật 3D cổ trang tự dựng (22 y phục, 12 gương mặt), máy quay sau lưng xoay được, trời mây, núi xa, đèn đêm. Bắc Nam: khinh công, đáp trúng quái là tập kích. Linh Thú: ném ngọc ngoài đồng, ném từ sau lưng dễ trúng gấp đôi. Pháo Mây: cột trời (lốc, nắng, sét), cảnh và vụ nổ mới. Trận đấu tự canh khung cho màn dọc, ngang, máy tính bảng, laptop | commit có `nhinDu` trong `tro-choi/san-dau.js` | Test của ba trò; trình duyệt ở 360×640, 390×844, 640×360, 844×390, 820×1180, 1366×768; hai máy chung phòng ở cả ba trò |
@@ -116,6 +117,9 @@ Sửa code
 - Số hiệu người trong phòng bắt đầu từ `0` (chủ phòng). Đừng viết `if (id)` hay `u.chu && …`, phải so với `null` hoặc `undefined`.
 - Pháo Mây: khoét đất trong luật thì gọi `khoet` (làm tròn trước khi đào), đừng gọi thẳng `dao`, nếu không đất của khách lệch với chủ phòng. Quái gục được giữ thêm một đợt trong `s.ng` để diễn cho xong.
 - Nút nằm trong vùng cần điều khiển phải có lớp `lop` hoặc `cham`, nếu không `cam-ung.js` nuốt cú chạm. Thử bằng `tap`, đừng thử bằng `click` hay gọi hàm.
+- `cam-ung.js` bỏ qua cú chạm trong thẻ `dialog`. Bảng mới mà không dùng `dialog` thì phải có lớp `lop`.
+- `NhapVai.dongBang()` gọi hàm `dong` của bảng ngay lập tức. Sự kiện `close` của trình duyệt tới trễ một nhịp, đừng dựa vào nó khi đóng bảng này rồi mở bảng khác.
+- Linh thú khổng lồ: mỗi máy tính trận của mình, chỉ gửi số sát thương (`kld`). Máu trùm chỉ được giảm, nên đừng cho nó chiêu hồi hay hút máu, nếu không các máy ra số khác nhau.
 - Linh Thú: giờ trong game tính từ giờ thật (`gio` trong `vung.js`). Muốn thử ban đêm thì thay `Date.now` trong script.
 - `.nut` là kiểu nút cảm ứng ghim góc màn trong `cam-ung.css`. Đừng đặt tên lớp này cho thứ khác, sẽ bị bay khỏi chỗ.
 

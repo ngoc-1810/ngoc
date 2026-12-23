@@ -42,8 +42,10 @@ window.NhapVai = (() => {
     const lai = (giu) => { const y = than.scrollTop; than.innerHTML = ""; nav.hidden = !the; nav.innerHTML = ""; for (const [k, t] of the || []) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", k === dang); b.onclick = () => { dang = k; Nhac.phat("bam"); lai(); }; nav.append(b); } ve(than, dang, lai); than.scrollTop = giu ? y : 0; };
     bangVe = lai; if (!h.open) { h.showModal(); Nhac.phat("mo"); } h.khiDong = dong; lai(); return lai;
   }
-  const dongBang = () => { if ($("nv-bang").open) $("nv-bang").close(); };
-  $("nv-bang").addEventListener("close", () => { Nhac.phat("dong"); const f = $("nv-bang").khiDong; $("nv-bang").khiDong = null; f?.(); });
+  // Sự kiện close tới trễ một nhịp: gọi khiDong ngay lúc đóng, nếu không bảng mở liền sau đó sẽ bị đóng nhầm.
+  const daDong = () => { const h = $("nv-bang"), f = h.khiDong; h.khiDong = null; f?.(); };
+  const dongBang = () => { if ($("nv-bang").open) { $("nv-bang").close(); daDong(); } };
+  $("nv-bang").addEventListener("close", () => { Nhac.phat("dong"); if (!$("nv-bang").open) daDong(); });
   $("nv-bang").addEventListener("click", (e) => { if (e.target === $("nv-bang") || e.target.closest("[data-dong]")) dongBang(); });
 
   function bao(chu, lop = "") { const d = document.createElement("div"); d.className = lop; d.textContent = chu; const o = $("nv-bao"); o.append(d); while (o.children.length > 4) o.firstChild.remove(); setTimeout(() => d.remove(), 3600); }

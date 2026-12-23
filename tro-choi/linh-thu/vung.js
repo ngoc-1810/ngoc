@@ -87,6 +87,7 @@
     them(v.thu, toi ? 0.45 : 1); if (toi) them(v.dem, 0.55); if (dan?.v === ma) them({ [dan.l]: 1 }, 0.6); return ra;
   }
   const THU_TU = ["lang", "dong", "truc", "rung", "cang", "dao", "sa", "nui", "tuyet", "ma", "lua", "dinh", "vinh", "may", "keo", "tinh"];
-  const api = { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU, gio, toiTroi, laDem, danNgay, thuCo };
+  const trumNgay = (ngay, ds) => ds[Math.floor(ngau(ngay * 104729)() * ds.length)]; // linh thú khổng lồ của ngày
+  const api = { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU, gio, toiTroi, laDem, danNgay, trumNgay, thuCo };
   if (typeof module === "object") module.exports = api; else root.LTV = api;
 })(globalThis);

@@ -70,7 +70,7 @@
       if (g.can && !c.khoa) dungCan();
       else if (g.can) { Object.assign(c, { x: 0, y: -1, nhe: false }); can.classList.remove("giu"); }
     }
-    const cua = (t) => !lop.hidden && !t.target.closest?.(".lop, .cham, #tap, [data-mic]");
+    const cua = (t) => !lop.hidden && !t.target.closest?.("dialog, .lop, .cham, #tap, [data-mic]");
     // preventDefault: trình duyệt khỏi sinh thêm sự kiện chuột sau mỗi lần chạm (trước đây chạm màn hình là súng nổ), khỏi phóng to, cuộn trang
     addEventListener("touchstart", (e) => { let co = false; for (const t of e.changedTouches) if (cua(t)) { ngon.set(t.identifier, xuong(t)); co = true; } if (co) e.preventDefault(); }, { passive: false });
     addEventListener("touchmove", (e) => { let co = false; for (const t of e.changedTouches) { const g = ngon.get(t.identifier); if (g) { di(g, t); co = true; } } if (co) e.preventDefault(); }, { passive: false });

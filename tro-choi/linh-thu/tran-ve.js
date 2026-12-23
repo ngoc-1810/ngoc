@@ -7,27 +7,27 @@ window.LTTran = (() => {
   function tao(tg) {
     const sd = SanDau.tao(tg); let dang = null, nhanh = 1, tuDong = false; try { nhanh = Number(localStorage.getItem("lt-nhanh")) || 1; } catch { /* mặc định */ }
     const cho = (s) => sd.tung(() => {}, s);
-    // o: { a: đội mình, b: đội địch, kieu, nen, ten, kho, toi: mình là bên 0 hay 1, mang: {gui, cho}, nhac }
-    async function dau({ a, b, kieu = "hoang", nen = "co", ten = "", kho = 0.5, toi = 0, mang = null, nhac = "dau", hat = null }) {
+    // o: { a: đội mình, b: đội địch, kieu, nen, ten, kho, toi: mình là bên 0 hay 1, mang: {gui, cho}, nhac, chung: đánh khổng lồ cùng bạn {hang: sát thương bạn gây [{ten, m}], gui(m), bao, ke()} }
+    async function dau({ a, b, kieu = "hoang", nen = "co", ten = "", kho = 0.5, toi = 0, mang = null, nhac = "dau", hat = null, chung = null }) {
       const st = LT.taoTran(...(toi ? [b, a] : [a, b]), kieu), rn = hat === null ? Math.random : TheGioi.ngau(hat), ta = toi, dich = 1 - toi, con = [null, null], xem = st.ben.map((x) => x.doi.map((c) => ({ hp: c.hp, tt: c.tt }))), ra = st.ben.map((x) => new Set([x.i]));
       await sd.dung(nen); Nhac.nen(nhac); const cx = (x) => (x === ta ? CHO[0] : CHO[1]), cua = (x) => LT.dang(st, x), i = st.ben.map((x) => x.i);
       const tam = (x) => V(cx(x).x, (con[x]?.cao || 1) * 0.55, cx(x).z);
       async function vaoSan(x, k, nhanhVao = false) {
         const o = st.ben[x].doi[k], l = LT.L(o.l), cu = con[x]; i[x] = k; ra[x].add(k); if (cu) { cu.bo(); con[x] = null; }
-        const m = await MoHinh.tao(l.mo, { cao: Math.min(2.5, l.cao * 1.25), mau: SAC(o) }); con[x] = m; m.g.position.set(cx(x).x, 0, cx(x).z); m.g.rotation.y = cx(x).h; sd.canh.add(m.g); the();
+        const m = await MoHinh.tao(l.mo, { cao: o.to ? Math.min(4.6, 3 + l.cao * 0.8) : Math.min(2.5, l.cao * 1.25), mau: SAC(o) }); con[x] = m; m.g.position.set(cx(x).x, 0, cx(x).z); m.g.rotation.y = cx(x).h; sd.canh.add(m.g); the();
         if (!nhanhVao) { m.g.scale.setScalar(0.01); Nhac.phat("thoat"); sd.no(V(cx(x).x, 0.6, cx(x).z), { mau: [0xffffff, 0xffe28a], n: 24, toc: 3 }); await sd.tung((k) => m.g.scale.setScalar(Math.max(0.01, k * (1 + Math.sin(k * 3.14) * 0.25))), 0.35); if (o.s !== undefined) { sd.sang(tam(x)); Nhac.phat("tien"); } }
       }
       const ghi = (chu) => { $("d-chu").textContent = chu; };
       function the() {
         for (const x of [0, 1]) {
           const h = $(x === ta ? "d-ta" : "d-dich"), o = st.ben[x].doi[i[x]], l = LT.L(o.l), v = xem[x][i[x]];
-          h.innerHTML = `<div><b>${an(l.ten)}${o.s !== undefined ? " ✦" : ""}</b><span>Cấp ${o.c}</span></div>${vach(v.hp, o.max)}<div class="duoi">${l.he.map(chip).join("")}${v.tt ? `<span class="he tt-${v.tt}">${LT.TT[v.tt]}</span>` : ""}<small>${x === ta ? `${v.hp}/${o.max}` : ""}</small></div>${st.ben[x].doi.length > 1 ? `<p>${st.ben[x].doi.map((c, k) => `<i class="${xem[x][k].hp > 0 ? "" : "nga"}"></i>`).join("")}</p>` : ""}`;
+          h.innerHTML = `<div><b>${an(l.ten)}${o.s !== undefined ? " ✦" : ""}</b><span>Cấp ${o.c}</span></div>${vach(v.hp, o.max)}<div class="duoi">${l.he.map(chip).join("")}${v.tt ? `<span class="he tt-${v.tt}">${LT.TT[v.tt]}</span>` : ""}<small>${x === ta ? `${v.hp}/${o.max}` : ""}</small></div>${st.ben[x].doi.length > 1 ? `<p>${st.ben[x].doi.map((c, k) => `<i class="${xem[x][k].hp > 0 ? "" : "nga"}"></i>`).join("")}</p>` : ""}${o.to && chung ? `<small class="cung">${chung.ke()}</small>` : ""}`;
         }
       }
       function so(x, chu, lop = "") { const d = document.createElement("div"), t = tam(x); t.y += (con[x]?.cao || 1) * 0.5; const [l, m] = sd.man(t); d.className = "d-so " + lop; d.textContent = chu; d.style.left = l + (Math.random() - 0.5) * 30 + "px"; d.style.top = m + "px"; $("dau-truong").append(d); setTimeout(() => d.remove(), 1100); }
       const dong = (x, t) => new Promise((xong) => { const m = con[x]; if (!m) return xong(); const d = m.choi(t, { lap: false, toc: 1.25, xong: () => { m.choi("dung"); xong(); } }); if (!d) xong(); });
       async function dien(e) {
-        const o = e.b === undefined ? null : st.ben[e.b].doi[i[e.b]], ten1 = o && LT.L(o.l).ten, ai = o && (e.b === ta ? ten1 : kieu === "hoang" ? `${ten1} hoang` : `${ten1} của ${ten}`), v = o && xem[e.b][i[e.b]], m = o && con[e.b];
+        const o = e.b === undefined ? null : st.ben[e.b].doi[i[e.b]], ten1 = o && LT.L(o.l).ten, ai = o && (e.b === ta ? ten1 : kieu === "hoang" ? `${ten1} hoang` : kieu === "khonglo" ? ten : `${ten1} của ${ten}`), v = o && xem[e.b][i[e.b]], m = o && con[e.b];
         if (e.k === "chieu") {
           const c = LT.C(e.ch), d = 1 - e.b, minh = !c.luc && !c.hq.dich && !c.hq.tt; ghi(`${ai} dùng ${c.ten}!`); const to = c.luc ? 0.6 + c.luc / 130 : 0.8; nhin(e.b); await cho(0.28);
           if (minh) { dong(e.b, "vui"); Nhac.phat(c.hq.hoi ? "hoi" : "tang"); await sd.sang(tam(e.b), c.he === "thuong" ? "sang" : c.he); }
@@ -40,6 +40,7 @@ window.LTTran = (() => {
         else if (e.k === "hoi" || e.k === "thuoc") { const k = e.i ?? i[e.b], w = xem[e.b][k]; const them = e.hp - w.hp; w.hp = e.hp; if (e.k === "thuoc") { w.tt = null; ghi(`${e.b === ta ? "Bạn" : ten} dùng Thuốc Tiên.`); } the(); if (k === i[e.b]) { so(e.b, "+" + Math.max(0, them), "xanh"); Nhac.phat("hoi"); await sd.sang(tam(e.b), "co"); } await cho(0.2); }
         else if (e.k === "vat") { const n = LT.VAT[e.g][0]; ghi(e.g === "khan" ? `${ai} trụ lại được nhờ ${n}!` : `${ai} dùng ${n}!`); so(e.b, n); Nhac.phat("tang"); await cho(0.6); }
         else if (e.k === "bac") { const len = e.n > 0; if (!e.n) { ghi(`${LT.CS[e.cs]} của ${ai} không đổi được nữa.`); await cho(0.35); return; } ghi(`${LT.CS[e.cs]} của ${ai} ${len ? "tăng" : "giảm"}${Math.abs(e.n) > 1 ? " mạnh" : ""}.`); so(e.b, `${LT.CS[e.cs]} ${len ? "▲" : "▼"}`, len ? "xanh" : "do"); Nhac.phat(len ? "tang" : "giam"); await cho(0.5); }
+        else if (e.k === "gian") { ghi(`${ai} nổi giận!`); Nhac.phat("manh"); dong(e.b, "vui"); sd.rung(0.4); sd.no(tam(e.b), { mau: [0xff3a1f, 0xffb03a], n: 40, toc: 4 }); await cho(0.9); }
         else if (e.k === "tt") { v.tt = e.tt; the(); ghi(`${ai} bị ${LT.TT[e.tt]}!`); so(e.b, LT.TT[e.tt], "do"); await cho(0.55); }
         else if (e.k === "ket") { ghi(`${ai} đang ${LT.TT[e.tt]}, không ra đòn được.`); so(e.b, LT.TT[e.tt], "do"); if (e.tt === "te") Nhac.phat("dien"); await cho(0.7); }
         else if (e.k === "khoi") { v.tt = null; the(); ghi(`${ai} đã tỉnh lại.`); await cho(0.45); }
@@ -84,25 +85,30 @@ window.LTTran = (() => {
         traLenh = null; $("d-nut").hidden = true; dang.tuNut = null; return l;
       }
 
+      // Sát thương của bạn cùng đánh: chỉ trừ vào lúc đang chọn lệnh hoặc đầu lượt, để không chen vào đoạn đang diễn.
+      function nhanGop() {
+        if (!chung?.hang.length) return; for (const g of chung.hang.splice(0)) { const m = LT.gop(st, dich, g.m); if (m) so(dich, `${g.ten} -${m}`, "ban"); } xem[dich][i[dich]].hp = cua(dich).hp; the(); if (st.thang !== null) traLenh?.({ k: "het" });
+      }
+
       // ---------- Diễn biến ----------
       dang = { buoc(dt) { dt *= nhanh; sd.buoc(dt); for (const m of con) m?.buoc(dt); }, ve: sd.ve, tuNut: null, don() { for (const m of con) m?.bo(); } };
       document.body.classList.add("dang-dau"); $("dau-truong").hidden = false; $("d-nut").hidden = true; $("d-ta").innerHTML = $("d-dich").innerHTML = ""; ghi("");
       sd.nhinNgay({ x: 1.2, y: 0.9, z: -0.8, xa: 6.5, cao: 1.6, goc: 0.2 }); await Promise.all([vaoSan(dich, i[dich], true), vaoSan(ta, i[ta], true)]); con[ta].g.visible = false;
       await cho(0.05); $("nv-man").classList.remove("toi"); con[dich].choi("vui", { lap: false, xong: () => con[dich]?.choi("dung") }); Nhac.phat(kieu === "hoang" ? "mo" : "tang");
-      ghi(kieu === "hoang" ? `${LT.L(cua(dich).l).ten} hoang xuất hiện!${cua(dich).s !== undefined ? " Nó có màu hiếm!" : ""}` : `${ten} muốn so tài!`); await cho(0.9); nghi(); con[ta].g.visible = true; await vaoSan(ta, i[ta]); await cho(0.25);
+      ghi(kieu === "hoang" ? `${LT.L(cua(dich).l).ten} hoang xuất hiện!${cua(dich).s !== undefined ? " Nó có màu hiếm!" : ""}` : kieu === "khonglo" ? `${ten} xuất hiện!` : `${ten} muốn so tài!`); await cho(0.9); nghi(); con[ta].g.visible = true; await vaoSan(ta, i[ta]); await cho(0.25);
       let mat = false;
       try {
-        while (st.thang === null) {
-          const l = await chonLenh(); if (l.k === "thua") { mang?.gui({ k: "thua" }); st.thang = dich; break; }
+        while (nhanGop(), st.thang === null) {
+          if (chung) chung.bao = nhanGop; const l = await chonLenh(); if (chung) chung.bao = null; if (l.k === "het") break; if (l.k === "thua") { mang?.gui({ k: "thua" }); st.thang = dich; break; }
           let d; if (mang) { mang.gui({ k: "lenh", l }); ghi("Chờ đối thủ ra lệnh…"); d = await mang.cho("lenh"); if (!d || d.k === "thua") { mat = true; st.thang = ta; break; } d = d.l; } else d = LT.mayChon(st, dich, kho, rn);
-          for (const e of toi ? LT.luot(st, d, l, rn) : LT.luot(st, l, d, rn)) await dien(e);
+          const mauTruoc = cua(dich).hp, sk = toi ? LT.luot(st, d, l, rn) : LT.luot(st, l, d, rn); chung?.gui(mauTruoc - cua(dich).hp); for (const e of sk) await dien(e);
           st.ben.forEach((x, j) => x.doi.forEach((c, k) => { xem[j][k] = { hp: c.hp, tt: c.tt }; })); the(); if (st.thang !== null) break;
           const chon = [null, null]; if (st.thay[ta]) { chon[ta] = tuDong ? LT.mayThay(st, ta) : await chonCon(true); mang?.gui({ k: "thay", i: chon[ta] }); }
           if (st.thay[dich]) { if (mang) { const t = await mang.cho("thay"); if (!t || t.k === "thua") { mat = true; st.thang = ta; break; } chon[dich] = t.i; } else chon[dich] = LT.mayThay(st, dich); }
           for (const x of [0, 1]) if (st.thay[x]) { const e = LT.thay(st, x, chon[x]) || LT.thay(st, x, LT.mayThay(st, x)); if (e) await dien(e); }
         }
         const thang = st.thang === ta; if (mat) { ghi("Đối thủ đã bỏ cuộc."); await cho(0.8); }
-        if (st.thang !== -1) { if (thang) con[ta]?.choi("vui"); Nhac.nen(""); Nhac.phat(thang ? "thang" : "thua"); if (!st.bat) ghi(thang ? (kieu === "hoang" ? "Bạn đã thắng!" : `Bạn đã hạ ${ten}!`) : "Cả đội đã kiệt sức…"); nhin(ta); await cho(1.5); }
+        if (st.thang !== -1) { if (thang) con[ta]?.choi("vui"); Nhac.nen(""); Nhac.phat(thang ? "thang" : "thua"); if (thang && chung && con[dich]?.g.visible) con[dich].choi("chet", { lap: false }); if (!st.bat) ghi(thang ? (kieu === "hoang" ? "Bạn đã thắng!" : `Bạn đã hạ ${ten}!`) : "Cả đội đã kiệt sức…"); nhin(ta); await cho(1.5); }
       } finally { traLenh = null; }
       return { thang: st.thang === ta, chay: st.thang === -1, bat: st.bat, doi: st.ben[ta].doi, ra: [...ra[ta]], dich: st.ben[dich].doi };
     }

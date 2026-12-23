@@ -102,7 +102,7 @@
   const NGOC = { go: ["Ngọc Thường", 1], bac: ["Ngọc Bạc", 2], vang: ["Ngọc Vàng", 4], than: ["Ngọc Thần", 9999] };
   // hai bên: mảng linh thú. kieu: hoang (bắt được, chạy được), nguoi (đấu người huấn luyện), pvp
   function taoTran(a, b, kieu = "hoang") {
-    const ben = [a, b].map((doi) => ({ i: Math.max(0, doi.findIndex((x) => x.hp > 0)), doi: doi.map((x) => ({ ...x, max: toiDa(x.l, x.c), b: { cong: 0, thu: 0, toc: 0 }, nghi: {}, ngu: x.tt === "ngu" ? 2 : 0 })) }));
+    const ben = [a, b].map((doi) => ({ i: Math.max(0, doi.findIndex((x) => x.hp > 0)), doi: doi.map((x) => ({ ...x, max: Math.floor(toiDa(x.l, x.c) * (x.to || 1)), b: { cong: 0, thu: 0, toc: 0 }, nghi: {}, ngu: x.tt === "ngu" ? 2 : 0 })) }));
     return { ben, kieu, luot: 0, thang: null, bat: null, chay: 0, thay: [false, false] };
   }
   const dang = (st, b) => st.ben[b].doi[st.ben[b].i], bac = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
@@ -113,7 +113,7 @@
     return { mat: Math.max(1, Math.floor(g * (L(ta.l).he.includes(m.he) ? 1.5 : 1) * k * giu * (chi ? 1.5 : 1) * (rn ? 0.86 + rn() * 0.14 : 0.93))), k, chi };
   }
   const dungDuoc = (c, i) => !!c.ch[i] && !(c.nghi[c.ch[i]] > 0);
-  const mien = (c, tt) => c.g === "chuong" || L(c.l).he.includes({ bong: "lua", doc: "doc", te: "dien", dong: "bang", ngu: "" }[tt]); // không dính trạng thái này
+  const mien = (c, tt) => !!c.to || c.g === "chuong" || L(c.l).he.includes({ bong: "lua", doc: "doc", te: "dien", dong: "bang", ngu: "" }[tt]); // không dính trạng thái này
   // Máy chọn nước: kho 0..1, càng cao càng chọn chuẩn.
   function mayChon(st, b, kho, rn) {
     const ta = dang(st, b), dich = dang(st, 1 - b), ds = ta.ch.map((c, i) => i).filter((i) => dungDuoc(ta, i)); if (!ds.length) return { k: "chieu", i: -1 };
@@ -124,7 +124,7 @@
   // Chạy một lượt: hai lệnh cùng lúc. Trả danh sách sự kiện để vẽ, đồng thời sửa st.
   // Lệnh: {k: chieu, i} {k: doi, i} {k: bong, l} {k: thuoc, i} {k: chay}
   // Lệnh sai (bạn gửi qua mạng, chọn con đã gục) thì coi như ra chiêu.
-  function hopLe(st, b, l) { const x = st.ben[b]; if (l?.k === "doi" ? l.i !== x.i && x.doi[l.i]?.hp > 0 : l?.k === "bong" ? st.kieu === "hoang" && Object.hasOwn(NGOC, l.l) : (l?.k === "thuoc" || l?.k === "chay") && st.kieu !== "pvp") return l; return { k: "chieu", i: l?.k === "chieu" ? l.i : 0 }; }
+  function hopLe(st, b, l) { const x = st.ben[b]; if (l?.k === "doi" ? l.i !== x.i && x.doi[l.i]?.hp > 0 : l?.k === "bong" ? st.kieu === "hoang" && Object.hasOwn(NGOC, l.l) : (l?.k === "thuoc" || l?.k === "chay") && st.kieu !== "pvp" && st.kieu !== "khonglo") return l; return { k: "chieu", i: l?.k === "chieu" ? l.i : 0 }; }
   function luot(st, l0, l1, rn = Math.random) {
     const sk = [], ghi = (o) => sk.push(o); st.luot++;
     const lenh = [hopLe(st, 0, l0), hopLe(st, 1, l1)], tre = [0, 1].map((b) => { const c = dang(st, b), l = lenh[b]; return l.k !== "chieu" ? 100 : (C(c.ch[l.i] || "huc").hq.uu ? 10 : 0); }), t = [0, 1].map((b) => so(dang(st, b), "toc"));
@@ -149,23 +149,35 @@
       const id = dungDuoc(ta, l.i) ? ta.ch[l.i] : "huc", m = C(id), d = 1 - b, dich = dang(st, d); ghi({ k: "chieu", b, ch: id }); if (m.hq.nghi) ta.nghi[id] = 3;
       if (rn() * 100 >= m.trung) { ghi({ k: "truot", b }); continue; }
       if (m.luc) { const [a, z] = m.hq.nhieu || [1, 1], n = a + Math.floor(rn() * (z - a + 1)); let tong = 0; for (let j = 0; j < n && dich.hp > 0; j++) { const s = matMau(ta, dich, id, rn); tong += Math.min(dich.hp, s.mat); dau(d, s.mat, { heSo: s.k, chi: s.chi, he: m.he, lan: j }); } const hut = (m.hq.hut || 0) + (ta.g === "nanh" ? 0.2 : 0); if (hut && ta.hp > 0) { ta.hp = Math.min(ta.max, ta.hp + Math.max(1, Math.floor(tong * hut))); ghi({ k: "hoi", b, hp: ta.hp }); }
-        if (dich.g === "gai") dau(b, Math.max(1, Math.floor(ta.max * 0.1)), { vat: "gai" }); if (ta.g === "lieu" && ta.hp > 0) dau(b, Math.max(1, Math.floor(ta.max * 0.07)), { vat: "lieu" }); }
+        if (dich.g === "gai") dau(b, Math.max(1, Math.floor((ta.max / (ta.to || 1)) * 0.1)), { vat: "gai" }); if (ta.g === "lieu" && ta.hp > 0) dau(b, Math.max(1, Math.floor(ta.max * 0.07)), { vat: "lieu" }); }
       if (m.hq.hoi) { ta.hp = Math.min(ta.max, ta.hp + Math.floor(ta.max * m.hq.hoi * 0.55 ** (ta.lanHoi = (ta.lanHoi ?? -1) + 1))); // mỗi lần hồi sau yếu hơn, để trận nào cũng có hồi kết
         ghi({ k: "hoi", b, hp: ta.hp }); }
       if (m.hq.ta) doiBac(b, m.hq.ta); if (m.hq.dich) doiBac(d, m.hq.dich);
       if (m.hq.tt && dich.hp > 0) { const [tt, p] = m.hq.tt; if (rn() * 100 < p) { if (!dich.tt && !mien(dich, tt)) { dich.tt = tt; if (tt === "ngu") dich.ngu = 1 + Math.floor(rn() * 3); ghi({ k: "tt", b: d, tt }); } else if (!m.luc) ghi({ k: "vohieu", b: d }); } }
     }
     if (st.thang === null) for (const b of thu) { const c = dang(st, b); for (const k in c.nghi) c.nghi[k]--; if (c.hp > 0 && (c.tt === "bong" || c.tt === "doc")) dau(b, Math.max(1, Math.floor(c.max / (c.tt === "doc" ? 10 : 14))), { tt: c.tt }); if (c.g === "com" && c.hp > 0 && c.hp < c.max) { c.hp = Math.min(c.max, c.hp + Math.max(1, Math.floor(c.max * 0.06))); ghi({ k: "hoi", b, hp: c.hp }); } }
+    for (const b of [0, 1]) { const c = dang(st, b); if (c.to && !c.gian && c.hp > 0 && c.hp < c.max / 2) { c.gian = 1; ghi({ k: "gian", b }); doiBac(b, [["cong", 1, 100]]); } }
     if (st.thang === null) for (const b of [0, 1]) { if (st.ben[b].doi.every((c) => c.hp <= 0)) st.thang = 1 - b; else st.thay[b] = dang(st, b).hp <= 0; }
     return sk;
   }
   const thay = (st, b, i) => { if (!st.thay[b] || !(st.ben[b].doi[i]?.hp > 0)) return null; st.ben[b].i = i; st.thay[b] = false; return { k: "doi", b, i }; };
   const mayThay = (st, b) => { const d = dang(st, 1 - b); return st.ben[b].doi.map((c, i) => [c.hp > 0 ? Math.max(...c.ch.map((x) => matMau(c, d, x).mat)) : -1, i]).sort((x, y) => y[0] - x[0])[0][1]; };
+  // ---------- Linh thú khổng lồ ----------
+  // Trùm của ngày: máu gấp khoảng TO lần cho mỗi người đánh, miễn trạng thái, dưới nửa máu thì nổi giận. Chiêu không hút, không hồi, nên máu chỉ giảm:
+  // mỗi máy tự tính trận của mình rồi báo sát thương cho nhau (gop), cộng theo thứ tự nào cũng ra cùng một số.
+  const CAP_KL = 50, TO = 7;
+  function khongLo(l, nguoi = 1) {
+    const ds = hocDuoc(l).map(C).filter((c) => c.luc && c.luc <= 90 && !c.hq.hut && !c.hq.hoi), ch = []; for (const h of [...L(l).he, PHU[L(l).he[0]], "thuong", L(l).he[0], "thuong"]) { const c = ds.filter((c) => c.he === h && !ch.includes(c.id)).sort((a, b) => b.luc - a.luc)[0]; if (c && ch.length < 4) ch.push(c.id); }
+    const o = moi(l, CAP_KL, ch), to = +(TO * (360 / L(l).mauCs.reduce((a, b) => a + b)) ** 2).toFixed(1) * Math.max(1, Math.min(8, nguoi)); // loài càng khoẻ thì nhân máu càng ít, để ngày nào cũng vừa sức
+     return { ...o, to, hp: Math.floor(o.hp * to) };
+  }
+  // Sát thương bạn cùng phòng gây ra cho con đang đứng ở bên b.
+  function gop(st, b, mat) { const c = dang(st, b); mat = Math.min(c.hp, Math.max(0, Math.floor(mat) || 0)); c.hp -= mat; if (c.hp <= 0 && st.thang === null) st.thang = 1 - b; return mat; }
   // Điểm kinh nghiệm khi hạ được con l cấp c
   const xpHa = (l, c, nguoi) => Math.floor((L(l).mauCs.reduce((a, b) => a + b, 0) / 2.6) * c * (nguoi ? 1.5 : 1) / 7);
   // Cộng điểm cho một con, trả { len: số cấp tăng, tien: loài tiến hoá được hoặc null }
   function them(o, xp) { const cu = o.c; o.xp += xp; while (o.c < 100 && o.xp >= canXp(o.c + 1)) { o.c++; } if (o.c > cu && o.hp > 0) o.hp += toiDa(o.l, o.c) - toiDa(o.l, cu); const t = L(o.l).tien; return { len: o.c - cu, tien: o.c > cu && t && o.c >= t.cap ? t.l : null }; }
   function tienHoa(o, l) { const cu = toiDa(o.l, o.c); o.l = l; o.hp = Math.min(toiDa(l, o.c), o.hp + Math.max(0, toiDa(l, o.c) - cu)); const hoc = hocDuoc(l); o.ch = o.ch.filter((c) => hoc.includes(c)); for (const c of chieuGoc(l, o.c)) if (o.ch.length < 4 && !o.ch.includes(c)) o.ch.push(c); }
-  const api = { HE, KHAC, heSo, CHIEU, VAT, TT, CS, LOAI, DS, L, C, NGOC, hocDuoc, chieuGoc, canXp, toiDa, cs, moi, chuan, taoTran, dang, matMau, dungDuoc, mayChon, luot, thay, mayThay, xpHa, them, tienHoa };
+  const api = { HE, KHAC, heSo, CHIEU, VAT, TT, CS, LOAI, DS, L, C, NGOC, hocDuoc, chieuGoc, canXp, toiDa, cs, moi, chuan, taoTran, dang, matMau, dungDuoc, mayChon, luot, thay, mayThay, xpHa, them, tienHoa, CAP_KL, khongLo, gop };
   if (typeof module === "object") module.exports = api; else root.LT = api;
 })(globalThis);
