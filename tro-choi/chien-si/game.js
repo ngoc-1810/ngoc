@@ -1239,11 +1239,14 @@
   const demPhong = () => { const d = $("phong-dem"), do_ = [...mates.values()].filter((a) => a.phe).length + pheMinh; if (d) d.textContent = `${mates.size + 1}/4 người` + ($("nv").value === "dau" ? ` · Xanh ${mates.size + 1 - do_}, Đỏ ${do_}` : ""); };
   // Chủ phòng nhận tin của khách. Kiểm tra mọi số liệu khách gửi trước khi dùng.
   function hostReceive(m) {
-    if (m.t === "left") { if (mates.has(m.id)) sayAll(mic.ten(m.id) + " rời phòng"); dropMate(m.id); demPhong(); return; }
+    if (m.t === "left") { const a = mates.get(m.id); if (tdm && over === null && a?.song && a.hp <= 0) { if (a.bi) a.bi.luc = now; haNguoi(a); } if (a) sayAll(mic.ten(m.id) + " rời phòng"); dropMate(m.id); demPhong(); return; }
     if (m.t === "mat") return sayAll(mic.ten(m.id) + " mất mạng, đang chờ vào lại");
     if (m.t === "ve") {
       if (started && over === null) netSend({ t: "start", to: m.id, ...net.cfg }); // lỡ tin bắt đầu thì nhận lại, đang chơi thì bỏ qua
-      return mates.has(m.id) && sayAll(mic.ten(m.id) + " đã vào lại");
+      else if (over !== null) hostSnapshot(); // lỡ tin kết quả thì nhận lại
+      const a = mates.get(m.id);
+      if (tdm && over === null && a?.song && a.hp < a.bao) { if (a.bi) a.bi.luc = now; netSend({ t: "hurt", to: m.id, n: a.bao - a.hp }); } // đấu súng: trúng đạn lúc mất mạng vẫn tính
+      return a && sayAll(mic.ten(m.id) + " đã vào lại");
     }
     if (m.t !== "from") return;
     const d = m.d || {};
@@ -1269,8 +1272,8 @@
       if (a.hp <= 0 || a.pos.distanceTo(V(x, y, z)) < 15 + 10 * (luc - (a.meLuc ?? luc))) a.pos.set(clamp(x, -S.HALF, S.HALF), clamp(y, gy - 1, gy + 8), clamp(z, -S.HALF, S.HALF));
       if (hp <= 0 && a.song) { a.guc = true; a.lanGuc = (a.lanGuc || 0) + 1; if (tdm) haNguoi(a); else sayAll(mic.ten(a.id) + " bị gục! Lại gần để cứu"); }
       if (hp > 0) a.guc = false;
-      a.song = hp > 0; // theo lời khách báo: máu chủ phòng trừ trước có thể đã về 0
-      Object.assign(a, { meLuc: luc, yaw, stance: ST[st] || "dung", move: MV[mv] || "dung", hp: Math.min(100, hp), up: !!up });
+      a.song = hp > 0; // theo lời khách báo (bao là máu khách báo): máu chủ phòng trừ trước có thể đã về 0
+      Object.assign(a, { meLuc: luc, yaw, stance: ST[st] || "dung", move: MV[mv] || "dung", hp: Math.min(100, hp), bao: Math.min(100, hp), up: !!up });
       macDo(a, d);
       a.eye = { dung: 1.62, ngoi: 1.05, nam: 0.38 }[a.stance];
       return;

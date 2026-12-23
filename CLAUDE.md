@@ -1,11 +1,12 @@
 # Trạng thái
 
-23/12/2026. Bản đang chạy trên https://ngoct1810.dpdns.org là `main` (commit game mới nhất `9c8ae5a`, thêm Cờ úp). Luật lặp thế, chiếu dai của Cờ tướng và bản sửa Cờ úp nằm ở nhánh `claude/focused-allen-muni1q`, chưa gộp vào `main`. `npm test` đạt hết.
+23/12/2026. Bản đang chạy trên https://ngoct1810.dpdns.org là `main` (commit game mới nhất `9c8ae5a`, thêm Cờ úp). Luật lặp thế, chiếu dai của Cờ tướng, bản sửa Cờ úp và bản sửa rớt mạng của Chiến sĩ nằm ở nhánh `claude/focused-allen-muni1q`, chưa gộp vào `main`. `npm test` đạt hết.
 
 # Đã xong
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Chiến sĩ online: trúng đạn lúc rớt mạng ở Đấu súng vẫn tính bị hạ; hết trận lúc đang rớt mạng thì vào lại vẫn nhận kết quả | nhánh `claude/focused-allen-muni1q` | `hostReceive` trong `tro-choi/chien-si/game.js` |
 | Cờ tướng: lặp thế 3 lần thì hoà, chiếu dai thì thua; sửa Cờ úp xử nhầm khi bên bị chiếu đi nước lặp cuối; máy và AI VIP tránh nước chiếu dai bị xử thua | nhánh `claude/focused-allen-muni1q` | `lapThe` trong `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs` |
 | Bàn chơi: thêm Cờ úp, đấu máy 4 mức và phòng online giấu mặt quân | `9c8ae5a` | `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs`, `may-chu-co-chien/tables.mjs` |
 | Loạn chiến: chế độ Hỗn chiến, sảnh phòng hiện hai phe và nút Đổi phe | `d83e296` | `tro-choi/loan-chien/game.js`, `tro-choi/loan-chien/sim.test.cjs`, `tro-choi/mic.test.cjs` |
@@ -19,13 +20,13 @@ Các đợt cũ hơn: xem `git log`.
 
 Chưa kiểm tra:
 - Điện thoại thật. Mọi lần thử chỉ dùng trình duyệt giả lập.
-- Hỗn chiến với phòng đông: mới đánh thử 2 người, phòng 8 người chỉ soát sảnh.
-- Rớt mạng giữa trận Đấu súng: mới thử ở nhiệm vụ thường.
+- Hỗn chiến 8 người bằng 8 máy thật: mới thử 2 trình duyệt và 6 khách giả, điểm, hồi sinh, kết quả đều đúng.
+- Chủ phòng Đấu súng rớt mạng: khách trúng đạn lúc đó có thể chưa bị tính.
 
 # Bước tiếp theo
 
 Người dùng chưa giao việc mới. Đề xuất của phiên trước, chưa được chốt:
-1. Soát và sửa lỗi các game đang có trước khi thêm trò hay chế độ mới, bắt đầu từ ba mục "Chưa kiểm tra" ở trên.
+1. Soát và sửa lỗi các game đang có trước khi thêm trò hay chế độ mới, bắt đầu từ các mục "Chưa kiểm tra" ở trên.
 2. Cờ tướng chưa xử đuổi dai (đuổi bắt mãi một quân): hiện tính là lặp thế, hoà.
 
 # Chờ tôi quyết định
