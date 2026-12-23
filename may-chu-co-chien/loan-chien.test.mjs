@@ -60,7 +60,7 @@ test("Loạn chiến: rớt mạng thì giữ chỗ, đúng khoá mới vào l�
     mock.timers.tick(59e3);
     const host2 = new Peer();
     host2.act({ t: "join", code, key: KA, lai: true });
-    assert.deepEqual(host2.last, { t: "room", code, id: 0, host: true });
+    assert.deepEqual(host2.inbox, [{ t: "room", code, id: 0, host: true }, { t: "ve", id: 1, chu: true }]);
     assert.deepEqual(b2.last, { t: "chu", mat: false });
     mock.timers.tick(5e3);
     host2.act({ t: "snap" });
@@ -77,4 +77,16 @@ test("Loạn chiến: rớt mạng thì giữ chỗ, đúng khoá mới vào l�
     host2.act({ t: "leave" });
     assert.equal(d.last.t, "closed");
   } finally { mock.timers.reset(); }
+});
+test("Loạn chiến: chủ phòng vào lại thì biết khách nào còn, khách nào đang mất mạng, khách nào đã rời", () => {
+  const host = new Peer(), ds = [];
+  host.act({ t: "create", key: KA });
+  const { code } = host.last;
+  for (let i = 1; i < 4; i++) { const p = new Peer(); p.act({ t: "join", code, key: KB + i }); ds.push(p); }
+  host.close();
+  ds[0].act({ t: "leave" }); ds[1].close(); // hai tin này chủ phòng không nhận được
+  const host2 = new Peer();
+  host2.act({ t: "join", code, key: KA, lai: true });
+  assert.deepEqual(host2.inbox.slice(1), [{ t: "left", id: 1, chu: true }, { t: "mat", id: 2, chu: true }, { t: "ve", id: 3, chu: true }]);
+  host2.act({ t: "leave" });
 });

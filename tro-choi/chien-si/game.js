@@ -1246,7 +1246,7 @@
       else if (over !== null) hostSnapshot(); // lỡ tin kết quả thì nhận lại
       const a = mates.get(m.id);
       if (tdm && over === null && a?.song && a.hp < a.bao) { if (a.bi) a.bi.luc = now; netSend({ t: "hurt", to: m.id, n: a.bao - a.hp }); } // đấu súng: trúng đạn lúc mất mạng vẫn tính
-      return a && sayAll(mic.ten(m.id) + " đã vào lại");
+      return a && !m.chu && sayAll(mic.ten(m.id) + " đã vào lại"); // chu: chính chủ phòng vừa vào lại
     }
     if (m.t !== "from") return;
     const d = m.d || {};

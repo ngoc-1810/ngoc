@@ -54,7 +54,10 @@ export function relay(ws) {
           cu.ws = ws;
           truoc?.close();
           send(ws, { t: "room", code: room.code, id, host: id === 0 });
-          if (id === 0) toiKhach(room, { t: "chu", mat: false });
+          if (id === 0) {
+            toiKhach(room, { t: "chu", mat: false });
+            for (let i = 1; i < room.next; i++) { const p = room.peers.get(i); send(ws, { t: !p ? "left" : p.ws ? "ve" : "mat", id: i, chu: true }); } // chủ phòng lỡ tin lúc mất mạng: báo lại từng khách
+          }
           else if (room.host.ws) send(room.host.ws, { t: "ve", id });
           else send(ws, { t: "chu", mat: true });
           return;

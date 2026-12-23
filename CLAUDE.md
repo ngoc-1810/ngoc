@@ -1,11 +1,12 @@
 # Trạng thái
 
-23/12/2026. Toàn bộ code đã gộp vào `main` và chạy trên https://ngoct1810.dpdns.org. Bản game mới nhất là commit `2e716ec`. `npm test` đạt hết, không có việc nào đang làm dở.
+23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất là commit `2e716ec`. Bản sửa chủ phòng rớt mạng nằm ở nhánh `claude/focused-allen-muni1q`, chưa gộp vào `main`. `npm test` đạt hết.
 
 # Đã xong
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Chiến sĩ, Loạn chiến: chủ phòng rớt mạng rồi vào lại thì biết khách nào còn, mất mạng hay đã rời; Đấu súng tính đủ điểm, khách không kẹt khi hết trận | nhánh `claude/focused-allen-muni1q` | `relay` trong `may-chu-co-chien/loan-chien.mjs`, `may-chu-co-chien/loan-chien.test.mjs` |
 | Chiến sĩ online: trúng đạn lúc rớt mạng ở Đấu súng vẫn tính bị hạ; hết trận lúc đang rớt mạng thì vào lại vẫn nhận kết quả | `2e716ec` | `hostReceive` trong `tro-choi/chien-si/game.js` |
 | Cờ tướng: lặp thế 3 lần thì hoà, chiếu dai thì thua; sửa Cờ úp xử nhầm khi bên bị chiếu đi nước lặp cuối; máy và AI VIP tránh nước chiếu dai bị xử thua | `ddd02f0` | `lapThe` trong `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs` |
 | Bàn chơi: thêm Cờ úp, đấu máy 4 mức và phòng online giấu mặt quân | `9c8ae5a` | `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs`, `may-chu-co-chien/tables.mjs` |
@@ -21,7 +22,6 @@ Các đợt cũ hơn: xem `git log`.
 Chưa kiểm tra:
 - Điện thoại thật. Mọi lần thử chỉ dùng trình duyệt giả lập.
 - Hỗn chiến 8 người bằng 8 máy thật: mới thử 2 trình duyệt và 6 khách giả, điểm, hồi sinh, kết quả đều đúng.
-- Chủ phòng Đấu súng rớt mạng: khách trúng đạn lúc đó có thể chưa bị tính.
 
 # Bước tiếp theo
 
@@ -46,6 +46,7 @@ Người dùng chưa giao việc mới. Đề xuất của phiên trước, chư
 - Máy tính của người dùng tắt. Họ dặn làm thẳng trên git, đừng tìm cách kết nối máy họ.
 
 Sửa code
+- Tin trong phòng Loạn chiến, Chiến sĩ gửi lúc một bên mất mạng là mất luôn, máy chủ không giữ hộ. Tin nào chỉ gửi một lần (kết quả, trúng đạn) thì phải gửi lại khi nhận tin `ve`.
 - Máy mới phải chạy `npm run build` trước `npm test`, nếu không `loan-chien.test.mjs` hỏng vì thiếu gói `ws`.
 - Sửa JS của Cổ Chiến hoặc file dùng chung thì chạy `node tro-choi/co-chien/tao-ban-offline.mjs`, nếu không `npm run check:offline` sẽ hỏng.
 - Thêm file vào `tro-choi/ban/` thì thêm tên vào danh sách trong `may-chu-co-chien/server.js`.

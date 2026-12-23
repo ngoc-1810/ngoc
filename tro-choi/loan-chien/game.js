@@ -1004,9 +1004,9 @@
   const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
   function hostReceive(m) {
     if (m.t === "peer") { net.peers.set(m.id, { team: m.team }); say(mic.ten(m.id) + " vào phòng (phe " + TEAM_NAME[m.team] + ")"); return; }
-    if (m.t === "left") { const e = ents.find((x) => x.owner === m.id); if (e) { e.dead = true; scene.remove(e.g); } net.peers.delete(m.id); say(mic.ten(m.id) + " rời phòng"); return; }
+    if (m.t === "left") { if (!net.peers.has(m.id)) return; const e = ents.find((x) => x.owner === m.id); if (e) { e.dead = true; scene.remove(e.g); } net.peers.delete(m.id); say(mic.ten(m.id) + " rời phòng"); return; }
     if (m.t === "mat") return say(mic.ten(m.id) + " mất mạng, đang chờ vào lại");
-    if (m.t === "ve") return say(mic.ten(m.id) + " đã vào lại");
+    if (m.t === "ve") return m.chu || say(mic.ten(m.id) + " đã vào lại");
     if (m.t !== "from") return;
     const id = m.id, d = m.d || {}, peer = net.peers.get(id), e = ents.find((x) => x.owner === id && !x.dead);
     if (peer && d.t === "phe" && (d.p === 0 || d.p === 1) && !e) { peer.team = d.p; mic.xep([[id, d.p]]); return vePhong(); } // đang có xe trong trận thì không đổi phe

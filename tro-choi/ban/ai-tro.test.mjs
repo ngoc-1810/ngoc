@@ -31,12 +31,12 @@ test("ô ăn quan: dân kẹt trong ô quan thì ván vẫn dừng", () => {
 });
 test("ô ăn quan: máy mới hơn hẳn máy cũ", () => {
   let hon = 0;
-  for (let g = 0; g < 10; g++) {
+  for (let g = 0; g < 100; g++) { // 10 ván thì hên xui, hỏng oan khoảng 4%
     const s = start("oaq");
     while (s.win === null) { const L = moves(s); play(s, s.turn === g % 2 ? oaqAI(s, 500, 4).m : L[bot(L, "hard")]); }
     hon += s.win === 2 ? 0 : s.win === g % 2 ? 1 : -1;
   }
-  assert.ok(hon >= 4, "hơn " + hon);
+  assert.ok(hon >= 40, "hơn " + hon);
 });
 test("tiến lên: các bộ sinh ra đều hợp luật, máy không nhìn bài người khác", () => {
   for (let g = 0; g < 12; g++) {
