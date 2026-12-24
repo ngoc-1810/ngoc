@@ -228,10 +228,10 @@ function hienDauTrang() {
   box.setAttribute("aria-label","Game nổi bật");
   box.className = "noi-bat";
   const anh = el("img",{alt:"",fetchPriority:"high"});
-  const info = el("div",{className:"ten-game",ariaLive:"polite"});
+  const info = el("div",{className:"ten-game",ariaLive:"off"});
   const nut = (label,icon,d) => {
     const b = el("button",{type:"button",ariaLabel:label},icon);
-    b.onclick = () => doi(d);
+    b.onclick = () => { doi(d); hen(); };
     return b;
   };
   let index = 0;
@@ -239,11 +239,33 @@ function hienDauTrang() {
     index = (index+d+games.length)%games.length;
     const item = games[index];
     anh.src = item.anh;
+    if (d && !giam.matches) {
+      const frames = [{transform:"translateX("+Math.sign(d)*24+"%)",opacity:.35},{transform:"translateX(0)",opacity:1}];
+      anh.animate?.(frames, {duration:360,easing:"ease-out"});
+      info.animate?.(frames, {duration:320,easing:"ease-out"});
+    }
     info.replaceChildren(el("small",{},url(item)===gan?"Vừa chơi":tenNhomGame.get(item.nhomGame)||"Nổi bật"),
       el("a",{href:diaChi(item)},item.ten),linkChoi(item));
   }
-  box.replaceChildren(anh,info,el("div",{className:"doi-game"},nut("Game trước","‹",-1),nut("Game tiếp theo","›",1)));
+  const giam = matchMedia("(prefers-reduced-motion: reduce)");
+  let dung = giam.matches, timer, hien = true;
+  const tam = el("button",{type:"button",className:"tam-dung"});
+  function hen() {
+    clearTimeout(timer);
+    tam.textContent = dung ? "▶" : "Ⅱ";
+    tam.ariaLabel = dung ? "Tiếp tục chuyển game" : "Tạm dừng chuyển game";
+    if (dung || document.hidden || !hien || games.length < 2) return;
+    timer = setTimeout(() => {
+      if (!info.contains(document.activeElement) && !box.matches(":active") && box.getClientRects().length) doi(1);
+      hen();
+    }, 2000);
+  }
+  tam.onclick = () => { dung = !dung; hen(); };
+  document.addEventListener("visibilitychange",hen);
+  new IntersectionObserver(([entry]) => { hien = entry.isIntersecting; hen(); }).observe(box);
+  box.replaceChildren(anh,info,tam,el("div",{className:"doi-game"},nut("Game trước","‹",-1),nut("Game tiếp theo","›",1)));
   doi(0);
+  hen();
   document.addEventListener("click",e=>{
     const href = e.target.closest("a")?.getAttribute("href");
     if (href && games.some(i=>url(i)===href)) {
@@ -253,7 +275,6 @@ function hienDauTrang() {
     }
   });
   addEventListener("pageshow",e=>{ if(e.persisted) doi(0); });
-  $("cau-gioi-thieu").replaceChildren(el("small",{},ds.length+" GAME TRÊN TRÌNH DUYỆT"),"Chọn game,",el("br"),el("strong",{},"chơi ngay."));
   $("tim").placeholder="Tìm game, ứng dụng, mẹo điện thoại";
 }
 function hienBoLoc() {
@@ -403,7 +424,6 @@ if (typeof WEB === "undefined") {
   $("noi-dung").append(el("p", { className: "notice" }, "Không đọc được du-lieu/cau-hinh.js. Kiểm tra lại dấu phẩy và ngoặc kép ở chỗ vừa sửa."));
 } else {
   document.title = $("ten").textContent = WEB.ten;
-  $("cau-gioi-thieu").textContent = WEB.gioiThieu;
   if (WEB.lienHe) Object.assign($("lien-he"), { href: WEB.lienHe, hidden: false });
   napDuLieu().then(() => {
     $("menu").append(...cacMuc.map(muc => el("a", { href: `#${muc.id}` }, muc.ten)));
