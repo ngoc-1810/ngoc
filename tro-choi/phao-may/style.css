@@ -761,7 +761,8 @@ body {
   --o: 142px;
 }
 .chang .o {
-  background: linear-gradient(180deg, var(--a), var(--b));
+  background:
+    linear-gradient(transparent 45%, rgb(20 18 40 / 0.62) 72%), linear-gradient(180deg, var(--a), var(--b)); /* nửa dưới tối để đọc được chữ trắng */
   color: #fff;
   border-color: #fff;
   text-shadow: 0 1px 4px rgb(0 0 0 / 0.75);
@@ -772,6 +773,9 @@ body {
 }
 .chang .o small {
   opacity: 1;
+}
+.chang .sao i:not(.co) {
+  color: rgb(255 255 255 / 0.4);
 }
 .sao i,
 .sao-to i {
