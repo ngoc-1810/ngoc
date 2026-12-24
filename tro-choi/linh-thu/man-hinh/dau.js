@@ -35,7 +35,7 @@ async function thuong(r, nguoi) {
   const xp = r.dich.reduce((t, c) => t + (c.hp <= 0 || r.bat ? LT.xpHa(c.l, c.c, nguoi) : 0), 0),
     tien = [];
   G.doi.forEach((c, j) => {
-    const k = LT.them(c, Math.floor(xp * (r.ra.includes(j) ? 1 : 0.6)));
+    const k = LT.them(c, Math.floor(xp * (r.ra.includes(j) ? 1 : 0.6) * (c.la ? 1.5 : 1)));
     if (k.len) {
       bao(`${ten(c)} lên cấp ${c.c}!`, "vui");
       Nhac.phat("len");

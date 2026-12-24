@@ -1095,6 +1095,8 @@
   // Câu cá: đứng cạnh nước là câu được. Loài và cơ hội; vùng không có cấp riêng thì theo CAP_CAU.
   const CAU = { giotnuoc: 4, cuado: 3, echsuoi: 2, suakhong: 1, cuada: 0.8, echphihanh: 0.8, thuyquai: 0.5 },
     CAP_CAU = { lang: [3, 6], truc: [8, 12], dinh: [55, 60] };
+  // Bơi dưới nước, gặp khi cưỡi thú hệ Nước. Đủ cấp tiến hoá thì gặp luôn dạng đã tiến hoá.
+  const LUOT = { giotnuoc: 3, suacon: 3, cuado: 2, sobien: 1.4, echsuoi: 1 };
   // Một ngày trong game dài 24 phút thật và chạy theo giờ chung, nên ai mở game cũng thấy cùng một lúc sáng, tối.
   const gio = (ms) => (ms / 6e4) % 24,
     toiTroi = (ms) => {
@@ -1155,8 +1157,13 @@
     return ds && V[ma].thu ? ds[Math.floor(ngau(Math.floor(ms / 48e4) * 7919 + THU_TU.indexOf(ma) * 104729)() * ds.length)] : "";
   }
   const THU_TU = ["lang", "dong", "truc", "rung", "cang", "dao", "sa", "nui", "tuyet", "ma", "lua", "dinh", "vinh", "may", "keo", "tinh"];
+  // Bốc một loài theo cơ hội ghi trong bảng o, t từ 0 tới 1.
+  function boc(o, t) {
+    t *= Object.values(o).reduce((a, n) => a + n, 0);
+    return Object.keys(o).find((l) => (t -= o[l]) < 0) || Object.keys(o)[0];
+  }
   const trumNgay = (ngay, ds) => ds[Math.floor(ngau(ngay * 104729)() * ds.length)]; // linh thú khổng lồ của ngày
-  const api = { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU, gio, toiTroi, laDem, danNgay, trumNgay, thuCo, troi };
+  const api = { V, CAU, LUOT, CAP_CAU, toi, cho, keTiep, THU_TU, gio, toiTroi, laDem, danNgay, trumNgay, thuCo, troi, boc };
   if (typeof module === "object") module.exports = api;
   else root.LTV = api;
 })(globalThis);

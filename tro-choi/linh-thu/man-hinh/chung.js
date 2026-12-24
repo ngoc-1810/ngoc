@@ -1,7 +1,7 @@
 // Linh Thú: biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên.
 
 const { $, an, bao, bang, thoai, man, dongBang } = NhapVai,
-  { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU, laDem } = LTV,
+  { V, CAU, LUOT, CAP_CAU, toi, cho, keTiep, THU_TU, laDem } = LTV,
   { anh, chip, vach, SAC } = LTTran,
   KHOA = "lt-luu",
   NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((c) => `mini_${g}_${c}`)),
