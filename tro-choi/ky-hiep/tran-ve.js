@@ -11,7 +11,7 @@ window.KHTran = (() => {
   const vl = (mau, o) => TheGioi.vl(mau, o),
     sang = (mau) => vl(mau, { emissive: new T.Color(mau).multiplyScalar(0.45).getHex() });
   // Vũ khí dựng quanh gốc tay cầm, dài theo trục y, cỡ của người cao 1,25.
-  async function vuKhi(kieu, mau) {
+  async function vuKhi(kieu, mau, bo, p = 0) {
     const g = new T.Group(),
       k = (hinh, m, x = 0, y = 0, z = 0, r = 0) => TheGioi.khoi(g, hinh, m, x, y, z, r),
       tru = (a, b, h) => new T.CylinderGeometry(a, b, h, 8),
@@ -64,9 +64,96 @@ window.KHTran = (() => {
       vien(new T.SphereGeometry(0.045, 8, 6), 0.18, 0, 0);
       g.rotation.y = -Math.PI / 2;
     }
+    if (p >= 3) g.add(ngocBo(bo, mau, NGU[kieu], p));
     const n = new T.Group();
     n.add(g);
     return n;
+  }
+  // Chỗ gắn hoa văn bộ trên từng loại vũ khí: [chiều cao, cỡ]
+  const NGU = {
+    kiem: [0.1, 1],
+    kiemkhien: [0.1, 1],
+    dao: [0.06, 0.75],
+    riu: [0.62, 0.75],
+    gay: [0.75, 1],
+    phattran: [0.38, 0.8],
+    quat: [0.02, 1],
+    truong: [0.84, 1.35],
+    giao: [0.9, 1.3],
+    cung: [0, 1],
+  };
+  // Mỗi bộ một kiểu gai, sừng, tia mọc quanh vũ khí: [hình, số nhánh, góc xoè, dài, to, vòng]
+  const DANG_BO = {
+    huyetlong: ["sung", 2, 1, 0.3, 0.05, 0],
+    huyenvu: ["vay", 6, 1.57, 0.12, 0.09, 1],
+    thanhphong: ["la", 4, 0.7, 0.3, 0.05, 0],
+    kimo: ["sung", 8, 1.57, 0.17, 0.035, 1],
+    phuonghoang: ["la", 5, 0.95, 0.32, 0.06, 0],
+    bangtam: ["vay", 5, 0.75, 0.27, 0.045, 0],
+    amanh: ["sung", 3, 2.1, 0.28, 0.045, 0],
+    thanhquang: ["vay", 4, 1.57, 0.2, 0.04, 1],
+    loithan: ["sung", 4, 0.4, 0.34, 0.03, 1],
+  };
+  const HINH_BO = {
+    sung: new T.ConeGeometry(1, 1, 5).translate(0, 0.5, 0),
+    vay: new T.OctahedronGeometry(1).scale(1, 0.5, 0.45).translate(0, 0.5, 0),
+    la: new T.SphereGeometry(1, 6, 6).scale(1, 0.5, 0.25).translate(0, 0.5, 0),
+    vong: new T.TorusGeometry(0.1, 0.014, 6, 20).rotateX(Math.PI / 2),
+  };
+  function ngocBo(bo, mau, [cao, co_], p) {
+    const [hinh, n, xoe, dai, to, vong] = DANG_BO[bo],
+      g = new T.Group(),
+      vl1 = sang(mau),
+      kim = vl(p >= 4 ? 0xf0b93a : 0xd5dbe2);
+    for (let i = 0; i < n; i++) {
+      const m = new T.Mesh(HINH_BO[hinh], i % 2 && n > 4 ? kim : vl1);
+      m.rotation.set(0, (i / n) * Math.PI * 2, -xoe, "YXZ");
+      m.scale.set(to, dai, to);
+      m.castShadow = true;
+      g.add(m);
+    }
+    if (vong) g.add(new T.Mesh(HINH_BO.vong, kim));
+    g.position.y = cao;
+    g.scale.setScalar(co_ * (0.7 + p * 0.06));
+    return g;
+  }
+  // Hoa văn của bộ thành ảnh: vòng sáng dưới chân và ba ấn bay quanh người khi mặc đủ 12 món.
+  const khoAnh = new Map();
+  function anhBo(bo, vong) {
+    const k = bo + vong;
+    if (!khoAnh.has(k)) {
+      const c = document.createElement("canvas"),
+        g = c.getContext("2d"),
+        hoa = new Path2D(KHVP.HOA[bo].match(/d="([^"]+)"/)[1]),
+        an_ = (x, y, s, r = 0) => {
+          g.save();
+          g.translate(x, y);
+          g.rotate(r);
+          g.scale(s, s);
+          g.fill(hoa, "evenodd");
+          if (!vong) {
+            g.lineWidth = 1;
+            g.strokeStyle = "#fff";
+            g.stroke(hoa);
+          }
+          g.restore();
+        };
+      c.width = c.height = vong ? 256 : 64;
+      g.fillStyle = g.strokeStyle = "#" + new T.Color(D.BO[bo].mau).getHexString();
+      if (vong) {
+        g.lineWidth = 7;
+        for (const r of [122, 84]) {
+          g.beginPath();
+          g.arc(128, 128, r, 0, 7);
+          g.stroke();
+        }
+        for (let i = 0; i < 8; i++) an_(128 + Math.cos(i * 0.785) * 103, 128 + Math.sin(i * 0.785) * 103, 1.75, i * 0.785 + 1.57);
+      } else an_(32, 32, 3.4);
+      const t = new T.CanvasTexture(c);
+      t.colorSpace = T.SRGBColorSpace;
+      khoAnh.set(k, t);
+    }
+    return khoAnh.get(k);
   }
   // Ba kiểu cánh: lông vũ, màng rồng, mảnh tinh thể. Bộ nào kiểu nào nằm ở KIEU_CANH.
   const taoCanh = (ds) => {
@@ -160,14 +247,14 @@ window.KHTran = (() => {
     const so = (m.lanMac = (m.lanMac || 0) + 1),
       mauBo = (o) => D.BO[d[o].b].mau,
       loai = D.PHAI[p].vk,
-      vk = await vuKhi(loai, mauBo("vukhi")),
-      vk2 = loai === "dao" ? await vuKhi("dao", mauBo("vukhi")) : null;
+      vk = await vuKhi(loai, mauBo("vukhi"), d.vukhi.b, d.vukhi.p),
+      vk2 = loai === "dao" ? await vuKhi("dao", mauBo("vukhi"), d.vukhi.b, d.vukhi.p) : null;
     if (so !== m.lanMac) return;
     for (const x of m.doMac || []) x.removeFromParent();
     m.doMac = [];
     m.mac(d.thoitrang.y || p, mauAo(d));
     m.cam(loai);
-    m.canh = null;
+    m.canh = m.an = null;
     const gan = (x, xuong, y = 0, z = 0) => {
       x.position.set(x.position.x, y, z);
       m.xuong(xuong).add(x);
@@ -259,13 +346,27 @@ window.KHTran = (() => {
     const cuong = Math.min(...Object.values(d).map((x) => x.c));
     if (cuong >= 10) {
       const v = new T.Mesh(
-        new T.RingGeometry(0.42, 0.52, 32).rotateX(-Math.PI / 2),
-        new T.MeshBasicMaterial({ color: mauBo("ao"), transparent: true, opacity: 0.55, depthWrite: false }),
+        new T.PlaneGeometry(1.3, 1.3).rotateX(-Math.PI / 2),
+        new T.MeshBasicMaterial({ map: anhBo(d.ao.b, true), transparent: true, opacity: 0.8, depthWrite: false }),
       );
       v.position.y = 0.03;
       v.scale.setScalar(m.cao / 1.25);
       m.g.add(v);
       m.doMac.push(v);
+    }
+    const bo = Object.keys(D.BO).find((b) => Object.values(d).filter((x) => x.b === b).length >= 12);
+    if (bo) {
+      const g = new T.Group();
+      for (let i = 0; i < 3; i++) {
+        const v = new T.Sprite(new T.SpriteMaterial({ map: anhBo(bo, false), transparent: true, depthWrite: false }));
+        v.position.set(Math.cos(i * 2.094) * 0.62, 0.62 + i * 0.12, Math.sin(i * 2.094) * 0.62);
+        v.scale.setScalar(0.2);
+        g.add(v);
+      }
+      g.scale.setScalar(m.cao / 1.25);
+      m.g.add(g);
+      m.doMac.push(g);
+      m.an = g;
     }
   }
   // Vỗ cánh nhẹ: gọi mỗi khung hình.
@@ -303,6 +404,7 @@ window.KHTran = (() => {
         }
       }));
   const vo = (m, t) => {
+    if (m.an) m.an.rotation.y = t * 1.1;
     if (m.canh) {
       const a = 0.45 + Math.sin(t * 4) * 0.22;
       m.canh.children[0].rotation.y = a;
@@ -312,7 +414,8 @@ window.KHTran = (() => {
 
   // ---------- Màn đấu ----------
   function tao(tg) {
-    const sd = SanDau.tao(tg);
+    const sd = SanDau.tao(tg),
+      tuyet = KHTuyet.tao(sd);
     let dang = null,
       nhanh = NhapVai.doc("kh-nhanh") || 2,
       tuDong = false,
@@ -574,14 +677,28 @@ window.KHTran = (() => {
         setTimeout(() => x.nut.classList.remove("noi"), 900);
         if (lon) {
           Nhac.phat("hoa");
-          $("k-tuyet").textContent = C.ten;
+          $("k-tuyet").innerHTML = `<img src="${anhU(x.u)}" alt=""><b>${an(C.ten)}</b>`;
+          $("k-tuyet").style.setProperty("--h", MAUHE[x.u.hanh] || "#888");
           $("k-tuyet").classList.remove("chay");
           void $("k-tuyet").offsetWidth;
           $("k-tuyet").classList.add("chay");
           dong(x, "vui", 1.5);
-          await sd.sang(tamNguoi(e.i), "sang");
+          const o = tamNguoi(e.i);
+          sd.nhin({ x: o.x * 0.75, y: 0.9, z: o.z * 0.75, xa: 7.5, cao: 5, lx: 0, ly: 0 });
+          await sd.sang(o, "sang");
+          if (!dang) return;
           nghi();
           await cho(0.12);
+          if (ds.length && tuyet.co(e.ch)) {
+            dong(x, "danh2", 1.4);
+            await tuyet.dien(
+              e.ch,
+              x,
+              tamNguoi(e.i),
+              ds.map((y) => tamNguoi(y.u.id)),
+            );
+            return;
+          }
         }
         if (!C.he) {
           dong(x, "vui", 1.6);
@@ -864,6 +981,7 @@ window.KHTran = (() => {
       if (!dang) return;
       const d = dang;
       d.huy?.();
+      tuyet.xoa();
       dang = null;
       laoRa = null;
       for (const x of d.con.values()) x.m.bo();

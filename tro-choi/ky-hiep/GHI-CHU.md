@@ -21,6 +21,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `vat-pham.js` | Hình từng món trang bị |
 | `vung.js` | Các vùng đất, người, chuỗi nhiệm vụ |
 | `canh-vat.js` | Đồ vật dựng thêm ở từng vùng: đèn đá, trúc, bia mộ, san hô… |
+| `tuyet-ky.js` | Màn diễn riêng của 10 tuyệt kỹ và đòn vận công của trùm |
 | `tran-ve.js` | Diễn trận đấu, đồ mặc trên người, hiệu ứng |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/the-gioi.js` | Thế giới |
@@ -48,6 +49,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Mười tuyệt kỹ mỗi chiêu một màn diễn 3D, sàn tối lại, dải chân dung; chín bộ đồ mỗi bộ một dáng vũ khí, vòng hoa văn dưới chân và ba ấn bay quanh người khi mặc đủ 12 món. Chỉ đổi hình, không đổi luật | commit có `tro-choi/ky-hiep/tuyet-ky.js` | `ky-hiep.test.cjs`; trình duyệt diễn đủ 11 màn, diễn xong không còn vật thừa, đèn về như cũ; 390×844, 740×360, 900×500 |
 | Kỳ ngộ: 20 chuyện tự nghĩ ở mười vùng, mỗi chuyện ba cách giải quyết (một cách phải đánh), cộng Nghĩa, Trí, Dũng, 9 danh hiệu hiện trên đầu và máy khác thấy. Trùm vận công ở hiệp 3, 7, 11… phải phá thế hoặc Phòng thủ. Liên kích theo tương sinh, hai bên đều dùng được | commit có `phaThe` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Máy đánh máy 30 trận mỗi phụ bản: Thường và Khó 97–100%, Ác mộng 47–100% (trước đó 57–100%), 10 phái thắng 46–57%. Trình duyệt ở 360×640, 390×844, 740×360, 1366×768 và hai máy chung phòng |
 | Quốc chiến: chọn Bắc Quốc hay Nam Quốc, giành chín cứ điểm trong 12 lượt; đánh, giữ nơi địch nhắm tới, hoặc dưỡng quân; sáu quân hàm; rủ cả phòng cùng đánh. Không tìm được tài liệu công khai về luật quốc chiến của bản gốc, nên luật này tự dựng | commit có `qcQua` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs` in tỷ lệ thắng; trình duyệt ở 390×844, 740×360; hai trình duyệt cùng một trận |
 | Mười một vùng có đồ vật riêng (đèn đá, sạp hàng, bù nhìn, trúc, cổng gỗ, cột đá, xe quặng, người tuyết, bia mộ, dung nham, san hô, đá bay). Ô Thời trang chọn 23 dáng y phục, 10 màu nhuộm, người chơi khác nhìn thấy | commit có `KHCanh` trong `tro-choi/ky-hiep/canh-vat.js` | `ky-hiep.test.cjs`; trình duyệt: cả 11 vùng đi tới được mọi người, trùm, cổng; tỷ thí hai máy đúng; 390×844, 844×390 |
@@ -62,6 +64,8 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 ## Bẫy đã gặp
 
+- Thêm tuyệt kỹ thì viết một hàm trùng mã chiêu trong `NHIP` của `tuyet-ky.js`; thiếu thì trận dùng hiệu ứng chung theo hệ. Vật trong màn diễn phải tạo qua `v.ve`, `v.dac`, hình tạo riêng thì bọc `v.rieng`, để `xoa` dọn được khi bỏ trận giữa chừng.
+- Thêm bộ đồ thì thêm dáng ở `DANG_BO` (`tran-ve.js`) và hoa văn ở `HOA` (`vat-pham.js`).
 - `canh-vat.js` biến ô đất trống thành vật cản sau khi `luoi` tính xong, nên test trong Node không thấy. Sửa nó thì mở từng vùng và gọi `tg.L.toi` để soát lối đi.
 - Hình y phục nằm ở `AO` trong `../nhan-vat.js` (dùng chung với Linh Thú). Đang mặc thời trang thì giáp vai và miện của bộ được ẩn.
 

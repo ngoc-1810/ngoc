@@ -414,14 +414,25 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 34%;
-  font: 700 clamp(2rem, 8vmin, 4rem)/1.2 var(--tieu);
-  text-align: center;
+  top: 30%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: clamp(64px, 17vmin, 120px);
+  z-index: 2;
+  font: 700 clamp(1.5rem, 7vmin, 3.6rem)/1.1 var(--tieu);
   color: #ffe28a;
   text-shadow:
     0 3px 0 #7a1d12,
     0 0 26px #ff7a2f;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--h) 45%, #140b10e0) 22% 78%, transparent);
+  border-block: 2px solid #ffe28a99;
   opacity: 0;
+}
+#k-tuyet img {
+  height: 135%;
+  align-self: flex-end;
 }
 #k-tuyet.chay {
   animation: tuyet 1.1s both;

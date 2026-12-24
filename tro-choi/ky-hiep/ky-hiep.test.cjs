@@ -571,3 +571,10 @@ test("kỳ ngộ: đủ người, quái, chỗ đứng; danh hiệu nào cũng l
     ) && !K.coHieu("__proto__", []),
   );
 });
+
+test("phái nào cũng có màn diễn tuyệt kỹ, bộ nào cũng có dáng vũ khí riêng", () => {
+  const nhip = fs.readFileSync(tep("tuyet-ky.js"), "utf8"),
+    dang = fs.readFileSync(tep("tran-ve.js"), "utf8").match(/DANG_BO = \{([\s\S]*?)\n  \}/)[1];
+  for (const p in D.PHAI) assert.ok(nhip.includes(`async ${D.PHAI[p].x}(`), "thiếu màn diễn " + D.PHAI[p].x);
+  for (const b in D.BO) assert.ok(dang.includes(`${b}: [`), "thiếu dáng vũ khí " + b);
+});
