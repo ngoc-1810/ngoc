@@ -227,23 +227,49 @@ function hienDauTrang() {
   box.setAttribute("role","group");
   box.setAttribute("aria-label","Game nổi bật");
   box.className = "noi-bat";
-  const anh = el("img",{alt:"",fetchPriority:"high"});
+  let anh = el("img",{alt:"",fetchPriority:"high"});
   const info = el("div",{className:"ten-game",ariaLive:"off"});
   const nut = (label,icon,d) => {
     const b = el("button",{type:"button",ariaLabel:label},icon);
     b.onclick = () => { doi(d); hen(); };
     return b;
   };
-  let index = 0;
-  function doi(d) {
+  let index = 0, luot = 0, dangTai = 0, dem, truoc, chu;
+  // Chỉ giữ sẵn một ảnh. Không thay tên game khi ảnh còn đang tải.
+  function tai(item) {
+    const img = el("img",{alt:"",decoding:"async",src:item.anh});
+    const san = img.decode ? img.decode().then(()=>true,()=>img.naturalWidth>0) : Promise.resolve(true);
+    return {item,img,san};
+  }
+  async function doi(d) {
+    const id = ++luot;
     index = (index+d+games.length)%games.length;
     const item = games[index];
-    anh.src = item.anh;
-    if (d && !giam.matches) {
-      const frames = [{transform:"translateX("+Math.sign(d)*24+"%)",opacity:.35},{transform:"translateX(0)",opacity:1}];
-      anh.animate?.(frames, {duration:360,easing:"ease-out"});
-      info.animate?.(frames, {duration:320,easing:"ease-out"});
+    if (!d) anh.src = item.anh;
+    else {
+      const moi = dem?.item === item ? dem : tai(item);
+      dangTai = id;
+      const ok = await moi.san;
+      if (dangTai === id) dangTai = 0;
+      if (!ok || id !== luot) return;
+      truoc?.remove();
+      const cu = anh;
+      truoc = cu;
+      anh = moi.img;
+      cu.after(anh);
+      chu?.cancel();
+      if (!giam.matches && anh.animate) {
+        const huong = Math.sign(d);
+        const easing = "cubic-bezier(.22,.61,.36,1)";
+        const chay = anh.animate([
+          {opacity:0,transform:"translate3d("+huong*5+"%,0,0) scale(1.1)"},
+          {opacity:1,transform:"translate3d(0,0,0) scale(1)"}
+        ],{duration:540,easing});
+        chay.onfinish = () => cu.remove();
+        chu = info.animate([{opacity:0,transform:"translate3d("+huong*12+"px,0,0)"},{opacity:1,transform:"none"}],{duration:370,easing});
+      } else cu.remove();
     }
+    dem = !dung && hien && games.length > 1 ? tai(games[(index+1)%games.length]) : null;
     info.replaceChildren(el("small",{},url(item)===gan?"Vừa chơi":tenNhomGame.get(item.nhomGame)||"Nổi bật"),
       el("a",{href:diaChi(item)},item.ten),linkChoi(item));
   }
@@ -256,11 +282,11 @@ function hienDauTrang() {
     tam.ariaLabel = dung ? "Tiếp tục chuyển game" : "Tạm dừng chuyển game";
     if (dung || document.hidden || !hien || games.length < 2) return;
     timer = setTimeout(() => {
-      if (!info.contains(document.activeElement) && !box.matches(":active") && box.getClientRects().length) doi(1);
+      if (!dangTai && !info.contains(document.activeElement) && !box.matches(":active") && box.getClientRects().length) doi(1);
       hen();
     }, 2000);
   }
-  tam.onclick = () => { dung = !dung; hen(); };
+  tam.onclick = () => { dung = !dung; luot++; hen(); };
   document.addEventListener("visibilitychange",hen);
   new IntersectionObserver(([entry]) => { hien = entry.isIntersecting; hen(); }).observe(box);
   box.replaceChildren(anh,info,tam,el("div",{className:"doi-game"},nut("Game trước","‹",-1),nut("Game tiếp theo","›",1)));
@@ -391,7 +417,14 @@ addEventListener("keydown", event => {
 
 // Rê chuột: ghi vị trí con trỏ vào thẻ để CSS làm nổi, nghiêng và rọi sáng đúng chỗ đó.
 function theoChuot() {
-  addEventListener("pointermove", ({ target, clientX, clientY }) => {
+  let frame = 0, viTri;
+  addEventListener("pointermove", e => {
+    viTri = e;
+    if (!frame) frame = requestAnimationFrame(capNhat);
+  }, { passive: true });
+  function capNhat() {
+    frame = 0;
+    const {target,clientX,clientY} = viTri;
     const khung = target.closest?.(".card, .row, summary");
     if (khung) {
       const o = khung.getBoundingClientRect();
@@ -401,17 +434,18 @@ function theoChuot() {
       $("day").style.setProperty("--mx", `${clientX}px`);
       $("day").style.setProperty("--my", `${clientY}px`);
     }
-  }, { passive: true });
+  }
 }
 
 // Cuộn tới đâu nội dung hiện lên tới đó, mỗi phần một lần.
 function hienDan() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const quanSat = new IntersectionObserver(ds => {
     for (const { isIntersecting, target } of ds) if (isIntersecting) {
       target.classList.replace("cho", "hien");
       quanSat.unobserve(target);
     }
-  }, { rootMargin: "0px 0px -6%" });
+  }, { rootMargin: "0px 0px 96px" });
   for (const node of document.querySelectorAll(".dau-muc, .card, .row, details, .toi, .mang > h3, .mang dl > div")) {
     node.style.setProperty("--i", [...node.parentNode.children].indexOf(node) % 4);
     node.classList.add("cho");
