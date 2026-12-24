@@ -62,6 +62,7 @@ const NUT = {
   ],
   trai: [
     ["thu", "Thu vàng", "ngocQuy", thuHet, () => rongDao().some((r) => DR.vangCua(r, gio()) > 30)],
+    ["bay", "Đua bay", "bay", moBay, () => v.ngay.luotBay < D.BAY.luot],
     ["an", "Cho ăn", "thuoc", choHet, () => rongDao().some((r) => DR.doNo(r, gio()) < 30)],
   ],
   goc: [
@@ -134,6 +135,7 @@ function khung(nay) {
     t = nay / 1000;
   truoc = nay;
   if (tran) return veTran(dt);
+  if (chuyen) return veBay(dt);
   if (!$("man-ban-do").hidden) return veBanDo(t);
   veDao(t, dt);
   // chỗ để khung tập chơi chỉ vào: con rồng đầu tiên
@@ -155,6 +157,7 @@ setInterval(() => {
 addEventListener("resize", () => {
   coMan();
   coTran();
+  coBay();
 });
 $("n-mang").id = "mo-mang";
 NhapVai.nutPhong(phong);
@@ -166,7 +169,8 @@ Nhac.nen("dong");
 if (!v.toc) chonToc();
 const tap = TapChoi.tao({
   ten: "di-tich-rong",
-  dang: () => !!v.toc && !tran && !xem && !document.querySelector("dialog[open]") && $("man-ban-do").hidden && $("nv-thoai").hidden,
+  dang: () =>
+    !!v.toc && !tran && !xem && !document.querySelector("dialog[open]") && $("man-ban-do").hidden && !chuyen && $("nv-thoai").hidden,
   buoc: [
     {
       cham: "Đây là đảo của bạn. Chạm vào rồng để thu vàng hay mở bảng chăm sóc.",
@@ -207,6 +211,11 @@ window.diTichRong = {
   phong,
   doi,
   dauTran,
+  moBay,
+  raLenh,
+  get chuyen() {
+    return chuyen;
+  },
   moRong,
   moBanDo,
   tham,

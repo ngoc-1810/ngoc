@@ -5,7 +5,7 @@ const ct = $("ct"),
 let tran = null,
   tocDo = 1;
 // ta, dich: hai đội. hat: hạt số. xong(kq): gọi khi trận hết. lat: mình là bên thứ hai trong danh sách (đấu với bạn).
-function dauTran({ ten, nen, ta, dich, hat = (Math.random() * 1e9) | 0, he = 1, lat = false, xong }) {
+function dauTran({ ten, nen, ta, dich, hat = (Math.random() * 1e9) | 0, he = 1, lat = false, banBe = false, xong }) {
   const kq = lat ? DR.danh(dich, ta, hat) : DR.danh(ta, dich, hat, he),
     doi2 = lat ? [dich, ta] : [ta, dich],
     ds = doi2.flatMap((d, p) => d.slice(0, 5).map((x, i) => ({ x, ben: lat ? 1 - p : p, cho: i })));
@@ -13,19 +13,43 @@ function dauTran({ ten, nen, ta, dich, hat = (Math.random() * 1e9) | 0, he = 1, 
     Object.assign(u, { i, mau: kq.max[i], max: kq.max[i], hien: kq.max[i], ox: 0, oy: 0, rung: 0, chop: 0, bang: 0, mat: 1, no: 0 }),
   );
   dongBang();
-  const T = (tran = { ds, kq, nen, t: 0, dt: 0, hat: [], chu: [], tia: null, toi: 0, luot: 0, cho: [], boQua: false, xong: false, lac: 0 });
+  const T = (tran = {
+    ds,
+    kq,
+    ta,
+    dich,
+    hat0: hat,
+    he,
+    choLenh: !lat && !banBe,
+    lenh: [],
+    nham: null,
+    nen,
+    t: 0,
+    dt: 0,
+    hat: [],
+    chu: [],
+    tia: null,
+    toi: 0,
+    luot: 0,
+    cho: [],
+    boQua: false,
+    xong: false,
+    lac: 0,
+  });
   $("man-tran").hidden = false;
   document.body.classList.add("trong-tran");
   $("tran-ten").innerHTML = `<b>${an(ten)}</b><span>Lượt 1</span>`;
   $("tran-chieu").textContent = "";
   coTran();
+  veLenh();
   Nhac.nen(D.VUNG[nen] || nen === "toi" ? "trum" : "dau");
   chieuTran(T).then(() => {
     if (tran !== T) return;
     T.xong = true;
-    const thang = lat ? kq.thang === 1 : kq.thang === 0;
+    const thang = T.kq.thang === (lat ? 1 : 0);
+    $("tran-lenh").hidden = true;
     Nhac.phat(thang ? "thang" : "thua");
-    xong(kq, thang);
+    xong(T.kq, thang);
   });
 }
 function dongTran() {
@@ -34,6 +58,54 @@ function dongTran() {
   document.body.classList.remove("trong-tran");
   Nhac.nen("dong");
 }
+// ---------- Ra lệnh ----------
+// Lệnh có hiệu lực từ lượt kế tiếp. Tính lại cả trận với lệnh mới; phần đã diễn giữ nguyên vì cùng hạt số.
+function raLenh(k, b) {
+  const T = tran;
+  if (!T?.choLenh || T.xong || T.boQua) return;
+  const n = T.luot + 1,
+    cu = k === "nham" ? T.lenh.filter((l) => l.n !== n || l.k !== "nham") : T.lenh;
+  if (T.lenh.some((l) => l.n === n && l.k === k && k !== "nham")) return bao("Đã ra lệnh này cho lượt kế tiếp.");
+  if (DR.khiCon(cu, n) < D.LENH[k].gia) return loi(`Cần ${D.LENH[k].gia} long khí. Mỗi lượt thêm một.`);
+  const lenh = [...cu, { n, k, b }],
+    kq = DR.danh(T.ta, T.dich, T.hat0, T.he, lenh);
+  if (!kq.viec.some((e) => e.l === "luot" && e.n === n)) return bao("Trận sắp xong rồi, không cần ra lệnh nữa.");
+  T.lenh = lenh;
+  T.kq = kq;
+  if (k === "nham") T.nham = T.ds[b];
+  Nhac.phat("bam");
+  NhapVai.ghi("ngoc.di-tich-rong.lenh", 1);
+  veLenh();
+}
+for (const [k, L] of Object.entries(D.LENH))
+  if (L.gia) {
+    const b = el(
+      `<button type="button" class="tron-vang" data-k="${k}" title="${L.ta}" aria-label="${L.ten}: ${L.ta}, tốn ${L.gia} long khí">${BI(L.bt)}<em>${L.gia}</em><small>${L.ten}</small></button>`,
+    );
+    b.onclick = () => raLenh(k);
+    $("tran-lenh").lastChild.append(b);
+  }
+function veLenh() {
+  const T = tran,
+    h = $("tran-lenh");
+  h.hidden = !T.choLenh;
+  if (!T.choLenh) return;
+  const n = T.luot + 1,
+    khi = DR.khiCon(T.lenh, n);
+  for (const b of h.querySelectorAll("button")) {
+    const cho = T.lenh.some((l) => l.n === n && l.k === b.dataset.k);
+    b.classList.toggle("cho", cho);
+    b.classList.toggle("thieu", !cho && khi < D.LENH[b.dataset.k].gia);
+  }
+  $("tran-khi").innerHTML =
+    `<span aria-label="${khi} long khí">${"◆".repeat(khi)}<i>${"◇".repeat(D.KHI_MAX - khi)}</i></span>${NhapVai.doc("ngoc.di-tich-rong.lenh") ? "" : "<small>Chạm một địch để cả đội nhắm. Bấm nút để ra lệnh.</small>"}`;
+}
+ct.addEventListener("pointerdown", (e) => {
+  if (!tran?.choLenh) return;
+  const xa = (u) => Math.hypot(e.clientX - u.x0, (e.clientY - (u.y0 - caoRong(u) * 0.5)) * 0.8),
+    u = tran.ds.filter((x) => x.ben && x.mau > 0).sort((a, b) => xa(a) - xa(b))[0];
+  if (u && xa(u) < Math.max(46, caoRong(u) * 0.7)) raLenh("nham", u.i);
+});
 let nenTran = null;
 function coTran() {
   if (!tran) return;
@@ -90,18 +162,32 @@ function truot(T, s, f) {
 const KEU = { cay: "co", dat: "dat", sam: "dien", lua: "lua", bang: "bang", sang: "hoi", toi: "ma" };
 async function chieuTran(T) {
   await nghiTran(T, 0.6);
-  const V = T.kq.viec;
-  for (let i = 0; i < V.length; i++) {
+  for (let i = 0; i < T.kq.viec.length; i++) {
     if (tran !== T) return;
-    const e = V[i],
+    const V = T.kq.viec, // ra lệnh giữa chừng thì phần sau đổi, nên đọc lại mỗi việc
+      e = V[i],
       a = T.ds[e.a],
       b = T.ds[e.b],
       nhanh = T.boQua;
     if (e.l === "luot") {
       T.luot = e.n;
       $("tran-ten").lastChild.textContent = "Lượt " + e.n;
+      if (T.choLenh) veLenh();
+    } else if (e.l === "lenh") {
+      if (nhanh) continue;
+      $("tran-chieu").textContent = D.LENH[e.k].ten + "!";
+      $("tran-chieu").style.setProperty("--m", "#ffb52e");
+      $("tran-chieu").classList.remove("hien");
+      void $("tran-chieu").offsetWidth;
+      $("tran-chieu").classList.add("hien");
+      Nhac.phat(e.k === "gam" ? "rong" : e.k === "hoi" ? "hoi" : "tang");
+      if (e.k === "gam") T.lac = 1;
+      await nghiTran(T, 0.6);
+    } else if (e.l === "no") a.no = e.no;
+    else if (e.l === "giai") {
+      for (const j of e.bs) T.ds[j].bang = 0;
     } else if (e.l === "chieu") {
-      a.no = 1;
+      a.no = 0;
       if (nhanh) continue;
       const mau = D.TOC[e.toc].mau;
       T.tia = { u: a, mau, t: 0 };
@@ -132,6 +218,8 @@ async function chieuTran(T) {
         }
       } else {
         b.mau = e.con;
+        b.khien = e.kh > 0;
+        b.no = e.no;
         if (!nhanh) {
           b.chop = 1;
           b.rung = 1;
@@ -161,7 +249,7 @@ async function chieuTran(T) {
         await nghiTran(T, 0.25);
       }
     } else if (e.l === "khien") {
-      for (const j of e.bs) T.ds[j].khien = 1;
+      for (const j of e.bs) T.ds[j].khien = true;
       if (!nhanh) Nhac.phat("tang");
     } else if (e.l === "bang") b.bang = 1;
     else if (e.l === "tan") {
@@ -239,6 +327,26 @@ function veTran(dt) {
       g3.stroke();
     }
     if (u.mau <= 0) continue;
+    if (u.khien) {
+      g3.strokeStyle = "rgb(140 225 255 / .85)";
+      g3.fillStyle = "rgb(120 210 255 / .16)";
+      g3.lineWidth = 3 * T.k;
+      g3.beginPath();
+      g3.ellipse(x, y - cao * 0.46, 78 * k, cao * 0.62, 0, 0, 7);
+      g3.fill();
+      g3.stroke();
+    }
+    if (T.nham === u) {
+      // vòng ngắm dưới chân con đang bị cả đội nhắm
+      g3.strokeStyle = "#ff3b2e";
+      g3.lineWidth = 5 * Math.max(T.k, 0.5);
+      g3.setLineDash([14 * k, 9 * k]);
+      g3.lineDashOffset = -T.t * 30;
+      g3.beginPath();
+      g3.ellipse(x, u.y0, 74 * k, 22 * k, 0, 0, 7);
+      g3.stroke();
+      g3.setLineDash([]);
+    }
     // tên, cấp, thanh máu
     const r = 58 * Math.max(T.k, 0.48),
       yy = y - cao - 16 * T.k;
@@ -248,6 +356,13 @@ function veTran(dt) {
     g3.fillRect(x - r, yy, r * 2 * (u.hien / u.max), 7);
     g3.fillStyle = "rgb(255 255 255 / .4)";
     g3.fillRect(x - r, yy, r * 2 * (u.hien / u.max), 2.5);
+    if (!u.ben || u.no >= 100) {
+      // nộ: đầy thì lượt tới ra chiêu
+      g3.fillStyle = "#1b1020";
+      g3.fillRect(x - r - 2, yy + 8, r * 2 + 4, 6);
+      g3.fillStyle = u.no >= 100 && T.t % 0.4 < 0.2 ? "#fff3b0" : "#ffb52e";
+      g3.fillRect(x - r, yy + 9, r * 2 * (u.no / 100), 3);
+    }
     g3.font = `600 ${Math.max(10, 15 * T.k)}px "Be Vietnam Pro", system-ui, sans-serif`;
     g3.textAlign = "center";
     g3.lineWidth = 3;

@@ -277,3 +277,84 @@ test("bản lưu cũ chưa có vườn vẫn mở được, vườn hỏng thì 
   const { o, xeng, kn, chau, quy } = DR.doc(cu, 0).vuon;
   assert.deepEqual([o, xeng, kn, chau, quy], [[0], 0, 0, [], 8]);
 });
+test("ra lệnh giữa trận: phần trước lượt đó giữ nguyên, tốn đúng long khí, có lệnh thì mạnh hơn nhưng không quá tay", () => {
+  const ds = Object.keys(D.LOAI),
+    r = DR.gieo(5),
+    doi = () =>
+      Array.from({ length: 5 }, () => ({ loai: ds[Math.floor(r() * ds.length)], cap: 30, sao: 2, doan: 1, ts: 0, ngoc: [], sach: null })),
+    truoc = (kq, n) =>
+      kq.viec.slice(
+        0,
+        kq.viec.findIndex((e) => e.l === "luot" && e.n === n),
+      );
+  let khong = 0,
+    co = 0;
+  const N = 400;
+  for (let i = 0; i < N; i++) {
+    const a = doi(),
+      b = doi(),
+      goc = DR.danh(a, b, i);
+    khong += goc.thang === 0;
+    // người chơi vừa phải: nhắm con ít máu ở hàng trước, đủ khí thì gầm
+    let lenh = [],
+      kq = goc;
+    for (let n = 2; n <= kq.luot; n++) {
+      const them = DR.khiCon(lenh, n) >= 3 ? [{ n, k: n % 2 ? "hoi" : "gam" }] : [],
+        moi = DR.danh(a, b, i, 1, [...lenh, { n, k: "nham", b: 5 + (n % 2) }, ...them]);
+      assert.deepEqual(truoc(moi, n), truoc(kq, n));
+      lenh = [...lenh, { n, k: "nham", b: 5 + (n % 2) }, ...them];
+      kq = moi;
+    }
+    co += kq.thang === 0;
+    assert.ok(DR.khiCon(lenh, kq.luot) >= 0);
+  }
+  console.log(
+    `# Hai đội ngang sức: để tự đánh thắng ${((khong / N) * 100).toFixed(0)}%, ra lệnh đều thắng ${((co / N) * 100).toFixed(0)}%`,
+  );
+  assert.ok(co > khong * 1.15 && co < N * 0.95);
+  const a = doi(),
+    b = doi(),
+    k = DR.danh(a, b, 1, 1, [
+      { n: 1, k: "gam" },
+      { n: 1, k: "__proto__" },
+      { n: 1, k: "nham", b: 0 },
+      { n: 1, k: "nham", b: 77 },
+    ]);
+  assert.deepEqual(k, DR.danh(a, b, 1), "thiếu khí, lệnh lạ, nhắm nhầm thì bỏ qua");
+});
+test("đua bay: đường nào cũng bay được, cùng ngày thì cùng đường, để yên thì thua, quà ba chuyến", () => {
+  assert.deepEqual(DR.taoBay(7), DR.taoBay(7));
+  assert.notDeepEqual(DR.taoBay(7).vat, DR.taoBay(8).vat);
+  const bay = (n, giu) => {
+    const s = DR.taoBay(n);
+    let dem = 0;
+    while (!s.xong && ++dem < 60 * 200) DR.buocBay(s, giu(s));
+    assert.ok(s.xong);
+    return [s, dem / 60];
+  };
+  let thap = 1e9,
+    dai = 0,
+    max = 0;
+  for (let n = 0; n < 60; n++) {
+    const [s, t] = bay(n, (s) => {
+      const o = s.vat.find((o) => o.l === "vong" && o.x > s.x);
+      return o ? s.y + s.vy * 0.24 > o.y : false;
+    });
+    thap = Math.min(thap, s.trung);
+    dai = Math.max(dai, t);
+    max = Math.max(max, s.diem);
+    assert.ok(s.tim > 0, "ngày " + n + " đường bay thẳng qua vòng mà vẫn trúng mây giông");
+    assert.ok(bay(n, () => false)[0].diem < s.diem / 3);
+  }
+  console.log(`# Đua bay: máy lái qua ít nhất ${thap}/${D.BAY.vong} vòng, lâu nhất ${dai.toFixed(0)} giây, cao nhất ${max} điểm`);
+  assert.ok(thap > D.BAY.vong * 0.8 && max < 5000);
+  const v = dao(),
+    s = { ...DR.taoBay(1), diem: 600 };
+  for (let i = 0; i < 3; i++) assert.ok(DR.xongBay(v, s).qua.length);
+  assert.equal(DR.xongBay(v, s).qua.length, 0);
+  assert.deepEqual([v.klBay, v.ngay.diemBay, v.ngay.luotBay], [600, 600, 3]);
+  assert.equal(DR.bayBan(DR.chup(v), 1), 600);
+  for (const a of [null, { b: 3 }, { b: [2, 9] }, { b: [1, "x"] }, { b: [1, -5] }]) assert.equal(DR.bayBan(a, 1), 0);
+  assert.equal(DR.bayBan({ b: [1, 1e9] }, 1), 5000);
+  assert.equal(DR.doc(JSON.parse(JSON.stringify(v)), 0).klBay, 600);
+});

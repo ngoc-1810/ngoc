@@ -41,6 +41,7 @@
     { k: "no", n: 1, ten: "Ấp nở 1 trứng" },
     { k: "lai", n: 1, ten: "Lai tạo 1 lần" },
     { k: "quay", n: 1, ten: "Quay may mắn 1 lần" },
+    { k: "bay", n: 1, ten: "Đua bay 1 chuyến" },
   ];
   // Tám ô của vòng quay, đi theo chiều kim đồng hồ.
   const QUAY = [
