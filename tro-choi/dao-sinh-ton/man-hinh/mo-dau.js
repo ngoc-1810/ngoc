@@ -31,6 +31,7 @@
     return;
   }
   $("tai").hidden = true;
+  Phong.sanSang();
   requestAnimationFrame((t) => {
     truoc = t;
     khung(t + 16);

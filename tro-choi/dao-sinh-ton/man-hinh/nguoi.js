@@ -114,6 +114,7 @@ function nguoiSong(c, dt) {
     } else if (g.k === "xac") {
       const kg = Luat.anMon(c, g.o.L.nhom, dt, g.o.thit);
       g.o.thit -= kg;
+      Mang.an(g.o, kg);
       if (g.o.thit <= 0.05 || c.doi >= 100) thoiAn(c);
     } else {
       Luat.anMon(c, g.mon, dt);
@@ -379,8 +380,8 @@ function lamTo() {
   ghiLuu();
   capNhatNut();
 }
-function thaConCai(n) {
-  const c = tg.toi;
+function thaConCai(n, c = tg.toi) {
+  if (Mang.khach) return Mang.lamTo(); // chủ phòng nuôi hộ
   for (let i = 0; i < n; i++) {
     const b = themCon(c.loai, 0.06, c.x + rd(-2, 2), c.z + rd(-2, 2), {
       dan: -1,
@@ -448,6 +449,13 @@ function vaoDoi(con) {
   if (tg.toi) boCon(tg.toi);
   tg.toi = null;
   let cho = Number.isFinite(con.x) && Number.isFinite(con.z) ? [con.x, con.z] : null;
+  const ban = !cho && Mang.banGan();
+  for (let i = 0; ban && !cho && i < 40; i++) {
+    // chơi cùng bạn: nở gần một người bạn cho dễ gặp nhau
+    const a = rd(0, 6.283),
+      q = [ban.x + Math.cos(a) * rd(8, 30), ban.z + Math.sin(a) * rd(8, 30)];
+    if (caoDat(...q) > 0.3) cho = q;
+  }
   if (!cho || caoDat(...cho) < 0.2) {
     // chỗ nở: gần nước ngọt, đúng vùng của loài, không có thú dữ kề bên
     for (let i = 0; i < 60; i++) {
@@ -460,7 +468,7 @@ function vaoDoi(con) {
   cho ||= [120, 60];
   const c = themCon(con.loai, con.lon, cho[0], cho[1]);
   for (const k of ["dot", "mau", "suc", "doi", "khat", "mon", "tuoi", "ha", "doi_", "cho", "to"]) if (con[k] !== undefined) c[k] = con[k];
-  Object.assign(c, { tuoi: c.tuoi || 0, ha: c.ha || 0, doi_: c.doi_ || 1, kim: KhoDo.kim("loai", c.loai), may: null });
+  Object.assign(c, { tuoi: c.tuoi || 0, ha: c.ha || 0, doi_: c.doi_ || 1, kim: Mang.co ? 1 : KhoDo.kim("loai", c.loai), may: null });
   c.cs = Luat.chiSo(c);
   c.mau = Math.min(c.mau, c.cs.mau);
   Object.assign(tg, { toi: c, che: "choi", dich: null, dichT: 0, dung: false });

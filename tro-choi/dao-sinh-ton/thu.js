@@ -16,7 +16,7 @@ window.Thu = (() => {
   // chiTiet.webp: đỏ là vảy, lục là lông, lam là da nhăn
   function vatLieu(d, mau, noi, o = {}) {
     const thap = MucHinh.muc === "thap",
-      m = new T[thap ? "MeshLambertMaterial" : "MeshStandardMaterial"]({ map: mau, side: o.haiMat ? T.DoubleSide : T.FrontSide });
+      m = new T.MeshStandardMaterial({ map: mau, side: o.haiMat ? T.DoubleSide : T.FrontSide, roughness: 0.85 }); // Lambert không nhận ánh trời, mặt khuất nắng đen kịt
     if (thap) return m;
     Object.assign(m, { bumpMap: noi, bumpScale: o.noi ?? 6, roughness: o.nham ?? 0.72, metalness: 0 });
     const kenh = { vay: "r", long: "g", nhan: "b" }[o.da || "vay"];
@@ -51,15 +51,15 @@ diffuseColor.rgb *= 0.62 + 0.76 * gCT; diffuseColor.rgb *= 1.0 - 0.35 * uUot * (
     return m;
   }
 
-  function vatLong(mau, f, dai) {
-    const m = new T.MeshLambertMaterial({ map: mau });
+  function vatLong(mau, f, dai, mat) {
+    const m = new T.MeshStandardMaterial({ map: mau, roughness: 1 });
     m.onBeforeCompile = (h) => {
-      Object.assign(h.uniforms, { uF: { value: f }, uDai: { value: dai } });
+      Object.assign(h.uniforms, { uF: { value: f }, uDai: { value: dai }, uMat: { value: mat } });
       h.vertexShader = h.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying vec3 vOP; uniform float uF, uDai;")
+        .replace("#include <common>", "#include <common>\nvarying vec3 vOP; uniform float uF, uDai; uniform vec2 uMat;")
         .replace(
           "#include <begin_vertex>",
-          "vOP = position; vec3 transformed = position + (normal + vec3(0.0, -0.25, -0.9) * uF) * uF * uDai;",
+          "vOP = position; vec3 transformed = position + (normal + vec3(0.0, -0.25, -0.9) * uF) * uF * uDai * (1.0 - 0.85 * smoothstep(uMat.x, uMat.y, position.z));",
         );
       h.fragmentShader = h.fragmentShader
         .replace(
@@ -113,6 +113,7 @@ if (vMapUv.y < 0.09) discard;
             g.setAttribute("skinWeight", a(4, Uint8Array, 4, true));
             g.setIndex(new T.BufferAttribute(new Uint16Array(giai(m, m.i, 5, "TRIANGLES")), 1));
             g.computeBoundingSphere();
+            g.computeBoundingBox();
             g.boundingSphere.radius *= 1.25; // tay chân vung ra ngoài tư thế gốc
             return g;
           });
@@ -139,10 +140,13 @@ if (vMapUv.y < 0.09) discard;
                 vat = vatLieu(d, mau, noi, { noi: d.noi, co: d.coVay, da: d.da, sau: 0.028 / d.coVay, ...o });
               vat.userData.uot = uot;
               // lông: vài lớp vỏ chồng ra ngoài thân, mỗi lớp thủng nhiều hơn, chỉ vẽ khi ở gần
-              const long = [];
+              const long = [],
+                g0 = vt[d.xuong.findIndex((x) => x[0] === "dau")]?.z ?? 0,
+                m0 = hinh[0].boundingBox.max.z,
+                mat = new T.Vector2(g0 + (m0 - g0) * 0.2, g0 + (m0 - g0) * 0.5); // từ má tới mõm lông ngắn dần, không che mắt và miệng
               if (d.dai && d.da === "long" && o.long && MucHinh.cao)
                 for (let i = 1, n = o.long; i <= n; i++) {
-                  const m = new T.SkinnedMesh(hinh[0], vatLong(mau, i / n, d.dai));
+                  const m = new T.SkinnedMesh(hinh[0], vatLong(mau, i / n, d.dai, mat));
                   m.bind(xg, new T.Matrix4());
                   m.receiveShadow = !!o.bong;
                   m.boundingSphere = hinh[0].boundingSphere.clone();

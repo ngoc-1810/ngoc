@@ -155,3 +155,76 @@ test("Đảo: có biển mặn bao quanh, sông hồ nước ngọt, đủ các 
   assert.ok(ngot > 10);
   assert.ok(xa < 230, "chỗ xa nước nhất " + xa);
 });
+
+test("Chơi cùng bạn: tin hỏng không làm văng lỗi, khách không đánh được bằng con của người khác", () => {
+  const vm = require("node:vm"),
+    { readFileSync } = require("node:fs"),
+    nut = () =>
+      new Proxy({ value: "", dataset: {} }, { get: (o, k) => (k in o ? o[k] : () => nut()), set: (o, k, v) => ((o[k] = v), true) }),
+    kho = {},
+    gui = [],
+    don = [];
+  let noi;
+  const con = (loai, x, z, them) => {
+    const c = Object.assign(L.taoCon(loai, 1), { L: LOAI[loai], x, z, y: 0, goc: 0, v: 0, gamT: 0 }, them);
+    c.cs = L.chiSo(c);
+    b.tg.con.push(c);
+    return c;
+  };
+  const b = {
+    LOAI,
+    DOT_BIEN,
+    Luat: L,
+    kep: D.kep,
+    console,
+    performance,
+    Number,
+    Math,
+    setTimeout: () => 0,
+    T: { Vector3: class {} },
+    KhoDo: { kim: () => 1 },
+    Tieng3: { keu() {} },
+    tg: { con: [], toi: null, che: "choi" },
+    $: (id) => (kho[id] ||= nut()),
+    document: { createElement: nut },
+    window: { NGOC_ROOM_SERVER: "ws://x" },
+    Phong: { noi: (o) => ((noi = o), { gui: (d) => gui.push(d), dong() {} }), moi() {} },
+    xa2: (p, q) => Math.hypot(p.x - q.x, p.z - q.z),
+    themCon: (loai, lon, x, z, o) => con(loai, x, z, { lon, ...o }),
+    boCon: (c) => b.tg.con.splice(b.tg.con.indexOf(c), 1),
+    conNon: () => false,
+    bao() {},
+    baoHa() {},
+    moBang() {},
+    raDon() {},
+    thaConCai() {},
+    CHO_DUNG: [0, 0],
+    DON_CHINH: () => ({ x: 1 }),
+    trungDon: (p, q, k) => don.push([p.ma, q.id, k.x]),
+  };
+  vm.createContext(b);
+  vm.runInContext(readFileSync(__dirname + "/man-hinh/mang.js", "utf8") + ";globalThis.Mang = Mang", b);
+  b.tg.toi = con("ho", 0, 0, {});
+  b.$("tao").onclick();
+  noi.vao({ id: 0, host: true, code: "123456" });
+  const huou = con("huou", 2, 0, { id: 7, may: {} }),
+    tu = (id, d) => noi.nhan({ t: "from", id, d }),
+    p = (x) => ({ t: "p", s: ["p0", "raptor", 1, x, 0, 0, 0, 0, 1, 0] });
+  tu(1, p(3)); // chưa chào thì không nhận
+  assert.equal(b.Mang.bong.size, 0);
+  for (const id of [1, 2]) tu(id, { t: "hi", g: "dst", ten: "B" + id });
+  tu(1, p(3));
+  tu(2, p(4));
+  assert.deepEqual([...b.Mang.bong.keys()], ["p1", "p2"]); // tự xưng p0 cũng chỉ là con của mình
+  tu(1, { t: "h", a: "p2", b: 7, i: 0, x: 1 });
+  tu(1, { t: "h", a: "p0", b: 7, i: 0, x: 1 });
+  assert.equal(don.length, 0);
+  tu(1, { t: "h", a: "p1", b: 7, i: 0, x: 1e9 });
+  assert.equal(don.length, 1);
+  assert.ok(don[0][1] === huou.id && don[0][2] <= LOAI.raptor.ky[0].x);
+  for (const t of ["hi", "p", "h", "d", "a", "k", "to", "la"])
+    for (const v of [null, NaN, "x", {}, [], -1]) tu(1, { t, s: v, a: v, b: v, i: v, m: v, kg: v, den: v, l: v, ten: v });
+  for (const v of [undefined, null, 5, "x"]) tu(1, v);
+  noi.nhan({ t: "left", id: 2 });
+  assert.equal(b.Mang.bong.has("p2"), false);
+});

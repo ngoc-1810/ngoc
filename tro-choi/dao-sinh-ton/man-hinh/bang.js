@@ -94,7 +94,7 @@ function moBanDo() {
 }
 const moCaiDat = () => {
   moBang("cai-dat");
-  if (tg.che === "choi") tg.dung = true;
+  if (tg.che === "choi" && !Mang.co) tg.dung = true; // chơi cùng bạn thì đảo không dừng được
   $("cd-ve").hidden = tg.che !== "choi";
 };
 $("cai-dat").addEventListener("close", () => (tg.dung = false));

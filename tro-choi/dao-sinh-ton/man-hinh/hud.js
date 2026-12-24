@@ -268,6 +268,19 @@ function veBanDo(cv, tam) {
   };
   if (hoiT > 0) for (const m of muiDs) cham_(m.o.x, m.o.z, MAU_MUI[m.loai], 3.5);
   for (const b of tg.con) if (b.theo === c && !b.chet) cham_(b.x, b.z, "#fff3a8", 2.5);
+  x.font = `600 ${11 * p}px "Be Vietnam Pro", sans-serif`;
+  for (const [id, t] of Mang.ten) {
+    const b = Mang.bong.get("p" + id);
+    if (!b || b.chet) continue;
+    // bạn ở ngoài khung thì chấm nằm ở mép, chỉ hướng
+    const g = tam ? Math.min(1, (R * 0.86) / Math.max(1, Math.hypot(b.x - cx, b.z - cz))) : 1,
+      u = cx + (b.x - cx) * g,
+      v = cz + (b.z - cz) * g;
+    cham_(u, v, "#ff8ad8", 4);
+    if (tam) continue;
+    x.fillStyle = "#fff";
+    x.fillText(t, X(u) + 7 * p, Z(v) + 4 * p);
+  }
   x.save();
   x.translate(X(c.x), Z(c.z));
   x.rotate(-c.goc + Math.PI);

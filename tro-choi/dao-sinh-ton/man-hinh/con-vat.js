@@ -185,6 +185,7 @@ const DON_CHINH = (L) => ({ kieu: "don", dt: L.don.ten, x: 1, sau: L.don.sau, da
 // i: 0..2 là kỹ năng, -1 là đòn thường. Trả về lý do nếu chưa dùng được.
 function raDon(c, i, dich) {
   if (c.chet || c.don || c.choang > 0 || c.biQuan > 0) return "Chưa đánh được";
+  const bong = c.xa !== undefined; // con của máy khác: bên đó đã xét sức và hồi chiêu rồi
   let k;
   if (i < 0) {
     k = DON_CHINH(c.L);
@@ -194,10 +195,11 @@ function raDon(c, i, dich) {
       if (d && Math.abs(goc_(Math.atan2(d.x - c.x, d.z - c.z) - c.goc)) < 0.9) k = { ...k, dt: "huc", sau: 0, x: 0.6 };
     }
   } else {
-    const v = Luat.vuong(c, i);
+    const v = !bong && Luat.vuong(c, i);
     if (v) return v;
-    k = Luat.dung(c, i);
+    k = bong ? c.L.ky[i] : Luat.dung(c, i);
   }
+  Mang.don(c, i);
   const rinh = c.ngoi || c.bu?.an;
   c.nghi = false;
   c.an = 0;
@@ -209,6 +211,7 @@ function raDon(c, i, dich) {
   if (k.kieu === "gam") return gam(c, k);
   c.don = {
     k,
+    i,
     t: 0,
     T: k.kieu === "lao" ? k.t || 0.7 : k.kieu === "quan" ? k.t : k.dai || c.L.don.t * (k.dt === "dam" ? 1.15 : 1),
     rinh,
@@ -231,7 +234,7 @@ function gam(c, k) {
   Tieng3.keu(c, 1);
   if (k.can || k.toc || k.giap) Luat.doiThe(c, k);
   for (const b of tg.con) {
-    if (b === c || b.chet || xa2(b, c) > k.r) continue;
+    if (b === c || b.chet || b.xa !== undefined || xa2(b, c) > k.r) continue;
     if (k.goi && b.loai === c.loai && !b.may?.riengTu) {
       if (b !== tg.toi) {
         b.theo = c;
@@ -350,7 +353,16 @@ function timTrung(c, k) {
   const truoc = ran(c) ? 0.12 * L.kt[2] : L.kt[1] * (k.dt === "dam" || L.kt[1] > 7 ? 0.75 : 0.8),
     tam = (0.5 + (ran(c) ? 0.1 * L.kt[2] : L.kt[1] * 0.3)) * co ** 0.8 * (k.tam || 1);
   for (const b of tg.con) {
-    if (b === c || b.chet || !b.cs || b.theo === c || c.theo === b || (c.may && b.loai === c.loai && b !== c.don?.dich)) continue;
+    if (
+      b === c ||
+      b.chet ||
+      !b.cs ||
+      b.theo === c ||
+      c.theo === b ||
+      (c === tg.toi && b.xa > -1 && !b.may && typeof b.ma === "string" && b.loai === c.loai) ||
+      (c.may && b.loai === c.loai && b !== c.don?.dich)
+    )
+      continue;
     if (Math.abs(b.y - c.y) > (L.kt[4] * co + b.L.kt[4] * b.cs.co) * 0.8 + 0.6) continue;
     let d;
     if (k.vong) d = cachThan(c.x, c.z, b) - Math.max(L.kt[1], L.kt[2]) * co * 0.95 * (k.tam || 1) + tam;
@@ -363,17 +375,25 @@ function timTrung(c, k) {
   return ra.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 }
 function trungDon(a, b, k, d) {
-  const mat = Luat.trung(a, b, k, { nuoc: a.boi || a.sau > 0.3, bay: a.bay, rinh: d.rinh });
+  if (a.xa !== undefined && !d.tuXa) return; // bóng chỉ diễn lại cho thấy, máy giữ nó mới tính trúng hay không
+  const xa = b.xa !== undefined;
+  if (xa) Mang.trung(a, b, k, d);
+  const mat = xa ? 0 : Luat.trung(a, b, k, d.tuXa || { nuoc: a.boi || a.sau > 0.3, bay: a.bay, rinh: d.rinh });
   if (MIS.bat("batTu") && b === tg.toi) {
     b.mau = Math.max(b.mau, 1);
     b.mau = b.cs.mau;
     b.chay = b.doc = 0;
   }
   if (MIS.bat("motDon") && a === tg.toi) b.mau = 0;
+  for (const x of tg.con)
+    if (x.may && x !== b && (x.theo === b || (x.theo === a && x.may.viec?.k !== "san")))
+      x.may.viec = { k: "san", m: x.theo === b ? a : b, t: 0, het: 14 }; // cả bầy đánh giúp, cùng săn
   b.trungT = 1;
-  b.nghi = false;
-  b.an = 0;
-  if (k.day) {
+  if (!xa) {
+    b.nghi = false;
+    b.an = 0;
+  }
+  if (k.day && !xa) {
     const h = Math.atan2(b.x - a.x, b.z - a.z),
       q = k.day * 2.2 * kep(a.cs.nang / b.cs.nang, 0.1, 1.3);
     b.dayX += Math.sin(h) * q;
@@ -393,12 +413,13 @@ function trungDon(a, b, k, d) {
     rungMay(kep((mat / b.cs.mau) * 2, 0.15, 0.7));
     tg.keDanh = a;
   }
+  if (xa) return;
   b.keDanh = a;
   b.keDanhT = 12;
   if (b.mau <= 0) return chetDi(b, a);
   if (b.may) biDanh(b, a);
-  for (const x of tg.con) if (x.theo === b && x.may) x.may.viec = { k: "san", m: a, het: 14 }; // cả đàn đánh giúp
 }
+const baoHa = (loai) => bao(`Hạ được ${LOAI[loai].ten}${Luat.anDuoc(tg.toi.loai, LOAI[loai].nhom) ? ". Lại gần rồi bấm Ăn" : ""}`);
 function chetDi(c, ai) {
   if (c.chet) return;
   Object.assign(c, {
@@ -417,8 +438,8 @@ function chetDi(c, ai) {
   Tieng3.keu(c, 0.6);
   if (ai === tg.toi && ai) {
     ai.ha++;
-    bao(`Hạ được ${c.L.ten}${Luat.anDuoc(ai.loai, c.L.nhom) ? ". Lại gần rồi bấm Ăn" : ""}`);
-  }
+    baoHa(c.loai);
+  } else if (ai?.xa !== undefined) Mang.ha(ai, c);
   if (c === tg.toi) toiChet(ai);
 }
 // Xác nằm lại cho con khác ăn, hết thịt hoặc quá lâu thì chìm xuống đất.

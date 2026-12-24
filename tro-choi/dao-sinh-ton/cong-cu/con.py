@@ -164,7 +164,7 @@ def lam_dau(c, d, so, ham, mieng, mat, r_mat, rang=None, mui=None, gan_may=True,
                 for j in nanh:
                     if i == j:
                         l, w = l * to, 1.5
-                xx = rong(zz, so if tren else ham) * (0.8 if tren else 0.74) * (1 if f > 0.12 else 0.55 + f * 3.7)
+                xx = rong(zz, so if tren else ham) * (0.93 if tren else 0.74) * (1 if f > 0.12 else 0.55 + f * 3.7)
                 a, b = (1, "dau") if tren else (-1, "ham")
                 y0 = ym(zz) + a * 0.022
                 d.cung_ong(c, [[xx, y0, zz, r * w], [xx * 1.03, y0 - a * l * 0.6, zz - 0.1 * l, r * w * 0.72], [xx * 1.0, y0 - a * (l + 0.022), zz - 0.28 * l, r * 0.08]], b, "rang", canh=5, n=2)
@@ -185,8 +185,8 @@ def da_chung(L, d, tm, m, kieu="tron", loai="vay", vay_=0.05, to=1.0, chan_y=0.0
         t, h = L.do(P)
         lon, mn = fbm(P / to * 0.45, 4), fbm(P / to * 2.6 + 9, 4)
         # chân: mặt ngoài cùng màu lưng, mặt trong màu bụng
-        ngoai = muot(0.0, 0.65, N[:, 0]) * muot(-0.25, -0.8, h)
-        k = np.maximum(muot(*lung_, h + (lon - 0.5) * loang), ngoai * 0.92)
+        ngoai = muot(0.0, 0.65, N[:, 0]) * (muot(-0.8, -1.2, h) if kieu == "mang" and loai == "long" else muot(-0.25, -0.8, h))
+        k = np.maximum(np.maximum(muot(*lung_, h + (lon - 0.5) * loang), ngoai * 0.92), muot(-1.0, -1.7, h) * 0.62)  # mặt trong chân nhạt màu nhưng không trắng
         than_ = np.clip(k * 1.3, 0, 1)
         mau_ = tron(mau(m["bung"]), mau(m["lung"]), k)
         q = P / to
@@ -197,7 +197,7 @@ def da_chung(L, d, tm, m, kieu="tron", loai="vay", vay_=0.05, to=1.0, chan_y=0.0
             v = muot(0.5, 0.6, fbm(q * [0.6, 0.45, 1.7] + 3, 3)) * muot(-0.1, 0.7, np.maximum(h, ngoai * 0.5)) * than_ * 0.75
         elif kieu == "dom":  # đốm sáng hoặc tối
             o = o_bao(q * 1.6)
-            v = (1 - muot(0.2, 0.32, o[:, 0] + 0.12 * (mn - 0.5))) * muot(-0.3, 0.2, h)
+            v = (1 - muot(0.2, 0.32, o[:, 0] + 0.12 * (mn - 0.5))) * muot(-0.6, -0.15, h)
         elif kieu == "hoa-mai":
             o = o_bao(q * [1.7, 1.7, 1.45])
             vo = np.exp(-(((o[:, 0] - 0.36) / 0.1) ** 2)) * muot(0.36, 0.5, fbm(q * 5 + 2, 2) + 0.06)

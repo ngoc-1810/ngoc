@@ -6,6 +6,7 @@
   };
   MIS.menu({
     ten: "dao-sinh-ton",
+    mang: () => Mang.co,
     muc: [
       { k: "batTu", ten: "Không mất máu" },
       { k: "no", ten: "Luôn no và đủ nước" },

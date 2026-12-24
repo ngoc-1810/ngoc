@@ -10,7 +10,7 @@ function choTha(L, xa) {
       h = caoDat(x, z),
       v = DH.vung(x, z, h);
     if (!L.vung.some((k) => vungCo[k].includes(v)) || h < (L.boi ? -1.2 : 0.3) || h > 60) continue;
-    if (tg.toi && Math.hypot(x - tg.toi.x, z - tg.toi.z) < xa) continue;
+    if (tg.con.some((b) => (b === tg.toi || b.xa !== undefined) && Math.hypot(x - b.x, z - b.z) < xa)) continue;
     return [x, z];
   }
   return null;
@@ -38,6 +38,7 @@ function thaHet() {
 }
 let choTha_ = 0;
 function buThem(dt) {
+  if (Mang.khach) return;
   if ((choTha_ += dt) < 6) return;
   choTha_ = 0;
   const dem = {};
@@ -76,7 +77,7 @@ function thay(a, b, xaThem = 1) {
   if (b.trongLa) r *= 0.6;
   return xa2(a, b) < r;
 }
-const conNon = (b) => b === tg.toi && b.tuoi < 75 && b.doi_ < 2; // đời đầu, hơn một phút đầu thú dữ chưa để ý
+const conNon = (b) => b.non || (b === tg.toi && b.tuoi < 75 && b.doi_ < 2); // đời đầu, hơn một phút đầu thú dữ chưa để ý
 const manh = (c) => Luat.suc(c) * (c.theo || c.may?.cha ? 1.25 : 1);
 const cungPhe = (a, b) => a.loai === b.loai || a.theo === b || b.theo === a || (a.theo && a.theo === b.theo);
 const datViec = (c, k, o) => {
@@ -403,9 +404,9 @@ function tachNhau() {
         dz = b.z - a.z,
         d = Math.hypot(dx, dz) || 0.01,
         R = (banKinh(a) + banKinh(b)) * 0.85;
-      if (d >= R) continue;
+      if (d >= R || (a.xa !== undefined && b.xa !== undefined)) continue;
       const q = ((R - d) / d) * 0.5,
-        w = b.cs.nang / (a.cs.nang + b.cs.nang);
+        w = a.xa !== undefined ? 0 : b.xa !== undefined ? 1 : b.cs.nang / (a.cs.nang + b.cs.nang); // không xê dịch con của máy khác
       a.x -= dx * q * w;
       a.z -= dz * q * w;
       b.x += dx * q * (1 - w);
