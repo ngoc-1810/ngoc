@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Phông tải song song, không chặn trang hiện ra -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="giao-dien/style.css">
+<link rel="stylesheet" href="giao-dien/style.css?v=2412-04">
 <script src="du-lieu/cau-hinh.js"></script>
 <script>
 // Chạy ngay khi thanh thông báo vừa có trong trang, để trang không bị đẩy xuống sau khi hiện.
@@ -52,8 +52,7 @@ function hienThongBao() {
     <a id="lien-he" class="button" target="_blank" rel="noopener" hidden>Liên hệ</a>
   </header>
   <div class="wrap mo-dau">
-    <p id="cau-gioi-thieu" class="ten-lon"></p>
-    <script>document.getElementById("cau-gioi-thieu").textContent = typeof WEB === "object" ? WEB.gioiThieu : ""</script>
+    <p hidden id="cau-gioi-thieu"></p>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20"/></svg>
       <input id="tim" type="search" placeholder="Tìm game, mẹo" aria-label="Tìm game, mẹo">
@@ -68,8 +67,8 @@ function hienThongBao() {
   </svg>
 </div>
 
+<section id="hom-nay" class="wrap" aria-labelledby="hn-ten" hidden></section>
 <div id="trang">
-  <section id="hom-nay" class="wrap" aria-labelledby="hn-ten" hidden></section>
   <nav aria-label="Các mục"><div id="menu" class="wrap"></div></nav>
   <div id="loc" class="wrap" role="group" aria-label="Lọc theo máy"></div>
   <main id="noi-dung" class="wrap"></main>
@@ -102,10 +101,10 @@ function hienThongBao() {
 </dialog>
 
 <script src="tro-choi/may-chu-phong.js"></script>
-<script src="giao-dien/app.js"></script>
-<script src="giao-dien/tai-khoan.js"></script>
-<script src="tro-choi/kho-do.js"></script>
-<script src="giao-dien/hom-nay.js"></script>
-<script src="giao-dien/web.js"></script>
+<script src="giao-dien/app.js?v=2412-04"></script>
+<script src="giao-dien/tai-khoan.js?v=2412-04"></script>
+<script src="tro-choi/kho-do.js?v=2412-04"></script>
+<script src="giao-dien/hom-nay.js?v=2412-04"></script>
+<script src="giao-dien/web.js?v=2412-04"></script>
 </body>
 </html>
