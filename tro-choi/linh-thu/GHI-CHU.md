@@ -56,6 +56,8 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 ## Bẫy đã gặp
 
+- Cảnh thật nằm ở `tro-choi/canh-that.js`, chung cho Linh Thú và Bắc Nam, chỉ chạy ở mức Trung và Cao. Nó tải ảnh trong `tro-choi/do-hoa`; tải hỏng thì trả `null` và cảnh tự về cây khối. Thêm loài cây hay loại đất thì sửa bảng `LOAI` và `NEN` trong đó. Thêm ảnh thì khai ở `data-them`.
+- Người ở mức Trung, Cao được kéo tỉ lệ trong `dang()` của `tro-choi/nhan-vat.js`. Đồ mặc vẫn dựng theo số đo cũ, đừng tự nhân tỉ lệ thêm lần nữa.
 - Thời tiết có sẵn (`troi` trong `danh`) chỉ dành cho trận ngoài đồng. Đấu với bạn, khổng lồ, nhà thi đấu, Tháp thì để trống, vì hai máy có thể đang ở hai vùng khác trời.
 - Lớp màu `#troi-mau` dùng chung cho ngoài đồng và trong trận: ai gọi `dat` sau cùng thì thắng. Trận xong phải gọi lại `troiNgoai.dat`, đã làm trong `xong`.
 - Đề Giải Thuê Thú sinh từ số ngày. Thêm loài, đổi chỉ số loài, đổi `sinh` là đề của ngày hôm đó đổi theo.

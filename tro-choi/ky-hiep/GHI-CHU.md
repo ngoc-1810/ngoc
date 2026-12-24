@@ -64,6 +64,8 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 ## Bẫy đã gặp
 
+- Cảnh thật nằm ở `tro-choi/canh-that.js`, chung cho Linh Thú và Bắc Nam, chỉ chạy ở mức Trung và Cao. Nó tải ảnh trong `tro-choi/do-hoa`; tải hỏng thì trả `null` và cảnh tự về cây khối. Thêm loài cây hay loại đất thì sửa bảng `LOAI` và `NEN` trong đó. Thêm ảnh thì khai ở `data-them`.
+- Người ở mức Trung, Cao được kéo tỉ lệ trong `dang()` của `tro-choi/nhan-vat.js`. Đồ mặc vẫn dựng theo số đo cũ, đừng tự nhân tỉ lệ thêm lần nữa.
 - Thêm tuyệt kỹ thì viết một hàm trùng mã chiêu trong `NHIP` của `tuyet-ky.js`; thiếu thì trận dùng hiệu ứng chung theo hệ. Vật trong màn diễn phải tạo qua `v.ve`, `v.dac`, hình tạo riêng thì bọc `v.rieng`, để `xoa` dọn được khi bỏ trận giữa chừng.
 - Thêm bộ đồ thì thêm dáng ở `DANG_BO` (`tran-ve.js`) và hoa văn ở `HOA` (`vat-pham.js`).
 - `canh-vat.js` biến ô đất trống thành vật cản sau khi `luoi` tính xong, nên test trong Node không thấy. Sửa nó thì mở từng vùng và gọi `tg.L.toi` để soát lối đi.

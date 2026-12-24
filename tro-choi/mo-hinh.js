@@ -64,6 +64,7 @@ window.MoHinh = (() => {
   }
   // Rải nhiều bản của một vật đứng yên bằng một lần vẽ. ds: [x, z, cỡ, xoay, y?]. mau: { tên vật liệu: màu }.
   async function rai(ten, ds, { cao = 1, mau = {}, bong = true, xuyen = false } = {}) {
+    const that = await CanhThat.thay(ten, ds, { cao, mau, bong }); if (that) return that;
     const k = await nap(ten), g = new T.Group(), m = new T.Matrix4(), q = new T.Quaternion(), truc = new T.Vector3(0, 1, 0), s0 = cao / k.cao;
     k.goc.updateMatrixWorld(true);
     k.goc.traverse((o) => {

@@ -8,6 +8,19 @@ window.KHCanh = (() => {
     cau = (r, sx = 1, sy = 1, sz = 1) => new T.SphereGeometry(r, 9, 7).scale(sx, sy, sz),
     pha = (r, y = 2) => new T.OctahedronGeometry(r).scale(1, y, 1),
     vong = (r, d, g = 6.3) => new T.TorusGeometry(r, d, 6, 16, g);
+  // Tán trúc: nhiều lá nhọn toả ra, thay cho khối tròn khi bật cảnh thật.
+  function tan(r, dep, n = 46) {
+    if (!CanhThat.bat) return cau(r, 1, dep, 1);
+    const p = [], v = (x, y, z) => p.push(x, y, z);
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.4, k = Math.sqrt((i + 0.5) / n), x = Math.cos(a) * r * k, z = Math.sin(a) * r * k, y = (1 - k * k) * r * dep * (i % 3 ? 1 : -0.6), h = a + Math.sin(i * 7) * 0.8, l = 0.26 + (i % 5) * 0.03, dx = Math.cos(h) * l, dz = Math.sin(h) * l, bx = -Math.sin(h) * 0.035, bz = Math.cos(h) * 0.035, g = [x + dx * 0.4, y + 0.02, z + dz * 0.4], t = [x + dx, y - 0.12, z + dz];
+      for (const m of [1, -1]) v(x, y, z), v(g[0] + bx * m, g[1], g[2] + bz * m), v(...t), v(x, y, z), v(...t), v(g[0] - bx * m, g[1], g[2] - bz * m);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(p, 3));
+    g.computeVertexNormals();
+    return g;
+  }
   const MON = {
     denda: (lua = 0xffb84a) => [
       [hop(0.5, 0.14, 0.5), 0x9c968a, [0, 0.07, 0]],
@@ -50,8 +63,8 @@ window.KHCanh = (() => {
         [0.08, -0.26, 2.6],
       ].flatMap(([x, z, h], i) => [
         [tru(0.055, 0.07, h), i & 1 ? 0x7fb84a : 0x5f9f3c, [x, h / 2, z], [z * 0.2, 0, -x * 0.25]],
-        [cau(0.4, 1, 0.45, 1), i & 1 ? 0x4f9a3a : 0x68b045, [x * 1.9, h * 0.94, z * 1.9]],
-        [cau(0.3, 1, 0.4, 1), 0x7cc455, [x * 1.6 + 0.18, h * 0.68, z * 1.6]],
+        [tan(0.55, 0.5), i & 1 ? 0x4f9a3a : 0x68b045, [x * 1.9, h * 0.94, z * 1.9]],
+        [tan(0.42, 0.5, 34), 0x7cc455, [x * 1.6 + 0.18, h * 0.68, z * 1.6]],
       ]),
     congdo: () => [
       ...[-0.75, 0.75].map((x) => [tru(0.09, 0.11, 2), 0xd9402e, [x, 1, 0]]),

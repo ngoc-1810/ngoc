@@ -806,5 +806,5 @@
     };
   }
 
-  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hatBay, vetDan, chupAnh, thoiTiet, hauKy, smooth };
+  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hatBay, vetDan, chupAnh, thoiTiet, hauKy, smooth, lay, diem, mang, hinhCay, hinhDa };
 });

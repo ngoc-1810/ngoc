@@ -48,10 +48,11 @@ window.CanhXa = (() => {
     };
   }
 
-  // Vật nào đứng giữa máy quay và nhân vật thì khoét một lỗ mờ quanh nhân vật. che.value = (x, y điểm ảnh, độ sâu, bán kính); bán kính 0 là tắt.
+  // Vật nào đứng giữa máy quay và nhân vật thì khoét một lỗ mờ quanh nhân vật. che.value = (x, y điểm ảnh, nhân vật cách máy bao xa theo mặt đất, bán kính); bán kính 0 là tắt.
+  // So khoảng cách theo mặt đất: mái nhà cao đứng sau lưng nhân vật thì gần máy hơn thật, nhưng không che ai cả.
   const che = { value: new T.Vector4() };
   function xuyen(m) {
-    m.onBeforeCompile = (s) => { s.uniforms.che = che; s.fragmentShader = "uniform vec4 che;\n" + s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n float hatMo = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (che.w > 0. && hatMo > (vViewPosition.z - 1.8) / 2.6) discard;\n if (che.w > 0. && vViewPosition.z < che.z - .9) { float xa = distance(gl_FragCoord.xy, che.xy) / che.w; if (xa < 1. && hatMo > smoothstep(.5, 1., xa) - .02) discard; }"); };
+    m.onBeforeCompile = (s) => { s.uniforms.che = che; s.fragmentShader = "uniform vec4 che;\n" + s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n float hatMo = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (che.w > 0. && hatMo > (vViewPosition.z - 1.8) / 2.6) discard;\n vec3 truc = mat3(viewMatrix) * vec3(0., 1., 0.), nhin = normalize(vec3(0., 0., -1.) + truc * truc.z); if (che.w > 0. && dot(-vViewPosition, nhin) < che.z - .35) { float xa = distance(gl_FragCoord.xy, che.xy) / che.w; if (xa < 1. && hatMo > smoothstep(.5, 1., xa) - .02) discard; }"); };
     return m;
   }
   return { tao, xuyen, che, gio, VUNG };
