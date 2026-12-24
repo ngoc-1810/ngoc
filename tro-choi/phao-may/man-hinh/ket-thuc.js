@@ -29,7 +29,8 @@ function ketThuc() {
     }
     luu();
   }
-  const ds = s.ng
+  const hangMoi = cauHinh?.hang && !khach && !hoa ? ghiHang(thang) : "",
+    ds = s.ng
       .filter((o) => !o.quai || o.diem)
       .sort((a, b) => b.diem - a.diem)
       .slice(0, 8),
@@ -49,7 +50,7 @@ function ketThuc() {
             ? "Thắng rồi!"
             : "Thua mất rồi",
     (h) => {
-      h.innerHTML = `${phieu ? `<p class="sao-to">${[1, 2, 3].map((i) => `<i class="${i <= sao ? "co" : ""}">★</i>`).join("")}</p>` : ""}<ol class="diem">${ds.map((o) => `<li class="${o === minh ? "toi" : ""} p${o.phe}"><b>${an(o.ten)}</b><span>${o.diem.toLocaleString("vi")} sát thương</span></li>`).join("")}</ol><div class="hang"></div>`;
+      h.innerHTML = `${hangMoi}${phieu ? `<p class="sao-to">${[1, 2, 3].map((i) => `<i class="${i <= sao ? "co" : ""}">★</i>`).join("")}</p>` : ""}<ol class="diem">${ds.map((o) => `<li class="${o === minh ? "toi" : ""} p${o.phe}"><b>${an(o.ten)}</b><span>${o.diem.toLocaleString("vi")} sát thương</span></li>`).join("")}</ol><div class="hang"></div>`;
       const hg = h.querySelector(".hang");
       const nut = (t, f, lop = "phu") => {
         const b = document.createElement("button");
@@ -71,8 +72,13 @@ function ketThuc() {
             "chinh",
           );
         nut(
-          "Chơi lại",
-          () => (phong.net ? batPhong() : batDau({ ...cauHinh, ds: cauHinh.ds.map((d) => (d.chu === "toi" ? toiMoi() : d)) })),
+          hangMoi ? "Trận hạng tiếp" : "Chơi lại",
+          () =>
+            cauHinh?.hang && !phong.net
+              ? dauHang()
+              : phong.net
+                ? batPhong()
+                : batDau({ ...cauHinh, ds: cauHinh.ds.map((d) => (d.chu === "toi" ? toiMoi() : d)) }),
           phieu && thang && s.chang < D.CHANG.length - 1 ? "phu" : "chinh",
         );
       }

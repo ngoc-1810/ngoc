@@ -366,3 +366,43 @@ test("cột trời: lốc hất đạn lên, nắng làm đau gấp rưỡi, sé
     }
   }
 });
+test("thú cưỡi, thời trang: đủ hình, công dụng cộng dồn, món lạ thì bỏ", () => {
+  for (const k of Object.keys(D.MAC.cuoi)) assert.ok(fs.existsSync(path.join(__dirname, `../linh-thu/anh/${k}.webp`)), k);
+  const ve = fs.readFileSync(path.join(__dirname, "ve.js"), "utf8");
+  for (const l of ["canh", "kinh", "dau"])
+    for (const k of Object.keys(D.MAC[l])) assert.ok(ve.includes(`    ${k}(g) {`), `${l} ${k} chưa có hình`);
+  const mac = { cuoi: "huouthan", canh: "thien", kinh: "tim", dau: "vang" },
+    { s } = van({ ds: [nguoi(0, "tao", { mac }), nguoi(1, "tao", { mac: { cuoi: "__proto__", canh: 5, dau: "constructor" } })] });
+  assert.equal(s.ng[0].max, Math.round(1000 * 1.08 * 1.05 * 1.04 * 1.04));
+  assert.deepEqual([s.ng[1].max, s.ng[1].mac], [1000, { cuoi: "", canh: "", kinh: "", dau: "" }]);
+  assert.ok(PM.quangDi({ mac: { cuoi: "toclong", dau: "tho" } }) > 300);
+});
+test("mặc đủ bộ thì mạnh hơn người không mặc, nhưng vẫn thua được", () => {
+  const rn = PM.rung(9),
+    K = Object.keys(D.MAC),
+    bo = () => Object.fromEntries(K.map((k) => [k, Object.keys(D.MAC[k])[Math.floor(rn() * Object.keys(D.MAC[k]).length)]]));
+  let thang = 0;
+  const N = 40;
+  for (let i = 0; i < N; i++) {
+    const p = i % 2,
+      { s, dat } = PM.vanMoi({
+        map: "doi",
+        hat: 50 + i,
+        ds: [0, 1].map((x) => nguoi(x, "tao", { may: "kho", mac: x === p ? bo() : null })),
+      });
+    for (let k = 0; k < 200 && s.win === null; k++) di(s, dat, PM.mayNghi(s, dat, rn));
+    thang += s.win === p;
+  }
+  if (process.env.IN) console.log("đủ bộ thắng", thang, "/", N);
+  assert.ok(thang >= N * 0.45 && thang <= N * 0.85, `${thang}/${N}`);
+});
+test("đấu hạng: bốn sao lên bậc, bậc Đồng không mất sao, thắng liền ba trận được hai sao", () => {
+  let h = { d: 0, chuoi: 0, cao: 0 };
+  h = D.xongHang(h, false);
+  assert.deepEqual(h, { d: 0, chuoi: 0, cao: 0 });
+  for (let i = 0; i < 3; i++) h = D.xongHang(h, true);
+  assert.deepEqual([h, D.bacCua(h.d).ten], [{ d: 4, chuoi: 3, cao: 4 }, "Bạc"]);
+  h = D.xongHang(h, false);
+  assert.deepEqual([h.d, h.chuoi, h.cao, D.bacCua(h.d).ten], [3, 0, 4, "Đồng"]);
+  assert.deepEqual([D.bacCua(100).ten, D.bacCua(100).sao], ["Thách Đấu", 76]);
+});

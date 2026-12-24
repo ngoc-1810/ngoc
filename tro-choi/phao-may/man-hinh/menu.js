@@ -74,6 +74,24 @@ function moTrangBi(dang = "sung") {
           }
         };
       }
+      if (the === "cuoi" || the === "mac") {
+        h.innerHTML = `<div class="thu-do"></div><p class="ghi-chu">${the === "cuoi" ? "Cưỡi thú ra trận, mỗi con giúp một kiểu." : "Mặc một món mỗi loại, công dụng cộng dồn."} Món nào cũng miễn phí. Bấm món đang mặc để cởi ra.</p>`;
+        h.firstChild.append(PMVe.hinhNguoi(hs.nv, hs.mac, 120));
+        for (const l of the === "cuoi" ? ["cuoi"] : ["canh", "kinh", "dau"]) {
+          if (the === "mac") h.insertAdjacentHTML("beforeend", `<h3>${D.TEN_MAC[l]}</h3>`);
+          const d = document.createElement("div");
+          d.className = "luoi rong";
+          for (const [k, x] of Object.entries(D.MAC[l])) d.append(o(l, k, x.ten, x.mo, hs.mac[l] === k));
+          d.onclick = (e) => {
+            const k = e.target.closest(".o")?.dataset.k;
+            if (!k) return;
+            hs.mac[l] = hs.mac[l] === k ? "" : k;
+            if (trong) bao("Đồ mới dùng từ ván sau");
+            xong();
+          };
+          h.append(d);
+        }
+      }
       if (the === "ky" || the === "dc") {
         const la = the === "ky",
           kho = la ? D.KY : D.DO,
@@ -108,6 +126,8 @@ function moTrangBi(dang = "sung") {
             ["dc", "Đạo cụ"],
             ["nv", "Nhân vật"],
             ["ban", "Thú"],
+            ["cuoi", "Thú cưỡi"],
+            ["mac", "Thời trang"],
           ]
         : [
             ["nv", "Nhân vật"],
@@ -115,6 +135,8 @@ function moTrangBi(dang = "sung") {
             ["ky", "Kỹ năng"],
             ["dc", "Đạo cụ"],
             ["ban", "Thú"],
+            ["cuoi", "Thú cưỡi"],
+            ["mac", "Thời trang"],
           ],
       dang,
     },
@@ -271,7 +293,7 @@ function moCaiDat() {
 }
 $("nut-cach").onclick = () =>
   bang("Cách chơi", (h) => {
-    h.innerHTML = `<ol class="cach"><li><b>Bắn.</b> Đặt ngón tay lên nhân vật, kéo ngược hướng muốn bắn như kéo ná, thả ra là bắn. Kéo càng dài đạn bay càng xa. Muốn thôi thì kéo về chỗ cũ rồi thả.</li><li><b>Xem gió.</b> Mũi tên giữa màn hình cho biết gió đẩy đạn về bên nào, số càng lớn đẩy càng mạnh.</li><li><b>Bàn phím.</b> ↑ ↓ ngắm, giữ phím cách lấy lực, ← → đi, 1–9, 0 và - chọn ô, Q bật POW, E đổi súng, P bỏ lượt.</li><li><b>Thanh hành động.</b> Mỗi người một thanh ở góc trái. Ai đầy trước thì tới lượt. Mỗi lượt làm một việc: bắn, dùng đạo cụ, bay hoặc bỏ lượt. Việc nào tốn nhiều điểm thì lâu tới lượt sau, nên đòn nhẹ có khi đánh được hai lần liền.</li><li><b>Kỹ năng.</b> Súng nào cũng có Liên tục và Lan toả, cộng ba kỹ năng bạn chọn và một kỹ năng của thú. Dùng xong phải chờ mới dùng lại được.</li><li><b>Đạo cụ.</b> Mang ba món vào trận. Bấm một lần để xem, bấm lần nữa để dùng.</li><li><b>Hiệu ứng.</b> Câm lặng: chỉ bắn thường được. Trói: không đi, không bay. Mù: chỉ thấy quanh mình. Vỡ giáp: nhận thêm 30% sát thương. Tàng hình: địch không thấy bạn.</li><li><b>Đi.</b> Hai nút mũi tên, mỗi lượt đi được một quãng ngắn.</li><li><b>POW.</b> Nộ tăng khi bắn trúng, khi bị đau và mỗi lượt. Đầy 100% thì bật POW để tung tuyệt chiêu.</li><li><b>Đào hố.</b> Bắn thủng đất dưới chân, đối thủ rơi khỏi bản đồ là thua ngay. Trong Phiêu lưu, bạn rơi thì mây đưa lên và mất 1/4 máu.</li><li><b>Cột trời.</b> Thỉnh thoảng giữa bản đồ có một cột đứng ba lượt. Lốc xoáy hất đạn lên cao, bay xa hơn. Cột nắng làm đạn bay qua đau gấp rưỡi. Nổ trong cột sét thì sét đánh thêm kẻ đứng gần. Vệt ngắm và máy đều tính theo cột.</li><li><b>Thùng tiếp tế.</b> Cứ 4 lượt có một thùng rơi xuống. Đi chạm vào hoặc bắn trúng để hồi 300 máu, đầy nộ, có khiên, hay phát sau đau gấp rưỡi.</li></ol><div class="hang"><button class="phu" type="button">Tập chơi từng bước ở trận sau</button></div>`;
+    h.innerHTML = `<ol class="cach"><li><b>Bắn.</b> Đặt ngón tay lên nhân vật, kéo ngược hướng muốn bắn như kéo ná, thả ra là bắn. Kéo càng dài đạn bay càng xa. Muốn thôi thì kéo về chỗ cũ rồi thả.</li><li><b>Xem gió.</b> Mũi tên giữa màn hình cho biết gió đẩy đạn về bên nào, số càng lớn đẩy càng mạnh.</li><li><b>Bàn phím.</b> ↑ ↓ ngắm, giữ phím cách lấy lực, ← → đi, 1–9, 0 và - chọn ô, Q bật POW, E đổi súng, P bỏ lượt.</li><li><b>Thanh hành động.</b> Mỗi người một thanh ở góc trái. Ai đầy trước thì tới lượt. Mỗi lượt làm một việc: bắn, dùng đạo cụ, bay hoặc bỏ lượt. Việc nào tốn nhiều điểm thì lâu tới lượt sau, nên đòn nhẹ có khi đánh được hai lần liền.</li><li><b>Kỹ năng.</b> Súng nào cũng có Liên tục và Lan toả, cộng ba kỹ năng bạn chọn và một kỹ năng của thú. Dùng xong phải chờ mới dùng lại được.</li><li><b>Đạo cụ.</b> Mang ba món vào trận. Bấm một lần để xem, bấm lần nữa để dùng.</li><li><b>Hiệu ứng.</b> Câm lặng: chỉ bắn thường được. Trói: không đi, không bay. Mù: chỉ thấy quanh mình. Vỡ giáp: nhận thêm 30% sát thương. Tàng hình: địch không thấy bạn.</li><li><b>Đi.</b> Hai nút mũi tên, mỗi lượt đi được một quãng ngắn.</li><li><b>POW.</b> Nộ tăng khi bắn trúng, khi bị đau và mỗi lượt. Đầy 100% thì bật POW để tung tuyệt chiêu.</li><li><b>Đào hố.</b> Bắn thủng đất dưới chân, đối thủ rơi khỏi bản đồ là thua ngay. Trong Phiêu lưu, bạn rơi thì mây đưa lên và mất 1/4 máu.</li><li><b>Cột trời.</b> Thỉnh thoảng giữa bản đồ có một cột đứng ba lượt. Lốc xoáy hất đạn lên cao, bay xa hơn. Cột nắng làm đạn bay qua đau gấp rưỡi. Nổ trong cột sét thì sét đánh thêm kẻ đứng gần. Vệt ngắm và máy đều tính theo cột.</li><li><b>Thú cưỡi, thời trang.</b> Mở Trang bị để chọn thú cưỡi, cánh, kính và đồ đội đầu. Mỗi món thêm một chút sức, công dụng cộng dồn.</li><li><b>Đấu hạng.</b> Thắng thì thêm sao, đủ bốn sao lên bậc. Bậc càng cao máy càng giỏi. Bậc chỉ để khoe, không khoá món đồ nào.</li><li><b>Thùng tiếp tế.</b> Cứ 4 lượt có một thùng rơi xuống. Đi chạm vào hoặc bắn trúng để hồi 300 máu, đầy nộ, có khiên, hay phát sau đau gấp rưỡi.</li></ol><div class="hang"><button class="phu" type="button">Tập chơi từng bước ở trận sau</button></div>`;
     h.querySelector("button").onclick = () => {
       tapLai();
       dongBang();
@@ -280,7 +302,7 @@ $("nut-cach").onclick = () =>
   });
 function veToi() {
   const b = $("toi");
-  b.replaceChildren(PMVe.oHinh("nv", hs.nv, 78), PMVe.oHinh("dan", hs.vk, 46), PMVe.oHinh("ban", hs.ban, 46));
+  b.replaceChildren(PMVe.hinhNguoi(hs.nv, hs.mac, 78), PMVe.oHinh("dan", hs.vk, 46), PMVe.oHinh("ban", hs.ban, 46));
   b.insertAdjacentHTML("beforeend", `<span><b>${an(D.SUNG[hs.vk].ten)}</b>${an(D.BAN[hs.ban].ten)}<em>Bấm để đổi trang bị</em></span>`);
 }
 $("toi").onclick = () => moTrangBi("nv");

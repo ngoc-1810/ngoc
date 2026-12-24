@@ -588,6 +588,8 @@ body {
 #dau .doi-nut .chinh {
   flex: 1;
   width: 0;
+  padding-inline: 4px;
+  white-space: nowrap;
 }
 #dau .tim {
   background: linear-gradient(180deg, #d9a6ff, #9a5bf0);
@@ -596,6 +598,71 @@ body {
 #dau .xanh {
   background: linear-gradient(180deg, #6fe0ff, #2f8ff0);
   color: #06234f;
+}
+.doi-nut .do {
+  background: linear-gradient(180deg, #ff8a7a, #e0304a);
+  color: #fff;
+}
+.thu-do {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #bfe8ff, #eafff0);
+}
+.thu-do canvas {
+  width: 150px;
+  height: 150px;
+}
+#nv-bang h3 {
+  margin: 12px 0 6px;
+  font-size: 0.9rem;
+}
+.hang-the {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.hang-the svg {
+  width: 62px;
+  height: 62px;
+  color: var(--h);
+}
+.hang-the b {
+  display: block;
+  font: 700 1.7rem/1.1 var(--tieu);
+}
+.hang-the .sao {
+  font-size: 1.4rem;
+}
+.hang-chu {
+  margin: 0 0 6px;
+  text-align: center;
+  font-weight: 700;
+}
+.hang-bac {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.hang-bac li {
+  padding: 4px 10px;
+  border: 2px solid var(--h);
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.55;
+}
+.hang-bac .qua {
+  opacity: 1;
+}
+.hang-bac .dang {
+  background: var(--muc);
+  color: #fff;
+  opacity: 1;
 }
 .nhom {
   margin: 4px 0 10px;

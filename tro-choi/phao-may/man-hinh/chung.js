@@ -28,6 +28,13 @@ const baO = (ds, kho, mac) => {
 };
 hs.kn = baO(cu.kn, D.KY_CHON, D.KY_MAC);
 hs.dc = baO(cu.dc, Object.keys(D.DO), D.DO_MAC);
+hs.mac = cu.mac ? D.macChuan(cu.mac) : { ...D.MAC_DAU };
+hs.hang = {
+  d: Math.max(0, cu.hang?.d | 0),
+  chuoi: Math.max(0, cu.hang?.chuoi | 0),
+  cao: Math.max(0, cu.hang?.cao | 0),
+  so: [1, 2, 3].includes(cu.hang?.so) ? cu.hang.so : 1,
+};
 hs.muc = [0, 1, 2].includes(cu.muc) ? cu.muc : 1;
 const luu = () => NhapVai.ghi(KHOA, hs),
   ngau = (a) => a[Math.floor(Math.random() * a.length)],

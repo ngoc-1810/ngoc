@@ -21,6 +21,7 @@ const phong = NhapVai.phong({
         nv: hs.nv,
         vk: hs.vk,
         ban: hs.ban,
+        mac: hs.mac,
         kn: hs.kn,
         dc: hs.dc,
         phe: pheToi,
@@ -130,6 +131,7 @@ const hopLe = (x) =>
       (!o_.quai || Object.hasOwn(D.QUAI, o_.quai)) &&
       (!o_.nv || D.NHAN_VAT.includes(o_.nv)) &&
       (!o_.ban || Object.hasOwn(D.BAN, o_.ban)) &&
+      Object.keys(D.MAC).every((k) => !o_.mac?.[k] || Object.hasOwn(D.MAC[k], o_.mac[k])) &&
       o_.nguoi &&
       Array.isArray(o_.kn) &&
       o_.kn.every((k) => D.KY_CHON.includes(k)) &&
@@ -174,6 +176,7 @@ function batPhong(doi = {}) {
       nv: D.NHAN_VAT.includes(x.nv) ? x.nv : D.NHAN_VAT[1],
       vk: x.vk,
       ban: x.ban,
+      mac: x.mac,
       kn: x.kn,
       dc: x.dc,
       phe: x.phe ? 1 : 0,

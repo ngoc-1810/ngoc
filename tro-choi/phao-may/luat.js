@@ -172,11 +172,13 @@
   }
   const baO = (ds, kho, mac) =>
     [...new Set([...(Array.isArray(ds) ? ds : []).slice(0, 3).filter((k) => kho.includes(k)), ...mac])].slice(0, 3); // đúng ba món hợp lệ, thiếu thì lấy món mặc định
+  // Hệ số nhân của một người: thú đồng hành, thú cưỡi và thời trang nhân với nhau.
+  const noi = (o, k) => Object.keys(D.MAC).reduce((a, l) => a * (D.MAC[l][o.mac?.[l]]?.[k] || 1), D.BAN[o.ban]?.[k] || 1);
   function them(s, dat, d, x) {
     const q = d.quai ? D.QUAI[d.quai] : null,
-      b = D.BAN[d.ban] || {},
       R = q?.R || 24,
-      mau = Math.round(q ? q.mau * (s.kho || 1) : MAU * (b.mau || 1));
+      mac = D.macChuan(q ? null : d.mac),
+      mau = Math.round(q ? q.mau * (s.kho || 1) : MAU * noi({ ban: d.ban, mac }, "mau"));
     for (let i = 0; i < 60 && matDat(dat, x) < 0; i++) x = kep(x + (i & 1 ? i : -i) * 12, 30, W - 30); // gặp khoảng trống thì dò sang bên
     const y = q?.bay ? 190 + ((s.k * 53) % 140) : matDat(dat, x);
     const o = {
@@ -187,6 +189,7 @@
       quai: d.quai || "",
       vk: Object.hasOwn(D.SUNG, d.vk) ? d.vk : q?.vk || "tao",
       ban: Object.hasOwn(D.BAN, d.ban) ? d.ban : "",
+      mac,
       may: d.may || (q ? "vua" : ""),
       chu: d.chu ?? null,
       x,
@@ -290,7 +293,7 @@
     s.gio = s.lang > 0 ? 0 : Math.round((rn() * 2 - 1) * 50) / 10;
   }
   const nguoiDi = (s) => s.ng.find((o) => o.id === s.luot);
-  const quangDi = (o) => 130 * (D.BAN[o.ban]?.di || 1); // quãng được đi bộ mỗi lượt
+  const quangDi = (o) => 130 * noi(o, "di"); // quãng được đi bộ mỗi lượt
   // ---------- Kỹ năng, đạo cụ ----------
   // k: một ô bắn (thuong, lien, toa, ba ô chọn, "thu" là kỹ năng của bạn đồng hành), một đạo cụ, "bay" hoặc "pow".
   const ky = (o, k) =>
@@ -315,10 +318,10 @@
           : !!ky(o, k) && !(o.nguoi[k] > 0) && !(k === "bay" && o.troi > 0);
   // Trả điểm hành động: dồn số chờ và thêm nộ theo số điểm đã bỏ ra.
   function tra(o, gia, k) {
-    o.cho += gia * DIEM * (D.BAN[o.ban]?.nhanh || 1) * (D.QUAI[o.quai]?.trum ? 0.72 : 1);
-    o.no = Math.min(100, o.no + gia * 4 * (D.BAN[o.ban]?.no || 1));
+    o.cho += gia * DIEM * noi(o, "nhanh") * (D.QUAI[o.quai]?.trum ? 0.72 : 1);
+    o.no = Math.min(100, o.no + gia * 4 * noi(o, "no"));
     const c = k && ky(o, k)?.cho;
-    if (c) o.nguoi[k] = c * DIEM * (D.BAN[o.ban]?.hoiKy || 1);
+    if (c) o.nguoi[k] = c * DIEM * noi(o, "hoiKy");
   }
 
   // Ai có số chờ nhỏ nhất thì tới lượt. Trả về các việc đầu lượt (hồi máu, cháy, độc).
@@ -390,12 +393,12 @@
       o.khien = 0;
       loai = loai || "khien";
     }
-    v = Math.max(1, Math.round(v * (D.BAN[o.ban]?.giap || 1)));
+    v = Math.max(1, Math.round(v * noi(o, "giap")));
     const that = Math.min(v, o.hp);
     o.hp -= that;
-    o.no = Math.min(100, o.no + (v / o.max) * 90 * (D.BAN[o.ban]?.no || 1));
+    o.no = Math.min(100, o.no + (v / o.max) * 90 * noi(o, "no"));
     if (tu && tu.phe !== o.phe) {
-      tu.no = Math.min(100, tu.no + (v / MAU) * 55 * (D.BAN[tu.ban]?.no || 1));
+      tu.no = Math.min(100, tu.no + (v / MAU) * 55 * noi(tu, "no"));
       tu.diem += that;
     }
     kb.push({ t, k: "mau", i: o.id, v, hp: o.hp, l: loai });
@@ -614,7 +617,7 @@
     }
     const luot = (!pow && K.lien) || 1,
       toa = (!pow && K.toa) || 1,
-      he = (pow ? 1 : K.he || 1) * (D.BAN[o.ban]?.st || 1) * (q ? q.st * s.nhe : 1) * (o.manh ? 1.5 : 1);
+      he = (pow ? 1 : K.he || 1) * noi(o, "st") * (q ? q.st * s.nhe : 1) * (o.manh ? 1.5 : 1);
     if (!bay) o.manh = 0;
     let t0 = 0;
     if (kn !== "thuong" && !pow) {

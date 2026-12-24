@@ -30,6 +30,179 @@ window.PMVe = (() => {
   };
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
+  // ---------- Thú cưỡi, thời trang ----------
+  // Đầu nằm đâu trong 11 khung hình: [x, y, độ nghiêng], tính theo khung 300 x 300. Mọi nhân vật chung một bộ xương nên dùng chung bảng này.
+  const DAU = [
+    [152, 97, 0],
+    [153, 97, 0],
+    [152, 95, 0],
+    [152, 97, 0],
+    [152, 95, 0],
+    [152, 97, 0],
+    [138, 98, -0.08],
+    [115, 113, -0.55],
+    [141, 81, -0.12],
+    [145, 78, -0.02],
+    [110, 234, -1.57],
+  ];
+  // Từ giữa đầu lên tới đỉnh tóc hay mũ sẵn có của nhân vật; mũ nhọn của phù thuỷ thì đội ngang thân mũ.
+  const DINH = {
+    mini_female_a: 47,
+    mini_female_b: 62,
+    mini_female_c: 47,
+    mini_female_d: 56,
+    mini_female_e: 47,
+    mini_female_f: 62,
+    mini_male_a: 62,
+    mini_male_b: 41,
+    mini_male_c: 56,
+    mini_male_d: 56,
+    mini_male_e: 62,
+    mini_male_f: 48,
+  };
+  const hinh = (g, d, to, vien = "#3a2a4a", day = 3) => {
+    const p = new Path2D(d);
+    if (to) {
+      g.fillStyle = to;
+      g.fill(p);
+    }
+    if (vien) {
+      g.strokeStyle = vien;
+      g.lineWidth = day;
+      g.stroke(p);
+    }
+  };
+  // Một bên cánh, gốc ở (0, 0), xoè sang trái.
+  const CANH = {
+    thien(g) {
+      const d = "M4 6C-14-34-44-58-84-60C-78-50-80-44-88-40C-76-34-76-28-82-20C-68-18-66-12-70-2C-52-4-50 4-52 12C-34 6-14 12 4 6Z";
+      hinh(g, d, "#ffffff", "#8fb4dc");
+      hinh(g, "M-10-6C-26-22-46-34-68-40M-12 2C-28-8-46-14-62-14", "", "#c3d9f0", 4);
+    },
+    doi(g) {
+      hinh(g, "M4 6C-8-34-34-60-78-64L-92-22C-78-28-68-24-64-8C-54-16-44-12-40 4C-28-4-14 0 4 6Z", "#4a2a6e", "#1f1033");
+      hinh(g, "M0 2C-14-30-40-54-78-64M-6-8L-64-8M-3-2L-40 4", "", "#8a5cc0", 3);
+    },
+    buom(g) {
+      hinh(g, "M2 2C-20-60-78-70-84-40C-88-14-40 0 2 2Z", "#ff8fd0", "#a03c86");
+      hinh(g, "M2 2C-30 0-62 12-54 34C-44 50-10 34 2 2Z", "#8fd8ff", "#3c7ca0");
+      hinh(g, "M-62-46a9 9 0 1 0 .1 0ZM-42 16a6 6 0 1 0 .1 0Z", "#fff3a8", "");
+    },
+    lua(g) {
+      hinh(
+        g,
+        "M4 6C-8-40-46-66-92-70C-82-60-76-54-76-48L-96-38C-80-34-70-28-66-22L-84-8C-64-10-52-6-48 2L-58 20C-36 8-14 14 4 6Z",
+        "#ff6a2a",
+        "#a02a10",
+      );
+      hinh(g, "M2 4C-8-26-34-46-64-52C-54-36-46-24-36-14C-26-4-12 4 2 4Z", "#ffd23f", "");
+    },
+    bang(g) {
+      for (const [d, m] of [
+        ["M2 4L-34-66L-52-58Z", "#dff6ff"],
+        ["M2 4L-74-50L-82-30Z", "#a8e4ff"],
+        ["M2 4L-84-14L-78 6Z", "#7fcdf5"],
+        ["M2 4L-60 22L-46 32Z", "#a8e4ff"],
+      ])
+        hinh(g, d, m, "#3f8fc0");
+    },
+  };
+  // Kính: gốc ở giữa đầu, hai mắt ở (8, 4) và (33, 3).
+  const KINH = {
+    ram(g) {
+      hinh(g, "M-38-2L-4-3M-5-5H19V6C19 15-3 15-5 6ZM23-5H43V5C43 13 24 14 23 5ZM19-2H23", "#1d1b2e", "#0b0a14");
+      hinh(g, "M0 0L7 0M27 0L33 0", "", "#8fa8ff", 3);
+    },
+    tim(g) {
+      hinh(g, "M-38-2L-4-1", "", "#c2255c", 4);
+      const t = "M8 15C-14 2-6-12 8-3C22-12 28 2 8 15Z";
+      hinh(g, t, "#ff5c8a", "#c2255c");
+      g.save();
+      g.translate(26, 0);
+      g.scale(0.9, 1);
+      hinh(g, t, "#ff5c8a", "#c2255c");
+      g.restore();
+    },
+    motmat(g) {
+      hinh(g, "M-41 4L24-9M38-2L43-8", "", "#241a18", 4);
+      hinh(g, "M22-8H42C43 6 38 14 31 14C24 14 21 4 22-8Z", "#2b2020", "#120c0c");
+    },
+    bay(g) {
+      hinh(g, "M-42-8L-6-10M-42 2L-6 6", "", "#7a4a24", 5);
+      hinh(g, "M8-11a13 13 0 1 0 .1 0ZM34-9a11 11 0 1 0 .1 0Z", "#9fe6ff", "#c98a2c", 5);
+      hinh(g, "M2-3L8-7M29-2L34-6", "", "#ffffff", 3);
+    },
+    cao(g) {
+      hinh(g, "M-12-6L-20-32L0-18C12-22 26-22 34-16L46-30L45-2C44 10 36 18 24 20C8 20-8 12-12-6Z", "#ffffff", "#b03a2a");
+      hinh(g, "M-15-24L-4-14L-10-8ZM42-22L34-12L42-6ZM2 0C8-4 13-3 16 3ZM26 3C30-3 35-3 40 0ZM18 12H26L22 17Z", "#e0452f", "");
+    },
+  };
+  // Đồ đội đầu: gốc ở đỉnh đầu.
+  const DOI = {
+    vuong(g) {
+      hinh(g, "M-27 8L-31-22L-14-8L0-30L14-8L31-22L27 8Z", "#ffd23f", "#a8641a");
+      hinh(g, "M0-6a5 5 0 1 0 .1 0ZM-17-2a4 4 0 1 0 .1 0ZM17-2a4 4 0 1 0 .1 0Z", "#ff4d5e", "");
+    },
+    vang(g) {
+      hinh(g, "M-32-18A32 9 0 1 0 32-18A32 9 0 1 0-32-18Z", "", "#fff6c2", 11);
+      hinh(g, "M-32-18A32 9 0 1 0 32-18A32 9 0 1 0-32-18Z", "", "#ffc93a", 5);
+    },
+    tho(g) {
+      hinh(g, "M-22 10C-40-30-34-62-22-60C-8-58-6-24-6 6ZM6 6C8-26 18-58 30-54C40-48 34-16 22 10Z", "#ffffff", "#a08aa8");
+      hinh(g, "M-19 0C-29-26-27-48-22-48C-14-46-13-22-12 0ZM12 0C14-24 22-46 27-44C31-38 26-16 19 0Z", "#ffb3cf", "");
+    },
+    no(g) {
+      hinh(g, "M-12 2C-24-22-50-26-48-4C-48 18-26 20-12 6C-2 20 22 20 22-2C22-24 0-20-12 2Z", "#ff6fae", "#b02a6a");
+      hinh(g, "M-13-5a9 9 0 1 0 .1 0Z", "#ff9ccb", "#b02a6a");
+    },
+    sung(g) {
+      hinh(g, "M-34 16C-52-2-50-28-34-38C-36-20-28-6-14 4ZM14 4C28-6 36-20 34-38C50-28 52-2 34 16Z", "#d8323f", "#5c0f1c");
+    },
+    noel(g) {
+      hinh(g, "M-38 14C-34-24-10-42 16-38C36-34 46-14 50 4C36-8 34-8 38 14Z", "#e0302f", "#7c1016");
+      hinh(g, "M-46 10C-46 2 46 2 46 10C48 22 44 24 40 24H-40C-46 24-48 20-46 10ZM50 0a10 10 0 1 0 .1 0Z", "#ffffff", "#a8b8c8");
+    },
+  };
+  // Vẽ một người quay sang phải, chân ở (0, 0). c: cạnh khung hình; f: khung thứ mấy; tg: giờ để vẫy cánh.
+  function veNguoi(g, a, nv, mac, f, c, tg, di) {
+    const s = a.naturalHeight,
+      k = c / 300,
+      [x, y, q] = DAU[f],
+      thuC = D.MAC.cuoi[mac?.cuoi],
+      m = thuC && lay(mac.cuoi, thu),
+      nhip = thuC ? Math.abs(Math.sin(tg * (di ? 0.22 : 0.05))) * (di ? 4 : 1.2) : 0,
+      px = c / 115.4; // một điểm ảnh của bản đồ
+    g.save();
+    if (thuC) g.translate(0, -(thuC.ngoi + nhip) * px);
+    g.save();
+    g.scale(k, k);
+    g.translate(-150, -276.9);
+    if (CANH[mac?.canh] && f < 10) {
+      const v = 1 + Math.sin(tg * 0.09) * 0.14;
+      g.save();
+      g.translate(x - 18, y + 68);
+      g.save();
+      g.translate(26, 0);
+      g.scale(-0.72, v * 0.95);
+      CANH[mac.canh](g);
+      g.restore();
+      g.scale(v, 1);
+      CANH[mac.canh](g);
+      g.restore();
+    }
+    g.drawImage(a, f * s, 0, s, s, 0, 0, 300, 300);
+    g.translate(x, y);
+    g.rotate(q);
+    if (f < 10) KINH[mac?.kinh]?.(g);
+    g.translate(0, 4 - (DINH[nv] || 47));
+    DOI[mac?.dau]?.(g);
+    g.restore();
+    g.restore();
+    if (m && xong(m)) {
+      const r = 82 * px;
+      g.drawImage(m, -r * 0.55, -r * thuC.day - nhip * 0.5 * px, r, r);
+    }
+  }
   function tao(cv) {
     const g = cv.getContext("2d"),
       dat = document.createElement("canvas"),
@@ -733,7 +906,8 @@ window.PMVe = (() => {
       const X = sx(v.x),
         nhun = q?.bay || v.lo ? Math.sin(t * 0.06 + o.id) * 7 : 0,
         Y = sy(v.y + nhun),
-        c = cao * tl;
+        c = cao * tl,
+        ngoi = q || v.hp <= 0 ? 0 : D.MAC.cuoi[o.mac?.cuoi]?.ngoi || 0; // ngồi trên thú cưỡi thì người cao lên chừng này
       if (X < -c || X > w + c) return;
       g.save();
       g.translate(X, Y);
@@ -751,8 +925,10 @@ window.PMVe = (() => {
       g.scale(v.huong, 1);
       if (xong(a)) {
         const s = a.naturalHeight;
-        g.drawImage(a, f * s, 0, s, s, -c / 2, -c * 0.923, c, c);
+        if (q) g.drawImage(a, f * s, 0, s, s, -c / 2, -c * 0.923, c, c);
+        else veNguoi(g, a, o.nv, v.hp > 0 ? o.mac : { ...o.mac, cuoi: "" }, f, c, t + o.id * 40, v.pose === "di");
         if (v.ne > 0) {
+          g.translate(0, -ngoi * tl);
           g.globalCompositeOperation = "lighter";
           g.globalAlpha *= 0.45;
           g.drawImage(a, f * s, 0, s, s, -c / 2, -c * 0.923, c, c);
@@ -764,7 +940,7 @@ window.PMVe = (() => {
       if (!q && v.hp > 0 && v.pose !== "vui") {
         const goc_ = ((-v.goc * Math.PI) / 180) * v.huong;
         g.save();
-        g.translate(v.huong * 10 * tl, -25 * tl);
+        g.translate(v.huong * 10 * tl, (-25 - ngoi * 0.6) * tl);
         g.rotate(goc_);
         g.scale(v.huong, 1);
         manh(g, O_SUNG[D.SUNG[v.vk].sung], (10 - (v.giat || 0)) * tl, 0, 50 * tl);
@@ -785,8 +961,8 @@ window.PMVe = (() => {
         const p = lay(o.ban, thu);
         if (xong(p)) {
           const s = 40 * tl,
-            px = X - v.huong * 40 * tl,
-            py = Y - 62 * tl + Math.sin(t * 0.07 + o.id * 2) * 5;
+            px = X - v.huong * 54 * tl,
+            py = Y - (62 + ngoi) * tl + Math.sin(t * 0.07 + o.id * 2) * 5;
           g.save();
           g.translate(px, py);
           g.scale(-v.huong, 1);
@@ -822,7 +998,7 @@ window.PMVe = (() => {
       const y1 = Y + (q?.bay ? 26 * tl : 0) + 12,
         r = Math.max(28, (q?.trum ? 66 : 34) * Math.max(0.75, tl)),
         ta = o.phe === tt.phe,
-        y0 = Y - (q ? q.cao + 6 : 84) * tl - 8;
+        y0 = Y - (q ? q.cao + 6 : 84 + ngoi) * tl - 8;
       g.textAlign = "center";
       g.fillStyle = "rgb(20 18 40 / .8)";
       g.fillRect(X - r - 2, y1 - 2, r * 2 + 4, 10);
@@ -1261,19 +1437,46 @@ window.PMVe = (() => {
       toi: (px, py) => [(px - w / 2) / tl + cam.x, (py - (h - cam.le) / 2) / tl + cam.y],
     };
   }
+  // Cả người đang mặc đồ, cưỡi thú, để xem trước.
+  function hinhNguoi(nv, mac, co) {
+    const cv = document.createElement("canvas"),
+      g = cv.getContext("2d"),
+      a = lay(nv),
+      thuC = D.MAC.cuoi[mac.cuoi] ? lay(mac.cuoi, thu) : a,
+      ve = () => {
+        if (!xong(a) || !xong(thuC)) return;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, co * 2, co * 2);
+        g.translate(co, co * 1.94);
+        veNguoi(g, a, nv, mac, 0, co * 1.5, 0);
+      };
+    cv.width = cv.height = co * 2;
+    ve();
+    for (const x of new Set([a, thuC])) if (!xong(x)) x.addEventListener("load", ve, { once: true });
+    return cv;
+  }
   // Hình trong bảng chọn: nhân vật (khung đầu), súng, đạn, bạn đồng hành.
   function oHinh(loai, k, co = 64) {
     const c = document.createElement("canvas"),
-      g = c.getContext("2d");
+      g = c.getContext("2d"),
+      laThu = loai === "ban" || loai === "cuoi";
     c.width = c.height = co * 2;
-    const a = lay(loai === "nv" ? k : loai === "ban" ? k : "do", loai === "ban" ? thu : goc),
+    const mon = { canh: CANH, kinh: KINH, dau: DOI }[loai]?.[k];
+    if (mon) {
+      const [x, y, l] = { canh: [1.62, 1.18, 1.6], kinh: [0.98, 1, 1.9], dau: [0.97, 1.3, 1.6] }[loai];
+      g.translate(co * x, co * y);
+      g.scale((co * l) / 100, (co * l) / 100);
+      mon(g);
+      return c;
+    }
+    const a = lay(loai === "nv" || laThu ? k : "do", laThu ? thu : goc),
       ve = () => {
         g.clearRect(0, 0, co * 2, co * 2);
         if (loai === "nv") {
           const s = a.naturalHeight,
             [x, y, c] = k.startsWith("mini_") ? [0.27, 0.06, 0.48] : [0.12, 0.2, 0.76];
           g.drawImage(a, s * x, s * y, s * c, s * c, 0, 0, co * 2, co * 2);
-        } else if (loai === "ban") g.drawImage(a, 0, 0, co * 2, co * 2);
+        } else if (laThu) g.drawImage(a, 0, 0, co * 2, co * 2);
         else {
           const o = loai === "sung" ? O_SUNG[D.SUNG[k].sung] : O_DAN[D.SUNG[k].dan];
           g.drawImage(a, (o % 6) * 96, ((o / 6) | 0) * 96, 96, 96, 0, 0, co * 2, co * 2);
@@ -1282,5 +1485,5 @@ window.PMVe = (() => {
     xong(a) ? ve() : a.addEventListener("load", ve, { once: true });
     return c;
   }
-  return { tao, oHinh, lay };
+  return { tao, oHinh, hinhNguoi, lay };
 })();

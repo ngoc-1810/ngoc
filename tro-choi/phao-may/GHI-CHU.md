@@ -11,6 +11,8 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `du-lieu/sung.js` | Mọi khẩu súng |
 | `du-lieu/ky-nang.js` | Kỹ năng, đạo cụ, hiệu ứng, cột trời, thùng tiếp tế |
 | `du-lieu/nhan-vat.js` | Bạn đồng hành và nhân vật |
+| `du-lieu/trang-phuc.js` | Thú cưỡi, cánh, kính, đồ đội đầu |
+| `du-lieu/hang.js` | Bậc của Đấu hạng, cách cộng trừ sao |
 | `du-lieu/ban-do.js` | Bản đồ |
 | `du-lieu/quai.js` | Quái, chặng phiêu lưu, đợt sinh tồn |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
@@ -23,6 +25,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `man-hinh/dieu-khien.js` | Bảng điều khiển |
 | `man-hinh/vong-chay.js` | Vòng chạy |
 | `man-hinh/menu.js` | Menu |
+| `man-hinh/hang.js` | Đấu hạng |
 | `man-hinh/choi-chung.js` | Chơi cùng bạn |
 | `style.css`, `index.html` | Kiểu dáng, khung trang |
 | `*.test.cjs` | Bài kiểm tra, chạy `node --test tro-choi/phao-may/*.test.cjs` |
@@ -35,6 +38,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Thêm ba thứ bản gốc có: 9 thú cưỡi, 16 món thời trang (cánh, kính, đội đầu), Đấu hạng 7 bậc với máy. Tất cả miễn phí, bậc không khoá đồ | commit có `du-lieu/trang-phuc.js` | `phao-may.test.cjs`. Mặc đủ bộ thắng người không mặc 26/40 trận. Trình duyệt ở 360×640, 390×844, 740×360, 1366×768; hai máy chung phòng khớp ván |
 | Pháo Mây: đổi lối chơi theo Gunpow. Mỗi người một thanh hành động, mỗi lượt làm một việc (bắn, đạo cụ, bay, bỏ lượt), việc nặng thì lâu tới lượt sau. Hai kỹ năng có sẵn, chọn 3/10 kỹ năng, 3/9 đạo cụ, mỗi thú một kỹ năng riêng; hiệu ứng câm, trói, mù, vỡ giáp, tàng hình; Phiêu lưu ba độ khó; màn trận xếp lại | commit có `dungDo` trong `tro-choi/phao-may/luat.js` | `phao-may.test.cjs`. 10 kỹ năng thắng 44–54%; Khó thắng Vừa khoảng 15–5; Phiêu lưu mức Khó ở vài chặng đầu máy thắng 2–5/5. Hai trình duyệt chung phòng ra cùng ván; thử chạm ở 360×640, 390×844, 640×360, 844×390 và 1366×768 |
 | Pháo Mây: kéo ngược từ nhân vật rồi thả là bắn, bỏ nút chỉnh góc và nút giữ lực. Thêm 6 súng, 4 bản đồ (Trạm Vũ Trụ trọng lực nhẹ), 10 quái và trùm, 4 chặng | commit có `keoHet` trong `tro-choi/phao-may/game.js` | `phao-may.test.cjs`; kéo thả bằng trình duyệt ở 640×360, 844×390, 390×844, 1280×720 |
 | Pháo Mây: chế độ Sinh tồn (một mình, với máy, trong phòng), thùng tiếp tế, vệt đạn phát trước, tập chơi 6 bước. Sửa đất chủ phòng và khách lệch vài điểm ảnh | commit có `tiepTe` trong `tro-choi/phao-may/luat.js` | `phao-may.test.cjs`. Máy Vừa trụ 4–9 đợt, Ác mộng 4–14; hai trình duyệt chung phòng qua đợt trùm, đất và ván giống hệt |
@@ -42,6 +46,9 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 ## Bẫy đã gặp
 
+- Công dụng của thú đồng hành, thú cưỡi và thời trang đều đọc qua `noi(o, tên)` trong `luat.js` (nhân với nhau). Đừng đọc thẳng `D.BAN` nữa, trừ `hoi`, `chi`, `kn` chỉ thú đồng hành mới có.
+- Cánh, kính, đồ đội đầu vẽ bằng mã trong `ve.js`, gắn theo bảng `DAU` (vị trí đầu trong 11 khung) và `DINH` (đỉnh đầu từng người). Chụp lại hình nhân vật thì phải đo lại hai bảng này.
+- Cưỡi thú chỉ đổi hình: thân để trúng đạn và đầu nòng vẫn như cũ.
 - Pháo Mây: `luat.js` tính xong cả phát bắn rồi trả về kịch bản (danh sách sự kiện theo nhịp), thư mục `man-hinh` chỉ chiếu lại. Chủ phòng tính, khách nhận kịch bản kèm cả ván. Sửa luật thì sửa ở `luat.js`, đừng tính lại trong `man-hinh`.
 - Pháo Mây: mỗi lượt đúng một việc. Lệnh bắn gửi `kn` (tên ô, `thu`, `pow`, `bay`), đạo cụ đi qua `dungDo`. Thời gian chờ và hiệu ứng tính bằng điểm hành động, không tính bằng lượt (`DIEM` = 120 một điểm). Thêm hiệu ứng thì khai ở `TT` trong `du-lieu/ky-nang.js`, màn vẽ tự hiện nhãn.
 - Pháo Mây: khoét đất trong luật thì gọi `khoet` (làm tròn trước khi đào), đừng gọi thẳng `dao`, nếu không đất của khách lệch với chủ phòng. Quái gục được giữ thêm một đợt trong `s.ng` để diễn cho xong.

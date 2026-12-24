@@ -149,10 +149,10 @@ $("doi-sung").onclick = () => moTrangBi("sung");
 $("cai").onclick = $("nut-cai").onclick = () => moCaiDat();
 $("thoat").onclick = () =>
   bang("Thoát trận?", (h) => {
-    h.innerHTML =
-      '<p class="ghi-chu">Ván đang chơi sẽ mất.</p><div class="hang"><button class="chinh" type="button">Thoát</button><button class="phu" type="button" data-dong>Chơi tiếp</button></div>';
+    h.innerHTML = `<p class="ghi-chu">${cauHinh?.hang && !phong.net && s.win === null ? "Thoát trận hạng giữa chừng là tính thua." : "Ván đang chơi sẽ mất."}</p><div class="hang"><button class="chinh" type="button">Thoát</button><button class="phu" type="button" data-dong>Chơi tiếp</button></div>`;
     h.querySelector(".chinh").onclick = () => {
       dongBang();
+      if (cauHinh?.hang && !phong.net && s.win === null) ghiHang(false);
       if (phong.net) phong.ra();
       veMenu();
     };
