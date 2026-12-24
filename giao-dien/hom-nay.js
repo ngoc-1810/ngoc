@@ -44,7 +44,7 @@
     const h = KhoDo.hom, dau = Math.floor((h.thu - 1) / 7) * 7;
     tin.textContent = h.xong ? "Bạn đã điểm danh hôm nay. Hẹn gặp lại ngày mai!" : "Chọn ô màu vàng để nhận xu hôm nay.";
     goc.replaceChildren(quay,
-      E("h2", { id: "hn-ten" }, "Điểm danh", E("button", { type: "button", className: "button", textContent: `Tiệm Ánh Kim · ${KhoDo.web} xu`, onclick: () => { veTiem(); hop.showModal(); } })),
+      E("h2", { id: "hn-ten" }, "Điểm danh", E("button", { type: "button", className: "button", textContent: `Tiệm Ánh Kim · ${KhoDo.web} xu`, onclick: () => { veTiem(); hop.showModal(); hop.scrollTop = 0; /* trình duyệt tự cuộn tới nút Đóng ở cuối bảng */ } })),
       E("p",{},ten() + " · Ngày thứ " + h.thu + " trong chuỗi"), tin,
       E("ol", { className: "hn-ngay" }, ...KhoDo.DIEM_DANH.map((xu, i) => {
         const thu = dau + i + 1, con = [E("span", { textContent: "Ngày " + (i + 1) }), E("b", { textContent: xu })];

@@ -109,3 +109,16 @@ test("máy nghĩ kỹ không nhìn trộm bài và luôn trả nước hợp l�
     }
   }
 });
+test("phỏm, ù khan: chỉ khi bật luật và bài không có cạ nào", async () => {
+  const { khongCa, startPhom } = await import("./phom.mjs");
+  const la = (n, chat) => ((n + 10) % 13) * 4 + chat, khan = [la(1, 0), la(4, 0), la(7, 0), la(2, 1), la(5, 1), la(8, 1), la(3, 2), la(6, 2), la(9, 2)];
+  assert.ok(khongCa(khan));
+  assert.ok(!khongCa([la(1, 0), la(3, 0)]) && !khongCa([la(5, 0), la(5, 3)]));
+  for (const bat of ["1", "0"]) {
+    const con = [...Array(52).keys()].filter((c) => !khan.includes(c)).sort((a, b) => a - b), s = { count: 2, opt: { khan: bat }, win: null };
+    startPhom(s, [...con.splice(3, 10), ...khan, ...con], 0);
+    if (s.win === 0) continue; // người đi trước tình cờ ù
+    assert.equal(s.win, bat === "1" ? 1 : null);
+    assert.deepEqual(s.tally, bat === "1" ? [-5, 5] : [0, 0]);
+  }
+});
