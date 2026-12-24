@@ -134,6 +134,33 @@ function dungDao() {
     (v, x, z) => v === "rung" && doc(x, z) < 0.35,
     (x, z, h, a, b, c) => them("caydo", { x, y: h - 0.08, z, s: 0.6 + c * 0.4, ry: b * 6.28 }, { xa: 130 }),
   );
+  // chỗ trú: vòng bụi gai có một lối vào, bên trong có dương xỉ và hai bụi quả
+  DH.TRU.forEach(([X, Z], t) => {
+    const cua = t * 1.7;
+    for (let i = 0; i < 17; i++) {
+      const a = cua + 0.5 + (i / 16) * 5.3,
+        r = DH.TRU_R - 0.6 + (i % 3) * 0.45,
+        x = X + Math.cos(a) * r,
+        z = Z + Math.sin(a) * r;
+      them(i % 2 ? "bui1" : "bui3", { x, y: H(x, z) - 0.1, z, s: 1.25 + (i % 4) * 0.14, ry: i * 2.1, mau: mau(0.25, 0.1) }, { xa: 120 });
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9 + t,
+        r = 4.4 + (i % 3) * 0.9, // chừa giữa trống cho máy quay
+        x = X + Math.cos(a) * r,
+        z = Z + Math.sin(a) * r;
+      them("duongxi", { x, y: H(x, z) - 0.05, z, s: 1.3, ry: i, mau: mau(0.6, 0.5) }, { xa: 60, bong: false });
+      themO({ x, z, k: "duong", r: 0, tam: 1.2 });
+    }
+    for (const a of [cua + 2.6, cua + 4]) {
+      const x = X + Math.cos(a) * 5.6,
+        z = Z + Math.sin(a) * 5.6;
+      them("bui2", { x, y: H(x, z) - 0.05, z, s: 1.1, ry: a, mau: mau(0.8, 0.4) }, { xa: 120 });
+      const bq = { x, z, k: "qua", r: 0, tam: 1.3, s: 1.1, con: 1, cho: 0, i: buiQua.length };
+      buiQua.push(bq);
+      themO(bq);
+    }
+  });
   const lop = DD.napDat(kho, CANH_DAO.lop),
     vatDa = DD.vatDat(kho, lop, { tang: true, da: 0.35, mau: CANH_DAO.mau }),
     vat = DD.vatDat(kho, lop, { mau: CANH_DAO.mau, da: 0.13, boNuoc: true }),
@@ -372,11 +399,10 @@ function buocSet(dt) {
     set.sau = rd(9, 24);
     danhSet();
   }
-  if (set.t > 1) return;
   set.t += dt;
   const k = set.t > 0.5 ? 0 : Math.max(0, 1 - set.t / 0.12, 0.7 * (1 - Math.abs(set.t - 0.24) / 0.16)); // loé hai nhịp
-  st.phoi = phoiGoc * (1 + (set.giam ? 0 : k * (laDem() ? 1.6 : 0.8)));
-  set.luoi.visible = !set.giam && k > 0;
+  st.phoi = phoiGoc * heDem * (1 + (set.giam ? 0 : k * (laDem() ? 1.6 : 0.8)));
+  if (set.luoi) set.luoi.visible = !set.giam && k > 0;
 }
 function buocTroi(dt) {
   tg.gio = (tg.gio + dt * GIO_MOI_GIAY) % 24;
@@ -384,6 +410,7 @@ function buocTroi(dt) {
     if ((tg.mua -= dt) <= 0) tg.muaSau = rd(240, 480);
   } else if ((tg.muaSau -= dt) <= 0) tg.mua = rd(60, 110);
   troiLuc();
+  buocDem(dt);
   buocSet(dt);
   DD.G.uGio.value += dt * (tg.mua > 0 ? 1.5 : 1);
   hat.step(dt);

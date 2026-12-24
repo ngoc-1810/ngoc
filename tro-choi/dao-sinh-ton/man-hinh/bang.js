@@ -39,7 +39,10 @@ function veLoTrinh(cho, loai, con) {
       ${k ? `<p><b>${i + 1}. ${k.ten}</b> ${k.mo}<small>${SO_TAC(k)}</small></p>` : "<p><b>Đầu đàn</b> Máu và sức cắn thêm 10%. Được làm tổ: hai con non đi theo, chết thì sống tiếp bằng con của mình.</p>"}
       ${i ? `<p class="dot">Chọn một trong ba đột biến${con?.dot[i - 1] ? `: <b>${DOT_BIEN[con.dot[i - 1]].ten}</b>, ${DOT_BIEN[con.dot[i - 1]].mo.toLowerCase()}` : ""}</p>` : ""}</li>`;
     });
-  cho.innerHTML = `<p>${L.mo}</p><p>Ăn đủ ba món <b>${L.mon.map((m) => MON[m].toLowerCase()).join(", ")}</b> thì lớn nhanh gấp đôi. Món nào vừa ăn còn tác dụng ${Luat.NHO_MON / 60} phút.</p><ol class="chang">${ds.join("")}</ol>`;
+  ds.push(
+    `<li class="${con?.gia >= 1 ? "nay" : ""}"><h3>Lão làng<span>${Luat.GIA_HET / 60} phút sau khi thành Đầu đàn</span></h3><p>To thêm 6%, máu thêm 15%, sức cắn thêm 12%, chạy chậm đi 4%. Ăn đủ ba món thì chỉ mất khoảng một nửa thời gian.</p><p class="dot">Chọn thêm một đột biến</p></li>`,
+  );
+  cho.innerHTML = `${con ? "" : `<p class="ky-luc">${chuKyLuc(loai)}</p>`}<p>${L.mo}</p><p>Ăn đủ ba món <b>${L.mon.map((m) => MON[m].toLowerCase()).join(", ")}</b> thì lớn nhanh gấp đôi. Món nào vừa ăn còn tác dụng ${Luat.NHO_MON / 60} phút.</p><ol class="chang">${ds.join("")}</ol>`;
 }
 function moLoTrinh() {
   const c = tg.toi;
@@ -49,6 +52,17 @@ function moLoTrinh() {
   n.className = "hang";
   n.innerHTML = `${c.cho > 0 ? '<button type="button" class="chinh" id="lt-dot">Chọn đột biến</button>' : ""}${Luat.giaiDoan(c.lon) >= 3 && !c.to ? '<button type="button" class="chinh" id="lt-to">Làm tổ ở đây</button>' : ""}`;
   $("lt-than").prepend(n);
+  if (c.bn) {
+    const b = document.createElement("div"),
+      B = BAN_NANG[c.bn.k];
+    b.className = "o-bn";
+    b.innerHTML = `<p><b>Bản năng</b> ${chuBN(c.bn)}<small>Xong thì được ${KhoDo.chu(thuong(B.tien))} và lớn thêm một chút. Đời này đã xong ${c.bx || 0} việc.</small></p><button type="button">Đổi việc khác</button>`;
+    b.lastChild.onclick = () => {
+      doiBanNang(c);
+      moLoTrinh();
+    };
+    $("lt-than").prepend(b);
+  }
   if ($("lt-dot"))
     $("lt-dot").onclick = () => {
       $("lo-trinh").close();

@@ -12,6 +12,7 @@
     hat = DD.hatBay(kho, scene);
     dungDao();
     dungDau();
+    dungSongDong();
     tg.gio = 9;
     troiLuc();
     doiCo();
@@ -74,10 +75,16 @@
         ...TapChoi.doc(8),
       },
       {
-        cham: "Bấm vào ô này để xem lộ trình lớn lên và ba món cần ăn.",
-        chuot: "Bấm L để xem lộ trình lớn lên và ba món cần ăn.",
+        cham: "Dòng dưới ô này là việc nên làm, xong thì có thưởng. Bấm ô để xem lộ trình.",
+        chuot: "Dòng dưới ô này là bản năng: việc nên làm lúc này, xong thì có thưởng. Bấm L để xem lộ trình lớn lên.",
         chi: () => $("the-toi"),
-        ...TapChoi.doc(8),
+        ...TapChoi.doc(9),
+      },
+      {
+        cham: "Bấm Kêu gọi để con cùng loài gần đó đi theo bạn, cùng săn và cùng đánh.",
+        chuot: "Bấm V để kêu gọi con cùng loài gần đó đi theo bạn, cùng săn và cùng đánh.",
+        chi: () => $("keu"),
+        ...TapChoi.doc(7),
       },
     ],
   });

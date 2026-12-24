@@ -260,3 +260,115 @@ test("Nhảy, ngã, gãy chân, lặn, chết đuối", () => {
   assert.equal(chim("huou"), 0);
   assert.ok(chim("ho") > 0);
 });
+
+const { DAO, MAU_DA, BAN_NANG } = require("./du-lieu/doi-song.js");
+
+test("Lão làng: sống lâu ở mức Đầu đàn thì to khoẻ thêm, chỉ báo một lần; bản lưu cũ vẫn đọc được", () => {
+  const c = L.taoCon("ho", 1),
+    cu = L.chiSo(c),
+    viec = [];
+  let t = 0;
+  while (t < L.GIA_HET + 60) {
+    c.doi = c.khat = 90;
+    viec.push(...L.song(c, 0.5));
+    t += 0.5;
+  }
+  assert.deepEqual(viec, ["lao"]);
+  const moi = L.chiSo(c);
+  assert.ok(moi.mau > cu.mau && moi.can > cu.can && moi.co > cu.co && moi.chay < cu.chay);
+  const nho = L.taoCon("ho", 0.5);
+  L.song(nho, 1);
+  assert.equal(nho.gia, 0);
+  // bản lưu trước khi có các mục mới
+  const d = L.docLuu({ loai: "ho", lon: 1, dot: ["mau"], mau: 200, doi: 50, khat: 50, tuoi: 900, doi_: 2, to: true });
+  assert.deepEqual([d.gia, d.dao, d.bx, d.bn, d.mau, d.to], [0, "hoang", 0, null, 200, true]);
+  // bản lưu mới đi một vòng không mất gì, mục hỏng thì về mặc định
+  const v = L.docLuu(JSON.parse(JSON.stringify({ ...c, dao: "du", bx: 7, bn: { k: "di", n: 120 } })));
+  assert.deepEqual([v.gia, v.dao, v.bx, v.bn], [1, "du", 7, { k: "di", n: 120 }]);
+  assert.equal(Math.round(v.mau), Math.round(c.mau));
+  const h = L.docLuu({ loai: "ho", lon: 0.4, gia: 1, dao: "constructor", bn: { k: "toString", n: 1 }, bx: "x" });
+  assert.deepEqual([h.gia, h.dao, h.bn, h.bx], [0, "hoang", null, 0]);
+});
+
+test("Bản năng: đầu đời dạy uống, ăn, tìm chỗ trú; việc nào cũng hợp loài; xong thì có thưởng và lớn thêm", () => {
+  for (const loai in LOAI)
+    for (const lon of [0, 0.5, 1])
+      for (const boi of [{}, { mang: true, dem: true }]) {
+        const ds = L.banNangHop(L.taoCon(loai, lon), boi);
+        assert.ok(ds.length >= 4, loai);
+        if (LOAI[loai].an === "co") assert.ok(!ds.includes("san") && !ds.includes("rinh"), loai);
+        if (boi.mang) assert.ok(!ds.includes("chua") && !ds.includes("dan"));
+        if (lon < 1) assert.ok(!ds.includes("to") && !ds.includes("chua"));
+      }
+  const c = L.taoCon("raptor", 0),
+    qua = [];
+  for (let i = 0; i < 40; i++) {
+    const b = L.banNangMoi(c, Math.random);
+    assert.notEqual(b.k, qua.at(-1));
+    qua.push(b.k);
+    assert.equal(L.ghiBanNang(c, b.k === "uong" ? "no" : "uong"), 0); // làm việc khác thì không tính
+    assert.equal(L.ghiBanNang(c, b.k, 1e9), BAN_NANG[b.k].tien);
+    assert.equal(L.ghiBanNang(c, b.k, 1e9), 0); // không nhận thưởng hai lần
+  }
+  assert.deepEqual(qua.slice(0, 3), ["uong", "no", "tru"]);
+  assert.equal(c.bx, 40);
+  c.bn = { k: "mon", n: 0 };
+  assert.equal(L.ghiBanNang(c, "mon", 2, true), 0);
+  assert.equal(L.ghiBanNang(c, "mon", 2, true), 0); // đặt thẳng, không cộng dồn
+  assert.ok(L.ghiBanNang(c, "mon", 3, true) > 0);
+  c.lon = 0.24;
+  assert.equal(L.lonThem(c), true);
+  c.lon = 1;
+  c.gia = 0.99;
+  assert.equal(L.lonThem(c), false);
+  assert.ok(c.gia < 1);
+});
+
+test("Mức khó, bùn, màu da, thú chúa, kỷ lục", () => {
+  const doi = (k) => {
+    const c = L.taoCon("huou", 1);
+    for (let i = 0; i < 60; i++) L.song(c, 1, { doi: DAO[k].doi });
+    return c.doi;
+  };
+  assert.ok(doi("hien") > doi("hoang") && doi("hoang") > doi("du"));
+  const a = L.taoCon("ho", 1),
+    mat = (k) => L.trung(a, L.taoCon("huou", 1), {}, { dau: DAO[k].dau });
+  assert.ok(mat("hien") < mat("hoang") && mat("hoang") < mat("du"));
+  const b = L.taoCon("lon-rung", 1);
+  b.bun = 100;
+  L.song(b, 10);
+  assert.equal(b.bun, 90);
+  L.song(b, 10, { mua: true });
+  assert.equal(b.bun, 50);
+  L.song(b, 1, { boi: true });
+  assert.equal(b.bun, 0);
+  const gia = {};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(__dirname + "/gia.js", "utf8"), {
+    KhoDo: { khai: (_, g) => Object.assign(gia, g) },
+  });
+  for (const k in MAU_DA) assert.ok(k === "goc" ? !gia.da[k] : gia.da[k] > 0, "giá màu " + k);
+  for (const k in LOAI) {
+    const c = L.taoCon(k, 1),
+      ten = L.chonChua(c, Math.random),
+      t = L.suc(L.taoChua(ten)) / L.suc(c);
+    assert.ok(ten !== k && LOAI[ten].an !== "co", k);
+    if (LOAI[k].nang > 20) assert.ok(t > 0.4 && t < 1.9, `${k} gặp ${ten} ×${t}`);
+  }
+  const so = {};
+  assert.deepEqual(L.ghiKyLuc(so, { loai: "ho", lon: 1, gia: 0, tuoi: 100, ha: 3, doi_: 1 }), ["lau", "ha", "doi", "g"]);
+  assert.deepEqual(L.ghiKyLuc(so, { loai: "ho", lon: 0.3, gia: 0, tuoi: 200, ha: 1, doi_: 1 }), ["lau"]);
+  assert.deepEqual(so.ho, { lau: 200, ha: 3, doi: 1, g: 3 });
+});
+
+test("Chỗ trú nằm trên đất khô, bằng, gần nước ngọt và xa nhau", () => {
+  for (const [x, z] of D.TRU) {
+    assert.ok(D.trongTru(x, z) && !D.trongTru(x + D.TRU_R + 1, z));
+    let gan = 999;
+    for (let a = 0; a < 6.28; a += 0.3) {
+      assert.ok(D.cao(x + Math.cos(a) * D.TRU_R, z + Math.sin(a) * D.TRU_R) > 0.3, `${x} ${z}`);
+      for (let r = 10; r < 60; r += 4) if (D.nuoc(x + Math.cos(a) * r, z + Math.sin(a) * r) === "ngot") gan = Math.min(gan, r);
+    }
+    assert.ok(gan < 50);
+    for (const [u, v] of D.TRU) assert.ok((u === x && v === z) || Math.hypot(u - x, v - z) > 100);
+  }
+});

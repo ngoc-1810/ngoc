@@ -19,6 +19,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="mat-dem" aria-hidden="true"></div>
 <div id="mat-do" aria-hidden="true"></div>
 
 <div id="hud" hidden>
@@ -28,12 +29,13 @@
     <span class="o-thanh"><span class="t mau" id="b-mau">Máu</span><span class="t suc" id="b-suc">Sức</span><span class="t doi" id="b-doi">No</span><span class="t khat" id="b-khat">Nước</span></span>
   </button>
   <ul id="mon" aria-label="Món cần ăn"></ul>
-  <p id="tinh-trang" aria-live="polite"></p>
+  <div id="duoi-the"><p id="ban-nang"></p><p id="tinh-trang" aria-live="polite"></p></div>
   <div id="dich" hidden><span id="dich-ten"></span><i id="b-dich"></i></div>
   <div id="goc-phai" class="lop">
     <button id="nho" type="button" aria-label="Mở bản đồ"><canvas id="nho-ve"></canvas></button>
     <div class="hang"><button id="n-lt" type="button">Lộ trình</button><button id="n-cd" type="button">Cài đặt</button></div>
     <p><span id="vung"></span> <span id="gio"></span></p>
+    <button id="n-dem" type="button" aria-pressed="false" hidden>Nhìn đêm<kbd class="chi-may">N</kbd></button>
   </div>
   <div id="mui" aria-hidden="true"></div>
 </div>
@@ -47,6 +49,7 @@
   <button id="hoi" class="nut trai" type="button" aria-label="Đánh hơi" data-phim="Q"></button>
   <button id="nghi" class="nut trai" type="button" aria-label="Nằm nghỉ" data-phim="Z"></button>
   <button id="nap" class="nut trai" type="button" aria-label="Rình" data-phim="C"></button>
+  <button id="keu" class="nut trai" type="button" aria-label="Kêu gọi" data-phim="V"></button>
   <button id="bay" class="nut" type="button" aria-label="Bay" data-phim="Cách"></button>
 </div>
 <div id="bao" role="status"></div>
@@ -56,7 +59,7 @@
   <header><h1>Hòn Đảo Sinh Tồn</h1><span id="vi"></span><button id="mo-mang" type="button">Chơi cùng bạn</button><button id="d-cd" type="button">Cài đặt</button><a href="../../index.html#game">Trang chủ</a></header>
   <section id="the-loai" aria-live="polite">
     <h2 id="l-ten"></h2><p id="l-an"></p><p id="l-mo"></p><ul id="l-so"></ul>
-    <button id="xem-lt" type="button">Xem lộ trình và kỹ năng</button>
+    <div class="hang"><button id="xem-lt" type="button">Lộ trình</button><button id="n-da" type="button">Màu da</button><button id="n-dao" type="button" aria-label="Mức khó của đảo"></button></div>
   </section>
   <section id="chon">
     <div class="tren"><div id="loc" role="group" aria-label="Nhóm loài"></div><div class="vao"><button id="tiep" class="chinh" type="button" hidden></button><button id="vao" type="button"></button></div></div>
@@ -74,15 +77,23 @@
 </dialog>
 <dialog id="dot-bien" class="bang" aria-labelledby="dot-bien-t">
   <header><h2 id="dot-bien-t">Chọn một đột biến</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
-  <div class="than"><p>Bạn vừa lớn thêm một giai đoạn. Đột biến theo bạn suốt đời.</p><div id="db-ds"></div></div>
+  <div class="than"><p>Bạn vừa lớn thêm một giai đoạn. Đột biến theo bạn suốt đời.</p><div id="db-ds" class="the-chon"></div></div>
+</dialog>
+<dialog id="mau-da" class="bang" aria-labelledby="mau-da-t">
+  <header><h2 id="mau-da-t">Màu da</h2><button id="da-dung" class="chinh" type="button"></button><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="than"><div id="da-ds"></div></div>
+</dialog>
+<dialog id="muc-dao" class="bang" aria-labelledby="muc-dao-t">
+  <header><h2 id="muc-dao-t">Mức khó của đảo</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="than"><div id="dao-ds" class="the-chon"></div><p>Áp dụng cho con nở từ trứng sau khi chọn. Chơi cùng bạn thì luôn là Đảo hoang.</p></div>
 </dialog>
 <dialog id="ban-do" class="bang" aria-labelledby="ban-do-t">
   <header><h2 id="ban-do-t">Bản đồ đảo</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
-  <div class="than"><canvas id="bd-ve"></canvas><p>Xanh lơ sáng là nước ngọt uống được. Biển là nước mặn. Đánh hơi trước rồi mở bản đồ thì thấy cả chỗ có mồi và thú dữ. Vòng vàng là vùng di cư: tới đó lớn nhanh gấp rưỡi.</p></div>
+  <div class="than"><canvas id="bd-ve"></canvas><p>Xanh lơ sáng là nước ngọt uống được. Biển là nước mặn. Đánh hơi trước rồi mở bản đồ thì thấy cả chỗ có mồi và thú dữ. Vòng vàng là vùng di cư: tới đó lớn nhanh gấp rưỡi. Vòng xanh lá là chỗ trú: con chưa trưởng thành nằm trong đó thì thú dữ không thấy.</p></div>
 </dialog>
 <dialog id="cai-dat" class="bang" aria-labelledby="cai-dat-t">
   <header><h2 id="cai-dat-t">Cài đặt</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
-  <div class="than"><div id="cd-hinh"></div><label>Tiếng thú<input id="cd-am" type="range" min="0" max="100"></label><label>Tiếng rừng<input id="cd-nen" type="range" min="0" max="100"></label><label>Độ nhạy xoay máy quay<input id="cd-nhay" type="range" min="30" max="250"></label><p class="phim chi-may">W A S D đi, Shift chạy, chuột trái đánh, 1 2 3 kỹ năng, E ăn uống, Q đánh hơi, Z nằm nghỉ, C rình, phím cách để nhảy, M bản đồ, L lộ trình. Loài biết bay: phím cách để cất cánh và bay lên, C để bay xuống. Spino, cá sấu, trăn: đang bơi thì bấm C để lặn.</p><button id="cd-mang" type="button">Chơi cùng bạn</button><button id="cd-ve" type="button">Lưu và về màn chọn loài</button></div>
+  <div class="than"><div id="cd-hinh"></div><label>Tiếng thú<input id="cd-am" type="range" min="0" max="100"></label><label>Tiếng rừng<input id="cd-nen" type="range" min="0" max="100"></label><label>Độ nhạy xoay máy quay<input id="cd-nhay" type="range" min="30" max="250"></label><p class="phim chi-may">W A S D đi, Shift chạy, chuột trái đánh, 1 2 3 kỹ năng, E ăn uống, Q đánh hơi, Z nằm nghỉ, C rình, V kêu gọi đồng loại, R tự chạy tới, N nhìn đêm, phím cách để nhảy, M bản đồ, L lộ trình. Loài biết bay: phím cách để cất cánh và bay lên, C để bay xuống. Spino, cá sấu, trăn: đang bơi thì bấm C để lặn.</p><button id="cd-mang" type="button">Chơi cùng bạn</button><button id="cd-ve" type="button">Lưu và về màn chọn loài</button></div>
 </dialog>
 
 <dialog id="choi-mang" class="bang" aria-labelledby="cm-ten">
@@ -109,6 +120,7 @@
 <script src="../may-chu-phong.js"></script>
 <script src="../phong.js"></script>
 <script src="du-lieu/loai.js"></script>
+<script src="du-lieu/doi-song.js"></script>
 <script src="luat.js"></script>
 <script src="dia-hinh.js"></script>
 <script src="thu.js"></script>
@@ -120,6 +132,8 @@
 <script src="man-hinh/con-vat.js"></script>
 <script src="man-hinh/thu-may.js"></script>
 <script src="man-hinh/dau-vet.js"></script>
+<script src="man-hinh/song-dong.js"></script>
+<script src="man-hinh/doi-song.js"></script>
 <script src="man-hinh/nguoi.js"></script>
 <script src="man-hinh/hud.js"></script>
 <script src="man-hinh/bang.js"></script>

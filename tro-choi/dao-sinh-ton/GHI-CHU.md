@@ -7,7 +7,8 @@ Người dùng đặt làm 24/12/2026, theo kiểu The Isle: sống đời một
 | Việc | Tệp |
 |---|---|
 | Số liệu 22 loài, kỹ năng, 13 đột biến | `du-lieu/loai.js` (`kt`: cao hông, tới mũi, tới đuôi, nửa ngang, cao đỉnh, tính bằng mét, đo từ mô hình) |
-| Giá mở loài (hổ phách) | `gia.js` |
+| Mức khó, màu da, bản năng | `du-lieu/doi-song.js` |
+| Giá mở loài, màu da (hổ phách) | `gia.js` |
 | Lớn lên, đói khát, sát thương, đột biến, đời sau, bản lưu | `luat.js` |
 | Hình đảo: núi, sông, hồ, đầm lầy, tên vùng | `dia-hinh.js` |
 | Nạp mô hình, ba mức chi tiết | `thu.js` |
@@ -17,6 +18,8 @@ Người dùng đặt làm 24/12/2026, theo kiểu The Isle: sống đời một
 | Đánh nhau, trúng đòn, vẽ con vật | `man-hinh/con-vat.js` |
 | Dấu chân, vết máu, vùng di cư | `man-hinh/dau-vet.js` |
 | Thú máy: săn, trốn, ăn, uống, đi đàn | `man-hinh/thu-may.js` |
+| Bản năng, tắm bùn, kêu gọi, nhìn đêm, thú chúa, kỷ lục, bảng màu da và mức khó | `man-hinh/doi-song.js` |
+| Chim, đom đóm | `man-hinh/song-dong.js` |
 | Con của người chơi, máy quay, chết, làm tổ | `man-hinh/nguoi.js` |
 | Thanh máu, mũi tên đánh hơi, bản đồ | `man-hinh/hud.js` |
 | Chơi cùng bạn: phòng, tin gửi nhận, tên trên đầu | `man-hinh/mang.js` (đầu tệp có danh sách tin) |
@@ -35,6 +38,13 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 - Điện thoại dùng nút tròn và cần đi; máy tính dùng thanh phím ở giữa cạnh dưới. Cùng một bộ nút trong `#touch`, khác nhau ở khối `@media not (pointer: coarse)` trong `style.css`.
 - Đòn chỉ trúng con ở trước miệng (`timTrung`). Loài đánh bằng đuôi (`sau`) mà địch ở trước mặt thì tự đổi thành húc.
 - Con cùng loài do máy điều khiển không đánh trúng nhau, trừ khi cố ý nhắm.
+- Việc mới làm được trong trò mà muốn thành bản năng: thêm vào `BAN_NANG` rồi gọi `banNang("mã")` đúng lúc làm xong. Gọi thừa không sao, chỉ việc đang giao mới tính.
+- Mức khó (`DAO`) và thú chúa chỉ có khi chơi một mình; `daoNay()` tự trả về Đảo hoang khi chơi chung.
+- Lão làng không phải giai đoạn thứ năm: là số `gia` 0..1 chạy sau khi `lon` tới 1. Đừng thêm vào `GIAI_DOAN`, nhiều chỗ đếm theo bốn giai đoạn.
+- Con nối dõi được lưu ngay lúc chết (`toiChet`), không đợi bấm nút.
+- Tin `p`, `b`, `n` có thêm bốn ô cuối (đột biến, tuổi già, màu da, bùn). Đừng thêm cờ vào `CO`: bản cũ kẹp số cờ ở 8191, số lớn hơn sẽ bật hết mọi cờ.
+- Màu da, vết thương, bùn cùng nằm trong `NHUOM_THAN` của `thu.js`, chạy ở mọi mức đồ hoạ và cả lớp lông.
+- Chỗ trú ở `TRU` trong `dia-hinh.js`: phải là đất bằng, khô, gần nước ngọt, xa vùng di cư (test có soát).
 - Thử nhanh: đặt `window.requestAnimationFrame = () => 0` rồi gọi `nhip_(0.05)` nhiều lần, 10 phút trên đảo chạy hết khoảng 4 giây.
 
 - Nút `#bay` là Bay với loài có cánh, là Nhảy với loài khác. Nút `#nap` là Rình, đang bơi mà loài đó có `lan` thì là Lặn.
@@ -51,5 +61,6 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 | 24/12/2026: dựng lại hình 22 loài (đầu, mõm, tai, răng, hoa văn, lông), sửa thú bị đen ở mặt khuất nắng | Xem ảnh cả 22 loài, chạy lại mọi đòn |
 | 24/12/2026: chơi cùng bạn | Hai trình duyệt với máy chủ phòng chạy tại chỗ: thấy nhau, cắn nhau, ăn xác, săn thú của chủ phòng, làm tổ, rời phòng; test giả mạo tin |
 | 24/12/2026: nhảy, ngã, gãy chân, lặn, chết đuối, dấu chân và vết máu, vùng di cư, giông sét | Test trong `dao-sinh-ton.test.cjs`; xem ảnh từng thứ; đảo tự chạy; hai trình duyệt cùng phòng |
+| 24/12/2026, nâng cấp đêm: bản năng, Lão làng, thú chúa, chỗ trú, tắm bùn, kêu gọi, nhìn đêm, 3 mức khó, 8 màu da, vết thương trên da, chim và đom đóm, thú săn theo bầy biết vòng hai bên, kỷ lục, tự chạy, tim đập khi bị săn; sửa mất con nối dõi khi tải lại trang lúc chết, nhãn mùi đè lên nút | Test luật; trình duyệt giả lập 640×360, 844×390, 390×844, 1366×768; 9 đời tự chạy tới 10 phút; hai trình duyệt cùng phòng; da ở mức Thấp và Cao |
 
 Chưa thử: chơi chung từ 3 người trở lên, điện thoại thật, Safari, card đồ hoạ thật (tốc độ khung hình chưa biết).

@@ -40,7 +40,7 @@ const Mang = (() => {
       (c.chay > 0 ? CO.mau : 0);
     const ra = [maCua(c), c.loai, Math.round(c.lon * 1000) / 1000, tron2(c.x), tron2(c.y), tron2(c.z), tron2(c.goc), tron2(c.v)];
     ra.push(c.chet ? tron2(c.thit) : Math.round((c.mau / c.cs.mau) * 1000) / 1000, f);
-    if (c.dot?.length) ra.push(c.dot);
+    ra.push(c.dot || [], tron2(c.gia || 0), c.da || "goc", c.bun > 0 ? 1 : 0); // bản cũ chỉ đọc tới đột biến
     return ra;
   }
   function mo(s, xa) {
@@ -61,7 +61,11 @@ const Mang = (() => {
     }
     const f = so(s[9], 0, 8191) | 0;
     c.lon = lon;
-    c.dot = Array.isArray(s[10]) ? s[10].filter((d) => Object.hasOwn(DOT_BIEN, d)).slice(0, 4) : [];
+    c.dot = Array.isArray(s[10]) ? s[10].filter((d) => Object.hasOwn(DOT_BIEN, d)).slice(0, 5) : [];
+    c.gia = so(s[11], 0, 1);
+    c.bun = s[13] ? 90 : 0;
+    const da = typeof s[12] === "string" && Object.hasOwn(MAU_DA, s[12]) ? s[12] : "goc";
+    if (da !== (c.da || "goc")) nhuomCon(c, da);
     c.cs = Luat.chiSo(c);
     c.tin = { x, y, z, goc: so(s[6], -4, 4, c.goc), v: so(s[7], 0, 60), tuoi: 0 };
     c.an = f & CO.an ? 1 : 0;
@@ -69,7 +73,10 @@ const Mang = (() => {
     c.nhayV = f & CO.nhay ? 1 : 0;
     c.gay = f & CO.gay ? 1 : 0;
     c.chay = f & CO.mau ? 1 : 0;
-    if (f & CO.gam) c.gamT = Math.max(c.gamT, 0.25);
+    if (f & CO.gam) {
+      if (c.gamT <= 0 && typeof ma === "string") Tieng3.keu(c, 0.9); // bạn bè vừa kêu
+      c.gamT = Math.max(c.gamT, 0.25);
+    }
     if (f & CO.chet) {
       if (!c.chet) {
         Object.assign(c, { chet: true, don: null, mau: 0, xac: 0, ngaTrai: !!(f & CO.trai) });

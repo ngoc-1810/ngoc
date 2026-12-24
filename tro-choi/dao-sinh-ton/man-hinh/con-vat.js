@@ -225,6 +225,7 @@ function raDon(c, i, dich) {
   }
   Mang.don(c, i);
   const rinh = c.ngoi || c.lan || c.bu?.an;
+  c.loRa = tg.luc + 8; // ra đòn thì lộ, chỗ trú hết che
   c.nghi = false;
   c.an = 0;
   if (k.kieu === "the") {
@@ -402,7 +403,14 @@ function trungDon(a, b, k, d) {
   if (a.xa !== undefined && !d.tuXa) return; // bóng chỉ diễn lại cho thấy, máy giữ nó mới tính trúng hay không
   const xa = b.xa !== undefined;
   if (xa) Mang.trung(a, b, k, d);
-  const mat = xa ? 0 : Luat.trung(a, b, k, d.tuXa || { nuoc: a.boi || a.sau > 0.3, bay: a.bay, rinh: d.rinh });
+  const mat = xa
+    ? 0
+    : Luat.trung(
+        a,
+        b,
+        k,
+        d.tuXa || { nuoc: a.boi || a.sau > 0.3, bay: a.bay, rinh: d.rinh, dau: b === tg.toi && a.may ? daoNay().dau : 1 },
+      );
   if (MIS.bat("batTu") && b === tg.toi) {
     b.mau = Math.max(b.mau, 1);
     b.mau = b.cs.mau;
@@ -431,6 +439,7 @@ function trungDon(a, b, k, d) {
     tg.dich = b;
     tg.dichT = 6;
     tg.matVua = Math.round(mat);
+    if (d.rinh) banNang("rinh");
   }
   if (b === tg.toi) {
     matDo(kep(mat / b.cs.mau, 0.15, 1), a);
@@ -464,8 +473,12 @@ function chetDi(c, ai) {
   Tieng3.keu(c, 0.6);
   if (ai === tg.toi && ai) {
     ai.ha++;
-    baoHa(c.loai);
-  } else if (ai?.xa !== undefined) Mang.ha(ai, c);
+    if (c.chua) haChua(c);
+    else baoHa(c.loai);
+    banNang("san");
+  } else if (c.chua && ai?.theo === tg.toi && tg.toi)
+    haChua(c); // đàn của mình hạ thì cũng tính
+  else if (ai?.xa !== undefined) Mang.ha(ai, c);
   if (c === tg.toi) toiChet(ai);
 }
 // Xác nằm lại cho con khác ăn, hết thịt hoặc quá lâu thì chìm xuống đất.
@@ -513,6 +526,7 @@ async function taoHinh(c) {
     const than = k.tao();
     scene.add(than.nhom);
     c.hinhNua = { than, dt: DongTac.tao(k, than, c.L.hinh), no: 0 };
+    nhuomCon(c, c.da || "goc");
   } catch (e) {
     console.error(e);
     if (c.hinhNua !== cho) return;
@@ -564,6 +578,7 @@ function veCacCon(dt) {
     nhom.rotation.y = c.goc;
     nhom.scale.setScalar(c.cs.co);
     than.uot.value += ((c.sau > 0.2 || tg.mua > 0 ? 1 : 0) - than.uot.value) * Math.min(1, h.no * 0.6);
+    than.ban(c.chua ? 0.55 : kep((0.75 - c.mau / c.cs.mau) * 1.3, 0, 1), c.bun > 0 ? Math.min(1, 0.35 + c.bun / 90) : 0);
     h.dt.buoc(h.no, {
       x: c.x,
       y: c.y,

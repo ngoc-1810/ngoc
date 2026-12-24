@@ -8,6 +8,8 @@ function nhip_(dt) {
   buocDao(dt);
   buocDiCu(dt);
   buThem(dt);
+  buocChua(dt);
+  buocSongDong(dt);
   for (let i = tg.con.length - 1; i >= 0; i--) {
     const c = tg.con[i];
     if (c.xa !== undefined) continue;

@@ -41,7 +41,7 @@ function buThem(dt) {
   if ((choTha_ += dt) < 6) return;
   choTha_ = 0;
   const dem = {};
-  for (const c of tg.con) if (c.may && !c.chet && !c.may.riengTu) dem[c.loai] = (dem[c.loai] || 0) + 1;
+  for (const c of tg.con) if (c.may && !c.chet && !c.may.riengTu && !c.chua) dem[c.loai] = (dem[c.loai] || 0) + 1;
   const thieu = Object.keys(LOAI).filter((l) => canCo(l) - (dem[l] || 0) >= Math.min(canCo(l), Math.max(1, Math.ceil(LOAI[l].dan / 2))));
   if (thieu.length) {
     const l = lay1(thieu);
@@ -66,6 +66,7 @@ function timNuoc(x, z, r, ngot = true) {
 
 // a có thấy b không: con to, đang chạy thì dễ thấy; đang rình, tàng hình, nấp trong dương xỉ, ban đêm thì khó.
 function thay(a, b, xaThem = 1) {
+  if (duocTru(b)) return false;
   let r = (26 + 24 * Math.min(1.6, b.L.kt[4] * b.cs.co * 0.4)) * xaThem;
   if (b.ngoi) r *= 0.4;
   if (b.bu?.an) r *= 0.25;
@@ -76,9 +77,11 @@ function thay(a, b, xaThem = 1) {
   if (laDem()) r *= 0.8;
   r *= Luat.he(b, "em");
   if (b.trongLa) r *= 0.6;
+  if (b.bun > 0) r *= 0.65; // bùn át mùi
+  if (b === tg.toi) r *= daoNay().thay;
   return xa2(a, b) < r;
 }
-const conNon = (b) => b.non || (b === tg.toi && b.tuoi < 75 && b.doi_ < 2); // đời đầu, hơn một phút đầu thú dữ chưa để ý
+const conNon = (b) => b.non || (b === tg.toi && b.tuoi < (b.doi_ < 2 ? 75 : 40)); // mới vào đời thì thú dữ chưa để ý
 const manh = (c) => Luat.suc(c) * (c.theo || c.may?.cha ? 1.25 : 1);
 const cungPhe = (a, b) => a.loai === b.loai || a.theo === b || b.theo === a || (a.theo && a.theo === b.theo);
 const datViec = (c, k, o) => {
@@ -285,16 +288,19 @@ function maySong(c, dt) {
     const m = v.m,
       d = m.chet ? 1e9 : cachThan(c.x, c.z, m);
     c.nhin = m;
-    if (m.chet || d > 85 || (m.bay && m.y - c.y > 6 && !L.bay) || (!v.giu && c.mau < c.cs.mau * 0.3)) {
+    if (m.chet || d > 85 || duocTru(m) || (m.bay && m.y - c.y > 6 && !L.bay) || (!v.giu && c.mau < c.cs.mau * 0.3)) {
       M.viec = m.chet ? null : { k: "di", x: c.x + rd(-20, 20), z: c.z + rd(-20, 20), t: 0, het: 8 };
       c.nhin = null;
       return buocCon(c, dt, o);
     }
     const tam = L.kt[1] * c.cs.co * 0.75 + 0.35,
       xaRinh = !v.giu && !v.lo && d > 15 + 3 * c.cs.co && L.hinh.meo;
+    // săn theo bầy: con đi giữa, hai con vòng ra hai bên để chặn đường
+    const vong = L.dan > 1 && d > 7 && !L.boi ? ((c.id % 3) - 1) * Math.min(d * 0.45, 12) : 0,
+      huong = Math.atan2(c.x - m.x, c.z - m.z);
     ve(
-      m.x + Math.sin(m.goc) * m.v * 0.25,
-      m.z + Math.cos(m.goc) * m.v * 0.25,
+      m.x + Math.sin(m.goc) * m.v * 0.25 + Math.cos(huong) * vong,
+      m.z + Math.cos(m.goc) * m.v * 0.25 - Math.sin(huong) * vong,
       d < tam * 0.6 ? 0.01 : xaRinh ? c.cs.di * 1.5 : c.suc > 3 ? c.cs.chay : c.cs.chay * 0.5,
     );
     c.ngoi = xaRinh;
@@ -375,6 +381,11 @@ function maySong(c, dt) {
     const x = 3 + banKinh(c) * 2;
     if (caoDat(c.x + Math.sin(o.goc) * x, c.z + Math.cos(o.goc) * x) < -0.7)
       o.goc += (c.id % 2 ? 1 : -1) * (v?.k === "chay" || v?.k === "san" ? 0.9 : 1.6);
+  }
+  // thú dữ không chui vào chỗ trú
+  if (L.an !== "co" && !c.theo && !c.bay && !M.riengTu && DH.trongTru(c.x, c.z)) {
+    const [x, z] = DH.TRU.find(([a, b]) => Math.hypot(c.x - a, c.z - b) < DH.TRU_R);
+    ve(c.x * 2 - x + 0.1, c.z * 2 - z, c.cs.di * 1.5);
   }
   // sống: đói khát chậm lại để đảo không vắng dần
   const viec = Luat.song(c, dt, {

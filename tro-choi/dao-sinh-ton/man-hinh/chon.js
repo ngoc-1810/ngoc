@@ -7,6 +7,7 @@ const NHOM = { "": "Tất cả", long: "Khủng long", thu: "Thú rừng", bo: "
   AN = { thit: "Ăn thịt", co: "Ăn cỏ", tap: "Ăn tạp" };
 const loaiMo = () => Object.keys(LOAI).filter((k) => !locNhom || LOAI[k].nhom === locNhom);
 function veChon() {
+  const kl = kyLuc();
   $("loc").replaceChildren(
     ...Object.entries(NHOM).map(([k, t]) => {
       const b = document.createElement("button");
@@ -29,6 +30,7 @@ function veChon() {
       b.innerHTML = `<img src="anh/${k}.webp" alt="" loading="lazy" width="96" height="72"><span>${LOAI[k].ten}</span>`;
       if (!KhoDo.co("loai", k)) b.classList.add("chua");
       if (KhoDo.kim("loai", k) > 1) b.classList.add("kim");
+      if (kl[k]?.g >= 3) b.classList.add("xong"); // đã từng nuôi tới Đầu đàn
       b.onclick = () => chon(k);
       return b;
     }),
@@ -64,7 +66,7 @@ function chon(k) {
         })
       : batDauDoi();
   if (mau) boCon(mau);
-  mau = themCon(k, 1, ...CHO_DUNG, { goc: 0.6 });
+  mau = themCon(k, 1, ...CHO_DUNG, { goc: 0.6, da: daCua(k) });
   mau.cs = Luat.chiSo(mau);
   mau.hien = 0;
   Object.assign(mq, { ngang: 0.6 + 0.75, doc: 0.12, co: false, xa: 1 });
@@ -73,7 +75,7 @@ function batDauDoi() {
   const cu = docLuu();
   if (cu && cu.lon > 0.05 && !confirm(`Bỏ con ${LOAI[cu.loai].ten} đang nuôi (lớn ${Math.floor(cu.lon * 100)}%) để bắt đầu con mới?`))
     return;
-  vao(Object.assign(Luat.taoCon(chonLoai, 0), { doi_: 1 }));
+  vao(Object.assign(Luat.taoCon(chonLoai, 0), { doi_: 1, dao: daoChon() }));
 }
 function vao(con) {
   Tieng3.mo();
@@ -86,6 +88,8 @@ function vao(con) {
 function veDau() {
   for (const b of tg.con.filter((x) => x.may?.riengTu && x.theo === tg.toi)) boCon(b);
   if (tg.toi) boCon(tg.toi);
+  boChua();
+  if (tg.nhinDem) batNhinDem();
   Object.assign(tg, { toi: null, che: "dau", dung: false, gio: 9 });
   $("dau").hidden = false;
   $("hud").hidden = true;
@@ -101,6 +105,7 @@ function veDau() {
   $("vao").classList.toggle("chinh", !cu);
   $("vi").replaceChildren(KhoDo.vi());
   veChon();
+  veDao();
   chon(chonLoai);
 }
 // Con mẫu thỉnh thoảng gầm, đi vài bước tại chỗ để thấy dáng.
