@@ -197,10 +197,10 @@
 
   // ---------- Cả thế giới ----------
   function tao(canvas, { nhe = false, nhanVao = document.body, khoa = null } = {}) {
-    const ren = new T.WebGLRenderer({ canvas, antialias: !MucHinh.cao, powerPreference: "high-performance" }), cao = MucHinh.cao, sieu = MucHinh.muc === "sieu"; ren.setPixelRatio(MucHinh.net());
-    ren.shadowMap.enabled = !nhe; ren.shadowMap.type = T.PCFSoftShadowMap;
+    const ren = new T.WebGLRenderer({ canvas, antialias: !MucHinh.cao && MucHinh.tuy.rang !== 0, powerPreference: "high-performance" }), cao = MucHinh.cao, sieu = MucHinh.muc === "sieu"; ren.setPixelRatio(MucHinh.net());
+    const coBong = !nhe && MucHinh.tuy.bong !== 0; ren.shadowMap.enabled = coBong; ren.shadowMap.type = T.PCFSoftShadowMap;
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.3, 330), troi = new T.HemisphereLight(0xffffff, 0x9a8f7a, 2.1), nang = new T.DirectionalLight(0xffffff, 2.3);
-    nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(Math.min(sieu ? 8192 : cao ? 4096 : 2048, ren.capabilities.maxTextureSize)); Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
+    nang.castShadow = coBong; nang.shadow.mapSize.setScalar(Math.min(MucHinh.tuy.bong || (cao ? 4096 : 2048), ren.capabilities.maxTextureSize)); Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
     canh.add(troi, nang, nang.target);
     const nhom = document.createElement("div"); nhom.className = "tg-nhan"; nhanVao.append(nhom);
     let L = null, v = null, dat = null, lan = 0, thu = 1, sang = null, toi_ = 0, xaCanh = null, goc = khoa?.goc ?? 0, ngh = khoa?.ngh ?? 0.27, tuTay = 0; const vat = new Set(), p3 = new T.Vector3(), tam = new T.Vector3(), mat = { x: 0, z: 0 };
@@ -212,7 +212,7 @@
     const st = { phang: true, phoi: 1.02, sang: 1, dem: false, nang: new T.Vector3(-0.38, 0.84, 0.38), nguong: [0.9, 1.7], quang: 1.1 }, hk = cao ? DoHoa.hauKy({ T, renderer: ren, muc: DoHoa.chonMuc() }, st) : null;
     if (hk) hk.bat({ tia: false });
     tg.chieu = (canh, cam) => (hk ? hk.ve(canh, cam) : ren.render(canh, cam));
-    function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); hk?.co(); cam.aspect = w / h; cam.fov = khoa ? khoa.fov : w < h ? 58 : 45; cam.updateProjectionMatrix(); }
+    function co() { const w = innerWidth, h = innerHeight; ren.setPixelRatio(MucHinh.net()); ren.setSize(w, h, false); hk?.co(); cam.aspect = w / h; cam.fov = khoa ? khoa.fov : w < h ? 58 : 45; cam.updateProjectionMatrix(); }
     addEventListener("resize", co); co();
     tg.co = co;
 

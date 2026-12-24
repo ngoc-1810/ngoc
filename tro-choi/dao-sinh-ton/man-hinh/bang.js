@@ -98,7 +98,10 @@ const moCaiDat = () => {
   $("cd-ve").hidden = tg.che !== "choi";
 };
 $("cai-dat").addEventListener("close", () => (tg.dung = false));
-MucHinh.hang($("cd-hinh"), { dangChoi: () => tg.che === "choi" });
+MucHinh.hang($("cd-hinh"), {
+  dangChoi: () => tg.che === "choi" && Mang.co,
+  muc3D: ["net", "rang", "bong", "ao", "tia", "quang", "co", "xa", "hat", "lam", "sang", "mau", "vien", "tu"],
+});
 {
   const a = $("cd-am"),
     n = $("cd-nen"),

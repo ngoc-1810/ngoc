@@ -7,7 +7,7 @@
     await new Promise((ok) => setTimeout(ok, 30));
     st = DD.troi(kho, scene);
     hk = DD.hauKy(kho, st);
-    fx = DD.khoi(kho, scene, hi ? 260 : 140);
+    fx = DD.khoi(kho, scene, Math.round(145 * MucHinh.hat));
     fx.nen = (x, z) => Math.max(0, caoDat(x, z));
     hat = DD.hatBay(kho, scene);
     dungDao();

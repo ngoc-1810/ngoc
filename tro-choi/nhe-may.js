@@ -78,14 +78,14 @@
     };
   }
 
-  // Đo tốc độ khung hình, máy đuối (dưới ~40 khung/giây) thì hạ dần một nấc. dt: giây thật giữa hai khung.
+  // Đo tốc độ khung hình, máy đuối (chậm hơn 1,35 lần mức FPS đã chọn) thì hạ dần một nấc. dt: giây thật giữa hai khung.
   function tuChinh(maxLevel, apply) {
     let level = 0, sum = 0, n = 0;
     return (dt, active) => {
       if (!active || dt > 0.25) { sum = n = 0; return level; } // vừa đổi tab hoặc đang nạp: không tính
       sum += dt;
       if (++n < 90) return level;
-      const slow = sum / n > Math.max(1 / 40, 1.3 * (globalThis.MucHinh?.chuKy || 0)); // tự chọn 30 FPS thì 30 không phải là đuối
+      const slow = sum / n > 1.35 * (globalThis.MucHinh?.chuKy || 1 / 60) && globalThis.MucHinh?.tuy.tu !== 0;
       sum = n = 0;
       if (slow && level < maxLevel) apply(++level);
       return level;

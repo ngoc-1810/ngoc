@@ -13,7 +13,12 @@ const xa2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const rd = (a, b) => a + Math.random() * (b - a);
 const lay1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
 
-const renderer = new T.WebGLRenderer({ canvas: $("c"), antialias: !muc.hau, stencil: false, powerPreference: "high-performance" });
+const renderer = new T.WebGLRenderer({
+  canvas: $("c"),
+  antialias: !muc.hau && MucHinh.tuy.rang !== 0,
+  stencil: false,
+  powerPreference: "high-performance",
+});
 if (hi) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -27,12 +32,13 @@ let kho = null,
   fx = null,
   hat = null; // kho ảnh và cây, trời, hậu kỳ, khói bụi, hạt bay: có sau khi tải xong
 function doiCo() {
-  renderer.setPixelRatio(DD.doNet(muc));
+  renderer.setPixelRatio(DD.doNet(muc, MucHinh.giam));
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.fov = innerWidth < innerHeight ? 72 : 58;
   camera.updateProjectionMatrix();
   hk?.co();
+  if (hk && rung) rung.he = coXanh.he = [1, 0.85, 0.7, 0.5, 0.35][MucHinh.nac]; // máy đuối thì thưa cỏ, thu tầm cây chi tiết
 }
 addEventListener("resize", doiCo);
 doiCo();
