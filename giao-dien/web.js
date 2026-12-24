@@ -424,7 +424,6 @@ if (typeof WEB === "undefined") {
   $("noi-dung").append(el("p", { className: "notice" }, "Không đọc được du-lieu/cau-hinh.js. Kiểm tra lại dấu phẩy và ngoặc kép ở chỗ vừa sửa."));
 } else {
   document.title = $("ten").textContent = WEB.ten;
-  if (WEB.lienHe) Object.assign($("lien-he"), { href: WEB.lienHe, hidden: false });
   napDuLieu().then(() => {
     $("menu").append(...cacMuc.map(muc => el("a", { href: `#${muc.id}` }, muc.ten)));
     hienBoLoc();
