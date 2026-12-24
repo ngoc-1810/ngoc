@@ -17,6 +17,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Lính gần 22 m hiện mẫu chi tiết trở lại, mỗi người lệch nhịp nhau | commit có `!kho.muc.gan` trong `hinh.js` | trình duyệt giả lập mức Vừa: lính ở gần bật mẫu gần, tắt mẫu `_gon` |
 | Đổi đồ hoạ giữa trận (`MucHinh.khiDoi` trong `game.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |
 | Chiến dịch 18 màn. Súng mở bằng xu (`gia.js`). Đang giữ Shift vẫn đổi súng được (đọc `e.code`), đang chạy bấm Ngồi thì ngồi thật (`P.thoiChay`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Chiến sĩ: phá xong mục tiêu rồi bỏ ván thì ván mới không còn tự thắng | `4d1e5cb` | `stepMission` trong `tro-choi/chien-si/game.js` |
@@ -28,3 +29,4 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 - Khách bị hạ trong Chiến sĩ: xét `a.song`, đừng xét `a.hp > 0`, vì chủ phòng đã trừ máu trước.
 - Chủ phòng Chiến sĩ chặn khách nhảy cóc trên 15 m. Script dời khách đi xa thì phải dời cả bản sao bên chủ phòng.
 - Tin trong phòng Loạn chiến, Chiến sĩ gửi lúc một bên mất mạng là mất luôn, máy chủ không giữ hộ. Tin nào chỉ gửi một lần (kết quả, trúng đạn) thì phải gửi lại khi nhận tin `ve`.
+- Trang có thẻ `id="muc"` nên quên khai báo biến `muc` không báo lỗi mà lấy nhầm thẻ đó. Trong `hinh.js` phải viết `kho.muc`.

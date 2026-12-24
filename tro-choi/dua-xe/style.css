@@ -168,7 +168,6 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
 
 
 /* Màn ngang: tách bản đồ/đồng hồ khỏi hai vùng ngón cái và tránh tai thỏ. */
-#thoat-xoay { min-height: 44px; margin-top: .6rem; padding: .45rem 1rem; }
 @media(pointer:coarse) and (orientation:landscape) {
   #nut { --w:clamp(2.65rem,15vh,4rem); --h:clamp(2.4rem,13vh,3.4rem); --g:.38rem;
     --d:max(.6rem,env(safe-area-inset-bottom)); --t:max(.65rem,env(safe-area-inset-left)); --p:max(.65rem,env(safe-area-inset-right)); }

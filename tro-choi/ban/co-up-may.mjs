@@ -4,7 +4,7 @@ import { GIA, LAT, biChieu as chieuBan, lapThe, tuiUp } from "./co-up.mjs";
 
 const MATE = 1e6, TRAN = 3000, HET = Symbol("hết giờ"); // TRAN: chặn điểm chiếu hết khi lấy trung bình, để 1/15 cơ may không lấn át hết
 // Bàn 16×16 có viền: ô (x, y) nằm ở (y + 3) * 16 + x + 3. Mã quân cộng 17 để làm chỉ số bảng.
-const O = (i) => (((i / 9) | 0) + 3) * 16 + (i % 9) + 3, VE = (o) => ((o >> 4) - 3) * 9 + (o & 15) - 3;
+const O = (i) => (((i / 9) | 0) + 3) * 16 + (i % 9) + 3;
 const TRONG = new Uint8Array(256), CUNG = new Uint8Array(256);
 for (let i = 0; i < 90; i++) { const x = i % 9, y = (i / 9) | 0; TRONG[O(i)] = 1; if (x > 2 && x < 6 && (y < 3 || y > 6)) CUNG[O(i)] = 1; }
 const THANG = [-16, -1, 1, 16], CHEO = [-17, -15, 15, 17];

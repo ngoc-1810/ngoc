@@ -66,7 +66,7 @@
 #kd-hop h2{margin:0 0 6px;font-size:20px}
 #kd-hop p{margin:0 0 14px}
 #kd-hop div{display:flex;gap:8px}
-#kd-hop button{flex:1;min-height:44px;border:0;border-radius:10px;background:#e4ebf4;color:#10233d;font:700 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+#kd-hop button{flex:1;min-height:44px;border:0;border-radius:10px;background:#e4ebf4;color:#10233d;font-size:15px;font-weight:700;line-height:1.2;font-family:inherit;cursor:pointer}
 #kd-hop button.mua{background:#ffc93c}
 #kd-hop button:disabled{opacity:.5;cursor:default}
 #kd-hop button:focus-visible{outline:3px solid #1478d8;outline-offset:2px}
