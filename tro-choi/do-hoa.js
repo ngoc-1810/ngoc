@@ -16,8 +16,14 @@
     // khoi: hình khối màu trơn (cây khối, đất một màu, không cỏ), đổi lại giữ đủ nét.
     nhe: { ten: "nhe", khoi: true, net: 1.5, px: 2.6, bong: 0, hau: false, msaa: 0, ao: false, tia: false, gan: 0, giua: 70, co: 0, coR: 12, la: 0, laR: 16, laN: 6, anhCay: 96, phap: false, dat: 1, troi: false },
   };
-  // Siêu cao: bóng đổ mịn gấp đôi, cỏ và cây chi tiết xa gần gấp đôi. Vẫn mang tên "cao" vì mọi chỗ khác xử lý như mức Cao.
-  MUC.sieu = { ...MUC.cao, net: 4, px: 8.5, bong: 4096, tia: true, gan: 75, giua: 190, co: 11000, coR: 38, la: 38000, laR: 58, anhCay: 384, du: 1.5 };
+  // Cực cao và Siêu cao (chỉ máy tính): cỏ và cây chi tiết xa hơn. Vẫn mang tên "cao" vì mọi chỗ khác xử lý như mức Cao.
+  MUC.cuc = { ...MUC.cao, net: 4, px: 8.5, bong: 4096, tia: true, gan: 75, giua: 190, co: 11000, coR: 38, la: 38000, laR: 58, anhCay: 384, du: 1.5 };
+  MUC.sieu = { ...MUC.cuc, px: 12, msaa: 8, gan: 100, giua: 260, co: 15000, coR: 44, la: 52000, laR: 70, anhCay: 512, du: 2 };
+  // Điện thoại: màn 3x vẽ đủ điểm là gần 4 triệu điểm mỗi khung cộng ba triệu tam giác, máy nóng rồi giật. Bớt chỗ mắt không thấy trên màn nhỏ.
+  if (globalThis.MucHinh?.cham) {
+    Object.assign(MUC.cao, { px: 1.9, bong: 2048, gan: 26, giua: 75, co: 3600, coR: 24, la: 9500, laR: 32 });
+    Object.assign(MUC.cuc, { px: 2.5, bong: 2048, gan: 42, giua: 110, co: 6000, coR: 30, la: 17000, laR: 42, anhCay: 256 });
+  }
   const doNet = (muc, giam = 1) => Math.min(Math.max(devicePixelRatio, muc.du || 0), muc.net, Math.sqrt((muc.px * 1e6) / (innerWidth * innerHeight))) * giam * ((MucHinh.tuy.net ?? 100) / 100); // màn 4K không vẽ đủ mọi điểm ảnh
   // Vùng cảnh. lop: 4 lớp đất, mau: màu nhuộm từng lớp, dinh/chan: màu trời ở đỉnh và chân trời, xa: tầm sương (m), cay/bui: loài mọc ở đó.
   const CANH = {
@@ -38,7 +44,7 @@
   }
   // Người chơi chọn mức ở bảng cài đặt chung, và có thể chỉnh riêng từng mục.
   const chonMuc = () => {
-    const m = { ...MUC[{ thap: "nhe", trung: "vua", cao: "cao", sieu: "sieu" }[MucHinh.muc]] }, t = MucHinh.tuy, nhan = (k, he) => { m[k] = Math.round((m[k] * (he ?? 100)) / 100); };
+    const m = { ...MUC[{ thap: "nhe", trung: "vua", cao: "cao", cuc: "cuc", sieu: "sieu" }[MucHinh.muc]] }, t = MucHinh.tuy, nhan = (k, he) => { m[k] = Math.round((m[k] * (he ?? 100)) / 100); };
     if (m.khoi) return m;
     m.msaa = t.rang ?? m.msaa; m.bong = t.bong ?? m.bong; m.ao = !!(t.ao ?? m.ao); m.tia = !!(t.tia ?? m.tia);
     nhan("co", t.co); nhan("la", t.co); nhan("gan", t.xa); nhan("giua", t.xa);

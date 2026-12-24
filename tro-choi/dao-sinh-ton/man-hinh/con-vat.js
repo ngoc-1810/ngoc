@@ -472,7 +472,7 @@ const toe = (x, z, n) => {
 
 // ---------- Hình ----------
 // Chỉ con ở gần mới có hình; mô hình tải khi cần, đi xa quá thì bỏ để nhẹ máy.
-const TAM_VE = { thap: 130, trung: 170, cao: 230, sieu: 320 }[MucHinh.muc];
+const TAM_VE = { thap: 130, trung: 170, cao: 230, cuc: MucHinh.cham ? 230 : 320, sieu: 400 }[MucHinh.muc];
 const vM = new T.Vector3(),
   cauM = new T.Sphere(),
   khungM = new T.Frustum(),
@@ -482,7 +482,7 @@ async function taoHinh(c) {
   c.hinhNua = { cho: true };
   dangTai++;
   try {
-    const k = await Thu.nap(c.loai, { bong: hi, long: { cao: 5, sieu: 9 }[MucHinh.muc] || 0 });
+    const k = await Thu.nap(c.loai, { bong: hi, long: { cao: 5, cuc: MucHinh.cham ? 5 : 9, sieu: 12 }[MucHinh.muc] || 0 });
     if (!c.hinhNua) return;
     const than = k.tao();
     scene.add(than.nhom);

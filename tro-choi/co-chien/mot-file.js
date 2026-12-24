@@ -3293,7 +3293,6 @@ const ON = {
     $('hieu').hidden = !players.some((p, i) => i !== me && p.ai === undefined && p.team === players[me]?.team);
     fx = [];
     live = fresh = true;
-    boGoiYNgang = false; hienGoiYNgang();
     aimAttack(false);
     lastAlarm = null;
     if (m.mode === 'outpost') toast('Tiền đồn · F2 chọn quân · A tiến công', false, 7000);
@@ -3303,7 +3302,6 @@ const ON = {
     $('lobby').hidden = $('chat').hidden = true;
     $('who').hidden = false;
     $('top').hidden = $('panel').hidden = false;
-    hienGoiYNgang();
   },
   snap: apply,
   err(m) { fail(m.m); },
@@ -4373,18 +4371,13 @@ function wallLine([x0, y0], [x1, y1]) {
 
 // Cảm ứng dùng lệnh xác nhận riêng, không mô phỏng chuột phải.
 const cham = new Map();
-let lenhCham = false, noiCham = false, daNoiCham = false, boGoiYNgang = false, chamTruoc = null;
+let lenhCham = false, noiCham = false, daNoiCham = false, chamTruoc = null;
 const DO_DAI_KEO = 8, TG_CHAM_DUP = 350, KC_CHAM_DUP = 34;
 const chamThat = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 const dtDoc = matchMedia('(orientation: portrait)');
 const dtTouch = matchMedia('(any-pointer: coarse)');
-function hienGoiYNgang() {
-  $('rotate-tip').hidden = !live || $('panel').hidden || !dtTouch.matches || !dtDoc.matches || boGoiYNgang;
-}
-$('rotate-keep').onclick = () => { boGoiYNgang=true; hienGoiYNgang(); };
 function khiDoiKhung() {
   cham.clear(); chamTruoc=null; chamBanDo=null; mouse.on=false;
-  hienGoiYNgang();
 }
 addEventListener('resize',khiDoiKhung);
 dtDoc.addEventListener?.('change',khiDoiKhung);
@@ -4897,11 +4890,6 @@ $('map-kind').onchange = $('mode').onchange = $('first-age').onchange = () => se
 $('bot').onclick = () => send({ c: 'ai', level: 1 });
 $('go').onclick = async () => {
   send({ c: 'go' });
-  if (!dtTouch.matches) return;
-  try { // phones: more room for the map when held sideways; iPhone refuses and keeps the hint
-    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    await screen.orientation.lock('landscape');
-  } catch {}
 };
 $('replay').onclick = () => { location.hash = (local ? 'may-' : '') + 'xem-' + room; location.reload(); };
 $('link').onfocus = () => $('link').select();

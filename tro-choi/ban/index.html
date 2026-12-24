@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="vi">
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@view-transition{navigation:auto}html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
 <script>
 // Bật cross-origin isolation qua service worker (cần cho AI VIP cờ tướng). Tải lại trang một lần khi worker vừa cài.
@@ -172,6 +174,7 @@ try { if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureC
   <script src="../may-chu-phong.js"></script>
   <script src="../../giao-dien/app.js"></script>
   <script src="../../giao-dien/tai-khoan.js"></script>
+  <script src="../xoay-ngang.js" data-ngang="game=(bai|sam|phom)"></script>
 <script src="../muc-hinh.js"></script>
 <script src="../mis.js"></script>
 <script src="../kho-do.js"></script>

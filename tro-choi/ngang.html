@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Chơi ngang</title>
+<!-- Khung chơi ngang cho iPhone, xem xoay-ngang.js. Trong khung, trò thấy mình ở màn ngang thật nên không phải sửa gì trong trò. -->
+<style>
+  html, body { margin: 0; background: #000; }
+  /* Trang cao hơn màn để vuốt được: Safari chỉ thu thanh địa chỉ khi trang cuộn. */
+  body { height: calc(100lvh + 160px); }
+  #k { position: fixed; border: 0; background: #000; top: 0; left: env(safe-area-inset-left); width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)); height: 100dvh; }
+  #vuot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgb(0 0 0 / .9); color: #fff; font: 17px/1.45 system-ui, sans-serif; text-align: center; touch-action: pan-y; }
+  #vuot[hidden] { display: none; }
+  #vuot div { width: min(420px, 86vw); }
+  #vuot b { display: block; font-size: 1.3rem; }
+  #vuot b i { display: block; width: 1em; margin: 0 auto 8px; font-style: normal; font-size: 2.4rem; line-height: 1; animation: len 1.3s ease-in-out infinite; }
+  @keyframes len { 50% { transform: translateY(-12px); } }
+  @media (prefers-reduced-motion: reduce) { #vuot b i { animation: none; } }
+  #vuot p { margin: 10px 0 16px; opacity: .85; font-size: .9rem; }
+  #vuot button { min-height: 46px; padding: 0 26px; border: 0; border-radius: 12px; background: #fff; color: #111; font: inherit; font-weight: 700; }
+  @media (orientation: portrait) {
+    #k { top: env(safe-area-inset-top); left: 100vw; width: calc(100dvh - env(safe-area-inset-top)); height: 100vw; transform-origin: 0 0; transform: rotate(90deg); }
+    #vuot div { width: min(420px, 80vh); flex: none; transform: rotate(90deg); }
+    #vuot b i { rotate: -90deg; }
+  }
+</style>
+</head>
+<body>
+<iframe id="k" title="Trò chơi" allow="fullscreen; autoplay; microphone; clipboard-write; screen-wake-lock; gamepad; web-share"></iframe>
+<div id="vuot" hidden><div><b><i aria-hidden="true">↑</i>Vuốt theo mũi tên để ẩn thanh địa chỉ</b><p>Muốn mất hẳn: bấm nút Chia sẻ, chọn Thêm vào MH chính, rồi mở web từ biểu tượng đó.</p><button type="button">Bỏ qua</button></div></div>
+<script>
+  // Chỉ mở trò nằm trong thư mục này: phần sau dấu # do link đưa vào nên không tin được.
+  const noi = /^#([\w-]+)\/(\?[^#]*)?(#.*)?$/.exec(location.hash), k = document.getElementById("k"), vuot = document.getElementById("vuot");
+  if (!noi) location.replace("../");
+  else {
+    const goc = new URL(noi[1] + "/", location.href.split("#")[0]);
+    k.onload = () => {
+      const o = k.contentWindow;
+      if (!o.location.pathname.startsWith(goc.pathname)) return void location.replace(o.location.href); // về trang chủ hay sang trò khác thì ra khỏi khung
+      document.title = o.document.title; o.focus();
+    };
+    k.src = goc.href + (noi[2] || "") + (noi[3] || "");
+    const coThanh = "standalone" in navigator && !navigator.standalone && !/iPad/.test(navigator.userAgent), dau = innerHeight;
+    vuot.hidden = !coThanh;
+    vuot.querySelector("button").onclick = () => { vuot.hidden = true; };
+    addEventListener("scroll", () => { if (scrollY > 50) setTimeout(() => { vuot.hidden = true; }, innerHeight > dau ? 0 : 400); });
+  }
+</script>
+</body>
+</html>

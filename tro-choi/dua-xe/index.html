@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Đua xe phố Việt | Ngọc Trần</title>
 <meta property="og:title" content="Đua xe phố Việt | Ngọc Trần">
 <meta property="og:description" content="Đua xe Phố Việt: kho 51 xe, độ máy, chạy phố Việt Nam và tạo phòng đua cùng bạn bè.">
@@ -98,13 +100,6 @@
   <button data-phim="clutch">Bóp côn</button><button data-phim="ga">Ga</button>
 </div>
 
-<dialog id="xoay-ngang" aria-labelledby="nhac-xoay">
-  <h2 id="nhac-xoay">Xoay ngang để chơi</h2>
-  <p id="goi-y-xoay">Tắt Khóa hướng dọc trong Trung tâm điều khiển (iPhone), hoặc bật Tự động xoay (Android), rồi xoay điện thoại.</p>
-  <button class="chinh" id="bat-ngang" hidden>Chơi ngang toàn màn hình</button>
-  <button id="thoat-xoay" type="button">Chơi dọc tạm</button>
-</dialog>
-
 <dialog id="huong-dan" aria-labelledby="tua-huong-dan">
   <h2 id="tua-huong-dan">Cách chơi</h2>
   <p>Xe đang ở số N thì vào số 1 trước, game sẽ nhắc nút cần bấm. Giữ ga, hết tua thì lên số. Muốn khỏi đạp số: <b>Tạm dừng → Cách lái → Tự động</b>.</p>
@@ -165,6 +160,7 @@
 <script src="../ho-so.js"></script>
 <script src="../../giao-dien/app.js"></script>
 <script src="../../giao-dien/tai-khoan.js"></script>
+<script src="../xoay-ngang.js" data-ngang></script>
 <script src="../muc-hinh.js"></script>
 <script src="../mis.js"></script>
 <script src="../kho-do.js"></script>
