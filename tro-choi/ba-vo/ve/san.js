@@ -16,6 +16,8 @@ window.BVSan = (() => {
     cang: { dat: "van", t: ["thung", "#2f7fa8"], g: ["go", "#c98f4e"], ria: "nuoc" },
     tuyet: { dat: "tuyet", t: ["bang", "#8fd0ee"], g: ["gach", "#b5695a", 1], ria: "thong" },
     phe: { dat: "betong", t: ["thep", "#a9a294"], g: ["gach", "#a8603f"], ria: "cay" },
+    ruong: { dat: "ruong", t: ["da", "#a8a48f"], g: ["go", "#c9a45e"], ria: "cay" },
+    gom: { dat: "gom", t: ["gach", "#9a5a48"], g: ["chum", "#b8603a"], ria: "cay" },
     dem: { dat: "da", t: ["da", "#7f78a0"], g: ["gach", "#8d4f78"], ria: "cay" },
   };
   const ngau = (i) => {
@@ -216,6 +218,54 @@ window.BVSan = (() => {
     },
   };
 
+  // Ruộng: những thửa lúa cong theo bờ. Làng gốm: đất nện, mảnh sành, vòng bàn xoay.
+  DAT.ruong = (a, B, w, h) => {
+    a.fillStyle = B.nen[0];
+    a.fillRect(0, 0, w, h);
+    for (let y = -K, j = 0; y < h + K; y += K * 1.55, j++) {
+      const bo = (d) => Array.from({ length: 34 }, (_, i) => [(i / 33) * w, y + d + Math.sin(i * 0.42 + j * 1.3) * K * 0.42]);
+      hinh(a, [...bo(0), ...bo(K * 1.55).reverse()], pha(B.nen[0], j & 1 ? "#c9cf62" : "#6f9a3a", 0.3 + ngau(j) * 0.25), 0);
+      for (let i = 0; i < 150; i++) {
+        const x = ngau(i + j * 200) * w,
+          k = ((ngau(i * 3 + j) * 4) | 0) + 0.7;
+        nhumCo(a, x, y + k * K * 0.33 + Math.sin((x / w) * 33 * 0.42 + j * 1.3) * K * 0.42, j & 1 ? "#b9b545" : B.co, 0.6);
+      }
+      net(a, "#6b5a2e", 11, ...bo(0));
+      net(a, "#a48f52", 6, ...bo(-2));
+    }
+  };
+  DAT.gom = (a, B, w, h) => {
+    a.fillStyle = B.nen[0];
+    a.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) loang(a, ngau(i) * w, ngau(i + 200) * h, 40 + ngau(i + 400) * 110, (i % 3 ? "#9a5f3e" : "#e8b88a") + "55");
+    for (let i = 0; i < 16; i++) {
+      const x = ngau(i + 31) * w,
+        y = ngau(i + 71) * h;
+      for (const r of [34, 25, 15]) {
+        a.lineWidth = 3;
+        a.strokeStyle = "#8a523466";
+        a.beginPath();
+        a.arc(x, y, r, i, i + 5.2);
+        a.stroke();
+      }
+    }
+    for (let i = 0; i < 210; i++) {
+      const x = ngau(i + 500) * w,
+        y = ngau(i + 900) * h,
+        r = 4 + ngau(i) * 6;
+      hinh(
+        a,
+        [
+          [x, y - r],
+          [x + r * 1.2, y],
+          [x - r * 0.4, y + r * 0.8],
+        ],
+        ["#7f4630", "#e9d6bd", "#4f7f8a"][i % 3],
+        0,
+      );
+    }
+  };
+
   // ---------- Khối: ảnh cao K + CAO, phần trên là mặt, phần dưới là hông ----------
   const CAO = Math.round(K * 0.42);
   const khung = (a, m, r = 7) => {
@@ -354,6 +404,22 @@ window.BVSan = (() => {
       for (const x of [4, K / 2 - 4, K - 12]) hop(a, x, K + 2, 8, CAO - 6, 1, dam(m, 0.26), 0);
       vien(a, 4);
     },
+  };
+  // Chum xếp thành khối: bốn miệng chum nhìn từ trên xuống
+  KHOI.chum = (a, m, i) => {
+    hop(a, 1, CAO * 0.7, K - 2, K + CAO * 0.3 - 1, 12, dam(m, 0.55), 0);
+    for (const [x, y] of [
+      [15, 15],
+      [K - 15, 15],
+      [15, K - 13],
+      [K - 15, K - 13],
+    ]) {
+      const c = pha(m, ["#6f7f6a", "#e0a05a", "#7a3a2a"][(ngau(i * 9 + x + y * 3) * 3) | 0], 0.4);
+      tron(a, x, y + CAO * 0.55, 14, dam(c, 0.45), 2);
+      tron(a, x, y, 14, bong(a, x - 12, y - 12, x + 12, y + 12, sang(c, 0.35), dam(c, 0.15)), 2.4);
+      tron(a, x, y - 2, 8, sang(c, 0.2), 1.6);
+      tron(a, x, y - 1, 5.5, "#2a1a20", 0);
+    }
   };
   function bui(a, m, i, tuyet) {
     // bụi: 1,5 ô, tâm (R, R)
@@ -591,6 +657,27 @@ window.BVSan = (() => {
         g.drawImage(anhB[(q * 3) | 0], -T * 0.78, -T * 0.86, T * 1.56, T * 1.7);
         g.restore();
         g.globalAlpha = 1;
+      },
+      bun(g, x, y, T, i, j, o, t) {
+        const k = (a, b) => a < 0 || b < 0 || a >= W || b >= H || o[b * W + a] === "s",
+          r = T * 0.32,
+          c = (a, b) => (a || b ? 0 : r),
+          [tr, ph, ten, du] = [k(i - 1, j), k(i + 1, j), k(i, j - 1), k(i, j + 1)],
+          goc = [c(tr, ten), c(ph, ten), c(ph, du), c(tr, du)],
+          lo = ma === "ruong" ? ["#6f5a34", "#5a7f8f", "#7fb7c4"] : ["#8f5638", "#a5664a", "#d09a78"];
+        g.fillStyle = lo[0];
+        g.beginPath();
+        g.roundRect(x - 0.3, y - 0.3, T + 1, T + 1, goc);
+        g.fill();
+        g.fillStyle = lo[1];
+        g.beginPath();
+        g.ellipse(x + T * 0.5, y + T * 0.5, T * 0.4, T * 0.27, ngau(j * W + i) * 3, 0, HET);
+        g.fill();
+        g.strokeStyle = lo[2];
+        g.lineWidth = T * 0.04;
+        g.beginPath();
+        g.ellipse(x + T * 0.5, y + T * 0.5, T * (0.16 + 0.05 * Math.sin(t * 1.4 + i + j * 2)), T * 0.1, 0, 0, HET);
+        g.stroke();
       },
       nuoc(g, x, y, T, i, j, o, t) {
         const k = (a, b) => a < 0 || b < 0 || a >= W || b >= H || o[b * W + a] === "n",

@@ -44,7 +44,7 @@ test("bản đồ: hai bên đối xứng, từ nhà này tới được nhà ki
       }
   }
 });
-test("bốn chế độ: trận nào cũng có hồi kết, không văng lỗi", () => {
+test("năm chế độ: trận nào cũng có hồi kết, không văng lỗi", () => {
   let i = 0;
   for (const che in D.CHE)
     for (const map of Object.keys(D.BAN_DO).slice(0, 2)) {
@@ -75,7 +75,7 @@ test("kỹ năng nào cũng dùng được và có tác dụng", () => {
       const dau = JSON.stringify([a.x, a.kh, b.hp, c.hp, s.u.length]),
         K = D.XE[xe].ky[i];
       BV.buoc(s, 0.05, new Map([[a.id, { x: 0, y: 0, n: 0, xa: 2 / (K.xa || 2), ky: i + 1 }]]));
-      const co = s.min.length || s.vung.length || s.o.includes("g") || a.tt.tang;
+      const co = s.min.length || s.vung.length || s.o.includes("g") || a.tt.tang || b.tt.sang;
       for (let t = 0; t < 40; t++) BV.buoc(s, 0.05, new Map());
       assert.ok(co || JSON.stringify([a.x, a.kh, b.hp, c.hp, s.u.length]) !== dau, `${xe} ${K.ten}`);
       assert.ok(a.cd[i] > 2);
@@ -120,4 +120,78 @@ test("đạo cụ: món nào cũng dùng được và phải chờ hồi", () =>
     assert.notEqual([a.hp, a.kh, a.nhanh, a.tt.an, a.tt.choang, b.hp, s.vung.length].join(), dau, dao);
     assert.ok(a.cd[3] > 2, dao);
   }
+});
+
+const haiXe = (xe, them = {}) => {
+  const s = BV.vanMoi({
+    map: "lang",
+    che: "diem",
+    hat: 5,
+    ds: [
+      { phe: 0, ten: "a", xe, phu: [], chu: 1 },
+      { phe: 1, ten: "b", xe: "trau", phu: [], chu: 2 },
+    ],
+    ...them,
+  });
+  s.o.fill(".");
+  Object.assign(s.u[0], { x: 10, y: 6, n: 0, cd: [0, 0, 0, 0] });
+  Object.assign(s.u[1], { x: 14, y: 6, n: Math.PI, cd: [0, 0, 0, 0] });
+  return s;
+};
+const lam = (s, u, l) => BV.buoc(s, 0.05, new Map([[u.id, { x: 0, y: 0, n: 0, xa: 1, ky: 0, ...l }]]));
+test("Tráo Chỗ đổi chỗ hai xe, Cuộn Tròn bật đạn về người bắn, Thắp Sáng soi lộ xe trong bụi", () => {
+  let s = haiXe("chuon"),
+    [a, b] = s.u;
+  lam(s, a, { ky: 1 });
+  for (let i = 0; i < 12; i++) BV.buoc(s, 0.05);
+  assert.deepEqual([a.x, b.x], [14, 10]);
+
+  s = haiXe("te");
+  [a, b] = s.u;
+  lam(s, a, { ky: 1 });
+  lam(s, b, { ban: true, n: Math.PI });
+  for (let i = 0; i < 20; i++) BV.buoc(s, 0.05);
+  assert.equal(a.hp, a.max);
+  assert.ok(b.max - b.hp >= 60, "đạn phải quay lại trúng người bắn");
+
+  s = haiXe("dom");
+  [a, b] = s.u;
+  s.o[6 * BV.W + 14] = "b";
+  assert.equal(BV.pheThay(s, 0, b), false);
+  lam(s, a, { ky: 1 });
+  assert.equal(BV.pheThay(s, 0, b), true);
+  a.hp = 400;
+  lam(s, a, { ban: true });
+  for (let i = 0; i < 12; i++) BV.buoc(s, 0.05);
+  assert.ok(a.hp > 420, "bắn trúng phải hồi máu cho phe mình");
+});
+test("bùn làm xe chạy chậm, không cản đạn", () => {
+  const di = (o) => {
+    const s = haiXe("trau");
+    s.o.fill(o);
+    for (let i = 0; i < 20; i++) lam(s, s.u[0], { x: -1 });
+    return 10 - s.u[0].x;
+  };
+  assert.ok(Math.abs(di("s") / di(".") - 0.6) < 0.02);
+  const s = haiXe("trau");
+  s.o.fill("s");
+  lam(s, s.u[0], { ban: true });
+  for (let i = 0; i < 12; i++) BV.buoc(s, 0.05);
+  assert.ok(s.u[1].hp < s.u[1].max);
+});
+test("Rước Trống: bên đông hơn đẩy được, ngang nhau thì đứng yên, tới vạch là thắng", () => {
+  const s = haiXe("trau", { che: "trong" }),
+    [a, b] = s.u;
+  Object.assign(a, { x: 15, y: 11 });
+  Object.assign(b, { x: 17, y: 9 });
+  for (let i = 0; i < 20; i++) BV.buoc(s, 0.05);
+  assert.equal(s.trong.x, BV.W / 2);
+  Object.assign(b, { x: 25, y: 2 });
+  for (let i = 0; i < 60; i++) BV.buoc(s, 0.05);
+  assert.ok(s.trong.x > BV.W / 2 + 0.8 && s.diem[0] > 0 && !s.diem[1]);
+  for (let i = 0; i < 2000 && s.win === null; i++) {
+    a.x = s.trong.x - 1.5;
+    BV.buoc(s, 0.05);
+  }
+  assert.equal(s.win, 0);
 });

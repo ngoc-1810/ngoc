@@ -132,6 +132,9 @@ window.BVVe = (() => {
         } else if (k === "vong") {
           ht.push({ k: "v", x, y, r: a, mau: "#8dffb0", t: 0.6, t0: 0.6 });
           if (gan) tieng.add("hoi");
+        } else if (k === "trong") {
+          for (const r of [1.4, 2.4]) ht.push({ k: "v", x, y, r, mau: "#ffd36b", t: 0.5, t0: 0.5 });
+          if (gan) tieng.add("no");
         } else if (k === "keo") ht.push({ k: "d", x, y, x1: a, y1: b, t: 0.25, t0: 0.25 });
         else if (k === "ve") {
           ht.push({ k: "v", x, y, r: 1.2, mau: "#bfe4ff", t: 0.5, t0: 0.5 });
@@ -221,7 +224,8 @@ window.BVVe = (() => {
         for (let x = x0; x <= x1; x++)
           if (s.o[y * W + x] === "n") {
             san.nuoc(g, X(x), Y(y), T, x, y, s.o, t);
-          }
+          } else if (s.o[y * W + x] === "s") san.bun(g, X(x), Y(y), T, x, y, s.o, t);
+      if (s.trong) veDuongTrong(s);
       for (const v of s.vung) {
         if (v.ban) continue;
         const a = X(v.x),
@@ -229,6 +233,22 @@ window.BVVe = (() => {
           k = Math.max(0, 1 - (v.t - s.t) / v.tre),
           mau = v.phe === toi?.phe ? "90,190,255" : "255,70,60";
         if (v.no) {
+          if (v.to) {
+            // lưới tơ
+            g.strokeStyle = "rgba(240,246,255,.8)";
+            g.lineWidth = 1.6;
+            g.beginPath();
+            for (let i = 0; i < 8; i++) {
+              const c = (i * HET) / 8;
+              g.moveTo(a, b);
+              g.lineTo(a + C(c) * v.r * T, b + S(c) * v.r * T);
+            }
+            for (const q of [0.35, 0.68, 1])
+              for (let i = 0; i <= 8; i++)
+                g[i ? "lineTo" : "moveTo"](a + C((i * HET) / 8) * v.r * T * q, b + S((i * HET) / 8) * v.r * T * q);
+            g.stroke();
+            continue;
+          }
           g.fillStyle = "rgba(130,220,60,.35)";
           g.beginPath();
           g.arc(a, b, v.r * T, 0, HET);
@@ -338,6 +358,7 @@ window.BVVe = (() => {
         ds.push([u.y + (u.loai === "nha" ? 0.9 : 0.35), () => veU(s, u, toi, dt)]);
       }
       if (s.co) for (const c of s.co) ds.push([c.y + 0.4, () => veCo(c)]);
+      if (s.trong) ds.push([s.trong.y + 0.6, () => veTrong(s.trong)]);
       if (s.map === "dem")
         for (const u of s.u) {
           // đèn pha
@@ -527,6 +548,23 @@ window.BVVe = (() => {
         g.fill();
         g.stroke();
       }
+      if (u.tt.cuon > s.t) {
+        g.strokeStyle = "#ffe2a0";
+        g.lineWidth = T * 0.09;
+        for (let i = 0; i < 4; i++) {
+          const a = t * 11 + (i * HET) / 4;
+          g.beginPath();
+          g.arc(x, y - T * 0.1, T * 0.74, a, a + 0.95);
+          g.stroke();
+        }
+      }
+      if (u.tt.sang > s.t) {
+        const q = g.createRadialGradient(x, y, 0, x, y, T * 1.1);
+        q.addColorStop(0, "rgba(240,255,120,.5)");
+        q.addColorStop(1, "rgba(240,255,120,0)");
+        g.fillStyle = q;
+        g.fillRect(x - T * 1.1, y - T * 1.1, T * 2.2, T * 2.2);
+      }
       if (u.tt.choang > s.t)
         for (let i = 0; i < 3; i++) {
           const a = t * 5 + (i * HET) / 3;
@@ -562,6 +600,61 @@ window.BVVe = (() => {
         g.fillStyle = u === toi ? "#fff2a8" : "#fff";
         g.fillText(u.ten, x, cao - 5);
       }
+    }
+    // Lối của xe trống và vạch thắng hai đầu
+    function veDuongTrong(s) {
+      const { xa, r } = D.TRONG,
+        y = Y(H / 2);
+      g.strokeStyle = "rgba(255,240,200,.55)";
+      g.lineWidth = T * 0.07;
+      g.setLineDash([T * 0.3, T * 0.22]);
+      g.beginPath();
+      for (const d of [-0.42, 0.42]) {
+        g.moveTo(X(W / 2 - xa), y + d * T);
+        g.lineTo(X(W / 2 + xa), y + d * T);
+      }
+      g.stroke();
+      g.setLineDash([]);
+      for (const p of [0, 1]) {
+        const x = X(W / 2 + (p ? xa : -xa));
+        for (let i = 0; i < 6; i++) {
+          g.fillStyle = i & 1 ? "#fff6dc" : DOI[p];
+          g.fillRect(x - T * 0.12, y + (i - 3) * T * 0.4, T * 0.24, T * 0.4);
+        }
+      }
+      g.strokeStyle = s.trong.phe === null ? "rgba(255,255,255,.5)" : DOI[s.trong.phe];
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(X(s.trong.x), y, r * T, 0, HET);
+      g.stroke();
+    }
+    function veTrong(o) {
+      const x = X(o.x),
+        y = Y(o.y),
+        m = o.phe === null ? "#c8452f" : DOI[o.phe];
+      g.fillStyle = "rgba(25,12,28,.3)";
+      g.beginPath();
+      g.ellipse(x, y + T * 0.32, T * 0.95, T * 0.5, 0, 0, HET);
+      g.fill();
+      hop(g, x - T * 0.85, y - T * 0.12, T * 1.7, T * 0.42, 5, "#8a5636", 3);
+      for (const d of [-0.58, 0.58]) {
+        g.save();
+        g.translate(x + d * T, y + T * 0.32);
+        g.rotate(o.x / 0.27);
+        tron(g, 0, 0, T * 0.27, "#6b3f24", 3);
+        for (let i = 0; i < 2; i++) {
+          g.rotate(HET / 4);
+          g.fillStyle = "#d9a860";
+          g.fillRect(-T * 0.22, -T * 0.03, T * 0.44, T * 0.06);
+        }
+        g.restore();
+      }
+      // thân trống bầu, mặt trống nghiêng về người xem
+      tron(g, x, y - T * 0.42, T * 0.68, bong(g, x - T * 0.7, y, x + T * 0.7, y, sang(m, 0.25), dam(m, 0.3)), 4, T * 0.6);
+      tron(g, x, y - T * 0.7, T * 0.56, "#f6e3bd", 3, T * 0.34);
+      tron(g, x, y - T * 0.7, T * 0.34, "#e0b878", 0, T * 0.2);
+      tron(g, x, y - T * 0.7, T * 0.17, m, 0, T * 0.1);
+      for (let i = -3; i <= 3; i++) tron(g, x + i * T * 0.17, y - T * (0.28 - Math.abs(i) * 0.045), T * 0.04, "#ffd24a", 0);
     }
     function veCo(c) {
       const x = X(c.x),
@@ -652,7 +745,7 @@ window.BVVe = (() => {
         k = c.width / W;
       a.fillStyle = "rgba(30,18,34,.82)";
       a.fillRect(0, 0, c.width, c.height);
-      const M = { t: "#a9a5b8", g: "#c56a40", n: "#3f9fd0", b: "#5b9a45" };
+      const M = { t: "#a9a5b8", g: "#c56a40", n: "#3f9fd0", b: "#5b9a45", s: "#8a6a48" };
       for (let i = 0; i < s.o.length; i++)
         if (M[s.o[i]]) {
           a.fillStyle = M[s.o[i]];
@@ -673,6 +766,12 @@ window.BVVe = (() => {
           a.arc(u.x * k, u.y * k, r, 0, HET);
           a.fill();
         } else a.fillRect(u.x * k - r, u.y * k - r, r * 2, r * 2);
+      }
+      if (s.trong) {
+        a.fillStyle = "#ffd24a";
+        a.beginPath();
+        a.arc(s.trong.x * k, s.trong.y * k, k * 1.3, 0, HET);
+        a.fill();
       }
       if (s.co)
         for (const o of s.co) {

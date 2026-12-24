@@ -42,6 +42,9 @@ const HINH = {
   tru: "bua",
   keo: "troi",
   tuong: "giap",
+  trao: "doiCho",
+  cuon: "giap",
+  den: "mat",
 };
 const ve = BVVe.tao($("c"));
 let s = null,

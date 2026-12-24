@@ -54,7 +54,7 @@ function buocKhach(dt) {
   for (const u of s.u) {
     if (u.x1 === undefined) continue;
     if (u === minh && BV.song(u)) {
-      u.tang = D.XE[u.xe].ky.find((k) => k.kieu === "tang") || {};
+      u.tang = D.XE[u.xe].ky.find((k) => k.nhanh) || {};
       BV.lai(s, u, lenh, dt);
     }
     const k = 1 - Math.exp(-dt * (u === minh ? 4 : 13)),
@@ -118,8 +118,9 @@ function veHud() {
       const u = s.u.find((v) => v.loai === "nha" && v.phe === p);
       return u ? Math.ceil((u.hp / u.max) * 100) + "%" : "";
     };
-  a.textContent = trum || s.che === "thanh" ? nha(0) : s.diem[0];
-  c.textContent = trum ? "" : s.che === "thanh" ? nha(1) : s.diem[1];
+  const pt = s.trong ? "%" : "";
+  a.textContent = trum || s.che === "thanh" ? nha(0) : s.diem[0] + pt;
+  c.textContent = trum ? "" : s.che === "thanh" ? nha(1) : s.diem[1] + pt;
   b.textContent = trum ? `Đợt ${s.dot}/${C.dich}` : `${Math.floor(con / 60)}:${String(con % 60).padStart(2, "0")}`;
   const chet = minh && !BV.song(minh);
   $("cho").hidden = !(chet && s.win === null);

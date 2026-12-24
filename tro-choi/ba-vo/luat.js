@@ -12,7 +12,8 @@
     quay = (a) => ((((a + Math.PI) % HET) + HET) % HET) - Math.PI;
   const o = (s, x, y) => (x < 0 || y < 0 || x >= W || y >= H ? "t" : s.o[(y | 0) * W + (x | 0)]),
     chanXe = (c) => c === "t" || c === "g" || c === "n",
-    chanDan = (c) => c === "t" || c === "g";
+    chanDan = (c) => c === "t" || c === "g",
+    lanTrong = (y) => y === H / 2 || y === H / 2 - 1; // hai hàng ô giữa sân, lối đi của xe trống
 
   function banDo(ma) {
     const a = Array(W * H).fill(".");
@@ -54,6 +55,10 @@
       dotT: 3,
       co: o_.che === "co" ? [0, 1].map((p) => ({ phe: p, ...NHA(p), ai: null, ve: 0 })) : null,
     };
+    if (s.che === "trong") {
+      s.trong = { x: W / 2, y: H / 2, phe: null };
+      for (let i = 0; i < s.o.length; i++) if (lanTrong((i / W) | 0) && s.o[i] !== "b") s.o[i] = ".";
+    }
     for (const phe of [0, 1]) {
       // nhà và trụ
       if (s.che === "thanh" || (s.che === "trum" && !phe)) them(s, { phe, loai: "nha", ten: "Nhà chính", ...NHA(phe), hp: 4200, r: 1.1 });
@@ -150,7 +155,7 @@
       s.sk.push(["bat", u.x, u.y]);
       return 0;
     }
-    let m = Math.round(cong * (tu?.buff > s.t ? 1.5 : 1));
+    let m = Math.round(cong * (tu?.buff > s.t ? 1.5 : 1) * (u.tt.sang > s.t ? 1.2 : 1));
     if (u.kh > 0 && u.tt.kh > s.t) {
       const a = Math.min(u.kh, m);
       u.kh -= a;
@@ -266,6 +271,7 @@
       doc: X.doc,
       duoi: X.duoi,
       nay: X.nay,
+      chia: X.chia,
       xe: u.xe || u.loai,
       to: u.trum,
     });
@@ -294,8 +300,14 @@
         if (K.noi && j) s.vung.push({ ban: [u.id, k], t: s.t + j * K.noi, x: u.x, y: u.y, r: 0 });
         else ban(s, u, n, k);
       }
-    } else if (K.kieu === "keo") ban(s, u, u.n, { ...K, cong: c, xe: u.xe, keo: 1, ky: 1 });
-    else if (K.kieu === "luot") {
+    } else if (K.kieu === "keo" || K.kieu === "trao") ban(s, u, u.n, { ...K, cong: c, xe: u.xe, [K.kieu]: 1, ky: 1 });
+    else if (K.kieu === "cuon") {
+      u.tang = K;
+      u.tt.tang = u.tt.cuon = s.t + K.lau;
+    } else if (K.kieu === "den") {
+      for (const v of ke(s, u)) if (kc(u, v) < K.r + v.r) v.tt.sang = s.t + K.lau;
+      s.sk.push(["vong", u.x, u.y, K.r]);
+    } else if (K.kieu === "luot") {
       u.luot = { n: u.n, con: K.xa, cong: c, choang: K.choang, pha: K.pha, qua: [] };
     } else if (K.kieu === "song") noVung(s, u.x, u.y, K.r, c, u, K);
     else if (K.kieu === "khien") {
@@ -333,6 +345,7 @@
           cong: c,
           k: { cham: K.cham, choang: K.choang, doc: K.doc },
           lau: K.lau || 0,
+          to: K.lau && K.cham ? 1 : 0, // lưới tơ, vẽ khác đầm độc
           xe: u.xe,
         });
       }
@@ -376,6 +389,7 @@
         if (
           o(s, x, y) === "." &&
           !s.u.some((v) => song(v) && Math.abs(v.x - x - 0.5) < 0.5 + v.r && Math.abs(v.y - y - 0.5) < 0.5 + v.r) &&
+          !(s.trong && lanTrong(y)) &&
           !(s.co || []).some((c_) => Math.hypot(NHA(c_.phe).x - x - 0.5, NHA(c_.phe).y - y - 0.5) < 2)
         ) {
           s.o[y * W + x] = "g";
@@ -396,6 +410,10 @@
       [r, r],
     ])
       if (chanXe(o(s, x + a, y + b))) return true;
+    if (s.trong) {
+      const d = kc({ x, y }, s.trong);
+      if (d < 0.7 + r && d < kc(u, s.trong)) return true;
+    }
     return s.u.some(
       (v) =>
         v !== u &&
@@ -446,6 +464,7 @@
         (u.tt.cham > s.t ? 0.5 : 1) *
         (u.tt.tang > s.t ? 1 + (u.tang?.nhanh || 0) : 1) *
         (u.nhanh > s.t ? 1.35 : 1) *
+        (o(s, u.x, u.y) === "s" ? 0.6 : 1) *
         (s.co?.some((c) => c.ai === u.id) ? 0.85 : 1),
       g = Math.atan2(l.y, l.x);
     u.h += quay(g - u.h) * Math.min(1, dt * 12);
@@ -453,7 +472,7 @@
     u.di = s.t;
   }
   const trongBui = (s, u) => o(s, u.x, u.y) === "b",
-    thay = (s, a, b) => !(b.tt.an > s.t) && (!trongBui(s, b) || kc(a, b) < 2.6 || b.ban > s.t - 0.7),
+    thay = (s, a, b) => b.tt.sang > s.t || (!(b.tt.an > s.t) && (!trongBui(s, b) || kc(a, b) < 2.6 || b.ban > s.t - 0.7)),
     pheThay = (s, phe, b) => b.phe === phe || s.u.some((a) => a.phe === phe && song(a) && thay(s, a, b));
   function thong(s, a, b) {
     const d = kc(a, b),
@@ -506,7 +525,7 @@
             k !== cua)
         )
           continue;
-        const t = m + (c === "g" ? 4 : 1);
+        const t = m + (c === "g" ? 4 : c === "s" ? 2 : 1);
         if (t < g[k]) {
           g[k] = t;
           q[t % 5].push(k);
@@ -569,7 +588,8 @@
       else
         dich_ =
           u.cho % 3 === 2 ? { x: nha.x + (u.phe ? -5 : 5), y: H / 2 } : dichCo.ai !== null ? s.u.find((v) => v.id === dichCo.ai) : dichCo;
-    } else if (yeu) dich_ = { x: nha.x + (u.phe ? 1 : -1), y: H / 2 + 3 };
+    } else if (s.trong && !yeu) dich_ = s.trong;
+    else if (yeu) dich_ = { x: nha.x + (u.phe ? 1 : -1), y: H / 2 + 3 };
     else if (s.che === "thanh")
       dich_ =
         ds
@@ -577,7 +597,7 @@
           .sort((x, y) => Math.abs(x.y - u.y) + (x.loai === "nha" ? -3 : 0) - Math.abs(y.y - u.y) - (y.loai === "nha" ? -3 : 0))[0] || gan;
     else if (s.che === "trum") dich_ = u.phe ? s.u.find((v) => v.loai === "nha" && v.phe === 0) : gan || { x: 9, y: H / 2 };
     else dich_ = gan || (s.rune && u.cho % 2 ? s.rune : ke(s, u).filter((v) => v.loai === "xe")[0]);
-    if (s.rune && !s.co && kc(u, s.rune) < 6 && !yeu) dich_ = s.rune;
+    if (s.rune && !s.co && !(s.trong && u.cho % 2 === 0) && kc(u, s.rune) < 6 && !yeu) dich_ = s.rune;
     const d = gan ? kc(u, gan) : 99,
       ro = gan && thong(s, u, gan),
       bay = u.xe && D.XE[u.xe].no;
@@ -595,7 +615,7 @@
         g = Math.atan2(gan.y - u.y, gan.x - u.x);
       if (ngau(s) < 0.2) a.ben = -(a.ben || 1);
       a.ben ||= ngau(s) < 0.5 ? 1 : -1;
-      if (!(s.co && s.co[1 - u.phe].ai === u.id) && !yeu && !(dich_ && dich_.kieu))
+      if (!(s.co && s.co[1 - u.phe].ai === u.id) && !yeu && !(s.trong && u.cho % 3 !== 2 && kc(u, s.trong) > D.TRONG.r - 0.4))
         huong = g + (d > muon + 0.7 ? 0.5 : d < muon - 0.7 ? Math.PI - 0.7 : Math.PI / 2) * a.ben;
       if (u.xe) {
         const kn = [2, 0, 1, 3].filter((i) => u.cd[i] <= s.t && kyCua(u, i));
@@ -605,7 +625,7 @@
           const hop =
             K.kieu === "song"
               ? d < K.r
-              : K.kieu === "khien"
+              : K.kieu === "khien" || K.kieu === "cuon"
                 ? u.hp < u.max * 0.75 && u.dau > s.t - 1.5
                 : K.kieu === "hoi"
                   ? s.u.some((v) => v.phe === u.phe && song(v) && v.loai === "xe" && kc(u, v) < K.r && v.max - v.hp > K.luong * 0.7)
@@ -613,7 +633,7 @@
                     ? K.cong
                       ? d < K.xa + 0.5 && u.hp > u.max * 0.35
                       : u.hp < u.max * 0.5
-                    : K.kieu === "dan" || K.kieu === "keo"
+                    : K.kieu === "dan" || K.kieu === "keo" || K.kieu === "trao"
                       ? d < Math.min(K.tam, 9) * 0.9
                       : K.kieu === "vung"
                         ? d < K.xa
@@ -789,7 +809,8 @@
       } else if (s.t >= v.nhip) {
         v.nhip += 0.5;
         for (const u of s.u)
-          if (u.phe !== v.phe && song(u) && Math.hypot(u.x - v.x, u.y - v.y) < v.r + u.r) trung(s, u, 0, tu, { doc: v.k.doc });
+          if (u.phe !== v.phe && song(u) && Math.hypot(u.x - v.x, u.y - v.y) < v.r + u.r)
+            trung(s, u, 0, tu, { doc: v.k.doc, cham: v.k.cham });
       }
       if (s.t >= v.het) v.xong = 1;
     }
@@ -825,6 +846,7 @@
           break;
         }
     if (s.co) buocCo(s);
+    if (s.trong) buocTrong(s, dt);
     if (s.che === "trum") buocDot(s);
     if (s.win === null && C.dich && s.che !== "trum") for (const p of [0, 1]) if (s.diem[p] >= C.dich) s.win = p;
     if (s.win === null && C.gio && s.t >= C.gio) {
@@ -881,14 +903,35 @@
       const to = b.k.to ? 0.4 : 0.14;
       for (const u of s.u)
         if (u.phe !== b.phe && song(u) && !b.qua.includes(u.id) && Math.hypot(u.x - nx, u.y - ny) < u.r + to) {
+          if (u.tt.cuon > s.t) {
+            // đang cuộn tròn: viên đạn quay đầu, từ nay là đạn của người cuộn
+            Object.assign(b, { phe: u.phe, tu: u.id, n: b.n + Math.PI, con: Math.max(b.con, 5), qua: [u.id] });
+            s.sk.push(["khien", u.x, u.y]);
+            return;
+          }
           b.qua.push(u.id);
           if (b.k.no) {
             b.con = 0;
             noVung(s, nx, ny, b.k.no, b.cong, tu, { ...b.k, phe: b.phe });
             return;
           }
-          trung(s, u, b.cong, tu, b.k);
+          const m = trung(s, u, b.cong, tu, b.k);
           s.sk.push(["cham", nx, ny]);
+          if (b.k.chia && m) {
+            const v = s.u
+              .filter((v_) => v_.loai === "xe" && v_.phe === b.phe && song(v_) && v_.hp < v_.max && tu && kc(tu, v_) < 6)
+              .sort((p, q) => p.hp / p.max - q.hp / q.max)[0];
+            if (v) {
+              const h = Math.min(v.max - v.hp, m * b.k.chia);
+              v.hp += h;
+              if (h >= 1) s.sk.push(["hoi", v.x, v.y, Math.round(h)]);
+            }
+          }
+          if (b.k.trao && tu && song(tu) && song(u) && ["xe", "quai"].includes(u.loai) && !u.trum) {
+            [tu.x, tu.y, u.x, u.y] = [u.x, u.y, tu.x, tu.y];
+            tu.luot = u.luot = null;
+            for (const v of [tu, u]) s.sk.push(["vong", v.x, v.y, 0.9]);
+          }
           if (b.k.keo && tu && song(tu) && !["nha", "tru"].includes(u.loai) && !u.trum) {
             const g = Math.atan2(tu.y - u.y, tu.x - u.x),
               x = Math.max(0, kc(tu, u) - 1.1);
@@ -901,6 +944,23 @@
             return;
           }
         }
+    }
+  }
+  // Xe trống: mỗi bên đếm xe đứng gần, bên đông hơn đẩy được. Điểm là quãng xa nhất từng đẩy, tính theo phần trăm.
+  function buocTrong(s, dt) {
+    const T = s.trong,
+      { xa, r } = D.TRONG,
+      n = [0, 1].map((p) => s.u.filter((u) => u.loai === "xe" && u.phe === p && song(u) && kc(u, T) < r).length),
+      hon = n[0] - n[1],
+      cu = T.x | 0;
+    T.phe = hon ? (hon > 0 ? 0 : 1) : null;
+    if (hon) T.x += Math.sign(hon) * (0.22 + 0.1 * Math.min(3, Math.abs(hon))) * dt;
+    else if (!n[0]) T.x += kep(W / 2 - T.x, -0.12 * dt, 0.12 * dt); // bỏ không thì từ từ lăn về giữa
+    if ((T.x | 0) !== cu && hon) s.sk.push(["trong", T.x, T.y]);
+    for (const p of [0, 1]) {
+      const d = Math.min(100, Math.floor((((T.x - W / 2) * (p ? -1 : 1)) / xa) * 100 + 1e-6));
+      if (s.diem[p] < 50 && d >= 50) s.sk.push(["bao", `Đội ${p ? "đỏ" : "xanh"} đẩy trống được nửa đường`, p]);
+      s.diem[p] = Math.max(s.diem[p], d);
     }
   }
   function buocCo(s) {
@@ -964,7 +1024,7 @@
 
   // ---------- Ảnh chụp trận gửi cho khách ----------
   const l2 = (v) => Math.round(v * 100) / 100,
-    TT = ["choang", "cham", "doc", "kh", "an", "tang", "moi"];
+    TT = ["choang", "cham", "doc", "kh", "an", "tang", "moi", "cuon", "sang"];
   function chup(s) {
     return {
       t: l2(s.t),
@@ -973,6 +1033,7 @@
       dot: s.dot,
       r: s.rune,
       co: s.co,
+      tg: s.trong && [l2(s.trong.x), s.trong.phe],
       o: s.o.map((c, i) => (c === "g" ? i : -1)).filter((i) => i >= 0),
       u: s.u.map((u) => [
         u.id,
@@ -997,7 +1058,7 @@
         u.r,
       ]),
       b: s.dan.map((b) => [b.id, b.phe, l2(b.x), l2(b.y), l2(b.n), b.v, b.k.xe, b.k.ky || 0, b.k.to ? 1 : 0]),
-      v: s.vung.filter((v) => !v.ban).map((v) => [v.id, v.phe, l2(v.x), l2(v.y), v.r, l2(v.t), v.tre, v.no ? 1 : 0]),
+      v: s.vung.filter((v) => !v.ban).map((v) => [v.id, v.phe, l2(v.x), l2(v.y), v.r, l2(v.t), v.tre, v.no ? 1 : 0, v.to || 0]),
       m: s.min.map((m) => [m.id, m.phe, l2(m.x), l2(m.y)]),
     };
   }
@@ -1009,6 +1070,7 @@
     s.dot = c.dot;
     s.rune = c.r;
     s.co = c.co;
+    if (s.trong && c.tg) [s.trong.x, s.trong.phe] = c.tg;
     for (let i = 0; i < s.o.length; i++) if (s.o[i] === "g") s.o[i] = ".";
     for (const i of c.o) s.o[i] = "g";
     const cu = new Map(s.u.map((u) => [u.id, u]));
@@ -1040,7 +1102,7 @@
       return u;
     });
     s.dan = c.b.map(([id, phe, x, y, n, v, xe, ky, to]) => ({ id, phe, x, y, n, v, k: { xe, ky, to } }));
-    s.vung = c.v.map(([id, phe, x, y, r, t, tre, no]) => ({ id, phe, x, y, r, t, tre, no }));
+    s.vung = c.v.map(([id, phe, x, y, r, t, tre, no, to]) => ({ id, phe, x, y, r, t, tre, no, to }));
     s.min = c.m.map(([id, phe, x, y]) => ({ id, phe, x, y }));
   }
   const sachLenh = (d) => {

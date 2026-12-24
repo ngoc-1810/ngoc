@@ -1,6 +1,6 @@
 // Bá Vô: bản đồ, chế độ, mức máy.
 ((D) => {
-  // Bản đồ 32 × 20 ô. Mỗi khối [loại, x, y, rộng, cao] tự có một khối đối xứng qua tâm. t: thép, g: gạch, n: nước, b: bụi cỏ.
+  // Bản đồ 32 × 20 ô. Mỗi khối [loại, x, y, rộng, cao] tự có một khối đối xứng qua tâm. t: thép, g: gạch, n: nước, b: bụi cỏ, s: bùn (xe chạy chậm, đạn bay qua).
   const BAN_DO = {
     lang: {
       ten: "Sân Làng",
@@ -87,11 +87,54 @@
         ["n", 14, 1, 1, 3],
       ],
     },
+    ruong: {
+      ten: "Ruộng Bậc Thang",
+      nen: ["#9cb84a", "#86a53c"],
+      co: "#4f8f36",
+      khoi: [
+        ["s", 6, 3, 4, 3],
+        ["s", 12, 7, 3, 2],
+        ["s", 7, 14, 5, 2],
+        ["g", 11, 2, 1, 4],
+        ["g", 6, 9, 1, 3],
+        ["t", 10, 11, 2, 1],
+        ["t", 14, 4, 1, 2],
+        ["b", 13, 1, 3, 2],
+        ["b", 9, 8, 2, 2],
+        ["g", 13, 13, 1, 3],
+        ["b", 4, 16, 3, 2],
+        ["n", 14, 16, 2, 1],
+      ],
+    },
+    gom: {
+      ten: "Làng Gốm",
+      nen: ["#c98a5e", "#b87a50"],
+      co: "#7f9a48",
+      khoi: [
+        ["t", 8, 5, 2, 2],
+        ["g", 6, 8, 1, 4],
+        ["g", 10, 9, 2, 1],
+        ["s", 11, 1, 3, 3],
+        ["s", 10, 14, 3, 3],
+        ["g", 12, 6, 3, 1],
+        ["b", 14, 8, 2, 2],
+        ["b", 7, 2, 2, 2],
+        ["t", 7, 14, 1, 2],
+        ["g", 14, 12, 1, 3],
+        ["b", 14, 17, 2, 2],
+      ],
+    },
   };
   const CHE = {
     thanh: { ten: "Phá Thành", ta: "Phá trụ rồi hạ nhà chính của địch.", gio: 360 },
     diem: { ten: "Đấu Điểm", ta: "Đội nào hạ đủ 20 xe trước thì thắng.", gio: 240, dich: 20 },
     co: { ten: "Cướp Cờ", ta: "Lấy cờ địch mang về bệ của mình, đủ 3 lần là thắng.", gio: 300, dich: 3 },
+    trong: {
+      ten: "Rước Trống",
+      ta: "Đứng cạnh xe trống để đẩy nó sang phía địch. Bên nào đông hơn thì trống lăn về phía bên kia, tới vạch là thắng.",
+      gio: 300,
+      dich: 100,
+    },
     trum: { ten: "Săn Trùm", ta: "Cả đội giữ nhà chính qua 9 đợt, ba đợt có trùm.", gio: 0, dich: 9 },
   };
   const MUC = {
@@ -101,5 +144,6 @@
     acmong: { ten: "Ác mộng", lech: 0.02, nghi: 0.1, ky: 1, ne: 0.95 },
   };
   const TEN_MAY = ["Tí", "Sửu", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi", "Dần"];
-  Object.assign(D, { W: 32, H: 20, BAN_DO, CHE, MUC, TEN_MAY });
+  const TRONG = { xa: 11, r: 2.4 }; // xe trống phải lăn bao xa mới thắng, đứng gần chừng nào thì tính là đang đẩy
+  Object.assign(D, { TRONG, W: 32, H: 20, BAN_DO, CHE, MUC, TEN_MAY });
 })((globalThis.BVD ??= {}));

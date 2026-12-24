@@ -33,6 +33,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Thêm nội dung tự nghĩ: 4 chiến xa (Nhện Tơ, Chuồn Chuồn, Tê Tê, Đom Đóm), sân Ruộng Bậc Thang và Làng Gốm có ô bùn, chế độ Rước Trống | commit có `buocTrong` trong `tro-choi/ba-vo/luat.js` | `ba-vo.test.cjs`. 282 trận máy đấu máy: xe thắng 37–60%, bốn xe mới 43–59%. Trình duyệt ở 360×640, 740×360, 1366×768; hai máy chung phòng chơi Rước Trống ra cùng kết quả |
 | Đồ hoạ: năm sân vẽ riêng, vệt bánh xích, gạch vụn, khói, đèn pha ban đêm. Thêm ô đạo cụ (6 món, phím 4 hoặc F), 3 phụ kiện, 3 màu sơn, 8 món gắn nóc, 6 vệt chạy; cân lại xe | commit có `BVSan` trong `tro-choi/ba-vo/ve/san.js` | `ba-vo.test.cjs`. Máy đấu máy: xe thắng 39–65%, phụ kiện 40–57%, đạo cụ 42–57%. Hai trình duyệt chung phòng; 390×844, 844×390, 1366×768 |
 | Trò mới Bá Vô Chiến Xa (bắn xe tăng nhìn từ trên xuống): 12 chiến xa, mỗi chiếc 3 kỹ năng, 9 phụ kiện, 9 màu sơn, 5 bản đồ, 4 chế độ, 4 mức máy, phòng online | commit có `tro-choi/ba-vo/luat.js` | `ba-vo.test.cjs`. Khó thắng Dễ 9/12, Ác mộng thắng Vừa 9/12; phụ kiện thắng 45–53%; xe thắng 36–77% (Kỳ Nhông còn hơi mạnh, Voi Pháo và Ong Lửa hơi yếu). Hai trình duyệt chung phòng chơi trọn trận; 844×390, 390×844, 740×360, 1366×768 |
 
@@ -40,3 +41,5 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 - Bá Vô: chủ phòng tính cả trận trong `luat.js`, khách chỉ gửi lệnh và nhận ảnh chụp trận 12 lần mỗi giây (`nhip` của `NhapVai.phong`). Hình xe vẽ bằng mã trong `ve/xe.js`, không có tệp ảnh.
 - Đạo cụ là kỹ năng thứ tư: `cd[3]`, lệnh `ky: 4`, lấy bằng `kyCua(u, 3)`. Thêm kiểu mới thì dạy cả máy dùng nó.
+- Trạng thái mới của xe (`u.tt.…`) phải ghi vào mảng `TT` trong `luat.js`, chỉ nối vào cuối, nếu không khách trong phòng không thấy.
+- Rước Trống: hai hàng ô giữa sân (`lanTrong`) tự dọn trống lúc mở ván. Vẽ sân mới thì đừng trông vào tường ở hai hàng đó.

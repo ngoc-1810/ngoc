@@ -70,6 +70,63 @@ window.BVXe = (() => {
         tron(g, -24, 36, 25, "rgba(220,244,255,.85)", 2.5, 10);
         g.restore();
       });
+    if (h === "chan")
+      doi(g, () => {
+        // bốn chân nhện mỗi bên, gập khuỷu
+        for (const [x, y] of [
+          [-30, -52],
+          [-10, -20],
+          [12, 18],
+          [30, 50],
+        ]) {
+          g.beginPath();
+          g.moveTo(x * 0.7, 24);
+          g.lineTo(y * 0.68, 38);
+          g.lineTo(y * 0.94, 46);
+          for (const [d, c] of [
+            [9, NET],
+            [5, m2],
+          ]) {
+            g.lineWidth = d;
+            g.lineCap = "round";
+            g.strokeStyle = c;
+            g.stroke();
+          }
+        }
+      });
+    if (h === "chuon") {
+      for (let i = 0; i < 4; i++) hop(g, -50 - i * 9, -6 + i * 0.6, 11, 12 - i * 1.2, 4, i & 1 ? m2 : m, 2.5);
+      doi(g, () => {
+        for (const [x, q] of [
+          [6, 0.28],
+          [-18, -0.22],
+        ]) {
+          g.save();
+          g.translate(x, 20);
+          g.rotate(q);
+          tron(g, 0, 20, 9, "rgba(226,250,255,.88)", 2.5, 24);
+          g.restore();
+        }
+      });
+    }
+    if (h === "vay2") {
+      hinh(
+        g,
+        [
+          [-34, -14],
+          [-64, 0],
+          [-34, 14],
+        ],
+        m2,
+      );
+      for (const x of [-30, -16, -2, 12]) hop(g, x, -29, 11, 58, 5, x & 4 ? dam(m, 0.12) : m2, 2.5);
+    }
+    if (h === "dom") {
+      tron(g, -44, 0, 22, "rgba(232,255,106,.35)", 0);
+      tron(g, -42, 0, 15, m2, 3, 13);
+      tron(g, -45, -4, 5, "#ffffff", 0);
+      doi(g, () => tron(g, -10, 31, 18, "rgba(235,250,220,.85)", 2.5, 8));
+    }
     if (h === "ten")
       hinh(
         g,
@@ -216,6 +273,30 @@ window.BVXe = (() => {
       g.fillRect(-15, -15, 5, 30);
       g.fillRect(-5, -21, 5, 42);
     }
+    if (h === "chan")
+      doi(g, () => {
+        tron(g, 3, 15, 3.6, "#ff6a5a", 1.5);
+        tron(g, -5, 12, 2.8, "#ff6a5a", 1.5);
+      });
+    if (h === "vay2")
+      for (const x of [-15, -7, 1]) {
+        g.beginPath();
+        g.arc(x + 14, 0, 20, 2.2, 4.08);
+        g.lineWidth = 3;
+        g.strokeStyle = dam(m, 0.45);
+        g.stroke();
+      }
+    if (h === "chuon" || h === "dom")
+      doi(g, () => {
+        // râu
+        g.beginPath();
+        g.moveTo(16, 10);
+        g.quadraticCurveTo(28, 14, 32, 25);
+        g.lineWidth = 3;
+        g.strokeStyle = NET;
+        g.stroke();
+        tron(g, 32, 25, 4, m2, 2);
+      });
     if (h === "cau") hop(g, -9, -14, 20, 28, 9, "#ffdf5a");
     doi(g, () => {
       tron(g, 10, 8.5, 7, "#fff", 2.5);
