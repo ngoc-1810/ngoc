@@ -130,6 +130,7 @@
     if (Number.isFinite(o.xp)) m.xp = Math.max(canXp(c), Math.min(canXp(c + 1) - 1, Math.floor(o.xp)));
     if (Object.hasOwn(TT, o.tt)) m.tt = o.tt;
     if (Object.hasOwn(VAT, o.g)) m.g = o.g;
+    if (o.la) m.la = 1; // con do bạn đổi hoặc tặng
     return m;
   }
 

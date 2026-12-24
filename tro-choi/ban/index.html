@@ -20,11 +20,11 @@ try { if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureC
 <meta property="og:image" content="https://ngoct1810.dpdns.org/anh/logo/chia-se.jpg">
 <meta property="og:type" content="website">
   <meta name="theme-color" content="#1b120b" />
-  <link rel="stylesheet" href="khung.css?v=ban-16" />
+  <link rel="stylesheet" href="khung.css?v=ban-17" />
   <link rel="stylesheet" href="../sanh.css" />
   <link rel="stylesheet" href="../ho-so.css" />
   <link rel="stylesheet" href="sanh-ban.css" />
-  <link rel="stylesheet" href="style.css?v=ban-16" />
+  <link rel="stylesheet" href="style.css?v=ban-17" />
   <link rel="stylesheet" href="jungle.css?v=ban-6" />
   <body>
   <main>
@@ -35,7 +35,9 @@ try { if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureC
       </header>
       <div class="s-goc">
         <button class="s-nut" type="button" data-s="ban" data-mo="choi-mang"><span>Chơi cùng bạn</span></button>
+        <button class="s-nut" type="button" id="mo-thap" data-s="cup"><span>Leo tháp</span></button>
         <button class="s-nut" type="button" id="mo-the" data-s="ghep" hidden><span>Cờ thế</span></button>
+        <button class="s-nut" type="button" id="mo-kho" data-s="kho" aria-label="Kho đồ"><span>Kho đồ</span></button>
         <button class="s-nut" type="button" data-s="hoi" data-mo="huong-dan" aria-label="Luật chơi"></button>
         <button class="s-nut mo-cai-dat" type="button" data-s="cai" aria-label="Cài đặt"></button>
       </div>
@@ -105,7 +107,8 @@ try { if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureC
       <dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
         <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
         <div class="s-than online">
-          <p>Tạo phòng rồi gửi link mời cho bạn bè, hoặc nhập mã 8 số bạn bè đưa.</p>
+          <div id="chung-may"><p>Ngồi cạnh nhau thì thay phiên trên máy này, không cần mạng.</p><button id="chung" class="chinh" type="button">Chơi chung một máy</button></div>
+          <p>Ở xa thì tạo phòng rồi gửi link mời cho bạn bè, hoặc nhập mã 8 số bạn bè đưa.</p>
           <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
           <button id="host" class="chinh" type="button" disabled>Tạo phòng mời bạn</button>
           <form id="join" class="hang">
@@ -117,6 +120,14 @@ try { if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureC
       <dialog id="co-the" class="s-hop" aria-labelledby="ct-ten">
         <header><h2 id="ct-ten">Cờ thế</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
         <div class="s-than"><p>Bạn đi trước. Chiếu bí trong đúng số nước ghi trên thế, máy sẽ chống đỡ hết sức.</p><div id="ct-ds"></div></div>
+      </dialog>
+      <dialog id="thap" class="s-hop" aria-labelledby="th-ten">
+        <header><h2 id="th-ten">Leo tháp</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+        <div class="s-than"><p>Mười đối thủ mạnh dần. Trong tháp không được đi lại, không có gợi ý.</p><div id="th-ds"></div></div>
+      </dialog>
+      <dialog id="kho-do" class="s-hop" aria-labelledby="kho-ten">
+        <header><h2 id="kho-ten">Kho đồ</h2><span id="kho-vi"></span><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
+        <div class="s-than"><p>Chỉ đổi màu, không làm ai mạnh hơn. Thắng ván, qua tầng tháp, giải Thế hôm nay thì có ngọc trai.</p><div id="kho-ds"></div></div>
       </dialog>
       <dialog id="huong-dan" class="s-hop" aria-labelledby="hd-ten">
         <header><h2 id="hd-ten">Luật chơi</h2><button class="s-nut s-dong" type="button" data-s="dong" aria-label="Đóng"></button></header>
@@ -149,6 +160,7 @@ try { if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureC
       <div id="loi-nhan">
         <h2 id="status" aria-live="polite"></h2>
         <div id="note" role="status"></div>
+        <div id="bien-ban" hidden><b id="bb-khai"></b><ol id="bb-ds"></ol></div>
         <div id="phan-tich" hidden>
           <div class="pt-khung"><svg id="pt-hinh" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg><div id="pt-cham" aria-hidden="true"></div><input id="pt-keo" type="range" min="0" value="0" aria-label="Kéo tới nước cờ"></div>
           <p id="pt-chu"></p>
@@ -179,8 +191,9 @@ try { if (!self.crossOriginIsolated && "serviceWorker" in navigator && isSecureC
 <script src="../mis.js"></script>
 <script src="../kho-do.js"></script>
 <script src="gia.js"></script>
+<script src="../thach.js"></script>
 <script src="../da-cham.js"></script>
-  <script type="module" src="ui.mjs?v=ban-18"></script>
+  <script type="module" src="ui.mjs?v=ban-19"></script>
   <script src="../ngon-ngu.js"></script>
   </body>
 </html>

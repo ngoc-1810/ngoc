@@ -31,6 +31,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `man-hinh/viec-ngay.js` | Việc mỗi ngày và quà |
 | `man-hinh/thoi-tiet.js` | Thời tiết ngoài đồng, thẻ Thời tiết trong Sách |
 | `man-hinh/giai-thue.js` | Giải Thuê Thú mỗi ngày |
+| `man-hinh/doi-thu.js` | Đổi, tặng linh thú với bạn trong phòng |
 | `man-hinh/choi-chung.js` | Chơi chung |
 | `man-hinh/nut-phim.js` | Nút, phím |
 | `man-hinh/vong-lap.js` | Vòng lặp |
@@ -46,6 +47,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cưỡi thú hệ Nước lướt trên hồ, biển, có thú bơi riêng (`LUOT` trong `vung.js`); đổi linh thú hai chiều; tặng thì con đó rời kho của mình (trước đây tặng xong vẫn còn, thành nhân đôi); thấy bạn đang cưỡi con gì | commit có `man-hinh/doi-thu.js` | `linh-thu.test.cjs`; hai trình duyệt đổi, tặng, huỷ giữa chừng |
 | Đổi đồ hoạ giữa ván, cả trong trận đánh (`MucHinh.khiDoi` trong `tro-choi/the-gioi.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |
 | Kẹo, chiêu, tính nết, đặc tính, tố chất, nhận nuôi đều tốn xu (`gia.js`); chỉ nhận nuôi loài đã gặp, chỉ cưỡi loài đã bắt, tiến hoá phải đủ cấp | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Chiêu mạnh nhất của 12 hệ có màn diễn 3D riêng, kèm dải tên chiêu. Chỉ đổi phần vẽ, sát thương như cũ | commit có `dai-chieu.js` | `linh-thu.test.cjs`; diễn đủ 12 màn bằng trình duyệt, xong không còn vật thừa, đèn về như cũ |
@@ -58,6 +60,8 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 ## Bẫy đã gặp
 
+- Lướt nước: `tg.ta.boi` cho phép vào ô nước, chỉ đặt trong `taoNgua`. Đổi thú cưỡi giữa nước thì `lenBo` đưa về bờ. Thú hoang dưới nước (`hoang.nuoc`) chỉ gặp được khi mình cũng ở dưới nước, để đứng bờ vẫn câu cá được.
+- Đổi linh thú: người mời đổi trước rồi mới gửi `dXong`, nên đứt mạng giữa chừng thì có thể thừa một con, không bao giờ mất.
 - Cảnh thật nằm ở `tro-choi/canh-that.js`, chung cho Linh Thú và Bắc Nam, chỉ chạy ở mức Trung và Cao. Nó tải ảnh trong `tro-choi/do-hoa`; tải hỏng thì trả `null` và cảnh tự về cây khối. Thêm loài cây hay loại đất thì sửa bảng `LOAI` và `NEN` trong đó. Thêm ảnh thì khai ở `data-them`.
 - Người ở mức Trung, Cao được kéo tỉ lệ trong `dang()` của `tro-choi/nhan-vat.js`. Đồ mặc vẫn dựng theo số đo cũ, đừng tự nhân tỉ lệ thêm lần nữa.
 - Thời tiết có sẵn (`troi` trong `danh`) chỉ dành cho trận ngoài đồng. Đấu với bạn, khổng lồ, nhà thi đấu, Tháp thì để trống, vì hai máy có thể đang ở hai vùng khác trời.

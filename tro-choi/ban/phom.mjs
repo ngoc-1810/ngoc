@@ -34,8 +34,16 @@ export function startPhom(s, boBai, dau) {
   const n = s.count;
   s.hands = Array.from({ length: n }, (_, i) => boBai.splice(0, i === dau ? 10 : 9).sort(theoNut));
   Object.assign(s, { turn: dau, buoc: "danh", noc: boBai.slice(0, LUOT * n - 1), rac: s.hands.map(() => []), an: s.hands.map(() => []), ha: s.hands.map(() => null), thuTu: [], luot: 0, chot: false, tally: Array(n).fill(0) });
-  if (xep(s.hands[dau]).le.length < 2) u(s, dau);
+  if (xep(s.hands[dau]).le.length < 2) return u(s, dau);
+  // Ù khan (bật ở menu): chín lá đầu không có cạ nào thì ù ngay. Xét từ người đi trước.
+  const k = s.opt?.khan === "1" ? s.hands.map((_, i) => (dau + i) % n).find((p) => khongCa(s.hands[p])) : undefined;
+  if (k === undefined) return;
+  s.tally = s.tally.map((_, q) => (q === k ? PHAT_U * (n - 1) : -PHAT_U));
+  s.win = k;
+  s.note = `Người ${k + 1} ù khan! Bài không có cạ nào`;
 }
+// Cạ: hai lá cùng số, hoặc cùng chất cách nhau không quá 2 số (còn chờ được thành phỏm).
+export const khongCa = (h) => h.every((a, i) => h.every((b, j) => i >= j || (nut(a) !== nut(b) && (a % 4 !== b % 4 || Math.abs(nut(a) - nut(b)) > 2))));
 const truoc = (s, p) => (p + s.count - 1) % s.count;
 export const laAn = (s) => s.rac[truoc(s, s.turn)].at(-1); // lá người trước vừa đánh
 const luotChot = (s) => s.luot >= s.count * (LUOT - 1); // lần đánh tới là lần cuối của người đang đi

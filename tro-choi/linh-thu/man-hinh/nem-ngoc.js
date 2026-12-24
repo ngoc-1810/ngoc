@@ -5,7 +5,7 @@ const thuGan = () => {
   let o = null,
     k = 6;
   for (const e of tg.vat)
-    if (e.hoang) {
+    if (e.hoang && !!e.hoang.nuoc === duoiNuoc()) {
       const d = Math.hypot(e.x - tg.ta.x, e.z - tg.ta.z);
       if (d < k) {
         k = d;

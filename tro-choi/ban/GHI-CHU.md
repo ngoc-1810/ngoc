@@ -30,6 +30,9 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `sam.mjs` | Sâm lốc: 10 lá, không phân chất, báo sâm, tứ quý chặt heo, ai hết bài trước là xong ván |
 | `sw-coi.js` | Máy từng mở Bàn chơi còn giữ file chạy nền cũ tên này |
 | `ti-phu.mjs` | Cờ tỉ phú 40 ô theo luật cờ tỉ phú cổ điển, tên đất Việt Nam |
+| `thap.mjs` | Leo tháp: tên mười đối thủ, sức máy và luật từng tầng của từng trò |
+| `bien-ban.mjs` | Chữ ghi nước đi (cờ tướng: `P2-5`, `M8.7`, `X1/2`), tên khai cuộc, tên nước ở cờ tỉ phú |
+| `gia.js` | Giá màu bàn, nền, nỉ, lưng bài, chất quân. Màu nằm ở `tuy-chinh.mjs`, kiểu CSS ở `style.css`, `khung.css`, `bai-ban.css` |
 | `tien-len.mjs` | Tiến lên miền Nam đủ luật: bỏ lượt là ra khỏi vòng, đánh tới khi xếp hạng hết, tới trắng, chặt heo, thối heo, cộng điểm qua nhiều ván |
 | `tuy-chinh.mjs` | Bảng cài đặt của bàn chơi: tiếng, nhạc, màu nền, màu bàn, kiểu quân, tốc độ hoạt cảnh |
 | `xuc-xac.mjs` | Xúc xắc khối lập phương thật bằng CSS 3D: lăn từ mép bàn vào, nảy vài cái rồi ngửa đúng mặt |
@@ -38,7 +41,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
-| Có tiền riêng là sỏi: 12 màu nền, màu bàn, mặt bàn, lưng bài phải mở, giá ở `gia.js` | commit có `tro-choi/ban/gia.js` | `kho-do.test.cjs`; trình duyệt mua thử ở 390×844 |
+| Leo tháp (mọi trò), Kho đồ mua bằng ngọc trai, hai bên chung một máy, biên bản và tên khai cuộc, Thế hôm nay, thêm 38 cờ thế, Tiến lên đếm lá, Phỏm ù khan, cờ vua xếp quân ngẫu nhiên, gợi ý ở cá ngựa và tỉ phú | commit có `tro-choi/ban/thap.mjs` | `thap.test.mjs`, `tien-len.test.mjs`, `sam-phom.test.mjs`, `co-the.test.mjs`; trình duyệt cả 11 trò, sảnh ở 640×360, 740×360, 844×390, 390×844 |
 | Cờ úp vào chung thẻ Cờ tướng, đổi kiểu bằng hàng nút `#kieu-bai` như Đánh bài. Mã trò vẫn là `tuong`, `up` | commit có `CO_TUONG` trong `ui.mjs` | trình duyệt ở 390×844, 640×360, 740×360, 844×390, 1366×768 |
 | Cờ tướng: đuổi dai thì thua (theo luật châu Á của Fairy-Stockfish), lặp lần hai có lời nhắc | commit có `duoiDai` trong `tro-choi/ban/rules.mjs` | `tro-choi/ban/co-up.test.mjs`; đối chiếu 1.111 vòng lặp ngẫu nhiên với bộ não, lệch 1 |
 | Cờ úp: bộ não mới (bảng nhớ, bỏ lượt thử, rút độ sâu), nhìn sâu hơn khoảng 1,5 nước; Siêu khó nghĩ 2,5 giây | commit có `tro-choi/ban/co-up-may.mjs` | `tro-choi/ban/co-up.test.mjs`. Máy mới thắng cũ 59–25, hoà 1 (cùng thời gian nghĩ); Khó thắng Vừa 60–9, Siêu khó thắng Khó 15–3 |
@@ -52,6 +55,10 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 ## Bẫy đã gặp
 
+- Cờ thế: người chơi nhớ thế đã giải theo số thứ tự trong `THE`. Thêm thế thì viết xuống cuối, đừng chèn giữa hay xoá.
+- `chung` (hai bên một máy): `me` chạy theo lượt, nên chỗ nào cần biết bàn nhìn từ phía ai thì hỏi `nhin()`, đừng hỏi `me`. Bài và cờ úp không có kiểu này vì lộ bài.
+- Giá trị trong `OPTIONS` đừng trùng tên hình ở `sanh.js` (`dem`, `mua`, `do`…), nút sẽ hiện hình thay vì chữ.
+- Màu ở Kho đồ chỉ để đẹp. Chất quân cờ vua nhuộm bằng biến `--nhuom`: sửa `filter` của `.chess-piece` thì phải giữ `var(--nhuom,)` ở đầu.
 - Trong test, gọi máy (`caroAI`, `thuAI`…) một lần rồi mới so. Đặt trong `findIndex` là máy nghĩ lại cho từng ô, máy chậm như GitHub mỗi lần ra một nước khác nên test lúc đạt lúc hỏng.
 - Cờ úp: `s.that` là mặt thật của quân úp. Máy không được đọc nó, máy chủ phải gửi bàn qua `giauUp`. Không có xin đi lại online vì sẽ lộ quân.
 - `tro-choi/ban/co-tuong-hoc.mjs` là bảng điểm quân học từ mạng nơ-ron, đừng sửa tay. Cờ thế gọi máy với độ sâu giới hạn (dưới 30) thì máy không được tìm tắt, nếu không chấm sai lời giải.

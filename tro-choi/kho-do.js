@@ -7,7 +7,7 @@
 (function (root) {
   const KHOA = "ngoc.kho-do", THUA = 10, THANG = 40, THANG_DAU = 60, QUA = 50; // thắng trận đầu mỗi ngày được thêm THANG_DAU; QUA: vốn cho người mới ở từng trò
   const so = (n) => (Number.isFinite(n) && n > 0 ? Math.min(1e12, Math.floor(n)) : 0);
-  const TIEN = { solo: "sao", "ba-vo": "kim cương", "phao-may": "hồng ngọc", "dua-xe": "cúp", "loan-chien": "huân chương", "chien-si": "quân huy", "ky-hiep": "KNB", "linh-thu": "vàng", "dao-sinh-ton": "hổ phách", ban: "sỏi", "co-chien": "đồng cổ" }; // riêng web gọi là xu
+  const TIEN = { solo: "sao", "ba-vo": "kim cương", "phao-may": "hồng ngọc", "dua-xe": "cúp", "loan-chien": "huân chương", "chien-si": "quân huy", "ky-hiep": "KNB", "linh-thu": "vàng", "dao-sinh-ton": "hổ phách", ban: "ngọc trai", "co-chien": "đồng cổ" }; // riêng web gọi là xu
   const bang = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
   // xuCu: ví chung hồi trước. Trò nào chưa có ví riêng thì bắt đầu bằng số đó, để không ai mất xu đã kiếm.
   // du: tài khoản có sẵn mọi món, mọi bản Ánh Kim, mua gì cũng không trừ tiền. Cờ nằm trong bản lưu của tài khoản đó.

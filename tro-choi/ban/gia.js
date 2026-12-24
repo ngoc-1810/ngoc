@@ -1,7 +1,8 @@
-// Bàn chơi: giá mở màu nền, màu bàn cờ, mặt bàn đánh bài, lưng lá bài, tính bằng sỏi. Màu không có ở đây là cho sẵn. Chỉ để đẹp, không ảnh hưởng ván đấu.
+// Bàn chơi: giá mở bàn, nền, mặt nỉ, lưng bài và chất quân. Chỉ đổi màu, không đổi sức chơi. Màu không có tên ở đây là cho sẵn.
 KhoDo.khai("ban", {
-  nen: { ngoc: 300, go: 600, dem: 1000 },
-  ban: { la: 300, bien: 600, da: 1200 },
-  ni: { bien: 300, do: 700, tim: 1200 },
-  lung: { xanh: 300, den: 800, vang: 1800 },
+  ban: { hong: 500, tim: 700, than: 900, vang: 1500 },
+  nen: { chieu: 400, truc: 600, tet: 900, sao: 1200 },
+  ni: { den: 500, cam: 500, hong: 700, sen: 1100 },
+  lung: { ngoc: 400, tim: 400, song: 900, rong: 1500 },
+  quan: { nga: 600, ngoc: 900, hong: 900, vang: 1800 },
 });

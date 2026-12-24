@@ -27,7 +27,9 @@ import { xaoUp, biChieu, TEN_UP } from "./co-up.mjs";
 import { xep, laAn, LUOT, nut } from "./phom.mjs";
 import { SQUARES } from "./ti-phu.mjs";
 import { sound, confetti, shake, bao, bayChu, nhacNen } from "./hieu-ung.mjs";
-import { cd, nhip, dungCaiDat } from "./tuy-chinh.mjs";
+import { cd, nhip, dungCaiDat, veKho } from "./tuy-chinh.mjs";
+import { DOI_THU, tangThap } from "./thap.mjs";
+import { ghiNuoc, khaiCuoc, tenNuocDat } from "./bien-ban.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 import { bestMove, deepKinds } from "./ai-co.mjs";
@@ -65,6 +67,9 @@ $("o-count").hidden = !canMulti;
 $("o-map").hidden = kind !== "dat";
 // Tuỳ chọn luật: mỗi khoá trong OPTIONS thành một ô chọn, nhớ lựa chọn lần trước.
 const OPT_TEXT = {
+  kieu: ["Tính điểm", "Xếp hạng", "Đếm lá"],
+  khan: ["Ù khan", "Không", "Có"],
+  xep: ["Xếp quân", "Thường", "Ngẫu nhiên"],
   trang: ["Tới trắng", "Có", "Không"], thoi: ["Thối heo", "Có", "Không"],
   bao: ["Báo sâm", "Có", "Không"],
   ba: ["Về bằng 3♠", "Được", "Phạt 2 điểm"],
@@ -131,21 +136,25 @@ if (CHAP[kind]) {
   o.addEventListener("change", () => { try { localStorage.setItem(CHAP_KEY, o.value); } catch {} });
 }
 optBox.classList.toggle("nhieu", optBox.querySelectorAll(".s-muc:not([hidden])").length > 3);
-const chap = (van) => chapQuan(van, 1 - me, $("chap").value);
+const chap = (van) => chapQuan(van, 1 - me, thap ? thap.chap : $("chap").value);
+const nhin = () => (chung ? 0 : me); // bàn nhìn từ phía ai; hai bên chung một máy thì đứng yên một phía
+const nghiem = () => voDoi() || !!thap; // không đi lại, không gợi ý
 const benMinh = (truoc) => (canMulti ? 0 : { may: 1, luot: truoc == null ? 0 : 1 - truoc }[$("di-truoc").value] ?? 0);
 for (const sel of optBox.querySelectorAll("select")) Sanh.nut(sel);
-const botLevel = () => (isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
-const voDoi = () => !ws && !the && (isElo ? botLevel() >= VO_DOI : botLevel() === "vodoi"); // mức cao nhất: không đi lại, không gợi ý, không AI VIP chỉ nước
+// Leo tháp: { i: tầng (0–9), và các số của tầng đó }. Hai người chung một máy: chung = true, khi đó me chạy theo lượt.
+let thap = null, chung = false;
+const botLevel = () => (thap ? thap.muc : isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
+const voDoi = () => !ws && !the && !chung && (isElo ? botLevel() >= VO_DOI : botLevel() === "vodoi"); // mức cao nhất: không đi lại, không gợi ý, không AI VIP chỉ nước
 $("rules").textContent = $("hd-luat").textContent =
   {
-    vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới.",
+    vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới. Xếp quân ngẫu nhiên (chọn ở menu, còn gọi là cờ 960): quân hàng cuối đứng lộn xộn, hai bên giống nhau, không có nhập thành.",
     tuong:
       "Đỏ đi trước. Chọn quân rồi chọn điểm đến. Mã bị cản chân, tượng không qua sông, pháo ăn qua một ngòi. Chiếu bí hoặc làm đối thủ hết nước để thắng. Lặp thế 3 lần thì hoà, nhưng bên chiếu liền tay (chiếu dai) hoặc đuổi bắt mãi một quân không có bảo vệ (đuổi dai) thì thua. Tướng và tốt được đuổi. Luật liệt tốt (bật ở menu): mỗi bên có một con tốt liệt, cùng nằm ở cột ngoài cùng (bên trái của đỏ, bên phải của đen). Hai con đứng sẵn lên một bước, đối mặt nhau, không đi được và không bị ăn, chỉ chắn đường.",
     up: "Đỏ đi trước. Bàn cờ và cách chiếu bí như cờ tướng, nhưng trừ tướng thì mọi quân đều úp mặt và đã xáo trộn. Quân úp đi nước đầu theo ô nó đang đứng (đứng ở ô xe thì đi như xe), đi xong lật ra, từ đó đi theo mặt thật. Sĩ và tượng đã lật được đi khắp bàn, qua sông được; tượng vẫn bị cản mắt. Tốt đứng bên sân nhà chỉ tiến, qua sông mới đi ngang. Ăn quân còn úp thì chỉ người ăn biết đó là quân gì. Lặp thế 3 lần thì hoà, nhưng bên chiếu liền tay thì thua. Mỗi bên 60 nước không ăn, không lật quân cũng hoà. Chơi với máy, bấm Đi lại thì các quân úp được xáo lại.",
     thu: "Vào hang đối thủ hoặc khiến đối thủ hết nước. Đi một ô ngang hoặc dọc. Từ yếu đến mạnh: chuột, mèo, chó, sói, báo, hổ, sư tử, voi. Ăn quân bằng hoặc yếu hơn. Chuột ăn voi trên cạn, voi không ăn chuột. Chuột bơi, hổ và sư tử nhảy qua sông nếu không vướng chuột. Quân trong bẫy địch mất sức phòng thủ.",
-    bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Ván đầu ai có lá thấp nhất đánh trước và phải đánh kèm lá đó. Đánh lẻ, đôi, ba, tứ quý, sảnh từ 3 lá hoặc đôi thông (không dùng heo trong dây). Đánh cùng kiểu lớn hơn, hoặc bỏ lượt: đã bỏ thì ra khỏi vòng đó. Khi mọi người khác đều bỏ, người đánh cuối mở vòng mới. Ba đôi thông chặt một heo, tứ quý chặt đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý; bị chặt thì mất điểm heo (đen 1, đỏ 2) cho người chặt. Đánh tiếp tới khi xếp hạng hết: 4 người nhất +3, nhì +1, ba −1, bét −3 (3 người +2, 0, −2; 2 người +1, −1). Người bét còn heo trên tay bị thối heo. Tới trắng ngay khi chia: sảnh rồng, tứ quý heo, sáu đôi, năm đôi thông. Điểm cộng dồn khi bấm Chơi lại.",
+    bai: "Chơi 2, 3 hoặc 4 người, mỗi bên 13 lá. Ván đầu ai có lá thấp nhất đánh trước và phải đánh kèm lá đó. Đánh lẻ, đôi, ba, tứ quý, sảnh từ 3 lá hoặc đôi thông (không dùng heo trong dây). Đánh cùng kiểu lớn hơn, hoặc bỏ lượt: đã bỏ thì ra khỏi vòng đó. Khi mọi người khác đều bỏ, người đánh cuối mở vòng mới. Ba đôi thông chặt một heo, tứ quý chặt đôi heo và ba đôi thông, bốn đôi thông chặt cả tứ quý; bị chặt thì mất điểm heo (đen 1, đỏ 2) cho người chặt. Đánh tiếp tới khi xếp hạng hết: 4 người nhất +3, nhì +1, ba −1, bét −3 (3 người +2, 0, −2; 2 người +1, −1). Người bét còn heo trên tay bị thối heo. Tới trắng ngay khi chia: sảnh rồng, tứ quý heo, sáu đôi, năm đôi thông. Kiểu đếm lá (chọn ở menu): ai hết bài trước là xong ván, mỗi người thua trả 1 điểm một lá còn lại, chưa đánh được lá nào thì trả gấp đôi, thối heo đen thêm 2, heo đỏ thêm 4. Điểm cộng dồn khi bấm Chơi lại.",
     sam: "Chơi 2–4 người, mỗi người 10 lá, không phân chất. Ván đầu rút thăm, ván sau người thắng đi trước. Đánh lẻ, đôi, sám (ba lá), tứ quý, sảnh từ 3 lá khác chất cũng được; A-2-3 và 2-3-4 là sảnh, K-A-2 thì không. Chặn bằng bộ cùng kiểu lớn hơn hẳn, cùng số không chặn được. Tứ quý chặt được một con heo: người bị chặt mất 10 điểm. Bỏ lượt là ra khỏi vòng đó. Trước khi đánh, mỗi người được hỏi báo sâm: báo thì đi trước, đánh hết bài mà không ai chặn được thì mỗi nhà trả 20 điểm, bị chặn một lần là đền mỗi nhà 20 điểm. Người kế còn 1 lá thì bạn đánh lẻ phải ra lá to nhất. Không được để lại toàn heo. Ai hết bài trước thì thắng: người thua trả mỗi lá còn lại 1 điểm, chưa đánh được lá nào (cóng) thì trả 15, còn heo trên tay thêm 5 mỗi con. Ăn trắng ngay khi chia: tứ quý heo, sảnh rồng 10 lá, năm đôi, 10 lá cùng màu.",
-    phom: "Chơi 2–4 người, mỗi người 9 lá, người đi trước 10 lá và đánh trước. Phỏm là 3–4 lá cùng số, hoặc dây từ 3 lá liền nhau cùng chất; A nhỏ nhất, K lớn nhất. Tới lượt: bốc một lá ở nọc, hoặc ăn lá người trước vừa đánh nếu ghép được thành phỏm, rồi đánh ra một lá. Lá đã ăn phải giữ trong phỏm, mỗi phỏm chỉ một lá ăn. Người cho ăn mất 1, 2, 3 điểm cho lá thứ nhất, hai, ba; lá đánh ở lượt chót mà bị ăn thì mất 4. Mỗi người đánh 4 lá: lá cuối xong thì máy tự hạ phỏm và gửi lá lẻ vào phỏm người hạ trước. Ai ít điểm lẻ nhất thì nhất (A 1 điểm, J 11, Q 12, K 13), bằng nhau thì ai hạ trước hơn. Nhì trả 1, ba trả 2, bét trả 3, móm (không có phỏm) trả 4. Bài chỉ còn dư nhiều nhất một lá là ù, mỗi nhà trả 5; ai cho ăn đủ 3 lá thì đền thay cả bàn. Ván sau người thắng đi trước.",
+    phom: "Chơi 2–4 người, mỗi người 9 lá, người đi trước 10 lá và đánh trước. Phỏm là 3–4 lá cùng số, hoặc dây từ 3 lá liền nhau cùng chất; A nhỏ nhất, K lớn nhất. Tới lượt: bốc một lá ở nọc, hoặc ăn lá người trước vừa đánh nếu ghép được thành phỏm, rồi đánh ra một lá. Lá đã ăn phải giữ trong phỏm, mỗi phỏm chỉ một lá ăn. Người cho ăn mất 1, 2, 3 điểm cho lá thứ nhất, hai, ba; lá đánh ở lượt chót mà bị ăn thì mất 4. Mỗi người đánh 4 lá: lá cuối xong thì máy tự hạ phỏm và gửi lá lẻ vào phỏm người hạ trước. Ai ít điểm lẻ nhất thì nhất (A 1 điểm, J 11, Q 12, K 13), bằng nhau thì ai hạ trước hơn. Nhì trả 1, ba trả 2, bét trả 3, móm (không có phỏm) trả 4. Bài chỉ còn dư nhiều nhất một lá là ù, mỗi nhà trả 5; ai cho ăn đủ 3 lá thì đền thay cả bàn. Ù khan (bật ở menu): bài vừa chia không có cạ nào, tức không có hai lá cùng số hay cùng chất gần nhau, thì ù ngay. Ván sau người thắng đi trước.",
     ngua: "Chơi 2–4 người, mỗi màu có bốn ngựa. Tung 1 hoặc 6 để ra quân và tung tiếp. Đi theo đường đua, không vượt quân; dừng đúng ô đối thủ để đá về bãi. Đến cửa chuồng, tung đúng số ô 1–6 để vào. Trong chuồng, lên từng ô kế tiếp khi tung đúng số ghi trên ô. Chiếm đủ bốn ô 3–6 để thắng. Ván cũ vẫn giữ luật nhanh 28 ô.",
     dat: "Chơi 2, 3 hoặc 4 người, bàn 40 ô. Mỗi bên có 1.500, qua Xuất phát nhận 200. Tung 2 xúc xắc, đổ đôi hoặc 1-6 được tung tiếp, 3 lần liền như vậy phải vào tù. Ở tù: tung ra đôi hoặc 1-6, nộp 50, hoặc sau 3 lượt tự nộp 50. Dừng ở đất, ga hay công ty còn trống thì được mua; dừng ở ô của người khác phải trả tiền thuê. Có đủ cả nhóm màu thì tiền thuê gấp đôi và được xây nhà đều nhau, 4 nhà rồi lên khách sạn. Ô Cơ hội và Khí vận rút thẻ. Không mua thì đất đem đấu giá (tắt được ở menu): mọi người lần lượt trả giá, ai trả cao nhất được đất. Bấm Nhà đất để xây, bán nhà nửa giá, cầm đất lấy nửa giá (đất cầm không thu tiền, chuộc lại thêm 10%). Bấm Đổi đất để hỏi đổi hoặc mua đất của người khác, mỗi lượt một lần. Thiếu tiền thì tự chọn bán nhà, cầm đất hoặc để máy chọn; bán hết vẫn âm là phá sản, đất về tay chủ nợ. Sau 40 lượt mỗi người, ai nhiều tài sản nhất thắng. Chạm vào ô để xem giá và tiền thuê.",
     caro: "Chọn bàn 15×15, 10×10 hoặc 3×3 ở menu. X đi trước. Hai bên lần lượt đặt quân vào ô trống. Ai có 5 quân (bàn 3×3: 3 quân) liền hàng ngang, dọc hoặc chéo trước thì thắng. Luật chặn 2 đầu (chọn ở menu): hàng 5 mà cả hai đầu đều bị quân đối thủ chặn thì không tính thắng. Kín bàn thì hòa.",
@@ -201,7 +210,9 @@ let hint = null, // nước AI VIP chỉ: { ply, move }
   timer;
 const colors = ["coral", "blue", "green", "amber"];
 const ten = (p) => {
+  if (chung) return BEN[kind]?.[p] || "Người " + (p + 1);
   if (p === me) return "Bạn";
+  if (thap && s.count === 2) return DOI_THU[thap.i][1];
   if (!ws) return s.count > 2 ? "Máy " + p : "Máy";
   const g = ghe[p];
   return g?.ten ? g.ten + (g.may ? " (máy)" : "") : g?.may ? "Máy " + (p + 1) : s.count > 2 ? "Người " + (p + 1) : "Bạn kia";
@@ -242,7 +253,7 @@ function readSave() {
 }
 function storeSave() {
   if (the) return; // giải cờ thế không đè lên ván đang lưu
-  memorySave = s.win === null ? JSON.stringify({ state:s, level:botLevel(), me }) : "null";
+  memorySave = s.win === null ? JSON.stringify({ state:s, level:botLevel(), me, chung, tang: thap?.i }) : "null";
   try {
     if (s.win !== null) localStorage.removeItem(saveKey);
     else localStorage.setItem(saveKey, memorySave);
@@ -264,6 +275,7 @@ async function xoayNgang() {
 }
 function refreshResume() {
   const v = readSave(), resume = $("resume");
+  $("mo-thap").querySelector("span").textContent = `Leo tháp ${daQua()}/10`;
   resume.hidden = !v;
   const [thang, thua, hoa] = thanhTich(), tong = thang + thua + hoa;
   Sanh.tin({ nhan: canMulti ? "2–4 người · Chơi theo lượt" : "Hai người · Chơi theo lượt", ten: laBai ? "Đánh bài" : CO_TUONG[kind] ? "Cờ tướng" : names[kind], mo: MO_TA[kind],
@@ -274,6 +286,7 @@ $("solo").onclick = () => {
   if (readSave() && !confirm("Bắt đầu ván mới sẽ thay ván đã lưu. Tiếp tục?")) return;
   xoayNgang();
   history = [];
+  thap = null; chung = false;
   me = benMinh();
   s = chap(start(kind, chosenCount(), $("map").value, chosenOpt()));
   ready = true;
@@ -283,30 +296,90 @@ $("solo").onclick = () => {
 let the = null; // { i, n, khoa: nước đầu đúng, sai } khi đang giải
 const THE_KEY = "ban.co-the." + kind;
 const daGiai = () => { try { const v = JSON.parse(localStorage.getItem(THE_KEY)); if (Array.isArray(v)) return new Set(v); } catch {} return new Set(); };
+const soThe = (i) => 1 + THE[kind].filter(([n], k) => n < THE[kind][i][0] || (n === THE[kind][i][0] && k < i)).length; // số hiện cho người chơi: xếp theo số nước, khác thứ tự lưu
 const conNuoc = () => the.n - Math.floor((s.ply + 1) / 2); // số nước bạn còn được đi
 if (THE[kind]) {
   $("mo-the").hidden = false;
   $("mo-the").onclick = () => {
     const xong = daGiai();
     $("ct-ten").textContent = `Cờ thế · ${xong.size}/${THE[kind].length}`;
-    $("ct-ds").replaceChildren(...[1, 2, 3].flatMap((n) => {
+    const ngay = theNgay(), nn = document.createElement("div"), bn = button(nn, `Thế hôm nay: chiếu bí trong ${THE[kind][ngay][0]} nước`, () => { $("co-the").close(); moThe(ngay, true); }, "ct-ngay" + (ngayXong() ? " xong" : ""));
+    bn.type = "button";
+    bn.append(Object.assign(document.createElement("small"), { textContent: ngayXong() ? "Đã giải, mai có thế mới" : `Giải được thì nhận ${KhoDo.chu(THUONG_NGAY)}` }));
+    $("ct-ds").replaceChildren(nn, ...[1, 2, 3].flatMap((n) => {
       const h = document.createElement("h3"), o = document.createElement("div");
       h.textContent = `Chiếu bí trong ${n} nước`;
       o.className = "ct-luoi";
       THE[kind].forEach(([so], i) => {
         if (so !== n) return;
-        const b = button(o, String(i + 1), () => { $("co-the").close(); moThe(i); }, xong.has(i) ? "xong" : "");
+        const b = button(o, String(soThe(i)), () => { $("co-the").close(); moThe(i); }, xong.has(i) ? "xong" : "");
         b.type = "button";
-        if (xong.has(i)) b.setAttribute("aria-label", `Thế ${i + 1}, đã giải`);
+        if (xong.has(i)) b.setAttribute("aria-label", `Thế ${soThe(i)}, đã giải`);
       });
       return [h, o];
     }));
     $("co-the").showModal();
   };
 }
-function moThe(i) {
+// Thế hôm nay: ai mở cũng gặp cùng một thế, đổi lúc 0 giờ. Mỗi ngày thưởng một lần.
+const THUONG_NGAY = 50, NGAY_KEY = "ban.the-ngay." + kind;
+const theNgay = () => Math.floor(Thach.gieo("ban-" + kind, Thach.ngay())() * THE[kind].length);
+const ngayXong = () => { try { return localStorage.getItem(NGAY_KEY) === String(Thach.ngay()); } catch { return false; } };
+function thuongNgay() {
+  if (ngayXong()) return;
+  try { localStorage.setItem(NGAY_KEY, String(Thach.ngay())); } catch { return; } // không nhớ được thì đừng thưởng, kẻo giải mãi một thế
+  KhoDo.cong(THUONG_NGAY, " vì giải được Thế hôm nay");
+}
+// ---------- Leo tháp ----------
+const THAP_KEY = "ban.thap." + kind;
+const daQua = () => { try { return Math.min(10, Math.max(0, Math.floor(Number(localStorage.getItem(THAP_KEY))) || 0)); } catch { return 0; } };
+const chuLai = () => (thap ? (s.win === me ? (thap.i < 9 ? "Lên tầng " + (thap.i + 2) : "Đấu lại") : "Phục thù") : "Chơi lại");
+const loiThap = (thang) => (thang ? (thap.i < 9 ? `Đã qua tầng ${thap.i + 1}. Tầng trên là ${DOI_THU[thap.i + 1][1]}.` : "Bạn đã lên tới đỉnh tháp!") : `${DOI_THU[thap.i][1]} vẫn giữ tầng ${thap.i + 1}. Thử lại bao nhiêu lần cũng được.`);
+function quaTang(cho) {
+  if (thap.i < daQua()) return; // tầng cũ đánh lại thì chỉ có tiền thắng ván thường
+  try { localStorage.setItem(THAP_KEY, String(thap.i + 1)); } catch { return; }
+  const { thuong, i } = thap;
+  setTimeout(() => KhoDo.cong(thuong, ` vì qua tầng ${i + 1}`), cho + 2800); // đợi lời báo tiền thắng ván hiện xong
+}
+function moTang(i) {
+  history = []; dien = []; hint = null; clockSide = null;
+  the = null; chung = false;
+  thap = { i, ...tangThap(kind, i) };
+  me = thap.me;
+  s = chap(start(kind, thap.count, $("map").value, thap.opt));
+  ready = true;
+  render();
+}
+$("mo-thap").onclick = () => {
+  const qua = daQua(), TEN = { easy: "Dễ", medium: "Vừa", hard: "Khó", super: "Siêu khó", vodoi: "Vô đối", 3000: "Vô đối" };
+  $("th-ten").textContent = `Leo tháp · ${qua}/10`;
+  $("th-ds").replaceChildren(...DOI_THU.map(([mat, ten, loi], i) => {
+    const t = tangThap(kind, i), b = document.createElement("button"), chu = document.createElement("span"), E = (the, x) => Object.assign(document.createElement(the), { textContent: x });
+    b.type = "button"; b.disabled = i > qua; b.className = i < qua ? "xong" : i === qua ? "toi" : "";
+    chu.append(E("b", `${i + 1}. ${ten}`), E("small", [TEN[t.muc] || "Elo " + t.muc, t.count > 2 && t.count + " người", t.chap && "chấp bạn " + TEN_CHAP[t.chap].toLowerCase(), t.opt.co && `bàn ${t.opt.co}×${t.opt.co}`].filter(Boolean).join(" · ")), E("em", i > qua ? "Thắng tầng dưới để gặp" : loi));
+    b.append(E("i", i > qua ? "🔒" : mat), chu, E("strong", i < qua ? "✓" : "+" + t.thuong));
+    b.onclick = () => { if (readSave() && !confirm("Vào tháp sẽ thay ván đã lưu. Tiếp tục?")) return; $("thap").close(); xoayNgang(); moTang(i); };
+    return b;
+  }).reverse());
+  $("thap").showModal();
+  $("th-ds").children[9 - Math.min(9, qua)].scrollIntoView({ block: "center" });
+};
+// ---------- Hai bên chung một máy ----------
+const CHUNG = !laBai && kind !== "up"; // bài và cờ úp có phần phải giấu, không chơi chung màn hình được
+$("chung-may").hidden = !CHUNG;
+$("chung").onclick = () => {
+  if (readSave() && !confirm("Bắt đầu ván mới sẽ thay ván đã lưu. Tiếp tục?")) return;
+  $("choi-mang").close();
+  history = []; dien = []; hint = null; clockSide = null;
+  thap = null; chung = true;
+  s = start(kind, chosenCount(), $("map").value, chosenOpt());
+  ready = true;
+  render();
+};
+function moThe(i, ngay = false) {
   const [n, fen, khoa] = THE[kind][i];
-  the = { i, n, khoa, sai: false };
+  thap = null; chung = false;
+  the = { i, n, khoa, sai: false, ngay };
   history = []; dien = []; hint = null; clockSide = null;
   s = start(kind, 2, null, { liet: "0", gio: "0" });
   if (kind === "vua") s.fen = fen; else s.board = banTuong(fen);
@@ -326,6 +399,8 @@ $("resume").onclick = () => {
   $("count").veNut();
   history = [];
   s = v.state;
+  chung = !!v.chung && !!CHUNG;
+  thap = DOI_THU[v.tang] ? { i: v.tang, ...tangThap(kind, v.tang) } : null;
   me = !canMulti && v.me === 1 ? 1 : 0;
   ready = true;
   render();
@@ -343,7 +418,7 @@ function lobby(message = "") {
   nhoPhong(null);
   clearTimeout(henNoi); clearTimeout(henHoi);
   matLuc = 0; revision = -1; ghe = [];
-  s = the = null;
+  s = the = thap = null; chung = false;
   list = []; dien = []; clearTimeout(chayT); $("match").classList.remove("xem-lai");
   $("match").hidden = true;
   $("menu").hidden = false;
@@ -553,8 +628,8 @@ function cho(ms) {
 // Vẽ bàn theo ván s, trả số mili giây hoạt cảnh.
 function veBan() {
   if (kind === "caro") return renderCaro({ board, s, list, canMove: mine(), send, button, hint: hint?.move, thu: () => { sound("cham"); $("note").textContent = "Chạm lại ô đó để đánh, chạm ô khác để đổi."; } }), 0;
-  if (kind === "dat") return renderPropertyBoard(board, actions, s, me, list, mine(), send, button, ten, $("minh"), !ws);
-  if (kind === "oaq") return renderOAQ({ board, actions, s, me, list, canMove: mine(), send, button, hint: hint?.move, hx: { tieng: sound, bayChu, nhip }, diem });
+  if (kind === "dat") return renderPropertyBoard(board, actions, s, me, list, mine(), send, button, ten, $("minh"), !ws && !chung);
+  if (kind === "oaq") return renderOAQ({ board, actions, s, me: nhin(), list, canMove: mine(), send, button, hint: hint?.move, hx: { tieng: sound, bayChu, nhip }, diem });
   if (s.hands) return cards();
   if (s.horses) return renderHorseBoard({ board, actions, state: s, me, canMove: mine(), list, send, ten });
   return grid();
@@ -564,7 +639,7 @@ function vanMau() {
   const buoc = { vua: 0, tuong: 14, up: 16, bai: 0, sam: 0, phom: 0, ngua: 90, dat: 70, thu: 14, caro: chosenOpt().co === "3" ? 4 : 18, oaq: 3 }[kind];
   for (let lan = 0; ; lan++) {
     s = start(kind, chosenCount(), $("map").value, chosenOpt());
-    if (kind === "vua") s.fen = "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6";
+    if (kind === "vua" && s.opt.xep !== "1") s.fen = "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6";
     for (let i = 0; i < buoc && s.win === null; i++) { const m = moves(s); play(s, m[bot(m, "hard")]); }
     if (s.win === null || lan > 8) break;
   }
@@ -598,6 +673,7 @@ function render(code) {
   if (!laBai) selected = []; // bài: giữ các lá đang chọn sẵn trong lúc đợi lượt
   if (hint && hint.ply !== s?.ply) hint = null;
   if (hint) selected = [hint.move[0]];
+  if (chung && s.win === null) me = s.turn;
   if (!ws) storeSave();
   if (khung.inert) { // từ sảnh vào ván: trả bàn về khung trận
     $("minh").before(khung);
@@ -609,18 +685,18 @@ function render(code) {
   $("ket-qua").hidden = true;
   $("exit").setAttribute("aria-label", ws ? "Rời phòng" : s.win === null ? "Tạm dừng" : "Về menu");
   $("cam-nut").hidden = !ws || !ready;
-  $("mode").textContent = the ? `Cờ thế ${the.i + 1} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (voDoi() ? " · Vô đối" : isElo && !ws ? " · Elo " + $("elo").value : "") + (s.thieu ? " · Chấp " + s.thieu.q.map((q) => ({ n: "mã", r: "xe", q: "hậu", 1: "xe", 2: "mã" })[q]).join(", ") : "");
+  $("mode").textContent = the ? `Cờ thế ${soThe(the.i)} · ${the.n} nước` : names[kind].replace(" miền Nam", "") + (chung ? " · Hai bên một máy" : thap ? ` · Tầng ${thap.i + 1}` : voDoi() ? " · Vô đối" : isElo && !ws ? " · Elo " + $("elo").value : "") + (s.thieu ? " · Chấp " + s.thieu.q.map((q) => ({ n: "mã", r: "xe", q: "hậu", 1: "xe", 2: "mã" })[q]).join(", ") : "");
   const luot = !ready
     ? `Chờ đủ người (${ghe.length}/${s.count || 2})`
     : s.win === (s.count || 2)
       ? "Hòa ván này"
       : s.win !== null
-        ? s.win === me
+        ? chung ? ten(s.win) + " thắng!" : s.win === me
           ? "Bạn thắng!"
           : "Bạn thua"
-        : mine()
+        : mine() && !chung
           ? "Lượt của bạn"
-          : ws
+          : ws || chung
             ? "Lượt của " + ten(s.turn)
             : ten(s.turn) + " đang nghĩ…";
   const vang = ws && ready && s.win === null ? ghe.findIndex((g) => g.vang) + 1 : 0; // số ghế + 1 của người đang mất mạng
@@ -641,14 +717,15 @@ function render(code) {
     return;
   }
   while (dien.at(-1)?.[0] >= s.ply) dien.pop(); // đi lại hoặc ván mới thì bỏ các thế sau
-  dien.push([s.ply, JSON.stringify(s)]);
+  dien.push([s.ply, JSON.stringify(s), ...ghiBien()]);
+  veBien();
   dai();
   showClock();
   list = mine() || !ws ? moves(s) : [];
   const ms = veBan();
   cho(ms);
   // AI VIP: tới lượt bạn thì tự tìm nước rất sâu và sáng ô đi, ô đến.
-  if (vip && !the && !voDoi() && deepKinds.has(kind) && mine() && list.length) {
+  if (vip && !the && !nghiem() && deepKinds.has(kind) && mine() && list.length) {
     if (hint) $("note").textContent = "👑 AI VIP chỉ: " + hint.text;
     else {
       $("note").textContent = "👑 AI VIP đang tính nước…";
@@ -663,7 +740,7 @@ function render(code) {
     }
   }
   // Đi lại (chơi với máy): nhớ thế cờ mỗi lần tới lượt bạn, bấm thì quay về lượt trước của bạn.
-  if (!ws && !canMulti && !Number(s.opt?.gio) && !voDoi()) {
+  if (!ws && !canMulti && !Number(s.opt?.gio) && !nghiem()) {
     const now = JSON.stringify(s);
     if (mine() && history.at(-1) !== now) history.push(now);
     if (history.length > (mine() ? 1 : 0) && (mine() || s.win !== null))
@@ -676,7 +753,7 @@ function render(code) {
         render();
       }, "phu");
   }
-  if (!ws && GOI_Y.has(kind) && mine() && !hint && !voDoi()) button(actions, "💡 Gợi ý", goiY, "phu");
+  if (!ws && GOI_Y.has(kind) && mine() && !hint && !nghiem()) button(actions, "💡 Gợi ý", goiY, "phu");
   if (coDaRa()) button(actions, kind === "up" ? "Quân chưa lật" : "Bài đã ra", moDaRa, "phu");
   // Xin đi lại khi online: bên kia đồng ý thì máy chủ lùi về trước nước của bạn.
   if (ws && ready && isElo && s.win === null) {
@@ -689,7 +766,7 @@ function render(code) {
     } else if (s.ply > (me === 0 ? 0 : 1)) button(actions, "↶ Xin đi lại", () => say("ask"));
   }
   if (s.win !== null) {
-    button(actions, the ? (s.win === me ? "Thế sau" : "Thử lại") : ws ? chuVan() : "Chơi lại", choiLai, "primary");
+    button(actions, the ? (s.win === me ? "Thế sau" : "Thử lại") : ws ? chuVan() : chuLai(), choiLai, "primary");
     if (dien.length > 2) button(actions, "⏮ Xem lại", () => xemLai(0), "phu");
     ketQua(ms, luot);
   }
@@ -722,11 +799,12 @@ async function naoNghi(ms, depth) {
 function choiLai() {
   if (the) return moThe(s.win === me ? theSau() : the.i);
   if (ws) return gui({ again: true });
+  if (thap) return moTang(s.win === me && thap.i < 9 ? thap.i + 1 : thap.i);
   history = [];
   clockSide = null;
   s = vanMoi(s);
-  me = benMinh(me);
-  chap(s);
+  me = chung ? s.turn : benMinh(me);
+  if (!chung) chap(s);
   render();
 }
 // Online: đủ người bấm Ván mới thì máy chủ chia ván mới; chưa đủ thì ghi số người đã bấm.
@@ -738,7 +816,7 @@ function doiVan() {
   if (b) b.textContent = chuVan();
 }
 // Gợi ý một nước tốt khi đấu với máy: cờ vua, cờ tướng tính sâu; các trò khác lấy nước máy mức khó nhất sẽ đi.
-const GOI_Y = new Set(["vua", "tuong", "up", "thu", "caro", "oaq", "bai", "sam", "phom"]);
+const GOI_Y = new Set(["vua", "tuong", "up", "thu", "caro", "oaq", "bai", "sam", "phom", "ngua", "dat"]);
 async function goiY(e) {
   const state = s, ply = s.ply;
   e.target.disabled = true;
@@ -749,6 +827,8 @@ async function goiY(e) {
   const loi = { khong: "chưa đủ chắc để báo sâm", sam: "bài này báo sâm được", boc: "bốc bài", an: "ăn lá này" }[m[0]];
   if (loi) return void ($("note").textContent = "Gợi ý: " + loi + ".");
   if (laBai) return chonBai(m[1] || []);
+  if (kind === "dat") return void ($("note").textContent = "Gợi ý: " + tenNuocDat(s, m) + ".");
+  if (kind === "ngua") return void ($("note").textContent = "Gợi ý: " + (m[0] === "roll" ? "tung xúc xắc" : s.horses[me][m[0]] < 0 ? "ra quân" : `đi ngựa ${m[0] + 1}`) + ".");
   hint = { ply, move: m };
   render();
 }
@@ -786,13 +866,13 @@ function ketQua(ms, chu) {
   ketT = setTimeout(() => {
     if (s !== state || $("match").hidden) return;
     const thang = s.win === me, hoa = s.win === (s.count || 2), hop = $("ket-qua");
-    hop.dataset.kq = thang ? "thang" : hoa ? "hoa" : "thua";
-    $("kq-hinh").textContent = thang ? "🏆" : hoa ? "🤝" : "💪";
+    hop.dataset.kq = thang || (chung && !hoa) ? "thang" : hoa ? "hoa" : "thua";
+    $("kq-hinh").textContent = thang || (chung && !hoa) ? "🏆" : hoa ? "🤝" : "💪";
     $("kq-chu").textContent = the ? (thang ? "Giải đúng!" : "Chưa đúng") : chu;
-    $("kq-y").textContent = the ? `Cờ thế ${the.i + 1} · đã giải ${daGiai().size}/${THE[kind].length}` : doiTen(s.note);
-    $("kq-lai").textContent = !the ? (ws ? chuVan() : "Chơi lại") : thang ? "Thế sau" : "Thử lại";
+    $("kq-y").textContent = the ? `Cờ thế ${soThe(the.i)} · đã giải ${daGiai().size}/${THE[kind].length}` : thap ? loiThap(thang) : doiTen(s.note);
+    $("kq-lai").textContent = !the ? (ws ? chuVan() : chuLai()) : thang ? "Thế sau" : "Thử lại";
     const [a, b, c] = thanhTich();
-    $("kq-tt").textContent = ws || the ? "" : `Thắng ${a} · Thua ${b}` + (c ? " · Hoà " + c : "");
+    $("kq-tt").textContent = ws || the || chung ? "" : `Thắng ${a} · Thua ${b}` + (c ? " · Hoà " + c : "");
     $("kq-lai-xem").hidden = dien.length < 3; $("kq-lai-xem").textContent = coPhanTich() ? "Xem lại và phân tích" : "Xem lại từng nước";
     hop.hidden = false;
     $("kq-lai").focus({ preventScroll: true });
@@ -860,6 +940,21 @@ async function phanTich() {
   if (tiep) xemLai(nuocXem, !!actions.querySelector(".dang-chay")); // vẽ lại cho hiện lời nhắc của nước đang xem
   else if (con()) phanTich(); // thoát ra rồi vào lại đúng lúc đang dở
 }
+// Biên bản: mỗi thế trong dien nhớ thêm chữ ghi nước vừa đi và người đi. Chỉ hiện khi cột bên còn chỗ (khung.css).
+function ghiBien() {
+  const cu = dien.at(-1) && JSON.parse(dien.at(-1)[1]);
+  return cu && cu.ply < s.ply && cu.kind === s.kind ? [ghiNuoc(cu, s), cu.turn] : ["", -1];
+}
+function veBien() {
+  const ds = dien.filter((d) => d[3] >= 0 && d[2]), hop = $("bien-ban"), doi = !canMulti;
+  hop.hidden = !ds.length;
+  if (hop.hidden) return;
+  const khai = khaiCuoc(kind, dien[0][0] === 0 && !the && s.opt?.xep !== "1" ? ds.slice(0, 12).map((d) => d[2]) : []);
+  $("bb-khai").textContent = khai || "Biên bản";
+  $("bb-ds").className = doi ? "doi" : "";
+  $("bb-ds").replaceChildren(...ds.slice(-80).map((d) => { const e = document.createElement("li"); if (doi) { const n = document.createElement("small"); n.textContent = Math.ceil(d[0] / 2) + "."; if (d[0] % 2) e.append(n); e.append(d[2]); } else { const b = document.createElement("b"); b.textContent = ten(d[3]) + ": "; const chu = doiTen(d[2]); e.append(b, chu.startsWith(ten(d[3]) + " ") ? chu.slice(ten(d[3]).length + 1) : chu); } return e; }));
+  $("bb-ds").scrollTop = 1e6;
+}
 let nuocXem = 0;
 function vePhanTich(i = nuocXem) {
   nuocXem = i;
@@ -872,7 +967,7 @@ function vePhanTich(i = nuocXem) {
     + `<path d="M0 20H100" class="giua"/><path d="M${X(i)} 0V40" class="day"/>`;
   $("pt-cham").replaceChildren(...Object.entries(loi).map(([k, l]) => { const c = document.createElement("i"); c.dataset.muc = l.muc; c.style.left = X(k) + "%"; c.style.top = 100 - p[k] * 100 + "%"; return c; }));
   $("pt-keo").max = n; $("pt-keo").value = i;
-  $("pt-chu").textContent = pt.xong ? "Đi chuẩn: " + [0, 1].map((b) => `${BEN[kind][b]}${b === me ? " (bạn)" : ""} ${dung[b] ?? "–"}%`).join(" · ") : xongMot < ds.length ? `Đang chấm ${xongMot}/${ds.length} thế…` : "Đang xem kỹ nước nghi sai…";
+  $("pt-chu").textContent = pt.xong ? "Đi chuẩn: " + [0, 1].map((b) => `${BEN[kind][b]}${b === me && !chung ? " (bạn)" : ""} ${dung[b] ?? "–"}%`).join(" · ") : xongMot < ds.length ? `Đang chấm ${xongMot}/${ds.length} thế…` : "Đang xem kỹ nước nghi sai…";
 }
 $("pt-keo").oninput = (e) => xemLai(+e.target.value, false);
 $("kq-lai-xem").onclick = () => xemLai(0);
@@ -904,7 +999,7 @@ function biAn(p) { // quân của bên kia mà bên p đã ăn
 }
 let banDau;
 function dai() {
-  for (const [id, p] of [["doi", 1 - me], ["minh", me]]) {
+  for (const [id, p] of [["doi", 1 - nhin()], ["minh", nhin()]]) {
     const el = $(id);
     el.hidden = canMulti;
     if (canMulti) continue;
@@ -912,9 +1007,10 @@ function dai() {
     const mat = document.createElement("span"), chu = document.createElement("b"), an = document.createElement("span"), gio = document.createElement("span");
     mat.className = "mat";
     if (kind === "caro") mat.innerHTML = p ? "◯" : "✕", mat.classList.add(p ? "o" : "x");
-    else if (kind === "oaq") mat.textContent = p === me ? "🙂" : ws ? "😎" : "🤖";
+    else if (kind === "oaq") mat.textContent = p === me && !chung ? "🙂" : thap ? DOI_THU[thap.i][0] : chung ? "🙂" : ws ? "😎" : "🤖";
     else mat.append(quanNho({ vua: "k", tuong: 5, up: 5, thu: 8 }[kind], p));
-    chu.textContent = ten(p) + ({ vua: [" · Trắng", " · Đen"], tuong: [" · Đỏ", " · Đen"], up: [" · Đỏ", " · Đen"], thu: [" · Đỏ", " · Lam"], caro: [" · X", " · O"] }[kind]?.[p] || "");
+    chu.textContent = ten(p) + (chung ? "" : { vua: [" · Trắng", " · Đen"], tuong: [" · Đỏ", " · Đen"], up: [" · Đỏ", " · Đen"], thu: [" · Đỏ", " · Lam"], caro: [" · X", " · O"] }[kind]?.[p] || "");
+    if (thap && p !== me && kind !== "oaq") chu.prepend(DOI_THU[thap.i][0] + " ");
     an.className = "an";
     if (kind === "oaq") { an.classList.add("diem"); an.dataset.p = p; }
     else if (kind !== "caro") {
@@ -972,12 +1068,14 @@ function feedback(ms) {
     if (kind === "caro") sound("move");
     else if (s.hands && s.note.startsWith("Bỏ lượt")) sound("nhac");
     if (s.win !== null && fxWin === null) {
-      const thang = s.win === me, hoa = s.win === (s.count || 2);
+      const hoa = s.win === (s.count || 2), thang = s.win === me || (chung && !hoa);
       const xong = the && daGiai(), moi = !the || (thang && !xong.has(the.i));
       if (the && thang) try { localStorage.setItem(THE_KEY, JSON.stringify([...xong.add(the.i)])); } catch {}
-      if (!ws && !the && !s.thieu) try { const t = thanhTich(); t[thang ? 0 : hoa ? 2 : 1]++; localStorage.setItem(TT_KEY, JSON.stringify(t)); } catch {}
+      if (the?.ngay && thang) thuongNgay();
+      if (thap && thang) quaTang(ms + 900);
+      if (!ws && !the && !chung && !s.thieu) try { const t = thanhTich(); t[thang ? 0 : hoa ? 2 : 1]++; localStorage.setItem(TT_KEY, JSON.stringify(t)); } catch {}
       if (!hoa) sound(thang ? "win" : "lose", (ms + 400) / 1000);
-      if (moi) HoSo.ghi({ game: "ban", thang }, ms + 900); // giải lại thế cũ thì không cộng điểm nữa
+      if (moi && !chung) HoSo.ghi({ game: "ban", thang }, ms + 900); // giải lại thế cũ thì không cộng điểm nữa
       if (thang) setTimeout(confetti, ms + 500);
       else if (!hoa) shake(khung, 10, ms + 300);
     }
@@ -989,12 +1087,14 @@ function feedback(ms) {
 const hopCaiDat = $("cai-dat");
 MucHinh.khiDoi = () => {}; // bàn cờ vẽ bằng trang web, đổi mức là kiểu trong style.css đổi theo
 $("cd-ds").after(MucHinh.hang(hopCaiDat, { khung: false }));
-dungCaiDat($("cd-ds"), kind, (k) => {
+const doiCai = (k) => {
   if (k === "nhac") nhacNen();
   if (k === "am") sound("move");
   if (k === "chu" || k === "goi") s ? render(maPhong) : trungBay();
-});
-for (const b of document.querySelectorAll(".mo-cai-dat")) b.onclick = () => { const ngu = $("lang-switch"); if (ngu) $("cd-ds").before(ngu); hopCaiDat.showModal(); };
+};
+const veCaiDat = () => { $("cd-ds").replaceChildren(); dungCaiDat($("cd-ds"), kind, doiCai); }; // dựng lại mỗi lần mở, vì có thể vừa mua thêm màu
+$("mo-kho").onclick = () => { $("kho-vi").replaceChildren(KhoDo.vi()); veKho($("kho-ds"), kind, doiCai); $("kho-do").showModal(); };
+for (const b of document.querySelectorAll(".mo-cai-dat")) b.onclick = () => { veCaiDat(); const ngu = $("lang-switch"); if (ngu) $("cd-ds").before(ngu); hopCaiDat.showModal(); };
 $("cd-dong").onclick = () => hopCaiDat.close();
 hopCaiDat.onclick = (e) => { if (e.target === hopCaiDat) hopCaiDat.close(); };
 // trình duyệt chỉ cho phát tiếng sau lần chạm đầu
@@ -1072,7 +1172,7 @@ function grid() {
     return true;
   };
   for (const idx of range(pieces.length)) {
-    const i = me ? pieces.length - 1 - idx : idx,
+    const i = nhin() ? pieces.length - 1 - idx : idx,
       v = pieces[i],
       id = key(i);
     const side = royal ? +(v?.color === "b") : +(v < 0);
@@ -1150,7 +1250,7 @@ function grid() {
       slide(at(toi + h).firstElementChild, at(tu + h).getBoundingClientRect(), 330 * k, ms * 0.4);
     }
     if (biAn && k) { // quân bị ăn bay về khay của bên ăn
-      const ma = document.createElement("div"), khay = $(nguoi === me ? "minh" : "doi").querySelector(".an").getBoundingClientRect(), [x, y] = giamO(den.getBoundingClientRect());
+      const ma = document.createElement("div"), khay = $(nguoi === nhin() ? "minh" : "doi").querySelector(".an").getBoundingClientRect(), [x, y] = giamO(den.getBoundingClientRect());
       ma.className = "bi-an";
       ma.append(biAn);
       den.append(ma);
@@ -1170,6 +1270,7 @@ function grid() {
 
 let truocBai = new Map(), chong = [], chonBai = () => {};
 const MAT_MAY = ["🦊", "🐼", "🐯", "🐨"];
+const matMay = (p) => (thap && s.count === 2 ? DOI_THU[thap.i][0] : MAT_MAY[p]);
 function cards() {
   const count = s.hands.length, k = nhip(), moi = s.ply === shownPly + 1, chia = !s.ply && shownPly !== 0;
   selected = selected.filter((v) => s.hands[me].includes(v));
@@ -1195,7 +1296,7 @@ function cards() {
       seat.classList.add("lat");
       const con = the("khay"), h = the("k-con");
       h.append(...s.hands[p].map(laNho)); con.append(h);
-      seat.append(the("seat-face", MAT_MAY[p]), the("seat-name", ten(p)), con);
+      seat.append(the("seat-face", matMay(p)), the("seat-name", ten(p)), con);
       seat.children[1].append(the("", diemCua(p), "small"));
       if (phom) seat.append(khay(p));
       board.append(seat); ghe.set(p, seat);
@@ -1206,7 +1307,7 @@ function cards() {
     for (let i = 0; i < n; i++) { const la = document.createElement("i"); la.style.setProperty("--g", (i - (n - 1) / 2) * 5 + "deg"); fan.append(la); }
     const ten1 = the("seat-name", ten(p));
     ten1.append(the("", diemCua(p), "small"));
-    seat.append(the("seat-face", MAT_MAY[p]), ten1, fan, the("seat-so", hang >= 0 ? (kind === "sam" ? "Hết bài" : "Hết bài, thứ " + (hang + 1)) : n + " lá"));
+    seat.append(the("seat-face", matMay(p)), ten1, fan, the("seat-so", hang >= 0 ? (kind === "sam" ? "Hết bài" : "Hết bài, thứ " + (hang + 1)) : n + " lá"));
     if (phom) seat.append(khay(p));
     if (kind === "sam" && n === 1 && s.win === null) seat.append(the("seat-bo nong", "Báo 1!", "em"));
     if (s.sam === p) seat.append(the("seat-bo nong", "Báo sâm", "em"));
@@ -1418,6 +1519,6 @@ $("ten-toi").onchange = (e) => localStorage.setItem("name", e.target.value.trim(
   ] : kind === "ngua" ? [{ ten: "Tung ra 6", lam: () => { van(); if (!mine() || !s.die) return "Tung xúc xắc trước rồi bấm nút này."; s.die = 6; s.note = "Xúc xắc 6"; veLai(); } }] : [];
   MIS.menu({ ten: "ban-" + kind, mang: () => !!ws, muc: [
     ...(["bai", "sam", "phom"].includes(kind) ? bai : [...co, ...them]),
-    { ten: "Thắng nhanh", lam: () => { van(); s.win = me; s.note = "Thắng nhanh bằng menu MIS"; render(maPhong); } },
+    { ten: "Thắng nhanh", lam: () => { van(); s.win = me; s.ply++; s.note = "Thắng nhanh bằng menu MIS"; render(maPhong); } },
   ] });
 }

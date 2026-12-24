@@ -6,7 +6,12 @@ body {
 body[data-nen="ngoc"] { --nen: radial-gradient(ellipse at top, #23635a, #092824 75%); }
 body[data-nen="go"] { --nen: linear-gradient(rgb(30 14 4 / .35), rgb(20 8 2 / .62)), url("anh/go-toi.webp") center / 420px; }
 body[data-nen="dem"] { --nen: radial-gradient(ellipse at 50% 20%, #2c3c60, #0d1321 75%); }
-body:is([data-nen="ngoc"], [data-nen="go"], [data-nen="dem"]) { --chu: #fff6db; --mo: #cbdad3; --the: rgb(12 32 32 / .82); --the2: rgb(255 255 255 / .1); --vien: rgb(255 255 255 / .22); --nhan: #efbf6e; --tren-nhan: #30200f; --bong: 0 8px 22px rgb(0 0 0 / .4); }
+body[data-nen="chieu"] { --nen: linear-gradient(#2b1a45, #7a3560 55%, #d5673f); }
+body[data-nen="truc"] { --nen: linear-gradient(90deg, #0000 47%, #0f3a1c55 47% 53%, #0000 53%) 0 0 / 74px, linear-gradient(90deg, #0000 45%, #ffffff12 45% 55%, #0000 55%) 31px 0 / 118px, linear-gradient(#2f6a3d, #123a24); }
+body[data-nen="tet"] { --nen: radial-gradient(circle, #ffd76a55 0 2px, #0000 3px) 0 0 / 46px 46px, radial-gradient(circle, #ffb3c066 0 3px, #0000 4px) 23px 23px / 92px 92px, radial-gradient(ellipse at top, #c5301f, #6b0d12 80%); }
+body[data-nen="sao"] { --nen: radial-gradient(circle, #fff 0 1px, #0000 1.6px) 0 0 / 83px 83px, radial-gradient(circle, #ffffffaa 0 1px, #0000 1.6px) 31px 47px / 131px 131px, radial-gradient(ellipse at 70% 0, #34357a, #070b1e 70%); }
+body:not([data-nen="troi"]) { --chu: #fff6db; --mo: #cbdad3; --the: rgb(12 32 32 / .82); --the2: rgb(255 255 255 / .1); --vien: rgb(255 255 255 / .22); --nhan: #efbf6e; --tren-nhan: #30200f; --bong: 0 8px 22px rgb(0 0 0 / .4); }
+body[data-nen="tet"] { --the: rgb(74 12 14 / .86); } body[data-nen="chieu"] { --the: rgb(44 22 58 / .84); } body[data-nen="sao"] { --the: rgb(14 18 48 / .86); }
 body[data-nen="go"] { --the: rgb(48 26 12 / .84); }
 body[data-nen="dem"] { --the: rgb(18 27 46 / .86); }
 * { box-sizing: border-box; }
@@ -107,7 +112,6 @@ h1, h2, h3, p { margin: 0; }
 .cd-hang select { padding: 8px 10px; background: #eef7fd; }
 .cd-mau { display: flex; gap: 6px; }
 .cd-mau button { width: 38px; height: 38px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: var(--m); box-shadow: 0 0 0 1px #b7cddd; }
-.cd-mau .kd-gia { inset: auto auto -7px 50%; translate: -50%; padding: 0 5px; font-size: 10px; } .cd-mau .kd-gia::before { display: none; } .cd-mau .kd-khoa { opacity: .9; }
 .cd-mau button[aria-pressed="true"] { box-shadow: 0 0 0 3px #0877b5; }
 #cai-dat details { padding: 14px 20px 20px; line-height: 1.55; }
 #cai-dat summary { cursor: pointer; font-weight: 700; color: #0877b5; }
@@ -216,3 +220,14 @@ h1, h2, h3, p { margin: 0; }
 .cam-bong { position: fixed; z-index: 45; pointer-events: none; padding: 2px 8px; border-radius: 18px; font-size: 52px; line-height: 1.2; filter: drop-shadow(0 4px 8px #0007); animation: cam-hien 2.6s ease-out both; }
 .cam-bong.chu { padding: 8px 16px; background: #fff; color: #0c2a43; font-size: 17px; font-weight: 800; white-space: nowrap; }
 @keyframes cam-hien { 0% { opacity: 0; scale: .3; } 10% { opacity: 1; scale: 1.2; } 18%, 80% { opacity: 1; scale: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -26px; } }
+
+/* Biên bản: chỉ hiện ở màn ngang cao, nơi cột bên còn trống */
+#bien-ban { display: none; }
+@media (min-width: 900px) and (min-height: 620px) and (min-aspect-ratio: 11/10) {
+  #match:not(.xem-lai) #loi-nhan { min-height: 0; grid-template-rows: auto auto; }
+  #match:not(.xem-lai) #bien-ban { display: grid; gap: 6px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--vien); border-radius: 14px; background: var(--the); text-align: left; font-size: .9rem; }
+  #bb-khai { color: var(--nhan); }
+  #bb-ds { height: clamp(90px, 26dvh, 260px); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  #bb-ds.doi { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 2px 10px; } #bb-ds small { display: inline-block; width: 2em; color: var(--mo); }
+  #match:has(.la-bai) #bien-ban { font-size: .8rem; padding: 8px 10px; } #bb-ds li:last-child { font-weight: 700; }
+}

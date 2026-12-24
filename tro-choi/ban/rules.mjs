@@ -27,11 +27,12 @@ export const range = (n) => Array.from({ length: n }, (_, i) => i);
 const rand = (n) => Math.floor(Math.random() * n);
 // Tuỳ chọn luật: chỉ giữ khoá/giá trị hợp lệ vì phòng online nhận opt từ người chơi.
 export const OPTIONS = {
-  bai: { trang: ["1", "0"], thoi: ["1", "0"], ba: ["0", "1"] },
+  bai: { kieu: ["hang", "la"], trang: ["1", "0"], thoi: ["1", "0"], ba: ["0", "1"] },
   sam: { bao: ["1", "0"], trang: ["1", "0"] },
+  phom: { khan: ["0", "1"] },
   ngua: { so: ["4", "2"], ra: ["16", "6"], da: ["1", "0"] },
   dat: { tien: ["1500", "1000", "2000", "3000"], luot: ["40", "20", "60"], gia: ["1", "0"], chia: ["0", "1"] },
-  vua: { gio: ["0", "3", "5", "10"] },
+  vua: { gio: ["0", "3", "5", "10"], xep: ["0", "1"] },
   tuong: { gio: ["0", "5", "10", "15"], liet: ["1", "0"] },
   up: { gio: ["0", "5", "10", "15"] },
   thu: { gio: ["0", "3", "5", "10"] },
@@ -40,11 +41,21 @@ export const OPTIONS = {
 };
 export const cleanOpt = (kind, opt = {}) =>
   Object.fromEntries(Object.entries(OPTIONS[kind] || {}).map(([k, v]) => [k, v.includes(String(opt?.[k])) ? String(opt[k]) : v[0]]));
+// Cờ vua 960: hàng cuối xếp ngẫu nhiên, hai tượng khác màu ô, vua nằm giữa hai xe. Không nhập thành, vì bộ luật chess.mjs chỉ biết nhập thành kiểu thường.
+export function xep960(rand) {
+  const h = Array(8), trong = () => [...Array(8).keys()].filter((i) => !h[i]), dat = (q, i) => (h[i] = q);
+  dat("b", rand(4) * 2);
+  dat("b", rand(4) * 2 + 1);
+  for (const q of ["q", "n", "n"]) { const o = trong(); dat(q, o[rand(o.length)]); }
+  for (const q of ["r", "k", "r"]) dat(q, trong()[0]);
+  return h.join("");
+}
+const fen960 = (h) => `${h}/pppppppp/8/8/8/8/PPPPPPPP/${h.toUpperCase()} w - - 0 1`;
 // dau: người đi trước ở sâm lốc và phỏm (người thắng ván trước), không có thì rút thăm.
 export function start(kind, rawCount = 2, map, rawOpt, dau) {
   const count = multiKinds.has(kind) ? Math.min(4, Math.max(2, Number(rawCount) || 2)) : 2;
   const s = { kind, count, turn: 0, win: null, note: "", ply: 0, opt: cleanOpt(kind, rawOpt) };
-  if (kind === "vua") s.fen = new Chess().fen();
+  if (kind === "vua") s.fen = s.opt.xep === "1" ? fen960(xep960(rand)) : new Chess().fen();
   if (kind === "tuong" || kind === "thu") {
     const top =
       kind === "tuong"
@@ -125,7 +136,7 @@ export function chapQuan(s, ben, muc) {
   s.thieu = { ben, q: [] };
   for (let k = 0; k < q.length; k += 2) s.thieu.q.push(q[k]);
   if (s.kind === "vua") { // bỏ quân bên cánh hậu, mất xe thì mất quyền nhập thành phía đó
-    const o = { n: "b", r: "a", q: "d" }[q[0]] + (ben ? 8 : 1), c = new Chess(s.fen);
+    const c = new Chess(s.fen), o = [..."abcdefgh"].map((x) => x + (ben ? 8 : 1)).find((x) => c.get(x)?.type === q[0]);
     c.remove(o);
     const f = c.fen().split(" ");
     if (q[0] === "r") f[2] = f[2].replace(ben ? "q" : "Q", "") || "-";
