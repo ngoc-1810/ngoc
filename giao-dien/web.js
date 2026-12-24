@@ -213,12 +213,50 @@ const HINH_MUC = {
 };
 
 let mayDangLoc = "";
-// Đầu trang: chồng ảnh game (máy tính mới hiện chồng ảnh).
+// Dùng lại ảnh và đường dẫn trong danh mục. Chỉ lưu trò gần nhất trên máy.
 function hienDauTrang() {
-  const anh = cacMuc.find(muc => muc.id === "game")?.danhSach.filter(item => item.anh).slice(0, 4) || [];
-  $("trung-bay").replaceChildren(...anh.map(item => el("img", { src: item.anh, alt: "", decoding: "async" })));
+  const ds = cacMuc.find(m => m.id === "game")?.danhSach.filter(i => i.anh && i.link?.["Trình duyệt"]) || [];
+  if (!ds.length) return;
+  const key = "ngoc.gameGanNhat";
+  const url = i => i.link["Trình duyệt"];
+  let gan;
+  try { gan = localStorage.getItem(key); } catch {}
+  const uuTien = [ds.find(i => url(i) === gan), ...["dua-xe","solo","co-chien","vuon-may"].map(n => ds.find(i => i.noiAnh === "tro-choi/"+n+"/bia"))];
+  const games = [...new Set([...uuTien,...ds].filter(Boolean))];
+  const box = $("trung-bay");
+  box.removeAttribute("aria-hidden");
+  box.setAttribute("role","group");
+  box.setAttribute("aria-label","Game nổi bật");
+  box.className = "noi-bat";
+  const anh = el("img",{alt:"",fetchPriority:"high"});
+  const info = el("div",{className:"ten-game",ariaLive:"polite"});
+  const nut = (label,icon,d) => {
+    const b = el("button",{type:"button",ariaLabel:label},icon);
+    b.onclick = () => doi(d);
+    return b;
+  };
+  let index = 0;
+  function doi(d) {
+    index = (index+d+games.length)%games.length;
+    const item = games[index];
+    anh.src = item.anh;
+    info.replaceChildren(el("small",{},url(item)===gan?"Vừa chơi":tenNhomGame.get(item.nhomGame)||"Nổi bật"),
+      el("a",{href:diaChi(item)},item.ten),linkChoi(item));
+  }
+  box.replaceChildren(anh,info,el("div",{className:"doi-game"},nut("Game trước","‹",-1),nut("Game tiếp theo","›",1)));
+  doi(0);
+  document.addEventListener("click",e=>{
+    const href = e.target.closest("a")?.getAttribute("href");
+    if (href && games.some(i=>url(i)===href)) {
+      try { localStorage.setItem(key,href); } catch {}
+      gan=href;
+      index=games.findIndex(i=>url(i)===gan);
+    }
+  });
+  addEventListener("pageshow",e=>{ if(e.persisted) doi(0); });
+  $("cau-gioi-thieu").replaceChildren(el("small",{},ds.length+" GAME TRÊN TRÌNH DUYỆT"),"Chọn game,",el("br"),el("strong",{},"chơi ngay."));
+  $("tim").placeholder="Tìm game, ứng dụng, mẹo điện thoại";
 }
-
 function hienBoLoc() {
   const tatCa = cacMuc.flatMap(muc => muc.danhSach);
   const may = [...new Set(tatCa.flatMap(cacMay))].map(ten => [ten, tatCa.filter(item => cacMay(item).includes(ten))]);
@@ -383,7 +421,12 @@ if (typeof WEB === "undefined") {
       e.preventDefault();
       $("tim").focus();
     });
-    $("tim").addEventListener("input", () => $("trang").scrollIntoView(), { once: true });
+    $("tim").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.target.blur();
+        $("noi-dung").scrollIntoView();
+      }
+    });
     addEventListener("hashchange", moChiTiet);
     moChiTiet();
   });
