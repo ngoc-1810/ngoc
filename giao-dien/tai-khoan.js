@@ -161,12 +161,23 @@
   setInterval(ngam, 60000);
   addEventListener("visibilitychange", () => { if (document.hidden) ngam(); });
   if (!nut) return;
+  // Không đưa thẻ đăng nhập ra giao diện điểm danh.
+  root.PhienDiemDanh = {
+    ten: () => tk.mang()?.the ? tk.mang().ten : "",
+    async kiemTra() {
+      if (ban) await ban;
+      if (!tk.mang()?.the || tt === "lech") return false;
+      const id = tk.doc().dang, the = tk.mang().the;
+      return await dong(true) === "moi" && id === tk.doc().dang && the === tk.mang()?.the;
+    },
+    luu: () => dong(false)
+  };
   dau1.then(() => { if (tt === "lech") nut.click(); });
   const E = (the, t = {}, ...con) => { const e = Object.assign(document.createElement(the), t); e.append(...con); return e; };
   const hop = E("dialog", { id: "hop-tk" }), tin = E("p", { className: "tk-tin" });
   hop.setAttribute("aria-labelledby", "tk-ten"); tin.setAttribute("role", "status");
   hop.onclick = (e) => { if (e.target === hop) hop.close(); };
-  const veNut = () => { nut.textContent = tk.mang()?.ten || "Đăng nhập"; nut.hidden = false; };
+  const veNut = () => { nut.textContent = root.PhienDiemDanh.ten() || "Đăng nhập"; nut.hidden = false; };
   const sang = (id) => { try { tk.doi(id); location.reload(); } catch { tin.textContent = "Máy hết chỗ lưu nên chưa đổi được."; } };
   const n = (chu, lam, lop = "") => E("button", { type: "button", className: "button " + lop, textContent: chu, onclick: lam });
   const cho = (lam) => async (e) => {
