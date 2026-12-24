@@ -5,7 +5,7 @@ themGame({
   nhomGame: "phan-xa",
   nhan: "Đấu võ tay đôi",
   anh: "solo.jpg",
-  moTa: "Đấu võ tay đôi nét tranh khắc gỗ. Mười hai võ sĩ tự nghĩ: tiều phu ném rìu, chú Tễu rối nước, người múa lân, hạc chầu đình, ông đồ viết chữ… Mỗi người hai chiêu, một tuyệt kỹ, bốn màu áo, đeo hai trong mười hai món trang bị. Đánh liên hoàn, lướt, đỡ, gọi trợ chiến, thoát thân, hiện thân. Sáu sàn đấu. Đấu với máy ba mức, đồng đội 3 đấu 3, leo lôi đài mười hai trận, đấu với bạn ở hai máy bằng link mời, hai người chung bàn phím, tập đánh. Mở sẵn hết, miễn phí.",
+  moTa: "Đấu võ tay đôi nét tranh khắc gỗ. Mười sáu võ sĩ tự nghĩ: tiều phu ném rìu, chú Tễu rối nước, người múa lân, hạc chầu đình, ông đồ viết chữ, bốn ninja khói, rối, đá, đom đóm… Mỗi người hai chiêu, một tuyệt kỹ, bốn màu áo, đeo hai trong mười hai món trang bị. Đánh liên hoàn, lướt, đỡ, gọi trợ chiến, thoát thân, hiện thân. Sáu sàn đấu. Đấu với máy ba mức, đồng đội 3 đấu 3, leo lôi đài mười sáu trận, đấu với bạn ở hai máy bằng link mời, hai người chung bàn phím, tập đánh. Mở sẵn hết, miễn phí.",
   cachLam: [
     "Điện thoại: ngón trái kéo để đi, kéo lên để nhảy, kéo xuống để đỡ. Ngón phải bấm nút.",
     "Máy tính: A D W S để đi, nhảy, đỡ. J đánh, K và L ra chiêu, I tuyệt kỹ, U lướt, O gọi trợ chiến, P hiện thân.",

@@ -163,7 +163,7 @@ function hetTran() {
   bang(
     thang ? (cuoi ? "Vô địch lôi đài!" : "Qua trận!") : "Thua trận",
     tySo +
-      `<p>${thang && cuoi ? `Bạn đã hạ cả mười hai võ sĩ. Số lần vô địch: ${luu.voDich}.` : `Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp ${D.VO_SI[THU_TU_LEO[luu.leo]].ten}.`}</p>`,
+      `<p>${thang && cuoi ? `Bạn đã hạ cả mười sáu võ sĩ. Số lần vô địch: ${luu.voDich}.` : `Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp ${D.VO_SI[THU_TU_LEO[luu.leo]].ten}.`}</p>`,
     [[thang ? (cuoi ? "Leo lại từ đầu" : "Trận tiếp") : "Đánh lại", vaoLeo], chonLai, ve],
   );
 }
@@ -253,7 +253,7 @@ const anhVan = [];
 function nguoiSang(f, i, p) {
   const t = performance.now() / 16,
     trung = tr.st.dung > 2 && ["trung", "bay"].includes(f.tt) && f.t < 2;
-  if (MucHinh.muc === "thap" && !trung) return void VeNguoi.ve(ct, f.id, p, t, { mauSo: tr.mau[i], mon: f.do });
+  if (MucHinh.muc === "thap" && !trung) return void VeNguoi.ve(ct, f.id, p, t, { mauSo: tr.mau[i], mon: f.do, hien: f.hien > 0 });
   const o = anhNguoi[i],
     s = camTl * doNet,
     R = 210,
@@ -267,7 +267,7 @@ function nguoiSang(f, i, p) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, o.width, o.height);
   c.setTransform(s, 0, 0, s, R * s, T * s);
-  VeNguoi.ve(c, f.id, p, t, { mauSo: tr.mau[i], mon: f.do });
+  VeNguoi.ve(c, f.id, p, t, { mauSo: tr.mau[i], mon: f.do, hien: f.hien > 0 });
   c.globalCompositeOperation = "source-atop";
   const sang = VeSan.SANG[tr.san];
   if (trung) c.fillStyle = "rgb(255 250 235 / .82)";
@@ -427,7 +427,7 @@ function veThanh() {
 function veCanh(f, dat) {
   const k = Math.min(1, f.t / 10),
     mau = VeNguoi.HINH[f.id].mau,
-    vat = { trong: "vong", lan: "trang", nguyet: "gio", muc: "giot" }[f.id] || D.VO_SI[f.id].tuyet.viec.find((v) => v.k)?.k,
+    vat = { trong: "vong", lan: "trang", nguyet: "gio", muc: "giot", khoi: "luoi" }[f.id] || D.VO_SI[f.id].tuyet.viec.find((v) => v.k)?.k,
     g = ct.createLinearGradient(0, 0, 0, dat);
   ct.save();
   ct.globalAlpha = k * 0.8;

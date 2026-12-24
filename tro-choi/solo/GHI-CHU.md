@@ -7,7 +7,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Tệp | Để làm gì |
 |---|---|
-| `du-lieu/vo-si.js` | Mười hai võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
+| `du-lieu/vo-si.js` | Mười sáu võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
 | `du-lieu/trang-bi.js` | Mười hai món trang bị |
 | `luat.js` | Luật đấu 60 khung một giây, máy đánh (`taoMay`). Chạy được trong Node |
 | `dong-bo.js` | Đấu hai máy: gửi nút bấm, đoán trước rồi tính lại. Chạy được trong Node |
@@ -24,6 +24,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Bốn ninja tự nghĩ, tự vẽ (Khói Lam, Mộc Dây, Đá Ong, Đom Đóm), mỗi người đổi hình khi hiện thân; nhát nối trên không `kh2` cho mọi võ sĩ | commit có `kh2` trong `luat.js` | `solo.test.cjs`: mười sáu võ sĩ cùng nằm trong 33–67%, hai máy vẫn khớp |
 | Đồ hoạ chân thật ở mức Trung, Cao: tay chân có bắp, mặt có mắt mũi môi, áo có khối; sàn gạch, đá, gỗ, đất theo phối cảnh; tán lá, mây; lửa, lốc, chớp trúng đòn | commit có `vat-lieu.js` | trình duyệt: 12 võ sĩ, 6 sàn, 1000×562 và 390×844, 53 hình/giây khi không có card đồ hoạ; hai máy chung phòng vẫn khớp |
 | Đấu với bạn ở hai máy: phòng 2 người, link mời, một đấu một hoặc 3 đấu 3, rớt mạng tự vào lại | commit có `dong-bo.js` | `solo.test.cjs` thử trễ 4–14 khung, chạy lệch nhịp, mất mạng 800 khung; hai trình duyệt chung phòng khớp từng điểm máu |
 | Bốn võ sĩ mới (Lân Đỏ, Tơ Vàng, Hạc Đồng, Đồ Mực), đồng đội 3 đấu 3, hai sàn mới (Phố Đèn, Bến Đua Ghe), cảnh riêng lúc ra tuyệt kỹ, trang bị hiện ở thắt lưng, quay chậm lúc hạ gục | commit có `veCanh` | `solo.test.cjs`: tỷ lệ thắng 42–58%, mười hai trận đồng đội; trình duyệt năm cỡ màn |
@@ -36,7 +37,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 - `da()` và `tron()` gắn sẵn hộp bao `h` để `mang` phủ khối bằng một dải màu. Hình vẽ bằng hàm tự viết thì tô viền trong, chậm hơn nhiều: đừng dùng cho thứ có hàng chục cái mỗi khung.
 - Đổi sát thương hay chiêu thì chạy lại `solo.test.cjs`: tỷ lệ thắng của mỗi võ sĩ phải nằm trong 33–67%.
 - Chiêu có `day[1]` lớn hơn 0 là hất bay, địch ngã thì không trúng đòn nữa. Chiêu nhiều nhịp thì chỉ nhịp cuối được hất.
-- Ba chiêu trúng được từ sau lưng, đỡ không chặn: Rìu Lượn lúc quay về, Đàn Trâu Về, Lặn Ao.
+- Năm chiêu trúng được từ sau lưng, đỡ không chặn: Rìu Lượn lúc quay về, Đàn Trâu Về, Lặn Ao, Tan Khói, Khói Phủ Mái Đình.
 - Hình người ở mức Trung, Cao vẽ ra ảnh riêng (`nguoiSang` trong `man-hinh/tran.js`) rồi phủ ánh sáng `VeSan.SANG`. Màu da phải ghi ở `GIU` trong `ve/nguoi.js`, nếu không đổi áo là đổi cả da.
 - Đừng đặt lớp CSS tên `do`: nút cảm ứng đỏ đã dùng tên đó.
 - Đồng đội: `LD.tao` nhận `doi` (những người vào sau). Ai gục thì `thayNguoi` thay **đối tượng** trong `st.ng`, nên đừng giữ `st.ng[i]` qua hiệp.

@@ -50,6 +50,21 @@
           [24, "roi"],
         ],
         viec: [{ f: 5, den: 13, l: "don", h: [-14, t * 0.92, -30, 120], sat: 42, day: [4, 0], choang: 22 }],
+        ke: "kh2",
+      },
+      // nhát nối trên không: đòn không vừa trúng mà bấm đánh tiếp. Giữ hai người lơ lửng một nhịp.
+      kh2: {
+        dung: 24,
+        dang: [
+          [0, "giuong"],
+          [6, "vung"],
+          [16, "vung"],
+          [24, "roi"],
+        ],
+        viec: [
+          { f: 1, l: "nhay", v: [4, 5.5] },
+          { f: 5, den: 12, l: "don", h: [-14, t, -40, 130], sat: 40, day: [4, 6], choang: 24 },
+        ],
       },
       // đòn lướt: đang lướt mà bấm đánh. Đòn bổ: đang ở trên không mà bấm chiêu, cắm chéo xuống.
       lu: {
@@ -382,12 +397,12 @@
     } else if (co("danh") && f.tt === "luot" && dat) {
       dung("danh");
       ra(st, f, "lu");
-    } else if ((co("c1") || co("c2")) && !dat && f.y > 30 && f.vy < 9 && (f.tt === "khong" || (f.don === "kh" && f.cham))) {
+    } else if ((co("c1") || co("c2")) && !dat && f.y > 30 && f.vy < 9 && (f.tt === "khong" || (m && f.don.startsWith("kh") && f.cham))) {
       dung("c1");
       dung("c2");
       f.h = huong || (d.x >= f.x ? 1 : -1);
       ra(st, f, "bo");
-    } else if (co("danh") && (ranh || (m?.ke && f.cham && f.t > 8) || (m?.ke && f.t > m.dung - 7))) {
+    } else if (co("danh") && (ranh || (m?.ke && f.cham && f.t > 8) || (m?.ke && dat && f.t > m.dung - 7))) {
       dung("danh");
       if (ranh && huong) f.h = huong;
       ra(st, f, ranh ? (dat ? "a1" : "kh") : m.ke);
@@ -506,7 +521,7 @@
         if (f.tt === "bay") {
           vaoTt(f, "nga");
           st.sk.push({ l: "nga", i: f.phe, x: f.x });
-        } else if (f.tt === "khong" || (f.tt === "don" && (f.don === "kh" || f.don === "bo"))) {
+        } else if (f.tt === "khong" || (f.tt === "don" && (f.don.startsWith("kh") || f.don === "bo"))) {
           f.don = null;
           vaoTt(f, "dung");
           st.sk.push({ l: "cham", i: f.phe, x: f.x });

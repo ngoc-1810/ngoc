@@ -381,6 +381,122 @@
       ])
         mang(c, tron(x, y, 4), MUC, 0);
     },
+    luoi(c, o) {
+      // lưỡi khói cong
+      if (that()) for (let i = 0; i < 4; i++) dat(c, "khoi", "#8fb7c9", -14 - i * 13, Math.sin(o.t / 3 + i) * 6, 26 - i * 3, 0.5 - i * 0.1);
+      mang(
+        c,
+        (k) => {
+          k.moveTo(-10, -40);
+          k.quadraticCurveTo(44, 0, -10, 40);
+          k.quadraticCurveTo(14, 0, -10, -40);
+        },
+        "#bfe0ea",
+        2.5,
+      );
+    },
+    roi(c, o) {
+      // con rối gỗ chạy lạch cạch, tay chân khớp tròn, dây treo lên trời
+      const s = Math.sin(o.t / 2.6) * 16;
+      for (const x of [-12, 10]) net(c, 1.4, [x, -30], [x - 6, -210]);
+      for (const h of [-1, 1]) {
+        chi(
+          c,
+          [
+            [0, 14],
+            [h * s, 34],
+          ],
+          9,
+          "#b5783c",
+        );
+        chi(
+          c,
+          [
+            [h * s, 34],
+            [h * s - 6, 54],
+          ],
+          8,
+          "#d9a55e",
+        );
+        chi(
+          c,
+          [
+            [0, -14],
+            [22, -10 + (h * s) / 2],
+          ],
+          8,
+          "#d9a55e",
+        );
+      }
+      mang(c, da([-15, -20], [15, -20], [19, 20], [-19, 20]), "#c8402f");
+      mang(c, da([-16, -2], [17, -2], [17, 5], [-16, 5]), HOE, 2);
+      mang(c, tron(2, -36, 16, 17), "#e9cf9c");
+      mang(c, da([-17, -44], [2, -62], [21, -44]), "#4d7a4a");
+      for (const x of [4, 12]) mang(c, tron(x, -37, 2.2, 3), MUC, 0);
+      net(c, 2.4, [4, -28], [13, -28]);
+    },
+    cot(c, o) {
+      // cột đá ong trồi lên
+      const s = o.t < o.cho ? 0.15 : Math.min(1, (o.t - o.cho + 1) / 5, (o.cho + o.song - o.t) / 6);
+      c.translate(0, 66);
+      c.scale(1, Math.max(0.05, s));
+      mang(c, da([-30, 4], [-24, -104], [-8, -128], [12, -118], [26, -90], [31, 4]), "#b8683c", 4);
+      net(c, 2.2, [-27, -40], [28, -46]);
+      net(c, 2.2, [-25, -80], [26, -84]);
+      for (const [x, y] of [
+        [-12, -20],
+        [12, -28],
+        [-8, -60],
+        [14, -66],
+        [2, -98],
+      ])
+        mang(c, tron(x, y, 5, 4), "#5e2c18", 1.6);
+      mang(c, tron(-6, -124, 15, 5), "#4d7a4a", 2);
+    },
+    nghe(c, o) {
+      // nghê đá đình làng: mình ngồi, bờm xoắn, miệng ngậm ngọc
+      mang(
+        c,
+        (k) => {
+          k.moveTo(-84, 82);
+          k.quadraticCurveTo(-100, 0, -40, -24);
+          k.lineTo(34, -20);
+          k.quadraticCurveTo(76, 20, 80, 82);
+          k.closePath();
+        },
+        "#9a9488",
+        5,
+      );
+      for (const x of [-44, 34]) mang(c, da([x - 20, 20], [x + 20, 20], [x + 26, 84], [x - 26, 84]), "#aaa497", 4);
+      for (let i = 0; i < 7; i++) {
+        const a = 2.4 + i * 0.52;
+        mang(c, tron(6 + Math.cos(a) * 50, -46 + Math.sin(a) * 44, 17), "#7f7a70", 3);
+      }
+      mang(c, tron(12, -44, 46, 40), "#b3ad9f", 4.5);
+      for (const x of [2, 36]) {
+        mang(c, tron(x, -56, 9, 8), GIAY, 2.5);
+        mang(c, tron(x + 2, -55, 4), MUC, 0);
+      }
+      mang(c, tron(26, -36, 14, 9), "#9a9488", 3);
+      mang(c, da([-10, -24], [52, -24], [42, -6], [0, -6]), "#5a2a20", 3);
+      mang(c, tron(22, -14, 9), "#4d9a6a", 2.5);
+      mang(c, tron(-62, 34, 16), "#7f7a70", 3);
+    },
+    dom(c, o) {
+      const r = o.cho && o.t > o.cho ? 34 : 15 + Math.sin(o.t / 5) * 3;
+      if (that()) {
+        c.globalCompositeOperation = "lighter";
+        dat(c, "quang", "#b6e04a", 0, 0, r * 2.6, 0.7);
+        dat(c, "quang", "#fbffd8", 0, 0, r, 1);
+      } else {
+        mang(c, tron(0, 0, r + 6), "#b6e04a", 2);
+        mang(c, tron(0, 0, r * 0.6), GIAY, 0);
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = o.t / 9 + i * 1.26;
+        mang(c, tron(Math.cos(a) * (r + 12), Math.sin(a) * (r + 6) * 0.7, 3), "#e8ff7a", 0);
+      }
+    },
     chu(c, o) {
       const p = Math.min(1, o.t / o.cho),
         ra = o.t > o.cho + 14 ? Math.max(0, (o.cho + o.song - o.t) / 12) : 1,
@@ -430,6 +546,28 @@
     }
   };
   const NO = {
+    khoi: (e) => {
+      for (let i = 0; i < 9; i++)
+        them({
+          l: "bui",
+          x: e.x + (Math.random() - 0.5) * 70,
+          y: 20 + Math.random() * 130,
+          vx: (Math.random() - 0.5) * 5,
+          vy: Math.random() * 2,
+          r: 16 + Math.random() * 14,
+          song: 22,
+          mau: "#9fc0cf",
+        });
+      them({ l: "trang", x: e.x, y: e.y, r: 80, song: 12, h: e.h, mau: "#bfe0ea" });
+    },
+    day: (e) => {
+      for (const y of [-14, 0, 14]) them({ l: "vach", x: e.x + e.h * e.r, y: e.y + y, r: e.r * 1.6, h: e.h, song: 14, mau: GIAY });
+      them({ l: "vong", x: e.x + e.h * e.r, y: e.y, r: 30, song: 12, mau: HOE });
+    },
+    da: (e) => {
+      vang(14, e.x, 40, ["#b8683c", "#8f4a2a", "#d08a56"], 9, 11);
+      them({ l: "vong", x: e.x, y: 14, r: 90, song: 16, mau: "#d08a56", det: 0.25 });
+    },
     vong: (e) => them({ l: "vong", x: e.x, y: e.y, r: e.r, song: 18, mau: HOE }),
     nuoc: (e) => {
       vang(16, e.x, 20, ["#5fb6cc", "#cfeef2"], 11, 9);
@@ -459,6 +597,9 @@
     else if (e.l === "tan") {
       if (e.k === "trang") (them({ l: "toe", x: e.x, y: e.y, r: 74, song: 14, mau: SON }), vang(14, e.x, e.y, [SON, HOE], 11, 7));
       else if (e.vo) NO.manh(e);
+      else if (e.k === "dom") vang(10, e.x, e.y, ["#e8ff7a", "#b6e04a"], 7, 5);
+      else if (e.k === "nghe" || e.k === "cot") NO.da(e);
+      else if (e.k === "roi") vang(8, e.x, e.y, ["#d9a55e", "#b5783c", SON], 7, 8);
       else if (["den", "chum", "chep", "giot", "long"].includes(e.k))
         vang(7, e.x, e.y, { chep: ["#5fb6cc", SON], giot: MUC, long: GIAY }[e.k] || [HOE, "#f2642b"], 6, 6);
     } else if (e.l === "luot")
@@ -676,7 +817,7 @@
         g.addColorStop(1, "rgb(0 0 0 / 0)");
         c.fillStyle = g;
         c.fillRect(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2);
-      } else if (p.l === "bui" && that()) dat(c, "khoi", "#cdbb98", 0, 0, p.r * (1.6 + k * 2.4), 0.55 * (1 - k));
+      } else if (p.l === "bui" && that()) dat(c, "khoi", p.mau, 0, 0, p.r * (1.6 + k * 2.4), 0.55 * (1 - k));
       else if (p.l === "toe") {
         c.rotate(p.xoay);
         const r = p.r * (0.55 + 0.45 * Math.min(1, k * 4)) * (1 - k * k * 0.5);

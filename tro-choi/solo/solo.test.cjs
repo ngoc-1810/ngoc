@@ -60,9 +60,9 @@ test("chiêu nào cũng trúng được địch, đỡ thì đau ít, tuyệt k�
         mat[k + (thu ? "thu" : "")] = max;
       }
     for (const k of ["danh", "c1", "c2", "tuyet"]) assert.ok(mat[k] > 20, `${id} ${k} không trúng`);
-    // rìu của Thạch quay về, đàn trâu chạy từ sau tới, Tễu trồi lên sau lưng: ba chiêu này có thể trúng lưng nên không so
+    // rìu của Thạch quay về, đàn trâu chạy từ sau tới, Tễu và Khói Lam hiện ra sau lưng: các chiêu này có thể trúng lưng nên không so
     for (const k of ["danh", "c1", "tuyet"])
-      if (!["thach c1", "trau tuyet", "teu c1"].includes(`${id} ${k}`))
+      if (!["thach c1", "trau tuyet", "teu c1", "khoi c1", "khoi tuyet"].includes(`${id} ${k}`))
         assert.ok(mat[k + "thu"] < mat[k] * 0.5, `${id} ${k} đỡ mất ${mat[k + "thu"]}/${mat[k]}`);
     assert.ok(mat.tuyet > mat.c1 * 1.5 && mat.tuyet > mat.c2 * 1.3 && mat.tuyet < 420, `${id} ${JSON.stringify(mat)}`);
     if (process.env.IN) console.log(id, Object.values(mat).map(Math.round).join(" "));
@@ -105,7 +105,7 @@ test("nối đòn, thoát thân, trợ chiến, hiện thân, vỡ thủ", () =>
   }
   assert.ok(vo, "đỡ mãi phải vỡ thủ");
 });
-test("mười hai võ sĩ ngang sức, máy khó thắng máy dễ", () => {
+test("mười sáu võ sĩ ngang sức, máy khó thắng máy dễ", () => {
   const mon = (k) => [D.DSDO[k % 12], D.DSDO[(k * 5 + 1) % 12]];
   const thang = Object.fromEntries(D.DS.map((k) => [k, 0]));
   let kho = 0,
@@ -178,6 +178,22 @@ test("đòn lướt hất địch lên, đòn bổ từ trên không trúng đ�
     }
     assert.ok(co, id + " đòn bổ");
   }
+});
+
+test("nối đòn trên không: đòn không trúng thì bấm đánh tiếp ra nhát thứ hai, trượt thì không ra", () => {
+  for (const id of D.DS)
+    for (const [xa, mong] of [
+      [70, true],
+      [700, false],
+    ]) {
+      const st = san(id, xa);
+      let co = false;
+      for (let i = 0; i < 70; i++) {
+        LD.buoc(st, i === 0 ? N.nhay : i > 20 && i % 2 ? N.danh : 0, 0);
+        co ||= st.ng[0].don === "kh2" && st.ng[0].y > 0;
+      }
+      assert.equal(co, mong, `${id} ${xa}`);
+    }
 });
 
 test("đồng đội 3 đấu 3: gục thì thay người, người thắng giữ máu, hết người là thua", () => {

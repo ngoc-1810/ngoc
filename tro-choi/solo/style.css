@@ -157,7 +157,7 @@ h2 {
 }
 .luoi {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 8px;
   margin-top: 10px;
 }
@@ -172,8 +172,9 @@ h2 {
 }
 .luoi canvas {
   width: 100%;
+  max-width: 84px;
   box-sizing: border-box;
-  margin-bottom: 4px;
+  margin: 0 auto 4px;
 }
 .ta p,
 .leo {

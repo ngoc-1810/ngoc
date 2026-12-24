@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id),
     ["vua", "Vừa", 0.6],
     ["kho", "Khó", 0.95],
   ],
-  THU_TU_LEO = ["teu", "mai", "gom", "dieu", "to", "trong", "hac", "nguyet", "muc", "thach", "lan", "trau"];
+  THU_TU_LEO = ["teu", "mai", "gom", "dieu", "dom", "to", "moc", "trong", "hac", "nguyet", "khoi", "muc", "thach", "ong", "lan", "trau"];
 const luu = (() => {
   let s = {};
   try {
@@ -96,6 +96,7 @@ function cachChoi(ve) {
     `<ul><li>Hạ hết máu địch là thắng hiệp. Thắng <b>hai hiệp</b> là thắng trận.</li>
     <li>Bấm <b>Đánh</b> liên tục ra bốn nhát. Đang trúng thì bấm chiêu, rồi tuyệt kỹ, để nối thành chuỗi dài.</li>
     <li>Đang <b>Lướt</b> mà bấm Đánh thì ra <b>đòn lướt</b>, hất địch lên. Đang nhảy mà bấm một chiêu thì ra <b>đòn bổ</b>, cắm chéo xuống.</li>
+    <li>Nối trên không: nhát thứ tư hất địch lên thì bấm <b>Nhảy</b>, <b>Đánh</b>, <b>Đánh</b>, rồi một chiêu để cắm xuống.</li>
     <li><b>Đồng đội 3 đấu 3</b>: ai gục thì người sau vào thay, người thắng giữ máu còn lại và hồi một phần năm. Hạ cả ba là thắng.</li>
     <li>Mỗi võ sĩ đeo <b>hai món trang bị</b>, đổi lúc nào cũng được ở màn chọn võ sĩ.</li>
     <li>Đánh trúng thì đầy <b>khí</b>. Một vạch khí ra <b>tuyệt kỹ</b>. Đủ ba vạch thì <b>Hiện thân</b>: chín giây khoẻ và nhanh hơn.</li>
