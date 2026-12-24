@@ -1,7 +1,7 @@
 // Bá Vô: chiến xa và kỹ năng.
 ((D) => {
   // Kỹ năng: { ten, ta, kieu, cho, ...số riêng }. Cách từng kiểu chạy nằm ở hàm dungKy trong luat.js.
-  // dan: bắn n viên. luot: lao tới. song: nổ quanh mình. vung: nổ ở chỗ nhắm sau một lúc. khien, hoi, tang: có lợi cho phe mình. min: đặt mìn. tru: đặt pháo tự bắn. keo: phóng móc. tuong: dựng gạch. trao: trúng ai thì đổi chỗ với người đó. cuon: đạn trúng mình thì bật ngược lại. den: soi lộ địch, địch bị soi nhận thêm sát thương.
+  // dan: bắn n viên. luot: lao tới. song: nổ quanh mình. vung: nổ ở chỗ nhắm sau một lúc. khien, hoi, tang: có lợi cho phe mình. min: đặt mìn. tru: đặt pháo tự bắn. keo: phóng móc. tuong: dựng gạch. trao: trúng ai thì đổi chỗ với người đó. cuon: đạn trúng mình thì bật ngược lại. nhay: nhảy qua vật cản, rơi xuống thì nổ. den: soi lộ địch, địch bị soi nhận thêm sát thương.
   // chia: mỗi phát bắn trúng hồi cho đồng đội gần đó yếu nhất chừng này phần sát thương.
   const XE = {
     trau: {
@@ -158,7 +158,7 @@
       mau: "#5a4690",
       mau2: "#ffd84a",
       hinh: "tai",
-      hp: 880,
+      hp: 940,
       toc: 4.3,
       cong: 104,
       nap: 0.7,
@@ -239,7 +239,7 @@
       mau: "#c23f8a",
       mau2: "#b6ff5a",
       hinh: "duoi",
-      hp: 900,
+      hp: 860,
       toc: 3.9,
       cong: 62,
       nap: 0.65,
@@ -249,7 +249,7 @@
       ky: [
         { ten: "Phun Độc", ta: "Năm viên độc hình quạt.", kieu: "dan", cho: 8, n: 5, toa: 0.7, cong: 50, v: 12, tam: 6, doc: 28 },
         { ten: "Bẫy Nhầy", ta: "Đặt mìn: ai giẫm phải thì nổ và chậm.", kieu: "min", cho: 8, cong: 180, r: 1.6, cham: 2 },
-        { ten: "Đầm Độc", ta: "Vùng 3 ô bốc độc trong 5 giây.", kieu: "vung", cho: 34, xa: 7, r: 3, tre: 0.5, cong: 80, doc: 46, lau: 5 },
+        { ten: "Đầm Độc", ta: "Vùng 3 ô bốc độc trong 5 giây.", kieu: "vung", cho: 34, xa: 7, r: 3, tre: 0.5, cong: 80, doc: 38, lau: 5 },
       ],
     },
     tho: {
@@ -479,5 +479,96 @@
       ],
     },
   };
+  Object.assign(XE, {
+    coc: {
+      ten: "Cóc Tía",
+      vai: "Đỡ đòn",
+      ta: "Nhảy qua tường, qua nước, rơi trúng ai người đó bẹp.",
+      mau: "#8c4a34",
+      mau2: "#e8c86a",
+      hinh: "coc",
+      hp: 1290,
+      toc: 3.55,
+      cong: 100,
+      nap: 0.92,
+      tam: 6.2,
+      v: 12,
+      ky: [
+        {
+          ten: "Cóc Nhảy",
+          ta: "Nhảy 5,5 ô qua mọi vật cản, rơi xuống làm chậm 1,5 giây.",
+          kieu: "nhay",
+          cho: 9,
+          xa: 5.5,
+          r: 1.8,
+          cong: 125,
+          cham: 1.5,
+        },
+        {
+          ten: "Ộp Oạp",
+          ta: "Kêu một tiếng, địch trong 2,8 ô bị đẩy lùi và chậm.",
+          kieu: "song",
+          cho: 11,
+          r: 2.8,
+          cong: 80,
+          cham: 2,
+          day: 1.4,
+        },
+        {
+          ten: "Kiện Trời",
+          ta: "Nhảy vọt 9 ô, rơi xuống nổ 3 ô, choáng 1,1 giây.",
+          kieu: "nhay",
+          cho: 34,
+          xa: 9,
+          r: 3,
+          cong: 270,
+          choang: 1.1,
+        },
+      ],
+    },
+    muc: {
+      ten: "Mực Khói",
+      vai: "Hỗ trợ",
+      ta: "Phun mực che cho cả đội, tạo xoáy hút địch vào giữa.",
+      mau: "#6a4fa8",
+      mau2: "#ffb0c8",
+      hinh: "muc",
+      hp: 1050,
+      toc: 3.9,
+      cong: 92,
+      nap: 0.76,
+      tam: 7,
+      v: 13,
+      ky: [
+        {
+          ten: "Phun Mực",
+          ta: "Màn mực 2,5 ô trong 5 giây: đội mình đứng trong thì khuất, địch bước vào thì chậm.",
+          kieu: "vung",
+          cho: 12,
+          xa: 6,
+          r: 2.5,
+          tre: 0.3,
+          cong: 70,
+          cham: 1,
+          lau: 5,
+          man: 1,
+        },
+        { ten: "Tám Vòi", ta: "Quật quanh mình, địch chậm 1,5 giây.", kieu: "song", cho: 9, r: 2.5, cong: 115, cham: 1.5 },
+        {
+          ten: "Xoáy Nước",
+          ta: "Xoáy 3,4 ô hút địch vào tâm trong 3,5 giây, càng ở lâu càng mất máu.",
+          kieu: "vung",
+          cho: 36,
+          xa: 7,
+          r: 3.4,
+          tre: 0.6,
+          cong: 90,
+          dau: 34,
+          lau: 3.5,
+          xoay: 1,
+        },
+      ],
+    },
+  });
   Object.assign(D, { XE });
 })((globalThis.BVD ??= {}));

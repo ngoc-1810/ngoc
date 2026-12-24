@@ -1,4 +1,4 @@
-// Bá Vô: chiến dịch 18 màn. muc: mức máy, ta: số xe phe mình (kể cả bạn), dich: xe phe địch (Săn Trùm thì không có), ke / xong: lời kể trước và sau.
+// Bá Vô: chiến dịch 24 màn, hai chương. muc: mức máy, ta: số xe phe mình (kể cả bạn), dich: xe phe địch (Săn Trùm thì không có), ke / xong: lời kể trước và sau.
 (function (goc) {
   const D = goc.BVD;
   D.CHIEN_DICH = [
@@ -179,6 +179,66 @@
       ke: "Phó tướng dốc hết quân chiếm sân làng, ngay nơi chuyện này bắt đầu. Hạ thành của hắn!",
       xong: "Trống Đồng về lại đình, trên mặt khắc thêm một cái tên: Bá, người đúc trống. Mưa xuống. Ruộng xanh trở lại.",
     },
+    {
+      ten: "Lá thư gói trong lá sen",
+      map: "sen",
+      che: "diem",
+      muc: "vua",
+      ta: 3,
+      dich: ["muc", "chuon", "rua"],
+      ke: "Mưa về được một mùa thì Đầm Sen gửi thư cầu cứu: có đoàn xe lạ đêm nào cũng vớt thứ gì đó dưới đáy đầm.",
+      xong: "Chúng vớt những thùng đỏ chìm từ thời cũ. Trên nắp thùng vẽ một con mắt.",
+    },
+    {
+      ten: "Bác Cóc đòi kiện",
+      map: "sen",
+      che: "trong",
+      muc: "vua",
+      ta: 3,
+      dich: ["coc", "coc", "muc"],
+      ke: "Bác Cóc Tía tưởng làng mình lấy thùng làm bẩn đầm, đòi lấy trống con làm tin. Rước trống về rồi nói chuyện sau.",
+      xong: "Hiểu lầm đã rõ. Bác Cóc xin đi cùng, còn dặn: đứng gần thùng đỏ thì đừng bắn.",
+    },
+    {
+      ten: "Đường hầm Kho Pháo",
+      map: "kho",
+      che: "co",
+      muc: "kho",
+      ta: 3,
+      dich: ["tho", "voi", "soc"],
+      ke: "Dấu xích dẫn tới một kho pháo bỏ hoang. Cờ của chúng mang bản đồ kho, lấy về đi.",
+      xong: "Bản đồ chỉ chỗ một cỗ máy nhiều chân nằm dưới lòng đất. Nó vẫn còn thở.",
+    },
+    {
+      ten: "Rết Thép tỉnh giấc",
+      map: "kho",
+      che: "trum",
+      muc: "vua",
+      ta: 4,
+      ke: "Cỗ máy ấy là Rết Thép, cùng lò với Cua Sắt. Giữ cửa kho qua chín đợt, đừng cho nó ra tới làng.",
+      xong: "Trong bụng rết có một tấm thẻ: Tổ thợ số hai. Vậy là ông Bá không làm một mình.",
+    },
+    {
+      ten: "Vòng khói",
+      map: "phe",
+      che: "sinh",
+      muc: "kho",
+      ta: 4,
+      dich: ["muc", "nhong", "cu", "nhen"],
+      ke: "Tổ thợ số hai thả khói độc quanh phế tích, thách đội ta đánh tới xe cuối cùng.",
+      xong: "Khói tan. Người đứng đầu tổ thợ là học trò của ông Bá, giận thầy vì đã bỏ lò mà đi.",
+    },
+    {
+      ten: "Thầy và trò",
+      map: "kho",
+      che: "thanh",
+      muc: "acmong",
+      ta: 4,
+      dich: ["coc", "sao", "tho", "voi"],
+      ke: "Ông Bá xin đi cùng chuyến này. Phá cửa kho, để thầy trò họ gặp nhau.",
+      xong: "Hai người ngồi bên lò tới sáng. Kho Pháo đổi tên thành Lò Đúc Trống, mỗi làng quanh đây sẽ có một chiếc.",
+    },
   ];
+  D.CHUONG_HAI = 18; // màn đầu của chương hai
   if (typeof module !== "undefined") module.exports = D;
 })(globalThis);

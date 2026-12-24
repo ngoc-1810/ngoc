@@ -1,5 +1,6 @@
 // Bá Vô: bản đồ, chế độ, mức máy.
 ((D) => {
+  // p: thùng pháo, trúng đạn là nổ, trúng cả hai phe, một lúc sau có thùng mới.
   // Bản đồ 32 × 20 ô. Mỗi khối [loại, x, y, rộng, cao] tự có một khối đối xứng qua tâm. t: thép, g: gạch, n: nước, b: bụi cỏ, s: bùn (xe chạy chậm, đạn bay qua).
   const BAN_DO = {
     lang: {
@@ -124,18 +125,82 @@
         ["b", 14, 17, 2, 2],
       ],
     },
+    kho: {
+      ten: "Kho Pháo",
+      nen: ["#8f949c", "#828790"],
+      co: "#5d7a48",
+      khoi: [
+        ["t", 7, 2, 3, 1],
+        ["t", 7, 16, 1, 2],
+        ["g", 7, 6, 1, 3],
+        ["g", 10, 5, 3, 1],
+        ["g", 10, 13, 1, 3],
+        ["t", 13, 8, 1, 1],
+        ["t", 14, 14, 2, 1],
+        ["b", 11, 6, 2, 2],
+        ["b", 13, 16, 3, 2],
+        ["b", 13, 1, 2, 2],
+        ["b", 7, 11, 2, 2],
+        ["p", 10, 3, 1, 1],
+        ["p", 8, 8, 1, 1],
+        ["p", 14, 5, 1, 1],
+        ["p", 13, 12, 1, 1],
+        ["p", 9, 16, 1, 1],
+      ],
+    },
+    sen: {
+      ten: "Đầm Sen",
+      nen: ["#8fb06a", "#80a25f"],
+      co: "#3c9058",
+      khoi: [
+        ["n", 8, 2, 3, 4],
+        ["n", 7, 13, 4, 3],
+        ["n", 14, 8, 2, 1],
+        ["s", 11, 3, 2, 3],
+        ["s", 11, 13, 2, 3],
+        ["g", 7, 7, 1, 2],
+        ["g", 11, 8, 1, 4],
+        ["g", 14, 3, 1, 3],
+        ["t", 9, 7, 1, 1],
+        ["t", 14, 12, 1, 1],
+        ["b", 8, 10, 2, 2],
+        ["b", 13, 15, 3, 2],
+        ["b", 13, 6, 2, 1],
+        ["p", 15, 1, 1, 1],
+      ],
+    },
   };
   const CHE = {
-    thanh: { ten: "Phá Thành", ta: "Phá trụ rồi hạ nhà chính của địch.", gio: 360 },
-    diem: { ten: "Đấu Điểm", ta: "Đội nào hạ đủ 20 xe trước thì thắng.", gio: 240, dich: 20 },
-    co: { ten: "Cướp Cờ", ta: "Lấy cờ địch mang về bệ của mình, đủ 3 lần là thắng.", gio: 300, dich: 3 },
+    thanh: { ten: "Phá Thành", ta: "Phá trụ rồi hạ nhà chính của địch.", viec: "Phá trụ pháo, hạ nhà chính", gio: 360 },
+    diem: {
+      ten: "Đấu Điểm",
+      ta: "Đội nào hạ đủ 20 xe trước thì thắng. Hết giờ mà hoà thì vào hiệp phụ.",
+      viec: "Hạ đủ 20 xe trước",
+      gio: 240,
+      dich: 20,
+    },
+    co: { ten: "Cướp Cờ", ta: "Lấy cờ địch mang về bệ của mình, đủ 3 lần là thắng.", viec: "Mang cờ địch về bệ 3 lần", gio: 300, dich: 3 },
     trong: {
       ten: "Rước Trống",
       ta: "Đứng cạnh xe trống để đẩy nó sang phía địch. Bên nào đông hơn thì trống lăn về phía bên kia, tới vạch là thắng.",
+      viec: "Đứng đông hơn cạnh trống để đẩy",
       gio: 300,
       dich: 100,
     },
-    trum: { ten: "Săn Trùm", ta: "Cả đội giữ nhà chính qua 9 đợt, ba đợt có trùm.", gio: 0, dich: 9 },
+    sinh: {
+      ten: "Sinh Tử",
+      ta: "Gục là chờ tới hiệp sau. Vòng khói độc khép dần, đội nào còn xe thì thắng hiệp. Kỹ năng hồi máu yếu đi. Thắng 3 hiệp là thắng trận.",
+      viec: "Còn xe cuối cùng, thắng 3 hiệp",
+      gio: 0,
+      dich: 3,
+    },
+    trum: {
+      ten: "Săn Trùm",
+      ta: "Cả đội giữ nhà chính qua 9 đợt, đợt 3, 6, 9 có trùm. Coi chừng Bọ Nổ lao vào người.",
+      viec: "Giữ nhà chính qua 9 đợt",
+      gio: 0,
+      dich: 9,
+    },
   };
   const MUC = {
     de: { ten: "Dễ", lech: 0.3, nghi: 0.55, ky: 0.25, ne: 0 },

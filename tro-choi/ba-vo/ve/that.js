@@ -131,6 +131,23 @@ window.BVThat = (() => {
         }
       }
     },
+    kho(a, w, h, K) {
+      const k = K * 4;
+      for (let y = 0; y < h; y += k)
+        for (let x = 0; x < w; x += k) {
+          const q = ng(x * 5 + y);
+          phu(a, q > 0.4 ? "xi" : "vua", x, y, k, k, { co: 340, lx: q * 300, mau: "#7f8794", do_: 0.65, toi: 0.16 + q * 0.14 });
+          a.fillStyle = "rgba(18,20,28,.6)";
+          a.fillRect(x, y, k, 3);
+          a.fillRect(x, y, 3, k);
+        }
+      lop(a, "dat", w, h, 0.36, 27, { co: 300, mo: 0.6 });
+    },
+    sen(a, w, h) {
+      phu(a, "co", 0, 0, w, h, { co: 320, mau: "#5f9150", do_: 0.5, toi: -0.06 });
+      lop(a, "dat", w, h, 0.42, 19, { co: 360, mau: "#6b6a44", do_: 0.5, mo: 0.8 });
+      lop(a, "la", w, h, 0.3, 52, { co: 300, mo: 0.6 });
+    },
     gom(a, w, h) {
       phu(a, "soi", 0, 0, w, h, { co: 420, mau: "#b3714a", do_: 0.75, toi: -0.05 });
       lop(a, "dat", w, h, 0.5, 17, { co: 360, mau: "#94583a", do_: 0.7, mo: 0.8 });

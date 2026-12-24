@@ -217,6 +217,10 @@ $("thoat").onclick = () =>
       veMenu();
     };
   });
+$("ti-so").onclick = () => {
+  xemDiem = !xemDiem;
+  veHud();
+};
 $("noi-mo").onclick = () =>
   bang("Nhắn cả phòng", (h) => {
     h.innerHTML = `<div class="hang">${["Lên cùng nhau!", "Giữ nhà!", "Cứu mình với!", "Bắn đẹp!", "Cướp cờ đi!", "Cảm ơn ❤️"].map((x) => `<button class="phu" type="button">${x}</button>`).join("")}</div>`;
@@ -252,7 +256,10 @@ TapChoi.tao({
       xong: (m) => soKy > m,
       chi: () => $("n-1"),
     },
-    { cham: "Nấp trong bụi cỏ thì địch không thấy. Máu thấp thì lùi về vòng tròn quanh nhà để hồi.", ...TapChoi.doc(7) },
+    {
+      cham: "Nấp trong bụi cỏ thì địch không thấy. Máu thấp thì lùi về vòng tròn quanh nhà để hồi. Thùng đỏ trúng đạn là nổ, đừng đứng sát.",
+      ...TapChoi.doc(7),
+    },
   ],
 });
 xemThu();

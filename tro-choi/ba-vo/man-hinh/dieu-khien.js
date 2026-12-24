@@ -110,12 +110,48 @@ addEventListener("pointerup", (e) => {
 });
 addEventListener("blur", () => {
   phim.clear();
-  chuotGiu = false;
+  chuotGiu = xemDiem = false;
 });
+// Tay cầm: đọc mỗi khung. Trả về true nếu tay cầm đang được dùng.
+const tayCu = [];
+let tayDung = false;
+function docTayCam() {
+  const p = [...(navigator.getGamepads?.() || [])].find((g) => g?.connected && g.axes.length >= 4);
+  if (!p) return (tayDung = false);
+  const nho = (a, b) => (Math.hypot(a, b) > 0.22 ? [a, b] : [0, 0]),
+    [x, y] = nho(p.axes[0], p.axes[1]),
+    [a, b] = nho(p.axes[2], p.axes[3]),
+    nut = (i) => !!p.buttons[i]?.pressed;
+  if (x || y || a || b || p.buttons.some((n) => n.pressed)) {
+    tayDung = true;
+    chuot = null;
+  }
+  if (!tayDung) return false;
+  if (x || y) Object.assign(lenh, { x, y });
+  const g = a || b ? null : ganNhat(minh.tam);
+  if (a || b) lenh.n = Math.atan2(b, a);
+  else if (g) lenh.n = Math.atan2(g.y - minh.y, g.x - minh.x);
+  else if (x || y) lenh.n = Math.atan2(y, x);
+  lenh.ban = nut(7) || nut(0);
+  for (const [i, k] of [
+    [5, 0],
+    [4, 1],
+    [3, 2],
+    [2, 3],
+  ]) {
+    if (nut(i) && !tayCu[i]) tungKy(k, a || b ? Math.atan2(b, a) : null);
+    tayCu[i] = nut(i);
+  }
+  return true;
+}
 const KY = { Digit1: 0, Digit2: 1, Digit3: 2, KeyQ: 0, KeyE: 1, KeyR: 2, Digit4: 3, KeyF: 3 };
 addEventListener("keydown", (e) => {
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector("dialog[open]") || !dangBan()) return;
   phim.add(e.code);
+  if (e.code === "Tab") {
+    e.preventDefault();
+    xemDiem = true;
+  }
   if (/^Arrow|^Space$/.test(e.code)) e.preventDefault();
   if (!e.repeat && e.code in KY && minh) {
     const K = BV.kyCua(minh, KY[e.code]);
@@ -125,7 +161,10 @@ addEventListener("keydown", (e) => {
     } else tungKy(KY[e.code]);
   }
 });
-addEventListener("keyup", (e) => phim.delete(e.code));
+addEventListener("keyup", (e) => {
+  phim.delete(e.code);
+  if (e.code === "Tab") xemDiem = false;
+});
 function docLenh() {
   const c = (...m) => m.some((k) => phim.has(k)),
     x = (c("KeyD", "ArrowRight") ? 1 : 0) - (c("KeyA", "ArrowLeft") ? 1 : 0),
@@ -151,6 +190,14 @@ function docLenh() {
     if (!chuot) {
       const g = ganNhat(minh.tam);
       if (g) lenh.n = Math.atan2(g.y - minh.y, g.x - minh.x);
+    }
+  }
+  docTayCam();
+  if (hs.tay.tuBan && MucHinh.cham && !dungTay && !lenh.ban && !(minh.tt.an > s.t)) {
+    const g = ganNhat(minh.tam - 1.6); // ganNhat nới thêm 1,5 ô, ở đây chỉ bắn khi chắc chắn tới
+    if (g && BV.thong(s, minh, g)) {
+      lenh.n = Math.atan2(g.y - minh.y, g.x - minh.x);
+      lenh.ban = true;
     }
   }
   if (lenh.ban) soBan++;
