@@ -17,3 +17,8 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | Việc | Commit | Bằng chứng |
 |---|---|---|
 | Loạn chiến: chế độ Hỗn chiến, sảnh phòng hiện hai phe và nút Đổi phe | `d83e296` | `tro-choi/loan-chien/game.js`, `tro-choi/loan-chien/sim.test.cjs`, `tro-choi/mic.test.cjs` |
+
+## Bẫy đã gặp
+
+- Tin trong phòng Loạn chiến, Chiến sĩ gửi lúc một bên mất mạng là mất luôn, máy chủ không giữ hộ. Tin nào chỉ gửi một lần (kết quả, trúng đạn) thì phải gửi lại khi nhận tin `ve`.
+- `#phong-nguoi` có ở cả Đua xe lẫn Loạn chiến. Kiểu của Loạn chiến phải viết `#phong-tin #phong-nguoi`.
