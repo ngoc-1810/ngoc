@@ -18,7 +18,7 @@ window.NhanVat = (() => {
     if (!THAT) return v; const s = Math.sign(v.x) || 1;
     if (ten === "dau") cam(v); if (DAU.has(ten)) return v.set(v.x * NHO, CO + (v.y - 0.78) * NHO, v.z * NHO);
     if (TAY.has(ten)) return v.set(s * VAI_X + (v.x - s * 0.135) * 0.98, doc(0.725) + (v.y - 0.725) * 1.13, v.z * 0.98);
-    const r = Math.hypot(v.x, v.z); if (nep && v.y < 0.44) { const k = 1 - (1 - Math.cos(Math.atan2(v.x, v.z) * 11)) * 0.055 * Math.min(1, (0.44 - v.y) / 0.25); v.x *= k; v.z *= k; }
+    if (nep && v.y < 0.44) { const k = 1 - (1 - Math.cos(Math.atan2(v.x, v.z) * 11)) * 0.055 * Math.min(1, (0.44 - v.y) / 0.25); v.x *= k; v.z *= k; }
     return v.set(v.x, doc(v.y), v.z * 0.94);
   }
   // Chỗ gắn của từng xương so với xương cha. Xương đầu thu nhỏ cả cụm nên mũ, tóc gắn vào đầu tự nhỏ theo.
@@ -43,7 +43,6 @@ window.NhanVat = (() => {
   }
   const cau = (r, a = 14, b = 10, ...o) => new T.SphereGeometry(r, a, b, ...o), nang = (r, l) => new T.CapsuleGeometry(r, l, 3, 10), tru = (a, b, h, n = 14, ho = false) => new T.CylinderGeometry(a, b, h, n, 1, ho), non = (r, h, n = 12) => new T.ConeGeometry(r, h, n), vong = (r, d, n = 18, g = PI * 2) => new T.TorusGeometry(r, d, 6, n, g);
   const xoay = (ds, n = 18) => new T.LatheGeometry(ds.map(([r, y]) => new T.Vector2(r, y)), n).rotateY(THAT ? PI : 0) /* đường ráp ra sau lưng */, hop = (a, b, c) => new T.BoxGeometry(a, b, c), ong = (ds, r, n = 10) => new T.TubeGeometry(new T.CatmullRomCurve3(ds.map((x) => V(...x))), n, r, 6);
-  const day = (hinh, d) => new T.ExtrudeGeometry(hinh, { depth: d, bevelEnabled: false, curveSegments: 6 });
 
   // ---------- 12 gương mặt: da, mắt, tóc (màu, kiểu), nam hay nữ, râu ----------
   const MAT = {
@@ -74,7 +73,7 @@ window.NhanVat = (() => {
   }
   function veMat(ten, m, che) {
     const k = ten + (che || ""); if (KHO_MAT.has(k)) return KHO_MAT.get(k);
-    const c = document.createElement("canvas"), g = c.getContext("2d"), da = "#" + new T.Color(m.da).getHexString(), dam = "#" + new T.Color(m.da).multiplyScalar(0.62).getHexString(), toc = "#" + new T.Color(m.toc).multiplyScalar(m.toc > 0xc00000 ? 0.62 : 1).getHexString(); c.width = 512; c.height = 256; g.lineCap = g.lineJoin = "round";
+    const c = document.createElement("canvas"), g = c.getContext("2d"), dam = "#" + new T.Color(m.da).multiplyScalar(0.62).getHexString(), toc = "#" + new T.Color(m.toc).multiplyScalar(m.toc > 0xc00000 ? 0.62 : 1).getHexString(); c.width = 512; c.height = 256; g.lineCap = g.lineJoin = "round";
     for (const nham of [0, 1]) {
       g.save(); g.translate(nham * 256, 0); if (THAT) { veMatThat(g, m, che, nham); g.restore(); continue; }
       for (const b of [-1, 1]) {

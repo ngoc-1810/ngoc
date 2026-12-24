@@ -388,11 +388,6 @@
     u.ban = s.t;
     s.sk.push(["ban", u.x, u.y, u.id, X.nap < 0.3 ? 0 : 1]);
   }
-  const datCho = (s, u, xa) => {
-    let d = 0;
-    while (d < xa && !chanXe(o(s, u.x + Math.cos(u.n) * (d + 0.4), u.y + Math.sin(u.n) * (d + 0.4)))) d += 0.2;
-    return [u.x + Math.cos(u.n) * d, u.y + Math.sin(u.n) * d];
-  };
   const kyCua = (u, i) => (i === 3 ? D.DAO[u.dao] : D.XE[u.xe].ky[i]); // 0..2 là kỹ năng của xe, 3 là đạo cụ mang theo
   function dungKy(s, u, i, xa = 1) {
     const K = kyCua(u, i),
@@ -733,8 +728,7 @@
     const ngoai = s.bo && Math.hypot(u.x - s.bo.x, u.y - s.bo.y) > s.bo.r - 1.6;
     if (ngoai) dich_ = s.bo;
     const d = gan ? kc(u, gan) : 99,
-      ro = gan && thong(s, u, gan),
-      bay = u.xe && D.XE[u.xe].no;
+      ro = gan && thong(s, u, gan);
     l.ban = false;
     let huong = null;
     if (gan && d < tam + gan.r && ro) {

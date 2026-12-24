@@ -51,7 +51,7 @@ function moDo(o = "") {
         }
       } else if (the === "mon" && o) {
         const m = G.do[o],
-          [ten, cs] = D.O[o],
+          [, cs] = D.O[o],
           kho = o === "pet" ? D.PET : o === "thu" ? D.THU : D.BO,
           TEN = { mau: "Máu", cong: "Công", thu: "Thủ", nhanh: "Nhanh", nl: "Nội lực", chi: "Chí mạng", ne: "Né" };
         h.innerHTML = `<div class="hang"><button class="phu nho" type="button" data-lui>‹ Tất cả ô</button></div><div class="tt-lon mon-to" style="--p:${D.PHAM[m.p][1]}">${hinhMon(o)}<div><b>${co(D.BO, m.b) ? KHVP.ten(o, m, vk) : tenMon(o)} +${m.c}</b><p class="ghi-chu"><b style="color:${D.PHAM[m.p][1]}">${D.PHAM[m.p][0]}</b> · ${Object.entries(

@@ -25,7 +25,6 @@ window.BVChieu = (() => {
       g.arc(0, 0, Math.max(0, r), a, b);
       g.stroke();
     },
-    khuc = (n, m, d) => Array.from({ length: n + 1 }, (_, i) => [(d * i) / n, i && i < n ? (le(m + i) - 0.5) * 0.7 : 0]),
     luoiHai = (g, r, mau, vien) => {
       g.beginPath();
       g.arc(0, 0, r, -1, 1);

@@ -63,7 +63,7 @@ const THACH = Thach.tao({
     },
   },
 });
-const nutNgay = THACH.homNay($("vao-dua"), r => {
+THACH.homNay($("vao-dua"), r => {
   const n = DUA[Math.floor(r() * DUA.length)], troi = ["ngay", "chieu", "dem"][Math.floor(r() * 3)], uot = +(r() < .3), canh = ["cao-toc", "bien", "sa-mac"][Math.floor(r() * 3)];
   return { noi: tenNoi(n), canh: n.thu ? canh : undefined, cuLy: n.thang ? 1000 : undefined, troi, uot };
 }, () => { if (!$("vao-dua").disabled) $("vao-dua").click(); });

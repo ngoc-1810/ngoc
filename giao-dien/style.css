@@ -54,7 +54,7 @@ svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-
 ::selection { background: var(--button); color: var(--on-button); }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 .wrap { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1.25rem; }
-h1, h2, .ten-lon { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-weight: 800; line-height: 1.24; text-wrap: balance; }
+h1, h2 { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-weight: 800; line-height: 1.24; text-wrap: balance; }
 .sub { color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .button {
   display: inline-grid; place-items: center;
@@ -99,7 +99,6 @@ header { display: flex; align-items: center; gap: .75rem; padding-block: 1rem; }
 header img { border-radius: var(--radius-md); box-shadow: 0 4px 14px rgb(0 25 60 / .24); }
 h1 { flex: 1; min-width: 0; font-size: 1.75rem; letter-spacing: -.035em; }
 .mo-dau { display: grid; gap: 1.5rem; padding-top: 1.5rem; }
-.ten-lon { max-width: 17ch; font-size: clamp(2.75rem, 10.5vw, 5rem); line-height: .98; letter-spacing: -.015em; text-shadow: 0 4px 24px rgb(0 25 60 / .18); }
 .search {
   position: relative; z-index: 1;
   display: flex; align-items: center; gap: .75rem;
@@ -518,8 +517,6 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
   .mang dt { color: var(--text); }
 }
 #thong-bao { background: #0877b5; }
-#lien-he { background: #fff; color: #0877b5; }
-#lien-he:hover { background: #e6f4fd; }
 
 /* Thẻ game: ảnh to bo tròn, viền sáng, nút xanh */
 .grid { gap: 1rem; }
@@ -550,7 +547,6 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 
 /* Tài khoản */
 #tai-khoan { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; }
-#tai-khoan + #lien-he { margin-left: 0; }
 header h1 { white-space: nowrap; }
 @media (max-width: 480px) { header { gap: .5rem; } header .button { padding-inline: .7rem; } #tai-khoan { max-width: 6.5rem; } header img { width: 40px; height: 40px; } header h1 { font-size: 1.15rem; } }
 /* Hộp đăng nhập: tranh các trò một bên, chỗ nhập một bên. Điện thoại cầm dọc thì mở kín màn, tranh lên trên. */
