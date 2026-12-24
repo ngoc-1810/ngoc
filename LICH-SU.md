@@ -4,6 +4,7 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Nền tối trong trò: Linh Thú, Pháo Mây, Bá Vô, Khu Vườn và các hộp của Bàn chơi (Cài đặt, kết quả, Nhà đất) đổi màu theo chế độ tối của máy. Báo thưởng nói luôn còn thiếu bao nhiêu để mở món rẻ nhất chưa có | (đợt này) | Quét tương phản 24 bảng bằng trình duyệt giả lập; `kho-do.test.cjs` |
 | Các trò dùng `nhap-vai.css`: trên máy có chuột, hàng thẻ của bảng xuống dòng khi quá dài (trước đó thẻ Trùm ngày, Vạn Yêu Lục của Bắc Nam bị khuất, chuột không cuộn tới được) | commit có `pointer: fine) { #nv-bang nav` trong `tro-choi/nhap-vai.css` | trình duyệt giả lập cỡ 1366×768. Chưa thử điện thoại thật |
 | Cày khó hơn ở mọi trò: người mới được 50, thưởng còn khoảng một phần ba, đổi 20 xu web được 80 (trước 250). Bàn chơi và Cổ Chiến có tiền riêng. Trang chủ có nền tối theo máy | commit có `QUA` trong `tro-choi/kho-do.js` | `kho-do.test.cjs`; trình duyệt soát tương phản chữ ở nền tối, 1366×768 và 390×844 |
 | Soát nốt bảng phụ ở cỡ máy tính và bảng kết quả trận thật. Sửa: chữ thẻ chặng Pháo Mây khó đọc; Cổ Chiến thừa một nút Toàn màn hình; Tiệm Ánh Kim mở ra ở cuối bảng; ô điểm danh hôm nay thành màu vàng; hàng Ép chiêu của Bắc Nam | commit có `hop.scrollTop = 0` trong `giao-dien/hom-nay.js` | trình duyệt giả lập ba cỡ màn. Chưa thử điện thoại thật |
