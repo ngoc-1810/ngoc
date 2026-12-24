@@ -21,11 +21,15 @@ function chay() {
   VM.donMoi(v, gio());
   if (VM.mua(v, gio())) doi();
   if (!(nhip++ % 60)) datTroi();
+  if (!document.hidden && !xem && nhip % 12 === 0) thuLam();
   if (!document.hidden) veHet();
   $("qua-bay").hidden = !!xem || gio() < v.bayT;
 }
 setInterval(chay, 1000);
 setInterval(() => phong.buoc(1), 1000);
+$("troi").querySelector(".xa").innerHTML = V.phongXa();
+// Cuộn vườn thì đảo xa trôi chậm hơn, nhìn ra chiều sâu
+$("cuon").addEventListener("scroll", () => $("troi").style.setProperty("--cuon", -$("cuon").scrollTop * 0.06 + "px"), { passive: true });
 veKhay();
 datTroi();
 chay();

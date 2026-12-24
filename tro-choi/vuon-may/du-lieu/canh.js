@@ -26,23 +26,82 @@
     thu: {
       ten: "Bạn nhỏ",
       ds: [
-        ["Mèo mây", "#fff3e4", "#ff9d5c"],
-        ["Thỏ ngọc", "#ffffff", "#ffb8cf"],
-        ["Gà con", "#ffe46a", "#ff9a2e"],
-        ["Rồng con", "#8fe0b0", "#ffcf4a"],
-        ["Cáo lửa", "#ff9350", "#fff"],
-        ["Gấu trúc", "#ffffff", "#3a3440"],
-        ["Heo đất", "#ffb3c1", "#ff7f9a"],
+        ["Mèo mây", "#fff3e4", "#ff9d5c", "bắt bọ giúp bạn"],
+        ["Thỏ ngọc", "#ffffff", "#ffb8cf", "tưới cây giúp bạn"],
+        ["Gà con", "#ffe46a", "#ff9a2e", "gieo hạt bạn đang cầm vào chậu trống"],
+        ["Rồng con", "#8fe0b0", "#ffcf4a", "phun hơi ấm, cây lớn nhanh thêm"],
+        ["Cáo lửa", "#ff9350", "#fff", "hái quả chín giúp bạn"],
+        ["Gấu trúc", "#ffffff", "#3a3440", "lấy món đã xong ở xưởng"],
+        ["Heo đất", "#ffb3c1", "#ff7f9a", "đào được vàng"],
       ],
     },
+    // Tủ đồ. Tên hình ở nguoi.js: AO, TOC, NON, LUNG, TAY. Thêm món thì thêm vào cuối, bản lưu nhớ theo số thứ tự.
     ao: {
-      ten: "Áo người làm vườn",
+      ten: "Áo",
       ds: [
-        ["Lam", "#4a90e2", "#ffd23f"],
-        ["Đỏ", "#e2504a", "#fff"],
-        ["Lục", "#4caf6a", "#ffe9a8"],
-        ["Tím", "#9a6be0", "#ffd0ea"],
-        ["Hồng", "#ff7fa8", "#fff"],
+        ["Áo lam", "#4a90e2", "#ffd23f", "ao"],
+        ["Áo đỏ", "#e2504a", "#fff", "ao"],
+        ["Áo lục", "#4caf6a", "#ffe9a8", "ao"],
+        ["Áo tím", "#9a6be0", "#ffd0ea", "ao"],
+        ["Áo hồng", "#ff7fa8", "#fff", "ao"],
+        ["Quần yếm", "#4a78c8", "#fff0d0", "yem"],
+        ["Yếm bí ngô", "#ff8a2a", "#fff6df", "yem"],
+        ["Váy anh đào", "#ff9ac0", "#fff", "vay"],
+        ["Váy trời sao", "#3f4a9e", "#ffe27a", "vay"],
+        ["Áo dài Tết", "#d8322e", "#ffd23f", "dai"],
+        ["Áo dài ngọc", "#e6fff4", "#35b58a", "dai"],
+        ["Áo mưa vàng", "#ffd23f", "#fff", "mua"],
+      ],
+    },
+    toc: {
+      ten: "Tóc",
+      ds: [
+        ["Tóc ngắn nâu", "ngan", "#5a3524"],
+        ["Tóc ngắn bạc", "ngan", "#dfe3ec"],
+        ["Tóc dài đen", "dai", "#2f2a3a"],
+        ["Tóc dài hồng", "dai", "#ff9ac0"],
+        ["Hai búi cam", "buoi", "#d98a3a"],
+        ["Hai búi tím", "buoi", "#8a5fd0"],
+        ["Đuôi ngựa nâu", "duoi", "#8a4a2a"],
+        ["Đuôi ngựa vàng", "duoi", "#ffd36b"],
+        ["Tóc xoăn đỏ", "xoan", "#c2452e"],
+        ["Tóc xoăn đen", "xoan", "#3a3040"],
+        ["Tóc dựng xanh", "dung", "#4fb3e8"],
+      ],
+    },
+    non: {
+      ten: "Mũ",
+      ds: [
+        ["Mũ rơm", "rom"],
+        ["Để đầu trần", "khong"],
+        ["Nón lá", "la"],
+        ["Vòng hoa", "hoa"],
+        ["Mũ ếch", "ech"],
+        ["Vương miện", "mien"],
+        ["Mũ phù thuỷ", "phu"],
+        ["Tai mèo", "meo"],
+        ["Mấn đỏ", "man"],
+      ],
+    },
+    lung: {
+      ten: "Sau lưng",
+      ds: [
+        ["Không đeo", "khong"],
+        ["Cánh bướm", "buom"],
+        ["Cánh lông vũ", "long"],
+        ["Ba lô mây", "balo"],
+        ["Áo choàng", "choang"],
+      ],
+    },
+    tay: {
+      ten: "Cầm tay",
+      ds: [
+        ["Bình tưới", "binh"],
+        ["Tay không", "khong"],
+        ["Giỏ hoa", "gio"],
+        ["Ô lá sen", "o"],
+        ["Đũa sao", "dua"],
+        ["Bóng bay", "bay"],
       ],
     },
   };
@@ -60,6 +119,19 @@
     dan: ["Chuông gió", "Tưới bớt thêm 10% thời gian", { tuoi: 0.1 }],
   };
   const KHACH = ["Tiên Mận", "Chú Cuội", "Bà Mây", "Bé Tễu", "Cô Tấm", "Ông Bụt", "Anh Gió", "Chị Hằng", "Cậu Sấm", "Mợ Mưa"];
+  // Câu khách nói khi nhận hàng, thứ tự như KHACH
+  const CAM_ON = [
+    "Thơm quá, cảm ơn nhé!",
+    "Chú mang về gốc đa ngay.",
+    "Khéo tay thật đấy cháu.",
+    "Hì hì, em thích lắm!",
+    "Chị cảm ơn em nha.",
+    "Con ngoan lắm.",
+    "Tôi bay đi giao liền!",
+    "Đẹp như trăng rằm.",
+    "Tuyệt! Đùng đùng!",
+    "Mợ quý lắm, cảm ơn cháu.",
+  ];
   const VIEC = {
     hai: ["Hái quả", 40],
     tuoi: ["Tưới cây", 25],
@@ -82,5 +154,5 @@
     TANG = 9,
     O = 6,
     CHO = 4;
-  Object.assign(D, { BO, CANH, DO, KHACH, VIEC, DANH, TANG, O, CHO });
+  Object.assign(D, { BO, CANH, DO, KHACH, CAM_ON, VIEC, DANH, TANG, O, CHO });
 })((globalThis.VMD ??= {}));

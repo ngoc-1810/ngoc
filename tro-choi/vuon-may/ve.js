@@ -365,17 +365,6 @@ window.VMVe = (() => {
     );
   }
   // Người làm vườn và khách: đầu to, thân nhỏ
-  const TOC = ["#5a3524", "#2f2a3a", "#d98a3a", "#8a4a6a", "#efe6da"];
-  function nguoi(i, ao = null) {
-    const [, a, b] = ao || D.CANH.ao.ds[i % 5],
-      t = TOC[i % 5],
-      nu = i % 2 === 1;
-    return svg(
-      `<ellipse cx="40" cy="106" rx="20" ry="4" fill="#4a2a5a" opacity=".18"/>${nu ? d("M17 36C10 58 16 70 22 68L24 44ZM63 36C70 58 64 70 58 68L56 44Z", t) : ""}<path d="M33 88V102M47 88V102" stroke="${NET}" stroke-width="10" stroke-linecap="round"/><path d="M33 88V101M47 88V101" stroke="#fff3e4" stroke-width="6" stroke-linecap="round"/><path d="M26 68 16 82M54 68 64 80" stroke="${NET}" stroke-width="10" stroke-linecap="round"/><path d="M26 68 16 82M54 68 64 80" stroke="${a}" stroke-width="6" stroke-linecap="round"/>${d(nu ? "M29 62H51L60 92Q40 99 20 92Z" : "M28 62H52L55 90Q40 95 25 90Z", a)}<path d="M33 63 40 72 47 63" fill="none" stroke="${b}" stroke-width="4"/>${tron(40, 40, 25, "#ffe2c8", 1, 23)}${d("M14 40C10 14 30 8 42 10 62 8 70 24 66 42 60 34 56 28 50 26 44 32 28 34 20 32 18 36 16 38 14 40Z", t)}${nu ? tron(24, 16, 5, b) + tron(56, 15, 5, b) : d("M12 24Q40 4 68 24 40 14 12 24Z", "#f2c860")}${tron(31, 44, 3.4, "#3a2030", 0, 4.6)}${tron(49, 44, 3.4, "#3a2030", 0, 4.6)}<circle cx="32.300" cy="42" r="1.400" fill="#fff"/><circle cx="50.300" cy="42" r="1.400" fill="#fff"/><circle cx="24" cy="51" r="4" fill="#ff8fa8" opacity=".55"/><circle cx="56" cy="51" r="4" fill="#ff8fa8" opacity=".55"/><path d="M36 53Q40 57 44 53" fill="none" stroke="#b5503a" stroke-width="2.200" stroke-linecap="round"/>`,
-      "0 0 80 110",
-      "nguoi",
-    );
-  }
   // Đồ bày trên tầng, chân ở (40, 100), ô 80 x 104
   const DO_BAY = {
     den: () =>
@@ -558,5 +547,5 @@ window.VMVe = (() => {
         tron(56, 48, 7, "#fff", 1, 5),
     },
     troi = (k) => svg(TROI_VE[k]());
-  return { troi, cay, chau, mon, bo, may, thu, nguoi, doBay, hopQua, tang, khi, tuoi, vang, svg };
+  return { troi, cay, chau, mon, bo, may, thu, doBay, hopQua, tang, khi, tuoi, vang, svg, net: { NET, tron, d, la, dam } }; // người ở nguoi.js
 })();

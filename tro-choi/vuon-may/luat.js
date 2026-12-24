@@ -37,7 +37,7 @@
       tang: [0, 1, 2].map(tangMoi),
       don: [],
       khi: null,
-      canh: { may: 0, troi: 0, rao: 3, thu: 0, ao: 0 },
+      canh: { may: 0, troi: 0, rao: 3, thu: 0, ao: 0, toc: 0, non: 0, lung: 0, tay: 0 },
       viec: { ngay: 0, dem: {}, qua: 0 },
       st: {},
       thuT: 0, // giờ bạn nhỏ có quà tiếp
@@ -80,6 +80,7 @@
               xong: Math.min(y.xong, t + CAY[y.k][1]),
               n: nguyen(y.n, 0, 9e9, 0),
               w: y.w ? 1 : 0,
+              am: y.am ? 1 : 0,
               b: nguyen(y.b, -1, D.BO.length - 1, -1),
             });
         });
@@ -231,6 +232,7 @@
       t,
       xong: t + CAY[k][1] * (1 - (c.nhanh || 0)) * (1 - bay(g, "nhanh")) * (tr === "nang" ? 0.9 : 1),
       n: (o.n || 0) + 1,
+      am: 0,
       w: 0,
       b: c.bo || bay(g, "bo") || tr === "suong" || ngau(v) < 0.3 ? Math.floor(ngau(v) * D.BO.length) : -1,
     });
@@ -365,6 +367,33 @@
     v.bayT = t + BAY;
     return qua(v);
   }
+  // Bạn nhỏ làm giúp một việc, mỗi loài một việc (thứ tự như D.CANH.thu). Trả về dạng như cham, thêm chỗ i, j; không có việc thì null.
+  function thuGiup(v, hat, t) {
+    const viec = [
+      ["bo", (i, j) => bat(v, i, j, t)],
+      ["tuoi", (i, j) => tuoi(v, i, j, t)],
+      ["gieo", (i, j) => gieo(v, i, j, hat, t)],
+      [
+        "am",
+        (i, j) => {
+          const o = v.tang[i].o[j];
+          if (!o.k || chin(o, t) || o.am) return null;
+          o.am = 1; // mỗi cây chỉ được sưởi một lần
+          o.xong = t + (o.xong - t) * 0.85;
+          return {};
+        },
+      ],
+      ["hai", (i, j) => hai(v, i, j, t)],
+      ["lay", (i, j) => (j ? null : lay(v, i, t))],
+      ["vang", (i, j) => (i || j ? null : thuong(v, 4 + capCua(v.diem), 1))],
+    ][v.canh.thu];
+    for (let i = 0; i < v.tang.length; i++)
+      for (let j = 0; j < D.O; j++) {
+        const r = viec[1](i, j);
+        if (r) return { viec: viec[0], i, j, ...r };
+      }
+    return null;
+  }
   const themTang = (v) => {
     if (v.tang.length >= D.TANG) return null;
     v.tang.push(tangMoi(v.tang.length));
@@ -387,11 +416,10 @@
     return { c, v: Math.round(c.reduce((s, [k, m]) => s + gia(k) * m, 0) * heSo) };
   }
   // Ba ô đầu là đơn ngắn, hai ô cuối là đơn dài.
-  const donO = (v, i, t) => ({
-    ai: Math.floor(ngau(v) * D.KHACH.length),
-    ...mot(v, 1 + Math.floor(ngau(v) * 3), i < 3 ? 130 : 900, 1.6),
-    t,
-  });
+  const donO = (v, i, t) => {
+    const vang = D.KHACH.map((_, a) => a).filter((a) => !v.don.some((d) => d.ai === a)); // ai đang không đứng ở sân
+    return { ai: vang[Math.floor(ngau(v) * vang.length)], ...mot(v, 1 + Math.floor(ngau(v) * 3), i < 3 ? 130 : 900, 1.6), t };
+  };
   function donMoi(v, t) {
     while (v.don.length < 5) v.don.push(donO(v, v.don.length, 0));
     if (!v.khi || t > v.khi.het) {
@@ -499,6 +527,7 @@
     doiDo,
     vuotThu,
     nhatQua,
+    thuGiup,
     themTang,
     giao,
     boDon,

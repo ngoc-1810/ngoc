@@ -5,7 +5,7 @@ themGame({
   nhomGame: "chien-thuat",
   nhan: "Trồng cây trên mây · Thăm vườn bạn",
   anh: "vuon-may.jpg",
-  moTa: "Trồng cây trong chậu trên từng tầng mây. Vuốt một đường là gieo, tưới, bắt bọ hay hái cả hàng. 24 loại cây, 8 kiểu chậu, 10 nhà xưởng làm 31 món hàng, 10 món đồ bày như cối xay gió, giếng ước, đài phun nước, 5 loài bọ để sưu tập. Trồng hai cây hợp nhau cạnh nhau để lai ra 12 loài hoa lạ. Nắng, mưa, gió, sương, cầu vồng đổi mỗi 15 phút và có tác dụng lên vườn. Mười vị khách quen dần với bạn, tặng hoa và kể chuyện. Giao đơn cho khách và khinh khí cầu, xây tới 9 tầng, đổi màu mây, bầu trời, hàng rào. Tắt máy thì cây vẫn lớn. Có thể vào phòng để thăm vườn bạn, tưới hộ, bắt bọ hộ và tặng quà.",
+  moTa: "Trồng cây trong chậu trên từng tầng mây. Vuốt một đường là gieo, tưới, bắt bọ hay hái cả hàng. 24 loại cây, 8 kiểu chậu, 10 nhà xưởng làm 31 món hàng, 10 món đồ bày như cối xay gió, giếng ước, đài phun nước, 5 loài bọ để sưu tập. Trồng hai cây hợp nhau cạnh nhau để lai ra 12 loài hoa lạ. Nắng, mưa, gió, sương, cầu vồng đổi mỗi 15 phút và có tác dụng lên vườn. Mười vị khách quen dần với bạn, tặng hoa và kể chuyện. Giao đơn cho khách và khinh khí cầu, xây tới 9 tầng, đổi màu mây, bầu trời, hàng rào. Tủ đồ 43 món cho người làm vườn, 7 bạn nhỏ mỗi loài giúp một việc. Tắt máy thì cây vẫn lớn. Có thể vào phòng để thăm vườn bạn, tưới hộ, bắt bọ hộ và tặng quà.",
   cachLam: [
     "Chọn hạt ở thanh dưới, rồi vuốt ngang qua hàng chậu để gieo. Vuốt lần nữa để tưới, cây lớn nhanh hơn.",
     "Cây nhún nhảy là đã chín, vuốt qua để hái. Thấy bọ trên cây thì chạm để bắt.",

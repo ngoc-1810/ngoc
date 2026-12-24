@@ -41,7 +41,15 @@ let dangVe = "";
 function veVuon() {
   const w = vuon(),
     h = $("vuon"),
-    k = [xem?.id, w.tang.length, w.canh.may, w.canh.rao, w.canh.thu, w.canh.ao, w.tang.map((g) => g.d)].join(),
+    k = [
+      xem?.id,
+      w.tang.length,
+      w.canh.may,
+      w.canh.rao,
+      w.canh.thu,
+      [w.canh.ao, w.canh.toc, w.canh.non, w.canh.lung, w.canh.tay],
+      w.tang.map((g) => g.d),
+    ].join(),
     t = gio();
   if (k !== dangVe) {
     dangVe = k;
@@ -57,7 +65,7 @@ function veVuon() {
     th.setAttribute("aria-label", D.CANH.thu.ds[w.canh.thu][0]);
     ng.className = "nguoi-vuon";
     ng.id = "nguoi-vuon";
-    ng.innerHTML = V.nguoi(0, D.CANH.ao.ds[w.canh.ao]);
+    ng.innerHTML = V.nguoiVuon(w.canh);
     th.className = "nguoi-vuon thu";
     th.innerHTML = V.thu(w.canh.thu);
     th.style.setProperty("--x", "27%");
@@ -74,23 +82,26 @@ function veVuon() {
   $("them-tang").hidden = !!xem || w.tang.length >= D.TANG;
   $("them-tang").textContent = `+ Mở tầng mây thứ ${w.tang.length + 1} (miễn phí)`;
 }
+let khiVe = 0; // khinh khí cầu vừa bay đi, tới giờ này mới có chiếc mới
+let dangCho = []; // chỗ nào lần vẽ trước còn trống: khách mới bước vào chỗ đó
 function veSan() {
   const h = $("san"),
     t = gio(),
     day = (d) => t >= d.t && d.c.every(([k, n]) => (v.kho[k] || 0) >= n),
-    k = xem ? "ban" : JSON.stringify([v.don.map((d) => [d.ai, d.c, t >= d.t, day(d)]), v.khi?.c, v.canh.may]);
+    k = xem ? "ban" : JSON.stringify([v.don.map((d) => [d.ai, d.c, t >= d.t, day(d)]), v.khi?.c, v.canh.may, t < khiVe]);
   if (h.dataset.k === k) return;
   h.dataset.k = k;
   h.hidden = !!xem;
   if (xem) return;
-  h.innerHTML = `${V.tang({ ...v.canh, rao: 0 }, 9)}<div class="khach">${v.don
+  h.innerHTML = `${V.lang()}${V.tang({ ...v.canh, rao: 0 }, 9)}<div class="khach">${v.don
     .map((d, i) => {
       const co_ = t >= d.t;
-      return `<button type="button" data-d="${i}" class="${co_ ? (day(d) ? "du" : "") : "cho"}" aria-label="Đơn của ${D.KHACH[d.ai]}">${V.nguoi(d.ai, D.CANH.ao.ds[(d.ai * 2 + 1) % 5])}${co_ ? `<span class="don">${d.c.map(([m, n]) => `<span>${V.mon(m)}${n}</span>`).join("")}</span>` : ""}</button>`;
+      return `<button type="button" data-d="${i}" class="${co_ ? (day(d) ? "du" : "") + (dangCho[i] ? " toi" : "") : "cho"}" aria-label="Đơn của ${D.KHACH[d.ai]}">${V.khach(d.ai)}${co_ ? `<span class="don">${d.c.map(([m, n]) => `<span>${V.mon(m)}${n}</span>`).join("")}</span>` : ""}</button>`;
     })
     .join(
       "",
-    )}</div><button type="button" id="khi" aria-label="Khinh khí cầu">${V.khi()}<b>${v.khi.c.filter((c) => c[2]).length}/6</b></button>`;
+    )}</div><button type="button" id="khi" class="${t < khiVe ? "moi" : ""}" aria-label="Khinh khí cầu">${V.khi()}<b>${v.khi.c.filter((c) => c[2]).length}/6</b></button>`;
+  dangCho = v.don.map((d) => t < d.t);
 }
 let veCu = "";
 function veDau() {
@@ -147,6 +158,7 @@ function bay(e, chu, hinh = "", l = "") {
 function mung(r) {
   if (r?.len) {
     Nhac.phat("len");
+    rac($("toi"), ["#ffd23f", "#ff8fa8", "#7fd0ff", "#8edb5a"], 26);
     bao(`Lên cấp ${r.len}: ${VM.danh(r.len)}!`, "vui");
   }
   if (r?.than) {

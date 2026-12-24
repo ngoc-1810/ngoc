@@ -1,6 +1,89 @@
 // Khu Vườn: chạm chậu.
 
 let quet = null;
+// Người làm vườn làm một động tác: tuoi, gieo, hai hay bo.
+function dongTac(viec) {
+  const n = $("nguoi-vuon");
+  n.classList.remove("tuoi", "gieo", "hai", "bo");
+  n.getBoundingClientRect(); // để trình duyệt chạy lại chuyển động từ đầu
+  n.classList.add(viec);
+}
+// Rắc n mảnh nhỏ từ giữa phần tử e: cánh hoa, đất hay giọt nước.
+function rac(e, mau, n, l = "") {
+  const r = e.getBoundingClientRect();
+  n = Math.ceil(n * MucHinh.hat);
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement("i"),
+      a = (i / n) * 6.28 + Math.random();
+    s.className = "manh " + l;
+    s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height * (l ? 0.72 : 0.4)}px;background:${mau[i % mau.length]};--dx:${Math.cos(a) * (18 + Math.random() * 26)}px;--dy:${Math.sin(a) * 20 - 22}px`;
+    document.body.append(s);
+    s.onanimationend = () => s.remove();
+  }
+}
+// Chép phần tử e ra ngoài khung rồi cho nó diễn màn rời đi (lớp l), vì sân sắp được vẽ lại.
+function tachBay(e, l, chu = "") {
+  const r = e.getBoundingClientRect(),
+    s = document.createElement("div");
+  s.className = "roi-di " + l;
+  s.setAttribute("aria-hidden", "true");
+  s.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  s.innerHTML = e.querySelector("svg.nguoi, svg").outerHTML + (chu ? `<q>${chu}</q>` : "");
+  document.body.append(s);
+  s.onanimationend = (x) => x.target === s && s.remove();
+}
+// Tiếng và hình của một việc vừa làm trên phần tử e, r là kết quả từ luật
+function hieuUng(e, r) {
+  if (r.viec === "bo") {
+    Nhac.phat("co");
+    bay(e, "+" + r.n, V.svg(`<g transform="translate(32 34) scale(2)">${V.bo(r.b)}</g>`));
+  } else if (r.viec === "hai") {
+    Nhac.phat("tien");
+    rac(e, [D.CAY[r.k][4], D.CAY[r.k][5], "#8edb5a"], 9);
+    bay(e, "+" + r.n, V.mon(r.k));
+    if (r.vang) bay(e, "+" + r.vang, V.vang, "vang-ra");
+    if (r.lai) {
+      Nhac.phat("tang");
+      bay(e, "", V.mon(r.lai), "hoa-lai");
+      bao(v.st[r.lai] === 1 ? `Hoa lai mới: ${VM.ten(r.lai)}!` : `Được ${VM.ten(r.lai)}`, "vui");
+    }
+  } else if (r.viec === "tuoi") {
+    Nhac.phat("nuoc");
+    rac(e, ["#7fd0ff", "#cdeeff"], 6, "giot");
+    bay(e, "", V.tuoi());
+  } else {
+    rac(e, ["#8a5636", "#b98a5a"], 5, "dat");
+    Nhac.phat("dat");
+  }
+}
+// Bạn nhỏ chạy tới chỗ có việc rồi làm giúp.
+function thuLam() {
+  const r = VM.thuGiup(v, hat, gio());
+  if (!r) return;
+  const s = $("vuon").children[r.i],
+    n = $("vuon").querySelector(".thu"),
+    e = r.viec === "lay" ? s.querySelector(".xuong") : s.querySelectorAll(".o-chau")[r.j],
+    x =
+      r.viec === "vang"
+        ? 50
+        : ((e.offsetLeft + (r.viec === "lay" ? 0 : e.parentElement.offsetLeft) + e.offsetWidth / 2) / s.offsetWidth) * 100;
+  if (n.parentElement !== s) s.append(n);
+  n.style.setProperty("--x", x + "%");
+  n.classList.remove("lam");
+  n.getBoundingClientRect(); // để trình duyệt chạy lại chuyển động từ đầu
+  n.classList.add("lam");
+  if (r.viec === "am") {
+    rac(e, ["#ffb13a", "#ff7a2f", "#ffe98a"], 8);
+    bay(e, "Ấm quá!");
+  } else if (r.viec === "vang") {
+    rac(n, ["#ffd23f", "#b98a5a"], 7, "dat");
+    bay(n, "+" + r.vang, V.vang, "vang-ra");
+  } else if (r.viec === "lay") r.ds.forEach((k, i) => setTimeout(() => bay(e, "+1", V.mon(k)), i * 160));
+  else hieuUng(e, r);
+  mung(r);
+  doi();
+  veHet();
+}
 function chamO(e, lan = true) {
   const s = e.closest(".tang"),
     i = +s.dataset.i,
@@ -21,6 +104,7 @@ function chamO(e, lan = true) {
     phong.gui(xem.id, { k: "g", viec, i, j });
     const r = VM.congGiup(v);
     Nhac.phat(viec === "bo" ? "co" : "nuoc");
+    dongTac(viec);
     bay(e, "+" + r.vang, V.vang, "vang-ra");
     mung(r);
     doi();
@@ -32,26 +116,10 @@ function chamO(e, lan = true) {
     if (lan) bongGio(e, i, j);
     return;
   }
-  if (r.viec === "bo") {
-    Nhac.phat("co");
-    bay(e, "+" + r.n, V.svg(`<g transform="translate(32 34) scale(2)">${V.bo(r.b)}</g>`));
-  } else if (r.viec === "hai") {
-    dau.hai++;
-    Nhac.phat("tien");
-    bay(e, "+" + r.n, V.mon(r.k));
-    if (r.vang) bay(e, "+" + r.vang, V.vang, "vang-ra");
-    if (r.lai) {
-      Nhac.phat("tang");
-      bay(e, "", V.mon(r.lai), "hoa-lai");
-      bao(v.st[r.lai] === 1 ? `Hoa lai mới: ${VM.ten(r.lai)}!` : `Được ${VM.ten(r.lai)}`, "vui");
-    }
-  } else if (r.viec === "tuoi") {
-    Nhac.phat("nuoc");
-    bay(e, "", V.tuoi());
-  } else {
-    dau.gieo++;
-    Nhac.phat("dat");
-  }
+  if (r.viec === "hai") dau.hai++;
+  if (r.viec === "gieo") dau.gieo++;
+  dongTac(r.viec);
+  hieuUng(e, r);
   mung(r);
   doi();
   veVuon();
@@ -175,11 +243,14 @@ $("san").onclick = (e) => {
   giao(i, b) || moDon(i);
 };
 function giao(i, e) {
-  const r = VM.giao(v, i, gio());
+  const ai = v.don[i].ai,
+    r = VM.giao(v, i, gio());
   if (!r) return false;
   dau.don++;
   Nhac.phat("tien");
-  if (e) bay(e, "+" + soVang(r.vang), V.vang, "vang-ra");
+  e ||= $("san").querySelector(`[data-d="${i}"]`);
+  bay(e, "+" + soVang(r.vang), V.vang, "vang-ra");
+  tachBay(e, "khach-di", D.CAM_ON[ai]);
   mung(r);
   doi();
   veSan();
