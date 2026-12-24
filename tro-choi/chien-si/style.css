@@ -96,3 +96,12 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 /* Máy quay theo đạn: ẩn hết bảng, thêm hai dải đen như phim */
 body.phim :is(#hud, #hud2, #touch, #ong) { visibility: hidden; }
 body.phim::before, body.phim::after { content: ""; position: fixed; left: 0; right: 0; height: 11vh; z-index: 5; background: #000; pointer-events: none; } body.phim::before { top: 0; } body.phim::after { bottom: 0; }
+
+/* Cầm dọc: hàng súng co vừa bề ngang, nút và cần đi nhấc lên khỏi hàng súng, thông tin xuống dưới la bàn */
+@media (pointer: coarse) and (orientation: portrait) {
+  #touch { --duoi: calc(max(10px, env(safe-area-inset-bottom)) + 48px * var(--k)); }
+  #kho-sung { width: min(calc(100vw - 12px), calc(420px * var(--k))); }
+  #kho-sung button { flex: 1 1 0; min-width: 0; } #kho-sung button:nth-child(-n+2) { flex-grow: 1.6; }
+  #muc { top: calc(var(--tren) + 46px); } #t-dem { top: calc(var(--tren) + 96px); }
+  #log, #hud:has(#lenh:not([hidden])) #log { top: calc(var(--tren) + 118px); left: var(--trai); max-width: 70vw; margin-left: 0; }
+}

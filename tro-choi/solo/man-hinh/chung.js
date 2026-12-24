@@ -124,26 +124,38 @@ const CHIEU = [
   ["S + I", "si"],
   ["W + I", "wi"],
 ];
+// Điện thoại không có phím: đổi tên phím sang tên nút, W là đẩy cần lên, S là kéo cần xuống.
+const NUT = { J: "Đánh", K: "Nhảy", L: "Lướt", U: "Chiêu", I: "Tuyệt", O: "Gọi", S: "↓", W: "↑" };
+const tenNut = (p) => (!cam ? p : p === "J + K" ? "Biến hình" : p.replace(/[JKLUIOSW]/g, (k) => NUT[k]).replace(" + ", " "));
 const bangChieu = (id) =>
-  `<div class="bang-chieu">${CHIEU.map(([p, k]) => `<span><kbd>${p}</kbd>${D.VO_SI[id][k].ten}${LD.TON[k] ? ` <i>${LD.TON[k] / 100} vạch</i>` : ""}</span>`).join("")}<span><kbd>W + O</kbd>Vòng ra sau lưng <i>nửa vạch</i></span><span><kbd>S + O</kbd>Trợ chiến ra chiêu hai</span><span><kbd>J + K</kbd>Biến hình <i>3 vạch</i></span></div>`;
+  `<div class="bang-chieu">${CHIEU.map(([p, k]) => `<span><kbd>${tenNut(p)}</kbd>${D.VO_SI[id][k].ten}${LD.TON[k] ? ` <i>${LD.TON[k] / 100} vạch</i>` : ""}</span>`).join("")}<span><kbd>${tenNut("W + O")}</kbd>Vòng ra sau lưng <i>nửa vạch</i></span><span><kbd>${tenNut("S + O")}</kbd>Trợ chiến ra chiêu hai</span><span><kbd>${tenNut("J + K")}</kbd>Biến hình <i>3 vạch</i></span></div>`;
 function cachChoi(ve) {
   bang(
     "Cách chơi",
     `<ul><li>Hạ hết máu địch là thắng hiệp. Thắng <b>hai hiệp</b> là thắng trận.</li>
-    <li><b>J</b> đánh, <b>K</b> nhảy, <b>L</b> lướt, <b>S</b> đỡ, <b>U</b> chiêu, <b>I</b> tuyệt kỹ, <b>O</b> gọi trợ chiến. Giữ <b>S</b> hay <b>W</b> rồi bấm J, U, I, O thì ra chiêu khác. W một mình không làm gì.</li>
-    <li>Điện thoại: kéo cần <b>xuống</b> là S, đẩy cần <b>lên</b> là W, rồi bấm nút.</li>
+    ${
+      cam
+        ? `<li>Kéo cần <b>xuống</b> để đỡ. Kéo cần xuống hay đẩy cần <b>lên</b> rồi bấm Đánh, Chiêu, Tuyệt, Gọi thì ra chiêu khác.</li>
+    <li>Đủ ba vạch khí thì bấm <b>Biến hình</b>: chín giây khoẻ và nhanh hơn.</li>
+    <li>Nối chuỗi dài: Đánh ba lần, ↓ Đánh hất lên, Nhảy theo, Đánh hai lần trên không, Chiêu cắm xuống, rồi Tuyệt.</li>`
+        : `<li><b>J</b> đánh, <b>K</b> nhảy, <b>L</b> lướt, <b>S</b> đỡ, <b>U</b> chiêu, <b>I</b> tuyệt kỹ, <b>O</b> gọi trợ chiến. Giữ <b>S</b> hay <b>W</b> rồi bấm J, U, I, O thì ra chiêu khác. W một mình không làm gì.</li>
     <li>Bấm <b>J và K cùng lúc</b> khi đủ ba vạch khí thì <b>biến hình</b>: chín giây khoẻ và nhanh hơn.</li>
-    <li>Nối chuỗi dài: J J J, S+J hất lên, K nhảy theo, J J trên không, U cắm xuống, rồi I.</li>
+    <li>Nối chuỗi dài: J J J, S+J hất lên, K nhảy theo, J J trên không, U cắm xuống, rồi I.</li>`
+    }
     <li>Đang <b>Lướt</b> mà bấm Đánh thì ra <b>đòn lướt</b>. Đang nhảy mà bấm chiêu thì ra <b>đòn bổ</b>.</li>
-    <li>Đánh trúng thì đầy <b>khí</b>. Tuyệt kỹ tốn một vạch, đại tuyệt kỹ W+I tốn hai vạch.</li>
-    <li>Trên điện thoại, nút <b>Tuyệt</b> và <b>Biến hình</b> mờ là chưa đủ khí, vòng quanh nút <b>Gọi</b> đầy là gọi được.</li>
+    <li>Đánh trúng thì đầy <b>khí</b>. Tuyệt kỹ tốn một vạch, đại tuyệt kỹ ${tenNut("W + I")} tốn hai vạch.</li>
+    ${cam ? "<li>Nút <b>Tuyệt</b> và <b>Biến hình</b> mờ là chưa đủ khí, vòng quanh nút <b>Gọi</b> đầy là gọi được.</li>" : ""}
     <li>Mục <b>Tập đánh</b> có chín bài, từ bốn nhát liền tới biến hình.</li>
-    <li>Đang bị đánh mà còn một vạch khí thì bấm <b>O</b> để thoát thân.</li>
+    <li>Đang bị đánh mà còn một vạch khí thì bấm <b>${tenNut("O")}</b> để thoát thân.</li>
     <li>Đỡ nhiều quá sẽ vỡ thế. Chiêu <b>Quật Đất</b> của Trâu Đồng không đỡ được. Bị Ảnh Đăng làm <b>loạn hướng</b> thì bấm trái lại đi phải.</li>
     <li><b>Đồng đội 3 đấu 3</b>: ai gục thì người sau vào thay, người thắng giữ máu còn lại và hồi một phần năm.</li>
     <li>Mỗi võ sĩ đeo <b>hai món trang bị</b>, đổi lúc nào cũng được ở màn chọn võ sĩ.</li></ul>
-    <table><tr><th></th><th>Phím bên trái</th><th>Phím bên phải</th></tr>${PHIM.map((p) => `<tr><td>${p.join("</td><td>")}</td></tr>`).join("")}</table>
-    <p>Chơi một mình: tay trái A D S W, tay phải J K L U I O. Hai người chung máy: người một dùng cột trái, người hai dùng cột phải (hoặc số 1 tới 6 bên bàn phím số).</p>`,
+    ${
+      cam
+        ? ""
+        : `<table><tr><th></th><th>Phím bên trái</th><th>Phím bên phải</th></tr>${PHIM.map((p) => `<tr><td>${p.join("</td><td>")}</td></tr>`).join("")}</table>
+    <p>Chơi một mình: tay trái A D S W, tay phải J K L U I O. Hai người chung máy: người một dùng cột trái, người hai dùng cột phải (hoặc số 1 tới 6 bên bàn phím số).</p>`
+    }`,
     [["Đã hiểu", ve]],
   );
 }

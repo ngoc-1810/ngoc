@@ -111,7 +111,7 @@ footer{gap:3vw;background:linear-gradient(transparent,#07090fbd)}
  #logo{font-size:22px}
  #phan{gap:2px}
  #phan label{font-size:14px}
- #gara #tools button{min-height:32px;padding:4px}
+ #gara #tools button{min-width:36px;min-height:38px;padding:4px}
  #cot #chon-mau label{width:20px}
  #chon-mau{gap:7px}
 }

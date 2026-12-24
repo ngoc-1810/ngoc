@@ -67,3 +67,10 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #log { top: calc(var(--tren) + 48px); max-width: 34vw; font-size: .72rem; }
   body #hud:has(#hieu:not([hidden])) #log { margin-left: 112px; } /* chừa chỗ cho nút ra hiệu */
 }
+
+/* Cầm dọc: nút bắn, ngắm và cần đi nhấc lên khỏi bảng máu, hai thanh căn cứ nhường chỗ cho nút Tạm dừng */
+@media (pointer: coarse) and (orientation: portrait) {
+  #touch { --duoi: calc(max(10px, env(safe-area-inset-bottom)) + 66px); }
+  #bases { left: calc(var(--trai) + 50px); right: max(10px, env(safe-area-inset-right)); width: auto; translate: none; }
+  #log { top: calc(var(--tren) + 120px); }
+}

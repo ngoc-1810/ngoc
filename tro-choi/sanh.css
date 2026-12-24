@@ -56,7 +56,7 @@
 .s-muc > div:first-child { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: .8rem; color: rgb(255 255 255 / .72); }
 .s-muc > div:first-child b { color: #fff; font-weight: 600; }
 .s-doan { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: rgb(0 0 0 / .42); box-shadow: inset 0 1px 3px rgb(0 0 0 / .5); }
-.s-doan button { flex: 1 1 auto; display: grid; place-items: center; min-height: 40px; padding: 2px 4px; border: 0; border-radius: 9px; background: none; color: rgb(255 255 255 / .74); font-size: .82rem; font-weight: 600; line-height: 1.15; transition: background .15s, color .15s; }
+.s-doan button { flex: 1 1 30px; display: grid; place-items: center; min-width: min-content; min-height: 40px; padding: 2px 4px; border: 0; border-radius: 9px; background: none; color: rgb(255 255 255 / .74); font-size: .82rem; font-weight: 600; line-height: 1.15; transition: background .15s, color .15s; }
 .s-doan button.co-hinh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* tên đã ghi ở dòng trên */
 .s-doan button:hover { background: rgb(255 255 255 / .1); color: #fff; }
 .s-doan button[aria-pressed="true"] { background: linear-gradient(180deg, #fff, #dfe8ef); color: #0d1722; box-shadow: 0 3px 10px rgb(0 0 0 / .45); }
@@ -188,7 +188,7 @@
 
 /* Điện thoại nằm ngang */
 @media (max-height: 500px) and (orientation: landscape) {
-  .sanh { grid-template-columns: minmax(0, 200px) minmax(0, 1fr) minmax(0, 224px); gap: 6px 12px; padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
+  .sanh { grid-template-columns: minmax(0, 200px) minmax(0, 1fr) minmax(0, 270px); gap: 6px 12px; padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
   .s-dau { gap: 9px; } .s-dau h1 { font-size: 1.35rem; } .s-goc { gap: 6px; }
   .s-the button { min-height: 44px; padding: 0 10px; font-size: .98rem; } .s-the button::after { left: 8px; right: 8px; }
   #s-nhan { font-size: .68rem; } #s-ten { margin: 2px 0 3px; font-size: 1.65rem; } #s-mo { font-size: .76rem; line-height: 1.35; }
@@ -213,7 +213,7 @@
   .cai-dat label { min-height: 46px; } .s-hop header { padding-block: 8px 4px; }
 }
 @media (max-height: 430px) and (orientation: landscape) { #s-mo { display: none; } #s-so { gap: 4px; margin-top: 4px; } #s-so li i { display: none; } }
-@media (max-width: 700px) and (max-height: 500px) { #s-mo { display: none; } .s-dau h1 { display: none; } .sanh { grid-template-columns: minmax(0, 160px) minmax(0, 1fr) minmax(0, 196px); } }
+@media (max-width: 700px) and (max-height: 500px) { #s-mo { display: none; } .s-dau h1 { display: none; } .sanh { grid-template-columns: minmax(0, 160px) minmax(0, 1fr) minmax(0, 224px); } }
 
 /* Cầm dọc */
 @media (orientation: portrait) and (max-width: 820px) {
@@ -233,6 +233,10 @@
   .s-kho button { min-height: 88px; } .s-kho .s-anh, .s-kho .s-anh img { height: 46px; } .s-kho small { display: none; }
   .s-noi { display: none; } .sanh .chinh { min-height: 54px; font-size: 1.45rem; }
 }
+/* thẻ và hàng tab không được co, nếu không chúng nằm đè lên ô tuỳ chọn; vẫn không đủ chỗ thì cả sảnh cuộn được */
+@media (orientation: portrait) and (max-width: 820px) { .sanh { overflow-y: auto; } .s-the, .s-kho { min-height: min-content; } }
+@media (orientation: portrait) and (max-width: 400px) { .sanh .s-dau h1 { font-size: 1.25rem; } }
+@media (orientation: portrait) and (max-width: 820px) and (max-height: 700px) { .sanh { gap: 5px 8px; padding-block: 8px; grid-template-rows: auto auto minmax(0, 1fr); } #s-nhan, #s-so li i { display: none; } #s-so { gap: 2px 18px; margin-top: 4px; } .s-tran { gap: 5px 12px; padding: 8px 12px; } .s-doan button { min-height: 38px; } }
 @media (orientation: portrait) and (max-height: 700px) { #s-mo { display: none; } .s-kho button { min-height: 72px; } .s-kho .s-anh, .s-kho .s-anh img { height: 34px; } }
 @media (prefers-reduced-motion: reduce) { .sanh *, .s-hop, .s-ket *, #c { transition: none !important; animation: none !important; } }
 /* Tập chơi: khung chỉ từng bước trong trận đầu (tap-choi.js) */

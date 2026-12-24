@@ -46,7 +46,7 @@ body[data-tro="oaq"] { --c1: #96602c; --c2: #281505; }
 #s-giua .quat .playing-card:nth-child(1) { transform: translateZ(4px) rotate(-30deg); } #s-giua .quat .playing-card:nth-child(2) { transform: translateZ(8px) rotate(-15deg); } #s-giua .quat .playing-card:nth-child(3) { transform: translateZ(12px); } #s-giua .quat .playing-card:nth-child(4) { transform: translateZ(16px) rotate(15deg); } #s-giua .quat .playing-card:nth-child(5) { transform: translateZ(20px) rotate(30deg); }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  #chon-luat.nhieu { gap: 3px; padding-block: 6px; } #chon-luat.nhieu .s-doan button { min-height: 32px; } #chon-luat:not(.nhieu) .s-muc { grid-template-columns: minmax(0, 1fr); gap: 4px; } #chon-luat.nhieu .s-muc { grid-template-columns: 62px minmax(0, 1fr); gap: 6px; } #chon-luat .s-muc > div:first-child { font-size: .68rem; line-height: 1.15; } #chon-luat.nhieu .s-doan button { font-size: .68rem; }
+  #chon-luat.nhieu { gap: 3px; padding-block: 6px; } #chon-luat.nhieu .s-doan button { min-height: 34px; } #chon-luat:not(.nhieu) .s-muc { grid-template-columns: minmax(0, 1fr); gap: 4px; } #chon-luat.nhieu .s-muc { grid-template-columns: 62px minmax(0, 1fr); gap: 6px; } #chon-luat .s-muc > div:first-child { font-size: .68rem; line-height: 1.15; } #chon-luat.nhieu .s-doan button { font-size: .68rem; }
   .s-vao:has(#resume:not([hidden])) { grid-template-columns: 1fr 1.2fr; } #menu #resume { height: 50px; padding: 0 6px; font-size: .74rem; line-height: 1.2; } #error { grid-column: 1 / -1; } #menu .s-vao:has(#resume:not([hidden])) .chinh { font-size: 1.1rem; }
 }
 @media (max-width: 700px) and (max-height: 500px) { #chon-luat.nhieu .s-muc { grid-template-columns: 50px minmax(0, 1fr); } #chon-luat.nhieu .s-muc > div:first-child, #chon-luat.nhieu .s-doan button { font-size: .63rem; } #chon-luat.nhieu .s-doan button { padding: 0; } }
@@ -68,9 +68,9 @@ body[data-tro="oaq"] { --c1: #96602c; --c2: #281505; }
 /* Điện thoại ngang: hàng từ 4 lựa chọn trở lên (Elo, tiền đầu ván) thì chữ nhỏ lại, không thì số dính vào nhau */
 @media (max-height: 500px) and (orientation: landscape) {
   #chon-luat.nhieu .s-doan:has(button:nth-child(4)) { gap: 1px; padding: 2px; }
-  #chon-luat.nhieu .s-doan:has(button:nth-child(4)) button { padding: 0; font-size: .62rem; letter-spacing: -.03em; }
+  #chon-luat.nhieu .s-doan:has(button:nth-child(4)) button { min-width: 0; padding: 0; font-size: .66rem; letter-spacing: -.03em; }
 }
-@media (max-width: 700px) and (max-height: 500px) { #chon-luat.nhieu .s-doan:has(button:nth-child(5)) button { font-size: .54rem; } }
+@media (max-width: 700px) and (max-height: 500px) { #chon-luat .s-doan:has(button:nth-child(5)) button { min-width: 0; font-size: .54rem; } }
 /* Độ khó có 5 mức: chia đều, tên hai chữ xuống dòng */
 #o-difficulty .s-doan:has(button:nth-child(5)) button { flex: 1 1 0; min-width: 0; }
 /* Bài đã ra, quân chưa lật */
