@@ -15,6 +15,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `du-lieu/quai.js` | Quái và trùm |
 | `du-lieu/phu-ban.js` | Phụ bản và phước lành |
 | `du-lieu/bang-hoi.js` | Tâm pháp, mười thành, việc bang, cờ bang |
+| `du-lieu/quoc-chien.js` | Hai nước, chín cứ điểm, quân hàm |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `vat-pham.js` | Hình từng món trang bị |
 | `vung.js` | Các vùng đất, người, chuỗi nhiệm vụ |
@@ -24,7 +25,8 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `man-hinh/the-gioi.js` | Thế giới |
 | `man-hinh/nhiem-vu.js` | Nhiệm vụ |
 | `man-hinh/tran-dau.js` | Trận đấu |
-| `man-hinh/bang-hoi.js` | Bang hội |
+| `man-hinh/bang-hoi.js` | Bang hội, dựng trận cấp 100 chung cho công thành và quốc chiến |
+| `man-hinh/quoc-chien.js` | Quốc chiến |
 | `man-hinh/choi-chung.js` | Chơi chung |
 | `man-hinh/noi-chuyen.js` | Nói chuyện, vào nhà |
 | `man-hinh/to-doi.js` | Đội hình |
@@ -44,6 +46,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Quốc chiến: chọn Bắc Quốc hay Nam Quốc, giành chín cứ điểm trong 12 lượt; đánh, giữ nơi địch nhắm tới, hoặc dưỡng quân; sáu quân hàm; rủ cả phòng cùng đánh. Không tìm được tài liệu công khai về luật quốc chiến của bản gốc, nên luật này tự dựng | commit có `qcQua` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs` in tỷ lệ thắng; trình duyệt ở 390×844, 740×360; hai trình duyệt cùng một trận |
 | Mười một vùng có đồ vật riêng (đèn đá, sạp hàng, bù nhìn, trúc, cổng gỗ, cột đá, xe quặng, người tuyết, bia mộ, dung nham, san hô, đá bay). Ô Thời trang chọn 23 dáng y phục, 10 màu nhuộm, người chơi khác nhìn thấy | commit có `KHCanh` trong `tro-choi/ky-hiep/canh-vat.js` | `ky-hiep.test.cjs`; trình duyệt: cả 11 vùng đi tới được mọi người, trùm, cổng; tỷ thí hai máy đúng; 390×844, 844×390 |
 | Bắc Nam Truyền Kỳ: người chơi chỉ cầm một nhân vật và một thú cưng; bốn người kia là tổ đội có tên, mặc bộ riêng, ngọc và phù riêng. Mỗi món có ba dòng chỉ số (chọn hoặc tẩy luyện), thêm 8 loại phù ma, vũ khí toả sáng theo màu phù | commit có `PHU_MA` trong `tro-choi/ky-hiep/du-lieu.js` | `ky-hiep.test.cjs`. Khoảng 13.000 trận: phù thắng nhau 43–56%, dòng chỉ số 44–55%. Hai trình duyệt tỷ thí ra cùng số máu; 390×844, 740×360, 1366×768 |
 | Bắc Nam Truyền Kỳ: đồ hoạ và vật phẩm (người dùng chê chưa giống Phong Vân 2). Mỗi món đồ một hình vẽ theo ô, bộ, phẩm; bảng Trang bị có nhân vật mặc đồ ở giữa; giáp vai, miện, ba kiểu cánh, vũ khí +10 phát sáng; khung sơn mài viền vàng; Thiên Phong Thành lát đá, hoa đào, mái ngói ống, cổng tam quan ở mọi lối sang vùng | commit có `vat-pham.js` trong `tro-choi/ky-hiep` | `ky-hiep.test.cjs`; trình duyệt ở 360×640, 390×700, 640×360, 1366×768 |
@@ -66,3 +69,5 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Bắc Nam Truyền Kỳ: `G.do` là đồ của người chơi. Đồng đội mặc `KH.doBan(người, G.do)`: cùng phẩm và cường hoá, bộ theo `bo` của họ. Trong trận chỉ đồng đội có `u.bo`, tìm đồ của ai thì gọi `macU`. Món đồ có `n` (ngọc), `k` (chiêu ép), `pm` (phù ma), `l` (ba dòng chỉ số, `null` là theo bộ); thú cưng có `ch`, `tc`. Tạo món mới thì chép lại các trường này, đừng chỉ ghi `{ b, p, c }`.
 - `PHUBAN`, `CHUYEN` của Bắc Nam Truyền Kỳ và `CHANG` của Pháo Mây: chỉ nối thêm vào cuối, vì bản lưu ghi theo số thứ tự.
 - Máy quay cố định: nhìn chéo từ trên xuống, góc 45 độ, như bản gốc. Người chơi không xoay được, đây là yêu cầu của người dùng. Góc nằm ở `khoa` trong `man-hinh/chung.js`.
+- Quốc chiến: `t.nham` là nơi địch sẽ đánh cuối lượt, chọn trước để người chơi thấy mà giữ. Địch mạnh dần theo số chiến dịch đã thắng (`t.kho`). Đổi `CU_DIEM` thì đường nối phải ghi ở cả hai đầu.
+- Giao dịch giữa người chơi cố ý không làm: mọi món đã miễn phí nên không có gì để đổi.

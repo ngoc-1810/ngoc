@@ -59,7 +59,8 @@ async function rieng(id, d) {
     if (ban || NhapVai.dangThoai() || oCho !== null || document.body.classList.contains("o-dau")) return phong.gui(id, { k: "ban" });
     const pb = d.loai === "pb" && D.PHUBAN[d.i],
       th = d.loai === "thanh" && co(D.THANH, d.ma);
-    if (!pb && !th && d.loai !== "pvp") return;
+    const qc = d.loai === "qc" && co(D.CU_DIEM, d.ma) && D.NUOC[d.nuoc];
+    if (!pb && !th && !qc && d.loai !== "pvp") return;
     dongBang();
     if ($("choi-mang").open) $("choi-mang").close();
     dk.tha();
@@ -70,7 +71,9 @@ async function rieng(id, d) {
         ? `Đi phụ bản ${pb.ten} (${MUC[d.muc] || MUC[0]}) cùng mình nhé!`
         : th
           ? `Cùng bang mình ${d.vay ? "giữ" : "đánh"} thành ${V[d.ma].ten} nhé! Ai cũng tính cấp 100, đồ Vô Song +16.`
-          : "Tỷ thí với mình một trận nhé! Hai bên đều cấp 100, đồ Vô Song +16.",
+          : qc
+            ? `Quốc chiến! Cùng ${qc[0]} ${d.vay ? "giữ" : "đánh"} ${D.CU_DIEM[d.ma][0]} nhé! Ai cũng tính cấp 100, đồ Vô Song +16.`
+            : "Tỷ thí với mình một trận nhé! Hai bên đều cấp 100, đồ Vô Song +16.",
       { chon: ["Đi thôi!", "Để sau"] },
     );
     if (oCho !== id) return;
@@ -98,7 +101,10 @@ async function rieng(id, d) {
     if (!r) return;
     if (Array.isArray(r.s.pb) && D.PHUBAN[r.s.pb[0]] && [0, 1, 2].includes(r.s.pb[1])) await xongPhuBan(r.s, r.thang);
     else if (Array.isArray(r.s.thanh) && co(D.THANH, r.s.thanh[0])) await xongThanh(r.s, r.thang, false);
-    else {
+    else if (r.s.qc === 1) {
+      quanCong(r.thang ? 25 : 8);
+      await veBanDo();
+    } else {
       if (r.thang) G.thang++;
       bao(r.thang ? `Bạn đã thắng ${o.ten}!` : `${o.ten} đã thắng.`, r.thang ? "vui" : "");
       await veBanDo();

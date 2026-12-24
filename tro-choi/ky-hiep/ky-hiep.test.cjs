@@ -439,3 +439,44 @@ test("thời trang: lọc dữ liệu lạ, không đổi chỉ số, đồng đ
   assert.deepEqual([xau.y, xau.nh], [null, null]);
   assert.equal(K.doBan(K.chuanNguoi({ p: "tang" }), d).thoitrang.y, null);
 });
+
+test("quốc chiến: đường nối hai chiều, chiến dịch luôn kết thúc, đánh thì thắng được, ngồi yên thì thua, bản lưu hỏng không gãy", () => {
+  for (const [k, c] of Object.entries(D.CU_DIEM)) for (const x of c[6]) assert.ok(D.CU_DIEM[x][6].includes(k), `${k} ${x}`);
+  const d = boDo("huyetlong", 5, 16),
+    chay = (hat, thang, danhDi) => {
+      const rn = K.ngau(hat + 1),
+        n = hat % 2,
+        t = K.qcMoi(n, rn, thang);
+      let l = 0;
+      while (t.xong === null) {
+        assert.ok(++l < 20, "chiến dịch kẹt");
+        let viec = null;
+        if (danhDi && t.mau > 0.5) {
+          const k = K.qcTuoi(t, n).sort((a, b) => t.cu[a][1] - t.cu[b][1])[0],
+            phe0 = doi(DOI, 100, d);
+          for (const u of phe0) u.hp = Math.max(1, Math.round(u.max * t.mau));
+          const s = danh(K.vanMoi({ phe0, phe1: K.qcDich(t, k, n, 5, rn).ds, kieu: "pvp" }), rn),
+            m = s.u.filter((u) => u.phe === 0);
+          viec = { k, thang: s.win === 0, mau: m.reduce((a, u) => a + u.hp / u.max, 0) / m.length };
+        }
+        K.qcQua(t, n, viec, rn);
+        for (const [chu, quan] of Object.values(t.cu)) assert.ok([-1, 0, 1].includes(chu) && quan > 0 && quan <= 100);
+        if (t.xong === null) {
+          assert.ok(K.qcTuoi(t, n).length && t.nham, "luôn có nơi để đánh");
+          assert.deepEqual(K.chuanQc(JSON.parse(JSON.stringify({ nuoc: n, t }))).t, t, "lưu rồi đọc lại phải y nguyên");
+        }
+      }
+      return t.xong;
+    };
+  const thang = (kho, di) => Array.from({ length: 16 }, (_, h) => chay(h, kho, di)).filter((x) => x > 0).length,
+    de = thang(0, true),
+    gat = thang(10, true);
+  console.log(`quốc chiến: mới chơi thắng ${de}/16, đã thắng 10 lần thì ${gat}/16`);
+  assert.ok(de >= 12 && gat >= 3 && gat < de + 1);
+  assert.equal(thang(0, false), 0);
+  for (const x of [null, 3, {}, { nuoc: 5, t: {} }, { nuoc: 1, t: { cu: { bac: 1 } } }, { nuoc: "0", cong: -4 }]) {
+    const q = K.chuanQc(x);
+    assert.equal(q.t, null);
+    assert.ok(q.cong >= 0);
+  }
+});

@@ -23,31 +23,38 @@ function viecXong(k) {
   if (++n.v[k] === can && KH.viecBang(n.d).includes(k)) congHien(20, `Xong việc bang "${D.VIEC_BANG[k][0]}"`);
   luu();
 }
-// Công thành, giữ thành. Hai bên đều cấp 100, đồ Vô Song +16 và cùng chịu luật của thành. ruPhong: cả phòng cùng đánh.
-async function congThanh(ma, vay, ruPhong) {
-  const [bangDich, chu, , , , , luat] = D.THANH[ma],
-    theo_ = ruPhong ? await ru({ k: "ru", loai: "thanh", ma, vay }, `Rủ cả phòng ${vay ? "giữ" : "đánh"} thành ${V[ma].ten}`) : [];
-  if (!theo_) return;
+// Dựng đội mình cho trận cấp 100, đồ Vô Song +16; tin: lời mời gửi cả phòng, null là đi một mình. Trả về null nếu huỷ lời mời.
+async function doiChung(tin, tieu, them, mau_ = 1) {
+  const theo_ = tin ? await ru(tin, tieu) : [];
+  if (!theo_) return null;
   const d0 = doTy(G.do),
-    them = [luat, ...tamPhap()],
     minh = doiTy(G.doi, d0, toiId(), G.tp, them),
-    khachU = theo_.flatMap((x) => capDoi({ ...x.n, ten: x.ten }, 100, KH.congDo(doTy(x.d), them, G.tp), x.d.pet.b, x.id)),
-    phe0 = [...minh.slice(0, 2), ...khachU, ...minh.slice(2, Math.max(2, 6 - theo_.length))],
-    { ds, mac: macDich } = KH.doThanh(ma, phe0.filter((u) => u.p).length, vay);
-  const s = KH.vanMoi({ phe0, phe1: ds, kieu: "pvp", nen: V[ma].nen }),
+    khachU = theo_.flatMap((x) => capDoi({ ...x.n, ten: x.ten }, 100, KH.congDo(doTy(x.d), them, G.tp), x.d.pet.b, x.id));
+  for (const u of minh) u.hp = Math.max(1, Math.round(u.max * mau_));
+  return { theo_, d0, phe0: [...minh.slice(0, 2), ...khachU, ...minh.slice(2, Math.max(2, 6 - theo_.length))] };
+}
+const nguoiO = (doi) => doi.phe0.filter((u) => u.p).length;
+async function danhChung({ theo_, d0, phe0 }, { ds, mac: macDich }, nen, tua, them = {}) {
+  const s = Object.assign(KH.vanMoi({ phe0, phe1: ds, kieu: "pvp", nen }), them),
     mac = Object.fromEntries(s.u.map((u) => [u.id, macU(u, u.phe ? macDich : d0)]));
   theo_.forEach((x, j) => {
     mac[2 + j * 2] = mac[3 + j * 2] = doTy(x.d);
   });
   if (theo_.length) s.u[0].ten = tenToi();
-  s.thanh = [ma, vay ? 1 : 0];
-  const thang = await danh(s, {
-    mac,
-    ten: `${vay ? "Giữ" : "Công"} thành ${V[ma].ten} · ${bangDich}`,
-    nhac: "trum",
-    ban_: theo_.map((x) => x.id),
-    gioi: 1,
-  });
+  const thang = await danh(s, { mac, ten: tua, nhac: "trum", ban_: theo_.map((x) => x.id), gioi: 1 });
+  return { s, thang };
+}
+// Công thành, giữ thành. Hai bên cùng chịu luật của thành. ruPhong: cả phòng cùng đánh.
+async function congThanh(ma, vay, ruPhong) {
+  const [bangDich, chu, , , , , luat] = D.THANH[ma],
+    viec = vay ? "Giữ" : "Công",
+    doi = await doiChung(ruPhong && { k: "ru", loai: "thanh", ma, vay }, `Rủ cả phòng ${vay ? "giữ" : "đánh"} thành ${V[ma].ten}`, [
+      luat,
+      ...tamPhap(),
+    ]);
+  if (!doi) return;
+  const dich = KH.doThanh(ma, nguoiO(doi), vay),
+    { s, thang } = await danhChung(doi, dich, V[ma].nen, `${viec} thành ${V[ma].ten} · ${bangDich}`, { thanh: [ma, vay ? 1 : 0] });
   await xongThanh(s, thang, true);
   await thoai(
     chu,
@@ -58,7 +65,7 @@ async function congThanh(ma, vay, ruPhong) {
       : vay
         ? "Thành này về tay ta rồi. Muốn lấy lại thì cứ tới!"
         : "Về luyện thêm rồi quay lại. Cổng thành lúc nào cũng mở cho người dám đánh.",
-    { anh: anhNv(ds[0].nv, ds[0].p, macDich) },
+    { anh: anhNv(dich.ds[0].nv, dich.ds[0].p, dich.mac) },
   );
 }
 async function xongThanh(s, thang, chuTran) {

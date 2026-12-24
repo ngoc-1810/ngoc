@@ -851,23 +851,16 @@
           ngau(ngay * 17 + 3),
         )
       : null; // thành bị vây hôm nay
-  function doThanh(ma, dong = 5, vay = false) {
-    // đội giữ thành: cấp 100, đồ Vô Song +16. Trả về đội và đồ đang mặc
-    const [, chu, phai, bo, tp, , luat, suc] = D.THANH[ma],
-      mac = chuanDo(
+  // Đội giữ thành, giữ cứ điểm: cấp 100, đồ Vô Song +16. Trả về đội và đồ đang mặc.
+  function doDich({ chu, phai, bo, tp, luat = {}, suc, dong, hat }) {
+    const mac = chuanDo(
         Object.fromEntries(Object.keys(O).map((o, i) => [o, { b: o === "pet" ? "doi" : bo[i % 3 ? 0 : 1], p: 5, c: D.CUONG }])),
       ),
       t = congDo(mac, [luat], tp),
-      k = suc * (vay ? 1.08 : 1),
-      m = k * (0.35 + dong * 0.13),
-      c = k * (0.6 + dong * 0.08);
+      m = suc * (0.35 + dong * 0.13),
+      c = suc * (0.6 + dong * 0.08);
     const ds = phai.flatMap((p, i) => {
-      const n = taoNguoi(
-        chuanNguoi({ p, ten: i ? "" : chu, nv: D.NV[(ma.length * 5 + ma.charCodeAt(0) + i * 7) % 12] }),
-        100,
-        t,
-        i ? {} : { coThu: 1 },
-      );
+      const n = taoNguoi(chuanNguoi({ p, ten: i ? "" : chu, nv: D.NV[(hat + i * 7) % 12] }), 100, t, i ? {} : { coThu: 1 });
       return i ? [n] : [n, taoThu("doi", 100, t)];
     });
     for (const u of ds) {
@@ -875,6 +868,133 @@
       u.cong *= c;
     }
     return { ds, mac };
+  }
+  function doThanh(ma, dong = 5, vay = false) {
+    const [, chu, phai, bo, tp, , luat, suc] = D.THANH[ma];
+    return doDich({ chu, phai, bo, tp, luat, suc: suc * (vay ? 1.08 : 1), dong, hat: ma.length * 5 + ma.charCodeAt(0) });
+  }
+
+  // ---------- Quốc chiến ----------
+  // Chiến dịch t: cu {cứ điểm: [nước giữ, quân 0..100]}, luot, nham: nơi địch sắp đánh, mau: máu đội mình 0..1, xong: null | 1 thắng | 0 hoà | -1 thua.
+  const CU = Object.keys(D.CU_DIEM),
+    QC_LUOT = 12,
+    KINH = ["bac", "nam"],
+    qcTuoi = (t, phe) => CU.filter((k) => t.cu[k][0] !== phe && D.CU_DIEM[k][6].some((x) => t.cu[x][0] === phe)); // nơi nước này đánh tới được
+  function qcNham(t, phe, rn) {
+    // máy thích nơi ít quân, nơi đang thuộc nước kia và kinh thành
+    const ds = qcTuoi(t, phe);
+    return ds.sort((a, b) => diemCu(t, b) - diemCu(t, a))[rn() < 0.7 ? 0 : Math.floor(rn() * ds.length)] ?? null;
+  }
+  const diemCu = (t, k) => 100 - t.cu[k][1] + (t.cu[k][0] >= 0 ? 15 : 0) + (KINH.includes(k) ? 20 : 0);
+  function qcMoi(nuoc, rn = Math.random, thang = 0) {
+    // thang: số chiến dịch đã thắng, càng thắng nhiều địch càng mạnh
+    const t = {
+      cu: Object.fromEntries(CU.map((k) => [k, [D.CU_DIEM[k][3], D.CU_DIEM[k][4]]])),
+      luot: 1,
+      mau: 1,
+      xong: null,
+      nham: null,
+      kho: Math.min(10, thang),
+    };
+    t.nham = qcNham(t, 1 - nuoc, rn);
+    return t;
+  }
+  function qcDem(t, nuoc) {
+    return CU.filter((k) => t.cu[k][0] === nuoc).length;
+  }
+  // Hết một lượt. viec: {k: cứ điểm vừa đánh hoặc vừa giữ, thang, mau} hoặc null khi nghỉ. Trả về các tin chiến sự và quân công được.
+  function qcQua(t, nuoc, viec, rn = Math.random) {
+    const dich = 1 - nuoc,
+      tin = [],
+      ten = (k) => D.CU_DIEM[k][0],
+      giu = !!viec && t.cu[viec.k][0] === nuoc;
+    let cong = 0;
+    const chiem = (k, phe) => {
+        t.cu[k] = [phe, 45];
+        if (k === KINH[dich]) t.xong = 1;
+        if (k === KINH[nuoc]) t.xong = -1;
+      },
+      danh = (k, phe, mat) => {
+        t.cu[k][1] -= Math.round(mat);
+        const lay = t.cu[k][1] <= 0;
+        if (lay) chiem(k, phe);
+        tin.push([
+          phe === nuoc ? 1 : -1,
+          lay ? `${D.NUOC[phe][0]} chiếm được ${ten(k)}.` : `${D.NUOC[phe][0]} đánh ${ten(k)}, quân giữ còn ${t.cu[k][1]}.`,
+        ]);
+      };
+    if (viec) {
+      t.mau = kep(viec.mau, 0.1, 1);
+      cong = viec.thang ? (KINH.includes(viec.k) && !giu ? 60 : 25) : 8;
+      if (giu) {
+        if (viec.thang) {
+          t.cu[viec.k][1] = Math.min(100, t.cu[viec.k][1] + 15);
+          tin.push([1, `Bạn giữ vững ${ten(viec.k)}.`]);
+        } else {
+          chiem(viec.k, dich);
+          tin.push([-1, `${ten(viec.k)} rơi vào tay ${D.NUOC[dich][0]}.`]);
+        }
+      } else if (viec.thang) {
+        chiem(viec.k, nuoc);
+        tin.push([1, `Bạn chiếm được ${ten(viec.k)}!`]);
+      } else {
+        t.cu[viec.k][1] = Math.max(10, t.cu[viec.k][1] - 30);
+        tin.push([0, `Bạn chưa hạ được ${ten(viec.k)}, quân giữ còn ${t.cu[viec.k][1]}.`]);
+      }
+    } else for (const k of CU) if (t.cu[k][0] === nuoc) t.cu[k][1] = Math.min(100, t.cu[k][1] + 12);
+    t.mau = Math.min(1, t.mau + (viec ? 0.35 : 1));
+    // quân ta tự đánh một nơi, rồi tới quân địch đánh nơi đã nhắm (nếu bạn không giữ ở đó)
+    if (t.xong === null && viec) {
+      const k = qcNham(t, nuoc, rn);
+      if (k) danh(k, nuoc, 10 + rn() * 14);
+    }
+    if (t.xong === null && t.nham && !(giu && viec.k === t.nham) && qcTuoi(t, dich).includes(t.nham)) danh(t.nham, dich, 34 + rn() * 20);
+    if (t.xong === null && ++t.luot > QC_LUOT) t.xong = Math.sign(qcDem(t, nuoc) - qcDem(t, dich));
+    if (t.xong !== null) t.nham = null;
+    else {
+      for (const k of CU) if (t.cu[k][0] >= 0) t.cu[k][1] = Math.min(100, t.cu[k][1] + 4);
+      t.nham = qcNham(t, dich, rn);
+    }
+    return { tin, cong };
+  }
+  // Đội trấn giữ (hoặc đội địch kéo tới, khi mình giữ): càng nhiều quân càng khó, chiến dịch càng về cuối càng gắt.
+  function qcDich(t, k, nuoc, dong = 5, rn = Math.random) {
+    const chu = t.cu[k][0],
+      giu = chu === nuoc,
+      quan = giu ? 60 : t.cu[k][1],
+      bo = Object.keys(D.BO),
+      tps = Object.keys(D.TRAN),
+      phai = Object.keys(D.PHAI),
+      phe = giu ? 1 - nuoc : chu,
+      tuong = phe < 0 ? "Đầu Lĩnh Cướp" : D.NUOC[phe][4][Math.floor(rn() * 4)];
+    return {
+      tuong,
+      ...doDich({
+        chu: tuong,
+        phai: [0, 1, 2, 3, 4].map(() => boc(phai, rn)),
+        bo: [boc(bo, rn), boc(bo, rn)],
+        tp: tps[Math.floor(rn() * tps.length)],
+        suc: 0.62 + quan * 0.0032 + t.luot * 0.006 + t.kho * 0.025 + (KINH.includes(k) && !giu ? 0.06 : 0),
+        dong,
+        hat: Math.floor(rn() * 12),
+      }),
+    };
+  }
+  function chuanQc(q) {
+    const t = q?.t,
+      o = t && typeof t === "object" && t.cu,
+      nuoc = q?.nuoc === 0 || q?.nuoc === 1 ? q.nuoc : null,
+      ra = { nuoc, cong: nguyen(q?.cong, 0, 1e7), thang: nguyen(q?.thang, 0, 1e6), t: null };
+    if (nuoc === null || !o || !CU.every((k) => Array.isArray(o[k]) && [-1, 0, 1].includes(o[k][0]) && Number.isFinite(o[k][1]))) return ra;
+    ra.t = {
+      cu: Object.fromEntries(CU.map((k) => [k, [o[k][0], nguyen(o[k][1], 1, 100)]])),
+      luot: nguyen(t.luot, 1, QC_LUOT),
+      mau: Number.isFinite(t.mau) ? kep(t.mau, 0.1, 1) : 1,
+      xong: null,
+      kho: nguyen(t.kho, 0, 10),
+      nham: CU.includes(t.nham) ? t.nham : null,
+    };
+    return ra;
   }
 
   const PM = {
@@ -884,6 +1004,13 @@
     viecBang,
     vayThanh,
     doThanh,
+    QC_LUOT,
+    qcTuoi,
+    qcMoi,
+    qcDem,
+    qcQua,
+    qcDich,
+    chuanQc,
     epDuoc,
     O_BO,
     LEN,

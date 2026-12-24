@@ -47,6 +47,7 @@ function docLuu() {
     cuoi: !!o.cuoi,
     moi: o.moi !== false,
     bang: KH.chuanBang(o.bang),
+    qc: KH.chuanQc(o.qc),
   };
 }
 let G = docLuu(),

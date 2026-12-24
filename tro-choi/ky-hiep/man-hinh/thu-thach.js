@@ -30,7 +30,8 @@ function moThuThach(dang = "pb") {
           });
           h.lastChild.append(e);
         });
-      } else if (the === "ngay") {
+      } else if (the === "qc") veQc(h);
+      else if (the === "ngay") {
         const t = KH.trumNgay(homNay()),
           q = D.QUAI[t.q],
           n = G.ngay.d === homNay() ? G.ngay.diem : 0;
@@ -88,6 +89,7 @@ function moThuThach(dang = "pb") {
     {
       the: [
         ["pb", "Phụ bản"],
+        ["qc", "Quốc chiến"],
         ["thap", "Tháp"],
         ["ham", "Hầm Mộ"],
         ["pvp", "Tỷ thí"],
