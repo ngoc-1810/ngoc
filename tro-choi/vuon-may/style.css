@@ -196,6 +196,48 @@ body {
   width: 98%;
   height: 100%;
 }
+.do-hang {
+  position: absolute;
+  left: 3.5%;
+  right: 28%;
+  bottom: 38px;
+  height: calc(var(--cao) * 0.6);
+  display: flex;
+  justify-content: space-around;
+  padding: 0 8%;
+  pointer-events: none;
+}
+.tang:nth-child(even) .do-hang {
+  left: 28%;
+  right: 3.5%;
+}
+.do-bay {
+  height: 100%;
+  overflow: visible;
+}
+.do-bay .quay {
+  animation: quay 9s linear infinite;
+}
+.do-bay .dua {
+  animation: lac 2.2s ease-in-out infinite alternate;
+}
+.do-bay .phun {
+  stroke-dasharray: 7 5;
+  animation: phun 0.7s linear infinite;
+}
+.do-bay .bay-nhe {
+  animation: bay 1.6s ease-in-out infinite alternate;
+}
+@keyframes quay {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes phun {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
 .chau-hang {
   position: absolute;
   left: 3.5%;
@@ -395,7 +437,55 @@ body {
   transform-origin: 50% 100%;
 }
 .nguoi-vuon.thu {
-  width: 40px;
+  bottom: 2px;
+  width: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  z-index: 2;
+}
+.thu.co::after {
+  content: "❤";
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  translate: -50% 0;
+  color: #ff4f7a;
+  font-size: 1.2rem;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff;
+  animation: nhay 0.8s ease-in-out infinite alternate;
+}
+#qua-bay {
+  position: fixed;
+  top: 34%;
+  z-index: 4;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  background: none;
+  animation: quaBay 16s linear infinite;
+}
+#qua-bay svg {
+  width: 100%;
+  animation: noi 1s ease-in-out infinite alternate;
+}
+@keyframes quaBay {
+  from {
+    left: -70px;
+  }
+  to {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #qua-bay {
+    left: 12px;
+    animation: none;
+  }
 }
 @keyframes tho {
   to {

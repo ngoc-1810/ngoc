@@ -141,9 +141,11 @@ const thoiTheo = () => {
   DAU.dang?.huy?.();
 };
 const macBan = (o) => {
-  const [vk, ao, canh, sang] = Array.isArray(o.m) ? o.m : [];
+  const [vk, ao, canh, sang, y, nh] = Array.isArray(o.m) ? o.m : [];
   return KH.chuanDo(
-    Object.fromEntries(Object.keys(D.O).map((k) => [k, { b: k === "vukhi" ? vk : k === "canh" ? canh : ao, p: 5, c: sang ? 16 : 0 }])),
+    Object.fromEntries(
+      Object.keys(D.O).map((k) => [k, { b: k === "vukhi" ? vk : k === "canh" ? canh : ao, p: 5, c: sang ? 16 : 0, y, nh }]),
+    ),
   );
 };
 const dangTao = new Set();
@@ -198,7 +200,7 @@ phong = NhapVai.phong({
     z: +(tg.ta?.z || 0).toFixed(2),
     nv: G.doi[0].nv,
     p: G.doi[0].p,
-    m: [G.do.vukhi.b, G.do.ao.b, G.do.canh.b, Object.values(G.do).every((x) => x.c >= 10) ? 1 : 0],
+    m: [G.do.vukhi.b, G.do.ao.b, G.do.canh.b, Object.values(G.do).every((x) => x.c >= 10) ? 1 : 0, G.do.thoitrang.y, G.do.thoitrang.nh],
   }),
 });
 NhapVai.nutPhong(phong);

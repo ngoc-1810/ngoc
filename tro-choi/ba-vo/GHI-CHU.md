@@ -9,10 +9,13 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
 | `bia/` | Ảnh bìa và ảnh chụp của trò |
 | `du-lieu/chien-xa.js` | Chiến xa và kỹ năng |
-| `du-lieu/trang-bi.js` | Phụ kiện, màu sơn, ngọc giữa sân |
+| `du-lieu/trang-bi.js` | Phụ kiện, đạo cụ, màu sơn, đồ gắn nóc, vệt chạy, ngọc giữa sân |
 | `du-lieu/tran.js` | Bản đồ, chế độ, mức máy |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
-| `ve.js` | Vẽ hình lên màn |
+| `ve/net.js` | Nét vẽ căn bản, nạp trước ba tệp dưới |
+| `ve/xe.js` | Hình xe, trụ, bọ và đồ gắn nóc |
+| `ve/san.js` | Hình sân: mỗi bản đồ một kiểu đất, tường, gạch, bụi |
+| `ve/tran.js` | Vẽ cả trận: đạn, khói, vệt xích, vụ nổ |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/van-dau.js` | Bắt đầu và kết thúc |
 | `man-hinh/menu.js` | Menu và các bảng |
@@ -30,8 +33,10 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đồ hoạ: năm sân vẽ riêng, vệt bánh xích, gạch vụn, khói, đèn pha ban đêm. Thêm ô đạo cụ (6 món, phím 4 hoặc F), 3 phụ kiện, 3 màu sơn, 8 món gắn nóc, 6 vệt chạy; cân lại xe | commit có `BVSan` trong `tro-choi/ba-vo/ve/san.js` | `ba-vo.test.cjs`. Máy đấu máy: xe thắng 39–65%, phụ kiện 40–57%, đạo cụ 42–57%. Hai trình duyệt chung phòng; 390×844, 844×390, 1366×768 |
 | Trò mới Bá Vô Chiến Xa (bắn xe tăng nhìn từ trên xuống): 12 chiến xa, mỗi chiếc 3 kỹ năng, 9 phụ kiện, 9 màu sơn, 5 bản đồ, 4 chế độ, 4 mức máy, phòng online | commit có `tro-choi/ba-vo/luat.js` | `ba-vo.test.cjs`. Khó thắng Dễ 9/12, Ác mộng thắng Vừa 9/12; phụ kiện thắng 45–53%; xe thắng 36–77% (Kỳ Nhông còn hơi mạnh, Voi Pháo và Ong Lửa hơi yếu). Hai trình duyệt chung phòng chơi trọn trận; 844×390, 390×844, 740×360, 1366×768 |
 
 ## Bẫy đã gặp
 
-- Bá Vô: chủ phòng tính cả trận trong `luat.js`, khách chỉ gửi lệnh và nhận ảnh chụp trận 12 lần mỗi giây (`nhip` của `NhapVai.phong`). Hình xe vẽ bằng mã trong `ve.js`, không có tệp ảnh.
+- Bá Vô: chủ phòng tính cả trận trong `luat.js`, khách chỉ gửi lệnh và nhận ảnh chụp trận 12 lần mỗi giây (`nhip` của `NhapVai.phong`). Hình xe vẽ bằng mã trong `ve/xe.js`, không có tệp ảnh.
+- Đạo cụ là kỹ năng thứ tư: `cd[3]`, lệnh `ky: 4`, lấy bằng `kyCua(u, 3)`. Thêm kiểu mới thì dạy cả máy dùng nó.

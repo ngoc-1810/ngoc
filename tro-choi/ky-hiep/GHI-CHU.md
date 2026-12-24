@@ -10,7 +10,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `bia/` | Ảnh bìa và ảnh chụp của trò |
 | `du-lieu/chieu.js` | Ngũ hành, trạng thái và mọi chiêu (cả chiêu thú cưng) |
 | `du-lieu/mon-phai.js` | 10 môn phái, tiềm năng, chiêu bị động, trận pháp |
-| `du-lieu/trang-bi.js` | 18 ô trang bị, 9 bộ, phẩm chất, ngọc, dòng chỉ số, phù ma, ép chiêu |
+| `du-lieu/trang-bi.js` | 18 ô trang bị, 9 bộ, phẩm chất, ngọc, dòng chỉ số, phù ma, ép chiêu, y phục và màu nhuộm |
 | `du-lieu/thu-cung.js` | Thú cưng, thú cưỡi, tư chất |
 | `du-lieu/quai.js` | Quái và trùm |
 | `du-lieu/phu-ban.js` | Phụ bản và phước lành |
@@ -18,6 +18,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `vat-pham.js` | Hình từng món trang bị |
 | `vung.js` | Các vùng đất, người, chuỗi nhiệm vụ |
+| `canh-vat.js` | Đồ vật dựng thêm ở từng vùng: đèn đá, trúc, bia mộ, san hô… |
 | `tran-ve.js` | Diễn trận đấu, đồ mặc trên người, hiệu ứng |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/the-gioi.js` | Thế giới |
@@ -43,6 +44,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Mười một vùng có đồ vật riêng (đèn đá, sạp hàng, bù nhìn, trúc, cổng gỗ, cột đá, xe quặng, người tuyết, bia mộ, dung nham, san hô, đá bay). Ô Thời trang chọn 23 dáng y phục, 10 màu nhuộm, người chơi khác nhìn thấy | commit có `KHCanh` trong `tro-choi/ky-hiep/canh-vat.js` | `ky-hiep.test.cjs`; trình duyệt: cả 11 vùng đi tới được mọi người, trùm, cổng; tỷ thí hai máy đúng; 390×844, 844×390 |
 | Bắc Nam Truyền Kỳ: người chơi chỉ cầm một nhân vật và một thú cưng; bốn người kia là tổ đội có tên, mặc bộ riêng, ngọc và phù riêng. Mỗi món có ba dòng chỉ số (chọn hoặc tẩy luyện), thêm 8 loại phù ma, vũ khí toả sáng theo màu phù | commit có `PHU_MA` trong `tro-choi/ky-hiep/du-lieu.js` | `ky-hiep.test.cjs`. Khoảng 13.000 trận: phù thắng nhau 43–56%, dòng chỉ số 44–55%. Hai trình duyệt tỷ thí ra cùng số máu; 390×844, 740×360, 1366×768 |
 | Bắc Nam Truyền Kỳ: đồ hoạ và vật phẩm (người dùng chê chưa giống Phong Vân 2). Mỗi món đồ một hình vẽ theo ô, bộ, phẩm; bảng Trang bị có nhân vật mặc đồ ở giữa; giáp vai, miện, ba kiểu cánh, vũ khí +10 phát sáng; khung sơn mài viền vàng; Thiên Phong Thành lát đá, hoa đào, mái ngói ống, cổng tam quan ở mọi lối sang vùng | commit có `vat-pham.js` trong `tro-choi/ky-hiep` | `ky-hiep.test.cjs`; trình duyệt ở 360×640, 390×700, 640×360, 1366×768 |
 | Bắc Nam Truyền Kỳ: bang hội. Lập cờ, chọn 3/10 tâm pháp, công mười thành (mỗi thành một luật áp cho cả hai bên), mỗi ngày một thành bị vây và ba việc bang; rủ cả phòng cùng đánh | commit có `doThanh` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Thành đầu thắng gần 40/40, thành cuối khoảng 18–29/40 (đội máy đánh). Hai trình duyệt chung phòng ra cùng số máu; thử chạm ở 360×640, 640×360, 844×390 |
@@ -53,6 +55,9 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 | Trò mới Đông Tây Kỳ Hiệp, nay là Bắc Nam Truyền Kỳ (đánh theo lượt 3D, đội 5 người): 9 phái, 54 chiêu, 18 món đồ, 9 vùng, truyện 34 bước, 10 phụ bản ba mức, Tháp, Hầm Mộ, tỷ thí; chơi chung phụ bản và tỷ thí trong phòng | `46eb890` | `tro-choi/ky-hiep/ky-hiep.test.cjs`. Phụ bản Thường 12/12, Ác mộng 4–12/12; 9 phái thắng 44–54% |
 
 ## Bẫy đã gặp
+
+- `canh-vat.js` biến ô đất trống thành vật cản sau khi `luoi` tính xong, nên test trong Node không thấy. Sửa nó thì mở từng vùng và gọi `tg.L.toi` để soát lối đi.
+- Hình y phục nằm ở `AO` trong `../nhan-vat.js` (dùng chung với Linh Thú). Đang mặc thời trang thì giáp vai và miện của bộ được ẩn.
 
 - Bắc Nam Truyền Kỳ: `KH.hiep(s, lệnh)` tính cả hiệp rồi trả về danh sách sự kiện, `tran-ve.js` diễn lại, chủ trận gửi chính danh sách đó cho bạn. `s.cho` là đang chờ ra lệnh; sang đợt quái mới thì `s.hiep` đếm lại, `s.lan` thì không. Sửa luật thì đo lại bằng test, đừng chỉ nhìn.
 - Bắc Nam Truyền Kỳ: thú cưng phải đứng ngay sau chủ trong danh sách `phe0`, `phe1` (`them` lấy người liền trước làm chủ), và chủ phải có `coThu`. Thú có `tc`, quái có `q`, người có `p`: đếm người (số sao, cỡ đội) thì lọc theo `p`.

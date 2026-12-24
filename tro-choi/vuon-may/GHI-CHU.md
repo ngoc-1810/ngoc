@@ -10,7 +10,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `bia/` | Ảnh bìa và ảnh chụp của trò |
 | `du-lieu/cay.js` | Cây trồng và chậu |
 | `du-lieu/xuong.js` | Nhà xưởng và món làm ra |
-| `du-lieu/canh.js` | Bọ, trang trí, khách, việc ngày, danh hiệu |
+| `du-lieu/canh.js` | Bọ, trang trí, đồ bày trên tầng, khách, việc ngày, danh hiệu |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `ve.js` | Vẽ hình lên màn |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
@@ -30,8 +30,10 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Thêm 6 cây, 2 xưởng, 7 món hàng; mỗi tầng bày 2 trong 10 món đồ có tác dụng; bạn nhỏ tặng quà; hộp quà bay; tầng mây có cỏ, hoa, dây leo | commit có `DO_BAY` trong `tro-choi/vuon-may/ve.js` | `vuon-may.test.cjs`. Hai trình duyệt thăm vườn, tưới, tặng quà đúng; 390×844, 740×360, 1366×768 |
 | Trò mới Khu Vườn Thiên Đường: 18 cây, 8 chậu, 8 nhà xưởng, 5 loài bọ, 9 tầng, đơn khách, khinh khí cầu, trang trí, thăm vườn bạn | commit có `tro-choi/vuon-may/luat.js` | `vuon-may.test.cjs`. Chăm liên tục thì giao 23–27 đơn trong 30 phút. Hai trình duyệt: tưới hộ, bắt bọ hộ, tặng quà đúng; 390×844, 740×360, 1366×768 |
 
 ## Bẫy đã gặp
 
-- Khu Vườn: cây lớn theo giờ thật (`xong` là giây), tắt máy vẫn chạy. Khoá lưu `ngoc.vuon-may.1`; thêm trường mới thì phải đọc nó trong `VM.doc`.
+- Khu Vườn: cây lớn theo giờ thật (`xong` là giây), tắt máy vẫn chạy. Khoá lưu `ngoc.vuon-may.1`; thêm trường mới thì phải đọc nó trong `VM.doc`, và nếu bạn bè cần thấy thì thêm vào `chup`, `moAnh`.
+- Đồ bày: số liệu ở `D.DO`, hình ở `DO_BAY`, tác dụng tính qua hàm `bay(tầng, tên)` trong `luat.js`.

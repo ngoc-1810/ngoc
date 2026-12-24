@@ -29,6 +29,11 @@
         ra[o].n = [0, 1].map((i) => (typeof m?.n?.[i] === "string" && co(D.NGOC, m.n[i]) ? m.n[i] : null));
         ra[o].pm = typeof m?.pm === "string" && co(D.PHU_MA, m.pm) ? m.pm : null;
         ra[o].l = Array.isArray(m?.l) && m.l.length === 3 && m.l.every((k) => typeof k === "string" && co(D.DONG, k)) ? [...m.l] : null;
+        if (o === "thoitrang") {
+          // y: dáng y phục, nh: màu nhuộm. Chỉ để ngắm, null là theo phái và theo bộ.
+          ra[o].y = typeof m?.y === "string" && co(D.TRANG, m.y) ? m.y : null;
+          ra[o].nh = typeof m?.nh === "string" && co(D.NHUOM, m.nh) ? m.nh : null;
+        }
         if (D.O_EP.includes(o)) ra[o].k = epDuoc(m?.k) ? m.k : null;
       }
     }
@@ -51,6 +56,7 @@
               l: null,
               n: m.n.map((x) => x && ng),
               pm: m.pm && pm,
+              ...(o === "thoitrang" ? { y: null, nh: null } : {}),
               ...(m.k && co(CHIEU, m.k) && !n.ch.includes(m.k) ? { k: "cuongthan" } : {}),
             },
       ]),

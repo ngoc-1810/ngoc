@@ -117,7 +117,7 @@ function moDoi(i = 0) {
       for (const n of D.NV) {
         const b = document.createElement("button");
         b.type = "button";
-        b.innerHTML = `<img src="${anhNv(n, o.p, G.do)}" alt="Kiểu ${D.NV.indexOf(n) + 1}">`;
+        b.innerHTML = `<img src="${anhNv(n, o.p, i ? KH.doBan(o, G.do) : G.do)}" alt="Kiểu ${D.NV.indexOf(n) + 1}">`;
         b.setAttribute("aria-pressed", n === o.nv);
         b.onclick = () => {
           o.nv = n;

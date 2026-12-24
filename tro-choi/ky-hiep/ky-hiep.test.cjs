@@ -430,3 +430,12 @@ test("phù ma, chỉ số riêng, đồ của đồng đội", () => {
   assert.equal(K.chuanNguoi({ p: "y", bo: "__proto__" }).bo, D.DO_PHAI.y[0]);
   for (const p in D.DO_PHAI) assert.ok(D.PHAI[p] && D.BO[D.DO_PHAI[p][0]] && D.NGOC[D.DO_PHAI[p][1]] && D.PHU_MA[D.DO_PHAI[p][2]]);
 });
+test("thời trang: lọc dữ liệu lạ, không đổi chỉ số, đồng đội không mặc theo", () => {
+  const d = K.chuanDo({ thoitrang: { y: "longbao", nh: "ngoc" } }),
+    d0 = K.chuanDo({});
+  assert.deepEqual([d.thoitrang.y, d.thoitrang.nh], ["longbao", "ngoc"]);
+  assert.deepEqual(K.congDo(d), K.congDo(d0));
+  const xau = K.chuanDo({ thoitrang: { y: "__proto__", nh: ["do"] } }).thoitrang;
+  assert.deepEqual([xau.y, xau.nh], [null, null]);
+  assert.equal(K.doBan(K.chuanNguoi({ p: "tang" }), d).thoitrang.y, null);
+});

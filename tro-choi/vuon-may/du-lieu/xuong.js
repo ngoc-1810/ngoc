@@ -79,10 +79,31 @@
       {
         bohong: ["Bó hồng", { hong: 5 }, 60, 35, "bo", "#f0476b"],
         bohd: ["Bó hướng dương", { huongduong: 2, cuc: 1 }, 260, 140, "bo", "#ffc21f"],
+        bomai: ["Cành mai Tết", { mai: 3 }, 500, 175, "bo", "#ffd21f"],
         botien: ["Bó hoa tiên", { sen: 1, tulip: 2, lan: 1 }, 1000, 560, "bo", "#8fb8ff"],
       },
     ],
   };
+  MAY.che = [
+    "Quán Chè",
+    "#2fa39a",
+    "#eafff8",
+    {
+      chebap: ["Chè bắp", { bap: 3 }, 120, 88, "che", "#ffd84a"],
+      cheduahau: ["Chè dưa hấu", { duahau: 2, dau: 1 }, 420, 168, "che", "#ff5a63"],
+      chethanhlong: ["Chè thanh long", { thanhlong: 2, sen: 1 }, 950, 340, "che", "#f0468f"],
+    },
+  ];
+  MAY.bep = [
+    "Bếp Làng",
+    "#c2452e",
+    "#fff3dd",
+    {
+      supbi: ["Súp bí đỏ", { bido: 2, bap: 1 }, 600, 245, "to", "#ff9a3a"],
+      ngoxao: ["Ớt xào bắp", { ot: 3, bap: 2 }, 180, 108, "to", "#ff6a3a"],
+      xoi: ["Xôi nếp sen", { lua: 3, sen: 1 }, 380, 215, "to", "#fff0b0"],
+    },
+  ];
   const MON = {};
   for (const m in MAY) for (const k in MAY[m][3]) MON[k] = [...MAY[m][3][k], m];
   Object.assign(D, { MAY, MON });

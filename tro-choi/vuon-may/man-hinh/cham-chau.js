@@ -108,6 +108,16 @@ $("vuon").onclick = (e) => {
     return;
   }
   if (xem) return;
+  if (e.target.closest(".thu")) {
+    const r = VM.vuotThu(v, gio());
+    if (r) nhanQua(e.target.closest(".thu"), r);
+    else {
+      Nhac.phat("bam");
+      bay(e.target.closest(".thu"), "❤");
+      bao(`${D.CANH.thu.ds[v.canh.thu][0]} đang chơi, ${lauChu(v.thuT - gio())} nữa lại tìm được quà.`);
+    }
+    return;
+  }
   if (e.target.closest(".xuong")) {
     const m = s.querySelector(".xuong"),
       r = VM.lay(v, i, gio());
@@ -120,6 +130,20 @@ $("vuon").onclick = (e) => {
       veSan();
     } else moMay(i);
   } else if (e.target.closest(".bien")) moTang(i);
+};
+function nhanQua(e, r) {
+  Nhac.phat("tien");
+  bay(e, "+" + (r.k ? r.n : r.vang), r.k ? V.mon(r.k) : V.vang, r.k ? "" : "vang-ra");
+  bao(r.k ? `Nhận ${r.n} ${VM.ten(r.k)}` : `Nhận ${r.vang} vàng`, "vui");
+  mung(r);
+  doi();
+  veHet();
+}
+$("qua-bay").innerHTML = V.hopQua();
+$("qua-bay").onclick = () => {
+  const r = VM.nhatQua(v, gio());
+  if (r) nhanQua($("qua-bay"), r);
+  $("qua-bay").hidden = true;
 };
 $("khay").onclick = (e) => {
   const b = e.target.closest("button");

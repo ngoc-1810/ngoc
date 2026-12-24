@@ -119,5 +119,44 @@
   // Ép chiêu: năm ô này ép được một chiêu, món đạt tối đa thì chiêu đó thêm EP cấp cho cả đội.
   const O_EP = ["vukhi", "mu", "ao", "nhan", "day"],
     EP = 3;
-  Object.assign(D, { O, PHAM, CUONG, BO, NGOC, DONG, PHU_MA, DO_PHAI, DO_CHUNG, O_EP, EP });
+  // Thời trang: dáng y phục (mã trong AO của ../nhan-vat.js) và màu nhuộm. Chỉ đổi hình, không đổi chỉ số.
+  const TRANG = {
+    longbao: "Long bào",
+    phuongbao: "Phượng bào",
+    aodai: "Áo dài",
+    holy: "Hồ ly",
+    tuhiep: "Tử y hiệp",
+    tien: "Tiên y",
+    aoLong: "Áo lông tuyết",
+    thuLinh: "Thủ lĩnh",
+    kiem: "Kiếm khách",
+    tang: "Tăng nhân",
+    dao: "Đạo sĩ",
+    y: "Y tiên",
+    thich: "Thích khách",
+    hiep: "Giáp bạc",
+    phap: "Pháp sư",
+    cung: "Cung thủ",
+    cuong: "Chiến man",
+    giao: "Giáp vàng",
+    tiem: "Áo hoa",
+    baba: "Áo bà ba",
+    lao: "Khăn đóng",
+    nong: "Nón lá",
+    thuySi: "Thuỷ sĩ",
+  };
+  const NHUOM = {
+    do: ["Đỏ son", 0xc4302a],
+    hong: ["Hồng đào", 0xf58fb5],
+    cam: ["Cam", 0xf0902c],
+    vang: ["Hoàng kim", 0xf2c232],
+    luc: ["Lục trúc", 0x4f9f4a],
+    ngoc: ["Ngọc bích", 0x3fb8a0],
+    lam: ["Lam", 0x3f7fd6],
+    tim: ["Tử đằng", 0x8a5ad0],
+    trang: ["Bạch tuyết", 0xf6f8fc],
+    den: ["Hắc", 0x2b2834],
+  };
+
+  Object.assign(D, { TRANG, NHUOM, O, PHAM, CUONG, BO, NGOC, DONG, PHU_MA, DO_PHAI, DO_CHUNG, O_EP, EP });
 })((globalThis.KHD ??= {}));

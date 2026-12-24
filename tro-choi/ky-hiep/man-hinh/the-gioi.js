@@ -1,5 +1,6 @@
 // Bắc Nam Truyền Kỳ: thế giới.
 
+for (const k in V) V[k].canhVat = KHCanh.dung;
 const dk = NhapVai.dieuKhien(tg, { lam: (ma) => phim(ma) }),
   nho = NhapVai.banNho(tg);
 async function taoTa() {

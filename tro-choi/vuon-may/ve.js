@@ -98,6 +98,32 @@ window.VMVe = (() => {
       ]
         .map(([x, y]) => tron(x, y, 4.4, m) + `<circle cx="${x - 1.5}" cy="${y - 1.5}" r="1.300" fill="${p}"/>`)
         .join("") + d("M0-9-2-14", "none"),
+    ot: (m, p) =>
+      d("M-7-6C-10 4-4 13 3 13 1 8 3 0 1-6Z", m) +
+      d("M2-6C2 2 6 9 12 10 11 4 11-3 7-7Z", p) +
+      d("M-8-6Q-3-12 2-7 5-12 9-6L1-4Z", "#4f9a3a") +
+      bong(-4, 1, 2.4),
+    bap: (m, p) =>
+      d("M0-14C7-10 8 4 0 11-8 4-7-10 0-14Z", m) +
+      `<path d="M-5-6H5M-6-1H6M-5 4H5M-2-11V9M2-11V9" stroke="#d99a1e" stroke-width="1.200"/>` +
+      d("M-1 12C-11 9-12-1-9-6-4-2-1 4-1 12ZM1 12C11 9 12-1 9-6 4-2 1 4 1 12Z", "#6cc04a") +
+      `<circle cx="-2.500" cy="-9" r="1.500" fill="${p}"/>`,
+    duahau: (m, p) =>
+      tron(0, 1, 12, m, 1, 10) +
+      `<path d="M-6-7Q-9 1-6 9M0-9V11M6-7Q9 1 6 9" fill="none" stroke="#1f6a35" stroke-width="2.400"/>` +
+      d("M-4 2 9 1Q8 11-1 11Z", "#eaffd8") +
+      d("M-2 3 7 2.500Q6 9 0 9Z", p, 0) +
+      `<circle cx="1" cy="5" r=".9" fill="#3a1a20"/><circle cx="4" cy="4.500" r=".9" fill="#3a1a20"/>`,
+    bido: (m, p) =>
+      tron(-7, 2, 6, m, 1, 8.5) +
+      tron(7, 2, 6, m, 1, 8.5) +
+      tron(0, 2, 6.5, m, 1, 9.5) +
+      d("M-2-7Q-1-13 4-13L3-7Z", "#5d9a3a") +
+      `<ellipse cx="-3" cy="-2" rx="2" ry="3.500" fill="${p}" opacity=".8"/>`,
+    tl: (m, p) =>
+      d("M0-12C8-10 11-2 9 5 6 12-6 12-9 5-11-2-8-10 0-12Z", m) +
+      d("M-9 0-13-5-7-5ZM9 0 13-5 7-5ZM-5-9-7-15-1-11ZM5-9 7-15 1-11ZM0-1-3 4 3 4ZM-6 8-11 9-7 4ZM6 8 11 9 7 4Z", p) +
+      bong(-4, -4, 2),
     sao: (m, p) => d("M0-13 3.500-4 13-4 5.500 2 8 11 0 6-8 11-5.500 2-13-4-3.500-4Z", m) + `<circle r="3" fill="${p}"/>`,
   };
   const qua = (k) => {
@@ -113,7 +139,7 @@ window.VMVe = (() => {
       dat = (x, y, c, s = qua(k)) => `<g transform="translate(${x} ${y}) scale(${c})">${s}</g>`;
     if (g === 1) return than(9) + la(0, -8, -25, 0.55) + la(0, -8, -155, 0.55);
     const c = g === 4 ? 1 : g === 3 ? 0.55 : 0;
-    if (kieu === "cayqua" || kieu === "nho") {
+    if (["cayqua", "nho", "tl"].includes(kieu)) {
       const s = g === 2 ? 0.66 : g === 3 ? 0.9 : 1,
         tan =
           `<g transform="translate(0 ${-14 * s}) scale(${s})">` +
@@ -128,7 +154,7 @@ window.VMVe = (() => {
         (c ? dat(-14, -26, 0.78 * c) + dat(13, -24, 0.78 * c) + dat(0, -43, 0.78 * c) + dat(1, -20, 0.7 * c) : "")
       );
     }
-    if (kieu === "bui" || kieu === "la") {
+    if (["bui", "la", "ot", "duahau", "bido"].includes(kieu)) {
       const s = g === 2 ? 0.7 : 1;
       return (
         `<g transform="scale(${s})">` +
@@ -212,6 +238,20 @@ window.VMVe = (() => {
       `<path d="M48 30C60 28 60 44 47 43" fill="none" ${n} stroke-width="4"/>` +
       tron(29, 26, 19, m, 1, 6) +
       `<path d="M22 16q-4-5 0-10M34 16q-4-5 0-10" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".85"/><path d="M20 40q9 8 18 0" fill="none" stroke="${m}" stroke-width="3"/>`,
+    che: (m) =>
+      d("M12 20H52L46 48Q44 52 38 52H26Q20 52 18 48Z", "#f3fbff") +
+      d("M15 28H49L45 46Q44 49 38 49H26Q20 49 19 46Z", m, 0) +
+      `<path d="M17 38Q24 33 32 38T47 38" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>` +
+      [22, 32, 42].map((x, i) => tron(x, 19 - (i & 1) * 4, 6, i & 1 ? "#fff" : sang(m, 0.35))).join("") +
+      `<rect x="26" y="52" width="12" height="6" rx="2" fill="#dcecf5" ${n}/><path d="M44 18 54 5" stroke="${NET}" stroke-width="5" stroke-linecap="round"/><path d="M44 18 54 5" stroke="#d9dfe8" stroke-width="2.500" stroke-linecap="round"/>`,
+    to: (m) =>
+      d("M7 30H57C57 46 46 56 32 56 18 56 7 46 7 30Z", "#4a7fc8") +
+      `<path d="M12 40q5-5 10 0t10 0 10 0 10 0" fill="none" stroke="#dcecff" stroke-width="2.500"/>` +
+      tron(32, 30, 25, m, 1, 7) +
+      tron(24, 28, 3.6, "#ff5a4a") +
+      tron(36, 31, 3, "#6cc04a") +
+      tron(43, 28, 2.6, "#fff") +
+      `<path d="M22 18q-4-5 0-10M34 16q-4-5 0-10M45 18q-4-5 0-10" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".85"/>`,
     nen: (m) =>
       `<rect x="19" y="26" width="26" height="30" rx="5" fill="${m}" ${n}/><path d="M19 32q6 9 9 0t8 0 9 0V30q0-4-5-4H24q-5 0-5 4Z" fill="${sang(m, 0.5)}"/>` +
       d("M32 6C40 15 37 23 32 23 27 23 24 15 32 6Z", "#ffb52e") +
@@ -269,6 +309,8 @@ window.VMVe = (() => {
         d("M-4-28Q0-38 4-28Z", "#ff6a4a"),
         d("M-12-24-14-36-5-28ZM12-24 14-36 5-28Z", p),
         d("M-17-14-15-34-3-23ZM17-14 15-34 3-23Z", m),
+        tron(-13, -28, 6.5, p) + tron(13, -28, 6.5, p),
+        d("M-15-18-16-31-5-26ZM15-18 16-31 5-26Z", p),
       ][i];
     return svg(
       `<g transform="translate(32 46)">${i === 3 ? d("M-14 2-30-8-24 6-32 10-14 12ZM14 2 30-8 24 6 32 10 14 12Z", p) : ""}${i === 0 || i === 4 ? `<path d="M12 10Q28 10 24-6" fill="none" stroke="${NET}" stroke-width="9" stroke-linecap="round"/><path d="M12 10Q28 10 24-6" fill="none" stroke="${m}" stroke-width="5" stroke-linecap="round"/>` : ""}${tron(0, 6, 13, m, 1, 11)}${tai}${tron(0, -14, 17, m, 1, 14)}${tron(-7, -14, 2.6, "#3a2030", 0, 3.4)}${tron(7, -14, 2.6, "#3a2030", 0, 3.4)}<circle cx="-6" cy="-15.500" r="1" fill="#fff"/><circle cx="8" cy="-15.500" r="1" fill="#fff"/><circle cx="-11" cy="-8" r="3" fill="#ff8fa8" opacity=".6"/><circle cx="11" cy="-8" r="3" fill="#ff8fa8" opacity=".6"/>${i === 2 ? d("M-4-11H4L0-6Z", p) : '<path d="M-3-9Q-1.500-6.500 0-9 1.500-6.500 3-9" fill="none" stroke="#3a2030" stroke-width="1.800" stroke-linecap="round"/>'}${tron(-6, 16, 4.5, m, 1, 3.4)}${tron(6, 16, 4.5, m, 1, 3.4)}</g>`,
@@ -286,7 +328,119 @@ window.VMVe = (() => {
       "nguoi",
     );
   }
+  // Đồ bày trên tầng, chân ở (40, 100), ô 80 x 104
+  const DO_BAY = {
+    den: () =>
+      d("M28 100H52L49 92H31Z", "#a9a4b0") +
+      d("M35 92V62H45V92Z", "#c4bfca") +
+      d("M26 62H54L50 55H30Z", "#a9a4b0") +
+      `<rect x="29" y="36" width="22" height="19" rx="3" fill="#c4bfca" ${n}/><rect class="sang" x="34" y="40" width="12" height="12" rx="2" fill="#ffe27a"/>` +
+      d("M20 36Q40 30 60 36L46 22H34Z", "#8d8798") +
+      tron(40, 19, 4, "#c4bfca"),
+    gieng: () =>
+      `<path d="M22 72V34M58 72V34" stroke="${NET}" stroke-width="8"/><path d="M22 72V34M58 72V34" stroke="#b5793f" stroke-width="4.500"/><path d="M40 34V58" stroke="#e8d3a0" stroke-width="2.500"/>` +
+      d("M33 57H47L45 68H35Z", "#c98a52") +
+      d("M10 38 40 12 70 38Z", "#e0705a") +
+      d("M14 74H66V94Q66 100 40 100 14 100 14 94Z", "#b8b3bf") +
+      tron(40, 74, 26, "#d6d2dc", 1, 6) +
+      tron(40, 74, 20, "#4ab4e8", 0, 4) +
+      `<path d="M22 84H34M42 84H56M30 92H46" stroke="#8d8798" stroke-width="2.500"/>`,
+    coi: () =>
+      d("M26 100 32 46H48L54 100Z", "#fff3dc") +
+      d("M28 48 40 30 52 48Z", "#e0588a") +
+      d("M35 100V84Q40 78 45 84V100Z", "#8a5a3a") +
+      tron(40, 66, 4, "#8fd8ff") +
+      `<g class="quay" style="transform-origin:40px 46px">${[0, 90, 180, 270].map((g) => xoay(d("M38 46 34 12H46L42 46Z", "#fff") + `<path d="M36 22H45M36 32H44" stroke="#c9a6b5" stroke-width="1.500"/>`, g, 40, 46)).join("")}</g>` +
+      tron(40, 46, 4, "#ffcf4a"),
+    chim: () =>
+      `<path d="M40 100V56" stroke="${NET}" stroke-width="9"/><path d="M40 100V56" stroke="#b5793f" stroke-width="5"/>` +
+      `<rect x="22" y="32" width="36" height="28" rx="4" fill="#8fd0ff" ${n}/>` +
+      d("M14 36 40 12 66 36Z", "#ff8a5a") +
+      tron(40, 45, 7, "#5a3426") +
+      `<g class="bay-nhe">${tron(58, 22, 6, "#ffd23f") + tron(55, 15, 4.5, "#ffd23f") + d("M50 15 45 17 51 18Z", "#ff8a2e", 0)}<circle cx="54" cy="14" r="1" fill="#3a2030"/></g>`,
+    dai: () =>
+      tron(40, 92, 34, "#d6d2dc", 1, 9) +
+      tron(40, 90, 27, "#4ab4e8", 0, 6) +
+      d("M35 90 37 62H43L45 90Z", "#d6d2dc") +
+      tron(40, 62, 17, "#d6d2dc", 1, 5) +
+      tron(40, 61, 12, "#6cc8f0", 0, 3) +
+      `<g class="phun" fill="none" stroke="#bfe9ff" stroke-width="3.500" stroke-linecap="round"><path d="M40 58V34M40 40Q28 34 25 56M40 40Q52 34 55 56M28 66Q18 66 16 86M52 66Q62 66 64 86"/></g>` +
+      tron(40, 32, 3.5, "#e8f8ff", 0),
+    du: () =>
+      `<path d="M12 100 22 22H58L68 100" fill="none" stroke="${NET}" stroke-width="8" stroke-linejoin="round"/><path d="M12 100 22 22H58L68 100" fill="none" stroke="#b5793f" stroke-width="4.500" stroke-linejoin="round"/><g class="dua" style="transform-origin:40px 22px"><path d="M30 24V72M50 24V72" stroke="#f2d9a0" stroke-width="2.500"/><rect x="25" y="71" width="30" height="7" rx="3" fill="#ff8fb0" ${n}/></g>` +
+      [20, 31, 42, 53, 61]
+        .map((x, i) => `<g transform="translate(${x} 22) scale(.5)">${HOA.hoa(i & 1 ? "#ffffff" : "#ff8fc0", "#ffd23f")}</g>`)
+        .join(""),
+    tuong: () =>
+      d("M20 100H60L56 86H24Z", "#a9a4b0") +
+      tron(33, 34, 5.5, "#bff0dc", 1, 16) +
+      tron(47, 34, 5.5, "#bff0dc", 1, 16) +
+      tron(40, 74, 16, "#a6e6cc", 1, 14) +
+      tron(40, 54, 15, "#bff0dc", 1, 13) +
+      tron(34, 54, 2, "#2f6a58", 0) +
+      tron(46, 54, 2, "#2f6a58", 0) +
+      `<path d="M37 59q3 3 6 0" fill="none" stroke="#2f6a58" stroke-width="1.800"/>` +
+      tron(40, 76, 6, "#ffd23f"),
+    cong: () =>
+      `<path d="M14 100V48Q14 16 40 16T66 48V100" fill="none" stroke="${NET}" stroke-width="13"/><path d="M14 100V48Q14 16 40 16T66 48V100" fill="none" stroke="#5aa83f" stroke-width="8.500"/>` +
+      [
+        [14, 90],
+        [14, 70],
+        [14, 50],
+        [21, 30],
+        [40, 17],
+        [59, 30],
+        [66, 50],
+        [66, 70],
+        [66, 90],
+      ]
+        .map(
+          ([x, y], i) =>
+            `<g transform="translate(${x} ${y}) scale(.62)">${HOA.hoa(["#ff8fc0", "#ffffff", "#ffb84a"][i % 3], "#ffd23f")}</g>`,
+        )
+        .join(""),
+    leu: () =>
+      d("M8 100 40 26 72 100Z", "#fff6e6") +
+      d("M40 26 24 100H8ZM40 26 56 100H72Z", "#9ad4ff") +
+      d("M40 52 50 100H30Z", "#6b4a8a") +
+      `<path d="M40 26V14" ${n}/>` +
+      d("M40 13 54 18 40 23Z", "#ff6f91") +
+      tron(16, 100, 7, "#fff") +
+      tron(64, 100, 7, "#fff"),
+    dan: () =>
+      `<path d="M24 100V26Q24 16 40 16H48" fill="none" stroke="${NET}" stroke-width="8" stroke-linecap="round"/><path d="M24 100V26Q24 16 40 16H48" fill="none" stroke="#b5793f" stroke-width="4.500" stroke-linecap="round"/><g class="dua" style="transform-origin:48px 18px">${tron(48, 30, 14, "#ffcf4a", 1, 5)}<path d="M38 34V56M45 35V66M52 35V60M59 34V52" stroke="${NET}" stroke-width="5.500" stroke-linecap="round"/><path d="M38 34V56M45 35V66M52 35V60M59 34V52" stroke="#bfeaff" stroke-width="3" stroke-linecap="round"/>${tron(48, 76, 4.5, "#ff8fb0")}</g>`,
+  };
+  const doBay = (k) =>
+    svg(`<ellipse cx="40" cy="100" rx="30" ry="4.500" fill="#4a2a5a" opacity=".16"/>${DO_BAY[k]()}`, "0 0 80 106", "do-bay");
+  const hopQua = () =>
+    svg(
+      `<path d="M8 22Q4 6 20 10 24 0 32 8 42 0 46 10 60 6 56 22Z" fill="#fff" ${n}/><path d="M18 22 24 36M46 22 40 36" stroke="#c98a52" stroke-width="2"/><rect x="16" y="36" width="32" height="24" rx="4" fill="#ff6f91" ${n}/><rect x="13" y="32" width="38" height="9" rx="3" fill="#ff9ab5" ${n}/><path d="M32 32V60" stroke="#ffe27a" stroke-width="6"/><path d="M32 32Q20 20 22 32ZM32 32Q44 20 42 32Z" fill="#ffe27a" ${n}/>`,
+    );
   // Tầng mây: nền phồng, cỏ, hàng rào
+  // Bụi cỏ, hoa dại trên mặt và dây leo rủ dưới mép mây; mỗi tầng rải một kiểu
+  const coMoc = (i) => {
+    const q = (x) => {
+      const v = Math.sin((i + 1) * 91.7 + x * 47.3) * 9301;
+      return v - Math.floor(v);
+    };
+    let s = "";
+    for (let j = 0; j < 17; j++) {
+      const x = 22 + j * 22 + q(j) * 10,
+        y = 79 + q(j + 40) * 12;
+      s += `<path d="M${x} ${y}l-2-6M${x + 1.5} ${y}v-8M${x + 3} ${y}l2-6" stroke="#4f9f35" stroke-width="1.300" stroke-linecap="round"/>`;
+      if (j % 3 === 0)
+        s += `<ellipse cx="${x + 9}" cy="${y - 2}" rx="1.700" ry="2.900" fill="${["#ff9ac0", "#ffffff", "#ffd84a", "#b9a0ff"][(j + i) % 4]}"/><ellipse cx="${x + 9}" cy="${y - 2}" rx=".7" ry="1.200" fill="#ff9a2e"/>`;
+    }
+    for (let j = 0; j < 7; j++) {
+      const x = 36 + j * 52 + q(j + 9) * 20,
+        l = 14 + q(j + 70) * 20;
+      s += `<path d="M${x} 94q${j & 1 ? 4 : -4} ${l / 2} 0 ${l}" fill="none" stroke="#5aa83f" stroke-width="1.500"/>`;
+      for (let v = 6; v < l; v += 6)
+        s += `<ellipse cx="${x + (v % 12 ? 2 : -2)}" cy="${94 + v}" rx="2" ry="2.700" fill="${v % 12 ? "#8ed66a" : "#6cc04a"}"/>`;
+      if (j % 2) s += `<ellipse cx="${x}" cy="${95 + l}" rx="1.900" ry="3.200" fill="#ff9ac0"/>`;
+    }
+    return s;
+  };
   function tang(canh, i) {
     const [, m, v] = D.CANH.may.ds[canh.may],
       r = canh.rao,
@@ -315,7 +469,7 @@ window.VMVe = (() => {
               `<g transform="translate(${x + 20} 33) scale(.7)">${HOA.hoa(x % 80 ? "#ffffff" : mr, "#ffd23f")}</g><g transform="translate(${x} 25) scale(.5)">${HOA.hoa(x % 80 ? mr : "#fff", "#ffd23f")}</g>`,
           ).join(""),
       ][r]();
-    return `<svg class="nen" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">${rao}<g fill="${v}"><ellipse cx="200" cy="108" rx="196" ry="26"/><circle cx="58" cy="116" r="24"/><circle cx="128" cy="124" r="25"/><circle cx="205" cy="126" r="24"/><circle cx="282" cy="124" r="25"/><circle cx="346" cy="114" r="24"/></g><g fill="${m}"><ellipse cx="200" cy="96" rx="198" ry="24"/><circle cx="40" cy="104" r="20"/><circle cx="96" cy="110" r="23"/><circle cx="166" cy="113" r="22"/><circle cx="240" cy="113" r="23"/><circle cx="312" cy="109" r="22"/><circle cx="364" cy="102" r="18"/></g><path d="M8 84Q200 62 392 84 380 97 350 93 330 101 300 94 270 102 240 95 200 103 165 95 130 102 100 94 70 101 45 93 20 97 8 84Z" fill="#7fcf56"/><path d="M8 84Q200 62 392 84 300 74 200 74 100 74 8 84Z" fill="#a6e46f"/></svg>`;
+    return `<svg class="nen" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">${rao}<g fill="${v}"><ellipse cx="200" cy="108" rx="196" ry="26"/><circle cx="58" cy="116" r="24"/><circle cx="128" cy="124" r="25"/><circle cx="205" cy="126" r="24"/><circle cx="282" cy="124" r="25"/><circle cx="346" cy="114" r="24"/></g><g fill="${m}"><ellipse cx="200" cy="96" rx="198" ry="24"/><circle cx="40" cy="104" r="20"/><circle cx="96" cy="110" r="23"/><circle cx="166" cy="113" r="22"/><circle cx="240" cy="113" r="23"/><circle cx="312" cy="109" r="22"/><circle cx="364" cy="102" r="18"/></g><path d="M8 84Q200 62 392 84 380 97 350 93 330 101 300 94 270 102 240 95 200 103 165 95 130 102 100 94 70 101 45 93 20 97 8 84Z" fill="#7fcf56"/><path d="M8 84Q200 62 392 84 300 74 200 74 100 74 8 84Z" fill="#a6e46f"/>${coMoc(i)}</svg>`;
   }
   const khi = () =>
     svg(
@@ -328,5 +482,5 @@ window.VMVe = (() => {
       ),
     vang =
       '<svg viewBox="0 0 24 24" class="vang" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc62e" stroke="#b5721a" stroke-width="2"/><path d="M12 6.500 13.700 10.300 17.700 10.700 14.700 13.400 15.500 17.300 12 15.300 8.500 17.300 9.300 13.400 6.300 10.700 10.300 10.300Z" fill="#fff3b8"/></svg>';
-  return { cay, chau, mon, bo, may, thu, nguoi, tang, khi, tuoi, vang, svg };
+  return { cay, chau, mon, bo, may, thu, nguoi, doBay, hopQua, tang, khi, tuoi, vang, svg };
 })();

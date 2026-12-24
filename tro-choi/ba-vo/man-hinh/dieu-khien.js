@@ -18,7 +18,7 @@ function ganNhat(tam) {
 }
 function tungKy(i, n = null, xa = 1) {
   if (!dangBan() || !minh || !BV.song(minh) || minh.cd[i] > s.t) return;
-  const K = D.XE[minh.xe].ky[i],
+  const K = BV.kyCua(minh, i),
     g = n === null && K.kieu !== "luot" ? ganNhat(K.xa || K.tam || 6) : null;
   if (n !== null) lenh.n = n;
   else if (g) {
@@ -28,7 +28,7 @@ function tungKy(i, n = null, xa = 1) {
   soKy++;
   bam = [soKy, i + 1, lenh.n, xa];
 }
-for (let i = 1; i <= 3; i++) {
+for (let i = 1; i <= 4; i++) {
   const b = $("n-" + i);
   let g0 = null;
   b.onpointerdown = (e) => {
@@ -110,13 +110,13 @@ addEventListener("blur", () => {
   phim.clear();
   chuotGiu = false;
 });
-const KY = { Digit1: 0, Digit2: 1, Digit3: 2, KeyQ: 0, KeyE: 1, KeyR: 2 };
+const KY = { Digit1: 0, Digit2: 1, Digit3: 2, KeyQ: 0, KeyE: 1, KeyR: 2, Digit4: 3, KeyF: 3 };
 addEventListener("keydown", (e) => {
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector("dialog[open]") || !dangBan()) return;
   phim.add(e.code);
   if (/^Arrow|^Space$/.test(e.code)) e.preventDefault();
   if (!e.repeat && e.code in KY && minh) {
-    const K = D.XE[minh.xe].ky[KY[e.code]];
+    const K = BV.kyCua(minh, KY[e.code]);
     if (chuot) {
       const [x, y] = ve.veO(...chuot);
       tungKy(KY[e.code], Math.atan2(y - minh.y, x - minh.x), Math.min(1, Math.hypot(x - minh.x, y - minh.y) / (K.xa || 1)));

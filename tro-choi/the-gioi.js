@@ -187,6 +187,7 @@
       const cu = dat; v = vung; L = luoi(v); const n = NEN[v.nen] || NEN.co, g = new T.Group(), rn = ngau(9);
       const nen = new T.Mesh(new T.PlaneGeometry(L.W, L.H).rotateX(-Math.PI / 2).translate(L.W / 2, 0, L.H / 2), new T.MeshLambertMaterial({ map: veNen(v, L, n) })); nen.receiveShadow = true; g.add(nen);
       const xa = new T.Mesh(new T.PlaneGeometry(L.W + 300, L.H + 300).rotateX(-Math.PI / 2).translate(L.W / 2, -0.03, L.H / 2), new T.MeshLambertMaterial({ color: n.ngoai || n.dat2 })); xa.receiveShadow = true; g.add(xa);
+      if (v.canhVat) g.add(v.canhVat(v, L, nhe)); // đồ vật riêng của từng trò
       if (v.nuoc?.length) g.add(veNuoc(v, L, n));
       for (const h of v.nha || []) g.add(dungNha(h));
       if (L.cau.length) for (const [x, z, ngang] of L.cau) for (let i = 0; i < 3; i++) khoi(g, hop(ngang ? 0.29 : 1.02, 0.09, ngang ? 1.02 : 0.29), i & 1 ? 0xa9764a : 0xb98556, x + (ngang ? 0.18 + i * 0.32 : 0.5), 0.07, z + (ngang ? 0.5 : 0.18 + i * 0.32));

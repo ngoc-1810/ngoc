@@ -129,3 +129,23 @@ test("chơi thử nửa giờ: máy chăm vườn giao được nhiều đơn", 
   }
   assert.ok(giao >= 15, `giao ${giao} đơn`);
 });
+test("đồ bày: có tác dụng cho cả tầng; bạn nhỏ và hộp quà phải chờ mới có tiếp", () => {
+  const v = VM.moi(0, 9);
+  v.tang[0].d = ["den", "gieng"];
+  assert.ok(VM.doiDo(v, 0, 0, "dai"));
+  assert.equal(VM.doiDo(v, 0, 0, "constructor"), null);
+  assert.equal(VM.doiDo(v, 0, 5, "den"), null);
+  VM.gieo(v, 0, 0, "tao", 0);
+  assert.equal(v.tang[0].o[0].w, 1, "đài phun nước tưới hộ");
+  v.tang[0].d = ["coi", "coi"];
+  v.tang[0].m = "dau";
+  v.kho.hong = 3;
+  VM.lam(v, 0, "ddhong", 0);
+  assert.ok(Math.abs(v.tang[0].h[0].xong - 24) < 1e-9);
+  assert.ok(VM.vuotThu(v, 1));
+  assert.equal(VM.vuotThu(v, 2), null);
+  assert.equal(VM.nhatQua(v, 1), null);
+  assert.ok(VM.nhatQua(v, 61));
+  assert.equal(VM.nhatQua(v, 62), null);
+  assert.deepEqual(VM.moAnh(VM.chup(v, 5), 5).tang[0].d, ["coi", "coi"]);
+});

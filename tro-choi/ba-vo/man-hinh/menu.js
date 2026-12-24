@@ -3,7 +3,7 @@
 function veToi() {
   const X = D.XE[hs.xe];
   $("toi").innerHTML =
-    `<img src="${BVVe.anh(hs.xe, hs.son)}" alt=""><b>${X.ten}</b><small>${X.vai} · ${hs.tran ? `thắng ${hs.thang}/${hs.tran}` : "bấm để đổi xe"}</small>`;
+    `<img src="${BVVe.anh(hs.xe, hs.son, 160, hs.do)}" alt=""><b>${X.ten}</b><small>${X.vai} · ${hs.tran ? `thắng ${hs.thang}/${hs.tran}` : "bấm để đổi xe"}</small>`;
   $("che").innerHTML = "";
   for (const k in D.CHE) {
     const b = document.createElement("button");
@@ -48,7 +48,7 @@ function moGara() {
           lai(true);
         };
       if (the === "xe") {
-        h.innerHTML = `<div class="xe-to"><img src="${BVVe.anh(hs.xe, hs.son, 320)}" alt=""><div><h3>${X.ten}</h3><p class="ghi-chu"><b>${X.vai}.</b> ${X.ta}</p><div class="chi-so">${[
+        h.innerHTML = `<div class="xe-to"><img src="${BVVe.anh(hs.xe, hs.son, 320, hs.do)}" alt=""><div><h3>${X.ten}</h3><p class="ghi-chu"><b>${X.vai}.</b> ${X.ta}</p><div class="chi-so">${[
           ["Máu", X.hp / 1450],
           ["Tốc độ", (X.toc - 2.8) / 1.6],
           ["Sát thương", X.cong / X.nap / 200],
@@ -91,8 +91,35 @@ function moGara() {
           };
           h.querySelector(".luoi").append(b);
         }
+      } else if (the === "dao") {
+        h.innerHTML = `<p class="ghi-chu">Mang một món vào trận. Bấm nút xanh ngọc (máy tính: phím 4 hoặc F), dùng lại được sau khi hồi.</p><div class="luoi" style="--o:150px"></div>`;
+        for (const k of DAO) {
+          const K = D.DAO[k],
+            b = document.createElement("button");
+          b.type = "button";
+          b.className = "o";
+          b.setAttribute("aria-pressed", k === hs.dao);
+          b.innerHTML = `${BT(K.bt)}<b>${K.ten}</b><small>${K.ta} · ${K.cho} giây</small>`;
+          b.onclick = () => {
+            hs.dao = k;
+            Nhac.phat("tien");
+            doi();
+          };
+          h.querySelector(".luoi").append(b);
+        }
       } else {
-        h.innerHTML = `<div class="xe-to"><img src="${BVVe.anh(hs.xe, hs.son, 320)}" alt=""><div class="hang son"></div></div>`;
+        h.innerHTML = `<div class="xe-to"><img src="${BVVe.anh(hs.xe, hs.son, 320, hs.do)}" alt=""><div class="hang son"></div></div>`;
+        const nhom = (ten, ds, k) =>
+          chon(h, ten, ds, hs[k], (v) => {
+            hs[k] = v;
+            doi();
+          });
+        nhom("Đồ gắn xe", Object.entries(D.DO), "do");
+        nhom(
+          "Vệt chạy",
+          Object.entries(D.VET).map(([k, v]) => [k, v[0]]),
+          "vet",
+        );
         D.SON.forEach(([t, m], i) => {
           const b = document.createElement("button");
           b.type = "button";
@@ -113,7 +140,8 @@ function moGara() {
       the: [
         ["xe", "Chiến xa"],
         ["phu", "Phụ kiện"],
-        ["son", "Sơn"],
+        ["dao", "Đạo cụ"],
+        ["son", "Trang trí"],
       ],
     },
   );
@@ -168,7 +196,7 @@ const moTuyChon = () =>
   );
 const moCach = () =>
   bang("Cách chơi", (h) => {
-    h.innerHTML = `<ul class="cach"><li><b>Điện thoại:</b> kéo ngón ở nửa trái để lái. Giữ nút cam để bắn, kéo nó để ngắm; chỉ giữ mà không kéo thì tự ngắm xe gần nhất.</li><li><b>Kỹ năng:</b> chạm là tự ngắm. Giữ rồi kéo để ngắm tay, thả ra là tung. Kéo về giữa nút là huỷ.</li><li><b>Máy tính:</b> WASD để lái, chuột để ngắm, giữ chuột trái để bắn, phím 1 2 3 hoặc Q E R ra kỹ năng.</li><li><b>Bụi cỏ</b> giấu được xe. Bắn hoặc đứng sát thì lộ.</li><li><b>Gạch</b> bắn thủng được, thép thì không. Nước chặn xe nhưng đạn bay qua.</li><li>Đứng gần nhà mình thì hồi máu nhanh. Viên ngọc giữa sân cho hồi máu, đau hơn hoặc chạy nhanh.</li>${Object.values(
+    h.innerHTML = `<ul class="cach"><li><b>Điện thoại:</b> kéo ngón ở nửa trái để lái. Giữ nút cam để bắn, kéo nó để ngắm; chỉ giữ mà không kéo thì tự ngắm xe gần nhất.</li><li><b>Kỹ năng:</b> chạm là tự ngắm. Giữ rồi kéo để ngắm tay, thả ra là tung. Kéo về giữa nút là huỷ.</li><li><b>Máy tính:</b> WASD để lái, chuột để ngắm, giữ chuột trái để bắn, phím 1 2 3 hoặc Q E R ra kỹ năng, 4 hoặc F dùng đạo cụ.</li><li><b>Bụi cỏ</b> giấu được xe. Bắn hoặc đứng sát thì lộ.</li><li><b>Gạch</b> bắn thủng được, thép thì không. Nước chặn xe nhưng đạn bay qua.</li><li>Đứng gần nhà mình thì hồi máu nhanh. Viên ngọc giữa sân cho hồi máu, đau hơn hoặc chạy nhanh.</li>${Object.values(
       D.CHE,
     )
       .map((c) => `<li><b>${c.ten}:</b> ${c.ta}</li>`)

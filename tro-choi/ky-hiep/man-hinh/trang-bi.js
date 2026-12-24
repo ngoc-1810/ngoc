@@ -78,7 +78,7 @@ function moDo(o = "") {
                   "",
                 )}<button class="chinh nho" type="button" data-tay>Tẩy luyện</button>${m.l ? '<button class="phu nho" type="button" data-goc>Như ban đầu</button>' : ""}</div>`
             : ""
-        }<h3>${o === "pet" ? "Số sao" : "Phẩm chất"}</h3><div class="pham"></div><h3>Cường hoá +${m.c}, luôn thành công</h3><div class="hang"><button class="phu" data-c="-1" type="button">−1</button><button class="chinh" data-c="1" type="button">+1</button><button class="chinh" data-c="16" type="button">Lên +16</button></div>`;
+        }${o === "thoitrang" ? '<h3>Dáng y phục</h3><div class="luoi yphuc" style="--o:96px"></div><h3>Màu nhuộm</h3><div class="pham nhuom"></div>' : ""}<h3>${o === "pet" ? "Số sao" : "Phẩm chất"}</h3><div class="pham"></div><h3>Cường hoá +${m.c}, luôn thành công</h3><div class="hang"><button class="phu" data-c="-1" type="button">−1</button><button class="chinh" data-c="1" type="button">+1</button><button class="chinh" data-c="16" type="button">Lên +16</button></div>`;
         h.querySelector("[data-lui]").onclick = () => {
           o = "";
           lai();
@@ -124,6 +124,36 @@ function moDo(o = "") {
             doi();
           };
           l.append(e);
+        }
+        if (o === "thoitrang") {
+          const toi = G.doi[0];
+          for (const [k, ten] of [["", "Theo phái"], ...Object.entries(D.TRANG)]) {
+            const e = document.createElement("button"),
+              x = { ...G.do, thoitrang: { ...m, y: k || null } };
+            e.type = "button";
+            e.className = "o";
+            e.setAttribute("aria-pressed", (m.y || "") === k);
+            e.innerHTML = `<img src="${anhNv(toi.nv, toi.p, x)}" alt=""><span>${ten}</span>`;
+            e.onclick = () => {
+              m.y = k || null;
+              Nhac.phat("mo");
+              doi();
+            };
+            h.querySelector(".yphuc").append(e);
+          }
+          for (const [k, [ten, c]] of [["", ["Màu gốc", 0x8a8a8a]], ...Object.entries(D.NHUOM)]) {
+            const e = document.createElement("button");
+            e.type = "button";
+            e.style.setProperty("--p", mau(c));
+            e.textContent = ten;
+            e.setAttribute("aria-pressed", (m.nh || "") === k);
+            e.onclick = () => {
+              m.nh = k || null;
+              Nhac.phat("mo");
+              doi();
+            };
+            h.querySelector(".nhuom").append(e);
+          }
         }
         if (o === "pet") {
           for (const [k, [ten, ta]] of Object.entries(D.TU_CHAT)) {
@@ -172,7 +202,7 @@ function moDo(o = "") {
             Nhac.phat("bam");
             doi();
           };
-          h.querySelector(".pham").append(e);
+          h.querySelector(".pham:not(.nhuom)").append(e);
         });
         for (const e of h.querySelectorAll("[data-c]"))
           e.onclick = () => {

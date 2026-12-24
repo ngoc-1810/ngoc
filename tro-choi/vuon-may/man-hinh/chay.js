@@ -21,6 +21,7 @@ function chay() {
   VM.donMoi(v, gio());
   if (!(nhip++ % 60)) datTroi();
   if (!document.hidden) veHet();
+  $("qua-bay").hidden = !!xem || gio() < v.bayT;
 }
 setInterval(chay, 1000);
 setInterval(() => phong.buoc(1), 1000);

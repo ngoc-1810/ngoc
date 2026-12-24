@@ -39,24 +39,26 @@ let dangVe = "";
 function veVuon() {
   const w = vuon(),
     h = $("vuon"),
-    k = [xem?.id, w.tang.length, w.canh.may, w.canh.rao, w.canh.thu, w.canh.ao].join(),
+    k = [xem?.id, w.tang.length, w.canh.may, w.canh.rao, w.canh.thu, w.canh.ao, w.tang.map((g) => g.d)].join(),
     t = gio();
   if (k !== dangVe) {
     dangVe = k;
     h.innerHTML = w.tang
       .map(
         (_, i) =>
-          `<section class="tang" data-i="${i}">${V.tang(w.canh, i)}<div class="chau-hang">${`<button type="button" class="o-chau"></button>`.repeat(D.O)}</div><button type="button" class="xuong"></button><button type="button" class="bien">Tầng ${i + 1}</button></section>`,
+          `<section class="tang" data-i="${i}">${V.tang(w.canh, i)}<div class="do-hang">${w.tang[i].d.map(V.doBay).join("")}</div><div class="chau-hang">${`<button type="button" class="o-chau"></button>`.repeat(D.O)}</div><button type="button" class="xuong"></button><button type="button" class="bien">Tầng ${i + 1}</button></section>`,
       )
       .join("");
     const ng = document.createElement("div"),
-      th = document.createElement("div");
+      th = document.createElement("button");
+    th.type = "button";
+    th.setAttribute("aria-label", D.CANH.thu.ds[w.canh.thu][0]);
     ng.className = "nguoi-vuon";
     ng.id = "nguoi-vuon";
     ng.innerHTML = V.nguoi(0, D.CANH.ao.ds[w.canh.ao]);
     th.className = "nguoi-vuon thu";
     th.innerHTML = V.thu(w.canh.thu);
-    th.style.setProperty("--x", "31%");
+    th.style.setProperty("--x", "27%");
     h.children[0].append(ng);
     h.children[Math.min(1, h.children.length - 1)].append(th);
   }
@@ -66,6 +68,7 @@ function veVuon() {
     g.o.forEach((o, j) => veO(os[j], o, t));
     veMay(s.querySelector(".xuong"), g, t);
   });
+  h.querySelector(".thu").classList.toggle("co", !xem && t >= v.thuT);
   $("them-tang").hidden = !!xem || w.tang.length >= D.TANG;
   $("them-tang").textContent = `+ Mở tầng mây thứ ${w.tang.length + 1} (miễn phí)`;
 }

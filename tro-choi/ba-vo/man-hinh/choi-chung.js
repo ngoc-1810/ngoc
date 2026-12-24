@@ -8,7 +8,7 @@ const phong = NhapVai.phong({
   tenGame: "Bá Vô Chiến Xa",
   nhip: 0.08,
   toi() {
-    const r = { x: 0, z: 0, vg: demo ? "sanh" : "tran", xe: hs.xe, son: hs.son, phu: hs.phu, phe: pheToi };
+    const r = { x: 0, z: 0, vg: demo ? "sanh" : "tran", ...toiMoi(), phe: pheToi };
     if (phong.net?.host) {
       r.cp = cp;
       r.vn = demo ? 0 : van;
@@ -105,6 +105,9 @@ function batPhong() {
       xe: co(D.XE, x.xe) ? x.xe : "trau",
       son: nguyen(x.son, 0, D.SON.length - 1, 0),
       phu: baPhu(x.phu),
+      dao: co(D.DAO, x.dao) ? x.dao : "cuu",
+      do: co(D.DO, x.do) ? x.do : "khong",
+      vet: co(D.VET, x.vet) ? x.vet : "bui",
       chu: id,
       phe: x.phe ? 1 : 0,
     })),

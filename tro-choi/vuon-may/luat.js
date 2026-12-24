@@ -5,14 +5,26 @@
     co = Object.hasOwn,
     so = (v, a, b, m) => (Number.isFinite(v) && v >= a && v <= b ? v : m),
     nguyen = (v, a, b, m) => (Number.isInteger(v) ? so(v, a, b, m) : m);
+  const THU = 480,
+    BAY = 150; // giây chờ giữa hai lần bạn nhỏ tặng quà, hai lần hộp quà bay qua
   const ngau = (v) => (v.hat = (v.hat * 16807) % 2147483647) / 2147483647,
     MAY_KHOA = Object.keys(MAY),
     CHAU_KHOA = Object.keys(CHAU);
+  const DO_DAU = [
+    ["den", "gieng"],
+    ["coi", "chim"],
+    ["dai", "du"],
+    ["tuong", "cong"],
+    ["leu", "dan"],
+  ];
   const tangMoi = (i) => ({
     o: Array.from({ length: D.O }, () => ({ c: CHAU_KHOA[i % CHAU_KHOA.length], k: null, t: 0, xong: 0, n: 0, w: 0, b: -1 })),
     m: MAY_KHOA[i % MAY_KHOA.length],
     h: [],
+    d: DO_DAU[i % DO_DAU.length].slice(),
   });
+  // Tác dụng k của đồ bày trên tầng g
+  const bay = (g, k) => g.d.reduce((s, d) => s + (D.DO[d][2][k] || 0), 0);
   function moi(t, hat = 1) {
     const v = {
       v: 1,
@@ -27,6 +39,8 @@
       canh: { may: 0, troi: 0, rao: 3, thu: 0, ao: 0 },
       viec: { ngay: 0, dem: {}, qua: 0 },
       st: {},
+      thuT: 0, // giờ bạn nhỏ có quà tiếp
+      bayT: t + 60, // giờ hộp quà bay ngang trời lần tới
       moi: 1,
     };
     v.kho.hong = 4;
@@ -40,6 +54,8 @@
     v.vang = Math.floor(so(x.vang, 0, 1e12, 100));
     v.diem = Math.floor(so(x.diem, 0, 1e12, 0));
     v.moi = x.moi ? 1 : 0;
+    v.thuT = so(x.thuT, 0, t + THU, 0);
+    v.bayT = so(x.bayT, 0, t + BAY, t + 60);
     v.kho = {};
     for (const k in x.kho || {}) if ((co(CAY, k) || co(MON, k)) && nguyen(x.kho[k], 1, 1e9, 0)) v.kho[k] = x.kho[k];
     v.bo = D.BO.map((_, i) => nguyen(x.bo?.[i], 0, 1e9, 0));
@@ -47,6 +63,7 @@
       v.tang = x.tang.slice(0, D.TANG).map((g, i) => {
         const m = tangMoi(i);
         if (co(MAY, g?.m)) m.m = g.m;
+        m.d = m.d.map((d, j) => (co(D.DO, g?.d?.[j]) ? g.d[j] : d));
         m.o.forEach((o, j) => {
           const y = g?.o?.[j];
           if (!y) return;
@@ -129,22 +146,27 @@
   function gieo(v, i, j, k, t) {
     const o = v.tang[i]?.o[j];
     if (!o || o.k || !co(CAY, k)) return null;
-    const c = CHAU[o.c][4];
+    const c = CHAU[o.c][4],
+      g = v.tang[i];
     Object.assign(o, {
       k,
       t,
-      xong: t + CAY[k][1] * (1 - (c.nhanh || 0)),
+      xong: t + CAY[k][1] * (1 - (c.nhanh || 0)) * (1 - bay(g, "nhanh")),
       n: (o.n || 0) + 1,
       w: 0,
-      b: c.bo || ngau(v) < 0.3 ? Math.floor(ngau(v) * D.BO.length) : -1,
+      b: c.bo || bay(g, "bo") || ngau(v) < 0.3 ? Math.floor(ngau(v) * D.BO.length) : -1,
     });
+    if (bay(g, "tu")) uot(g, o, t);
     return { k };
   }
+  const uot = (g, o, t) => {
+    o.w = 1;
+    o.xong = Math.max(t, o.xong - (o.xong - o.t) * (0.15 + (CHAU[o.c][4].tuoi || 0) + bay(g, "tuoi")));
+  };
   function tuoi(v, i, j, t, ho = false) {
     const o = v.tang[i]?.o[j];
     if (!o?.k || o.w || chin(o, t)) return null;
-    o.w = 1;
-    o.xong = Math.max(t, o.xong - (o.xong - o.t) * (0.15 + (CHAU[o.c][4].tuoi || 0)));
+    uot(v.tang[i], o, t);
     if (!ho) dem(v, "tuoi");
     return { ...thuong(v, 0, 1) };
   }
@@ -162,13 +184,23 @@
     const o = v.tang[i]?.o[j];
     if (!o || !chin(o, t)) return null;
     const c = CHAU[o.c][4],
+      g = v.tang[i],
       k = o.k;
     let n = 2;
     if (c.them && (c.them >= 1 || o.n % 3 === 0)) n++;
+    if (bay(g, "bon") && o.n % 4 === 0) n++;
     Object.assign(o, { k: null, w: 0, b: -1 });
     them(v, k, n);
     dem(v, "hai", n);
-    return { k, n, ...thuong(v, Math.ceil(CAY[k][2] * (c.vang || 0)), Math.max(1, Math.round(CAY[k][2] / 3))) };
+    return {
+      k,
+      n,
+      ...thuong(
+        v,
+        Math.ceil(CAY[k][2] * ((c.vang || 0) + bay(g, "vang"))),
+        Math.max(1, Math.round((CAY[k][2] / 3) * (1 + bay(g, "diem")))),
+      ),
+    };
   }
   // Chạm vào chậu: tự chọn việc hợp nhất. hat là hạt đang cầm.
   function cham(v, i, j, hat, t) {
@@ -206,7 +238,7 @@
       M = MON[k];
     if (!g || !M || M[6] !== g.m || g.h.length >= D.CHO || !du(v, M[1])) return null;
     for (const x in M[1]) them(v, x, -M[1][x]);
-    g.h.push({ k, xong: cuoiHang(g, t) + M[2] });
+    g.h.push({ k, xong: cuoiHang(g, t) + M[2] * (1 - bay(g, "xuong")) });
     return { k };
   }
   function lay(v, i, t) {
@@ -227,6 +259,31 @@
     if (!g || !co(MAY, m) || g.h.length) return null;
     g.m = m;
     return {};
+  }
+  function doiDo(v, i, j, k) {
+    const g = v.tang[i];
+    if (!g || !(j in g.d) || !co(D.DO, k)) return null;
+    g.d[j] = k;
+    return {};
+  }
+  // Quà ngẫu nhiên: hoặc vàng, hoặc vài quả của một loại cây.
+  function qua(v) {
+    if (ngau(v) < 0.4) return thuong(v, 25 + capCua(v.diem) * 6, 5);
+    const ds = Object.keys(CAY).filter((k) => CAY[k][1] <= 1000),
+      k = ds[Math.floor(ngau(v) * ds.length)],
+      n = 2 + Math.floor(ngau(v) * 3);
+    them(v, k, n);
+    return { k, n, ...thuong(v, 0, 5) };
+  }
+  function vuotThu(v, t) {
+    if (t < v.thuT) return null;
+    v.thuT = t + THU;
+    return qua(v);
+  }
+  function nhatQua(v, t) {
+    if (t < v.bayT) return null;
+    v.bayT = t + BAY;
+    return qua(v);
   }
   const themTang = (v) => {
     if (v.tang.length >= D.TANG) return null;
@@ -312,7 +369,7 @@
     t: Math.round(t),
     d: v.diem,
     ca: Object.values(v.canh),
-    g: v.tang.map((g) => [g.m, g.h.length, g.o.map((o) => (o.k ? [o.c, o.k, Math.round(o.t), Math.round(o.xong), o.w, o.b] : [o.c]))]),
+    g: v.tang.map((g) => [g.m, g.h.length, g.o.map((o) => (o.k ? [o.c, o.k, Math.round(o.t), Math.round(o.xong), o.w, o.b] : [o.c])), g.d]),
   });
   // Đồng hồ hai máy có thể lệch nhau nên dời mọi mốc về giờ của máy này.
   function moAnh(a, t) {
@@ -327,6 +384,7 @@
         tang: a.g.map((g) => ({
           m: g?.[0],
           h: [],
+          d: g?.[3],
           o: (Array.isArray(g?.[2]) ? g[2] : []).map((o) =>
             Array.isArray(o) ? { c: o[0], k: o[1], t: o[2] + l, xong: o[3] + l, w: o[4], b: o[5] } : {},
           ),
@@ -357,6 +415,9 @@
     lam,
     lay,
     doiMay,
+    doiDo,
+    vuotThu,
+    nhatQua,
     themTang,
     giao,
     boDon,

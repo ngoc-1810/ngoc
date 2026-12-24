@@ -1,6 +1,14 @@
 // Bá Vô: bắt đầu và kết thúc.
 
-const toiMoi = () => ({ ten: $("ten-toi").value.trim() || "Bạn", xe: hs.xe, son: hs.son, phu: hs.phu });
+const toiMoi = () => ({
+  ten: $("ten-toi").value.trim() || "Bạn",
+  xe: hs.xe,
+  son: hs.son,
+  phu: hs.phu,
+  dao: hs.dao,
+  do: hs.do,
+  vet: hs.vet,
+});
 function doMay(ds, so, che) {
   for (const phe of che === "trum" ? [0] : [0, 1])
     for (let i = ds.filter((d) => d.phe === phe).length; i < so; i++)
@@ -9,7 +17,10 @@ function doMay(ds, so, che) {
         ten: D.TEN_MAY[(i + phe * 5 + Math.floor(Math.random() * 3)) % 12],
         xe: ngau(XE),
         son: 0,
-        phu: [0, 3, 6].map((k) => PHU[(k + Math.floor(Math.random() * 3)) % 9]),
+        phu: [0, 4, 8].map((k) => PHU[k + Math.floor(Math.random() * 4)]),
+        dao: ngau(DAO),
+        do: ngau(Object.keys(D.DO)),
+        vet: ngau(Object.keys(D.VET)),
         chu: null,
       });
   return ds;

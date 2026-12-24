@@ -125,12 +125,12 @@ function veHud() {
   $("cho").hidden = !(chet && s.win === null);
   if (chet) $("cho").firstChild.textContent = `Sửa xe: ${Math.max(0, Math.ceil(minh.chet - s.t))}`;
   if (minh)
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       const m = Math.max(0, minh.cd[i] - s.t),
         e = $("n-" + (i + 1)).querySelector("em");
       if (e) {
         e.textContent = m > 0 ? Math.ceil(m) : "";
-        e.style.setProperty("--v", (m / D.XE[minh.xe].ky[i].cho) * 100 + "%");
+        e.style.setProperty("--v", (m / (BV.kyCua(minh, i)?.cho || 1)) * 100 + "%");
       }
     }
 }
@@ -139,9 +139,9 @@ function veNut() {
     $("nut").hidden = true;
     return;
   }
-  D.XE[minh.xe].ky.forEach((k, i) => {
+  [...D.XE[minh.xe].ky, D.DAO[minh.dao] || D.DAO.cuu].forEach((k, i) => {
     const b = $("n-" + (i + 1));
-    b.innerHTML = `${BT(HINH[k.kieu])}<em></em><kbd>${i + 1}</kbd>`;
+    b.innerHTML = `${BT(k.bt || HINH[k.kieu])}<em></em><kbd>${i + 1}</kbd>`;
     b.setAttribute("aria-label", k.ten);
   });
 }

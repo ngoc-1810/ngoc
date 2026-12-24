@@ -1,5 +1,5 @@
 // Bá Vô Chiến Xa: luật và máy. Tính thuần, chạy được trong Node. Một bước là hàm buoc(s, dt, lenh); lenh: Map(số hiệu xe → { x, y, n, xa, ban, ky }).
-// x, y: hướng chạy (-1..1). n: góc ngắm. xa: nhắm xa bao nhiêu phần của tầm (0..1). ban: đang giữ nút bắn. ky: bấm kỹ năng nào (0 là không, 1..3).
+// x, y: hướng chạy (-1..1). n: góc ngắm. xa: nhắm xa bao nhiêu phần của tầm (0..1). ban: đang giữ nút bắn. ky: bấm kỹ năng nào (0 là không, 1..3, 4 là đạo cụ).
 ((goc) => {
   const D = goc.BVD || require("./du-lieu/tat-ca.js"),
     { W, H } = D,
@@ -88,7 +88,7 @@
   };
   function themXe(s, d, i) {
     const X = D.XE[d.xe],
-      c = { hp: 0, cong: 0, toc: 0, nap: 0, hut: 0, cho: 0, tam: 0, hoi: 0, phan: 0 };
+      c = { hp: 0, cong: 0, toc: 0, nap: 0, hut: 0, cho: 0, tam: 0, hoi: 0, phan: 0, ben: 0, san: 0, cuuho: 0 };
     for (const p of d.phu || []) for (const k in D.PHU[p][3]) c[k] += D.PHU[p][3][k];
     const [x, y] = CHO(d.phe, i);
     return them(s, {
@@ -98,6 +98,9 @@
       xe: d.xe,
       son: d.son || 0,
       phu: d.phu || [],
+      dao: d.dao || "",
+      do: d.do || "khong",
+      vet: d.vet || "bui",
       chu: d.chu ?? null,
       x,
       y,
@@ -110,7 +113,7 @@
       tam: X.tam * (1 + c.tam),
       v: X.v,
       cs: c,
-      cd: [2, 2, 12],
+      cd: [2, 2, 12, 6],
       chet: 0,
       ai: {},
     });
@@ -155,11 +158,12 @@
       if (!m) s.sk.push(["khien", u.x, u.y]);
     }
     if (u.loai !== "nha" && u.loai !== "tru" && !u.trum) {
-      if (k.choang) u.tt.choang = Math.max(u.tt.choang || 0, s.t + k.choang);
-      if (k.cham) u.tt.cham = Math.max(u.tt.cham || 0, s.t + k.cham);
+      const b = 1 - (u.cs?.ben || 0);
+      if (k.choang) u.tt.choang = Math.max(u.tt.choang || 0, s.t + k.choang * b);
+      if (k.cham) u.tt.cham = Math.max(u.tt.cham || 0, s.t + k.cham * b);
     }
     if (k.doc && u.loai !== "nha") {
-      u.tt.doc = s.t + 3;
+      u.tt.doc = s.t + 3 * (1 - (u.cs?.ben || 0));
       u.docM = Math.max(u.tt.docCu > s.t ? u.docM : 0, k.doc);
       u.docTu = tu?.id;
     }
@@ -180,9 +184,12 @@
     u.kh = 0;
     u.tt = {};
     s.sk.push(["guc", u.x, u.y, u.id, tu?.id ?? null, u.r]);
-    if (tu && tu.loai === "xe") tu.ha++;
+    if (tu && tu.loai === "xe") {
+      tu.ha++;
+      if (tu.cs.san && song(tu) && u.loai !== "quai") tu.hp = Math.min(tu.max, tu.hp + tu.max * tu.cs.san);
+    }
     if (u.loai === "xe") {
-      u.chet = s.t + HA + Math.min(4, s.t / 60);
+      u.chet = s.t + (HA + Math.min(4, s.t / 60)) * (1 - u.cs.cuuho);
       if (s.che === "diem") s.diem[1 - u.phe]++;
       if (s.co)
         for (const c of s.co)
@@ -270,10 +277,11 @@
     while (d < xa && !chanXe(o(s, u.x + Math.cos(u.n) * (d + 0.4), u.y + Math.sin(u.n) * (d + 0.4)))) d += 0.2;
     return [u.x + Math.cos(u.n) * d, u.y + Math.sin(u.n) * d];
   };
+  const kyCua = (u, i) => (i === 3 ? D.DAO[u.dao] : D.XE[u.xe].ky[i]); // 0..2 là kỹ năng của xe, 3 là đạo cụ mang theo
   function dungKy(s, u, i, xa = 1) {
-    const K = D.XE[u.xe].ky[i],
+    const K = kyCua(u, i),
       hs = 1 + u.cs.cong;
-    if (u.cd[i] > s.t) return false;
+    if (!K || u.cd[i] > s.t) return false;
     u.cd[i] = s.t + K.cho / (1 + u.cs.cho);
     s.sk.push(["ky", u.x, u.y, u.id, i]);
     const c = (K.cong || 0) * hs,
@@ -328,7 +336,12 @@
           xe: u.xe,
         });
       }
-    else if (K.kieu === "min")
+    else if (K.kieu === "nhanh") u.nhanh = s.t + K.lau;
+    else if (K.kieu === "an") u.tt.an = s.t + K.lau;
+    else if (K.kieu === "giai") {
+      u.tt = { ...u.tt, choang: 0, cham: 0, doc: 0, moi: s.t + K.lau };
+      s.sk.push(["vong", u.x, u.y, 1.2]);
+    } else if (K.kieu === "min")
       s.min.push({ id: s.so++, tu: u.id, phe: u.phe, x: u.x, y: u.y, r: K.r, cong: c, cham: K.cham, no: s.t + 0.8, het: s.t + 30 });
     else if (K.kieu === "tru")
       for (let j = 0; j < (K.n || 1); j++) {
@@ -585,9 +598,9 @@
       if (!(s.co && s.co[1 - u.phe].ai === u.id) && !yeu && !(dich_ && dich_.kieu))
         huong = g + (d > muon + 0.7 ? 0.5 : d < muon - 0.7 ? Math.PI - 0.7 : Math.PI / 2) * a.ben;
       if (u.xe) {
-        const kn = [2, 0, 1].filter((i) => u.cd[i] <= s.t);
+        const kn = [2, 0, 1, 3].filter((i) => u.cd[i] <= s.t && kyCua(u, i));
         for (const i of kn) {
-          const K = D.XE[u.xe].ky[i];
+          const K = kyCua(u, i);
           if (ngau(s) > M.ky) continue;
           const hop =
             K.kieu === "song"
@@ -604,7 +617,11 @@
                       ? d < Math.min(K.tam, 9) * 0.9
                       : K.kieu === "vung"
                         ? d < K.xa
-                        : d < tam;
+                        : K.kieu === "an" || K.kieu === "nhanh"
+                          ? u.hp < u.max * 0.45
+                          : K.kieu === "giai"
+                            ? u.tt.cham > s.t || u.tt.doc > s.t
+                            : d < tam;
           if (hop) {
             l.ky = i + 1;
             l.xa = K.xa && K.kieu === "vung" ? kep(d / K.xa, 0, 1) : 1;
@@ -738,8 +755,9 @@
       const l = u.chu === null || u.chu === undefined ? nghi(s, u, dt) : lenh.get(u.id);
       if (l) {
         lai(s, u, l, dt);
+        if (l.ky >= 1 && l.ky <= 4 && u.xe && (!(u.tt.choang > s.t) || kyCua(u, l.ky - 1)?.kieu === "giai"))
+          dungKy(s, u, l.ky - 1, kep(Number(l.xa) || 0, 0, 1));
         if (!(u.tt.choang > s.t)) {
-          if (l.ky >= 1 && l.ky <= 3 && u.xe) dungKy(s, u, l.ky - 1, kep(Number(l.xa) || 0, 0, 1));
           if (l.ban && s.t >= u.nghi && !u.luot) banThuong(s, u);
         }
       }
@@ -1029,9 +1047,31 @@
     const so = (v, a, b) => (Number.isFinite(v) ? kep(v, a, b) : 0);
     let x = so(d.x, -1, 1),
       y = so(d.y, -1, 1);
-    return { x, y, n: so(d.n, -7, 7), xa: so(d.xa, 0, 1), ban: !!d.ban, ky: [1, 2, 3].includes(d.ky) ? d.ky : 0 };
+    return { x, y, n: so(d.n, -7, 7), xa: so(d.xa, 0, 1), ban: !!d.ban, ky: [1, 2, 3, 4].includes(d.ky) ? d.ky : 0 };
   };
-  const ra = { vanMoi, buoc, lai, chup, nhanChup, sachLenh, pheThay, thay, song, banDo, NHA, CHO, o, chanXe, batTu, thong, kc, quay, W, H };
+  const ra = {
+    vanMoi,
+    buoc,
+    lai,
+    chup,
+    nhanChup,
+    sachLenh,
+    pheThay,
+    thay,
+    song,
+    banDo,
+    NHA,
+    CHO,
+    o,
+    chanXe,
+    batTu,
+    thong,
+    kc,
+    quay,
+    kyCua,
+    W,
+    H,
+  };
   if (typeof module !== "undefined") module.exports = ra;
   else goc.BV = ra;
 })(globalThis);

@@ -4,13 +4,15 @@ const test = require("node:test"),
   BV = require("./luat.js");
 const XE = Object.keys(D.XE),
   PHU = Object.keys(D.PHU),
+  DAO = Object.keys(D.DAO),
   doi = (n, hat, chon = (p, i) => XE[(hat * 5 + p * 3 + i * 7) % XE.length]) =>
     [0, 1].flatMap((phe) =>
       Array.from({ length: n }, (_, i) => ({
         phe,
         ten: `${phe}${i}`,
         xe: chon(phe, i),
-        phu: [0, 1, 2].map((k) => PHU[(hat + i * 2 + k * 4 + phe) % 9]),
+        phu: [0, 1, 2].map((k) => PHU[(hat + i * 2 + k * 4 + phe) % PHU.length]),
+        dao: DAO[(hat + i + phe) % DAO.length],
       })),
     );
 const chay = (o, toi = 400) => {
@@ -95,5 +97,27 @@ test("ảnh chụp: khách dựng lại đúng ván, tin hỏng không làm sậ
   for (const x of [{}, { x: "a", n: NaN, ky: 9 }, { x: 1e9, y: null }]) {
     const l = BV.sachLenh(x);
     assert.ok(Math.abs(l.x) <= 1 && l.ky === 0 && Number.isFinite(l.n));
+  }
+});
+test("đạo cụ: món nào cũng dùng được và phải chờ hồi", () => {
+  for (const dao in D.DAO) {
+    const s = BV.vanMoi({
+        map: "lang",
+        che: "diem",
+        hat: 5,
+        ds: [
+          { phe: 0, ten: "a", xe: "trau", phu: [], dao, chu: 1 },
+          { phe: 1, ten: "b", xe: "trau", phu: [], chu: 2 },
+        ],
+      }),
+      [a, b] = s.u;
+    s.o.fill(".");
+    Object.assign(a, { x: 10, y: 10, n: 0, hp: 300 });
+    Object.assign(b, { x: 14, y: 10 });
+    a.tt.choang = dao === "coi" ? s.t + 3 : 0;
+    const dau = [a.hp, a.kh, a.nhanh, a.tt.an, a.tt.choang, b.hp, s.vung.length].join();
+    BV.buoc(s, 0.05, new Map([[a.id, { x: 0, y: 0, n: 0, xa: 0.5, ky: 4 }]]));
+    assert.notEqual([a.hp, a.kh, a.nhanh, a.tt.an, a.tt.choang, b.hp, s.vung.length].join(), dau, dao);
+    assert.ok(a.cd[3] > 2, dao);
   }
 });

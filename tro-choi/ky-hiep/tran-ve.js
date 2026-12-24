@@ -152,8 +152,8 @@ window.KHTran = (() => {
     return g;
   }
   // Y phục theo phái, viền áo theo màu bộ đồ đang mặc.
-  const mauAo = (d) => ({ a2: D.BO[d.ao.b].mau }),
-    anhNv = (n, ao = "lao", d = null) => NhanVat.anh(n, ao, d && mauAo(d)),
+  const mauAo = (d) => ({ a2: D.BO[d.ao.b].mau, ...(d.thoitrang.nh && { a: D.NHUOM[d.thoitrang.nh][1] }) }),
+    anhNv = (n, ao = "lao", d = null) => NhanVat.anh(n, d?.thoitrang.y || ao, d && mauAo(d)),
     anhU = (u) => (u.q ? `anh/${u.q}.webp` : u.tc ? `anh/pet-${u.tc}.webp` : anhNv(u.nv, u.p));
   // Mặc đồ cho một người: d là bộ trang bị (18 ô), p là phái. Gọi lại thì thay đồ mới.
   async function mac(m, p, d) {
@@ -165,7 +165,7 @@ window.KHTran = (() => {
     if (so !== m.lanMac) return;
     for (const x of m.doMac || []) x.removeFromParent();
     m.doMac = [];
-    m.mac(p, mauAo(d));
+    m.mac(d.thoitrang.y || p, mauAo(d));
     m.cam(loai);
     m.canh = null;
     const gan = (x, xuong, y = 0, z = 0) => {
@@ -228,13 +228,13 @@ window.KHTran = (() => {
       gan(g, "torso", 0.2, -0.16);
       m.canh = g;
     }
-    if (d.ao.p >= 2)
+    if (d.ao.p >= 2 && !d.thoitrang.y)
       for (const [x, ben] of [
         ["vaiT", 1],
         ["vaiP", -1],
       ])
         gan(giapVai(mauBo("ao"), d.ao.b, d.ao.p, ben), x, 0.012);
-    if (d.mu.p >= 3) {
+    if (d.mu.p >= 3 && !d.thoitrang.y) {
       const g = new T.Group(),
         kim = vl(d.mu.p >= 4 ? 0xf0b93a : 0xd5dbe2),
         v = new T.Mesh(HINH_VAI.mien, kim),

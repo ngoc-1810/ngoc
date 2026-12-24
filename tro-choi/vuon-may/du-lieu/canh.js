@@ -1,4 +1,4 @@
-// Khu Vườn: bọ, trang trí, khách, việc ngày, danh hiệu.
+// Khu Vườn: bọ, trang trí, đồ bày trên tầng, khách, việc ngày, danh hiệu.
 ((D) => {
   const BO = [
     ["Bọ rùa", "#e23b3b"],
@@ -17,6 +17,8 @@
         ["Mây chiều", "#ffe6c4", "#f5b184"],
         ["Mây tím", "#ece0ff", "#bfa3ec"],
         ["Mây ngọc", "#dcfff2", "#93dcc4"],
+        ["Mây vàng", "#fff6cf", "#f2d06b"],
+        ["Mây khói lam", "#dbe6f5", "#8fa8cc"],
       ],
     },
     troi: { ten: "Bầu trời", ds: [["Theo giờ thật"], ["Bình minh"], ["Trưa xanh"], ["Hoàng hôn"], ["Đêm sao"]] },
@@ -29,6 +31,8 @@
         ["Gà con", "#ffe46a", "#ff9a2e"],
         ["Rồng con", "#8fe0b0", "#ffcf4a"],
         ["Cáo lửa", "#ff9350", "#fff"],
+        ["Gấu trúc", "#ffffff", "#3a3440"],
+        ["Heo đất", "#ffb3c1", "#ff7f9a"],
       ],
     },
     ao: {
@@ -41,6 +45,19 @@
         ["Hồng", "#ff7fa8", "#fff"],
       ],
     },
+  };
+  // Đồ bày: mỗi tầng hai món, tác dụng cho cả tầng. [tên, tác dụng, { số liệu }]. Hình ở ve.js (DO_BAY).
+  const DO = {
+    den: ["Đèn đá", "Cây lớn nhanh hơn 8%", { nhanh: 0.08 }],
+    gieng: ["Giếng ước", "Hái được thêm 50% điểm", { diem: 0.5 }],
+    coi: ["Cối xay gió", "Xưởng làm nhanh hơn 20%", { xuong: 0.2 }],
+    chim: ["Nhà chim", "Bọ luôn ghé cả tầng", { bo: 1 }],
+    dai: ["Đài phun nước", "Cây gieo xuống tự được tưới", { tu: 1 }],
+    du: ["Xích đu hoa", "Vàng khi hái +15%", { vang: 0.15 }],
+    tuong: ["Tượng thỏ ngọc", "Bốn lần hái được thêm 1 quả", { bon: 1 }],
+    cong: ["Cổng hoa", "Vàng khi hái +10%, thêm 20% điểm", { vang: 0.1, diem: 0.2 }],
+    leu: ["Lều mây", "Xưởng nhanh hơn 10%, cây nhanh hơn 4%", { xuong: 0.1, nhanh: 0.04 }],
+    dan: ["Chuông gió", "Tưới bớt thêm 10% thời gian", { tuoi: 0.1 }],
   };
   const KHACH = ["Tiên Mận", "Chú Cuội", "Bà Mây", "Bé Tễu", "Cô Tấm", "Ông Bụt", "Anh Gió", "Chị Hằng", "Cậu Sấm", "Mợ Mưa"];
   const VIEC = {
@@ -64,5 +81,5 @@
     TANG = 9,
     O = 6,
     CHO = 4;
-  Object.assign(D, { BO, CANH, KHACH, VIEC, DANH, TANG, O, CHO });
+  Object.assign(D, { BO, CANH, DO, KHACH, VIEC, DANH, TANG, O, CHO });
 })((globalThis.VMD ??= {}));
