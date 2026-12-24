@@ -170,7 +170,7 @@ function nhanBan(tu, d) {
 function batPhong(doi = {}) {
   Object.assign(cp, doi);
   const ds = [
-    { ...toiMoi(), chu: phong.net.id, phe: pheToi },
+    { ...toiMoi(), kim: 1, chu: phong.net.id, phe: pheToi },
     ...[...phong.nguoi].map(([id, x]) => ({
       ten: x.ten,
       nv: D.NHAN_VAT.includes(x.nv) ? x.nv : D.NHAN_VAT[1],

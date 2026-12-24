@@ -1,20 +1,34 @@
-const test = require("node:test"), assert = require("node:assert"), { chuan, thuongTran } = require("./kho-do.js");
-test("thắng đầu ngày được thêm đúng một lần, bản lưu hỏng thì về 0", () => {
-  const h = chuan({ xu: "hỏng", co: 5 });
-  assert.equal(h.xu, 0);
-  assert.equal(thuongTran(h, false, 1, "a"), 30);
-  assert.equal(thuongTran(h, true, 1, "a"), 240);
-  assert.equal(thuongTran(h, true, 1, "a"), 90);
-  assert.equal(thuongTran(h, true, 1, "b"), 240);
-  assert.equal(h.xu, 600);
+const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), { chuan, thuongTran, diemDanh, muaKim, doiXu, vi, TIEM, KIM } = require("./kho-do.js");
+test("mỗi trò một ví; thắng đầu ngày được thêm một lần ở từng trò; bản lưu hỏng thì về 0", () => {
+  const h = chuan({ xu: "hỏng", co: 5, vi: [1], ngay: "2026-12-24" });
+  assert.equal(vi(h, "solo"), 0);
+  assert.deepEqual([[false, "a"], [true, "a"], [true, "a"], [true, "b"]].map(([t, n]) => thuongTran(h, t, 1, n, "solo")), [40, 320, 120, 320]);
+  assert.equal(thuongTran(h, true, 1, "a", "ba-vo"), 320);
+  assert.deepEqual([vi(h, "solo"), vi(h, "ba-vo"), vi(h, "dua-xe"), h.web], [800, 320, 0, 0]);
 });
-test("điểm danh: mỗi ngày một lần, liền ngày thì tăng, bỏ ngày thì về đầu; việc trong ngày chỉ nhận một lần", () => {
-  const { diemDanh, demTran, nhanViec } = require("./kho-do.js"), h = chuan({});
-  assert.deepEqual(["2026-12-30", "2026-12-31", "2026-12-31", "2027-01-01", "2027-01-03"].map((d) => diemDanh(h, d)), [60, 80, 0, 100, 60]);
-  const d = "2027-01-03";
-  assert.equal(nhanViec(h, "choi", d), 0);
-  for (const [thang, tro] of [[true, "solo"], [true, "solo"], [false, "ba-vo"]]) demTran(h, thang, tro, d);
-  assert.deepEqual(["het", "choi", "choi", "thang", "tro", "het", "het"].map((k) => nhanViec(h, k, d)), [0, 120, 0, 150, 150, 300, 0]);
-  assert.deepEqual(chuan(JSON.parse(JSON.stringify(h))), h);
-  assert.equal(nhanViec(h, "choi", "2027-01-04"), 0, "sang ngày mới đếm lại");
+test("ví chung hồi trước: trò nào cũng bắt đầu bằng số đó, sau đó tách riêng", () => {
+  const h = chuan({ xu: 500, ngay: "2026-12-24" });
+  thuongTran(h, false, 1, "a", "solo");
+  const sau = chuan(JSON.parse(JSON.stringify(h)));
+  assert.deepEqual([vi(sau, "solo"), vi(sau, "ba-vo")], [540, 500]);
+});
+test("điểm danh: mỗi ngày một lần, liền ngày thì tăng, bỏ ngày thì về đầu", () => {
+  const h = chuan({});
+  assert.deepEqual(["2026-12-30", "2026-12-31", "2026-12-31", "2027-01-01", "2027-01-03"].map((d) => diemDanh(h, d)), [20, 25, 0, 30, 20]);
+  assert.equal(h.web, 95);
+});
+test("tiệm: đủ xu web mới mua được, mỗi món một lần, chỉ hơn 4%, món nào cũng có thật trong trò", () => {
+  const h = chuan({ web: 350, xu: 9999 });
+  assert.deepEqual([["solo", "vs", "anh"], ["solo", "vs", "lan"], ["solo", "vs", "lan"], ["solo", "vs", "bịa"]].map((x) => muaKim(h, ...x)), [0, 300, 0, 0]);
+  assert.equal(h.web, 50);
+  assert.ok(h.co["solo/vs/lan"]);
+  assert.equal(KIM, 1.04);
+  assert.deepEqual([doiXu(h, "solo"), doiXu(h, "la"), doiXu(h, "solo"), doiXu(h, "solo"), h.web, vi(h, "solo") - 9999], [250, 0, 250, 0, 10, 500]);
+  const tuan = chuan({}); for (let i = 1; i <= 7; i++) diemDanh(tuan, "2027-01-0" + i);
+  assert.ok(TIEM.every((t) => t[3].every((m) => m[3] >= tuan.web)), "món rẻ nhất cũng cần một tuần điểm danh");
+  const NOI = { solo: "du-lieu/vo-si.js", "ba-vo": "du-lieu/chien-xa.js", "phao-may": "du-lieu/sung.js", "dua-xe": "xe.js", "loan-chien": "sim.js", "chien-si": "sim.js", "ky-hiep": "du-lieu/trang-bi.js", "linh-thu": "du-lieu/vat-giu.js" };
+  for (const [tro, , , ds] of TIEM) {
+    const chu = fs.readFileSync(`${__dirname}/${tro}/${NOI[tro]}`, "utf8");
+    for (const [, k, ten] of ds) { const i = chu.search(new RegExp(`\\b${k}: `)); assert.ok(i >= 0 && chu.slice(i, i + 120).includes(ten.replace("Bộ ", "")), `${tro} ${k} ${ten}`); }
+  }
 });

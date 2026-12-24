@@ -1,44 +1,62 @@
-// Kho đồ và ví xu dùng chung mọi trò. Chơi trận nào cũng được xu, trò nào cũng tiêu được. Đồ xịn phải mở bằng xu.
+// Kho đồ và ví tiền. Mỗi trò một ví và một tên tiền riêng (TIEN), kiếm ở trò nào tiêu ở trò đó. Xu web thì dùng chung mọi trò, chỉ có từ điểm danh ở trang chủ, đổi được ra xu của trò.
+// Xu web mua bản Ánh Kim (TIEM) của món có sẵn trong trò: hơn bản thường đúng 4% (KIM) để trận đấu vẫn cân. Chơi với người khác thì không tính.
 // Trò khai giá bằng KhoDo.khai(trò, { loại: { mã: giá } }); món không có giá là cho sẵn. Lần đầu mở, món đang dùng trong bản lưu cũ được giữ (giuCu).
 //   KhoDo.gan(nút, loại, mã, tên): món chưa có thì nút hiện giá, bấm vào là hỏi mua, mua xong tự bấm tiếp.
-//   KhoDo.tra(n): trừ xu, thiếu thì báo và trả về false. KhoDo.tran(thắng, hệ số): thưởng sau một trận.
-//   Điểm danh và việc trong ngày (diemDanh, VIEC): bảng ở trang chủ (giao-dien/hom-nay.js). Trò không gọi tran() thì gọi KhoDo.dem(thắng) để trận đó được tính.
+//   KhoDo.tra(n): trừ xu, thiếu thì báo và trả về false. KhoDo.tran(thắng, hệ số): thưởng sau một trận, trò không khai giá thì không có xu.
+//   KhoDo.kim(loại, mã): 1.04 nếu có bản Ánh Kim, không thì 1. Trò tự nhân vào chỉ số của người chơi, chơi mạng thì đừng nhân.
 (function (root) {
-  const KHOA = "ngoc.kho-do", THUA = 30, THANG = 90, THANG_DAU = 150; // thắng trận đầu mỗi ngày được thêm THANG_DAU
+  const KHOA = "ngoc.kho-do", THUA = 40, THANG = 120, THANG_DAU = 200; // thắng trận đầu mỗi ngày được thêm THANG_DAU
   const so = (n) => (Number.isFinite(n) && n > 0 ? Math.min(1e12, Math.floor(n)) : 0);
-  const chuan = (o) => ({ xu: so(o?.xu), co: o?.co && typeof o.co === "object" ? o.co : {}, cu: o?.cu && typeof o.cu === "object" ? o.cu : {}, ngay: String(o?.ngay || ""), hom: { ngay: String(o?.hom?.ngay || ""), tran: so(o?.hom?.tran), thang: so(o?.hom?.thang), tro: Array.isArray(o?.hom?.tro) ? o.hom.tro.map(String).slice(0, 30) : [], nhan: Array.isArray(o?.hom?.nhan) ? o.hom.nhan.map(String).slice(0, 9) : [] }, dd: { ngay: String(o?.dd?.ngay || ""), chuoi: so(o?.dd?.chuoi) } });
-  const thuongTran = (h, thang, he, ngay) => {
+  const TIEN = { solo: "sao", "ba-vo": "kim cương", "phao-may": "hồng ngọc", "dua-xe": "cúp", "loan-chien": "huân chương", "chien-si": "quân huy", "ky-hiep": "KNB", "linh-thu": "vàng" }; // riêng web gọi là xu
+  const bang = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
+  // xuCu: ví chung hồi trước. Trò nào chưa có ví riêng thì bắt đầu bằng số đó, để không ai mất xu đã kiếm.
+  const chuan = (o) => ({ vi: Object.fromEntries(Object.entries(bang(o?.vi)).map(([k, n]) => [k, so(n)])), xuCu: so(o?.xuCu ?? o?.xu), co: bang(o?.co), cu: bang(o?.cu), ngay: bang(o?.ngay), web: so(o?.web), kim: bang(o?.kim), dd: { ngay: String(o?.dd?.ngay || ""), chuoi: so(o?.dd?.chuoi) } });
+  const vi = (h, tro) => h.vi[tro] ?? h.xuCu;
+  const thuongTran = (h, thang, he, ngay, tro) => {
     let n = Math.round((thang ? THANG : THUA) * he);
-    if (thang && h.ngay !== ngay) { h.ngay = ngay; n += THANG_DAU; }
-    h.xu += n;
+    if (thang && h.ngay[tro] !== ngay) { h.ngay[tro] = ngay; n += THANG_DAU; }
+    h.vi[tro] = vi(h, tro) + n;
     return n;
   };
   // Bảy ngày liền thì thưởng tăng dần rồi quay lại từ đầu; bỏ một ngày là về ngày thứ nhất.
-  const DIEM_DANH = [60, 80, 100, 130, 160, 200, 400];
+  const DIEM_DANH = [20, 25, 30, 35, 40, 50, 100];
   const homQua = (ngay) => { const d = new Date(ngay + "T12:00:00"); d.setDate(d.getDate() - 1); return d.toLocaleDateString("sv"); };
   const ngayThu = (h, ngay) => (h.dd.ngay === ngay ? h.dd.chuoi : h.dd.ngay === homQua(ngay) ? h.dd.chuoi + 1 : 1); // hôm nay là ngày thứ mấy của chuỗi
-  const diemDanh = (h, ngay) => { if (h.dd.ngay === ngay) return 0; h.dd = { chuoi: ngayThu(h, ngay), ngay }; const n = DIEM_DANH[(h.dd.chuoi - 1) % 7]; h.xu += n; return n; };
-  const VIEC = {
-    choi: { ten: "Chơi 3 trận", can: 3, dem: (m) => m.tran, xu: 120 },
-    thang: { ten: "Thắng 2 trận", can: 2, dem: (m) => m.thang, xu: 150 },
-    tro: { ten: "Chơi 2 trò khác nhau", can: 2, dem: (m) => m.tro.length, xu: 150 },
-    het: { ten: "Xong cả ba việc", can: 3, dem: (m) => m.nhan.filter((k) => k !== "het").length, xu: 300 },
+  const diemDanh = (h, ngay) => { if (h.dd.ngay === ngay) return 0; h.dd = { chuoi: ngayThu(h, ngay), ngay }; const n = DIEM_DANH[(h.dd.chuoi - 1) % 7]; h.web += n; return n; };
+  // [trò, tên trò, điều được thêm, [[loại, mã, tên, giá xu web]]]. Mua ở đây thì có luôn món đó trong trò.
+  // Giá tính theo ngày điểm danh: tuần đầu được 300 xu web, nên món rẻ nhất cũng cần đủ một tuần.
+  const DOI_WEB = 20, DOI_XU = 250; // đổi xu web lấy xu của một trò
+  const KIM = 1.04, TIEM = [
+    ["solo", "Solo", "máu và sát thương", [["vs", "lan", "Lân Đỏ", 300], ["vs", "ong", "Đá Ong", 600], ["vs", "anh", "Ảnh Đăng", 1000]]],
+    ["ba-vo", "Bá Vô Chiến Xa", "máu và sức công", [["xe", "rua", "Rùa Mây", 300], ["xe", "nhong", "Kỳ Nhông", 600], ["xe", "sao", "Sao Chổi", 1000]]],
+    ["phao-may", "Pháo Mây", "sát thương", [["sung", "tenlua", "Tên Lửa", 300], ["sung", "phale", "Pha Lê Băng", 600], ["sung", "thienthach", "Sao Băng", 1000]]],
+    ["dua-xe", "Phố Việt", "lực máy", [["xe", "exciter", "Exciter 155", 300], ["xe", "r15", "YZF-R15", 600], ["xe", "v4", "Panigale V4", 1000]]],
+    ["loan-chien", "Loạn chiến", "giáp và sát thương", [["xe", "tank_nang", "Xe tăng hạng nặng", 300], ["xe", "tank_tg", "Xe thiết giáp", 600], ["xe", "plane_no", "Oanh tạc cơ", 1000]]],
+    ["chien-si", "Chiến sĩ", "tốc độ nạp đạn và độ chụm", [["sung", "ak", "AKM", 300], ["sung", "dmr", "SVD", 600], ["sung", "lmg", "PKM", 1000]]],
+    ["ky-hiep", "Bắc Nam Truyền Kỳ", "máu và công, khi cầm vũ khí của bộ", [["bo", "huyenvu", "Bộ Huyền Vũ", 300], ["bo", "phuonghoang", "Bộ Phượng Hoàng", 600], ["bo", "loithan", "Bộ Lôi Thần", 1000]]],
+    ["linh-thu", "Linh Thú Phiêu Lưu", "sức công cho con đang giữ", [["giu", "giay", "Giày Gió", 300], ["giu", "com", "Cơm Nắm", 600], ["giu", "nanh", "Nanh Hút", 1000]]],
+  ];
+  // Trả về giá đã trừ, 0 nếu thiếu xu, đã có hay không bán.
+  const muaKim = (h, tro, l, k) => {
+    const gia = TIEM.find((t) => t[0] === tro)?.[3].find((m) => m[0] === l && m[1] === k)?.[3], ma = `${tro}/${l}/${k}`;
+    if (!gia || h.kim[ma] || h.web < gia) return 0;
+    h.web -= gia; h.kim[ma] = h.co[ma] = 1;
+    return gia;
   };
-  const homNay = (h, ngay) => { if (h.hom.ngay !== ngay) h.hom = { ngay, tran: 0, thang: 0, tro: [], nhan: [] }; return h.hom; };
-  const demTran = (h, thang, tro, ngay) => { const m = homNay(h, ngay); m.tran++; if (thang) m.thang++; if (tro && !m.tro.includes(tro)) m.tro.push(tro); };
-  const nhanViec = (h, k, ngay) => { const m = homNay(h, ngay), v = VIEC[k]; if (m.nhan.includes(k) || v.dem(m) < v.can) return 0; m.nhan.push(k); h.xu += v.xu; return v.xu; };
-  if (typeof module !== "undefined") { module.exports = { chuan, thuongTran, diemDanh, ngayThu, demTran, nhanViec }; return; }
+  const doiXu = (h, tro) => { if (h.web < DOI_WEB || !TIEM.some((t) => t[0] === tro)) return 0; h.web -= DOI_WEB; h.vi[tro] = vi(h, tro) + DOI_XU; return DOI_XU; };
+  if (typeof module !== "undefined") { module.exports = { chuan, thuongTran, diemDanh, muaKim, doiXu, vi, TIEM, KIM }; return; }
   const nay = () => new Date().toLocaleDateString("sv");
   let nho = null, tro = "", gia = {};
   const noi = location.pathname.match(/tro-choi\/([\w-]+)/)?.[1] || "";
   const doc = () => { try { return chuan(JSON.parse(localStorage.getItem(KHOA)) || nho); } catch { return chuan(nho); } };
-  const ghi = (h) => { nho = h; try { localStorage.setItem(KHOA, JSON.stringify(h)); } catch { /* giữ tạm trong trang */ } for (const e of document.querySelectorAll(".vi-xu")) e.textContent = chu(h.xu); };
-  const chu = (n) => n.toLocaleString("vi") + " xu", ma = (l, k) => `${tro}/${l}/${k}`;
+  const ghi = (h) => { nho = h; try { localStorage.setItem(KHOA, JSON.stringify(h)); } catch { /* giữ tạm trong trang */ } for (const e of document.querySelectorAll(".vi-xu")) e.textContent = chu(vi(h, noi)); };
+  const chu = (n, t = noi) => n.toLocaleString("vi") + " " + (TIEN[t] || "xu"), ma = (l, k) => `${tro}/${l}/${k}`;
   const E = (the, lop, t) => { const e = document.createElement(the); if (lop) e.className = lop; if (t !== undefined) e.textContent = t; return e; };
   document.head.append(E("style", "", `
 .kd-khoa{position:relative}
 .kd-khoa>:not(.kd-gia){opacity:.5;filter:grayscale(.55)}
 .kd-gia{position:absolute;z-index:2;inset:4px 4px auto auto;display:inline-flex;align-items:center;gap:4px;width:auto;padding:2px 7px;border-radius:99px;background:#1d2a3f;color:#ffe08a;font:700 12px/1.4 "Be Vietnam Pro",system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+.kd-kim{position:absolute;z-index:2;inset:4px 4px auto auto;padding:2px 7px;border-radius:99px;background:linear-gradient(100deg,#ffe9a3,#ffc93c 45%,#fff3c9 55%,#f0a91f);color:#4a2c00;font:700 11px/1.4 "Be Vietnam Pro",system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 .kd-gia::before{content:"";width:8px;height:7px;border-radius:2px;background:#ffc93c;box-shadow:0 -4px 0 -2px #1d2a3f,0 -4px 0 -.5px #ffc93c}
 #kd-hop{margin:auto;width:min(340px,calc(100vw - 32px));padding:18px;border:0;border-radius:16px;background:#fff;color:#10233d;font:500 15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:center}
 #kd-hop::backdrop{background:rgb(4 14 28/.65)}
@@ -59,28 +77,36 @@
   const nhan = (l, k) => { const h = doc(); h.co[ma(l, k)] = 1; ghi(h); };
   const tra = (n) => {
     const h = doc();
-    if (h.xu < n) { bao(`Cần ${chu(n)}, bạn có ${chu(h.xu)}`); return false; }
-    h.xu -= n; ghi(h); return true;
+    if (vi(h, noi) < n) { bao(`Cần ${chu(n)}, bạn có ${chu(vi(h, noi))}`); return false; }
+    h.vi[noi] = vi(h, noi) - n; ghi(h); return true;
   };
   function mua(l, k, ten, xong) {
-    const n = gia[l][k], h = doc(), du = h.xu >= n, thoi = E("button", "", du ? "Để sau" : "Đã hiểu"), nut = E("button", "mua", "Mở khoá"), hang = E("div");
+    const n = gia[l][k], xu = vi(doc(), noi), du = xu >= n, thoi = E("button", "", du ? "Để sau" : "Đã hiểu"), nut = E("button", "mua", "Mở khoá"), hang = E("div");
     thoi.type = nut.type = "button"; hang.append(thoi, ...(du ? [nut] : []));
-    hop.replaceChildren(E("h2", "", ten), E("p", "", du ? `Giá ${chu(n)}. Bạn đang có ${chu(h.xu)}.` : `Giá ${chu(n)}, bạn mới có ${chu(h.xu)}. Thắng một trận được khoảng ${THANG} xu, trận thắng đầu trong ngày thêm ${THANG_DAU} xu. Trò nào cũng kiếm được.`), hang);
+    hop.replaceChildren(E("h2", "", ten), E("p", "", du ? `Giá ${chu(n)}. Bạn đang có ${chu(xu)}.` : `Giá ${chu(n)}, bạn mới có ${chu(xu)}. Thắng một trận được khoảng ${chu(THANG)}, trận thắng đầu trong ngày thêm ${chu(THANG_DAU)}.`), hang);
     thoi.onclick = () => hop.close();
     nut.onclick = () => { hop.close(); if (co(l, k) || tra(n)) { nhan(l, k); bao(`Đã mở ${ten}`); xong?.(); } };
     if (!hop.open) hop.showModal();
   }
   root.KhoDo = {
     co, tra, mua, bao, chu, gia: (l, k) => gia[l]?.[k] || 0,
-    get xu() { return doc().xu; },
-    datXu(n) { const h = doc(); h.xu = so(n); ghi(h); },
+    get xu() { return vi(doc(), noi); },
+    datXu(n) { const h = doc(); h.vi[noi] = so(n); ghi(h); },
+    get web() { return doc().web; },
+    datWeb(n) { const h = doc(); h.web = so(n); ghi(h); },
+    kim: (l, k) => (doc().kim[ma(l, k)] ? KIM : 1),
+    KIM, TIEM, coKim: (t, l, k) => !!doc().kim[`${t}/${l}/${k}`],
+    DOI_WEB, doiRa: (t) => chu(DOI_XU, t), viCua: (t) => chu(vi(doc(), t), t), get tien() { return TIEN[noi]; },
+    doiXu(t) { const h = doc(), n = doiXu(h, t); if (n) ghi(h); return n; },
+    muaKim(...x) { const h = doc(), n = muaKim(h, ...x); if (n) ghi(h); return n; },
     khai(t, g) { tro = t; gia = g; },
     giuCu(ds) { const h = doc(); if (h.cu[tro]) return; h.cu[tro] = 1; for (const [l, k] of ds) if (gia[l]?.[k]) h.co[ma(l, k)] = 1; ghi(h); },
     moHet() { const h = doc(); for (const l in gia) for (const k in gia[l]) h.co[ma(l, k)] = 1; ghi(h); },
     get coGia() { return !!tro; },
     gan(nut, l, k, ten) {
+      if (doc().kim[ma(l, k)]) { if (getComputedStyle(nut).position === "static") nut.style.position = "relative"; nut.append(E("span", "kd-kim", "Ánh Kim")); return nut; }
       if (co(l, k)) return nut;
-      const g = E("span", "kd-gia", chu(gia[l][k])), chan = (e) => {
+      const g = E("span", "kd-gia", gia[l][k].toLocaleString("vi")), chan = (e) => {
         if (co(l, k)) return;
         e.preventDefault(); e.stopImmediatePropagation();
         mua(l, k, ten, () => { nut.classList.remove("kd-khoa"); g.remove(); if (nut.isConnected) nut.click(); });
@@ -88,13 +114,11 @@
       nut.classList.add("kd-khoa"); nut.append(g); nut.addEventListener("click", chan, true);
       return nut;
     },
-    vi() { return E("b", "vi-xu", chu(doc().xu)); },
-    cong(n, t = "") { const h = doc(); h.xu += so(n); ghi(h); bao(`+${chu(so(n))}${t}`); },
-    dem(thang) { const h = doc(); demTran(h, thang, noi, nay()); ghi(h); },
-    DIEM_DANH, VIEC,
-    get hom() { const h = doc(), ngay = nay(), m = homNay(h, ngay); return { thu: ngayThu(h, ngay), xong: h.dd.ngay === ngay, viec: Object.entries(VIEC).map(([k, v]) => ({ k, ...v, co: Math.min(v.can, v.dem(m)), nhan: m.nhan.includes(k) })) }; },
-    diemDanh() { const h = doc(), n = diemDanh(h, nay()); if (n) { ghi(h); bao(`+${chu(n)}`); } },
-    nhanViec(k) { const h = doc(), n = nhanViec(h, k, nay()); if (n) { ghi(h); bao(`+${chu(n)}`); } },
-    tran(thang, he = 1) { const h = doc(), n = thuongTran(h, thang, he, nay()); demTran(h, thang, noi, nay()); ghi(h); bao(`+${chu(n)}`); return n; },
+    vi() { return E("b", "vi-xu", chu(vi(doc(), noi))); },
+    cong(n, t = "") { const h = doc(); h.vi[noi] = vi(h, noi) + so(n); ghi(h); bao(`+${chu(so(n))}${t}`); },
+    DIEM_DANH,
+    get hom() { const h = doc(), ngay = nay(); return { thu: ngayThu(h, ngay), xong: h.dd.ngay === ngay }; },
+    diemDanh() { const h = doc(), n = diemDanh(h, nay()); if (n) { ghi(h); bao(`+${chu(n, "")}`); } },
+    tran(thang, he = 1) { if (!tro) return 0; const h = doc(), n = thuongTran(h, thang, he, nay(), noi); ghi(h); bao(`+${chu(n)}`); return n; },
   };
 })(typeof window === "undefined" ? globalThis : window);

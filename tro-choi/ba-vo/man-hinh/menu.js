@@ -222,7 +222,10 @@ async function vaoChienDich(i) {
   dongBang();
   Nhac.mo();
   if (await NhapVai.thoai(`Màn ${i + 1}. ${m.ten}`, m.ke, { chon: ["Lên xe", "Để sau"] })) return moChienDich();
-  const ds = [{ ...toiMoi(), phe: 0, chu: 0 }, ...(m.dich || []).map((xe) => ({ ...doMay([], 1, "diem")[1], xe }))];
+  const ds = [
+    { ...toiMoi(), phe: 0, chu: 0, kim: KhoDo.kim("xe", hs.xe) },
+    ...(m.dich || []).map((xe) => ({ ...doMay([], 1, "diem")[1], xe })),
+  ];
   moVan({ map: m.map, che: m.che, muc: m.muc, hat: hatMoi(), ds: doMay(ds, m.ta, "trum"), cd: i });
 }
 const moCach = () =>

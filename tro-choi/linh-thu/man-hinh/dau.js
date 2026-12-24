@@ -7,6 +7,7 @@ async function danh(o) {
   $("nv-man").classList.add("toi");
   await new Promise((r) => setTimeout(r, 260));
   const a = o.a || G.doi;
+  for (const c of a) c.kim = o.mang || o.chung ? 1 : KhoDo.kim("giu", c.g);
   try {
     return await DAU.dau({ nen: V[G.vung].nen, ...o, a });
   } finally {
@@ -43,7 +44,6 @@ async function thuong(r, nguoi) {
     for (const d of r.dich) if (d.hp <= 0 || r.bat) LT.ren(c, d.l);
   });
   bao(`+${xp} kinh nghiệm`);
-  KhoDo.dem(true);
   KhoDo.cong(Math.round((nguoi ? 110 : r.bat ? 35 : 20) * (1 + Math.max(...G.doi.map((c) => c.c)) / 100)));
   for (const [c, l] of tien) await tienHoa(c, l);
 }

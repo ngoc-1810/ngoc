@@ -12,7 +12,7 @@ window.MIS = (() => {
   function menu({ ten, mang: m = mang, muc }) {
     if (!co) return;
     const K = window.KhoDo;
-    if (K) muc = [...muc, { ten: "Xu", so: () => K.xu, dat: K.datXu }, ...(K.coGia ? [{ ten: "Mở hết đồ của trò này", lam: () => { K.moHet(); return "Đã mở hết. Mở lại bảng chọn đồ để thấy."; } }] : [])];
+    if (K) muc = [...muc, ...(K.coGia ? [{ ten: K.tien[0].toUpperCase() + K.tien.slice(1), so: () => K.xu, dat: K.datXu }, { ten: "Xu web", so: () => K.web, dat: K.datWeb }, { ten: "Mở hết đồ của trò này", lam: () => { K.moHet(); return "Đã mở hết. Mở lại bảng chọn đồ để thấy."; } }] : [])];
     mang = m;
     const KHOA = "ngoc.mis." + ten, cu = (() => { try { return JSON.parse(nho(KHOA)) || {}; } catch { return {}; } })();
     for (const x of muc) if (x.k && Array.isArray(cu.bat) && cu.bat.includes(x.k)) dang.add(x.k);

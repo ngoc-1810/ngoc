@@ -10,7 +10,7 @@ themGame({
     "Chọn hạt ở thanh dưới, rồi vuốt ngang qua hàng chậu để gieo. Vuốt lần nữa để tưới, cây lớn nhanh hơn.",
     "Cây nhún nhảy là đã chín, vuốt qua để hái. Thấy bọ trên cây thì chạm để bắt.",
     "Bấm nhà xưởng ở đầu tầng để làm hàng: ép nước, dệt vải, nấu tinh dầu.",
-    "Khách đứng ở mặt đất, bong bóng màu xanh là đã đủ hàng để giao. Giao xong được xu và kinh nghiệm.",
+    "Khách đứng ở mặt đất, bong bóng màu xanh là đã đủ hàng để giao. Giao xong được vàng và kinh nghiệm.",
     "Bấm biển gỗ của tầng để đổi chậu, đổi xưởng, bày đồ. Chậu xịn thì cây lớn nhanh hơn hoặc cho nhiều hơn.",
     "Hai cây hợp nhau ở hai chậu liền kề thì hiện hoa nhỏ ở giữa. Đợi hoa sáng rồi hái để lấy hoa lai. Công thức ở Nhà kho, có nút gieo xen sẵn.",
     "Bạn nhỏ hiện dấu tim thì chạm để nhận quà. Hộp quà bay ngang trời cũng chạm được.",

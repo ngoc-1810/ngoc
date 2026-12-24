@@ -159,6 +159,7 @@
     cs(c, k) *
     bac(c.b[k]) *
     (k === "toc" ? (c.tt === "te" ? 0.5 : 1) * (c.g === "giay" ? 1.25 : 1) : 1) *
+    (k === "cong" ? c.kim || 1 : 1) * // bản Ánh Kim của vật đang giữ
     (k === "cong" && c.tt ? (c.dt === "ganli" ? 1.5 : c.tt === "bong" ? 0.7 : 1) : 1);
   const HUT = { hutnuoc: "nuoc", hutdien: "dien" },
     chan = (dich, he) => (dich.dt === "bay" ? "dat" : HUT[dich.dt]) === he; // đặc tính làm chiêu hệ này không ăn thua

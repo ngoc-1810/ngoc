@@ -66,7 +66,7 @@ async function giaoSu(a) {
       "Giáo sư Trầm",
       [
         "Khắc hệ là quan trọng nhất: Nước dập Lửa, Lửa đốt Cỏ, Cỏ hút Nước. Mở Sách để xem cả bảng.",
-        "Bạn gặp loài nào thì Viện của tôi giao được loài đó, chỉ xin chút xu nuôi lứa sau. Tự tay bắt vẫn là rẻ nhất!",
+        "Bạn gặp loài nào thì Viện của tôi giao được loài đó, chỉ xin chút vàng nuôi lứa sau. Tự tay bắt vẫn là rẻ nhất!",
       ],
       { anh: a },
     );

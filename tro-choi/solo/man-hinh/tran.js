@@ -58,8 +58,9 @@ function vaoTran(che, them = {}) {
   const san = them.san || luu.san,
     ba = che === "doi" && [...D.DS].sort(() => Math.random() - 0.5).slice(0, 3),
     dich = ba ? ba[0] : them.dich || luu.dich,
+    toi = (id) => ({ id, tro: luu.tro, do: luu.do, kim: che === "hai" ? 1 : KhoDo.kim("vs", id) }),
     st = LD.tao(
-      { id: luu.toi, tro: luu.tro, do: luu.do, doi: ba && [luu.toi2, luu.toi3].map((id) => ({ id, tro: luu.tro, do: luu.do })) },
+      { ...toi(luu.toi), doi: ba && [luu.toi2, luu.toi3].map(toi) },
       {
         doi: ba && ba.slice(1).map((id) => ({ id, tro: batKy(D.DS), do: [batKy(D.DSDO), batKy(D.DSDO)] })),
         id: dich,

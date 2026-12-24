@@ -68,7 +68,13 @@ function xemThu() {
 }
 function dauMay() {
   Nhac.mo();
-  moVan({ map: mapMoi(hs.map), che: hs.che, muc: hs.muc, hat: hatMoi(), ds: doMay([{ ...toiMoi(), phe: 0, chu: 0 }], hs.so, hs.che) });
+  moVan({
+    map: mapMoi(hs.map),
+    che: hs.che,
+    muc: hs.muc,
+    hat: hatMoi(),
+    ds: doMay([{ ...toiMoi(), phe: 0, chu: 0, kim: KhoDo.kim("xe", hs.xe) }], hs.so, hs.che),
+  });
 }
 function ketThuc() {
   const p = minh?.phe ?? 0,

@@ -215,7 +215,7 @@
   const ground = (x, z) => Math.max(S.height(x, z), 0);
 
   function spawn(type, team, x, z, opt = {}) {
-    const u = opt.tb ? window.ChienDich.doXe(U[type], opt.tb) : U[type], m = build(type, team, opt.son), passes = S.map().passes, face = team ? Math.PI / 2 : -Math.PI / 2;
+    const goc = opt.tb ? window.ChienDich.doXe(U[type], opt.tb) : U[type], kim = opt.kim || 1, dau = (w) => w && { ...w, dmg: w.dmg * kim }, u = kim > 1 ? { ...goc, hp: Math.round(goc.hp * kim), weapon: dau(goc.weapon), alt: dau(goc.alt) } : goc, m = build(type, team, opt.son), passes = S.map().passes, face = team ? Math.PI / 2 : -Math.PI / 2;
     const e = { id: opt.id ?? nextId++, type, u, team, // u: thông số riêng của xe này (đã tính trang bị)
       ai: opt.ai ?? true, owner: opt.owner ?? -1, sonMa: opt.son?.ma ?? 0, hp: u.hp, max: u.hp, yaw: face, pitch: 0, roll: 0,
       speed: u.speed, cd: Math.random(), cd2: 0, pos: V(x, 0, z), vel: V(), ...m, aimYaw: face, climb: 0, stuck: 0, detourT: 0, seeT: 0, see: false, smokeT: 0, dustT: 0, trackT: 0, jamT: 0, burnT: 0,
@@ -1619,7 +1619,7 @@
       }
       if (net && !net.host) xinXe();
       else {
-        me = spawn(pick, myTeam, ...spawnPoint(pick, myTeam), { ai: false, owner: myId(), son: window.HoSo?.son(), tb: CD.tb() });
+        me = spawn(pick, myTeam, ...spawnPoint(pick, myTeam), { ai: false, owner: myId(), son: window.HoSo?.son(), tb: CD.tb(), kim: net ? 1 : window.KhoDo.kim("xe", pick) });
         lookYaw = me.yaw; lookPitch = isAir(pick) ? 0 : -0.12;
         camera.position.copy(me.pos).add(V(30, 12, 0));
       }

@@ -416,7 +416,8 @@ function doiNonTaiCho(i){
   if(!DO.non.chon[i]||toi.s.v>=.32||toi.nga)return false;
   chonLua.do.non=i;
   const o=document.querySelector(`[name=non][value="${i}"]`);if(o)o.checked=true;
-  const cu=toi,mau=cu.xe.mau[chonLua.mau],mo=taoTay(rapXe(chonLua.xe,chonLua.do),mau);
+  const cu=toi,mau=cu.xe.mau[chonLua.mau],xeMoi=rapXe(chonLua.xe,chonLua.do);if(!globalThis.phongDua?.trongPhong())xeMoi.mo*=KhoDo.kim("xe",chonLua.xe);
+  const mo=taoTay(xeMoi,mau);
   boTay(cu);
   Object.assign(cu,{xe:mo.xe,mh:mo.mh,ngoai:mo.ngoai,nghiengG:mo.nghiengG,den:mo.den,gam:mo.gam,denRe:mo.denRe,roDen:mo.roDen,roTro:mo.roTro,vetTro:mo.vetTro});
   datXe(cu,0);luuXe();return true;

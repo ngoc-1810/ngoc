@@ -57,7 +57,7 @@ async function quanGia(a) {
     [
       "Chào mừng tới Thiên Phong Thành, nơi hiệp khách đất Bắc và cao thủ đất Nam ngồi chung một bàn.",
       "Bạn cầm một nhân vật và một thú cưng, bốn đồng đội trong tổ đội mặc đồ riêng và tự biết đánh. Đổi phái hay học chiêu của phái khác lúc nào cũng được.",
-      "Hạ quái được xu và có lúc rơi đá nâng đồ, trùm thì lúc nào cũng rơi. Có xu thì vào Trang bị cường hoá, mở bộ mới, thú cưng, ngọc, phù ma.",
+      "Hạ quái được KNB và có lúc rơi đá nâng đồ, trùm thì lúc nào cũng rơi. Có KNB thì vào Trang bị cường hoá, mở bộ mới, thú cưng, ngọc, phù ma.",
     ],
     { anh: a },
   );

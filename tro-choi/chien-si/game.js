@@ -558,6 +558,8 @@
     Object.assign(P, MOI(), { id: i, pos: thu ? V(S.BASE.x - 22, 0, S.BASE.z + 2 + i * 1.5) : V(S.START.x, 0, S.START.z + i * 1.5), yaw: thu ? yawOf(-1, 0) : yawOf(1, 0), weapon: primary, nem: "grenade", bi: null, baoVe: now + 2 });
     if (ra) { P.pos.copy(ra); P.yaw = yawOf(S.BASE.x - ra.x, S.BASE.z - ra.z); }
     for (const k of SUNG) W[k] = k === primary ? window.ChienDich.doSung(k, S.WEAPONS[k], CD.tb()) : S.WEAPONS[k]; // súng chính có phụ kiện
+    const kim = net ? 1 : window.KhoDo.kim("sung", primary);
+    if (kim > 1) W[primary] = { ...W[primary], reload: W[primary].reload / kim, spread: W[primary].spread.map((n) => n / kim) };
     P.ammo = {};
     for (const k of SUNG) P.ammo[k] = { mag: W[k].ammo, res: W[k].reserve, qui: 100 };
     P.counts = { grenade: W.grenade.count, khoi: W.khoi.count, c4: W.c4.count, bang: W.bang.count };

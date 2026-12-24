@@ -120,9 +120,9 @@
   }
   // tổng phần cộng thêm của hai món đang đeo
   const cong = (f, k) => f.do.reduce((a, m) => a + (D.DO[m][k] || 0), 0);
-  function nguoi({ id, tro, do: mon = [] }, phe) {
-    const f = { id, tro, phe, thang: 0, khi: 0, con: null, do: [...new Set(mon)].filter((m) => D.DO[m]).slice(0, 2) };
-    f.max = Math.round(D.VO_SI[id].mau * (1 + cong(f, "mau_")));
+  function nguoi({ id, tro, do: mon = [], kim = 1 }, phe) {
+    const f = { id, tro, phe, kim, thang: 0, khi: 0, con: null, do: [...new Set(mon)].filter((m) => D.DO[m]).slice(0, 2) };
+    f.max = Math.round(D.VO_SI[id].mau * (1 + cong(f, "mau_")) * kim);
     f.bua = cong(f, "bua");
     return f;
   }
@@ -220,6 +220,7 @@
     const goc =
         d.sat *
         D.VO_SI[cua.id].sat *
+        cua.kim *
         (cua.hien > 0 ? 1.22 : 1) *
         (nguon.phu ? 0.75 : 1) *
         (1 + cong(cua, "sat") + (nguon.thuong ? cong(cua, "thuong") : 0)),

@@ -4,6 +4,7 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Mỗi trò một ví và một loại tiền riêng. Trang chủ chỉ điểm danh theo ngày lấy xu web; Tiệm Ánh Kim bán 24 món hơn bản thường 4% cho tám trò, đổi xu web ra tiền trong trò. Bỏ ba việc trong ngày | commit có `muaKim` trong `kho-do.js` | `kho-do.test.cjs`; mở thử ở 390, 640, 1366 px và trong tám trò |
 | Trang chủ có bảng Hôm nay: điểm danh bảy ngày, ba việc trong ngày, thưởng xu dùng cho mọi trò | commit có `giao-dien/hom-nay.js` | `kho-do.test.cjs`; mở thử ở 390, 640, 1366 px |
 | Tài khoản đăng nhập được từ mọi máy, bản lưu tự đồng bộ | commit có `may-chu-tai-khoan/index.mjs` | `tai-khoan.test.cjs`; hai trình duyệt với `wrangler dev`: tạo, đăng nhập, đồng bộ, lệch bản, đăng xuất, xoá đều đúng |
 | Tài khoản riêng theo máy, ví xu chung, đồ phải mở bằng xu, cốt truyện dài hơn, bấm nhiều nút một lúc trên cảm ứng | commit có `tro-choi/da-cham.js` | `tai-khoan.test.cjs`, `kho-do.test.cjs`, `da-cham.test.cjs`; đo 12 trò: ngón thứ hai trước đây ăn 0 nút, nay ăn đủ |

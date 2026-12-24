@@ -167,7 +167,6 @@ const veBanDo = () =>
   });
 const thuong = (s, trum) => {
   cong(KH.xpTran(s));
-  KhoDo.dem(true);
   KhoDo.cong(Math.round((trum ? 120 : 35) * (1 + G.c / 100)));
   // Nhặt đồ: quái thường ba trận được một lần, trùm và phụ bản thì chắc chắn ba lần. Nâng món đang kém nhất trong ba món bất kỳ.
   for (let i = 0; i < (trum ? 3 : Math.random() < 0.35 ? 1 : 0); i++) nhatDo();
@@ -256,9 +255,9 @@ const loiKhuyen = () => {
   return thoai(
     "Quản Gia Trầm",
     sucDo() < 0.9
-      ? "Đồ của đội còn yếu lắm. Hạ quái dễ ở vùng trước để nhặt đá nâng đồ, rồi dùng xu cường hoá vũ khí và áo giáp trước nhé."
+      ? "Đồ của đội còn yếu lắm. Hạ quái dễ ở vùng trước để nhặt đá nâng đồ, rồi dùng KNB cường hoá vũ khí và áo giáp trước nhé."
       : G.c < 100
-        ? "Đồ đã tốt rồi, giờ luyện thêm vài cấp nữa. Có xu thì uống Đan Thăng Cấp trong Đội hình cho nhanh."
+        ? "Đồ đã tốt rồi, giờ luyện thêm vài cấp nữa. Có KNB thì uống Đan Thăng Cấp trong Đội hình cho nhanh."
         : "Thử đổi phái có hành khắc với địch, hoặc thêm một Y Sư giữ máu cho cả đội nhé.",
     { anh: anhNv("mini_male_a") },
   );
@@ -270,7 +269,7 @@ async function phuBan(i, muc, ruPhong) {
     theo_ = ruPhong ? await ru({ k: "ru", loai: "pb", i, muc }, `Rủ cả phòng vào ${p.ten}`) : [];
   if (!theo_) return;
   const cap = muc ? Math.max(p.cap, G.c) : G.c,
-    minh = doiTran([], cap),
+    minh = doiTran([], cap, G.do, !theo_.length),
     khachU = theo_.flatMap((x) => capDoi({ ...x.n, ten: x.ten }, cap, KH.congDo(x.d, [], G.tp), x.d.pet.b, x.id)),
     phe0 = [...minh.slice(0, 2), ...khachU, ...minh.slice(2, Math.max(2, 6 - theo_.length))],
     [a, ...dot] = KH.doPhuBan(i, muc, cap, Math.max(sucDo(), ...theo_.map((x) => KH.sucDo(x.d))), phe0.filter((u) => u.p).length);

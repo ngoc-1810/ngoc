@@ -161,6 +161,7 @@ const toiMoi = () => ({
   kn: hs.kn,
   dc: hs.dc,
   chu: "toi",
+  kim: KhoDo.kim("sung", hs.vk),
 });
 const chayDemo = () => {
   demo = true;

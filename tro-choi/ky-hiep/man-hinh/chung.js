@@ -92,6 +92,8 @@ const tenToi = () => ($("ten-toi").value.trim() || "Chủ trận").slice(0, 14),
     ...doi.slice(1).map((o) => ({ ...KH.taoNguoi(o, c, KH.congDo(KH.doBan(o, d), them, tp)), bo: o.bo })),
   ],
   macU = (u, d) => (u.bo ? KH.doBan(u, d) : d); // chỉ đồng đội mới có u.bo
-const doiTran = (them = [], c = G.c, d = G.do) => caDoi(G.doi, c, d, [...tamPhap(), ...them], G.tp, toiId()),
+const anhKim = (d, n = KhoDo.kim("bo", d.vukhi.b) - 1) => ({ mau: n, cong: n }); // bản Ánh Kim của bộ mà vũ khí đang thuộc về
+const doiTran = (them = [], c = G.c, d = G.do, kim = true) =>
+    caDoi(G.doi, c, d, [...tamPhap(), ...(kim ? [anhKim(d)] : []), ...them], G.tp, toiId()),
   tamPhap = () => G.bang.tp.map((k) => D.TAM_PHAP[k][3]);
 const lucChien = () => doiTran().reduce((t, u) => t + Math.round(u.max / 3 + u.cong * 4 + u.thu * 2 + u.chi * 8 + u.ne * 8), 0);

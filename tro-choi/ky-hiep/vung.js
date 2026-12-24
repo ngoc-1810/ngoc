@@ -39,7 +39,7 @@
           mo: "mini_female_c",
           ao: "tiem",
           ten: "Cô Chủ Tiệm Lan",
-          loi: ["Đồ tốt không ai cho không đâu. Hạ quái là có lúc nhặt được đá nâng đồ.", "Có xu thì vào Lò Rèn cường hoá. Trùm vùng lúc nào cũng rơi đồ."],
+          loi: ["Đồ tốt không ai cho không đâu. Hạ quái là có lúc nhặt được đá nâng đồ.", "Có KNB thì vào Lò Rèn cường hoá. Trùm vùng lúc nào cũng rơi đồ."],
         },
         {
           x: 10.6,

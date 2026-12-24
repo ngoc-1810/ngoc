@@ -192,6 +192,7 @@
       mac,
       may: d.may || (q ? "vua" : ""),
       chu: d.chu ?? null,
+      kim: d.kim || 1,
       x,
       y: y < 0 ? H : y,
       huong: d.phe ? -1 : 1,
@@ -617,7 +618,7 @@
     }
     const luot = (!pow && K.lien) || 1,
       toa = (!pow && K.toa) || 1,
-      he = (pow ? 1 : K.he || 1) * noi(o, "st") * (q ? q.st * s.nhe : 1) * (o.manh ? 1.5 : 1);
+      he = (pow ? 1 : K.he || 1) * noi(o, "st") * (o.kim || 1) * (q ? q.st * s.nhe : 1) * (o.manh ? 1.5 : 1);
     if (!bay) o.manh = 0;
     let t0 = 0;
     if (kn !== "thuong" && !pow) {
