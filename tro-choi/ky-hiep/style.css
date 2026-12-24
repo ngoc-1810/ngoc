@@ -594,6 +594,7 @@
 /* bảng */
 .diem {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* ô chọn dài không đẩy hàng tràn mép */
   gap: 6px;
   margin: 8px 0;
 }
