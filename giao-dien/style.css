@@ -45,7 +45,7 @@ svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-
 ::selection { background: var(--button); color: var(--on-button); }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 .wrap { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1.25rem; }
-h1, h2, .ten-lon { font-family: "Saira Condensed", "Arial Narrow", system-ui, sans-serif; font-weight: 700; line-height: 1.08; text-wrap: balance; }
+h1, h2, .ten-lon { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-weight: 800; line-height: 1.24; text-wrap: balance; }
 .sub { color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .button {
   display: inline-grid; place-items: center;
@@ -88,7 +88,7 @@ h1, h2, .ten-lon { font-family: "Saira Condensed", "Arial Narrow", system-ui, sa
 #day .button.light:hover { background: rgb(4 19 31 / .85); }
 header { display: flex; align-items: center; gap: .75rem; padding-block: 1rem; }
 header img { border-radius: var(--radius-md); box-shadow: 0 4px 14px rgb(0 25 60 / .24); }
-h1 { flex: 1; min-width: 0; font-size: 1.75rem; letter-spacing: .01em; }
+h1 { flex: 1; min-width: 0; font-size: 1.75rem; letter-spacing: -.035em; }
 .mo-dau { display: grid; gap: 1.5rem; padding-top: 1.5rem; }
 .ten-lon { max-width: 17ch; font-size: clamp(2.75rem, 10.5vw, 5rem); line-height: .98; letter-spacing: -.015em; text-shadow: 0 4px 24px rgb(0 25 60 / .18); }
 .search {
@@ -162,7 +162,7 @@ section { min-width: 0; scroll-margin-top: 4.5rem; }
 }
 .dau-muc > :not(svg):not(svg ~ *) { grid-column: 1 / -1; }
 .dau-muc .sub { font-size: .9375rem; }
-h2 { font-size: 2.125rem; letter-spacing: .005em; }
+h2 { font-size: 1.875rem; letter-spacing: -.03em; }
 .may { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .5rem; padding: 0; list-style: none; }
 .may li {
   padding: .15rem .55rem;
@@ -178,7 +178,7 @@ h2 { font-size: 2.125rem; letter-spacing: .005em; }
 .cover { position: relative; overflow: hidden; border-radius: var(--radius-md); background: var(--field); aspect-ratio: 3 / 2; }
 .cover img, .letter { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card .cover img { scale: 1.04; transition: scale .55s var(--ease); }
-.letter { display: grid; place-items: center; font: 700 2rem "Saira Condensed", system-ui, sans-serif; color: var(--muted); }
+.letter { display: grid; place-items: center; font: 700 2rem "Be Vietnam Pro", system-ui, sans-serif; color: var(--muted); }
 h3 { font-size: 1rem; font-weight: 700; line-height: 1.35; }
 .card { display: flex; flex-direction: column; padding-bottom: 1rem; border-radius: var(--radius-lg); }
 .card .cover { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
@@ -273,7 +273,7 @@ li::marker { color: var(--brand); font-weight: 700; }
   box-shadow: var(--shadow);
   overflow-wrap: anywhere;
 }
-.detail h2 { margin: 0; font-size: clamp(1.625rem, 4.5vw, 2.5rem); line-height: 1.12; }
+.detail h2 { margin: 0; font-size: clamp(1.625rem, 4.5vw, 2.5rem); line-height: 1.26; }
 .detail .sub { margin-top: -.5rem; font-size: .9375rem; }
 .detail .mo-ta-chi-tiet { font-size: 1rem; line-height: 1.65; color: var(--text); }
 .detail h3 { margin-top: .375rem; font-size: 1.1875rem; }
@@ -328,7 +328,7 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 .cau-noi { max-width: 60rem; font-size: clamp(1.5rem, 4.4vw, 3rem); font-weight: 600; line-height: 1.32; letter-spacing: -.015em; text-wrap: pretty; }
 .toi { display: grid; gap: .75rem; justify-items: start; align-content: start; }
 .toi img { object-fit: cover; border-radius: 1.375rem; margin-bottom: .5rem; border: 2px solid rgb(255 255 255 / .18); box-shadow: 0 14px 36px rgb(0 0 0 / .36); }
-.toi h2 { font-size: 3rem; line-height: 1; }
+.toi h2 { font-size: 2.6rem; line-height: 1.22; }
 .toi p { color: #bcd9ef; }
 .toi .actions { margin-top: .5rem; }
 .nut-mis { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1rem; margin-bottom: 2rem; }
@@ -336,7 +336,7 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 .nut-mis p { color: #bcd9ef; font-size: .9375rem; }
 .mang > h3 { margin-bottom: 1.125rem; color: #bcd9ef; font-size: 1rem; font-weight: 600; }
 .mang dl > div { display: grid; gap: .25rem; padding-block: 1.125rem; border-top: 1px solid rgb(188 217 239 / .2); transition: border-color .25s; }
-.mang dt { font: 700 1.625rem/1.2 "Saira Condensed", "Arial Narrow", system-ui, sans-serif; }
+.mang dt { font: 700 1.625rem/1.2 "Be Vietnam Pro", system-ui, sans-serif; }
 .mang dd { margin: 0; max-width: 38rem; color: #bcd9ef; }
 .mang .may { margin-top: .625rem; }
 .mang .may li { padding: .15rem .5625rem; background: rgb(124 199 247 / .12); border-color: rgb(124 199 247 / .38); color: #cfe9fb; font-size: .8125rem; }
@@ -356,7 +356,7 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
   main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem 2rem; padding-top: 2.25rem; }
   section { grid-column: 1 / -1; }
   section:is(.danh-sach, .meo) { grid-column: auto; }
-  h2 { font-size: 2.5rem; }
+  h2 { font-size: 2.125rem; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr)); gap: 1.25rem; }
   .chi-tiet-than { gap: 1.5rem; padding-block: 1.75rem 4.5rem; }
   .detail { padding: 1.75rem 2rem; }
@@ -421,7 +421,7 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
   #game .grid { gap:.65rem; }
   #game .game-xem { margin-inline:.5rem; }
   #game .game-nut { margin-inline:.5rem; }
-  #game .game-xem h3 { font-size:.96rem; line-height:1.3; }
+  #game .game-xem h3 { font-size:.96rem; line-height:1.45; }
   #game .vao-game { touch-action:manipulation; }
   #game .cho { opacity:1; translate:none; }
 }
@@ -437,7 +437,7 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 /* Ô mật khẩu ở trang chi tiết cert: bấm để chép */
 .mat-khau { display: flex; align-items: center; gap: .6rem; width: 100%; margin-top: .75rem; padding: .7rem 1rem;
   border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--card); cursor: pointer; text-align: left; }
-.mat-khau code { font-size: 1.05rem; font-weight: 700; letter-spacing: .3px; }
+.mat-khau code { font-size: 1.05rem; letter-spacing: -.015em; font-weight: 700; letter-spacing: .3px; }
 .mat-khau .sub { flex: none; }
 .mat-khau::after { content: "Chép"; margin-left: auto; font-size: .8rem; color: var(--brand); }
 .mat-khau.da-chep::after { content: "Đã chép"; }
@@ -591,15 +591,15 @@ header h1 { white-space: nowrap; }
 }
 #bia:has(.noi-bat) .song {display:none}
 .mo-dau:has(.noi-bat) {gap:1.35rem;grid-template-columns:minmax(0,1fr);align-content:center}
-.ten-lon:has(strong) {font:700 clamp(2.35rem,5vw,4.5rem)/1.1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.055em}
+.ten-lon:has(strong) {font:800 clamp(2.35rem,5vw,4.25rem)/1.2 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.04em}
 .ten-lon strong {color:#ffda56;font-weight:inherit}
-.ten-lon small,.ten-game small {display:block;font:700 .75rem/1.5 system-ui;letter-spacing:.12em;color:#a9e7ff;text-transform:uppercase;margin-bottom:.65rem}
+.ten-lon small,.ten-game small {display:block;font:700 .75rem/1.5 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.085em;color:#a9e7ff;text-transform:uppercase;margin-bottom:.65rem}
 #trung-bay.noi-bat {display:flex;position:relative;isolation:isolate;overflow:hidden;align-items:end;rotate:none;grid-area:auto;min-height:15rem;border-radius:1.5rem;background:#163664;border:1px solid #ffffff45;box-shadow:0 16px 40px #00133250}
 #trung-bay.noi-bat img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;animation:none;z-index:-2}
 .noi-bat::before {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#041127fa,transparent 85%);z-index:-1}
 .ten-game {padding:1.3rem;width:100%}
 .ten-game small {color:#fff;margin-bottom:.25rem}
-.ten-game a:first-of-type {display:block;color:white;font-size:clamp(1.35rem,2.2vw,2rem);font-weight:700;line-height:1.25;margin-bottom:1rem}
+.ten-game a:first-of-type {display:block;color:white;font-size:clamp(1.35rem,2.2vw,2rem);font-weight:800;letter-spacing:-.025em;line-height:1.32;margin-bottom:1rem}
 .ten-game a.vao-game {background:#ffda56;color:#102344;min-height:46px;padding-inline:1.4rem;border-radius:99px}
 .doi-game {position:absolute;right:1rem;bottom:1.3rem;display:flex;gap:.45rem}
 .doi-game button {width:46px;height:46px;background:#082451bf;color:white;font:2rem/1 system-ui;border:1px solid #ffffff80;border-radius:50%;cursor:pointer}
@@ -616,7 +616,7 @@ header h1 { white-space: nowrap; }
  .mo-dau:has(.noi-bat){padding-top:.75rem;gap:1rem}
  .ten-lon:has(strong) br {display:none}
  .ten-lon strong::before {content:" "}
- .ten-lon:has(strong){font-size:clamp(1.5rem,7vw,2.7rem);max-width:none}
+ .ten-lon:has(strong){font-size:clamp(1.25rem,6.4vw,2.7rem);max-width:none}
  .search input {font-size:16px}
 }
 @media(max-width:400px){
@@ -641,4 +641,22 @@ header h1 { white-space: nowrap; }
  header #tai-khoan{grid-area:2/1/3/3;justify-self:end;max-width:100%}
  header #nut-diem-danh{grid-area:2/3}
  .hn-ngay{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* Chữ giao diện và nội dung tiếng Việt */
+button, input, select, textarea { font-family: inherit; }
+.button, #menu a, .game-loc button { line-height: 1.4; letter-spacing: -.01em; }
+.detail .mo-ta-chi-tiet, .detail li, #hom-nay p { line-height: 1.75; }
+.hn-ngay b, #hop-tiem h2 b { font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  header.wrap h1 { font-size: clamp(1.125rem, 5vw, 1.5rem); }
+  header.wrap .button { font-size: .875rem; padding-inline: .75rem; }
+  .dau-muc h2, #hom-nay h2 { font-size: 1.55rem; }
+  #hop-tk input { font-size: 1rem; }
+  #cai { white-space: normal; padding-block: .5rem; }
+}
+@media (min-width: 641px) and (max-width: 780px) {
+  header.wrap .button { font-size: .875rem; padding-inline: .7rem; }
+  header.wrap h1 { font-size: 1.4rem; }
+  header.wrap #tai-khoan { max-width: 8rem; }
 }
