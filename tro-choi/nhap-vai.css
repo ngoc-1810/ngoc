@@ -133,6 +133,8 @@ button.o:hover { border-color: var(--nut1); }
 
 /* màn dọc: các thẻ xuống hàng riêng, không trốn sau nút đóng */
 @media (max-width: 560px) { #nv-bang header:has(nav button) { flex-wrap: wrap; row-gap: 4px; } #nv-bang header:has(nav button) nav { order: 3; flex: 1 0 100%; flex-wrap: wrap; } #nv-bang nav button { padding: 0 11px; } }
+/* chuột không vuốt ngang được: nhiều thẻ quá thì xuống dòng, đừng để khuất */
+@media (pointer: fine) { #nv-bang nav { flex-wrap: wrap; } }
 /* laptop: ngồi xa màn hình hơn nên nút và chữ to hơn */
 @media (min-width: 1100px) and (min-height: 640px) and (pointer: fine) { #hud > *, .goc-duoi, #noi-nut, #nv-thoai, #nv-bang > *, .k-tren, #k-nut, .d-the, .d-goc, .d-duoi { zoom: 1.2; } #nv-bang { width: min(1040px, calc(100vw - 20px)); } }
 /* Nút mời của phong.js lấy màu của sảnh, trò nhập vai không có sảnh nên đặt ở đây. */
