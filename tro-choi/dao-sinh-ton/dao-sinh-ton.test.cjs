@@ -163,7 +163,8 @@ test("Chơi cùng bạn: tin hỏng không làm văng lỗi, khách không đán
       new Proxy({ value: "", dataset: {} }, { get: (o, k) => (k in o ? o[k] : () => nut()), set: (o, k, v) => ((o[k] = v), true) }),
     kho = {},
     gui = [],
-    don = [];
+    don = [],
+    nghe = [];
   let noi;
   const con = (loai, x, z, them) => {
     const c = Object.assign(L.taoCon(loai, 1), { L: LOAI[loai], x, z, y: 0, goc: 0, v: 0, gamT: 0 }, them);
@@ -201,6 +202,9 @@ test("Chơi cùng bạn: tin hỏng không làm văng lỗi, khách không đán
     CHO_DUNG: [0, 0],
     DON_CHINH: () => ({ x: 1 }),
     trungDon: (p, q, k) => don.push([p.ma, q.id, k.x]),
+    TIENG: { goi: {}, doa: {} },
+    thuNghe: (c, k) => (nghe.push([c.ma, k]), { n: 1 }),
+    banKeu() {},
   };
   vm.createContext(b);
   vm.runInContext(readFileSync(__dirname + "/man-hinh/mang.js", "utf8") + ";globalThis.Mang = Mang", b);
@@ -222,7 +226,10 @@ test("Chơi cùng bạn: tin hỏng không làm văng lỗi, khách không đán
   tu(1, { t: "h", a: "p1", b: 7, i: 0, x: 1e9 });
   assert.equal(don.length, 1);
   assert.ok(don[0][1] === huou.id && don[0][2] <= LOAI.raptor.ky[0].x);
-  for (const t of ["hi", "p", "h", "d", "a", "k", "to", "la"])
+  for (const k of ["doa", "goi", "constructor"]) tu(1, { t: "g", m: "p2", k }); // kêu dồn thì chỉ nghe tiếng đầu, và luôn là của chính mình
+  assert.deepEqual(nghe, [["p1", "doa"]]);
+  assert.ok(gui.some((d) => d.t === "g" && d.to === 1 && d.r.n === 1) && gui.some((d) => d.t === "g" && d.to === 2 && !d.r));
+  for (const t of ["hi", "p", "h", "d", "a", "k", "to", "g", "la"])
     for (const v of [null, NaN, "x", {}, [], -1]) tu(1, { t, s: v, a: v, b: v, i: v, m: v, kg: v, den: v, l: v, ten: v });
   for (const v of [undefined, null, 5, "x"]) tu(1, v);
   noi.nhan({ t: "left", id: 2 });
@@ -262,6 +269,14 @@ test("Nhảy, ngã, gãy chân, lặn, chết đuối", () => {
 });
 
 const { DAO, MAU_DA, BAN_NANG } = require("./du-lieu/doi-song.js");
+
+test("Kêu doạ: con yếu hơn hẳn thì sợ, ngang sức thì không; đông bầy hoặc nó bị thương thì dễ sợ hơn", () => {
+  assert.equal(L.soDoa(1.5, 0, 1), true);
+  assert.equal(L.soDoa(1, 0, 1), false);
+  assert.equal(L.soDoa(1, 0, 0.5), true);
+  assert.equal(L.soDoa(1, 3, 1), true);
+  assert.equal(L.soDoa(0.4, 6, 0.1), false); // khoẻ gấp hai rưỡi thì đông mấy cũng không sợ
+});
 
 test("Lão làng: sống lâu ở mức Đầu đàn thì to khoẻ thêm, chỉ báo một lần; bản lưu cũ vẫn đọc được", () => {
   const c = L.taoCon("ho", 1),

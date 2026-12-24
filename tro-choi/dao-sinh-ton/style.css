@@ -364,6 +364,53 @@ button {
 #mui .tru {
   color: #7dffb0;
 }
+/* Bấm Kêu gọi thì hiện ba tiếng để chọn */
+#tieng {
+  position: fixed;
+  z-index: 6;
+  left: calc(var(--trai) + 142px);
+  bottom: calc(var(--duoi) + 78px);
+  display: flex;
+  gap: 6px;
+}
+#tieng[hidden] {
+  display: none;
+}
+#tieng button {
+  min-height: 44px;
+  padding: 0 9px;
+  border: 1px solid var(--ho-phach);
+  border-radius: 9px;
+  background: var(--nen);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#tieng kbd {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--chu);
+  color: #14231c;
+  font: 700 0.68rem/17px system-ui;
+  text-shadow: none;
+}
+#tieng:not([hidden]) + #bao {
+  visibility: hidden;
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #tieng {
+    left: calc(var(--trai) + 2px);
+    bottom: calc(var(--duoi) + 290px);
+  }
+}
+@media not (pointer: coarse) {
+  #tieng {
+    left: 50%;
+    translate: -50% 0;
+    bottom: calc(var(--duoi) + 84px);
+  }
+}
 #n-dem {
   min-height: 40px;
   padding: 0 12px;
