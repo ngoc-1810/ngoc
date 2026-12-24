@@ -11,7 +11,7 @@ const VIEC = {
   hoi: danhHoi,
   nghi: batNghi,
   nap: batNap,
-  keu: keuGoi,
+  keu: () => ($("tieng").hidden ? moTieng() : keuGoi("goi")),
   bay: () => (tg.toi.L.bay ? batBay() : batNhay()),
 };
 for (const [id, f] of Object.entries(VIEC)) {
@@ -44,7 +44,9 @@ addEventListener("keydown", (e) => {
   phim.add(e.code);
   if (e.repeat) return;
   if (e.code === "KeyC" && tg.toi.bay) return;
-  if (PHIM[e.code]) VIEC[PHIM[e.code]]();
+  const tieng = !$("tieng").hidden && Object.keys(TIENG)[["Digit1", "Digit2", "Digit3"].indexOf(e.code)];
+  if (tieng) keuGoi(tieng);
+  else if (PHIM[e.code]) VIEC[PHIM[e.code]]();
   else if (e.code === "Space" && tg.toi.L.bay && !tg.toi.bay) batBay();
   else if (e.code === "Space" && !tg.toi.L.bay) batNhay();
   else if (e.code === "KeyM") moBanDo();

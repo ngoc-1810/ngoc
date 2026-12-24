@@ -211,6 +211,8 @@
     return ds.slice(0, 3);
   };
   const doiSau = (con, rnd) => taoCon(con.loai, 0.15, con.dot.length ? [con.dot[Math.floor(rnd() * con.dot.length)]] : []); // con cái giữ một đột biến của bố mẹ
+  // Kêu doạ thì con kia có sợ không. tl: sức mình chia sức nó, bay: số con theo mình, mau: phần máu nó còn lại. Càng đông, nó càng yếu thì càng dễ sợ.
+  const soDoa = (tl, bay, mau) => tl * (1 + 0.15 * Math.min(4, bay)) * (1.35 - 0.6 * mau) >= 1;
   // ---------- Bản năng ----------
   // Con mới nở được dạy lần lượt uống, ăn, tìm chỗ trú; sau đó bốc ngẫu nhiên trong những việc hợp loài và hợp tuổi, không lặp lại việc vừa xong.
   const DAU_DOI = ["uong", "no", "tru"];
@@ -317,6 +319,7 @@
     daDay,
     anMon,
     uong,
+    soDoa,
     baDotBien,
     doiSau,
     docLuu,

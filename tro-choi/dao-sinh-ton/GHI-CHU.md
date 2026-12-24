@@ -7,7 +7,7 @@ Người dùng đặt làm 24/12/2026, theo kiểu The Isle: sống đời một
 | Việc | Tệp |
 |---|---|
 | Số liệu 22 loài, kỹ năng, 13 đột biến | `du-lieu/loai.js` (`kt`: cao hông, tới mũi, tới đuôi, nửa ngang, cao đỉnh, tính bằng mét, đo từ mô hình) |
-| Mức khó, màu da, bản năng | `du-lieu/doi-song.js` |
+| Mức khó, màu da, bản năng, ba tiếng kêu | `du-lieu/doi-song.js` |
 | Giá mở loài, màu da (hổ phách) | `gia.js` |
 | Lớn lên, đói khát, sát thương, đột biến, đời sau, bản lưu | `luat.js` |
 | Hình đảo: núi, sông, hồ, đầm lầy, tên vùng | `dia-hinh.js` |
@@ -40,6 +40,8 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 - Con cùng loài do máy điều khiển không đánh trúng nhau, trừ khi cố ý nhắm.
 - Việc mới làm được trong trò mà muốn thành bản năng: thêm vào `BAN_NANG` rồi gọi `banNang("mã")` đúng lúc làm xong. Gọi thừa không sao, chỉ việc đang giao mới tính.
 - Mức khó (`DAO`) và thú chúa chỉ có khi chơi một mình; `daoNay()` tự trả về Đảo hoang khi chơi chung.
+- Kêu gọi: `keuGoi(k)` chạy ở máy người kêu, `thuNghe` chạy ở máy nuôi thú (chủ phòng), `ketTieng` báo kết quả. Khách kêu thì đi qua tin `g`. Con nào sợ do `Luat.soDoa` quyết định.
+- Bảng `#tieng` đang mở thì phím 1, 2, 3 là chọn tiếng kêu, không phải kỹ năng.
 - Lão làng không phải giai đoạn thứ năm: là số `gia` 0..1 chạy sau khi `lon` tới 1. Đừng thêm vào `GIAI_DOAN`, nhiều chỗ đếm theo bốn giai đoạn.
 - Con nối dõi được lưu ngay lúc chết (`toiChet`), không đợi bấm nút.
 - Tin `p`, `b`, `n` có thêm bốn ô cuối (đột biến, tuổi già, màu da, bùn). Đừng thêm cờ vào `CO`: bản cũ kẹp số cờ ở 8191, số lớn hơn sẽ bật hết mọi cờ.
@@ -62,5 +64,6 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 | 24/12/2026: chơi cùng bạn | Hai trình duyệt với máy chủ phòng chạy tại chỗ: thấy nhau, cắn nhau, ăn xác, săn thú của chủ phòng, làm tổ, rời phòng; test giả mạo tin |
 | 24/12/2026: nhảy, ngã, gãy chân, lặn, chết đuối, dấu chân và vết máu, vùng di cư, giông sét | Test trong `dao-sinh-ton.test.cjs`; xem ảnh từng thứ; đảo tự chạy; hai trình duyệt cùng phòng |
 | 24/12/2026, nâng cấp đêm: bản năng, Lão làng, thú chúa, chỗ trú, tắm bùn, kêu gọi, nhìn đêm, 3 mức khó, 8 màu da, vết thương trên da, chim và đom đóm, thú săn theo bầy biết vòng hai bên, kỷ lục, tự chạy, tim đập khi bị săn; sửa mất con nối dõi khi tải lại trang lúc chết, nhãn mùi đè lên nút | Test luật; trình duyệt giả lập 640×360, 844×390, 390×844, 1366×768; 9 đời tự chạy tới 10 phút; hai trình duyệt cùng phòng; da ở mức Thấp và Cao |
+| 24/12/2026: kêu gọi thành ba tiếng (Gọi bầy, Doạ nạt, Báo nguy), khách trong phòng cũng gọi được bầy, bạn kêu thì biết hướng | Test luật và tin giả; trình duyệt 640×360, 844×390, 390×844, 1366×768; hai trình duyệt cùng phòng |
 
 Chưa thử: chơi chung từ 3 người trở lên, điện thoại thật, Safari, card đồ hoạ thật (tốc độ khung hình chưa biết).
