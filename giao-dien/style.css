@@ -626,3 +626,19 @@ header h1 { white-space: nowrap; }
  .doi-game {right:.65rem}
  .ten-game a.vao-game {padding-inline:1rem}
 }
+
+/* Điểm danh */
+.trang-dd :is(#bia,#trang,#day,#chi-tiet-trang,#thong-bao) {display:none}
+#nut-diem-danh {white-space:nowrap;background:#ffda56;color:#102344}
+#hom-nay:not([hidden]) {max-width:48rem;width:calc(100% - 2rem);margin:clamp(1rem,7vh,5rem) auto;background:var(--raised);border-radius:1.5rem;box-shadow:0 12px 36px #08245116;padding:clamp(1rem,4vw,2rem);gap:1rem}
+#hom-nay h2 {flex-wrap:wrap;font-size:2rem}
+#hom-nay .button,.hn-ve {justify-self:start}
+.hn-ve {color:var(--brand);font-weight:600;padding-block:.5rem}
+.hn-ngay :is(button,div) {min-height:5rem;font-size:.85rem}
+@media(max-width:640px){
+ header.wrap:has(#nut-diem-danh){display:grid;grid-template-columns:auto 1fr auto;gap:.5rem}
+ header #lien-he{grid-area:1/3}
+ header #tai-khoan{grid-area:2/1/3/3;justify-self:end;max-width:100%}
+ header #nut-diem-danh{grid-area:2/3}
+ .hn-ngay{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
