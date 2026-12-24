@@ -252,12 +252,13 @@ window.ChienSiHinh = (T, D, kho, gltf) => {
     const s = vuKhi ? sung(sungTen, son) : null; if (s) { s.matrixAutoUpdate = false; s.castShadow = bong; g.add(s); }
     if (muDo) { const k = new T.Mesh(new T.SphereGeometry(0.168, 24, 12, 0, 6.2832, 0, 1.45), new T.MeshStandardMaterial({ color: muDo === true ? 0xa81818 : muDo, roughness: muDo === true ? 0.9 : 0.5 })); k.scale.set(1, 0.72, 1.15); g.add(k); g.userData.mu = k; }
     const W = [1, 0, 0], P0 = V(), R0 = new T.Quaternion(), S0 = V(), P1 = V(), R1 = new T.Quaternion(), inv = new T.Matrix4(), Ms = new T.Matrix4(), chan = [V(), V()];
-    let ngam = 0, nam = 0, ngoi = 0, chet = 0, khap = 0, nhip = 0; // khap: đi khập khiễng vì què chân mx.setTime(Math.random() * 1.9);
+    let ngam = 0, nam = 0, ngoi = 0, chet = 0, khap = 0, nhip = 0; // khap: đi khập khiễng vì què chân
+    mx.setTime(Math.random() * 1.9); // mỗi người lệch nhịp nhau
     act[0].setEffectiveWeight(1);
     return {
       g, ngaTruoc: Math.random() < 0.5,
       dang(dt, o, d2 = 0) {
-        const gon = !muc.gan || d2 > 22 * 22; for (const k of gan) k.visible = !gon; for (const k of xa) k.visible = gon;
+        const gon = !kho.muc.gan || d2 > 22 * 22; for (const k of gan) k.visible = !gon; for (const k of xa) k.visible = gon;
         const k = Math.min(1, dt * 8), dich = [o.toc < 0.2 ? 1 : 0, o.toc >= 0.2 && o.toc < 2.6 ? 1 : 0, o.toc >= 2.6 ? 1 : 0];
         if (!o.chet) W.forEach((w, i) => { W[i] += (dich[i] - w) * k; act[i].setEffectiveWeight(W[i]); act[i].timeScale = i === 1 ? Math.max(0.6, o.toc / 1.5) : i === 2 ? Math.max(0.6, o.toc / 4) : 1; });
         ngam += ((o.ngam ? 1 : 0) - ngam) * k; nam += ((o.the === "nam" ? 1 : 0) - nam) * k; ngoi += ((o.the === "ngoi" ? 1 : o.que ? 0.3 : 0) - ngoi) * k; khap += ((o.que ? 1 : 0) - khap) * k; nhip += dt * (o.toc > 0.2 ? 5.5 : 0); chet = Math.min(1, chet + (o.chet ? dt * 2.5 : -dt * 5)); chet = Math.max(0, chet);

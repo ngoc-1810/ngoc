@@ -1,7 +1,7 @@
 // Chơi cùng bạn, tối đa 8 người trên một đảo. Chủ phòng nuôi mọi con thú máy; ai chơi con nào thì máy người đó tính con ấy.
 // Con do máy khác tính là "bóng": có c.xa (số hiệu người giữ, 0 là chủ phòng) và c.ma. Bóng chỉ đi theo tin nhận được.
 // Đòn trúng bóng thì gửi sang máy giữ nó, bên đó mới trừ máu (trungDon trong con-vat.js).
-// Tin: hi, ok (chào), p (con của khách), b (mọi người chơi), n (thú gần một khách), d (ra đòn), h (trúng đòn), k (hạ được), a (ăn xác), to (làm tổ).
+// Tin: hi, ok (chào), p (con của khách), b (mọi người chơi), n (thú gần một khách), d (ra đòn), h (trúng đòn), k (hạ được), a (ăn xác), to (làm tổ), g (kêu gọi).
 const Mang = (() => {
   const G = "dst",
     CO = { an: 1, nghi: 2, ngoi: 4, boi: 8, bay: 16, chet: 32, gam: 64, nhay: 128, non: 256, trai: 512, gay: 1024, lan: 2048, mau: 4096 };
@@ -14,7 +14,8 @@ const Mang = (() => {
     ten = new Map(), // số hiệu -> tên, gồm cả mình
     nhan = new Map(), // số hiệu -> nhãn tên trên đầu
     anDo = new Map(), // mã xác -> số kg đã ăn chưa báo
-    toRoi = new Map(); // khách đã xin tổ lúc nào
+    toRoi = new Map(), // khách đã xin tổ lúc nào
+    keuRoi = new Map(); // khách đã kêu lúc nào
   const so = (v, a, b, m = 0) => (Number.isFinite(v) ? kep(v, a, b) : m),
     tron2 = (v) => Math.round(v * 100) / 100,
     tenToi = () => ($("ten-toi").value.trim() || "Bạn").slice(0, 14),
@@ -177,6 +178,11 @@ const Mang = (() => {
     } else if (m.t === "a") {
       const c = timMa(m.b);
       if (c?.chet && c.xa === undefined) c.thit = Math.max(0, c.thit - so(m.kg, 0, 200));
+    } else if (m.t === "g" && Object.hasOwn(TIENG, m.k ?? "")) {
+      const c = laToi(m.m) ? tg.toi : bong.get(m.m);
+      if (!c || c.chet) return;
+      if (c !== tg.toi) banKeu(c, ten.get(c.xa) || "Bạn", m.k);
+      else if (m.r && typeof m.r === "object") ketTieng(c, m.k, { ...m.r, n: so(m.r.n, 0, 99) | 0 });
     }
   }
   function nhanKhach(tu, m) {
@@ -200,6 +206,14 @@ const Mang = (() => {
         for (const b of tg.con.filter((b) => b.theo === c && b.may?.riengTu)) boCon(b);
         thaConCai(2, c);
       }
+    } else if (m.t === "g") {
+      const c = bong.get("p" + tu);
+      if (!c || c.chet || !Object.hasOwn(TIENG, m.k ?? "") || performance.now() - (keuRoi.get(tu) ?? -1e9) < 5000) return;
+      keuRoi.set(tu, performance.now());
+      const d = { t: "g", m: "p" + tu, k: m.k };
+      phat({ ...d, r: thuNghe(c, m.k) }, tu);
+      for (const id of ten.keys()) if (id !== tu && id !== net.id) phat(d, id);
+      chung(d);
     } else if (["h", "k", "a"].includes(m.t) && Number.isInteger(m.den) && m.den !== 0) {
       if (ten.has(m.den) && (m.t !== "h" || m.a === "p" + tu)) phat(m, m.den);
     } else {
@@ -249,7 +263,7 @@ const Mang = (() => {
     } else if (m.t === "n" && Array.isArray(m.ds)) {
       const co = new Set();
       for (const s of m.ds) if (Number.isInteger(s?.[0]) && mo(s, 0)) co.add(s[0]);
-      for (const [ma, c] of bong) if (typeof ma === "number" && !co.has(ma)) bo(ma);
+      for (const ma of bong.keys()) if (typeof ma === "number" && !co.has(ma)) bo(ma);
     } else chung(m);
   }
   function roi(id) {
@@ -310,7 +324,7 @@ const Mang = (() => {
     net = null;
     for (const ma of [...bong.keys()]) bo(ma);
     for (const e of nhan.values()) e.remove();
-    for (const m of [ten, nhan, anDo, toRoi]) m.clear();
+    for (const m of [ten, nhan, anDo, toRoi, keuRoi]) m.clear();
     kim();
     if (khach) {
       thaHet();
@@ -425,6 +439,7 @@ const Mang = (() => {
     don(c, i) {
       if (net?.ok && c.xa === undefined && ten.size > 1 && (c === tg.toi || net.host)) phat({ t: "d", m: maCua(c), i });
     },
+    keu: (k) => net?.ok && phat(net.host ? { t: "g", m: "p" + net.id, k } : { t: "g", k }),
     ha: (ai, c) => typeof ai.ma === "string" && toiMay(ai.xa, { t: "k", l: c.loai }),
     an: (c, kg) => c.xa !== undefined && anDo.set(c.ma, (anDo.get(c.ma) || 0) + kg),
     lamTo: () => setTimeout(() => net?.ok && phat({ t: "to" }), 1500), // chờ chủ phòng nhận được con mới đã

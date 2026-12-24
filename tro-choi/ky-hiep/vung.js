@@ -39,7 +39,10 @@
           mo: "mini_female_c",
           ao: "tiem",
           ten: "Cô Chủ Tiệm Lan",
-          loi: ["Đồ tốt không ai cho không đâu. Hạ quái là có lúc nhặt được đá nâng đồ.", "Có KNB thì vào Lò Rèn cường hoá. Trùm vùng lúc nào cũng rơi đồ."],
+          loi: [
+            "Đồ tốt không ai cho không đâu. Hạ quái là có lúc nhặt được đá nâng đồ.",
+            "Có KNB thì vào Lò Rèn cường hoá. Trùm vùng lúc nào cũng rơi đồ.",
+          ],
         },
         {
           x: 10.6,
@@ -88,7 +91,7 @@
       ],
       quai: { nhot: 3, nhothong: 3, nam: 2, ongbay: 1 },
       trum: { q: "vuanhot", x: 13, z: 8 },
-      nha: [{ x: 18, z: 19, r: 5, s: 3, kieu: "dinh", mai: 0xd9573f, ten: "Trại Hồi Sức", kieu: "dinh", noi: "hoi" }],
+      nha: [{ x: 18, z: 19, r: 5, s: 3, kieu: "dinh", mai: 0xd9573f, ten: "Trại Hồi Sức", noi: "hoi" }],
       npc: [
         {
           x: 31.5,

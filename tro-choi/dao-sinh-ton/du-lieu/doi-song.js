@@ -49,8 +49,15 @@ const BAN_NANG = {
   rinh: { ten: "Rình rồi đánh trúng một con", can: 1, tien: 35, hop: san },
   thoat: { ten: "Thoát khỏi một con thú dữ đang đuổi", can: 1, tien: 45, hop: (L, c) => c.lon < 0.6 || L.an === "co" },
   dan: { ten: "Kêu gọi 2 con cùng loài đi theo", can: 2, tien: 40, hop: (L, c, boi) => L.dan > 2 && !boi.mang },
+  doa: { ten: "Doạ cho một con thú bỏ chạy", can: 1, tien: 40, hop: (L, c) => L.nang > 20 && c.lon > 0.25 },
   dem: { ten: "Sống qua một đêm", can: 1, tien: 60, hop: (L, c, boi) => boi.dem },
   to: { ten: "Làm tổ", can: 1, tien: 60, hop: (L, c) => c.lon >= 1 && !c.to },
   chua: { ten: "Hạ một thú chúa", can: 1, tien: 120, hop: (L, c, boi) => c.lon >= 1 && !boi.mang && L.nang > 20 },
 };
-if (typeof module !== "undefined") module.exports = { DAO, MAU_DA, BAN_NANG };
+// Ba tiếng kêu, bấm Kêu gọi rồi chọn. xa: vang xa bao nhiêu mét.
+const TIENG = {
+  goi: { ten: "Gọi bầy", ban: "đang gọi bầy", xa: 110 },
+  doa: { ten: "Doạ nạt", ban: "đang doạ nạt", xa: 45 },
+  nguy: { ten: "Báo nguy", ban: "báo có thú dữ", xa: 80 },
+};
+if (typeof module !== "undefined") module.exports = { DAO, MAU_DA, BAN_NANG, TIENG };

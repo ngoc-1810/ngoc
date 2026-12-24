@@ -34,7 +34,6 @@ function moVan(ch, { d = false, k = false } = {}) {
   ve.xoa();
   tich = [];
   het = 0;
-  daBao = null;
   lenhKhach.clear();
   daXem.clear();
   timMinh();

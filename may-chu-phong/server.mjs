@@ -170,7 +170,7 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
       if(binary)return ws.close(1003,'text only');
       const at=Date.now();if(!rate(p,at))return;
       let m;try{m=JSON.parse(data.toString());}catch{return error(p,'json','Tin không đúng định dạng.');}
-      handle(p,m,at);
+      try{handle(p,m,at);}catch(err){console.error('message',err);ws.close();} // tin của người lạ không được làm sập máy chủ
     });
     ws.on('close',()=>{mat(p);peers.delete(id);});
     send(p,{type:'welcome',id});

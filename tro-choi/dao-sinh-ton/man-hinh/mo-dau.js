@@ -81,10 +81,11 @@
         ...TapChoi.doc(9),
       },
       {
-        cham: "Bấm Kêu gọi để con cùng loài gần đó đi theo bạn, cùng săn và cùng đánh.",
-        chuot: "Bấm V để kêu gọi con cùng loài gần đó đi theo bạn, cùng săn và cùng đánh.",
-        chi: () => $("keu"),
-        ...TapChoi.doc(7),
+        cham: "Bấm Kêu gọi rồi chọn tiếng: Gọi bầy để con cùng loài đi theo, Doạ nạt để đuổi, Báo nguy để cả đàn chạy.",
+        chuot: "Bấm V rồi 1 để gọi con cùng loài đi theo, 2 để doạ nạt, 3 để báo nguy cho cả đàn chạy.",
+        moc: () => keuT,
+        xong: (m) => keuT > m,
+        chi: () => ($("tieng").hidden ? $("keu") : $("tieng").firstChild),
       },
     ],
   });

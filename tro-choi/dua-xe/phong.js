@@ -258,7 +258,6 @@
     tinhGio:()=>dangDua?Math.max(0,(Date.now()-vaoLuc)/1000):null,
     choDua:()=>dangDua?Math.max(0,(vaoLuc-Date.now())/1000):null,
     ban,
-    khoaGio:()=>daBaoDich?gioDong:null,
     mo:()=>{if(!dialog.open)dialog.showModal();},
     roi:thoat,
     cap:khungPhong

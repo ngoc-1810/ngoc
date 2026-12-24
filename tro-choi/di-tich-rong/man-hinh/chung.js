@@ -12,7 +12,6 @@ const { $, an, bao, dongBang } = NhapVai,
   KHOA = "ngoc.di-tich-rong.1",
   gio = () => Date.now() / 1000,
   ngay = () => NhapVai.homNay(),
-  co = Object.hasOwn,
   soDep = (n) =>
     n >= 1e9 ? +(n / 1e9).toFixed(2) + " tỉ" : n >= 1e6 ? +(n / 1e6).toFixed(2) + " triệu" : Math.floor(n).toLocaleString("vi"),
   lauChu = (s) => ((s = Math.max(0, Math.ceil(s))) < 60 ? s + " giây" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"));

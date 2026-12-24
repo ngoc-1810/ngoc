@@ -164,7 +164,7 @@ h1, h2, h3, p { margin: 0; }
 #nha-dat[open] { display: flex; flex-direction: column; animation: hien .22s ease-out; }
 #nha-dat::backdrop { background: rgb(4 22 40 / .55); }
 .nd-dau { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 8px 18px; font-size: 1.15rem; }
-#nha-dat button { min-height: 44px; padding: 6px 12px; border: 1px solid #c4e0f2; border-radius: 12px; background: #eef7fd; color: #0c2a43; font: 700 .9rem/1.2 inherit; font-family: inherit; box-shadow: none; }
+#nha-dat button { min-height: 44px; padding: 6px 12px; border: 1px solid #c4e0f2; border-radius: 12px; background: #eef7fd; color: #0c2a43; font-size: .9rem; font-weight: 700; line-height: 1.2; font-family: inherit; box-shadow: none; }
 #nha-dat button:disabled { opacity: .4; }
 #nha-dat button.chinh { border-color: #0877b5; background: #0877b5; color: #fff; }
 #nha-dat .nd-dong { width: 44px; padding: 0; border-radius: 50%; }
