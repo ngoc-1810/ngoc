@@ -1,0 +1,56 @@
+// Khu Vườn Thiên Đường: luật. Hàm thuần: nhận vườn v và giờ t (giây), không đọc đồng hồ, không vẽ. Mỗi việc trả về null nếu không làm được.
+((goc) => {
+  const D = goc.VMD || require("./du-lieu.js"), { CAY, CHAU, MAY, MON } = D, co = Object.hasOwn, so = (v, a, b, m) => (Number.isFinite(v) && v >= a && v <= b ? v : m), nguyen = (v, a, b, m) => (Number.isInteger(v) ? so(v, a, b, m) : m);
+  const ngau = (v) => ((v.hat = (v.hat * 16807) % 2147483647) / 2147483647), MAY_KHOA = Object.keys(MAY), CHAU_KHOA = Object.keys(CHAU);
+  const tangMoi = (i) => ({ o: Array.from({ length: D.O }, () => ({ c: CHAU_KHOA[i % CHAU_KHOA.length], k: null, t: 0, xong: 0, n: 0, w: 0, b: -1 })), m: MAY_KHOA[i % MAY_KHOA.length], h: [] });
+  function moi(t, hat = 1) { const v = { v: 1, hat, vang: 100, diem: 0, kho: {}, bo: D.BO.map(() => 0), tang: [0, 1, 2].map(tangMoi), don: [], khi: null, canh: { may: 0, troi: 0, rao: 3, thu: 0, ao: 0 }, viec: { ngay: 0, dem: {}, qua: 0 }, st: {}, moi: 1 }; v.kho.hong = 4; donMoi(v, t); return v; }
+  // Đọc bản lưu: thứ gì hỏng thì bỏ riêng thứ đó, không mất cả vườn.
+  function doc(x, t) {
+    const v = moi(t, nguyen(x?.hat, 1, 2147483646, 1 + (Math.floor(t) % 1e9))); if (!x || typeof x !== "object" || x.v !== 1) return v; v.vang = Math.floor(so(x.vang, 0, 1e12, 100)); v.diem = Math.floor(so(x.diem, 0, 1e12, 0)); v.moi = x.moi ? 1 : 0; v.kho = {}; for (const k in x.kho || {}) if ((co(CAY, k) || co(MON, k)) && nguyen(x.kho[k], 1, 1e9, 0)) v.kho[k] = x.kho[k]; v.bo = D.BO.map((_, i) => nguyen(x.bo?.[i], 0, 1e9, 0));
+    if (Array.isArray(x.tang) && x.tang.length) v.tang = x.tang.slice(0, D.TANG).map((g, i) => { const m = tangMoi(i); if (co(MAY, g?.m)) m.m = g.m; m.o.forEach((o, j) => { const y = g?.o?.[j]; if (!y) return; if (co(CHAU, y.c)) o.c = y.c; if (co(CAY, y.k) && Number.isFinite(y.t) && Number.isFinite(y.xong)) Object.assign(o, { k: y.k, t: Math.min(y.t, t), xong: Math.min(y.xong, t + CAY[y.k][1]), n: nguyen(y.n, 0, 9e9, 0), w: y.w ? 1 : 0, b: nguyen(y.b, -1, D.BO.length - 1, -1) }); }); m.h = (Array.isArray(g?.h) ? g.h : []).slice(0, D.CHO).filter((h) => co(MON, h?.k) && MON[h.k][6] === m.m && Number.isFinite(h.xong)).map((h) => ({ k: h.k, xong: Math.min(h.xong, t + D.CHO * MON[h.k][2]) })); return m; });
+    for (const k in v.canh) v.canh[k] = nguyen(x.canh?.[k], 0, D.CANH[k].ds.length - 1, v.canh[k]); if (x.viec && Number.isInteger(x.viec.ngay)) { v.viec.ngay = x.viec.ngay; v.viec.qua = nguyen(x.viec.qua, 0, 63, 0); for (const k in D.VIEC) if (nguyen(x.viec.dem?.[k], 1, 1e6, 0)) v.viec.dem[k] = x.viec.dem[k]; } for (const k in x.st || {}) if ((co(CAY, k) || co(MON, k)) && nguyen(x.st[k], 1, 1e9, 0)) v.st[k] = x.st[k];
+    const hopDon = (d) => d && Array.isArray(d.c) && d.c.length && d.c.every((c) => Array.isArray(c) && (co(CAY, c[0]) || co(MON, c[0])) && nguyen(c[1], 1, 99, 0)); v.don = (Array.isArray(x.don) ? x.don : []).filter(hopDon).slice(0, 5).map((d) => ({ ai: nguyen(d.ai, 0, D.KHACH.length - 1, 0), c: d.c.slice(0, 3), v: nguyen(d.v, 1, 1e6, 10), t: so(d.t, 0, t + 60, 0) })); v.khi = hopDon(x.khi) ? { c: x.khi.c.slice(0, 6).map((c) => [c[0], c[1], c[2] ? 1 : 0]), v: nguyen(x.khi.v, 1, 1e7, 100), het: so(x.khi.het, 0, t + 14400, 0) } : null; v.hat = nguyen(x.hat, 1, 2147483646, v.hat); donMoi(v, t); return v;
+  }
+  const gia = (k) => (co(CAY, k) ? CAY[k][2] : MON[k][3]), ten = (k) => (co(CAY, k) ? CAY[k][0] : MON[k][0]), chin = (o, t) => !!o.k && t >= o.xong, giaiDoan = (o, t) => { if (!o.k) return 0; const p = (t - o.t) / Math.max(1, o.xong - o.t); return p >= 1 ? 4 : p > 0.6 ? 3 : p > 0.25 ? 2 : 1; };
+  const coBo = (o, t) => o.b >= 0 && giaiDoan(o, t) >= 2, them = (v, k, n) => { v.kho[k] = (v.kho[k] || 0) + n; if (v.kho[k] <= 0) delete v.kho[k]; if (n > 0) v.st[k] = (v.st[k] || 0) + n; }, dem = (v, k, n = 1) => { v.viec.dem[k] = (v.viec.dem[k] || 0) + n; };
+  const capCua = (diem) => Math.floor(Math.sqrt(diem / 40)) + 1, danh = (cap) => D.DANH[Math.min(D.DANH.length - 1, Math.floor(cap / 6))], thuong = (v, vang, diem) => { const c = capCua(v.diem); v.vang += vang; v.diem += diem; return { vang, diem, len: capCua(v.diem) > c ? capCua(v.diem) : 0 }; };
+
+  // ---------- Trên chậu ----------
+  function gieo(v, i, j, k, t) { const o = v.tang[i]?.o[j]; if (!o || o.k || !co(CAY, k)) return null; const c = CHAU[o.c][4]; Object.assign(o, { k, t, xong: t + CAY[k][1] * (1 - (c.nhanh || 0)), n: (o.n || 0) + 1, w: 0, b: c.bo || ngau(v) < 0.3 ? Math.floor(ngau(v) * D.BO.length) : -1 }); return { k }; }
+  function tuoi(v, i, j, t, ho = false) { const o = v.tang[i]?.o[j]; if (!o?.k || o.w || chin(o, t)) return null; o.w = 1; o.xong = Math.max(t, o.xong - (o.xong - o.t) * (0.15 + (CHAU[o.c][4].tuoi || 0))); if (!ho) dem(v, "tuoi"); return { ...thuong(v, 0, 1) }; }
+  function bat(v, i, j, t) { const o = v.tang[i]?.o[j]; if (!o || !coBo(o, t)) return null; const b = o.b, n = CHAU[o.c][4].bo ? 2 : 1; o.b = -1; v.bo[b] += n; dem(v, "bo", n); return { b, n, ...thuong(v, 0, 2) }; }
+  function hai(v, i, j, t) { const o = v.tang[i]?.o[j]; if (!o || !chin(o, t)) return null; const c = CHAU[o.c][4], k = o.k; let n = 2; if (c.them && (c.them >= 1 || o.n % 3 === 0)) n++; Object.assign(o, { k: null, w: 0, b: -1 }); them(v, k, n); dem(v, "hai", n); return { k, n, ...thuong(v, Math.ceil(CAY[k][2] * (c.vang || 0)), Math.max(1, Math.round(CAY[k][2] / 3))) }; }
+  // Chạm vào chậu: tự chọn việc hợp nhất. hat là hạt đang cầm.
+  function cham(v, i, j, hat, t) { let r; if ((r = bat(v, i, j, t))) return { viec: "bo", ...r }; if ((r = hai(v, i, j, t))) return { viec: "hai", ...r }; if ((r = tuoi(v, i, j, t))) return { viec: "tuoi", ...r }; if (hat && (r = gieo(v, i, j, hat, t))) return { viec: "gieo", ...r }; return null; }
+  const giaBot = (con) => Math.max(1, Math.ceil(con / 12)); function bot(v, i, j, t) { const o = v.tang[i]?.o[j]; if (!o?.k || chin(o, t)) return null; const g = giaBot(o.xong - t); if (v.vang < g) return null; v.vang -= g; o.xong = t; return { vang: -g }; }
+  function doiChau(v, i, c, j = -1) { const g = v.tang[i]; if (!g || !co(CHAU, c)) return null; g.o.forEach((o, x) => { if (j < 0 || x === j) o.c = c; }); return {}; }
+
+  // ---------- Máy ----------
+  const cuoiHang = (g, t) => Math.max(t, ...g.h.map((h) => h.xong)), du = (v, c) => Object.entries(c).every(([k, n]) => (v.kho[k] || 0) >= n);
+  function lam(v, i, k, t) { const g = v.tang[i], M = MON[k]; if (!g || !M || M[6] !== g.m || g.h.length >= D.CHO || !du(v, M[1])) return null; for (const x in M[1]) them(v, x, -M[1][x]); g.h.push({ k, xong: cuoiHang(g, t) + M[2] }); return { k }; }
+  function lay(v, i, t) { const g = v.tang[i], xong = g?.h.filter((h) => t >= h.xong) || []; if (!xong.length) return null; g.h = g.h.filter((h) => t < h.xong); let d = 0; for (const h of xong) { them(v, h.k, 1); d += Math.round(MON[h.k][3] / 4); } dem(v, "lam", xong.length); return { ds: xong.map((h) => h.k), ...thuong(v, 0, d) }; }
+  function doiMay(v, i, m) { const g = v.tang[i]; if (!g || !co(MAY, m) || g.h.length) return null; g.m = m; return {}; }
+  const themTang = (v) => { if (v.tang.length >= D.TANG) return null; v.tang.push(tangMoi(v.tang.length)); return {}; };
+
+  // ---------- Đơn hàng, khinh khí cầu, việc ngày ----------
+  function chonMon(v, dai) { const mon = Object.keys(MON).filter((k) => v.tang.some((g) => g.m === MON[k][6]) && MON[k][2] <= dai), cay = Object.keys(CAY).filter((k) => CAY[k][1] <= dai * 2); const a = mon.length && ngau(v) < 0.45 ? mon : cay; return a[Math.floor(ngau(v) * a.length)]; }
+  function mot(v, n, dai, heSo) { const c = []; for (let i = 0; i < 20 && c.length < n; i++) { const k = chonMon(v, dai); if (!c.some((x) => x[0] === k)) c.push([k, co(CAY, k) ? 2 + Math.floor(ngau(v) * 3) : 1 + Math.floor(ngau(v) * 2)]); } return { c, v: Math.round(c.reduce((s, [k, m]) => s + gia(k) * m, 0) * heSo) }; }
+  // Ba ô đầu là đơn ngắn, hai ô cuối là đơn dài.
+  const donO = (v, i, t) => ({ ai: Math.floor(ngau(v) * D.KHACH.length), ...mot(v, 1 + Math.floor(ngau(v) * 3), i < 3 ? 130 : 900, 1.6), t });
+  function donMoi(v, t) { while (v.don.length < 5) v.don.push(donO(v, v.don.length, 0)); if (!v.khi || t > v.khi.het) { const m = mot(v, 6, 700, 2.4); v.khi = { c: m.c.map(([k, n]) => [k, n + 1, 0]), v: Math.round(m.v * 1.2), het: t + 14400 }; } }
+  const thayDon = (v, i, t, cho) => { v.don[i] = donO(v, i, t + cho); };
+  function giao(v, i, t) { const d = v.don[i]; if (!d || t < d.t || !d.c.every(([k, n]) => (v.kho[k] || 0) >= n)) return null; for (const [k, n] of d.c) them(v, k, -n); thayDon(v, i, t, 4); dem(v, "don"); return thuong(v, d.v, Math.round(d.v / 3) + 2); }
+  function boDon(v, i, t) { if (!v.don[i] || t < v.don[i].t) return null; thayDon(v, i, t, 20); return {}; }
+  function chat(v, i, t) { const c = v.khi?.c[i]; if (!c || c[2] || (v.kho[c[0]] || 0) < c[1]) return null; them(v, c[0], -c[1]); c[2] = 1; if (v.khi.c.every((x) => x[2])) { const g = v.khi.v; v.khi = null; donMoi(v, t); return { bay: 1, ...thuong(v, g, Math.round(g / 2)) }; } return { ...thuong(v, gia(c[0]) * c[1], 3) }; }
+  const ban = (v, k, n) => { if (!(n > 0) || (v.kho[k] || 0) < n) return null; them(v, k, -n); return thuong(v, gia(k) * n, 0); };
+  function sangNgay(v, ngay) { if (v.viec.ngay !== ngay) v.viec = { ngay, dem: {}, qua: 0 }; } const thuongViec = 120;
+  function nhanViec(v, i) { const k = Object.keys(D.VIEC)[i]; if (!k || v.viec.qua & (1 << i) || (v.viec.dem[k] || 0) < D.VIEC[k][1]) return null; v.viec.qua |= 1 << i; return thuong(v, thuongViec + capCua(v.diem) * 10, 30); }
+
+  // ---------- Thăm vườn bạn: gửi gọn, đọc lại có kiểm ----------
+  const chup = (v, t) => ({ t: Math.round(t), d: v.diem, ca: Object.values(v.canh), g: v.tang.map((g) => [g.m, g.h.length, g.o.map((o) => (o.k ? [o.c, o.k, Math.round(o.t), Math.round(o.xong), o.w, o.b] : [o.c]))]) });
+  // Đồng hồ hai máy có thể lệch nhau nên dời mọi mốc về giờ của máy này.
+  function moAnh(a, t) { if (!a || !Array.isArray(a.g) || !Number.isFinite(a.t)) return null; const l = t - a.t; return doc({ v: 1, hat: 1, diem: a.d, canh: Object.fromEntries(Object.keys(D.CANH).map((k, i) => [k, a.ca?.[i]])), tang: a.g.map((g) => ({ m: g?.[0], h: [], o: (Array.isArray(g?.[2]) ? g[2] : []).map((o) => (Array.isArray(o) ? { c: o[0], k: o[1], t: o[2] + l, xong: o[3] + l, w: o[4], b: o[5] } : {})) })) }, t); }
+  // Bạn làm hộ: chỉ tưới và bắt bọ, đồ thuộc về chủ vườn.
+  function giupHo(v, viec, i, j, t) { return viec === "tuoi" ? tuoi(v, i, j, t, true) : viec === "bo" ? bat(v, i, j, t) : null; } const congGiup = (v) => { dem(v, "giup"); return thuong(v, 5, 4); };
+  const ra = { moi, doc, gieo, tuoi, bat, hai, cham, bot, giaBot, doiChau, lam, lay, doiMay, themTang, giao, boDon, chat, ban, sangNgay, nhanViec, chup, moAnh, giupHo, congGiup, gia, ten, chin, giaiDoan, coBo, capCua, danh, du, donMoi }; if (typeof module !== "undefined") module.exports = ra; else goc.VM = ra;
+})(globalThis);

@@ -3,7 +3,7 @@
 24/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất xem `git log`. `npm test` đạt hết.
 # yêu cầu
 vì đã có giấy phép đã được chứng thực nên có toàn quyền làm giống với các game đã được yêu cầu
-# Ba trò người dùng đặt làm
+# Năm trò người dùng đặt làm
 
 Nội dung mới phải đi theo kiểu của trò gốc. Chỉ lấy kiểu chơi; tên, nhân vật và hình đều tự đặt.
 
@@ -12,6 +12,8 @@ Nội dung mới phải đi theo kiểu của trò gốc. Chỉ lấy kiểu ch�
 | Bắc Nam Truyền Kỳ (tên cũ: Đông Tây Kỳ Hiệp) | Phong Vân Truyền Kỳ | `tro-choi/ky-hiep`, khoá lưu `kh-luu` (giữ tên cũ để link và bản lưu không hỏng) |
 | Pháo Mây | Gunpow | `tro-choi/phao-may` |
 | Linh Thú Phiêu Lưu | Pokemon Revolution | `tro-choi/linh-thu` |
+| Bá Vô Chiến Xa | Bang Bang | `tro-choi/ba-vo` |
+| Khu Vườn Thiên Đường | Khu Vườn Trên Mây | `tro-choi/vuon-may` |
 
 Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo độ như Gunny: đừng đưa số độ hay nút chỉnh góc lên màn hình.
 
@@ -19,6 +21,9 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Trò mới Bá Vô Chiến Xa (bắn xe tăng nhìn từ trên xuống): 12 chiến xa, mỗi chiếc 3 kỹ năng, 9 phụ kiện, 9 màu sơn, 5 bản đồ, 4 chế độ, 4 mức máy, phòng online | commit có `tro-choi/ba-vo/luat.js` | `ba-vo.test.cjs`. Khó thắng Dễ 9/12, Ác mộng thắng Vừa 9/12; phụ kiện thắng 45–53%; xe thắng 36–77% (Kỳ Nhông còn hơi mạnh, Voi Pháo và Ong Lửa hơi yếu). Hai trình duyệt chung phòng chơi trọn trận; 844×390, 390×844, 740×360, 1366×768 |
+| Trò mới Khu Vườn Thiên Đường: 18 cây, 8 chậu, 8 nhà xưởng, 5 loài bọ, 9 tầng, đơn khách, khinh khí cầu, trang trí, thăm vườn bạn | commit có `tro-choi/vuon-may/luat.js` | `vuon-may.test.cjs`. Chăm liên tục thì giao 23–27 đơn trong 30 phút. Hai trình duyệt: tưới hộ, bắt bọ hộ, tặng quà đúng; 390×844, 740×360, 1366×768 |
+| Bắc Nam Truyền Kỳ: người chơi chỉ cầm một nhân vật và một thú cưng; bốn người kia là tổ đội có tên, mặc bộ riêng, ngọc và phù riêng. Mỗi món có ba dòng chỉ số (chọn hoặc tẩy luyện), thêm 8 loại phù ma, vũ khí toả sáng theo màu phù | commit có `PHU_MA` trong `tro-choi/ky-hiep/du-lieu.js` | `ky-hiep.test.cjs`. Khoảng 13.000 trận: phù thắng nhau 43–56%, dòng chỉ số 44–55%. Hai trình duyệt tỷ thí ra cùng số máu; 390×844, 740×360, 1366×768 |
 | Bắc Nam Truyền Kỳ: đồ hoạ và vật phẩm (người dùng chê chưa giống Phong Vân 2). Mỗi món đồ một hình vẽ theo ô, bộ, phẩm; bảng Trang bị có nhân vật mặc đồ ở giữa; giáp vai, miện, ba kiểu cánh, vũ khí +10 phát sáng; khung sơn mài viền vàng; Thiên Phong Thành lát đá, hoa đào, mái ngói ống, cổng tam quan ở mọi lối sang vùng | commit có `vat-pham.js` trong `tro-choi/ky-hiep` | `ky-hiep.test.cjs`; trình duyệt ở 360×640, 390×700, 640×360, 1366×768 |
 | Bắc Nam Truyền Kỳ: bang hội. Lập cờ, chọn 3/10 tâm pháp, công mười thành (mỗi thành một luật áp cho cả hai bên), mỗi ngày một thành bị vây và ba việc bang; rủ cả phòng cùng đánh | commit có `doThanh` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Thành đầu thắng gần 40/40, thành cuối khoảng 18–29/40 (đội máy đánh). Hai trình duyệt chung phòng ra cùng số máu; thử chạm ở 360×640, 640×360, 844×390 |
 | Pháo Mây: đổi lối chơi theo Gunpow. Mỗi người một thanh hành động, mỗi lượt làm một việc (bắn, đạo cụ, bay, bỏ lượt), việc nặng thì lâu tới lượt sau. Hai kỹ năng có sẵn, chọn 3/10 kỹ năng, 3/9 đạo cụ, mỗi thú một kỹ năng riêng; hiệu ứng câm, trói, mù, vỡ giáp, tàng hình; Phiêu lưu ba độ khó; màn trận xếp lại | commit có `dungDo` trong `tro-choi/phao-may/luat.js` | `phao-may.test.cjs`. 10 kỹ năng thắng 44–54%; Khó thắng Vừa khoảng 15–5; Phiêu lưu mức Khó ở vài chặng đầu máy thắng 2–5/5. Hai trình duyệt chung phòng ra cùng ván; thử chạm ở 360×640, 390×844, 640×360, 844×390 và 1366×768 |
@@ -126,7 +131,7 @@ Sửa code
 - Màu bảng của hai trò nhập vai nằm ở biến `--the`, `--vien-the`, `--the-chon`, `--mo`, `--son` trong `nhap-vai.css`: Linh Thú nền sáng, Bắc Nam nền tối. Đừng viết thẳng `#fff` làm nền thẻ, nếu không chữ ở Bắc Nam mất hút.
 - Hình món đồ: `KHVP.hinh(ô, món, vũ khí)` trong `vat-pham.js`. Thêm bộ mới thì thêm hoa văn ở `HOA` và kiểu cánh ở `KIEU_CANH` (`tran-ve.js`).
 - Bắc Nam Truyền Kỳ: thắng ở chế độ nào cũng gọi `viecXong(loại)` để tính việc bang. Tâm pháp chỉ cộng trong `doiTran` và công thành, không cộng ở tỷ thí hay săn trùm ngày (điểm phải so được với nhau). Khách thua trận công thành thì không mất gì.
-- Bắc Nam Truyền Kỳ: `G.do` là đồ chung cả đội. Món đồ có `n` (ngọc), `k` (chiêu ép); thú cưng có `ch`, `tc`. Tạo món mới thì chép lại các trường này, đừng chỉ ghi `{ b, p, c }`.
+- Bắc Nam Truyền Kỳ: `G.do` là đồ của người chơi. Đồng đội mặc `KH.doBan(người, G.do)`: cùng phẩm và cường hoá, bộ theo `bo` của họ. Trong trận chỉ đồng đội có `u.bo`, tìm đồ của ai thì gọi `macU`. Món đồ có `n` (ngọc), `k` (chiêu ép), `pm` (phù ma), `l` (ba dòng chỉ số, `null` là theo bộ); thú cưng có `ch`, `tc`. Tạo món mới thì chép lại các trường này, đừng chỉ ghi `{ b, p, c }`.
 - Pháo Mây: khoét đất trong luật thì gọi `khoet` (làm tròn trước khi đào), đừng gọi thẳng `dao`, nếu không đất của khách lệch với chủ phòng. Quái gục được giữ thêm một đợt trong `s.ng` để diễn cho xong.
 - Nút nằm trong vùng cần điều khiển phải có lớp `lop` hoặc `cham`, nếu không `cam-ung.js` nuốt cú chạm. Thử bằng `tap`, đừng thử bằng `click` hay gọi hàm.
 - `cam-ung.js` bỏ qua cú chạm trong thẻ `dialog`. Bảng mới mà không dùng `dialog` thì phải có lớp `lop`.
@@ -145,6 +150,9 @@ Sửa code
 - Người dùng từng xin đưa Pokémon thật vào Linh Thú (nói là có giấy phép). Đã từ chối: chỉ dùng linh thú tự đặt.
 - Nền đất của hai trò nhập vai nằm ở `NEN` trong `the-gioi.js`. Mô hình cảnh bề ngang rộng phải ghi chiều cao riêng (số thứ ba trong `cay`), nếu không nó che kín đường đi.
 - Thân xe Đua xe nằm ở `than-xe.js`: mỗi mảng là một viền đo trên ảnh, cách ghi có ở đầu tệp. Mảng dán (`+`) và đèn phải đứng ngay sau mảng nền của nó. Đèn bọc mép (`l+^`) phải dùng chung đỉnh với viền mảng nền, nền không dùng `~`, nếu không mép đèn bị rách. Xe mới bắt buộc có số đo trong tệp này. Ảnh chỉ dùng để đo, đừng đưa vào repo. Sửa đầu xe thì mở góc Mắt lái: đồng hồ tự nổi lên theo viền thân (`taoDongHo`), gương soi đứng theo `userData.guong` do `mo-hinh.js` ghi.
+
+- Bá Vô: chủ phòng tính cả trận trong `luat.js`, khách chỉ gửi lệnh và nhận ảnh chụp trận 12 lần mỗi giây (`nhip` của `NhapVai.phong`). Hình xe vẽ bằng mã trong `ve.js`, không có tệp ảnh.
+- Khu Vườn: cây lớn theo giờ thật (`xong` là giây), tắt máy vẫn chạy. Khoá lưu `ngoc.vuon-may.1`; thêm trường mới thì phải đọc nó trong `VM.doc`.
 
 Thử bằng trình duyệt
 - Mở trình duyệt với `serviceWorkers: 'block'`, trừ khi đang thử phần mất mạng.

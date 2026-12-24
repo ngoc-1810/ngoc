@@ -8,14 +8,18 @@
 
   // ---------- Đọc dữ liệu lạ (bản lưu, bạn trong phòng) ----------
   const epDuoc = (k) => typeof k === "string" && (co(D.BI_DONG, k) || (co(CHIEU, k) && !!CHIEU[k].p));
-  function chuanDo(d) { // n: hai viên ngọc, k: chiêu ép; thú cưng thì ch: chiêu đã học, tc: tư chất
+  function chuanDo(d) { // n: hai viên ngọc, k: chiêu ép, pm: phù ma, l: ba dòng chỉ số tự chọn (null là theo bộ); thú cưng thì ch: chiêu đã học, tc: tư chất
     const ra = {}; for (const o in O) { const m = d?.[o], kho = o === "pet" ? D.PET : o === "thu" ? D.THU : BO, dau = Object.keys(kho)[0]; ra[o] = { b: co(kho, m?.b) ? m.b : dau, p: nguyen(m?.p, 0, 5), c: nguyen(m?.c, 0, D.CUONG) };
       if (o === "pet") { const ch = [...new Set(Array.isArray(m?.ch) ? m.ch : [])].filter((k) => D.HOC_THU.includes(k)).slice(0, 3); ra[o].ch = ch.length ? ch : [...D.CHIEU_THU[D.PET[ra[o].b][3]]]; ra[o].tc = co(D.TU_CHAT, m?.tc) ? m.tc : "deu"; }
-      else if (o !== "thu") { ra[o].n = [0, 1].map((i) => (typeof m?.n?.[i] === "string" && co(D.NGOC, m.n[i]) ? m.n[i] : null)); if (D.O_EP.includes(o)) ra[o].k = epDuoc(m?.k) ? m.k : null; } } return ra;
+      else if (o !== "thu") { ra[o].n = [0, 1].map((i) => (typeof m?.n?.[i] === "string" && co(D.NGOC, m.n[i]) ? m.n[i] : null)); ra[o].pm = typeof m?.pm === "string" && co(D.PHU_MA, m.pm) ? m.pm : null; ra[o].l = Array.isArray(m?.l) && m.l.length === 3 && m.l.every((k) => typeof k === "string" && co(D.DONG, k)) ? [...m.l] : null; if (D.O_EP.includes(o)) ra[o].k = epDuoc(m?.k) ? m.k : null; } } return ra;
   }
+  // Ba dòng chỉ số có sẵn của một món: ô khác hay bộ khác thì dòng khác.
+  const DONG_K = Object.keys(D.DONG), dongCua = (o, m) => m.l || [0, 3, 7].map((x) => DONG_K[(O_BO.indexOf(o) * 3 + Object.keys(BO).indexOf(m.b) * 4 + x) % DONG_K.length]);
+  // Đồ của một đồng đội: cùng phẩm và cường hoá với đồ của bạn, còn bộ, ngọc, phù thì theo ý họ.
+  function doBan(n, d) { const [, ng, pm] = D.DO_PHAI[n.p] || D.DO_CHUNG; return Object.fromEntries(Object.entries(d).map(([o, m]) => [o, o === "pet" || o === "thu" ? m : { ...m, b: n.bo, l: null, n: m.n.map((x) => x && ng), pm: m.pm && pm, ...(m.k && co(CHIEU, m.k) && !n.ch.includes(m.k) ? { k: "cuongthan" } : {}) }])); }
   function chuanNguoi(n) {
     const p = co(PHAI, n?.p) ? n.p : "kiem", ch = [...new Set((Array.isArray(n?.ch) ? n.ch : []).filter((k) => co(CHIEU, k) && CHIEU[k].p && !k.endsWith("X")))].slice(0, 5);
-    for (const k of PHAI[p].ch) if (ch.length < 5 && !ch.includes(k)) ch.push(k); const ra = { ten: String(n?.ten || PHAI[p].ten).slice(0, 14), p, nv: D.NV.includes(n?.nv) ? n.nv : PHAI[p].nv, ch }; // tn: điểm tiềm năng, kn: cấp chiêu, td: chiêu tự động đầu trận. Không có thì chia theo phái.
+    for (const k of PHAI[p].ch) if (ch.length < 5 && !ch.includes(k)) ch.push(k); const ra = { ten: String(n?.ten || PHAI[p].ten).slice(0, 14), p, nv: D.NV.includes(n?.nv) ? n.nv : PHAI[p].nv, ch, bo: typeof n?.bo === "string" && co(BO, n.bo) ? n.bo : (D.DO_PHAI[p] || D.DO_CHUNG)[0] }; // tn: điểm tiềm năng, kn: cấp chiêu, td: chiêu tự động đầu trận. Không có thì chia theo phái.
     if (Array.isArray(n?.tn)) ra.tn = TN.map((_, i) => nguyen(n.tn[i], 0, 400)); if (n?.kn && typeof n.kn === "object") ra.kn = Object.fromEntries(Object.keys(n.kn).filter((k) => co(BI_DONG, k) || (co(CHIEU, k) && CHIEU[k].p)).map((k) => [k, nguyen(n.kn[k], 0, CAP_KN)]));
     if (Array.isArray(n?.td)) ra.td = [0, 1, 2].map((i) => (tuDong(n.td[i]) ? n.td[i] : null)); return ra;
   }
@@ -31,7 +35,7 @@
   function congDo(d, them = [], tp = "tudo") { // cộng 18 món, thưởng bộ, phước lành và trận pháp
     const t = { mau: 0, cong: 0, thu: 0, nhanh: 0, nl: 0, chi: 0, ne: 0, hut: 0, phan: 0, chiHe: 0, hoisinh: 0, khang: 0, xuyen: 0, hoiHe: 0, hoiLuot: 0, noHe: 0, set: 0 }, dem = {}, ep = {}, gop = (x, k = 1) => { for (const i in x) t[i] += x[i] * k; };
     if (d) { for (const o in O) gop(O[o][1], diemMon(d[o])); for (const o of O_BO) dem[d[o].b] = (dem[d[o].b] || 0) + 1; for (const b in dem) { if (dem[b] >= 6) gop(BO[b].b1[1]); if (dem[b] >= 12) gop(BO[b].b2[1]); }
-      for (const o of O_BO) for (const n of d[o].n || []) if (n) gop(D.NGOC[n][3]); for (const o of D.O_EP) if (d[o].k) ep[d[o].k] = (ep[d[o].k] || 0) + Math.floor(D.EP * diemMon(d[o]) + 1e-9); }
+      for (const o of O_BO) { const m = d[o], he = diemMon(m); for (const n of m.n || []) if (n) gop(D.NGOC[n][3]); for (const k of dongCua(o, m)) gop(D.DONG[k][1], he); if (m.pm) gop(D.PHU_MA[m.pm][3], he); } for (const o of D.O_EP) if (d[o].k) ep[d[o].k] = (ep[d[o].k] || 0) + Math.floor(D.EP * diemMon(d[o]) + 1e-9); }
     for (const x of them) gop(x); t.dem = dem; t.ep = ep; t.pet = d?.pet; t.tp = D.TRAN[tp]; return t;
   }
   // Đánh theo hiệp thì ai cũng ra đòn liền một lượt, nên máu phải dày để trận kéo dài vài hiệp. Đã đo bằng test, sửa thì đo lại.
@@ -199,6 +203,6 @@
     const ds = phai.flatMap((p, i) => { const n = taoNguoi(chuanNguoi({ p, ten: i ? "" : chu, nv: D.NV[(ma.length * 5 + ma.charCodeAt(0) + i * 7) % 12] }), 100, t, i ? {} : { coThu: 1 }); return i ? [n] : [n, taoThu("doi", 100, t)]; }); for (const u of ds) { u.max = Math.round(u.max * m); u.cong *= c; } return { ds, mac };
   }
 
-  const PM = { chuanBang, viecBang, vayThanh, doThanh, epDuoc, O_BO, LEN, canXp, diemMon, sucDo, chuanDo, chuanNguoi, congDo, taoNguoi, taoThu, taoQuai, vanMoi, song, nguoiDi, dungDuoc, nham, khac, giaTri, ra, hiep, CAP_KN, diemTn, diemKn, tnCua, knCua, tdCua, tuDong, tong, mayNghi, gCap, doPhuBan, trumNgay, diemTrum, HAN_NGAY, doThap, doHam, ngau, xpTran, themXp };
+  const PM = { dongCua, doBan, chuanBang, viecBang, vayThanh, doThanh, epDuoc, O_BO, LEN, canXp, diemMon, sucDo, chuanDo, chuanNguoi, congDo, taoNguoi, taoThu, taoQuai, vanMoi, song, nguoiDi, dungDuoc, nham, khac, giaTri, ra, hiep, CAP_KN, diemTn, diemKn, tnCua, knCua, tdCua, tuDong, tong, mayNghi, gCap, doPhuBan, trumNgay, diemTrum, HAN_NGAY, doThap, doHam, ngau, xpTran, themXp };
   goc.KH = PM; if (typeof module !== "undefined") module.exports = PM;
 })(typeof window === "undefined" ? globalThis : window);

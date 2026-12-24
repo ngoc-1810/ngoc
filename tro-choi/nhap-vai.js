@@ -54,7 +54,7 @@ window.NhapVai = (() => {
 
   // ---------- Cùng chơi: chủ phòng nhận vị trí mọi người rồi phát lại một lượt ----------
   // g: mã game. toi(): dữ liệu của mình gửi đều đặn. moi(id, o) có người mới hoặc đổi chỗ, di(id) có người rời, rieng(id, d) tin gửi riêng, chat(ten, chu)
-  function phong({ g, tenGame, toiDa = 8, toi, moi, di, rieng, chat, doi }) {
+  function phong({ g, tenGame, toiDa = 8, toi, moi, di, rieng, chat, doi, nhip = 0.15 }) { // nhip: mấy giây gửi một lần
     const info = $("nv-phong"), nguoi = new Map(); let kenh = null, net = null, dem = 0;
     const ra = (chu) => { const k = kenh; kenh = net = null; k?.dong(); for (const id of nguoi.keys()) di(id); nguoi.clear(); if (chu) { info.textContent = chu; bao(chu); } doi(); };
     const sach = (o) => o && typeof o === "object" && Number.isFinite(o.x) && Number.isFinite(o.z) && typeof o.vg === "string" ? o : null;
@@ -86,7 +86,7 @@ window.NhapVai = (() => {
     }
     return {
       nguoi, vao, ra, get net() { return net; }, get dong() { return nguoi.size + 1; }, toiDa,
-      buoc(dt) { if (!net || (dem += dt) < 0.15) return; dem = 0; const o = { ...toi(), ten: ($("ten-toi").value.trim() || "Bạn").slice(0, 14) }; if (net.host) kenh.gui({ t: "b", ds: [[net.id, o], ...nguoi] }); else if (net.ok) kenh.gui({ t: "p", o }); },
+      buoc(dt) { if (!net || (dem += dt) < nhip) return; dem = 0; const o = { ...toi(), ten: ($("ten-toi").value.trim() || "Bạn").slice(0, 14) }; if (net.host) kenh.gui({ t: "b", ds: [[net.id, o], ...nguoi] }); else if (net.ok) kenh.gui({ t: "p", o }); },
       noi(chu) { chu = chu.trim().slice(0, 80); if (!chu || !net) return; const ten = $("ten-toi").value.trim() || "Bạn"; chat(ten, chu); kenh.gui(net.host ? { t: "c", id: net.id, ten, chu } : { t: "c", chu }); },
       gui(id, d) { if (net) kenh.gui(net.host ? { t: "r", tu: net.id, d, to: id } : { t: "r", den: id, d }); },
       moi: (o) => Phong.moi(o, tenGame, net.ma),

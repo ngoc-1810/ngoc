@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2a1a24">
+<title>Bá Vô Chiến Xa</title>
+<meta name="description" content="Bá Vô Chiến Xa: đấu xe tăng thời gian thực, 12 chiến xa, 36 kỹ năng, phá thành, đấu điểm, cướp cờ, săn trùm, chơi cùng bạn tới 8 người ngay trên trình duyệt.">
+<link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sanh.css">
+<link rel="stylesheet" href="../nhap-vai.css">
+<link rel="stylesheet" href="../cam-ung.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="o-dau">
+<canvas id="c"></canvas>
+
+<div id="touch" hidden><div id="joy"><i></i></div></div>
+<div id="tran" class="lop" hidden>
+  <div id="goc-trai"><button id="thoat" class="nut-tron" type="button" aria-label="Thoát trận"></button><button id="noi-mo" class="nut-tron" type="button" aria-label="Nhắn" hidden></button><button id="cai" class="nut-tron" type="button" aria-label="Cài đặt"></button></div>
+  <div id="ti-so" aria-live="polite"><b class="p0">0</b><span></span><b class="p1">0</b></div>
+  <canvas id="nho" width="160" height="100" aria-hidden="true"></canvas>
+  <ul id="tin"></ul>
+  <div id="cho" hidden><p></p></div>
+  <div id="nut" hidden><button id="n-3" type="button"></button><button id="n-2" type="button"></button><button id="n-1" type="button"></button><button id="n-ban" type="button" aria-label="Bắn"><i></i></button></div>
+</div>
+
+<div id="nv-bao" aria-live="polite"></div>
+<div id="nv-thoai" class="lop" hidden></div>
+<dialog id="nv-bang" aria-labelledby="nv-bang-ten"><header><h2 id="nv-bang-ten"></h2><nav></nav><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div class="s-than"></div></dialog>
+<div id="nv-man"></div>
+
+<div id="dau" class="lop">
+  <h1>Bá Vô<small>Chiến Xa</small></h1>
+  <button id="toi" type="button" aria-label="Đổi chiến xa"></button>
+  <div id="che" class="hang" role="group" aria-label="Chế độ"></div>
+  <button id="nut-dau" class="chinh" type="button">Vào trận</button>
+  <div class="hang"><button id="nut-chon" class="phu" type="button">Tuỳ chọn trận</button><button id="mo-mang" class="phu" type="button">Chơi cùng bạn</button><button id="nut-cach" class="phu" type="button">Cách chơi</button><a class="phu" href="../../index.html#game">Trang chủ</a></div>
+</div>
+
+<dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
+  <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="s-than">
+    <p id="nv-phong">Tạo phòng rồi gửi link mời, tối đa 8 người. Chỗ trống có máy lái thay.</p>
+    <div class="online">
+      <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
+      <button id="tao" class="chinh" type="button">Tạo phòng</button>
+      <div class="hang"><input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng"><button id="vao-phong" type="button">Vào phòng</button></div>
+      <div id="trong-phong" hidden></div><div id="ban-chat"></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="../../giao-dien/app.js"></script>
+<script src="../bieu-tuong.js"></script>
+<script src="../nhac.js"></script>
+<script src="../cam-ung.js"></script>
+<script src="../may-chu-phong.js"></script>
+<script src="../phong.js"></script>
+<script src="../nhap-vai.js"></script>
+<script src="du-lieu.js"></script>
+<script src="luat.js"></script>
+<script src="ve.js"></script>
+<script src="../tap-choi.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

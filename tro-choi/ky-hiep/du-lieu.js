@@ -88,6 +88,15 @@
     hong: ["Hồng Ngọc", "Công +1,6%", "#ff5a4d", { cong: 0.016 }], luc: ["Lục Ngọc", "Máu +2%", "#4fd06a", { mau: 0.02 }], lam: ["Lam Ngọc", "Thủ +5%", "#4aa3ff", { thu: 0.05 }],
     hoang: ["Hoàng Ngọc", "Nhanh +0,3%", "#ffd23f", { nhanh: 0.003 }], tu: ["Tử Ngọc", "Chí mạng +0,6%", "#b46bff", { chi: 0.6 }], bach: ["Bạch Ngọc", "Né +0,3%", "#eef6ff", { ne: 0.3 }],
   };
+  // Chỉ số riêng: mỗi món (trừ thú cưng, thú cưỡi) có ba dòng. Số là phần cộng khi món đạt Vô Song +16, món yếu hơn thì ít hơn. [tên, phần cộng]
+  const DONG = { cong: ["Công", { cong: 0.008 }], mau: ["Máu", { mau: 0.01 }], thu: ["Thủ", { thu: 0.032 }], nhanh: ["Nhanh", { nhanh: 0.0017 }], chi: ["Chí mạng", { chi: 0.36 }], ne: ["Né", { ne: 0.15 }], xuyen: ["Xuyên giáp", { xuyen: 0.0045 }], hut: ["Hút máu", { hut: 0.0035 }], khang: ["Kháng xấu", { khang: 1.5 }], chiHe: ["Sát thương chí mạng", { chiHe: 0.007 }] };
+  // Phù ma: mỗi món vẽ một lá phù, vũ khí toả sáng theo màu phù. [tên, lời tả, màu, phần cộng]
+  const PHU_MA = {
+    liethoa: ["Liệt Hoả Phù", "Chí mạng đau thêm 2%", "#ff6a2a", { chiHe: 0.02 }], huyet: ["Huyết Ảnh Phù", "Hút máu 0,9%", "#e0245e", { hut: 0.009 }], loi: ["Lôi Quang Phù", "1,8% đánh thêm tia sét", "#6f8bff", { set: 0.018 }], kimcuong: ["Kim Cương Phù", "Phản lại 1,8% sát thương", "#ffc93c", { phan: 0.018 }],
+    phagiap: ["Phá Giáp Phù", "Bỏ qua 1,3% thủ", "#b06bff", { xuyen: 0.013 }], sinh: ["Trường Sinh Phù", "Mỗi hiệp hồi 0,3% máu", "#4fd06a", { hoiLuot: 0.003 }], no: ["Cuồng Nộ Phù", "Nộ tăng nhanh thêm 2%", "#ff4b3a", { noHe: 0.02 }], tam: ["Thanh Tâm Phù", "Kháng xấu 2,5%, hồi máu mạnh thêm 1,5%", "#7fe8ff", { khang: 2.5, hoiHe: 0.015 }],
+  };
+  // Đồng đội tự lo đồ: phái nào chuộng bộ, ngọc, phù nào.
+  const DO_PHAI = { kiem: ["huyetlong", "hong", "liethoa"], tang: ["huyenvu", "luc", "kimcuong"], hiep: ["phuonghoang", "lam", "sinh"], y: ["thanhquang", "luc", "tam"], phap: ["loithan", "hong", "loi"], dao: ["bangtam", "hong", "loi"], cung: ["kimo", "tu", "phagiap"] }, DO_CHUNG = ["amanh", "hong", "huyet"];
   // Ép chiêu: năm ô này ép được một chiêu, món đạt tối đa thì chiêu đó thêm EP cấp cho cả đội.
   const O_EP = ["vukhi", "mu", "ao", "nhan", "day"], EP = 3;
   // Thú cưng: đi theo ngoài bản đồ, vào trận đứng trước mặt chủ và nghe lệnh riêng. viec: danh, hoi, khien, no
@@ -163,7 +172,7 @@
   // Việc bang mỗi ngày bốc ba việc trong số này: [lời tả, số lần]
   const VIEC_BANG = { quai: ["Hạ nhóm quái ngoài đồng", 5], trum: ["Hạ trùm vùng", 2], pb: ["Qua phụ bản", 2], thap: ["Lên tầng Tháp Thông Thiên", 3], ham: ["Qua tầng Hầm Mộ", 3], ty: ["Thắng tỷ thí", 2], ngay: ["Đánh Săn trùm ngày", 1], thanh: ["Thắng trận công thành hoặc giữ thành", 1] };
   const CO_BANG = { mau: ["#d8342c", "#e58a1f", "#c9a514", "#2f9a52", "#1f8fb5", "#3b5bd6", "#8a43c9", "#3a3440"], hinh: ["kiem", "khien", "lua", "set", "amduong", "gio", "thet", "boss"], hieu: [[0, "Bang mới lập"], [100, "Bang có tiếng"], [300, "Đại bang"], [800, "Bang trấn một phương"], [2000, "Minh chủ Bắc Nam"]] };
-  const TEN_BAN = ["Tiểu Vân", "Hắc Phong", "Arthur", "Luna", "A Tú", "Robin", "Bạch Hổ", "Elsa", "Thiết Đầu", "Merlin"], NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((k) => `mini_${g}_${k}`));
+  const TEN_BAN = ["Tiểu Vân", "Hắc Phong", "Mộ Dung", "Nguyệt Nhi", "A Tú", "Lục Bình", "Bạch Hổ", "Tuyết Nhạn", "Thiết Đầu", "Vô Danh"], NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((k) => `mini_${g}_${k}`));
   // Trận pháp: [tên, lời tả, biểu tượng, cộng cho hàng trước, cộng cho hàng sau]. mau, cong, thu, nhanh nhân thẳng vào chỉ số cuối; còn lại cộng thêm.
   const cung = (x) => [x, x], TRAN = {
     tudo: ["Tự Do", "Không được gì, không mất gì.", "chay", ...cung({})],
@@ -176,6 +185,6 @@
     nonuong: ["Nộ Dương", "Cả đội tăng nộ nhanh thêm 40%, máu −8%.", "lua", ...cung({ noHe: 0.4, mau: -0.08 })],
     truongsinh: ["Trường Sinh", "Mỗi lượt hồi 4% máu, công −5%.", "hoiDoi", ...cung({ hoiLuot: 0.04, cong: -0.05 })],
   };
-  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV, TIEM, PHEP, BI_DONG, CHIEU_THU, HOC_THU, TU_CHAT, NGOC, O_EP, EP, TAM_PHAP, THANH, VIEC_BANG, CO_BANG };
+  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV, TIEM, PHEP, BI_DONG, CHIEU_THU, HOC_THU, TU_CHAT, NGOC, DONG, PHU_MA, DO_PHAI, DO_CHUNG, O_EP, EP, TAM_PHAP, THANH, VIEC_BANG, CO_BANG };
   goc.KHD = ra; if (typeof module !== "undefined") module.exports = ra;
 })(typeof window === "undefined" ? globalThis : window);

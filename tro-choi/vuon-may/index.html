@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#8fd3ff">
+<title>Khu Vườn Thiên Đường</title>
+<meta name="description" content="Khu Vườn Thiên Đường: trồng 18 loại cây trên chín tầng mây, 8 xưởng làm 24 món, giao đơn cho khách, thăm và chăm hộ vườn bạn ngay trên trình duyệt.">
+<link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sanh.css">
+<link rel="stylesheet" href="../nhap-vai.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="o-dau">
+
+<div id="troi" aria-hidden="true"><i class="nang"></i><i class="cau-vong"></i><i class="m m1"></i><i class="m m2"></i><i class="m m3"></i><i class="sao"></i></div>
+<main id="cuon"><button id="them-tang" type="button"></button><div id="vuon"></div><section id="san"></section></main>
+<header id="tren" class="lop"><button id="toi" type="button" aria-label="Bộ sưu tập"></button><div id="vang" aria-live="off"></div><nav id="menu"></nav></header>
+<div id="xem" class="lop" hidden><span></span><button type="button">Về vườn mình</button></div>
+<div id="khay" class="lop" role="group" aria-label="Chọn hạt giống"></div>
+<div id="bong-gio" class="lop" hidden></div>
+
+<div id="nv-bao" aria-live="polite"></div>
+<div id="nv-thoai" class="lop" hidden></div>
+<dialog id="nv-bang" aria-labelledby="nv-bang-ten"><header><h2 id="nv-bang-ten"></h2><nav></nav><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div class="s-than"></div></dialog>
+<div id="nv-man"></div>
+
+<dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
+  <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="s-than">
+    <p id="nv-phong">Tạo phòng rồi gửi link mời, tối đa 8 người. Vào phòng là thăm được vườn nhau, tưới cây, bắt bọ hộ và tặng quà.</p>
+    <div class="online">
+      <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
+      <button id="tao" class="chinh" type="button">Tạo phòng</button>
+      <div class="hang"><input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng"><button id="vao-phong" type="button">Vào phòng</button></div>
+      <div id="trong-phong" hidden></div><div id="ban-chat"></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="../../giao-dien/app.js"></script>
+<script src="../bieu-tuong.js"></script>
+<script src="../nhac.js"></script>
+<script src="../may-chu-phong.js"></script>
+<script src="../phong.js"></script>
+<script src="../nhap-vai.js"></script>
+<script src="du-lieu.js"></script>
+<script src="luat.js"></script>
+<script src="ve.js"></script>
+<script src="../tap-choi.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

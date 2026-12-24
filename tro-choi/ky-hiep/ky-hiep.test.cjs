@@ -30,7 +30,7 @@ test("truyện chơi tới cùng được: phụ bản mức Thường thắng b
 });
 test("dữ liệu lạ từ bản lưu và máy khác không làm hỏng", () => {
   for (const x of [null, 5, "a", [], { p: "__proto__", ch: ["__proto__", "constructor", 3], nv: "../x", ten: {} }, { p: "kiem", ch: "abc" }]) { const n = K.chuanNguoi(x); assert.ok(Object.hasOwn(D.PHAI, n.p) && D.NV.includes(n.nv) && n.ch.length === 5); K.taoNguoi(n, 10, K.congDo(K.chuanDo(x))); }
-  const d = K.chuanDo({ vukhi: { b: "__proto__", p: 99, c: "x" }, pet: { b: "toString" } }); assert.deepEqual(d.vukhi, { b: Object.keys(D.BO)[0], p: 5, c: 0, n: [null, null], k: null }); assert.ok(Object.hasOwn(D.PET, d.pet.b));
+  const d = K.chuanDo({ vukhi: { b: "__proto__", p: 99, c: "x" }, pet: { b: "toString" } }); assert.deepEqual(d.vukhi, { b: Object.keys(D.BO)[0], p: 5, c: 0, n: [null, null], pm: null, l: null, k: null }); assert.ok(Object.hasOwn(D.PET, d.pet.b));
   const rn = K.ngau(1), s = K.vanMoi({ phe0: doi(DOI, 20, null), phe1: doi(DOI, 20, null) }); for (const l of [null, {}, { ch: "__proto__", m: "x" }, { ch: "danX", m: -1 }, { ch: 7, m: {} }]) assert.ok(Array.isArray(K.hiep(s, { 0: l, 1: l, x: l }, rn)));
 });
 test("trận pháp: cộng đúng hàng, tên lạ thì coi như không có, trận nào cũng kết thúc", () => {
@@ -77,4 +77,11 @@ test("bang hội: mười thành đánh được, thành bị vây và việc m�
 test("món đồ nào, bộ nào, phẩm nào, vũ khí nào cũng có hình riêng", () => {
   const P = require("./vat-pham.js"), sach = (s) => s.replace(/vp\d+/g, ""); const o = Object.keys(D.O).filter((k) => k !== "pet" && k !== "thu"); for (const k of o) { const co_ = new Set(); for (const b in D.BO) for (let p = 0; p < 6; p++) { const h = P.hinh(k, { b, p, c: 0 }); assert.ok(!/undefined|NaN/.test(h), k); co_.add(sach(h)); } assert.equal(co_.size, 54, k); }
   for (const p in D.PHAI) assert.ok(P.VK[D.PHAI[p].vk], p); assert.ok(!/undefined/.test(P.ten("vukhi", { b: "kimo" }, "cung")));
+});
+
+test("phù ma, chỉ số riêng, đồ của đồng đội", () => {
+  const d0 = boDo("kimo", 5, 16), t0 = K.congDo(d0), sua = (f) => { const d = structuredClone(d0); f(d); return K.chuanDo(d); };
+  for (const k in D.PHU_MA) { const t = K.congDo(sua((d) => { for (const o of K.O_BO) d[o].pm = k; })); for (const c in D.PHU_MA[k][3]) assert.ok(Math.abs(t[c] - t0[c] - 16 * D.PHU_MA[k][3][c]) < 1e-9, k); } for (const o of K.O_BO) for (const b in D.BO) { const l = K.dongCua(o, { b }); assert.equal(new Set(l).size, 3); assert.ok(l.every((k) => D.DONG[k])); }
+  const l = K.congDo(sua((d) => { d.mu.l = ["cong", "cong", "cong"]; })); assert.ok(l.cong > t0.cong); const xau = K.chuanDo({ mu: { pm: "__proto__", l: ["cong", "toString", "mau"] }, ao: { pm: 4, l: "abc" } }); assert.deepEqual([xau.mu.pm, xau.mu.l, xau.ao.pm, xau.ao.l], [null, null, null, null]);
+  const d = sua((x) => { for (const o of K.O_BO) { x[o].n = ["bach", null]; x[o].pm = "loi"; } x.vukhi.k = "kiem1"; }), y = K.chuanNguoi({ p: "y" }), b = K.doBan(y, d); assert.equal(b.ao.b, D.DO_PHAI.y[0]); assert.deepEqual([b.ao.p, b.ao.c, b.ao.n, b.ao.pm, b.vukhi.k], [5, 16, [D.DO_PHAI.y[1], null], D.DO_PHAI.y[2], "cuongthan"]); assert.deepEqual(K.chuanDo(b), b); assert.equal(K.sucDo(b), K.sucDo(d)); assert.equal(K.chuanNguoi({ p: "y", bo: "__proto__" }).bo, D.DO_PHAI.y[0]); for (const p in D.DO_PHAI) assert.ok(D.PHAI[p] && D.BO[D.DO_PHAI[p][0]] && D.NGOC[D.DO_PHAI[p][1]] && D.PHU_MA[D.DO_PHAI[p][2]]);
 });
