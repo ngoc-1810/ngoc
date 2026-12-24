@@ -1,6 +1,6 @@
 # Solo
 
-Đấu võ tay đôi nhìn ngang. Võ sĩ, chiêu, hình, sàn đấu đều tự nghĩ, tự vẽ bằng mã, không có tệp ảnh nào ngoài ảnh bìa.
+Đấu võ tay đôi nhìn ngang. Võ sĩ, chiêu, hình, sàn đấu đều tự nghĩ, tự vẽ bằng mã, không có tệp ảnh riêng nào ngoài ảnh bìa. Mức Trung, Cao phủ thêm vân thật từ kho chung `tro-choi/do-hoa`.
 Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi kho mã, tệp APK của một game có sẵn. Phiên này không đưa vào: hình và nhân vật là của người khác.
 
 ## Sửa gì mở tệp nào
@@ -24,6 +24,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đồ hoạ chân thật ở mức Trung, Cao: tay chân có bắp, mặt có mắt mũi môi, áo có khối; sàn gạch, đá, gỗ, đất theo phối cảnh; tán lá, mây; lửa, lốc, chớp trúng đòn | commit có `vat-lieu.js` | trình duyệt: 12 võ sĩ, 6 sàn, 1000×562 và 390×844, 53 hình/giây khi không có card đồ hoạ; hai máy chung phòng vẫn khớp |
 | Đấu với bạn ở hai máy: phòng 2 người, link mời, một đấu một hoặc 3 đấu 3, rớt mạng tự vào lại | commit có `dong-bo.js` | `solo.test.cjs` thử trễ 4–14 khung, chạy lệch nhịp, mất mạng 800 khung; hai trình duyệt chung phòng khớp từng điểm máu |
 | Bốn võ sĩ mới (Lân Đỏ, Tơ Vàng, Hạc Đồng, Đồ Mực), đồng đội 3 đấu 3, hai sàn mới (Phố Đèn, Bến Đua Ghe), cảnh riêng lúc ra tuyệt kỹ, trang bị hiện ở thắt lưng, quay chậm lúc hạ gục | commit có `veCanh` | `solo.test.cjs`: tỷ lệ thắng 42–58%, mười hai trận đồng đội; trình duyệt năm cỡ màn |
 | 12 món trang bị, 4 màu áo, đòn lướt, đòn bổ; ánh sáng theo sàn, bóng mờ, lá, đom đóm, tàn lửa | commit có `du-lieu/trang-bi.js` | `solo.test.cjs`: đeo một món gặp địch tay không thắng 45–63%; trình duyệt ở 360×640, 740×360, 1366×768 |
@@ -31,6 +32,8 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 ## Bẫy đã gặp
 
+- Kiểu chân thật bật khi `VeNguoi.that()` đúng (mức Trung, Cao và ảnh vân đã tải xong). Mức Thấp hoặc ảnh tải hỏng thì về kiểu khắc gỗ, nên sửa hình phải xem cả hai kiểu.
+- `da()` và `tron()` gắn sẵn hộp bao `h` để `mang` phủ khối bằng một dải màu. Hình vẽ bằng hàm tự viết thì tô viền trong, chậm hơn nhiều: đừng dùng cho thứ có hàng chục cái mỗi khung.
 - Đổi sát thương hay chiêu thì chạy lại `solo.test.cjs`: tỷ lệ thắng của mỗi võ sĩ phải nằm trong 33–67%.
 - Chiêu có `day[1]` lớn hơn 0 là hất bay, địch ngã thì không trúng đòn nữa. Chiêu nhiều nhịp thì chỉ nhịp cuối được hất.
 - Ba chiêu trúng được từ sau lưng, đỡ không chặn: Rìu Lượn lúc quay về, Đàn Trâu Về, Lặn Ao.

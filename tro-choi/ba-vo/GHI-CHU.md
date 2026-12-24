@@ -13,7 +13,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `du-lieu/tran.js` | Bản đồ, chế độ, mức máy |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `ve/net.js` | Nét vẽ căn bản, nạp trước ba tệp dưới |
-| `ve/that.js` | Vật liệu thật cho mức Trung, Cao: mặt đất, tường, tán lá, sơn xe. Nạp ngay sau `ve/net.js` |
+| `ve/that.js` | Vật liệu thật cho mức Trung, Cao: mặt đất, tường, sơn xe. Nạp ngay sau `ve/net.js`. Tải ảnh, phép phủ và tán lá ở `../vat-lieu.js`, dùng chung với Solo |
 | `ve/xe.js` | Hình xe, trụ, bọ và đồ gắn nóc |
 | `ve/san.js` | Hình sân: mỗi bản đồ một kiểu đất, tường, gạch, bụi |
 | `ve/chieu.js` | Hình riêng của từng xe: đạn, vật rơi, vụ nổ, tuyệt chiêu. Nạp trước `ve/tran.js` |

@@ -87,6 +87,7 @@ Sửa code
 - Máy quay của Bắc Nam và Linh Thú cố định, nhìn từ trên xuống (`khoa` trong `the-gioi.js`). Hướng cần điều khiển vẫn tính theo `tg.goc`. Vật che nhân vật tự khoét lỗ nhờ `CanhXa.xuyen`; vật liệu mới trong cảnh phải đi qua hàm này.
 - Góc máy trong trận: gọi `sd.nhinDu` với các điểm phải thấy và phần màn hình bị nút che, đừng chỉnh số tay cho từng cỡ màn.
 - `tro-choi/muc-hinh.js` giữ mức đồ hoạ và FPS cho mọi trò, phải nạp ngay sau `giao-dien/app.js` vì nó bọc `requestAnimationFrame`. Trò mới thì gọi `MucHinh.hang` trong bảng cài đặt, vẽ theo `MucHinh.muc`, `MucHinh.net()`, `MucHinh.hat`, đổi mức lúc đang chơi thì nhận ở `MucHinh.khiDoi`.
+- `tro-choi/vat-lieu.js` tải ảnh đất, gỗ, lá, khói thật (`tro-choi/do-hoa`) cho trò vẽ canvas 2D (Bá Vô, Solo). Hỏi `VatLieu.co` trước khi dùng; trò mới dùng thì khai các ảnh đó ở `data-them`.
 - Mức Thấp không được hạ độ nét: người dùng không chịu hình mờ nhoè. Muốn nhẹ thì bớt chi tiết.
 - Trận hôm nay: `gieo(game, ngày)` trong `thach.js` cho dãy số cố định. Thêm bản đồ, chế độ hay đổi thứ tự ô chọn là trận của ngày đó đổi theo.
 - Nền đất của hai trò nhập vai nằm ở `NEN` trong `the-gioi.js`. Mô hình cảnh bề ngang rộng phải ghi chiều cao riêng (số thứ ba trong `cay`), nếu không nó che kín đường đi.

@@ -80,3 +80,9 @@ body[data-tro="oaq"] { --c1: #96602c; --c2: #281505; }
 /* Từ 7 mục trở lên (Tỷ phú): màn thấp thì cuộn trong bảng, đừng đè lên nút trên và nút Chơi */
 @media (max-height: 500px) and (orientation: landscape) { #chon-luat.nhieu { max-height: calc(100dvh - 128px); overflow-y: auto; align-content: start; overscroll-behavior: contain; touch-action: pan-y; } #chon-luat #o-elo { grid-template-columns: 30px minmax(0, 1fr); } #o-elo > div:first-child span { font-size: 0; } #o-elo > div:first-child span::after { content: "Elo"; font-size: .68rem; } }
 @media (orientation: portrait) and (max-width: 820px) { #chon-luat #o-elo { grid-column: 1 / -1; } }
+/* chọn kiểu đánh bài: Tiến lên, Sâm lốc, Phỏm */
+#kieu-bai { max-width: 300px; margin: 8px 0; text-shadow: none; } #kieu-bai[hidden] { display: none; }
+#kieu-bai button { white-space: nowrap; }
+@media (max-height: 500px) { #kieu-bai { margin: 4px 0; } #kieu-bai button { min-height: 34px; padding: 0 2px; font-size: .72rem; } }
+/* laptop màn thấp: năm hàng luật của Tiến lên cao quá thì che nút góc trên */
+@media (min-height: 501px) and (max-height: 640px) and (orientation: landscape) { #chon-luat { gap: 7px; padding: 10px 14px; } #chon-luat .s-doan button { min-height: 32px; } #chon-luat .s-muc > div:first-child { margin-bottom: 3px; } }

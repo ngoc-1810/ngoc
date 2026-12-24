@@ -40,7 +40,19 @@ function doCo() {
   tren = parseFloat(getComputedStyle($("dung")).marginTop) || 0;
 }
 addEventListener("resize", doCo);
-MucHinh.khiDoi = doCo;
+MucHinh.khiDoi = () => {
+  VeNguoi.xoaKho();
+  taiVatLieu();
+  doCo();
+};
+// Ảnh vân tải xong thì chân dung phải vẽ lại
+const taiVatLieu = () =>
+  VatLieu.bat() &&
+  VatLieu.nap().then(() => {
+    VeNguoi.xoaKho();
+    if (!tr && VatLieu.co) veChon();
+  });
+taiVatLieu();
 
 function vaoTran(che, them = {}) {
   const san = them.san || luu.san,
@@ -236,6 +248,8 @@ function mayQuay(k) {
 }
 // Vẽ người ra ảnh riêng rồi phủ ánh sáng của sàn, để cả người ăn cùng một nguồn sáng. Mức Thấp thì vẽ thẳng.
 const anhNguoi = [0, 1].map(() => document.createElement("canvas"));
+let vanVai = null;
+const anhVan = [];
 function nguoiSang(f, i, p) {
   const t = performance.now() / 16,
     trung = tr.st.dung > 2 && ["trung", "bay"].includes(f.tt) && f.t < 2;
@@ -265,6 +279,25 @@ function nguoiSang(f, i, p) {
     c.fillStyle = g;
   }
   c.fillRect(-R, -T, R * 2, 360);
+  if (VeNguoi.that() && !trung) {
+    // thớ vải, da: phủ vân mịn lên cả người
+    vanVai ??= c.createPattern(VatLieu.xam("vua"), "repeat");
+    vanVai.setTransform(new DOMMatrix().scale(0.22));
+    c.globalCompositeOperation = "overlay";
+    c.globalAlpha = 0.4;
+    c.fillStyle = vanVai;
+    // overlay tô cả chỗ trống nên chỉ phủ khi đã khoá theo hình: vẽ lên bản sao rồi cắt
+    const [m, g] = (anhVan[i] ??= VatLieu.giay(8));
+    if (m.width !== o.width || m.height !== o.height) Object.assign(m, { width: o.width, height: o.height });
+    g.globalCompositeOperation = "copy";
+    g.drawImage(o, 0, 0);
+    c.fillRect(-R, -T, R * 2, 360);
+    c.globalAlpha = 1;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = "destination-in";
+    c.drawImage(m, 0, 0);
+    c.setTransform(s, 0, 0, s, R * s, T * s);
+  }
   c.globalCompositeOperation = "source-over";
   // bóng mờ kéo sau lưng lúc lướt, lúc ra tuyệt kỹ, lúc hiện thân
   if (MucHinh.muc !== "thap" && (f.tt === "luot" || f.don === "tuyet" || f.don === "lu" || f.don === "bo") && Math.abs(f.vx) > 3)

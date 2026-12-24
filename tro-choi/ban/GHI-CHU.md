@@ -45,6 +45,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | Cờ vua: lặp thế 3 lần vẫn hoà sau khi lưu ván hoặc đi lại; tính nước nhanh gấp 5 lần | `c128003` | `moves`, `play` trong `tro-choi/ban/rules.mjs`, `tro-choi/ban/co-the.test.mjs` |
 | Cờ tướng: lặp thế 3 lần thì hoà, chiếu dai thì thua; sửa Cờ úp xử nhầm khi bên bị chiếu đi nước lặp cuối; máy và AI VIP tránh nước chiếu dai bị xử thua | `ddd02f0` | `lapThe` trong `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs` |
 | Bàn chơi: thêm Cờ úp, đấu máy 4 mức và phòng online giấu mặt quân | `9c8ae5a` | `tro-choi/ban/co-up.mjs`, `tro-choi/ban/co-up.test.mjs`, `may-chu-co-chien/tables.mjs` |
+| Gộp Tiến lên, Sâm lốc, Phỏm thành một thẻ "Đánh bài"; trong sảnh đổi kiểu bằng hàng nút `#kieu-bai`. Mã trò vẫn là `bai`, `sam`, `phom` để link mời và ván lưu cũ không hỏng | commit có `kieu-bai` | trình duyệt ở 1000×562, 844×390, 640×360, 390×844 |
 | Sâm lốc, Phỏm và phòng online Bàn chơi | `a925dea`, `1020ab4` | `tro-choi/ban/sam-phom.test.mjs`, `may-chu-co-chien/tables.test.mjs` |
 
 ## Bẫy đã gặp

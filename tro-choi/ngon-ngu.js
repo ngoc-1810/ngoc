@@ -50,6 +50,7 @@
     "Cờ úp": "Blind Chinese Chess",
     "Tiến lên miền Nam": "Southern Tien Len",
     "Tiến lên": "Tien Len",
+    "Đánh bài": "Card Games",
     "Cờ cá ngựa": "Horse Race Ludo",
     "Cờ tỉ phú": "Property Tycoon",
     "Cờ thú": "Jungle Chess",

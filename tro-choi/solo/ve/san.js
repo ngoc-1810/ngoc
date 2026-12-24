@@ -41,7 +41,133 @@
       );
     mang(c, da([x - r * 0.66, y - 78], [x + r * 0.66, y - 78], [x + r * 0.64, y - 66], [x - r * 0.64, y - 66]), "#e5a823");
   }
+  // Tán lá thật: cành xếp từ sau ra trước, càng lên cao và ra trước càng sáng
+  function tanLa(c, x, y, r, q, mau, hat = 1) {
+    const [o, g] = VatLieu.giay(Math.ceil(r * 2.8), Math.ceil(q * 2.8)),
+      R = gieo(Math.round(Math.abs(x * 13 + y * 7)) + hat),
+      n = 150;
+    for (let i = 0; i < n; i++) {
+      const a = R() * 6.3,
+        d = Math.sqrt(R()) * (1 - (i / n) * 0.25),
+        z = r * (0.34 + R() * 0.24);
+      g.save();
+      g.translate(o.width / 2 + Math.cos(a) * d * r, o.height / 2 + Math.sin(a) * d * q);
+      g.rotate((R() - 0.5) * 2.6 + Math.cos(a) * -0.8);
+      g.drawImage(VatLieu.kho.canh[i % 5 ? 0 : 2], -z / 2, -z * 0.3, z, z);
+      g.restore();
+      if (i % 30 === 29 && i < n - 1) {
+        g.globalCompositeOperation = "source-atop";
+        g.fillStyle = "rgb(6 14 14 / .3)";
+        g.fillRect(0, 0, o.width, o.height);
+        g.globalCompositeOperation = "source-over";
+      }
+    }
+    const [p, h] = VatLieu.giay(o.width, o.height); // nhuộm theo màu cây rồi cắt lại theo hình lá
+    h.drawImage(o, 0, 0);
+    h.globalCompositeOperation = "color";
+    h.globalAlpha = 0.55;
+    h.fillStyle = mau;
+    h.fillRect(0, 0, o.width, o.height);
+    h.globalAlpha = 1;
+    const s = h.createLinearGradient(0, 0, o.width * 0.4, o.height);
+    s.addColorStop(0, "rgb(255 240 180 / .55)");
+    s.addColorStop(0.5, "rgb(255 240 180 / 0)");
+    s.addColorStop(1, "rgb(8 10 30 / .55)");
+    h.globalCompositeOperation = "soft-light";
+    h.fillStyle = s;
+    h.fillRect(0, 0, o.width, o.height);
+    h.globalCompositeOperation = "destination-in";
+    h.drawImage(o, 0, 0);
+    c.drawImage(p, x - o.width / 2, y - o.height / 2);
+  }
+  // Vân theo màu mảng: nâu đỏ là gỗ, lục là cỏ lá, vàng là cát rơm, còn lại là đá vữa
+  const SO = new Map();
+  function vanTheoMau(m) {
+    if (!SO.has(m)) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(m.slice(i, i + 2), 16));
+      SO.set(m, g > r && g > b ? ["co", 0.5] : r > b * 1.35 ? (g > r * 0.68 ? ["cat", 0.45] : ["van", 0.75]) : ["vua", 0.6]);
+    }
+    return SO.get(m);
+  }
+  let sanVe = "";
+  const phuVan = (c, p, mau, day) => {
+    if (!day || mau[0] !== "#") return;
+    const [van, luc] = vanTheoMau(mau),
+      ten = van === "van" && sanVe === "lo" ? "vua" : van, // lò gốm và khói: vữa đất, không phải gỗ
+      q = c.createPattern(VatLieu.xam(ten), "repeat");
+    q.setTransform(new DOMMatrix().scale(ten === "van" ? 0.42 : 0.6));
+    c.save();
+    c.globalCompositeOperation = "overlay";
+    c.globalAlpha = luc;
+    c.fillStyle = q;
+    c.fill(p);
+    c.restore();
+  };
+  // Mặt sàn theo phối cảnh: từng dải ngang, càng gần càng to
+  const SAN_THAT = {
+    dinh: ["gach", 300, "#b9754c", 0.7, 0.1],
+    ruong: ["dat", 420, "#a08040", 0.6, -0.1],
+    ao: ["van", 300, "#8a5f38", 0.6, 0.35],
+    lo: ["soi", 380, "#a8593c", 0.7, 0.12],
+    pho: ["da", 330, "#6a6380", 0.6, 0.25],
+    ben: ["van", 300, "#c0935a", 0.55, 0.08],
+  };
+  function sanThat(c, k) {
+    const [ten, co, mau, do_, toi] = SAN_THAT[k],
+      [t, g] = VatLieu.giay(512);
+    VatLieu.phu(g, ten, 0, 0, 512, 512, { co: 512, mau, do_, toi });
+    const q = c.createPattern(t, "repeat");
+    let v = 0;
+    for (let y = 0; y < 170; y += 2) {
+      const s = (0.62 + (y / 170) * 0.95) * (co / 512),
+        dv = 2 / (s * (0.3 + (y / 170) * 0.32));
+      q.setTransform(new DOMMatrix([s, 0, 0, 2 / dv, 0, y - (v * 2) / dv]));
+      c.fillStyle = q;
+      c.fillRect(-1100, y, 2200, 2.4);
+      v += dv;
+    }
+    const b = c.createLinearGradient(0, 0, 0, 170);
+    b.addColorStop(0, "rgb(16 8 20 / .5)");
+    b.addColorStop(0.14, "rgb(16 8 20 / .06)");
+    b.addColorStop(0.5, "rgb(255 240 200 / .08)");
+    b.addColorStop(1, "rgb(16 8 20 / .5)");
+    c.fillStyle = b;
+    c.fillRect(-1100, 0, 2200, 170);
+  }
+  function may(c, r, mau) {
+    const [o, g] = VatLieu.giay(256);
+    g.drawImage(VatLieu.kho.khoi, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = mau;
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 30; i++) {
+      const w = 130 + r() * 260;
+      c.save();
+      c.globalAlpha = 0.1 + r() * 0.2;
+      c.translate(-1000 + r() * 2000, -370 + r() * 190);
+      c.scale(1, 0.34);
+      c.rotate(r() * 6);
+      c.drawImage(o, -w / 2, -w / 2, w, w);
+      c.restore();
+    }
+  }
   function cay(c, x, y, k, la, than = "#6b4a2e") {
+    if (VeNguoi.that()) {
+      mang(
+        c,
+        da(
+          [x - 18 * k, y],
+          [x - 8 * k, y - 60 * k],
+          [x - 10 * k, y - 150 * k],
+          [x + 9 * k, y - 150 * k],
+          [x + 9 * k, y - 50 * k],
+          [x + 22 * k, y],
+        ),
+        than,
+        4,
+      );
+      return tanLa(c, x, y - 172 * k, 104 * k, 74 * k, la);
+    }
     mang(c, da([x - 16 * k, y], [x - 9 * k, y - 120 * k], [x + 9 * k, y - 120 * k], [x + 20 * k, y]), than, 4);
     for (const [a, b, r] of [
       [-54, -140, 46],
@@ -550,10 +676,11 @@
   const kho = {};
   // Vẽ sẵn ra hai ảnh: lớp xa trôi chậm, lớp gần dính với mặt đất. net: số điểm ảnh trên một đơn vị.
   function lay(k, doNet) {
-    const ma = k + doNet;
+    const th = VeNguoi.that(),
+      ma = k + doNet + th;
     if (kho.ma === ma) return kho;
     const s = SAN[k],
-      lop = (rong, cao, duoi, ve) => {
+      lop = (rong, cao, duoi, ve, doNet) => {
         const o = document.createElement("canvas");
         o.width = rong * 2 * doNet;
         o.height = (cao + duoi) * doNet;
@@ -561,20 +688,55 @@
         c.scale(doNet, doNet);
         c.translate(rong, cao);
         c.lineCap = c.lineJoin = "round";
+        sanVe = k;
+        VeNguoi.datVan(th ? phuVan : null);
         ve(c, gieo(7));
+        VeNguoi.datVan(null);
         return { o, rong, cao, h: cao + duoi };
       };
     return Object.assign(kho, {
       ma,
       s,
-      xa: lop(1000, 380, 20, (c, r) => s.xa(c, r)),
-      gan: lop(1100, 520, 170, (c, r) => {
-        c.fillStyle = s.dat;
-        c.fillRect(-1100, 0, 2200, 170);
-        s.nen(c, r);
-        net(c, 4, [-1100, 0], [1100, 0]);
-        s.gan(c, r);
-      }),
+      // lớp xa vẽ ít điểm rồi kéo to: mờ nhẹ như ở xa thật
+      xa: lop(
+        1000,
+        380,
+        20,
+        (c, r) => {
+          if (th) may(c, r, s.troi[1]);
+          s.xa(c, r);
+          if (!th) return;
+          c.globalCompositeOperation = "source-atop"; // hơi sương: càng thấp càng ngả màu trời
+          const g = c.createLinearGradient(0, -260, 0, 0);
+          g.addColorStop(0, s.troi[1] + "30");
+          g.addColorStop(1, s.troi[1] + "a0");
+          c.fillStyle = g;
+          c.fillRect(-1000, -380, 2000, 400);
+        },
+        th ? doNet * 0.5 : doNet,
+      ),
+      gan: lop(
+        1100,
+        520,
+        170,
+        (c, r) => {
+          c.fillStyle = s.dat;
+          c.fillRect(-1100, 0, 2200, 170);
+          if (th) sanThat(c, k);
+          else s.nen(c, r);
+          if (!th) net(c, 4, [-1100, 0], [1100, 0]);
+          s.gan(c, r);
+          if (!th) return;
+          const g = c.createLinearGradient(0, -420, 0, 0); // chân nhà tối dần, sát đất bị khuất sáng
+          g.addColorStop(0, "rgb(255 236 190 / .1)");
+          g.addColorStop(0.6, "rgb(20 10 30 / .1)");
+          g.addColorStop(1, "rgb(20 10 30 / .38)");
+          c.globalCompositeOperation = "source-atop";
+          c.fillStyle = g;
+          c.fillRect(-1100, -520, 2200, 520);
+        },
+        doNet,
+      ),
     });
   }
   // cam: { x, tl: phóng to, dat: mặt đất ở điểm ảnh nào }
@@ -585,7 +747,22 @@
     s.troi.forEach((m, i) => g.addColorStop(i, m));
     c.fillStyle = g;
     c.fillRect(-20, -20, w + 40, h + 40); // dư mép cho lúc rung màn
-    mang(c, tron(w / 2 + (s.tron[0] - cam.x * 0.1) * cam.tl, cam.dat + s.tron[1] * cam.tl, s.tron[2] * cam.tl), s.tron[3], 3);
+    const mx = w / 2 + (s.tron[0] - cam.x * 0.1) * cam.tl,
+      my = cam.dat + s.tron[1] * cam.tl,
+      mr = s.tron[2] * cam.tl;
+    if (VeNguoi.that()) {
+      const q = c.createRadialGradient(mx, my, 0, mx, my, mr * 5);
+      for (const [d, m] of [
+        [0, "#fffdf0"],
+        [0.13, "#fff2cc"],
+        [0.19, s.tron[3] + "b0"],
+        [0.4, s.tron[3] + "40"],
+        [1, s.tron[3] + "00"],
+      ])
+        q.addColorStop(d, m);
+      c.fillStyle = q;
+      c.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
+    } else mang(c, tron(mx, my, mr), s.tron[3], 3);
     for (const [l, he] of [
       [L.xa, 0.35],
       [L.gan, 1],
@@ -664,5 +841,5 @@
       c.restore();
     }
   }
-  root.VeSan = { SAN, SANG, ve, khongKhi };
+  root.VeSan = { SAN, SANG, ve, khongKhi, tanLa };
 })(globalThis);

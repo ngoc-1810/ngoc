@@ -4,22 +4,71 @@
     SON = "#c8402f",
     HOE = "#e5a823",
     GIAY = "#fff3d6";
+  // Đốm nhuộm màu dùng lại: "quang" là quầng sáng, "khoi" là cụm khói từ ảnh thật
+  const khoDom = new Map();
+  function dom(kieu, mau) {
+    const k = kieu + mau;
+    if (!khoDom.has(k)) {
+      const [o, g] = VatLieu.giay(128);
+      if (kieu === "khoi") g.drawImage(VatLieu.kho.khoi, 0, 0, 128, 128);
+      else {
+        const q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        q.addColorStop(0, "#000");
+        q.addColorStop(0.25, "rgb(0 0 0 / .55)");
+        q.addColorStop(1, "rgb(0 0 0 / 0)");
+        g.fillStyle = q;
+        g.fillRect(0, 0, 128, 128);
+      }
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = mau;
+      g.fillRect(0, 0, 128, 128);
+      khoDom.set(k, o);
+    }
+    return khoDom.get(k);
+  }
+  const that = VeNguoi.that,
+    dat = (c, kieu, mau, x, y, r, a = 1, q = r) => {
+      const cu = c.globalAlpha;
+      c.globalAlpha = Math.max(0, Math.min(1, cu * a));
+      c.drawImage(dom(kieu, mau), x - r, y - q, r * 2, q * 2);
+      c.globalAlpha = cu;
+    };
+  // Lửa thật: từng cụm bốc lên, nhỏ dần, sáng chồng lên nhau
+  function luaThat(c, r, cao, t, mau) {
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    dat(c, "quang", mau, 0, -cao * 0.3, r * 2, 0.35, cao * 0.7);
+    const n = Math.round(12 * MucHinh.hat);
+    for (let i = 0; i < n; i++) {
+      const p = (t * 0.035 + i / n) % 1,
+        x = Math.sin(i * 2.4 + p * 3) * r * 0.62 * (1 - p * 0.7),
+        a = Math.sin(Math.PI * Math.min(1, p * 1.15)) * 0.62,
+        z = r * (0.85 - p * 0.55);
+      dat(c, "khoi", mau, x, -cao * p * 0.95, z, a, z * 1.5);
+      if (p < 0.6) dat(c, "khoi", "#d8761c", x * 0.7, -cao * p * 0.8, z * 0.62, a * 0.55, z);
+    }
+    dat(c, "quang", "#ffd27a", 0, -cao * 0.12, r * 0.8, 0.4, cao * 0.25);
+    c.restore();
+  }
+  let tan = null;
   const lua = (c, r, cao, t, mau) =>
-    mang(
-      c,
-      (k) => {
-        k.moveTo(-r, 0);
-        for (let i = 0; i <= 6; i++) {
-          const x = -r + (i * r) / 3;
-          k.lineTo(x - r / 6, -cao * (0.45 + 0.4 * Math.abs(Math.sin(t / 5 + i * 2.1))));
-          k.lineTo(x + r / 12, -cao * 0.28);
-        }
-        k.lineTo(r, 0);
-        k.closePath();
-      },
-      mau,
-      3,
-    );
+    that()
+      ? luaThat(c, r, cao, t, mau)
+      : mang(
+          c,
+          (k) => {
+            k.moveTo(-r, 0);
+            for (let i = 0; i <= 6; i++) {
+              const x = -r + (i * r) / 3;
+              k.lineTo(x - r / 6, -cao * (0.45 + 0.4 * Math.abs(Math.sin(t / 5 + i * 2.1))));
+              k.lineTo(x + r / 12, -cao * 0.28);
+            }
+            k.lineTo(r, 0);
+            k.closePath();
+          },
+          mau,
+          3,
+        );
   const VAT = {
     phao(c, o) {
       for (let i = 0; i < 5; i++)
@@ -47,6 +96,14 @@
       c.rotate(g);
       mang(c, da([0, -4], [10, -52], [230, -46], [230, -8]), "#6b4a2e", 4.5);
       for (let i = 0; i < 4; i++) net(c, 2.5, [20 + i * 50, -40 + (i % 2) * 14], [56 + i * 50, -38 + (i % 2) * 14]);
+      if (that()) {
+        if (!tan) {
+          const [o, g] = VatLieu.giay(300);
+          VeSan.tanLa(g, 150, 150, 100, 82, "#4d7a4a");
+          tan = o;
+        }
+        return void c.drawImage(tan, 140, -210);
+      }
       for (const [x, y, r] of [
         [250, -60, 48],
         [310, -30, 52],
@@ -156,6 +213,26 @@
     },
     loc(c, o) {
       c.translate(0, 126);
+      if (that()) {
+        // lốc bụi: cụm khói quay quanh trục, càng lên cao càng rộng
+        for (let i = 0; i < 34; i++) {
+          const y = (i / 34) * -250,
+            r = 14 + i * 2.1,
+            a = o.t / 3 + i * 2.4,
+            z = 16 + i * 0.75;
+          dat(
+            c,
+            "khoi",
+            i % 3 ? "#d8ecf0" : "#7fa9b6",
+            Math.sin(o.t / 5 + i / 4) * 9 + Math.cos(a) * r,
+            y + Math.sin(a) * 7,
+            z * 1.7,
+            0.62,
+            z,
+          );
+        }
+        return;
+      }
       for (let i = 0; i < 8; i++) {
         const y = -i * 33,
           r = 16 + i * 8.5;
@@ -189,6 +266,7 @@
       c.translate(0, 100);
       if (o.t < o.cho) return void mang(c, tron(0, 0, 44, 8), HOE, 3);
       const s = Math.min(1, (o.t - o.cho) / 5, (o.cho + o.song - o.t) / 6);
+      if (that()) return luaThat(c, 56, 250 * s, o.t * 1.6, "#e2452b");
       for (const [k, m] of [
         [1, "#e2452b"],
         [0.7, "#f59a35"],
@@ -567,7 +645,39 @@
         c.rotate(p.xoay + p.t * 0.2);
         const r = p.r * (1 - k * 0.6);
         mang(c, da([-r, -r * 0.5], [r, 0], [-r * 0.4, r * 0.8]), p.mau, 2);
-      } else if (p.l === "toe") {
+      } else if (p.l === "toe" && that()) {
+        // chớp sáng, tia lửa bắn, khói tan
+        const r = p.r * 1.25;
+        dat(c, "khoi", "#d9cdbd", 0, 0, r * (0.6 + k * 0.8), 0.4 * (1 - k));
+        c.globalCompositeOperation = "lighter";
+        dat(c, "quang", p.mau, 0, 0, r * (1.1 + k * 0.6), 1 - k);
+        dat(c, "quang", "#fffbe8", 0, 0, r * 0.75 * (1 - k * 0.6), 1.3 * (1 - k));
+        c.rotate(p.xoay);
+        c.lineCap = "round";
+        for (let i = 0; i < 11; i++) {
+          const a = i * 2.4,
+            d = r * (0.35 + ((i * 7) % 5) * 0.2) * (0.4 + k * 1.1);
+          c.beginPath();
+          c.moveTo(Math.cos(a) * d * 0.45, Math.sin(a) * d * 0.45);
+          c.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+          c.lineWidth = 3.2 * (1 - k);
+          c.strokeStyle = i % 2 ? "#fff1c4" : "#ffae42";
+          c.stroke();
+        }
+      } else if (p.l === "vong" && that()) {
+        c.scale(1, p.det || 1);
+        c.globalCompositeOperation = "lighter";
+        const r = p.r * (0.3 + 0.7 * Math.sqrt(k)),
+          g = c.createRadialGradient(0, 0, r * 0.72, 0, 0, r * 1.08);
+        c.globalAlpha = 1 - k;
+        g.addColorStop(0, "rgb(0 0 0 / 0)");
+        g.addColorStop(0.7, p.mau);
+        g.addColorStop(0.8, "#fff6dc");
+        g.addColorStop(1, "rgb(0 0 0 / 0)");
+        c.fillStyle = g;
+        c.fillRect(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2);
+      } else if (p.l === "bui" && that()) dat(c, "khoi", "#cdbb98", 0, 0, p.r * (1.6 + k * 2.4), 0.55 * (1 - k));
+      else if (p.l === "toe") {
         c.rotate(p.xoay);
         const r = p.r * (0.55 + 0.45 * Math.min(1, k * 4)) * (1 - k * k * 0.5);
         for (const [s, m] of [

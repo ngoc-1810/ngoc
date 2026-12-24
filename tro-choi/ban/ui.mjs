@@ -40,11 +40,22 @@ if (!Object.hasOwn(names, kind)) {
   throw Error("Trò chơi không hợp lệ");
 }
 const { Sanh } = window;
-Sanh.the($("games"), Object.entries(names).map(([id, ten]) => ({ id, ten: ten.replace(" miền Nam", ""), nen: `bia/ban-${id}.svg` })), kind, (k) => (location.search = "?game=" + k));
+// Ba kiểu đánh bài nằm chung một thẻ, đổi kiểu bằng hàng nút dưới tên trò
+const BAI = { bai: "Tiến lên", sam: "Sâm lốc", phom: "Phỏm" };
+Sanh.the($("games"), Object.entries(names).filter(([id]) => id !== "sam" && id !== "phom").map(([id, ten]) => ({ id, ten: BAI[id] ? "Đánh bài" : ten, nen: `bia/ban-${id}.svg` })), BAI[kind] ? "bai" : kind, (k) => (location.search = "?game=" + k));
 document.title = names[kind];
 document.body.dataset.tro = kind;
 const canMulti = multiKinds.has(kind);
-const laBai = ["bai", "sam", "phom"].includes(kind);
+const laBai = !!BAI[kind];
+$("kieu-bai").hidden = !laBai;
+if (laBai) for (const [k, ten] of Object.entries(BAI)) {
+  const nut = document.createElement("button");
+  nut.type = "button";
+  nut.textContent = ten;
+  nut.setAttribute("aria-pressed", String(k === kind));
+  nut.onclick = () => k !== kind && (location.search = "?game=" + k);
+  $("kieu-bai").append(nut);
+}
 const isElo = eloKinds.has(kind);
 $("o-count").hidden = !canMulti;
 $("o-map").hidden = kind !== "dat";
@@ -251,7 +262,7 @@ function refreshResume() {
   const v = readSave(), resume = $("resume");
   resume.hidden = !v;
   const [thang, thua, hoa] = thanhTich(), tong = thang + thua + hoa;
-  Sanh.tin({ nhan: canMulti ? "2–4 người · Chơi theo lượt" : "Hai người · Chơi theo lượt", ten: names[kind], mo: MO_TA[kind],
+  Sanh.tin({ nhan: canMulti ? "2–4 người · Chơi theo lượt" : "Hai người · Chơi theo lượt", ten: laBai ? "Đánh bài" : names[kind], mo: MO_TA[kind],
     so: tong ? [["Thắng máy", thang / tong, thang + "/" + tong + " ván"]] : [], ky: hoa ? "Hoà " + hoa + " ván" : "" });
   if (v) resume.textContent = "Tiếp tục ván · lượt " + (v.state.ply + 1);
 }

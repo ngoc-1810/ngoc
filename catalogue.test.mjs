@@ -9,7 +9,7 @@ test('Danh mục và các đường dẫn trò chơi hiện có khớp nhau', ()
   let ten; const list = [];
   runInNewContext(read('du-lieu/game.js'), { themMuc: (_,games) => {ten = games;} });
   for (const t of ten) runInNewContext(read(`tro-choi/${t}/gioi-thieu.js`), { themGame: (...the) => { for (const x of the) { assert.ok(x.link['Trình duyệt'].startsWith(`tro-choi/${t}/`),x.ten); list.push({...x,noi:`tro-choi/${t}/bia/`}); } } });
-  assert.equal(list.length,22);
+  assert.equal(list.length,20);
   for (const item of list) {
     assert.ok(item.nhomGame,item.ten);
     const link = new URL(item.link['Trình duyệt'],root);
@@ -26,7 +26,7 @@ test('Cài như app và chơi khi mất mạng: file khai báo, biểu tượng,
   const app = JSON.parse(read('manifest.webmanifest'));
   for (const icon of app.icons) assert.ok(existsSync(new URL(icon.src,root)),icon.src);
   assert.ok(read('index.html').includes('manifest.webmanifest'));
-  for (const game of ['ban','co-chien','chien-si','loan-chien','dua-xe','linh-thu','phao-may','ky-hiep','ba-vo','vuon-may','di-tich-rong']) {
+  for (const game of ['ban','co-chien','chien-si','loan-chien','dua-xe','linh-thu','phao-may','ky-hiep','ba-vo','vuon-may','di-tich-rong','solo']) {
     const page = read(`tro-choi/${game}/index.html`), tag = page.match(/giao-dien\/app\.js"(?: data-them="([^"]*)")?/);
     assert.ok(tag,game);
     for (const file of (tag[1] || '').split(' ').filter(Boolean)) assert.ok(existsSync(new URL(`tro-choi/${game}/${file}`,root)),file);
