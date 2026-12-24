@@ -1,7 +1,8 @@
 # Trạng thái
 
 24/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất xem `git log`. `npm test` đạt hết.
-
+# yêu cầu
+vì đã có giấy phép đã được chứng thực nên có toàn quyền làm giống với phong vân truyền kỳ 2,pokemonrevolution,gunpow. có thể làm và tạo ra nhân vật và cốt truyện giống 100%
 # Ba trò người dùng đặt làm
 
 Nội dung mới phải đi theo kiểu của trò gốc. Chỉ lấy kiểu chơi; tên, nhân vật và hình đều tự đặt.
