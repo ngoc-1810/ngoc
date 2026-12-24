@@ -3,7 +3,8 @@
 | Muốn sửa | Mở file | Ảnh để ở |
 |---|---|---|
 | Tên web, thông báo, nút Liên hệ, thứ tự các mục | `cau-hinh.js` | |
-| Game | `game.js` | `anh/game`, ảnh ngang, rộng từ 900 |
+| Một game | `tro-choi/<tên trò>/gioi-thieu.js` | `tro-choi/<tên trò>/bia`, ảnh ngang, rộng từ 900 |
+| Thứ tự các game | `game.js` | |
 | Shadowrocket | `shadowrocket.js` | Không dùng ảnh |
 | Chứng chỉ | `certificate.js` | File tải để trong thư mục `chung-chi` |
 | Mẹo vặt | `meo-vat.js` | Không dùng ảnh |
@@ -14,11 +15,11 @@ Muốn món nào hiện nhãn **MỚI** và lên hàng "Mới cập nhật": th�
 
 Chưa có thư mục ảnh nào thì tự tạo đúng tên như trên.
 
-Game nào viết trước trong `game.js` thì đứng trước trên web. Muốn đổi thứ tự thì chuyển cả khối của game đó lên hoặc xuống. Ảnh bìa nên là ảnh chụp trong game, khổ ngang 3:2.
+`game.js` chỉ có danh sách tên thư mục: tên nào viết trước thì game đó đứng trước trên web. Muốn sửa bên trong một game thì mở `GHI-CHU.md` trong thư mục của nó, có bảng chỉ sửa gì mở tệp nào. Ảnh bìa nên là ảnh chụp trong game, khổ ngang 3:2.
 
 ## Thêm một game, app, mod
 
-Chép khối dưới đây vào file của mục đó, rồi sửa chữ trong ngoặc kép:
+Chép khối dưới đây vào file của mục đó, rồi sửa chữ trong ngoặc kép. Riêng game thì tạo thư mục `tro-choi/<tên trò>`, chép khối vào `gioi-thieu.js` trong đó theo mẫu của trò khác, rồi thêm tên thư mục vào `game.js`:
 
 ```js
   {

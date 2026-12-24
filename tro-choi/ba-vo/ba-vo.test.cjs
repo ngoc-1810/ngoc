@@ -1,17 +1,99 @@
-const test = require("node:test"), assert = require("node:assert/strict"), D = require("./du-lieu.js"), BV = require("./luat.js");
-const XE = Object.keys(D.XE), PHU = Object.keys(D.PHU), doi = (n, hat, chon = (p, i) => XE[(hat * 5 + p * 3 + i * 7) % XE.length]) => [0, 1].flatMap((phe) => Array.from({ length: n }, (_, i) => ({ phe, ten: `${phe}${i}`, xe: chon(phe, i), phu: [0, 1, 2].map((k) => PHU[(hat + i * 2 + k * 4 + phe) % 9]) })));
-const chay = (o, toi = 400) => { const s = BV.vanMoi(o); while (s.win === null && s.t < toi) { BV.buoc(s, 1 / 20); for (const u of s.u) assert.ok(Number.isFinite(u.x + u.y + u.hp + u.n), "số hỏng"); } return s; };
+const test = require("node:test"),
+  assert = require("node:assert/strict"),
+  D = require("./du-lieu/tat-ca.js"),
+  BV = require("./luat.js");
+const XE = Object.keys(D.XE),
+  PHU = Object.keys(D.PHU),
+  doi = (n, hat, chon = (p, i) => XE[(hat * 5 + p * 3 + i * 7) % XE.length]) =>
+    [0, 1].flatMap((phe) =>
+      Array.from({ length: n }, (_, i) => ({
+        phe,
+        ten: `${phe}${i}`,
+        xe: chon(phe, i),
+        phu: [0, 1, 2].map((k) => PHU[(hat + i * 2 + k * 4 + phe) % 9]),
+      })),
+    );
+const chay = (o, toi = 400) => {
+  const s = BV.vanMoi(o);
+  while (s.win === null && s.t < toi) {
+    BV.buoc(s, 1 / 20);
+    for (const u of s.u) assert.ok(Number.isFinite(u.x + u.y + u.hp + u.n), "số hỏng");
+  }
+  return s;
+};
 
 test("bản đồ: hai bên đối xứng, từ nhà này tới được nhà kia không cần phá gạch", () => {
-  for (const ma in D.BAN_DO) { const o = BV.banDo(ma), da = new Set(), h = [[1, 7]]; for (let i = 0; i < o.length; i++) assert.equal(o[i], o[o.length - 1 - i], ma); while (h.length) { const [x, y] = h.pop(), k = y * BV.W + x; if (x < 0 || y < 0 || x >= BV.W || y >= BV.H || da.has(k) || BV.chanXe(o[k])) continue; da.add(k); h.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } for (const p of [0, 1]) for (let i = 0; i < 4; i++) { const [x, y] = BV.CHO(p, i); assert.ok(da.has((y | 0) * BV.W + (x | 0)), `${ma} chỗ ${p}${i}`); } }
+  for (const ma in D.BAN_DO) {
+    const o = BV.banDo(ma),
+      da = new Set(),
+      h = [[1, 7]];
+    for (let i = 0; i < o.length; i++) assert.equal(o[i], o[o.length - 1 - i], ma);
+    while (h.length) {
+      const [x, y] = h.pop(),
+        k = y * BV.W + x;
+      if (x < 0 || y < 0 || x >= BV.W || y >= BV.H || da.has(k) || BV.chanXe(o[k])) continue;
+      da.add(k);
+      h.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    for (const p of [0, 1])
+      for (let i = 0; i < 4; i++) {
+        const [x, y] = BV.CHO(p, i);
+        assert.ok(da.has((y | 0) * BV.W + (x | 0)), `${ma} chỗ ${p}${i}`);
+      }
+  }
 });
 test("bốn chế độ: trận nào cũng có hồi kết, không văng lỗi", () => {
-  let i = 0; for (const che in D.CHE) for (const map of Object.keys(D.BAN_DO).slice(0, 2)) { const ds = doi(3, ++i); const s = chay({ map, che, muc: "vua", hat: i * 77, ds: che === "trum" ? ds.filter((d) => !d.phe) : ds }, 700); assert.notEqual(s.win, null, `${che} ${map}`); }
+  let i = 0;
+  for (const che in D.CHE)
+    for (const map of Object.keys(D.BAN_DO).slice(0, 2)) {
+      const ds = doi(3, ++i);
+      const s = chay({ map, che, muc: "vua", hat: i * 77, ds: che === "trum" ? ds.filter((d) => !d.phe) : ds }, 700);
+      assert.notEqual(s.win, null, `${che} ${map}`);
+    }
 });
 test("kỹ năng nào cũng dùng được và có tác dụng", () => {
-  for (const xe of XE) for (let i = 0; i < 3; i++) { const s = BV.vanMoi({ map: "lang", che: "diem", hat: 5, ds: [{ phe: 0, ten: "a", xe, phu: [], chu: 1 }, { phe: 1, ten: "b", xe: "trau", phu: [], chu: 2 }, { phe: 0, ten: "c", xe: "rua", phu: [], chu: 3 }] }); const [a, b, c] = s.u; s.o.fill("."); Object.assign(a, { x: 10, y: 10, n: 0, hp: 300 }); Object.assign(b, { x: 12, y: 10 }); Object.assign(c, { x: 9, y: 9, hp: 300 }); a.cd = [0, 0, 0]; const dau = JSON.stringify([a.x, a.kh, b.hp, c.hp, s.u.length]), K = D.XE[xe].ky[i]; BV.buoc(s, 0.05, new Map([[a.id, { x: 0, y: 0, n: 0, xa: 2 / (K.xa || 2), ky: i + 1 }]])); const co = s.min.length || s.vung.length || s.o.includes("g") || a.tt.tang; for (let t = 0; t < 40; t++) BV.buoc(s, 0.05, new Map()); assert.ok(co || JSON.stringify([a.x, a.kh, b.hp, c.hp, s.u.length]) !== dau, `${xe} ${K.ten}`); assert.ok(a.cd[i] > 2); }
+  for (const xe of XE)
+    for (let i = 0; i < 3; i++) {
+      const s = BV.vanMoi({
+        map: "lang",
+        che: "diem",
+        hat: 5,
+        ds: [
+          { phe: 0, ten: "a", xe, phu: [], chu: 1 },
+          { phe: 1, ten: "b", xe: "trau", phu: [], chu: 2 },
+          { phe: 0, ten: "c", xe: "rua", phu: [], chu: 3 },
+        ],
+      });
+      const [a, b, c] = s.u;
+      s.o.fill(".");
+      Object.assign(a, { x: 10, y: 10, n: 0, hp: 300 });
+      Object.assign(b, { x: 12, y: 10 });
+      Object.assign(c, { x: 9, y: 9, hp: 300 });
+      a.cd = [0, 0, 0];
+      const dau = JSON.stringify([a.x, a.kh, b.hp, c.hp, s.u.length]),
+        K = D.XE[xe].ky[i];
+      BV.buoc(s, 0.05, new Map([[a.id, { x: 0, y: 0, n: 0, xa: 2 / (K.xa || 2), ky: i + 1 }]]));
+      const co = s.min.length || s.vung.length || s.o.includes("g") || a.tt.tang;
+      for (let t = 0; t < 40; t++) BV.buoc(s, 0.05, new Map());
+      assert.ok(co || JSON.stringify([a.x, a.kh, b.hp, c.hp, s.u.length]) !== dau, `${xe} ${K.ten}`);
+      assert.ok(a.cd[i] > 2);
+    }
 });
 test("ảnh chụp: khách dựng lại đúng ván, tin hỏng không làm sập", () => {
-  const o = { map: "phe", che: "co", muc: "kho", hat: 9, ds: doi(3, 4) }, a = BV.vanMoi(o), b = BV.vanMoi(o); for (let i = 0; i < 600; i++) BV.buoc(a, 1 / 20); const c = JSON.stringify(BV.chup(a)); assert.ok(c.length < 9000, `tin dài ${c.length}`); BV.nhanChup(b, JSON.parse(c)); assert.deepEqual(b.u.map((u) => u.hp), a.u.map((u) => Math.ceil(u.hp))); assert.deepEqual(b.o, a.o);
-  for (const x of [{}, { x: "a", n: NaN, ky: 9 }, { x: 1e9, y: null }]) { const l = BV.sachLenh(x); assert.ok(Math.abs(l.x) <= 1 && l.ky === 0 && Number.isFinite(l.n)); }
+  const o = { map: "phe", che: "co", muc: "kho", hat: 9, ds: doi(3, 4) },
+    a = BV.vanMoi(o),
+    b = BV.vanMoi(o);
+  for (let i = 0; i < 600; i++) BV.buoc(a, 1 / 20);
+  const c = JSON.stringify(BV.chup(a));
+  assert.ok(c.length < 9000, `tin dài ${c.length}`);
+  BV.nhanChup(b, JSON.parse(c));
+  assert.deepEqual(
+    b.u.map((u) => u.hp),
+    a.u.map((u) => Math.ceil(u.hp)),
+  );
+  assert.deepEqual(b.o, a.o);
+  for (const x of [{}, { x: "a", n: NaN, ky: 9 }, { x: 1e9, y: null }]) {
+    const l = BV.sachLenh(x);
+    assert.ok(Math.abs(l.x) <= 1 && l.ky === 0 && Number.isFinite(l.n));
+  }
 });

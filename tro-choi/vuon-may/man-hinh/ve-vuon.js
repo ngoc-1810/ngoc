@@ -1,0 +1,131 @@
+// Khu Vườn: vẽ vườn: chỉ dựng lại chỗ nào đổi.
+
+const khoaO = (o, t) => [o.c, o.k, VM.giaiDoan(o, t), VM.coBo(o, t) ? o.b : -1, o.w].join();
+function veO(e, o, t) {
+  const k = khoaO(o, t),
+    g = VM.giaiDoan(o, t);
+  if (e.dataset.k !== k) {
+    e.dataset.k = k;
+    const bo = VM.coBo(o, t);
+    e.className = "o-chau" + (g === 4 ? " chin" : "");
+    e.innerHTML = `<svg viewBox="-28 -76 56 102">${o.k ? `<g transform="translate(0 -6)"><g class="than-cay">${V.cay(o.k, g)}</g></g>` : ""}${V.chau(o.c)}${bo ? `<g transform="translate(12 -50)"><g class="bo">${V.bo(o.b)}</g></g>` : ""}</svg>${o.k && g < 4 ? `<i></i>${o.w || bo ? "" : "<u></u>"}` : ""}`;
+    e.setAttribute(
+      "aria-label",
+      o.k ? `${D.CAY[o.k][0]}, ${g === 4 ? "đã chín" : bo ? "có " + D.BO[o.b][0] : o.w ? "đang lớn" : "cần tưới"}` : "Chậu trống",
+    );
+  }
+  if (o.k && g < 4) e.querySelector("i")?.style.setProperty("--p", Math.min(100, ((t - o.t) / Math.max(1, o.xong - o.t)) * 100) + "%");
+}
+function veMay(e, g, t) {
+  const xong = g.h.filter((h) => t >= h.xong),
+    dang = g.h.find((h) => t < h.xong),
+    k = [g.m, xong.map((h) => h.k), !!dang].join();
+  if (e.dataset.k !== k) {
+    e.dataset.k = k;
+    e.innerHTML =
+      V.may(g.m, !!dang) +
+      (xong.length
+        ? `<span class="xong">${xong
+            .slice(0, 3)
+            .map((h) => V.mon(h.k))
+            .join("")}</span>`
+        : "") +
+      "<small></small>";
+    e.setAttribute("aria-label", D.MAY[g.m][0] + (xong.length ? ", có món xong" : ""));
+  }
+  e.lastChild.textContent = dang ? lauChu(dang.xong - t) : D.MAY[g.m][0];
+}
+let dangVe = "";
+function veVuon() {
+  const w = vuon(),
+    h = $("vuon"),
+    k = [xem?.id, w.tang.length, w.canh.may, w.canh.rao, w.canh.thu, w.canh.ao].join(),
+    t = gio();
+  if (k !== dangVe) {
+    dangVe = k;
+    h.innerHTML = w.tang
+      .map(
+        (_, i) =>
+          `<section class="tang" data-i="${i}">${V.tang(w.canh, i)}<div class="chau-hang">${`<button type="button" class="o-chau"></button>`.repeat(D.O)}</div><button type="button" class="xuong"></button><button type="button" class="bien">Tầng ${i + 1}</button></section>`,
+      )
+      .join("");
+    const ng = document.createElement("div"),
+      th = document.createElement("div");
+    ng.className = "nguoi-vuon";
+    ng.id = "nguoi-vuon";
+    ng.innerHTML = V.nguoi(0, D.CANH.ao.ds[w.canh.ao]);
+    th.className = "nguoi-vuon thu";
+    th.innerHTML = V.thu(w.canh.thu);
+    th.style.setProperty("--x", "31%");
+    h.children[0].append(ng);
+    h.children[Math.min(1, h.children.length - 1)].append(th);
+  }
+  w.tang.forEach((g, i) => {
+    const s = h.children[i],
+      os = s.querySelectorAll(".o-chau");
+    g.o.forEach((o, j) => veO(os[j], o, t));
+    veMay(s.querySelector(".xuong"), g, t);
+  });
+  $("them-tang").hidden = !!xem || w.tang.length >= D.TANG;
+  $("them-tang").textContent = `+ Mở tầng mây thứ ${w.tang.length + 1} (miễn phí)`;
+}
+function veSan() {
+  const h = $("san"),
+    t = gio(),
+    day = (d) => t >= d.t && d.c.every(([k, n]) => (v.kho[k] || 0) >= n),
+    k = xem ? "ban" : JSON.stringify([v.don.map((d) => [d.ai, d.c, t >= d.t, day(d)]), v.khi?.c, v.canh.may]);
+  if (h.dataset.k === k) return;
+  h.dataset.k = k;
+  h.hidden = !!xem;
+  if (xem) return;
+  h.innerHTML = `${V.tang({ ...v.canh, rao: 0 }, 9)}<div class="khach">${v.don
+    .map((d, i) => {
+      const co_ = t >= d.t;
+      return `<button type="button" data-d="${i}" class="${co_ ? (day(d) ? "du" : "") : "cho"}" aria-label="Đơn của ${D.KHACH[d.ai]}">${V.nguoi(d.ai, D.CANH.ao.ds[(d.ai * 2 + 1) % 5])}${co_ ? `<span class="don">${d.c.map(([m, n]) => `<span>${V.mon(m)}${n}</span>`).join("")}</span>` : ""}</button>`;
+    })
+    .join(
+      "",
+    )}</div><button type="button" id="khi" aria-label="Khinh khí cầu">${V.khi()}<b>${v.khi.c.filter((c) => c[2]).length}/6</b></button>`;
+}
+let veCu = "";
+function veDau() {
+  const cap = VM.capCua(v.diem),
+    d0 = 40 * (cap - 1) ** 2,
+    d1 = 40 * cap ** 2,
+    viec = Object.keys(D.VIEC).some((k, i) => !(v.viec.qua & (1 << i)) && (v.viec.dem[k] || 0) >= D.VIEC[k][1]),
+    k = [v.vang, v.diem, viec].join();
+  if (k === veCu) return;
+  veCu = k;
+  $("toi").innerHTML = `<b style="--p:${((v.diem - d0) / (d1 - d0)) * 100}%"><span>${cap}</span></b><small>${VM.danh(cap)}</small>`;
+  $("vang").innerHTML = V.vang + soVang(v.vang);
+  $("m-viec").classList.toggle("co", viec);
+}
+function veKhay() {
+  $("khay").innerHTML = Object.keys(D.CAY)
+    .map(
+      (k) =>
+        `<button type="button" data-k="${k}" aria-pressed="${k === hat}" aria-label="Hạt ${D.CAY[k][0]}, ${lauChu(D.CAY[k][1])}">${V.mon(k)}<span>${ngan(D.CAY[k][1])}</span></button>`,
+    )
+    .join("");
+}
+const veHet = () => {
+  veVuon();
+  veSan();
+  veDau();
+};
+function bay(e, chu, hinh = "", l = "") {
+  const r = e.getBoundingClientRect(),
+    s = document.createElement("div");
+  s.className = "bay-len " + l;
+  s.style.left = r.left + r.width / 2 + "px";
+  s.style.top = r.top + r.height * 0.25 + "px";
+  s.innerHTML = hinh + chu;
+  document.body.append(s);
+  s.onanimationend = () => s.remove();
+}
+function mung(r) {
+  if (r?.len) {
+    Nhac.phat("len");
+    bao(`Lên cấp ${r.len}: ${VM.danh(r.len)}!`, "vui");
+  }
+}

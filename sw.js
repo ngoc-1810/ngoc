@@ -4,7 +4,7 @@ const KHO = "ngoc-1", goc = new URL("./", self.location).href.replace(/tro-choi\
 // Cất trang chủ ngay từ đầu: người vào thẳng một trò bằng link, lúc mất mạng vẫn về được trang chủ.
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(fetch(goc).then((res) => res.text()).then((html) => catNot([goc, goc + "du-lieu/game.js", goc + "anh/logo/logo.svg", ...[...html.matchAll(/(?:src|href)="([^":]+\.(?:css|js)(?:\?[^"]*)?)"/g)].map((m) => new URL(m[1], goc).href)])).catch(() => {}));
+  e.waitUntil(fetch(goc).then((res) => res.text()).then(async (html) => catNot([...(await fetch(goc + "du-lieu/game.js").then((res) => res.text()).catch(() => "")).matchAll(/^ {2}"([\w-]+)",/gm)].map((m) => `${goc}tro-choi/${m[1]}/gioi-thieu.js`).concat([goc, goc + "du-lieu/game.js", goc + "anh/logo/logo.svg", ...[...html.matchAll(/(?:src|href)="([^":]+\.(?:css|js)(?:\?[^"]*)?)"/g)].map((m) => new URL(m[1], goc).href)]))).catch(() => {}));
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 

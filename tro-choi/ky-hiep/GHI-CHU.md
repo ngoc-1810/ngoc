@@ -1,0 +1,62 @@
+# Bắc Nam Truyền Kỳ
+
+Mọi thứ riêng của trò này nằm trong thư mục này.
+
+## Muốn sửa gì thì mở tệp nào
+
+| Tệp | Có gì |
+|---|---|
+| `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
+| `bia/` | Ảnh bìa và ảnh chụp của trò |
+| `du-lieu/chieu.js` | Ngũ hành, trạng thái và mọi chiêu (cả chiêu thú cưng) |
+| `du-lieu/mon-phai.js` | 10 môn phái, tiềm năng, chiêu bị động, trận pháp |
+| `du-lieu/trang-bi.js` | 18 ô trang bị, 9 bộ, phẩm chất, ngọc, dòng chỉ số, phù ma, ép chiêu |
+| `du-lieu/thu-cung.js` | Thú cưng, thú cưỡi, tư chất |
+| `du-lieu/quai.js` | Quái và trùm |
+| `du-lieu/phu-ban.js` | Phụ bản và phước lành |
+| `du-lieu/bang-hoi.js` | Tâm pháp, mười thành, việc bang, cờ bang |
+| `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
+| `vat-pham.js` | Hình từng món trang bị |
+| `vung.js` | Các vùng đất, người, chuỗi nhiệm vụ |
+| `tran-ve.js` | Diễn trận đấu, đồ mặc trên người, hiệu ứng |
+| `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
+| `man-hinh/the-gioi.js` | Thế giới |
+| `man-hinh/nhiem-vu.js` | Nhiệm vụ |
+| `man-hinh/tran-dau.js` | Trận đấu |
+| `man-hinh/bang-hoi.js` | Bang hội |
+| `man-hinh/choi-chung.js` | Chơi chung |
+| `man-hinh/noi-chuyen.js` | Nói chuyện, vào nhà |
+| `man-hinh/to-doi.js` | Đội hình |
+| `man-hinh/trang-bi.js` | Trang bị |
+| `man-hinh/thu-thach.js` | Thử thách |
+| `man-hinh/nut-phim.js` | Nút, phím |
+| `man-hinh/vong-lap.js` | Vòng lặp |
+| `man-hinh/mo-dau.js` | Mở đầu |
+| `style.css`, `index.html` | Kiểu dáng, khung trang |
+| `*.test.cjs` | Bài kiểm tra, chạy `node --test tro-choi/ky-hiep/*.test.cjs` |
+
+Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài cùng của tệp này thì tệp kia gọi được, nên đừng đặt trùng tên. Thêm tệp mới vào `du-lieu` hoặc `man-hinh` thì ghi thêm một dòng `<script>` trong `index.html`; tệp dữ liệu thì ghi cả vào `du-lieu/tat-ca.js`.
+
+## Đã làm
+
+Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
+
+| Việc | Commit | Bằng chứng |
+|---|---|---|
+| Bắc Nam Truyền Kỳ: người chơi chỉ cầm một nhân vật và một thú cưng; bốn người kia là tổ đội có tên, mặc bộ riêng, ngọc và phù riêng. Mỗi món có ba dòng chỉ số (chọn hoặc tẩy luyện), thêm 8 loại phù ma, vũ khí toả sáng theo màu phù | commit có `PHU_MA` trong `tro-choi/ky-hiep/du-lieu.js` | `ky-hiep.test.cjs`. Khoảng 13.000 trận: phù thắng nhau 43–56%, dòng chỉ số 44–55%. Hai trình duyệt tỷ thí ra cùng số máu; 390×844, 740×360, 1366×768 |
+| Bắc Nam Truyền Kỳ: đồ hoạ và vật phẩm (người dùng chê chưa giống Phong Vân 2). Mỗi món đồ một hình vẽ theo ô, bộ, phẩm; bảng Trang bị có nhân vật mặc đồ ở giữa; giáp vai, miện, ba kiểu cánh, vũ khí +10 phát sáng; khung sơn mài viền vàng; Thiên Phong Thành lát đá, hoa đào, mái ngói ống, cổng tam quan ở mọi lối sang vùng | commit có `vat-pham.js` trong `tro-choi/ky-hiep` | `ky-hiep.test.cjs`; trình duyệt ở 360×640, 390×700, 640×360, 1366×768 |
+| Bắc Nam Truyền Kỳ: bang hội. Lập cờ, chọn 3/10 tâm pháp, công mười thành (mỗi thành một luật áp cho cả hai bên), mỗi ngày một thành bị vây và ba việc bang; rủ cả phòng cùng đánh | commit có `doThanh` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Thành đầu thắng gần 40/40, thành cuối khoảng 18–29/40 (đội máy đánh). Hai trình duyệt chung phòng ra cùng số máu; thử chạm ở 360×640, 640×360, 844×390 |
+| Bắc Nam Truyền Kỳ: khảm 32 viên ngọc (6 loại), ép chiêu vào 5 món đồ, thú cưng học 3/11 chiêu và có 5 tư chất | commit có `O_EP` trong `tro-choi/ky-hiep/du-lieu.js` | `ky-hiep.test.cjs`. Các loại ngọc thắng nhau 44–56%, tư chất 46–52%, chiêu thú 48–56%; khảm đủ thắng đội không khảm khoảng 60–65% |
+| Bắc Nam Truyền Kỳ: đổi lối chơi theo Phong Vân Truyền Kỳ 2 (người dùng chê bản cũ chưa giống). Đánh theo hiệp (tối đa 30), cầm một nhân vật và một thú cưng, bốn trợ thủ máy đánh; địch cột trái, ta cột phải; tiềm năng, cấp chiêu, 10 chiêu bị động, chiêu tự động ba hiệp đầu; Auto treo máy; cả đoàn đi theo ngoài bản đồ | commit có `function hiep` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Tỷ thí kéo dài khoảng 7 hiệp, 10 phái thắng 45–56%; phụ bản Thường 12/12, Khó 11–12/12, Ác mộng 5–12/12; trùm vùng 18–20/20 ở giữa cấp vùng. Hai trình duyệt chung phòng ở phụ bản và tỷ thí ra cùng số máu |
+| Đổi tên thành Bắc Nam Truyền Kỳ. Thêm phái Thương Khách, 2 vùng và 2 chương truyện, 4 phụ bản, 9 quái và trùm | commit có `giaoX` trong `tro-choi/ky-hiep/du-lieu.js` | `ky-hiep.test.cjs`. Phụ bản mới: Thường và Khó 10/10, Ác mộng 2–10/10 |
+| Bắc Nam Truyền Kỳ: 9 trận pháp, Săn trùm ngày (60 lượt, tính điểm, thách bạn bằng link) | commit có `trumNgay` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Trận pháp thắng Tự Do 49–62% |
+| Trò mới Đông Tây Kỳ Hiệp, nay là Bắc Nam Truyền Kỳ (đánh theo lượt 3D, đội 5 người): 9 phái, 54 chiêu, 18 món đồ, 9 vùng, truyện 34 bước, 10 phụ bản ba mức, Tháp, Hầm Mộ, tỷ thí; chơi chung phụ bản và tỷ thí trong phòng | `46eb890` | `tro-choi/ky-hiep/ky-hiep.test.cjs`. Phụ bản Thường 12/12, Ác mộng 4–12/12; 9 phái thắng 44–54% |
+
+## Bẫy đã gặp
+
+- Bắc Nam Truyền Kỳ: `KH.hiep(s, lệnh)` tính cả hiệp rồi trả về danh sách sự kiện, `tran-ve.js` diễn lại, chủ trận gửi chính danh sách đó cho bạn. `s.cho` là đang chờ ra lệnh; sang đợt quái mới thì `s.hiep` đếm lại, `s.lan` thì không. Sửa luật thì đo lại bằng test, đừng chỉ nhìn.
+- Bắc Nam Truyền Kỳ: thú cưng phải đứng ngay sau chủ trong danh sách `phe0`, `phe1` (`them` lấy người liền trước làm chủ), và chủ phải có `coThu`. Thú có `tc`, quái có `q`, người có `p`: đếm người (số sao, cỡ đội) thì lọc theo `p`.
+- Hình món đồ: `KHVP.hinh(ô, món, vũ khí)` trong `vat-pham.js`. Thêm bộ mới thì thêm hoa văn ở `HOA` và kiểu cánh ở `KIEU_CANH` (`tran-ve.js`).
+- Bắc Nam Truyền Kỳ: thắng ở chế độ nào cũng gọi `viecXong(loại)` để tính việc bang. Tâm pháp chỉ cộng trong `doiTran` và công thành, không cộng ở tỷ thí hay săn trùm ngày (điểm phải so được với nhau). Khách thua trận công thành thì không mất gì.
+- Bắc Nam Truyền Kỳ: `G.do` là đồ của người chơi. Đồng đội mặc `KH.doBan(người, G.do)`: cùng phẩm và cường hoá, bộ theo `bo` của họ. Trong trận chỉ đồng đội có `u.bo`, tìm đồ của ai thì gọi `macU`. Món đồ có `n` (ngọc), `k` (chiêu ép), `pm` (phù ma), `l` (ba dòng chỉ số, `null` là theo bộ); thú cưng có `ch`, `tc`. Tạo món mới thì chép lại các trường này, đừng chỉ ghi `{ b, p, c }`.
+- `PHUBAN`, `CHUYEN` của Bắc Nam Truyền Kỳ và `CHANG` của Pháo Mây: chỉ nối thêm vào cuối, vì bản lưu ghi theo số thứ tự.

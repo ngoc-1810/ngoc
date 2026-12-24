@@ -1,0 +1,27 @@
+# Chiến sĩ
+
+Mọi thứ riêng của trò này nằm trong thư mục này.
+
+## Muốn sửa gì thì mở tệp nào
+
+| Tệp | Có gì |
+|---|---|
+| `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
+| `bia/` | Ảnh bìa và ảnh chụp của trò |
+| `game.js` | Chiến sĩ: góc nhìn thứ nhất, lẻn vào căn cứ địch đặt C4 phá 3 mục tiêu |
+| `hinh.js` | Chiến sĩ: mô hình súng, lính, tay người chơi và nhà cửa căn cứ |
+| `sim.js` | Chiến sĩ: phần tính toán không cần đồ hoạ (bản đồ, bị phát hiện, tiếng động, súng, thể lực) |
+| `tay-sung.js` | Chiến sĩ: súng và hai tay trước mắt |
+
+## Đã làm
+
+| Việc | Commit | Bằng chứng |
+|---|---|---|
+| Chiến sĩ: phá xong mục tiêu rồi bỏ ván thì ván mới không còn tự thắng | `4d1e5cb` | `stepMission` trong `tro-choi/chien-si/game.js` |
+| Chiến sĩ online: trúng đạn lúc rớt mạng ở Đấu súng vẫn tính bị hạ; hết trận lúc đang rớt mạng thì vào lại vẫn nhận kết quả | `2e716ec` | `hostReceive` trong `tro-choi/chien-si/game.js` |
+| Chiến sĩ: Đấu súng 2 phe, đổi súng lúc chờ vào lại | `2d6b1d4`, `39c7fe5` | `tro-choi/chien-si/game.js`, `tro-choi/chien-si/sim.test.cjs` |
+
+## Bẫy đã gặp
+
+- Khách bị hạ trong Chiến sĩ: xét `a.song`, đừng xét `a.hp > 0`, vì chủ phòng đã trừ máu trước.
+- Chủ phòng Chiến sĩ chặn khách nhảy cóc trên 15 m. Script dời khách đi xa thì phải dời cả bản sao bên chủ phòng.

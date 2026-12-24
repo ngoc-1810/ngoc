@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 test('Danh mục và các đường dẫn trò chơi hiện có khớp nhau', () => {
   const root = new URL('./', import.meta.url);
   const read = file => readFileSync(new URL(file,root),'utf8');
-  let list;
-  runInNewContext(read('du-lieu/game.js'), { themMuc: (_,games) => {list = games;} });
+  let ten; const list = [];
+  runInNewContext(read('du-lieu/game.js'), { themMuc: (_,games) => {ten = games;} });
+  for (const t of ten) runInNewContext(read(`tro-choi/${t}/gioi-thieu.js`), { themGame: (...the) => { for (const x of the) { assert.ok(x.link['Trình duyệt'].startsWith(`tro-choi/${t}/`),x.ten); list.push({...x,noi:`tro-choi/${t}/bia/`}); } } });
   assert.equal(list.length,20);
   for (const item of list) {
     assert.ok(item.nhomGame,item.ten);
@@ -15,7 +16,7 @@ test('Danh mục và các đường dẫn trò chơi hiện có khớp nhau', ()
     assert.equal(link.protocol,'file:');
     assert.ok(existsSync(link),item.ten);
     for(const photo of [item.anh,...(item.anhThem||[])]) {
-      assert.ok(existsSync(new URL('anh/game/'+photo,root)),photo);
+      assert.ok(existsSync(new URL(item.noi+photo,root)),photo);
     }
   }
 });
@@ -37,4 +38,15 @@ test('Cài như app và chơi khi mất mạng: file khai báo, biểu tượng,
   for (const file of ['du-lieu/game.js','anh/logo/logo.svg']) { assert.ok(read('sw.js').includes(file),file); assert.ok(existsSync(new URL(file,root)),file); }
   for (const page of ['?game=vua','index.html?game=tuong&phong=1','#x']) assert.equal(khoa('https://a.b/tro-choi/ban/'+page),'https://a.b/tro-choi/ban/');
   assert.equal(khoa('https://a.b/tro-choi/ban/ui.mjs?v=1'),'https://a.b/tro-choi/ban/ui.mjs?v=1');
+});
+
+test('Trò chia nhỏ: tệp nào trong du-lieu và man-hinh cũng được trang nạp, đúng một lần', () => {
+  const root = new URL('./tro-choi/', import.meta.url);
+  for (const game of ['ky-hiep','linh-thu','phao-may','ba-vo','vuon-may']) {
+    const page = readFileSync(new URL(`${game}/index.html`,root),'utf8'), nap = [...page.matchAll(/<script src="((?:du-lieu|man-hinh)\/[\w-]+\.js)"/g)].map(m => m[1]);
+    const co = ['du-lieu','man-hinh'].flatMap(d => readdirSync(new URL(`${game}/${d}/`,root)).map(f => d+'/'+f)).filter(f => f !== 'du-lieu/tat-ca.js');
+    assert.deepEqual([...nap].sort(),co.sort(),game);
+    const node = readFileSync(new URL(`${game}/du-lieu/tat-ca.js`,root),'utf8'); // Node nạp cùng thứ tự với trang
+    assert.deepEqual(nap.filter(f => f.startsWith('du-lieu')),[...node.matchAll(/"([\w-]+)"[,\]]/g)].map(m => `du-lieu/${m[1]}.js`),game);
+  }
 });

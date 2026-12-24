@@ -19,26 +19,39 @@ function themGioiThieu(gioiThieu) {
   cacMuc.push({ ten: "Giới thiệu", danhSach: [], gioiThieu });
 }
 
+// Thẻ của từng trò nằm trong thư mục của trò đó: tro-choi/<tên>/gioi-thieu.js gọi themGame({...}, ...).
+let theGame = [];
+const themGame = (...the) => theGame.push(...the);
+const napTep = (src) => new Promise(xong => {
+  const script = el("script", { src });
+  script.onload = script.onerror = xong;
+  document.head.append(script);
+});
+async function napGame(ds) {
+  await Promise.all(ds.map(ten => napTep(`tro-choi/${ten}/gioi-thieu.js`)));
+  const goc = new Map(ds.map(ten => [ten, []]));
+  for (const item of theGame) goc.get(ds.find(ten => item.link?.["Trình duyệt"]?.startsWith(`tro-choi/${ten}/`)))?.push(item);
+  return [...goc].flatMap(([ten, cac]) => cac.map(item => ({ ...item, noiAnh: `tro-choi/${ten}/bia` })));
+}
+
 // Nạp lần lượt để biết chính xác file nào bị lỗi.
 async function napDuLieu() {
   for (const file of WEB.muc) {
     const truoc = cacMuc.length;
-    await new Promise(xong => {
-      const script = el("script", { src: `du-lieu/${file}.js` });
-      script.onload = script.onerror = xong;
-      document.head.append(script);
-    });
+    await napTep(`du-lieu/${file}.js`);
     if (cacMuc.length === truoc) cacMuc.push({ ten: file, danhSach: [], loi: true });
     const muc = cacMuc.at(-1);
     muc.id = file;
     if (muc.gioiThieu) muc.gioiThieu.anh = muc.gioiThieu.anh ? `anh/${file}/${muc.gioiThieu.anh}` : "anh/logo/logo.svg";
+    if (file === "game") muc.danhSach = await napGame(muc.danhSach);
     for (const item of muc.danhSach) {
+      const noiAnh = item.noiAnh || `anh/${file}`;
       item.id = `${file}/${item.ten}`;
       item.kieu = muc.kieu;
       item.tim = boDau(`${item.ten} ${item.nhan || ""} ${muc.ten} ${tenNhomGame.get(item.nhomGame)||""} ${item.moTa||""}`);
       traMuc.set(item.id, {item,muc});
-      if (item.anh) item.anh = `anh/${file}/${item.anh}`;
-      item.anhThem = item.anhThem?.map(anh => `anh/${file}/${anh}`);
+      if (item.anh) item.anh = `${noiAnh}/${item.anh}`;
+      item.anhThem = item.anhThem?.map(anh => `${noiAnh}/${anh}`);
     }
   }
 }

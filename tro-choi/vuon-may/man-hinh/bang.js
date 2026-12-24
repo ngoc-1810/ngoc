@@ -1,0 +1,308 @@
+// Khu Vườn: bảng.
+
+const canDo = (c) =>
+    `<div class="can">${c.map(([k, n]) => `<span class="${(v.kho[k] || 0) >= n ? "" : "thieu"}">${V.mon(k)}${v.kho[k] || 0}/${n}</span>`).join("")}</div>`,
+  dong = (h, hinh, chu, nut, f, tat) => {
+    const x = document.createElement("div");
+    x.className = "dong";
+    x.innerHTML = `${hinh}<div>${chu}</div>`;
+    if (nut) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = nut;
+      b.disabled = !!tat;
+      b.onclick = f;
+      x.append(b);
+    }
+    h.append(x);
+    return x;
+  };
+const cachLay = (k) => (co(D.CAY, k) ? `trồng, ${lauChu(D.CAY[k][1])}` : `làm ở ${D.MAY[D.MON[k][6]][0]}`);
+function moMay(i) {
+  bang(D.MAY[v.tang[i].m][0], (h, _, lai) => {
+    const g = v.tang[i],
+      t = gio();
+    h.innerHTML = `<div class="cho-lam">${Array.from({ length: D.CHO }, (_, x) => (g.h[x] ? `<div>${V.mon(g.h[x].k)}${t >= g.h[x].xong ? "Xong" : lauChu(g.h[x].xong - t)}</div>` : "<div>Trống</div>")).join("")}</div>`;
+    if (g.h.some((x) => t >= x.xong))
+      dong(h, "", "<b>Có món đã xong</b>", "Lấy ra", () => {
+        mung(VM.lay(v, i, gio()));
+        Nhac.phat("hoi");
+        doi();
+        veHet();
+        lai();
+      });
+    for (const [k, [ten, c, lau]] of Object.entries(D.MAY[g.m][3])) {
+      const c2 = Object.entries(c);
+      dong(
+        h,
+        V.mon(k),
+        `<b>${ten}</b><small>${lauChu(lau)} · bán ${VM.gia(k)} vàng · có ${v.kho[k] || 0}</small>${canDo(c2)}`,
+        "Làm",
+        () => {
+          if (VM.lam(v, i, k, gio())) {
+            Nhac.phat("lua");
+            doi();
+            veHet();
+            lai(true);
+          }
+        },
+        !VM.du(v, c) || g.h.length >= D.CHO,
+      );
+    }
+  });
+}
+function moTang(i) {
+  bang(
+    `Tầng ${i + 1}`,
+    (h, the, lai) => {
+      const g = v.tang[i];
+      if (the === "chau") {
+        h.innerHTML =
+          '<p class="ghi-chu">Chọn chậu cho cả tầng. Cây đang trồng vẫn giữ nguyên.</p><div class="luoi" style="--o:132px"></div>';
+        for (const c in D.CHAU) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "o";
+          b.setAttribute(
+            "aria-pressed",
+            g.o.every((o) => o.c === c),
+          );
+          b.innerHTML = `<svg viewBox="-28 -20 56 48">${V.chau(c)}</svg><b>${D.CHAU[c][0]}</b><small>${D.CHAU[c][1]}</small>`;
+          b.onclick = () => {
+            VM.doiChau(v, i, c);
+            Nhac.phat("mo");
+            doi();
+            veVuon();
+            lai(true);
+          };
+          h.lastChild.append(b);
+        }
+      } else {
+        h.innerHTML =
+          '<p class="ghi-chu">Chọn xưởng đặt trên tầng này. Xưởng đang làm dở thì chờ xong mới đổi được.</p><div class="luoi" style="--o:132px"></div>';
+        for (const m in D.MAY) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "o";
+          b.setAttribute("aria-pressed", g.m === m);
+          b.innerHTML = `${V.may(m)}<b>${D.MAY[m][0]}</b><small>${Object.values(D.MAY[m][3])
+            .map((x) => x[0])
+            .join(", ")}</small>`;
+          b.onclick = () => {
+            if (VM.doiMay(v, i, m)) {
+              Nhac.phat("mo");
+              doi();
+              veVuon();
+              lai(true);
+            } else if (g.m !== m) bao("Lấy hết món trong xưởng ra trước đã.");
+          };
+          h.lastChild.append(b);
+        }
+      }
+    },
+    {
+      the: [
+        ["chau", "Chậu"],
+        ["may", "Xưởng"],
+      ],
+    },
+  );
+}
+function moDon(i) {
+  bang(`Đơn của ${D.KHACH[v.don[i].ai]}`, (h) => {
+    const d = v.don[i];
+    h.innerHTML = "";
+    for (const [k, n] of d.c)
+      dong(h, V.mon(k), `<b>${VM.ten(k)}</b><small>Có ${v.kho[k] || 0}/${n} · ${cachLay(k)}</small>`, co(D.CAY, k) ? "Trồng" : "", () => {
+        hat = k;
+        veKhay();
+        dongBang();
+        $("khay").querySelector('[aria-pressed="true"]').scrollIntoView({ inline: "center", block: "nearest" });
+      });
+    dong(
+      h,
+      V.vang.replace("vang", "vang to"),
+      `<b>Trả ${soVang(d.v)} vàng</b>`,
+      "Giao",
+      () => {
+        if (giao(i)) dongBang();
+      },
+      !d.c.every(([k, n]) => (v.kho[k] || 0) >= n),
+    );
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "phu";
+    b.textContent = "Từ chối, đợi khách khác";
+    b.onclick = () => {
+      VM.boDon(v, i, gio());
+      doi();
+      veSan();
+      dongBang();
+    };
+    h.append(b);
+  });
+}
+function moKhi() {
+  bang("Khinh khí cầu", (h, _, lai) => {
+    const k = v.khi;
+    h.innerHTML = `<p class="ghi-chu">Chất đủ sáu thùng trước khi cất cánh (còn ${lauChu(k.het - gio())}) để nhận thêm <b>${soVang(k.v)} vàng</b>.</p>`;
+    k.c.forEach((c, i) =>
+      dong(
+        h,
+        V.mon(c[0]),
+        `<b>${VM.ten(c[0])}</b><small>${c[2] ? "Đã chất lên" : `Có ${v.kho[c[0]] || 0}/${c[1]} · ${cachLay(c[0])}`}</small>`,
+        c[2] ? "✓" : "Chất lên",
+        () => {
+          const r = VM.chat(v, i, gio());
+          if (!r) return;
+          Nhac.phat(r.bay ? "thang" : "tien");
+          if (r.bay) bao(`Khí cầu cất cánh! +${soVang(r.vang)} vàng`, "vui");
+          mung(r);
+          doi();
+          veSan();
+          lai(true);
+        },
+        c[2] || (v.kho[c[0]] || 0) < c[1],
+      ),
+    );
+  });
+}
+function moKho() {
+  bang(
+    "Nhà kho",
+    (h, the, lai) => {
+      const het = [...Object.keys(D.CAY), ...Object.keys(D.MON)];
+      if (the === "kho") {
+        const ds = het.filter((k) => v.kho[k]);
+        h.innerHTML = ds.length
+          ? '<p class="ghi-chu">Bấm một món để bán hoặc tặng bạn cùng phòng.</p><div class="luoi"></div>'
+          : '<p class="ghi-chu">Kho đang trống. Hái quả là có ngay.</p>';
+        for (const k of ds) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "o";
+          b.innerHTML = `${V.mon(k)}<b>${VM.ten(k)}</b><i class="sl">${v.kho[k]}</i>`;
+          b.onclick = () => moMon(k);
+          h.lastChild.append(b);
+        }
+      } else {
+        h.innerHTML = `<p class="ghi-chu">Đã gặp ${het.filter((k) => v.st[k]).length}/${het.length} món và ${v.bo.filter((n) => n).length}/${D.BO.length} loài bọ.</p><div class="luoi">${D.BO.map(([t], i) => `<div class="o${v.bo[i] ? "" : " chua"}">${V.svg(`<g transform="translate(32 36) scale(2)">${V.bo(i)}</g>`)}<b>${t}</b><i class="sl">${v.bo[i]}</i></div>`).join("")}${het.map((k) => `<div class="o${v.st[k] ? "" : " chua"}">${V.mon(k)}<b>${VM.ten(k)}</b><i class="sl">${v.st[k] || 0}</i></div>`).join("")}</div>`;
+      }
+    },
+    {
+      the: [
+        ["kho", "Trong kho"],
+        ["st", "Sưu tập"],
+      ],
+    },
+  );
+}
+function moMon(k) {
+  bang(VM.ten(k), (h, _, lai) => {
+    const n = v.kho[k] || 0;
+    h.innerHTML = "";
+    if (!n) {
+      moKho();
+      return;
+    }
+    dong(h, V.mon(k), `<b>Có ${n}</b><small>Bán ${VM.gia(k)} vàng một món</small>`);
+    const ban = (m) =>
+      dong(h, "", `<b>Bán ${m === n ? "hết" : m}</b><small>+${soVang(VM.gia(k) * m)} vàng</small>`, "Bán", () => {
+        VM.ban(v, k, m);
+        Nhac.phat("tien");
+        doi();
+        veSan();
+        lai();
+      });
+    ban(1);
+    if (n > 5) ban(5);
+    if (n > 1) ban(n);
+    for (const [id, x] of phong.nguoi)
+      dong(h, "", `<b>Tặng ${an(x.ten)}</b><small>Một món</small>`, "Tặng", () => {
+        v.kho[k]--;
+        if (!v.kho[k]) delete v.kho[k];
+        phong.gui(id, { k: "q", m: k });
+        bao(`Đã gửi ${VM.ten(k)} cho ${x.ten}`, "vui");
+        doi();
+        veSan();
+        lai();
+      });
+  });
+}
+function moViec() {
+  bang("Việc hôm nay", (h, _, lai) => {
+    h.innerHTML = '<p class="ghi-chu">Sang ngày mới có việc mới.</p>';
+    Object.entries(D.VIEC).forEach(([k, [t, n]], i) => {
+      const c = Math.min(n, v.viec.dem[k] || 0),
+        qua = v.viec.qua & (1 << i);
+      dong(
+        h,
+        "",
+        `<b>${t} ${n} lần</b><small>${c}/${n}</small>`,
+        qua ? "✓" : "Nhận",
+        () => {
+          const r = VM.nhanViec(v, i);
+          if (r) {
+            Nhac.phat("tien");
+            bao(`+${soVang(r.vang)} vàng`, "vui");
+            mung(r);
+            doi();
+            lai(true);
+          }
+        },
+        qua || c < n,
+      );
+    });
+  });
+}
+function moCanh() {
+  bang("Trang trí", (h, _, lai) => {
+    h.innerHTML = "";
+    for (const k in D.CANH) {
+      const d = document.createElement("div");
+      d.className = "nhom";
+      d.innerHTML = `<b>${D.CANH[k].ten}</b><div class="hang"></div>`;
+      D.CANH[k].ds.forEach(([t], i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "phu";
+        b.textContent = t;
+        b.setAttribute("aria-pressed", v.canh[k] === i);
+        b.onclick = () => {
+          v.canh[k] = i;
+          Nhac.phat("bam");
+          doi();
+          datTroi();
+          veHet();
+          lai(true);
+        };
+        d.lastChild.append(b);
+      });
+      h.append(d);
+    }
+  });
+}
+function moCai() {
+  bang("Cài đặt", (h) => {
+    h.innerHTML = `<div class="hang"><label>Tiếng động <input type="range" min="0" max="1" step=".05" value="${Nhac.am}"></label><label>Nhạc <input type="range" min="0" max="1" step=".05" value="${Nhac.nhac}"></label></div><ul class="cach"><li>Chọn hạt ở khay dưới, chạm hoặc <b>vuốt ngang</b> qua các chậu trống để gieo.</li><li>Cũng cách đó để <b>tưới</b> (giọt nước), <b>bắt bọ</b> và <b>hái</b> cây chín. Cây lớn theo giờ thật, tắt máy vẫn lớn.</li><li>Bấm <b>ngôi nhà</b> trên mỗi tầng để chế biến. Bấm <b>biển tên tầng</b> để đổi chậu, đổi xưởng.</li><li>Giao đơn cho khách ở mặt đất, chất hàng lên khinh khí cầu để nhận thưởng lớn.</li><li>Vào phòng cùng bạn để thăm vườn, tưới cây hộ và tặng quà.</li><li>Mọi hạt giống, chậu, xưởng, đồ trang trí đều miễn phí từ đầu.</li></ul><div class="hang"><a class="phu" href="../../index.html#game">Trang chủ</a></div>`;
+    const [a, b] = h.querySelectorAll("input");
+    a.oninput = b.oninput = () => Nhac.dat(+a.value, +b.value);
+  });
+}
+$("menu").innerHTML = [
+  ["kho", "tui", "Nhà kho"],
+  ["viec", "sach", "Việc hôm nay"],
+  ["canh", "", "Trang trí"],
+  ["ban", "nhom", "Bạn bè"],
+  ["cai", "cai", "Cài đặt và cách chơi"],
+]
+  .map(
+    ([k, b, t]) =>
+      `<button type="button" id="${k === "ban" ? "mo-mang" : "m-" + k}" aria-label="${t}">${b ? BT(b) : V.mon("cuc")}</button>`,
+  )
+  .join("");
+$("m-kho").onclick = moKho;
+$("m-viec").onclick = moViec;
+$("m-canh").onclick = moCanh;
+$("m-cai").onclick = moCai;
+$("toi").onclick = moKho;

@@ -1,0 +1,25 @@
+// Thẻ của trò này trên trang chủ. Ảnh để trong thư mục bia, cạnh tệp này. Ý nghĩa từng dòng: xem du-lieu/README.md.
+themGame(
+  {
+    ten: "Bắc Nam Truyền Kỳ",
+    moi: "2026-12-23",
+    nhomGame: "nhap-vai",
+    nhan: "Đánh theo hiệp 3D · Online",
+    anh: "ky-hiep.jpg",
+    moTa: "Cầm một hiệp khách và một thú cưng, cùng tổ đội bốn người mặc đồ riêng đi qua 11 vùng đất từ Bắc vào Nam. Đánh theo hiệp, cộng tiềm năng, luyện chiêu, có Auto treo máy. 10 môn phái, 60 chiêu học chéo phái thoải mái, 18 món trang bị với 9 bộ đồ, mỗi món có ba dòng chỉ số riêng tẩy luyện được, khảm 32 viên ngọc, vẽ 8 loại phù ma, ép chiêu vào trang bị. 12 thú cưng tự chọn tư chất và chiêu, thú cưỡi. 14 phụ bản ba mức khó, Tháp Thông Thiên không có điểm cuối, Hầm Mộ chọn phước lành, tỷ thí 5 đấu 5. Lập bang hội, vẽ cờ, công mười thành, mỗi thành một luật riêng. Nhân vật 3D cổ trang, xoay góc nhìn thoải mái, khinh công bay qua mái nhà, đáp trúng quái là tập kích. Bấm mục tiêu là tự đi làm nhiệm vụ, tự săn quái. Đổi phái, mặc đồ Vô Song +16, lên cấp 100 đều miễn phí ngay từ đầu. Online: rủ bạn đi chung phụ bản hoặc tỷ thí.",
+    anhThem: ["ky-hiep-tran.jpg"],
+    cachLam: [
+      "Đi theo mũi tên vàng tới Quản Gia Trầm, chọn đi từ đầu hoặc nhận luôn đồ xịn nhất.",
+      "Điện thoại: kéo ngón ở nửa trái màn hình để đi, nút vàng để nói chuyện. Máy tính: WASD hoặc mũi tên, phím E để nói chuyện, 1–9 chọn chiêu.",
+      "Đầu mỗi hiệp: chọn chiêu cho nhân vật rồi cho thú cưng, bấm vào địch để nhắm. Xong thì hai bên cùng ra đòn, ai nhanh đi trước.",
+      "Nút Auto: tự tìm quái trong vùng và tự đánh. Kéo cần điều khiển là dừng.",
+      "Nộ đầy 100% thì ra được tuyệt chiêu. Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim: khắc thì đau thêm 30%.",
+      "Nút Đội đổi phái, cộng tiềm năng, luyện chiêu, lên cấp. Nút Đồ mặc cả bộ, chỉnh từng món, tẩy luyện chỉ số, khảm ngọc, vẽ phù ma, ép chiêu, dạy chiêu cho thú cưng. Bấm bản đồ nhỏ để dịch chuyển.",
+      "Nút Bang: chọn ba tâm pháp, công thành, giữ thành và làm ba việc mỗi ngày.",
+      "Chơi cùng bạn: tạo phòng, gửi link mời, vào Thử thách chọn phụ bản hoặc vào Bang chọn thành rồi bấm Rủ cả phòng.",
+    ],
+    link: {
+      "Trình duyệt": "tro-choi/ky-hiep/index.html",
+    },
+  },
+);

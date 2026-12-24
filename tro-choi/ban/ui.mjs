@@ -40,7 +40,7 @@ if (!Object.hasOwn(names, kind)) {
   throw Error("Trò chơi không hợp lệ");
 }
 const { Sanh } = window;
-Sanh.the($("games"), Object.entries(names).map(([id, ten]) => ({ id, ten: ten.replace(" miền Nam", ""), nen: `../../anh/game/ban-${id}.svg` })), kind, (k) => (location.search = "?game=" + k));
+Sanh.the($("games"), Object.entries(names).map(([id, ten]) => ({ id, ten: ten.replace(" miền Nam", ""), nen: `bia/ban-${id}.svg` })), kind, (k) => (location.search = "?game=" + k));
 document.title = names[kind];
 document.body.dataset.tro = kind;
 const canMulti = multiKinds.has(kind);

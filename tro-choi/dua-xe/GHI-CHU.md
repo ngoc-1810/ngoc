@@ -1,0 +1,42 @@
+# Đua xe
+
+Mọi thứ riêng của trò này nằm trong thư mục này.
+
+## Muốn sửa gì thì mở tệp nào
+
+| Tệp | Có gì |
+|---|---|
+| `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
+| `bia/` | Ảnh bìa và ảnh chụp của trò |
+| `am-thanh.js` | Phối tiếng chu kỳ đánh lửa, tiếng cơ khí, tiếng gió và lớp bản thu có giấy phép |
+| `cua-hang.js` | Kiosk tương tác trong game |
+| `dan-pho.js` | Mỗi kiểu thân xe, bánh và chi người đi bộ chỉ cần một lượt vẽ cho cả phố |
+| `duong-thang.js` | Đường thử thẳng tắp, dựng trong máy nên không cần mạng |
+| `gara.js` | Sàn trưng bày dùng chung mô hình với đường đua, có bộ đèn riêng |
+| `giao-hang.js` | Giao hàng: chỉ có khi chạy tự do trên bản đồ thật |
+| `giao-thong.js` | Hướng +x, mặt đất x/z |
+| `goc-nhin.js` | Ngôi thứ nhất dùng chung xe, tay lái, đồng hồ và chuyển động khung sườn với ngôi thứ ba |
+| `lai-xe-nang-cao.js` | Thông số cân bằng game, không phải dữ liệu thử nghiệm của sản phẩm thật |
+| `mo-hinh.js` | Mô hình xe và người lái |
+| `noi.js` | Danh sách chỗ chạy |
+| `pho.js` | Dựng phố 3D từ dữ liệu bản đồ: cả một khu trong thư mục ban-do, hoặc từng ô nhỏ do the-gioi.js tải về |
+| `phong.js` | Phòng đua bạn bè |
+| `su-nghiep.js` | Sự nghiệp: 12 chặng đặt sẵn đường, trời, nhóm xe và ba đối thủ |
+| `than-xe.js` | Thân từng xe, đo theo ảnh chụp ngang xe thật |
+| `the-gioi.js` | Bản đồ thật ở bất kỳ đâu: tải ô bản đồ OpenStreetMap (qua OpenFreeMap) quanh chỗ xe đang chạy rồi dựng thành phố từng ô nhỏ |
+| `tin-hieu.js` | Thiết bị chạy phố |
+| `vat-lieu.js` | Chất liệu nhúng để vẫn tải được từ file: |
+| `xe-ma.js` | Xe ma: ghi lại lượt chạy nhanh nhất trên từng đường, lần sau chạy lại bên cạnh bạn |
+| `xe.js` | Thông số xe, đồ độ và vật lý |
+
+## Đã làm
+
+| Việc | Commit | Bằng chứng |
+|---|---|---|
+| Đua xe: đủ 55/55 xe có thân dựng theo số đo từ ảnh (ảnh ngang của hãng hoặc Wikimedia; ảnh chéo thì nắn phẳng bằng bốn điểm trên hai bánh). CB500F đo theo CB500 Hornet (đời kế nhiệm), Street Triple theo đời 675, PCX theo đời 2015, R1 theo đời 2011, GSX-R750 theo đời 2007. Satria và Raider đen chung thân với Raider. Đã xoá các nhánh thân cũ trong `mo-hinh.js` | commit có `raiderBlade: THAN_XE.raider` trong `tro-choi/dua-xe/than-xe.js` | `tro-choi/dua-xe/than-xe.test.cjs`; trình duyệt ở 390×844, 640×360, 1366×768; mọi món độ dựng không lỗi |
+| Đua xe: thách bạn bằng link, bạn chạy bên cạnh xe ma của mình (cùng đường, cùng trời) | commit có `goiMa` trong `tro-choi/dua-xe/xe-ma.js` | `tro-choi/thach.test.cjs`, `THACH` trong `tro-choi/dua-xe/su-nghiep.js` |
+| Đua xe online: bảng hạng trực tiếp, rớt mạng vào lại đúng chỗ | `0ea33f2` | `tro-choi/dua-xe/phong.js` |
+
+## Bẫy đã gặp
+
+- Thân xe Đua xe nằm ở `than-xe.js`: mỗi mảng là một viền đo trên ảnh, cách ghi có ở đầu tệp. Mảng dán (`+`) và đèn phải đứng ngay sau mảng nền của nó. Đèn bọc mép (`l+^`) phải dùng chung đỉnh với viền mảng nền, nền không dùng `~`, nếu không mép đèn bị rách. Xe mới bắt buộc có số đo trong tệp này. Ảnh chỉ dùng để đo, đừng đưa vào repo. Sửa đầu xe thì mở góc Mắt lái: đồng hồ tự nổi lên theo viền thân (`taoDongHo`), gương soi đứng theo `userData.guong` do `mo-hinh.js` ghi.

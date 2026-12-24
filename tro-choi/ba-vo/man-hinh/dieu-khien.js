@@ -1,0 +1,155 @@
+// Bá Vô: điều khiển.
+
+const phim = new Set(),
+  cu_ = CamUng.tao({ lop: $("touch"), can: $("joy"), nhin() {} }),
+  dangBan = () => !!s && !demo && s.win === null;
+function ganNhat(tam) {
+  let g = null,
+    m = tam + 1.5;
+  for (const v of s.u)
+    if (minh && v.phe !== minh.phe && BV.song(v) && !BV.batTu(s, v) && BV.pheThay(s, minh.phe, v)) {
+      const d = BV.kc(minh, v) - v.r + (BV.thong(s, minh, v) ? 0 : 3);
+      if (d < m) {
+        m = d;
+        g = v;
+      }
+    }
+  return g;
+}
+function tungKy(i, n = null, xa = 1) {
+  if (!dangBan() || !minh || !BV.song(minh) || minh.cd[i] > s.t) return;
+  const K = D.XE[minh.xe].ky[i],
+    g = n === null && K.kieu !== "luot" ? ganNhat(K.xa || K.tam || 6) : null;
+  if (n !== null) lenh.n = n;
+  else if (g) {
+    lenh.n = Math.atan2(g.y - minh.y, g.x - minh.x);
+    xa = Math.min(1, BV.kc(minh, g) / (K.xa || 1));
+  } else if (K.kieu === "luot" && Math.hypot(lenh.x, lenh.y) > 0.2 && !K.cong) lenh.n = Math.atan2(lenh.y, lenh.x);
+  soKy++;
+  bam = [soKy, i + 1, lenh.n, xa];
+}
+for (let i = 1; i <= 3; i++) {
+  const b = $("n-" + i);
+  let g0 = null;
+  b.onpointerdown = (e) => {
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    g0 = [e.clientX, e.clientY, false];
+    b.classList.add("ngam");
+  };
+  b.onpointermove = (e) => {
+    if (!g0) return;
+    const x = e.clientX - g0[0],
+      y = e.clientY - g0[1],
+      d = Math.hypot(x, y);
+    if (d > 16) g0[2] = true;
+    b.classList.toggle("huy", g0[2] && d < 14);
+    ngam = g0[2] && d >= 14 ? { n: Math.atan2(y, x), xa: Math.min(1, d / 84), k: i } : null;
+  };
+  const tha = (e) => {
+    if (!g0) return;
+    if (e.type === "pointerup") {
+      if (!g0[2]) tungKy(i - 1);
+      else if (ngam) tungKy(i - 1, ngam.n, ngam.xa);
+    }
+    g0 = ngam = null;
+    b.classList.remove("ngam", "huy");
+  };
+  b.onpointerup = b.onpointercancel = tha;
+  b.onclick = (e) => {
+    if (e.detail === 0) tungKy(i - 1);
+  };
+}
+{
+  const b = $("n-ban"),
+    i = b.firstChild;
+  let g0 = null;
+  b.onpointerdown = (e) => {
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    const r = b.getBoundingClientRect();
+    g0 = [r.left + r.width / 2, r.top + r.height / 2];
+    dungTay = true;
+    lenh.keo = false;
+    b.onpointermove(e);
+  };
+  b.onpointermove = (e) => {
+    if (!g0) return;
+    const x = e.clientX - g0[0],
+      y = e.clientY - g0[1],
+      d = Math.hypot(x, y),
+      m = Math.min(1, d / 40) / (d || 1);
+    i.style.setProperty("--x", x * m);
+    i.style.setProperty("--y", y * m);
+    if (d > 20) {
+      lenh.keo = true;
+      lenh.n = Math.atan2(y, x);
+    }
+  };
+  b.onpointerup = b.onpointercancel = () => {
+    g0 = null;
+    dungTay = false;
+    lenh.keo = false;
+    i.style.removeProperty("--x");
+    i.style.removeProperty("--y");
+  };
+}
+$("c").addEventListener("pointermove", (e) => {
+  if (e.pointerType === "mouse") chuot = [e.clientX, e.clientY];
+});
+$("c").addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button === 0) {
+    chuot = [e.clientX, e.clientY];
+    chuotGiu = true;
+  }
+});
+addEventListener("pointerup", (e) => {
+  if (e.pointerType === "mouse") chuotGiu = false;
+});
+addEventListener("blur", () => {
+  phim.clear();
+  chuotGiu = false;
+});
+const KY = { Digit1: 0, Digit2: 1, Digit3: 2, KeyQ: 0, KeyE: 1, KeyR: 2 };
+addEventListener("keydown", (e) => {
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector("dialog[open]") || !dangBan()) return;
+  phim.add(e.code);
+  if (/^Arrow|^Space$/.test(e.code)) e.preventDefault();
+  if (!e.repeat && e.code in KY && minh) {
+    const K = D.XE[minh.xe].ky[KY[e.code]];
+    if (chuot) {
+      const [x, y] = ve.veO(...chuot);
+      tungKy(KY[e.code], Math.atan2(y - minh.y, x - minh.x), Math.min(1, Math.hypot(x - minh.x, y - minh.y) / (K.xa || 1)));
+    } else tungKy(KY[e.code]);
+  }
+});
+addEventListener("keyup", (e) => phim.delete(e.code));
+function docLenh() {
+  const c = (...m) => m.some((k) => phim.has(k)),
+    x = (c("KeyD", "ArrowRight") ? 1 : 0) - (c("KeyA", "ArrowLeft") ? 1 : 0),
+    y = (c("KeyS", "ArrowDown") ? 1 : 0) - (c("KeyW", "ArrowUp") ? 1 : 0);
+  if (x || y) Object.assign(lenh, { x, y });
+  else Object.assign(lenh, { x: cu_.x, y: cu_.y });
+  lenh.ban = false;
+  if (!minh || !BV.song(minh)) return;
+  if (dungTay) {
+    lenh.ban = true;
+    if (!lenh.keo) {
+      const g = ganNhat(minh.tam);
+      if (g) lenh.n = Math.atan2(g.y - minh.y, g.x - minh.x);
+      else if (Math.hypot(lenh.x, lenh.y) > 0.2) lenh.n = Math.atan2(lenh.y, lenh.x);
+    }
+  } else if (chuot) {
+    const [a, b] = ve.veO(...chuot);
+    lenh.n = Math.atan2(b - minh.y, a - minh.x);
+    lenh.ban = chuotGiu;
+  } else if (Math.hypot(lenh.x, lenh.y) > 0.2) lenh.n = Math.atan2(lenh.y, lenh.x);
+  if (c("Space")) {
+    lenh.ban = true;
+    if (!chuot) {
+      const g = ganNhat(minh.tam);
+      if (g) lenh.n = Math.atan2(g.y - minh.y, g.x - minh.x);
+    }
+  }
+  if (lenh.ban) soBan++;
+}

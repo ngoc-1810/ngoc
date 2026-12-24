@@ -1,0 +1,183 @@
+// Bá Vô: menu và các bảng.
+
+function veToi() {
+  const X = D.XE[hs.xe];
+  $("toi").innerHTML =
+    `<img src="${BVVe.anh(hs.xe, hs.son)}" alt=""><b>${X.ten}</b><small>${X.vai} · ${hs.tran ? `thắng ${hs.thang}/${hs.tran}` : "bấm để đổi xe"}</small>`;
+  $("che").innerHTML = "";
+  for (const k in D.CHE) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = D.CHE[k].ten;
+    b.setAttribute("aria-pressed", k === hs.che);
+    b.onclick = () => {
+      hs.che = k;
+      Nhac.phat("bam");
+      luu();
+      veToi();
+    };
+    $("che").append(b);
+  }
+}
+const chon = (h, ten, ds, dang, f) => {
+  const d = document.createElement("div");
+  d.className = "nhom";
+  d.innerHTML = `<b>${ten}</b><div class="hang"></div>`;
+  for (const [k, t] of ds) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "phu";
+    b.textContent = t;
+    b.setAttribute("aria-pressed", k === dang);
+    b.onclick = () => {
+      Nhac.phat("bam");
+      f(k);
+    };
+    d.lastChild.append(b);
+  }
+  h.append(d);
+};
+function moGara() {
+  bang(
+    "Gara",
+    (h, the, lai) => {
+      const X = D.XE[hs.xe],
+        doi = () => {
+          luu();
+          veToi();
+          lai(true);
+        };
+      if (the === "xe") {
+        h.innerHTML = `<div class="xe-to"><img src="${BVVe.anh(hs.xe, hs.son, 320)}" alt=""><div><h3>${X.ten}</h3><p class="ghi-chu"><b>${X.vai}.</b> ${X.ta}</p><div class="chi-so">${[
+          ["Máu", X.hp / 1450],
+          ["Tốc độ", (X.toc - 2.8) / 1.6],
+          ["Sát thương", X.cong / X.nap / 200],
+          ["Tầm bắn", X.tam / 10],
+        ]
+          .map(([t, v]) => `<div>${t}<i style="--v:${Math.round(Math.min(1, v) * 100)}%"></i></div>`)
+          .join(
+            "",
+          )}</div></div></div><div class="ky-ds">${X.ky.map((k, i) => `<div>${BT(HINH[k.kieu])}<div><b>${k.ten}${i === 2 ? " · tuyệt kỹ" : ""}</b><small>${k.ta}</small></div><span>${k.cho} giây</span></div>`).join("")}</div><div class="luoi xe-ds"></div>`;
+        for (const k of XE) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "o";
+          b.setAttribute("aria-pressed", k === hs.xe);
+          b.innerHTML = `<img src="${BVVe.anh(k, k === hs.xe ? hs.son : 0)}" alt=""><b>${D.XE[k].ten}</b><small>${D.XE[k].vai}</small>`;
+          b.onclick = () => {
+            hs.xe = k;
+            Nhac.phat("mo");
+            luu();
+            veToi();
+            lai();
+          };
+          h.querySelector(".xe-ds").append(b);
+        }
+      } else if (the === "phu") {
+        h.innerHTML = `<p class="ghi-chu">Gắn ba phụ kiện. Bấm món mới thì món gắn lâu nhất nhường chỗ.</p><div class="luoi" style="--o:140px"></div>`;
+        for (const k of PHU) {
+          const [t, ta, bt] = D.PHU[k],
+            b = document.createElement("button");
+          b.type = "button";
+          b.className = "o";
+          b.setAttribute("aria-pressed", hs.phu.includes(k));
+          b.innerHTML = `${BT(bt)}<b>${t}</b><small>${ta}</small>`;
+          b.onclick = () => {
+            if (!hs.phu.includes(k)) {
+              hs.phu = [...hs.phu.slice(1), k];
+              Nhac.phat("tien");
+              doi();
+            }
+          };
+          h.querySelector(".luoi").append(b);
+        }
+      } else {
+        h.innerHTML = `<div class="xe-to"><img src="${BVVe.anh(hs.xe, hs.son, 320)}" alt=""><div class="hang son"></div></div>`;
+        D.SON.forEach(([t, m], i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.style.setProperty("--c", m || X.mau);
+          b.setAttribute("aria-label", t);
+          b.title = t;
+          b.setAttribute("aria-pressed", i === hs.son);
+          b.onclick = () => {
+            hs.son = i;
+            Nhac.phat("bam");
+            doi();
+          };
+          h.querySelector(".son").append(b);
+        });
+      }
+    },
+    {
+      the: [
+        ["xe", "Chiến xa"],
+        ["phu", "Phụ kiện"],
+        ["son", "Sơn"],
+      ],
+    },
+  );
+}
+const chonTran = (h, o, doi, mang) => {
+  chon(
+    h,
+    "Chế độ",
+    Object.entries(D.CHE).map(([k, c]) => [k, c.ten]),
+    o.che,
+    (k) => {
+      o.che = k;
+      doi();
+    },
+  );
+  const p = document.createElement("p");
+  p.className = "ghi-chu";
+  p.textContent = D.CHE[o.che].ta;
+  h.append(p);
+  chon(h, "Sân đấu", [["", "Ngẫu nhiên"], ...MAP.map((k) => [k, D.BAN_DO[k].ten])], o.map, (k) => {
+    o.map = k;
+    doi();
+  });
+  chon(
+    h,
+    mang ? "Số xe mỗi đội (thiếu thì máy lái)" : "Số xe mỗi đội",
+    [1, 2, 3, 4].map((k) => [k, String(k)]),
+    o.so,
+    (k) => {
+      o.so = k;
+      doi();
+    },
+  );
+  chon(
+    h,
+    "Máy đánh",
+    Object.entries(D.MUC).map(([k, c]) => [k, c.ten]),
+    o.muc,
+    (k) => {
+      o.muc = k;
+      doi();
+    },
+  );
+};
+const moTuyChon = () =>
+  bang("Tuỳ chọn trận", (h, _, lai) =>
+    chonTran(h, hs, () => {
+      luu();
+      veToi();
+      lai(true);
+    }),
+  );
+const moCach = () =>
+  bang("Cách chơi", (h) => {
+    h.innerHTML = `<ul class="cach"><li><b>Điện thoại:</b> kéo ngón ở nửa trái để lái. Giữ nút cam để bắn, kéo nó để ngắm; chỉ giữ mà không kéo thì tự ngắm xe gần nhất.</li><li><b>Kỹ năng:</b> chạm là tự ngắm. Giữ rồi kéo để ngắm tay, thả ra là tung. Kéo về giữa nút là huỷ.</li><li><b>Máy tính:</b> WASD để lái, chuột để ngắm, giữ chuột trái để bắn, phím 1 2 3 hoặc Q E R ra kỹ năng.</li><li><b>Bụi cỏ</b> giấu được xe. Bắn hoặc đứng sát thì lộ.</li><li><b>Gạch</b> bắn thủng được, thép thì không. Nước chặn xe nhưng đạn bay qua.</li><li>Đứng gần nhà mình thì hồi máu nhanh. Viên ngọc giữa sân cho hồi máu, đau hơn hoặc chạy nhanh.</li>${Object.values(
+      D.CHE,
+    )
+      .map((c) => `<li><b>${c.ten}:</b> ${c.ta}</li>`)
+      .join("")}</ul>`;
+  });
+function moCaiDat() {
+  bang("Cài đặt", (h) => {
+    h.innerHTML = `<div class="hang"><label>Tiếng động <input type="range" min="0" max="1" step=".05" value="${Nhac.am}"></label><label>Nhạc <input type="range" min="0" max="1" step=".05" value="${Nhac.nhac}"></label></div>`;
+    const [a, b] = h.querySelectorAll("input");
+    a.oninput = b.oninput = () => Nhac.dat(+a.value, +b.value);
+  });
+}

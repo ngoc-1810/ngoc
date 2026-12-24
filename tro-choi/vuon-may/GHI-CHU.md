@@ -1,0 +1,37 @@
+# Khu Vườn Thiên Đường
+
+Mọi thứ riêng của trò này nằm trong thư mục này.
+
+## Muốn sửa gì thì mở tệp nào
+
+| Tệp | Có gì |
+|---|---|
+| `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
+| `bia/` | Ảnh bìa và ảnh chụp của trò |
+| `du-lieu/cay.js` | Cây trồng và chậu |
+| `du-lieu/xuong.js` | Nhà xưởng và món làm ra |
+| `du-lieu/canh.js` | Bọ, trang trí, khách, việc ngày, danh hiệu |
+| `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
+| `ve.js` | Vẽ hình lên màn |
+| `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
+| `man-hinh/ve-vuon.js` | Vẽ vườn: chỉ dựng lại chỗ nào đổi |
+| `man-hinh/cham-chau.js` | Chạm chậu |
+| `man-hinh/bang.js` | Bảng |
+| `man-hinh/ban-be.js` | Bạn bè |
+| `man-hinh/chay.js` | Chạy |
+| `style.css`, `index.html` | Kiểu dáng, khung trang |
+| `*.test.cjs` | Bài kiểm tra, chạy `node --test tro-choi/vuon-may/*.test.cjs` |
+
+Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài cùng của tệp này thì tệp kia gọi được, nên đừng đặt trùng tên. Thêm tệp mới vào `du-lieu` hoặc `man-hinh` thì ghi thêm một dòng `<script>` trong `index.html`; tệp dữ liệu thì ghi cả vào `du-lieu/tat-ca.js`.
+
+## Đã làm
+
+Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
+
+| Việc | Commit | Bằng chứng |
+|---|---|---|
+| Trò mới Khu Vườn Thiên Đường: 18 cây, 8 chậu, 8 nhà xưởng, 5 loài bọ, 9 tầng, đơn khách, khinh khí cầu, trang trí, thăm vườn bạn | commit có `tro-choi/vuon-may/luat.js` | `vuon-may.test.cjs`. Chăm liên tục thì giao 23–27 đơn trong 30 phút. Hai trình duyệt: tưới hộ, bắt bọ hộ, tặng quà đúng; 390×844, 740×360, 1366×768 |
+
+## Bẫy đã gặp
+
+- Khu Vườn: cây lớn theo giờ thật (`xong` là giây), tắt máy vẫn chạy. Khoá lưu `ngoc.vuon-may.1`; thêm trường mới thì phải đọc nó trong `VM.doc`.
