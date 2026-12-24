@@ -38,17 +38,6 @@ test("đổi dở dang thì lần mở sau làm nốt, hết chỗ thì không m
   assert.equal(k.getItem("x"), "2".repeat(300));
   assert.equal(a.doc().dang, an);
 });
-test("tệp lưu mang sang máy khác thành tài khoản mới, tệp lạ thì bỏ qua", () => {
-  const k = kho(), a = tao(k), k2 = kho(), b = tao(k2);
-  k.setItem("solo-luu", "của An");
-  k2.setItem("solo-luu", "có sẵn");
-  const id = b.vaoTep(a.raTep());
-  assert.equal(k2.getItem("solo-luu"), "có sẵn");
-  b.doi(id);
-  assert.equal(k2.getItem("solo-luu"), "của An");
-  assert.equal(b.vaoTep('{"web":"khac"}'), null);
-  assert.equal(b.vaoTep("hỏng"), null);
-});
 // Tài khoản mạng: hai máy thật sự nói chuyện với mã máy chủ, chỉ kho và đường truyền là giả.
 async function mayChu() {
   const { default: cua, TaiKhoan } = await import("../may-chu-tai-khoan/index.mjs"), ds = new Map();
@@ -90,8 +79,6 @@ test("hai máy chung một tài khoản: tự đồng bộ, lệch bản thì h�
   assert.equal(await c.dongBo(), "moi");
   assert.equal(await b.dongBo(true), "ve");
   assert.equal(k2.getItem("solo-luu"), "B2");
-  const giu = b.doc().ds.find((x) => x.ten === "anh trên mạng");
-  assert.equal(JSON.parse(k2.getItem("ngoc.tk." + giu.id))["solo-luu"], "A");
   await b.raMang();
   assert.ok(!b.doc().ds.some((x) => b.mang(x.id)), "đăng xuất là gỡ khỏi máy");
   b.doi(cu);

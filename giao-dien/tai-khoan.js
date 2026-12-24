@@ -1,4 +1,4 @@
-// Tài khoản: mỗi người một mã riêng, một bản lưu riêng cho mọi trò, nằm trên máy. Ai đặt tên và mật khẩu thì bản lưu còn được đồng bộ lên mạng (may-chu-tai-khoan), đăng nhập ở máy nào cũng có.
+// Tài khoản: đặt tên và mật khẩu thì bản lưu mọi trò tự đồng bộ lên mạng (may-chu-tai-khoan), đăng nhập ở máy nào cũng có. Chưa đăng nhập thì chơi như khách, bản lưu nằm trên máy.
 // Bản lưu của người đang chơi nằm thẳng trong localStorage như trước, nên các trò không phải sửa gì. Đổi người thì cất cả bản lưu đó vào ngoc.tk.<mã> rồi lấy bản của người kia ra.
 (function (root) {
   const DS = "ngoc.tk", DICH = "ngoc.tk.dich", O = (id) => "ngoc.tk." + id;
@@ -86,16 +86,15 @@
       if (mang(id)) ghiMang(id, { ...mang(id), v: r.v, luc: r.luc, dau: dau(chu) });
       return "moi";
     }
-    // Hai máy cùng đổi: người chơi chọn một bản, bản kia thành một người riêng trên máy này nên không mất.
+    // Hai máy cùng đổi: người chơi chọn một bản, bản kia bị thay.
     async function chon(banMang) {
       const id = doc().dang, l = mang(id), r = await goi(l.ten, "xem", { the: l.the, v: -1 });
       if (r.ma === 401) return het(id, l.the);
       if (r.ma !== 200) throw Error(r.loi);
-      if (banMang) { themNguoi(l.ten + " máy này", JSON.stringify(chup())); layVe(id, r); return "ve"; }
-      themNguoi(l.ten + " trên mạng", tuMang(r.luu));
+      if (banMang) { layVe(id, r); return "ve"; }
       return day(id, { ...l, v: r.v }, chupMang());
     }
-    // Đăng nhập: người đang chơi trên máy giữ nguyên, tài khoản mạng vào thành một người riêng.
+    // Đăng nhập: bản lưu của khách được cất riêng, đăng xuất thì trở lại.
     async function vaoMang(ten, khoa) {
       const r = await goi(ten, "vao", { khoa });
       if (r.ma !== 200) throw Error(r.loi);
@@ -116,7 +115,7 @@
       const id = doc().dang, l = mang(id);
       if (l.the && (await dongBo(true)) !== "moi") throw Error("Bản mới nhất chưa lên mạng nên chưa đăng xuất. Tải lại trang rồi thử lại.");
       if (l.the) await goi(l.ten, "ra", { the: l.the });
-      doi(doc().ds.find((x) => x.id !== id)?.id ?? themNguoi("Người chơi 1"));
+      doi(doc().ds.find((x) => x.id !== id && !mang(x.id))?.id ?? themNguoi("Người chơi 1"));
       boNguoi(id);
     }
     const boNguoi = (id) => { const o = doc(); if (id === o.dang) return; o.ds = o.ds.filter((x) => x.id !== id); ghi(o); kho.removeItem(O(id)); kho.removeItem(MANG(id)); };
@@ -134,15 +133,6 @@
       doc, doi, mang, dongBo, chon, vaoMang, taoMang, raMang, doiMk, xoaMang,
       noi: () => { const id = kho.getItem(DICH); if (id) lay(id); }, // làm nốt lần đổi dở dang
       them: (ten) => themNguoi(ten),
-      datTen: (ten) => { const o = doc(); o.ds.find((x) => x.id === o.dang).ten = sachTen(ten); ghi(o); },
-      xoa: boNguoi,
-      raTep: () => { const o = doc(); return JSON.stringify({ web: "ngoc", ten: o.ds.find((x) => x.id === o.dang).ten, luu: chup() }); },
-      // Tệp lưu thành một tài khoản mới, không đè lên ai. Trả về mã, hoặc null nếu tệp không đúng.
-      vaoTep: (chu) => {
-        let t; try { t = JSON.parse(chu); } catch { return null; }
-        if (t?.web !== "ngoc" || !t.luu || typeof t.luu !== "object") return null;
-        return themNguoi(t.ten, JSON.stringify(t.luu));
-      },
     };
   }
   if (typeof module !== "undefined") { module.exports = { tao }; return; }
@@ -176,8 +166,8 @@
   const hop = E("dialog", { id: "hop-tk" }), tin = E("p", { className: "tk-tin" });
   hop.setAttribute("aria-labelledby", "tk-ten"); tin.setAttribute("role", "status");
   hop.onclick = (e) => { if (e.target === hop) hop.close(); };
-  const veNut = () => { const o = tk.doc(); nut.textContent = o.ds.find((x) => x.id === o.dang).ten; nut.hidden = false; };
-  const sang = (id) => { try { tk.doi(id); location.reload(); } catch { tin.textContent = "Máy hết chỗ lưu nên chưa đổi được. Xoá bớt một tài khoản rồi thử lại."; } };
+  const veNut = () => { nut.textContent = tk.mang()?.ten || "Đăng nhập"; nut.hidden = false; };
+  const sang = (id) => { try { tk.doi(id); location.reload(); } catch { tin.textContent = "Máy hết chỗ lưu nên chưa đổi được."; } };
   const n = (chu, lam, lop = "") => E("button", { type: "button", className: "button " + lop, textContent: chu, onclick: lam });
   const cho = (lam) => async (e) => {
     e?.preventDefault?.();
@@ -193,12 +183,12 @@
   const oNhap = (type, nhan, autocomplete) => { const i = E("input", { type, placeholder: nhan, autocomplete, maxLength: type === "password" ? 100 : 20, autocapitalize: "none", spellcheck: false }); i.setAttribute("aria-label", nhan); return i; };
   const canMk = (mk) => { if (mk.value.length < 8) { mk.focus(); throw Error("Mật khẩu cần ít nhất 8 ký tự."); } };
   function phanMang() {
-    const l = tk.mang(), h = E("h3", { textContent: "Chơi tiếp trên máy khác" });
-    if (l?.the && tt === "lech") return [h, E("p", {}, "Bạn đã chơi ở hai máy nên có hai bản lưu khác nhau. Chọn bản để chơi tiếp, bản kia được giữ thành một người riêng bên dưới."), E("div", { className: "tk-hang" },
+    const l = tk.mang();
+    if (l?.the && tt === "lech") return [E("p", {}, "Bạn đã chơi ở hai máy nên có hai bản lưu khác nhau. Chọn bản để chơi tiếp, bản kia sẽ bị xoá."), E("div", { className: "tk-hang" },
       n("Dùng bản trên mạng", cho(async () => { if (await tk.chon(true) === "ve") khoaLuu(); })), n("Dùng bản máy này", cho(async () => { tt = await tk.chon(false); ve(); return tt === "moi" ? "Đã lưu bản máy này lên mạng." : "Chưa lưu được, thử lại."; }), "light"))];
     if (l?.the) {
       const cu = oNhap("password", "Mật khẩu đang dùng", "current-password"), moiMk = oNhap("password", "Mật khẩu mới", "new-password");
-      return [h, E("p", {}, "Đang đăng nhập ", E("b", { textContent: l.ten }), l.luc ? ". Lưu lên mạng lúc " + new Date(l.luc).toLocaleString("vi") + "." : "."),
+      return [E("p", {}, "Đang đăng nhập ", E("b", { textContent: l.ten }), l.luc ? ". Lưu lên mạng lúc " + new Date(l.luc).toLocaleString("vi") + "." : "."),
         E("div", { className: "tk-hang" }, n("Lưu ngay", cho(async () => { const x = await dong(true); ve(); return { moi: "Đã lưu lên mạng.", het: "Cần đăng nhập lại." }[x]; }), "light"), n("Đăng xuất", cho(async () => { await tk.raMang(); location.reload(); }), "light")),
         E("details", {}, E("summary", { textContent: "Đổi mật khẩu hoặc xoá tài khoản" }), E("form", { className: "tk-hang", onsubmit: cho(async () => { canMk(cu); canMk(moiMk); await tk.doiMk(await khoaTu(l.ten, cu.value), await khoaTu(l.ten, moiMk.value)); ve(); return "Đã đổi mật khẩu. Các máy khác phải đăng nhập lại."; }) }, cu, moiMk, E("button", { className: "button", textContent: "Đổi mật khẩu" }),
           n("Xoá tài khoản trên mạng", (e) => {
@@ -214,31 +204,17 @@
       canMk(mk);
       return [ten.value, await khoaTu(ten.value, mk.value)];
     };
-    return [h, E("p", {}, l ? "Cần đăng nhập lại để lưu tiếp lên mạng." : "Đặt tên và mật khẩu, tiến độ sẽ tự lưu lên mạng. Đừng dùng lại mật khẩu của nơi khác. Quên mật khẩu thì không lấy lại được."),
+    return [E("p", {}, l ? "Cần đăng nhập lại để lưu tiếp lên mạng." : "Có tài khoản thì xu, đồ, tiến độ mọi trò tự lưu, máy nào đăng nhập cũng chơi tiếp được. Đừng dùng lại mật khẩu của nơi khác. Quên mật khẩu thì không lấy lại được."),
       E("form", { className: "tk-hang", onsubmit: cho(async () => { await tk.vaoMang(...(await lay())); location.reload(); }) }, ten, mk, E("button", { className: "button", textContent: "Đăng nhập" }),
         ...(l ? [] : [n("Tạo tài khoản", cho(async () => { tt = await tk.taoMang(...(await lay())); ve(); return "Đã tạo. Sang máy khác thì đăng nhập bằng tên và mật khẩu này."; }), "light")]))];
   }
   function ve() {
-    const o = tk.doc(), ten = E("input", { maxLength: 20, value: o.ds.find((x) => x.id === o.dang).ten }), moi = E("input", { maxLength: 20, placeholder: "Tên người mới" }), tep = E("input", { type: "file", accept: ".json", hidden: true });
-    ten.setAttribute("aria-label", "Tên của bạn"); moi.setAttribute("aria-label", "Tên người mới");
-    ten.onchange = () => { tk.datTen(ten.value); veNut(); ve(); tin.textContent = "Đã đổi tên."; };
-    tep.onchange = async () => { const id = tk.vaoTep(await tep.files[0].text()); ve(); tin.textContent = id ? "Đã thêm tài khoản từ tệp. Bấm Vào để dùng." : "Tệp này không phải tệp lưu của web."; };
+    const o = tk.doc(), khac = tk.mang() ? [] : o.ds.filter((x) => x.id !== o.dang); // bản lưu tạo từ hồi một máy có nhiều người chơi
+    veNut();
     hop.replaceChildren(
-      E("h2", { id: "tk-ten", textContent: "Tài khoản" }),
-      E("p", {}, "Mỗi người một tài khoản: xu, đồ, tiến độ mọi trò đều riêng."),
-      ...phanMang(), tin,
-      E("h3", { textContent: "Người chơi trên máy này" }),
-      E("div", { className: "tk-hang" }, ten, E("small", {}, "Mã " + o.dang)),
-      E("ul", {}, ...o.ds.map((x) => E("li", {}, E("span", {}, E("b", { textContent: x.ten }), E("small", { textContent: x.id })), ...(x.id === o.dang ? [E("em", { textContent: "Đang dùng" })] : [n("Vào", () => sang(x.id)), n("Xoá", (e) => {
-        if (!e.target.dataset.chac) { e.target.dataset.chac = 1; e.target.textContent = "Xoá hẳn?"; return; }
-        tk.xoa(x.id); ve();
-      }, "light")])))),
-      E("form", { className: "tk-hang", onsubmit: (e) => { e.preventDefault(); if (!moi.value.trim()) return moi.focus(); sang(tk.them(moi.value)); } }, moi, E("button", { className: "button", textContent: "Thêm người" })),
-      E("div", { className: "tk-hang" }, n("Lưu ra tệp", () => {
-        const a = E("a", { href: URL.createObjectURL(new Blob([tk.raTep()], { type: "application/json" })), download: "ngoc-luu.json" });
-        a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); tin.textContent = "Sang máy khác, mở Tài khoản rồi bấm Nhập tệp.";
-      }, "light"), n("Nhập tệp", () => tep.click(), "light"), tep),
-      n("Đóng", () => hop.close()));
+      E("h2", { id: "tk-ten", textContent: "Tài khoản" }), ...phanMang(), tin,
+      ...(khac.length ? [E("h3", { textContent: "Bản lưu khác trên máy này" }), E("ul", {}, ...khac.map((x) => E("li", {}, E("span", {}, E("b", { textContent: x.ten })), n("Chơi bản này", () => sang(x.id)))))] : []),
+      n("Đóng", () => hop.close(), "light"));
   }
   nut.onclick = () => { tin.textContent = ""; ve(); hop.showModal(); };
   document.body.append(hop);
