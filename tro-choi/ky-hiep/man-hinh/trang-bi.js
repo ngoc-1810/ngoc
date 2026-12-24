@@ -32,7 +32,7 @@ function moDo(o = "") {
               : KHVP.hinh(k, m, vk),
         tenMon = (k) => (k === "pet" ? D.PET[G.do[k].b][0] : k === "thu" ? D.THU[G.do[k].b][0] : D.BO[G.do[k].b].ten);
       if (the === "bo") {
-        h.innerHTML = `<p class="ghi-chu">Mặc bộ nào thì phẩm chất và cường hoá của từng món vẫn giữ. Bộ mới mở bằng xu. Đồng đội mặc bộ riêng của họ, xem ở Tổ đội. Muốn trộn hai bộ thì sang thẻ Từng món.</p><div class="luoi bo-ds"></div>`;
+        h.innerHTML = `<p class="ghi-chu">Mặc bộ nào thì phẩm chất và cường hoá của từng món vẫn giữ. Bộ mới mở bằng KNB. Đồng đội mặc bộ riêng của họ, xem ở Tổ đội. Muốn trộn hai bộ thì sang thẻ Từng món.</p><div class="luoi bo-ds"></div>`;
         const dem = KH.congDo(G.do).dem;
         for (const [k, b] of Object.entries(D.BO)) {
           const e = document.createElement("button");

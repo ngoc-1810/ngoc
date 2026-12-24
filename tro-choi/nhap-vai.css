@@ -84,7 +84,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #nv-bang .s-than { flex: 1; min-height: 0; padding: 2px 18px 18px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .chinh, .phu { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 14px; font-weight: 600; font-size: .9rem; }
 .chinh { background: linear-gradient(180deg, var(--nut1), var(--nut2)); color: var(--nut-chu); }
-.phu { background: var(--mo); }
+.phu { background: var(--mo); color: inherit; }
 .chinh svg, .phu svg { width: 21px; height: 21px; }
 .chinh:disabled, .phu:disabled { opacity: .45; cursor: default; }
 .nho { min-height: 38px; padding: 0 12px; font-size: .82rem; }

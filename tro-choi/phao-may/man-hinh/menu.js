@@ -28,7 +28,7 @@ function moTrangBi(dang = "sung") {
         };
       }
       if (the === "sung") {
-        h.innerHTML = `<p class="ghi-chu">${trong ? "Đổi súng thoải mái trong lượt của bạn." : "Súng khoá thì mở bằng xu. POW là tuyệt chiêu khi nộ đầy."}</p><div class="luoi rong"></div>`;
+        h.innerHTML = `<p class="ghi-chu">${trong ? "Đổi súng thoải mái trong lượt của bạn." : "Súng khoá thì mở bằng hồng ngọc. POW là tuyệt chiêu khi nộ đầy."}</p><div class="luoi rong"></div>`;
         const l = h.querySelector(".luoi");
         for (const [k, x] of Object.entries(D.SUNG)) {
           const b = o("dan", k, x.ten, x.mo, (trong ? minh.vk : hs.vk) === k);
