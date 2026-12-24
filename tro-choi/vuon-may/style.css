@@ -1039,3 +1039,11 @@ body {
     animation: none !important;
   }
 }
+
+/* Mức đồ hoạ (../muc-hinh.js): Thấp thì cảnh nền đứng yên cho mát máy, Cao thì cây và đồ có bóng đổ. */
+[data-hinh="thap"] :is(#troi .m, .tang, .do-bay *, .o-chau:not(.chin) .than-cay, .khoi, .nguoi-vuon svg, #khi) {
+  animation: none !important;
+}
+[data-hinh="cao"] :is(.than-cay, .nguoi-vuon svg, .do-hang svg) {
+  filter: drop-shadow(0 4px 3px rgb(20 40 70 / 0.32));
+}

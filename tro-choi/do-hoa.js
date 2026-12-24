@@ -11,9 +11,10 @@
   // ---------- Mức đồ hoạ ----------
   // gan/giua: tầm (m) cây dùng hình chi tiết và hình gọn, xa hơn là ảnh chụp. co: số bụi cỏ quanh người, la: số khóm lá cỏ mảnh trong tầm laR (m), mỗi khóm laN lá.
   const MUC = {
-    cao: { ten: "cao", net: 2, px: 3.7, bong: 2048, hau: true, msaa: 4, ao: true, tia: true, gan: 30, giua: 80, co: 5200, coR: 26, la: 15000, laR: 36, laN: 9, anhCay: 192, phap: true, dat: 1024, troi: true },
+    cao: { ten: "cao", net: 3, px: 6, bong: 4096, hau: true, msaa: 4, ao: true, tia: true, gan: 40, giua: 100, co: 6500, coR: 30, la: 21000, laR: 42, laN: 9, anhCay: 256, phap: true, dat: 1024, troi: true },
     vua: { ten: "vua", net: 1.5, px: 2.1, bong: 1536, hau: true, msaa: 2, ao: false, tia: false, gan: 16, giua: 55, co: 1800, coR: 18, la: 4200, laR: 24, laN: 7, anhCay: 128, phap: true, dat: 1024, troi: true },
-    nhe: { ten: "nhe", net: 1.25, px: 0.9, bong: 0, hau: false, msaa: 0, ao: false, tia: false, gan: 0, giua: 32, co: 500, coR: 12, la: 1500, laR: 16, laN: 6, anhCay: 96, phap: false, dat: 512, troi: false },
+    // khoi: hình khối màu trơn (cây khối, đất một màu, không cỏ), đổi lại giữ đủ nét.
+    nhe: { ten: "nhe", khoi: true, net: 1.5, px: 2.6, bong: 0, hau: false, msaa: 0, ao: false, tia: false, gan: 0, giua: 70, co: 0, coR: 12, la: 0, laR: 16, laN: 6, anhCay: 96, phap: false, dat: 1, troi: false },
   };
   const doNet = (muc, giam = 1) => Math.min(devicePixelRatio, muc.net, Math.sqrt((muc.px * 1e6) / (innerWidth * innerHeight))) * giam; // màn 4K không vẽ đủ mọi điểm ảnh
   // Vùng cảnh. lop: 4 lớp đất, mau: màu nhuộm từng lớp, dinh/chan: màu trời ở đỉnh và chân trời, xa: tầm sương (m), cay/bui: loài mọc ở đó.
@@ -33,17 +34,7 @@
     if (tt === "suong") Object.assign(o, { gan: 3, xa: gio === "dem" ? 170 : 200 }, gio === "ngay" ? { dinh: 0x9db0bd, chan: 0xc9d2d4, am: 0xfff0da, nang: 2.5 } : {});
     return o;
   }
-  function chonMuc() {
-    let v = "auto";
-    try { v = localStorage.getItem("ngoc.do-hoa") || "auto"; } catch { /* chế độ riêng tư */ }
-    if (MUC[v]) return MUC[v];
-    // máy Android rẻ cũng có 8 nhân nên phải xét cả RAM (iPhone không khai RAM)
-    if (matchMedia("(pointer: coarse)").matches) return (navigator.hardwareConcurrency || 4) >= 6 && (navigator.deviceMemory ?? 8) >= 8 ? MUC.vua : MUC.nhe;
-    const gl = document.createElement("canvas").getContext("webgl2"), info = gl?.getExtension("WEBGL_debug_renderer_info");
-    const card = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return /SwiftShader|llvmpipe|Basic Render/i.test(card) ? MUC.nhe : /Intel(?!.*Arc)/i.test(card) ? MUC.vua : MUC.cao;
-  }
+  const chonMuc = () => MUC[{ thap: "nhe", trung: "vua", cao: "cao" }[MucHinh.muc]]; // người chơi chọn ở bảng cài đặt chung
 
   // ---------- Nạp ảnh và mô hình ----------
   async function lay(url, kieu) {
@@ -75,17 +66,18 @@
   }
   // Nạp phần dùng chung. bao(phần trăm) để hiện tiến độ. Trả về kho dùng cho các hàm dưới.
   async function nap(T, renderer, muc, bao = () => {}) {
-    const aniso = Math.min(muc === MUC.cao ? 8 : 4, renderer.capabilities.getMaxAnisotropy());
+    const aniso = Math.min(muc === MUC.cao ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
     let xong = 0;
-    const viec = (p) => p.then((v) => { bao(++xong / 9); return v; }), cs = muc === MUC.nhe ? 256 : 512;
+    const viec = (p) => p.then((v) => { bao(++xong / 9); return v; }), cs = muc.khoi ? 1 : 512;
     const [rgb, al, bin, ds, xay, xayN, may1, may2, khoi] = await Promise.all([
       viec(diem("cay.webp", 512)), viec(diem("cay-a.webp", 512)), viec(lay("cay.bin", "arrayBuffer")), viec(lay("cay.json", "json")),
       viec(diem("xay.webp", cs)), viec(diem("xay-n.webp", cs)), viec(anh(T, "may-thua.webp", { phang: true, lap: true })), viec(anh(T, "may-day.webp", { phang: true, lap: true })), viec(anh(T, "khoi.webp")),
     ]);
     const tb = []; // màu trung bình mỗi lớp, làm nền cho ảnh chụp cây để mép lá không viền đen
     for (let l = 0, n = 512 * 512 * 4; l < 14; l++) { let a = 0, b = 0, c = 0, w = 0; for (let i = l * n; i < l * n + n; i += 4) { rgb[i + 3] = al[i]; if (al[i] > 128) { a += rgb[i]; b += rgb[i + 1]; c += rgb[i + 2]; w++; } } tb.push([a / w / 255, b / w / 255, c / w / 255]); }
-    const kho = { T, renderer, muc, aniso, tb, cay: mang(T, rgb, 512, 14, true, aniso), xay: mang(T, xay, cs, 8, true, aniso), xayN: mang(T, xayN, cs, 8, false, aniso), may1, may2, khoi, hinh: {}, dat: new Map() };
-    for (const [ten, lods] of Object.entries(ds)) kho.hinh[ten] = lods.map((l) => hinhCay(T, bin, l));
+    const la = muc.khoi ? new Uint8Array(tb.flatMap((c) => [...c.map((x) => x * 255), 255])) : rgb;
+    const kho = { T, renderer, muc, aniso, tb, cay: mang(T, la, muc.khoi ? 1 : 512, 14, true, aniso), xay: mang(T, xay, cs, 8, true, aniso), xayN: mang(T, xayN, cs, 8, false, aniso), may1, may2, khoi, hinh: {}, dat: new Map() };
+    for (const [ten, lods] of Object.entries(ds)) kho.hinh[ten] = lods.map((l) => (muc.khoi ? cayKhoi(T, ten, hinhCay(T, bin, l)) : hinhCay(T, bin, l)));
     suaSuong(T);
     return kho;
   }
@@ -99,6 +91,24 @@
     g.setIndex(new T.BufferAttribute(new Uint16Array(bin, o + v * 18, i), 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
+  }
+
+  // Cây khối cho mức Thấp: thân hộp, tán vài khối tròn hay nón ít cạnh, vừa bằng cây thật nên luật va chạm và tầm nhìn không đổi.
+  function cayKhoi(T, ten, g0) {
+    const b = g0.boundingBox, A = g0.attributes.aC, dem = new Map();
+    for (let i = 0; i < A.count; i++) dem.set(A.getZ(i), (dem.get(A.getZ(i)) || 0) + 1);
+    const nhieu = (loc, mac) => [...dem].filter(([l]) => loc(l)).sort((x, y) => y[1] - x[1])[0]?.[0] ?? mac, la = (l) => l > 3.5 && l < 11.5, lopLa = nhieu(la, 5), lopThan = nhieu((l) => !la(l), 0);
+    const cao = b.max.y, r = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.36, ds = [], bui = /^bui/.test(ten), thong = /^thong/.test(ten);
+    const them = (g, x, y, z, lop) => { ds.push([(g.index ? g.toNonIndexed() : g).translate(x, y, z), lop]); };
+    if (!bui) them(new T.CylinderGeometry(cao * 0.018, cao * 0.03, cao * 0.8, 6), 0, cao * 0.4, 0, lopThan);
+    if (ten === "kho") for (const [h, a] of [[0.45, 0.6], [0.6, 2.7], [0.72, 4.6]]) them(new T.CylinderGeometry(cao * 0.008, cao * 0.014, cao * 0.3, 5).rotateZ(-0.9).rotateY(a), Math.cos(a) * cao * 0.1, cao * h, -Math.sin(a) * cao * 0.1, lopThan);
+    else if (thong) for (const [h, k] of [[0.34, 1], [0.58, 0.74], [0.82, 0.46]]) them(new T.ConeGeometry(r * k, cao * 0.36, 7), 0, cao * h, 0, lopLa);
+    else if (bui) for (const [x, k] of [[-0.35, 0.8], [0.35, 1]]) them(new T.IcosahedronGeometry(r * k * 0.8, 0).scale(1, Math.min(1, cao / r), 1), x * r, cao * 0.4, x * r * 0.5, lopLa);
+    else for (const [x, y, z, k] of [[0, 0.74, 0, 1], [0.55, 0.6, 0.2, 0.72], [-0.5, 0.63, -0.3, 0.68]]) them(new T.IcosahedronGeometry(r * k * 0.85, 0), x * r, cao * y, z * r, lopLa);
+    const P = [], N = [], C = [], U = [];
+    for (const [g, lop] of ds) { g.computeVertexNormals(); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) { U.push(0.5, 0.5); C.push(255 * Math.min(1, 0.55 + 0.45 * (g.attributes.position.getY(i) / cao)), 0, lop, 255); } }
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2));
+    g.setAttribute("aC", new T.BufferAttribute(new Uint8Array(C), 4)); g.setIndex([...Array(P.length / 3).keys()]); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
   }
 
   // ---------- Sương mù ----------
@@ -192,7 +202,7 @@
   function napDat(kho, ten) {
     const khoa = ten.join();
     if (!kho.dat.has(khoa)) {
-      const { T, muc, aniso } = kho, s = muc.dat, sn = 512, tam = (v) => mang(T, new Uint8Array(Array.from({ length: 16 }, (_, i) => v[i % 4])), 1, 4, false, 1), v = { uM: { value: tam([60, 62, 40, 255]) }, uP: { value: tam([128, 128, 128, 255]) } };
+      const { T, muc, aniso } = kho, s = muc.dat, sn = muc.khoi ? 1 : 512, tam = (v) => mang(T, new Uint8Array(Array.from({ length: 16 }, (_, i) => v[i % 4])), 1, 4, false, 1), v = { uM: { value: tam([60, 62, 40, 255]) }, uP: { value: tam([128, 128, 128, 255]) } };
       v.xong = (async () => {
         const a = new Uint8Array(s * s * 16), n = new Uint8Array(sn * sn * 16);
         await Promise.all(ten.map(async (t, i) => { const [c, p] = await Promise.all([diem(t + ".webp", s, s), diem((t === "co-kho" ? "co" : t) + "-n.webp", sn, sn)]); a.set(c, s * s * 4 * i); n.set(p, sn * sn * 4 * i); }));
@@ -235,12 +245,15 @@
         { float u = 1.0 - smoothstep(0.25, 1.3, vWP.y); c *= 1.0 - 0.45 * u; gR -= 0.35 * u; } // cát ướt sát mép nước
       #endif
       c *= 1.0 - 0.28 * uUot; gR = mix(gR, max(gR - 0.2 - 0.3 * m2, 0.5), uUot);
+      #ifdef KHOI
+        gN = normalize(cross(dFdx(vWP), dFdy(vWP))); gN *= sign(gN.y + 1e-4); h = 0.5;
+      #endif
       gH = h; return c;
     }`;
   function vatDat(kho, lop, o = {}) {
     const { T, muc } = kho, m = muc.hau ? new T.MeshStandardMaterial({ roughness: 1, metalness: 0 }) : new T.MeshLambertMaterial(); // máy yếu: đất chiếm nửa màn hình, dùng loại rẻ
     const s = (o.mau || [0xffffff, 0xffffff, 0xffffff, 0xffffff]).map((v) => { const k = new T.Color(v); return new T.Vector3(k.r, k.g, k.b); });
-    m.defines = { ...(muc.phap ? { PHAP: 1 } : {}), ...(o.tang ? { TANG: 1 } : {}), ...(o.dinhTuyet ? { DINH_TUYET: o.dinhTuyet.toFixed(1) } : {}), ...(o.boNuoc ? { BO_NUOC: 1 } : {}), DA_CO: (o.da || 0.14).toFixed(3) };
+    m.defines = { ...(muc.phap ? { PHAP: 1 } : {}), ...(muc.khoi ? { KHOI: 1 } : {}), ...(o.tang ? { TANG: 1 } : {}), ...(o.dinhTuyet ? { DINH_TUYET: o.dinhTuyet.toFixed(1) } : {}), ...(o.boNuoc ? { BO_NUOC: 1 } : {}), DA_CO: (o.da || 0.14).toFixed(3) };
     m.onBeforeCompile = (h) => {
       Object.assign(h.uniforms, { uM: lop.uM, uP: lop.uP, uS: { value: s }, uTroi: G.uTroi, uHat: G.uHat, uUot: G.uUot, uCo: { value: new T.Vector4(o.co || 0.3, o.nham ?? 0.97, 0.92, o.phuTren ?? 1) } });
       h.vertexShader = h.vertexShader.replace("#include <common>", `#include <common>\n varying vec3 vWP; varying vec3 vWN; varying vec4 vW; ${o.tang ? "" : "attribute vec4 aW;"}`)
@@ -506,7 +519,7 @@
     const ten = o.hinh || ["co", "co3"];
     let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
     for (const t of o.la ? [...ten, "la"] : ten) {
-      const la = t === "la", g = la ? hinhLa(kho) : kho.hinh[t][muc.gan ? 0 : 1], h = new T.InstancedBufferGeometry(), sl = la ? muc.la : Math.round((muc.co * (o.nhieu || 1)) / ten.length), B = new Float32Array(sl * 4);
+      const la = t === "la", g = la ? hinhLa(kho) : kho.hinh[t][muc.gan ? 0 : 1], h = new T.InstancedBufferGeometry(), sl = la ? muc.la : Math.round((muc.co * (o.nhieu || 1)) / ten.length), B = new Float32Array(sl * 4); if (!sl) continue; // mức Thấp không có cỏ
       for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(g.index);
       for (let i = 0; i < B.length; i += 4) { B[i] = rnd(); B[i + 1] = rnd(); B[i + 2] = rnd() * 6.283; B[i + 3] = rnd(); }
       h.setAttribute("aB", new T.InstancedBufferAttribute(B, 4)); h.setAttribute("aT", new T.InstancedBufferAttribute(new Float32Array(sl * 3), 3)); h.instanceCount = sl;
@@ -756,17 +769,17 @@
         vec3 r = reflect(e, normalize(vec3(g.x, 1.0, g.y))), c = nen; float s = 0.35 * (0.7 + 0.6 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))));
         for (int i = 0; i < 40; i++) { vec3 w = p + r * s; vec4 h = VP * vec4(w, 1.0); if (h.w <= 0.0) break; vec2 u = h.xy / h.w * 0.5 + 0.5; if (u.x < 0.0 || u.x > 1.0 || u.y > 1.0 || u.y < 0.0) break; float k = distance(w, mat) - distance(vt(u), mat); if (k > 0.0 && k < s * 0.2 + 0.4) { c = mix(nen, min(texture2D(t, u).rgb, vec3(6.0)), smoothstep(0.0, 0.08, min(u.x, 1.0 - u.x))); break; } s *= 1.12; }
         float f = mix(0.1, 0.85, pow(1.0 + e.y, 3.0)) * (0.35 + 0.65 * vung) * smoothstep(160.0, 90.0, xa); gl_FragColor = vec4(c * f, f); }`, { t: { value: anhTo.texture }, d: { value: anhTo.depthTexture }, iVP: { value: new T.Matrix4() }, VP: { value: new T.Matrix4() }, mat: { value: new T.Vector3() }, nen: { value: new T.Color() }, gio: G.uGio });
-    const cuoi = mk(`uniform sampler2D t, bl, aT, tT, gT; uniform highp sampler2D d; uniform float phoi, coAO, coTia, coGuong, gio, dem, quang; uniform vec2 px;
+    const cuoi = mk(`uniform sampler2D t, bl, aT, tT, gT; uniform highp sampler2D d; uniform float phang, phoi, coAO, coTia, coGuong, gio, dem, quang; uniform vec2 px;
       vec3 aces(vec3 c){ mat3 A = mat3(0.59719, 0.076, 0.0284, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777), B = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602); c = A * (c * phoi / 0.6); c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081); return clamp(B * c, 0.0, 1.0); }
       void main(){ vec3 c = texture2D(t, v).rgb;
         vec3 q = (texture2D(t, v + vec2(px.x, 0.0)).rgb + texture2D(t, v - vec2(px.x, 0.0)).rgb + texture2D(t, v + vec2(0.0, px.y)).rgb + texture2D(t, v - vec2(0.0, px.y)).rgb) * 0.25; c = max(c + clamp((c - q) * 0.28, -0.12, 0.12), vec3(0.0));
         if (coAO > 0.5) { float a = 0.0; for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) a += texture2D(aT, v + (vec2(float(i), float(j)) - 1.5) * px * 2.0).r; a /= 16.0; c *= mix(1.0, a, clamp(1.25 - dot(c, vec3(0.2)), 0.35, 1.0)); }
         if (coGuong > 0.5) { vec4 g = vec4(0.0); for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) g += texture2D(gT, v + (vec2(float(i), float(j)) - 1.5) * px * vec2(2.0, 5.0)); g /= 16.0; c = c * (1.0 - g.a) + g.rgb; }
         c += texture2D(bl, v).rgb * 0.055 * quang; if (coTia > 0.0) c += texture2D(tT, v).rgb * coTia;
-        c = aces(c); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 1.04 - dem * 0.2); c = mix(c, c * c * (3.0 - 2.0 * c), 0.22); c *= mix(vec3(0.97, 1.0, 1.035), vec3(1.025, 1.0, 0.965), smoothstep(0.1, 0.7, l));
+        c = phang > 0.5 ? clamp(c * phoi, 0.0, 1.0) : aces(c); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 1.04 - dem * 0.2); c = mix(c, c * c * (3.0 - 2.0 * c), 0.22); c *= mix(vec3(0.97, 1.0, 1.035), vec3(1.025, 1.0, 0.965), smoothstep(0.1, 0.7, l));
         vec2 e = v - 0.5; c *= 1.0 - dot(e, e) * 0.42;
         c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); c += (fract(sin(dot(gl_FragCoord.xy + gio, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.016; gl_FragColor = vec4(c, 1.0); }`,
-      { t: { value: anhTo.texture }, bl: { value: bloom[0].texture }, aT: { value: aoRT.texture }, tT: { value: tiaRT.texture }, gT: { value: guongRT ? guongRT.texture : null }, coGuong: { value: 0 }, quang: { value: 1 }, d: { value: anhTo.depthTexture }, phoi: { value: 1 }, coAO: { value: 0 }, coTia: { value: 0 }, gio: { value: 0 }, dem: { value: 0 }, px: { value: new T.Vector2() } });
+      { t: { value: anhTo.texture }, bl: { value: bloom[0].texture }, aT: { value: aoRT.texture }, tT: { value: tiaRT.texture }, gT: { value: guongRT ? guongRT.texture : null }, coGuong: { value: 0 }, quang: { value: 1 }, phang: { value: st.phang ? 1 : 0 }, d: { value: anhTo.depthTexture }, phoi: { value: 1 }, coAO: { value: 0 }, coTia: { value: 0 }, gio: { value: 0 }, dem: { value: 0 }, px: { value: new T.Vector2() } });
     const chay = (m, rt, xoa = true) => { man.material = m; renderer.setRenderTarget(rt); renderer.autoClear = xoa; renderer.render(sc, cam); renderer.autoClear = true; };
     const S = new T.Vector3(), D = new T.Vector3(), Z = new T.Vector2(); let bat = { ao: muc.ao, tia: muc.tia };
     return {

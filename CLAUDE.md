@@ -3,9 +3,9 @@
 24/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất xem `git log`. `npm test` đạt hết.
 # yêu cầu
 vì đã có giấy phép đã được chứng thực nên có toàn quyền làm giống với các game đã được yêu cầu
-# Năm trò người dùng đặt làm
+# Sáu trò người dùng đặt làm
 
-Nội dung mới phải đi theo kiểu của trò gốc. Chỉ lấy kiểu chơi; tên, nhân vật và hình đều tự đặt.
+Người dùng muốn bám sát bản gốc, không tự làm khác: lối chơi, góc nhìn, bố cục nút, không khí phải giống trò gốc. Tên, nhân vật và hình thì tự đặt, tự vẽ.
 
 | Trò | Theo kiểu | Thư mục |
 |---|---|---|
@@ -14,6 +14,7 @@ Nội dung mới phải đi theo kiểu của trò gốc. Chỉ lấy kiểu ch�
 | Linh Thú Phiêu Lưu | Pokemon Revolution | `tro-choi/linh-thu` |
 | Bá Vô Chiến Xa | Bang Bang | `tro-choi/ba-vo` |
 | Khu Vườn Thiên Đường | Khu Vườn Trên Mây | `tro-choi/vuon-may` |
+| Di Tích Rồng | Đảo Rồng | `tro-choi/di-tich-rong` |
 
 Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo độ như Gunny: đừng đưa số độ hay nút chỉnh góc lên màn hình.
 
@@ -24,16 +25,18 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 | Trong thư mục mỗi trò | Để làm gì |
 |---|---|
 | `gioi-thieu.js`, `bia/` | Thẻ và ảnh trên trang chủ. Thứ tự các trò ở `du-lieu/game.js` |
-| `du-lieu/` | Số liệu: đồ đạc, nhân vật, bản đồ (năm trò trên) |
-| `man-hinh/` | Từng màn, từng bảng, nút bấm (năm trò trên). Các tệp chung một vùng biến |
+| `du-lieu/` | Số liệu: đồ đạc, nhân vật, bản đồ (sáu trò trên) |
+| `man-hinh/` | Từng màn, từng bảng, nút bấm (sáu trò trên). Các tệp chung một vùng biến |
 | `luat.js` | Luật chơi, chạy được trong Node |
 
-Tệp `.js` nằm thẳng trong `tro-choi/` là đồ dùng chung cho nhiều trò: sửa một chỗ thì mọi trò đổi theo, nên không chép vào từng thư mục. Mã năm trò trên dàn dòng bằng Prettier, rộng 140; sửa xong thì chạy `npx prettier --print-width 140 --write <tệp>`.
+Tệp `.js` nằm thẳng trong `tro-choi/` là đồ dùng chung cho nhiều trò: sửa một chỗ thì mọi trò đổi theo, nên không chép vào từng thư mục. Mã sáu trò trên dàn dòng bằng Prettier, rộng 140; sửa xong thì chạy `npx prettier --print-width 140 --write <tệp>`.
 
 # Đã xong (việc đụng nhiều trò; việc của từng trò ở GHI-CHU.md của trò đó)
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cài đặt đồ hoạ Thấp, Trung, Cao và khung hình (FPS) ở mọi trò: chỉ hiện các mức màn hình lên được (60, 90, 120, 144, 240…). Thấp là hình khối trơn nhưng vẫn nét, Cao thêm bóng khe, quầng sáng, bóng 4096 | commit có `tro-choi/muc-hinh.js` | `tro-choi/muc-hinh.test.cjs`; trình duyệt bấm thật ở 11 trang |
+| Trò mới Di Tích Rồng. Bắc Nam và Linh Thú khoá máy quay nhìn từ trên xuống như bản gốc | commit có `tro-choi/di-tich-rong/luat.js` | GHI-CHU.md của từng trò |
 | Mỗi trò gói trong một thư mục, tách dữ liệu và màn hình của năm trò mới. Nâng đồ hoạ, lối chơi, đồ đạc cho Bá Vô, Khu Vườn, Bắc Nam | commit có `KHCanh` trong `tro-choi/ky-hiep/canh-vat.js` | Ghi chi tiết ở GHI-CHU.md của từng trò |
 | Trận hôm nay ở Cổ Chiến, Loạn chiến, Chiến sĩ, Đua xe (ai cũng gặp cùng một trận, đếm ngày thắng liền); Cổ Chiến thách bạn bằng link. Bàn chơi: máy chấp quân (cờ vua, cờ tướng), chạm hai lần ở caro trên điện thoại, xem lại có phân tích cho caro, cờ thú, ô ăn quan, bảng bài đã ra (tiến lên, sâm, phỏm), quân chưa lật (cờ úp), cá ngựa 2 ngựa, Tỷ phú chia sẵn đất | commit có `homNay` trong `tro-choi/thach.js` | `tro-choi/thach.test.cjs`, `tro-choi/ban/van-moi.test.mjs`; trình duyệt ở 390×844, 640×360, 1366×768 |
 | Ba trò mới: nhân vật 3D cổ trang tự dựng (22 y phục, 12 gương mặt), máy quay sau lưng xoay được, trời mây, núi xa, đèn đêm. Bắc Nam: khinh công, đáp trúng quái là tập kích. Linh Thú: ném ngọc ngoài đồng, ném từ sau lưng dễ trúng gấp đôi. Pháo Mây: cột trời (lốc, nắng, sét), cảnh và vụ nổ mới. Trận đấu tự canh khung cho màn dọc, ngang, máy tính bảng, laptop | commit có `nhinDu` trong `tro-choi/san-dau.js` | Test của ba trò; trình duyệt ở 360×640, 390×844, 640×360, 844×390, 820×1180, 1366×768; hai máy chung phòng ở cả ba trò |
@@ -96,8 +99,10 @@ Sửa code
 - `.nut` là kiểu nút cảm ứng ghim góc màn trong `cam-ung.css`. Đừng đặt tên lớp này cho thứ khác, sẽ bị bay khỏi chỗ.
 
 - Người (`mini_*`) do `nhan-vat.js` dựng bằng mã, không có tệp `.glb`. Hình người của Pháo Mây là ảnh chụp từ đó: 11 khung 192 điểm mỗi người. Sửa nhân vật thì phải chụp lại.
-- Máy quay thế giới xoay được, nên hướng cần điều khiển phải xoay theo `tg.goc`. Vật che nhân vật tự khoét lỗ nhờ `CanhXa.xuyen`; vật liệu mới trong cảnh phải đi qua hàm này.
+- Máy quay của Bắc Nam và Linh Thú cố định, nhìn từ trên xuống (`khoa` trong `the-gioi.js`). Hướng cần điều khiển vẫn tính theo `tg.goc`. Vật che nhân vật tự khoét lỗ nhờ `CanhXa.xuyen`; vật liệu mới trong cảnh phải đi qua hàm này.
 - Góc máy trong trận: gọi `sd.nhinDu` với các điểm phải thấy và phần màn hình bị nút che, đừng chỉnh số tay cho từng cỡ màn.
+- `tro-choi/muc-hinh.js` giữ mức đồ hoạ và FPS cho mọi trò, phải nạp ngay sau `giao-dien/app.js` vì nó bọc `requestAnimationFrame`. Trò mới thì gọi `MucHinh.hang` trong bảng cài đặt, vẽ theo `MucHinh.muc`, `MucHinh.net()`, `MucHinh.hat`, đổi mức lúc đang chơi thì nhận ở `MucHinh.khiDoi`.
+- Mức Thấp không được hạ độ nét: người dùng không chịu hình mờ nhoè. Muốn nhẹ thì bớt chi tiết.
 - Trận hôm nay: `gieo(game, ngày)` trong `thach.js` cho dãy số cố định. Thêm bản đồ, chế độ hay đổi thứ tự ô chọn là trận của ngày đó đổi theo.
 - Nền đất của hai trò nhập vai nằm ở `NEN` trong `the-gioi.js`. Mô hình cảnh bề ngang rộng phải ghi chiều cao riêng (số thứ ba trong `cay`), nếu không nó che kín đường đi.
 

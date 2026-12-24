@@ -207,5 +207,6 @@ function moCaiDat() {
     h.innerHTML = `<div class="hang"><label>Tiếng động <input type="range" min="0" max="1" step=".05" value="${Nhac.am}"></label><label>Nhạc <input type="range" min="0" max="1" step=".05" value="${Nhac.nhac}"></label></div>`;
     const [a, b] = h.querySelectorAll("input");
     a.oninput = b.oninput = () => Nhac.dat(+a.value, +b.value);
+    MucHinh.hang(h);
   });
 }

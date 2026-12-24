@@ -65,3 +65,4 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Bắc Nam Truyền Kỳ: thắng ở chế độ nào cũng gọi `viecXong(loại)` để tính việc bang. Tâm pháp chỉ cộng trong `doiTran` và công thành, không cộng ở tỷ thí hay săn trùm ngày (điểm phải so được với nhau). Khách thua trận công thành thì không mất gì.
 - Bắc Nam Truyền Kỳ: `G.do` là đồ của người chơi. Đồng đội mặc `KH.doBan(người, G.do)`: cùng phẩm và cường hoá, bộ theo `bo` của họ. Trong trận chỉ đồng đội có `u.bo`, tìm đồ của ai thì gọi `macU`. Món đồ có `n` (ngọc), `k` (chiêu ép), `pm` (phù ma), `l` (ba dòng chỉ số, `null` là theo bộ); thú cưng có `ch`, `tc`. Tạo món mới thì chép lại các trường này, đừng chỉ ghi `{ b, p, c }`.
 - `PHUBAN`, `CHUYEN` của Bắc Nam Truyền Kỳ và `CHANG` của Pháo Mây: chỉ nối thêm vào cuối, vì bản lưu ghi theo số thứ tự.
+- Máy quay cố định: nhìn chéo từ trên xuống, góc 45 độ, như bản gốc. Người chơi không xoay được, đây là yêu cầu của người dùng. Góc nằm ở `khoa` trong `man-hinh/chung.js`.

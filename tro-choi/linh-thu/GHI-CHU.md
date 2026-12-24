@@ -48,3 +48,4 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Linh thú khổng lồ: mỗi máy tính trận của mình, chỉ gửi số sát thương (`kld`). Máu trùm chỉ được giảm, nên đừng cho nó chiêu hồi hay hút máu, nếu không các máy ra số khác nhau.
 - Linh Thú: giờ trong game tính từ giờ thật (`gio` trong `vung.js`). Muốn thử ban đêm thì thay `Date.now` trong script.
 - Người dùng từng xin đưa Pokémon thật vào Linh Thú (nói là có giấy phép). Đã từ chối: chỉ dùng linh thú tự đặt.
+- Máy quay cố định: nhìn từ trên xuống theo hướng bắc, như bản gốc. Người chơi không xoay được, đây là yêu cầu của người dùng. Góc nằm ở `khoa` trong `man-hinh/the-gioi.js`.

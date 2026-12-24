@@ -4,6 +4,7 @@ themMuc({
   ten: "Game",
   moTa: "Tất cả game đều có thể chơi ngay trên trình duyệt.",
 }, [
+  "di-tich-rong",
   "ba-vo",
   "vuon-may",
   "ky-hiep",

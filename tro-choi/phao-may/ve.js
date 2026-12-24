@@ -51,7 +51,7 @@ window.PMVe = (() => {
       vong = [],
       thoiTiet = Array.from({ length: 46 }, () => [Math.random(), Math.random(), 0.4 + Math.random()]);
     const doCo = () => {
-      dpr = Math.min(2, devicePixelRatio || 1);
+      dpr = MucHinh.net();
       w = innerWidth;
       h = innerHeight;
       cv.width = w * dpr;
@@ -492,7 +492,7 @@ window.PMVe = (() => {
     };
     let chop = 0;
     const them = (o) => {
-      if (hat.length < 420) hat.push(o);
+      if (hat.length < 420 * MucHinh.hat && Math.random() < MucHinh.hat) hat.push(o);
     };
     function no(x, y, r, loai = "") {
       const m = MAU_NO[loai] || MAU_NO[""];

@@ -85,7 +85,7 @@
       if (!active || dt > 0.25) { sum = n = 0; return level; } // vừa đổi tab hoặc đang nạp: không tính
       sum += dt;
       if (++n < 90) return level;
-      const slow = sum / n > 1 / 40;
+      const slow = sum / n > Math.max(1 / 40, 1.3 * (globalThis.MucHinh?.chuKy || 0)); // tự chọn 30 FPS thì 30 không phải là đuối
       sum = n = 0;
       if (slow && level < maxLevel) apply(++level);
       return level;

@@ -1,0 +1,18 @@
+// Thẻ của trò này trên trang chủ. Ảnh để trong thư mục bia, cạnh tệp này. Ý nghĩa từng dòng: xem du-lieu/README.md.
+themGame({
+  ten: "Di Tích Rồng",
+  moi: "2026-12-24",
+  nhomGame: "chien-thuat",
+  nhan: "Nuôi rồng trên đảo · Đấu với bạn",
+  anh: "di-tich-rong.jpg",
+  moTa: "Nuôi rồng trên đảo bay: thu vàng, cho ăn, đào tạo, tiến hoá ba dạng, nâng sao, trùng sinh. 28 loài thuộc 7 tộc, lai hai rồng khác tộc để ra 11 loài hiếm. Khảm ba viên ngọc, học 8 cuốn sách kỹ năng, bày 16 món trang trí trên 5 hòn đảo. Đội năm con đi viễn chinh qua 7 vùng, gom sáu mảnh phong ấn để gặp Hắc Long, leo tháp, đấu trường mỗi ngày. Trứng, ngọc, sách trong shop đều miễn phí. Vào phòng để thăm đảo bạn và đấu rồng.",
+  cachLam: [
+    "Chọn một tộc để nhận rồng đầu tiên. Chạm vào rồng để thu vàng, chạm lần nữa để cho ăn và đào tạo.",
+    "Lấy trứng ở Shop, đặt vào lò ấp. Hết giờ thì gõ vỏ năm cái là nở.",
+    "Rồng từ cấp 4 thì lai được. Lửa hơn Cây, Cây hơn Đất, Đất hơn Sấm, Sấm hơn Băng, Băng hơn Lửa.",
+    "Bấm Viễn chinh để đánh ải. Hai con đầu đội đứng hàng trước, chịu đòn thay ba con sau.",
+    "Khảm ngọc và học sách để rồng mạnh hơn. Ba viên cùng loại thì ghép thành một viên cao hơn.",
+    "Chơi cùng bạn: vào Bạn bè, gửi mã phòng, bấm Sang đảo để cho rồng bạn ăn hoặc mời đấu.",
+  ],
+  link: { "Trình duyệt": "tro-choi/di-tich-rong/" },
+});

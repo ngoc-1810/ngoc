@@ -10,17 +10,16 @@ const caoPho = (x,z,h,truoc) => pho?.caoTai?.(x,z,h,truoc) ?? 0;
 const yXe = t => t.y ?? caoPho(t.x,t.z,t.huong);
 let may2, nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen, chumDen, am;
 let trangThai = "gara", toi, doiThu = [], gio = 0, demNguoc = 0;
-let doHoa=DO_HOA_MAC, coMau=true, fps=60, tamMay="tb";
+// thap: khối trơn, auto: mức trung, tự hạ nét khi máy đuối, dep: mức cao. Chỉnh ở bảng cài đặt chung (../muc-hinh.js).
+const doHoa={thap:"thap",trung:"auto",cao:"dep"}[MucHinh.muc];
+let coMau=true, tamMay="tb";
 try{
-  const hoa=localStorage.getItem("phoviet.dohoa");
-  if(["thap","auto","nhe","dep"].includes(hoa))doHoa=hoa;
-  fps=+localStorage.getItem("phoviet.fps")||60;
   tamMay=localStorage.getItem("phoviet.tam-may")||"tb";
   coMau=localStorage.getItem("phoviet.mau-va")!=="tat";
 }catch{}
-$("do-hoa").value=doHoa;
+MucHinh.hang($("hang-hinh"),{dangChoi:()=>trangThai!=="gara"||!!globalThis.phongDua?.dangChoi()});
 $("hieu-ung-mau").checked=coMau;
-$("fps").value=fps;$("tam-may").value=tamMay;
+$("tam-may").value=tamMay;
 const moDung=()=>{if($("dung").open)return;nhanLaiPhim();$("dung").dataset.o=trangThai==="gara"?"gara":"dua";$("tua-dung").textContent=trangThai==="gara"||globalThis.phongDua?.dangChoi()?"Cài đặt":"Tạm dừng";$("tiep-tuc").textContent=trangThai==="gara"?"Xong":"Tiếp tục";$("dung").showModal();$("dung").scrollTop=0;};
 $("cai-dat").onclick=$("tam-dung").onclick=moDung;
 $("tiep-tuc").onclick=()=>$("dung").close();
@@ -38,8 +37,6 @@ function capNhatLop() { // đổi cách lái giữa đường cũng phải hiệ
   document.body.dataset.lai = cheDoLai();
   document.body.classList.toggle("co-con", !!toi?.xe.con && cheDoLai() !== "auto");
 }
-$("fps").onchange=e=>{fps=+e.target.value;try{localStorage.setItem("phoviet.fps",fps);}catch{}};
-$("do-hoa").onchange=e=>{const cu=doHoa;doHoa=e.target.value;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if((cu==="thap")!==(doHoa==="thap"))return location.reload();net=1;giat=0;try{localStorage.setItem("phoviet.dohoa",doHoa);}catch{}if(ve)coMan();};
 $("hien-ma").checked=XE_MA.bat;
 $("hien-ma").onchange=e=>{XE_MA.bat=e.target.checked;if(!XE_MA.bat)boMa();try{localStorage.setItem("phoviet.hien-ma",XE_MA.bat?"bat":"tat");}catch{}};
 $("hieu-ung-mau").onchange=e=>{coMau=e.target.checked;try{localStorage.setItem("phoviet.mau-va",coMau?"bat":"tat");}catch{}}; // gara, dem (đếm ngược), dua, xong
@@ -868,7 +865,6 @@ const dangMoHop = () => $("the-gioi").open ||
 let truoc = 0, giat = 0, net = 1;
 function khung(t) {
   requestAnimationFrame(khung);
-  if (t - truoc < 1000 / fps - 2) return; // giới hạn khung/giây theo cài đặt cho đỡ nóng máy
   const that = (t - truoc) / 1000, dt = Math.min(.1, that);
   truoc = t;
   if (!pho) return;
@@ -919,7 +915,7 @@ function khung(t) {
   capNang();
   soiGuong(toi,t);
   // Máy yếu thì giảm độ nét cho đỡ giật. Làm trước khi vẽ: đổi cỡ sẽ xoá khung hình, vẽ sau mới không nháy đen.
-  giat = that > Math.max(.03, 1.3 / fps) && that < .5 ? giat + 1 : Math.max(0, giat - .5);
+  giat = that > Math.max(.03, 1.3 * MucHinh.chuKy) && that < .5 ? giat + 1 : Math.max(0, giat - .5);
   if ((doHoa==="auto"||doHoa==="dep") && giat > 50 && net > .5) { net *= .8; giat = 0; coMan(); }
   if (coHau()) { hau.bat({ ao: !cham.matches && net > .75, tia: false }); hau.ve(canh, may); }
   else { ve.toneMappingExposure = PHOI; ve.render(canh, may); }
@@ -951,7 +947,7 @@ function ketThuc() {
 }
 function coMan() {
   xem.daVe=null;
-  const ratio=doHoa==="thap"?.6:doHoa==="nhe"?.8:doHoa==="dep"?Math.min(devicePixelRatio,2)*net:Math.min(devicePixelRatio,1.7)*net;
+  const ratio=doHoa==="thap"?MucHinh.net():doHoa==="dep"?Math.min(devicePixelRatio,2.5)*net:Math.min(devicePixelRatio,1.7)*net;
   ve.setPixelRatio(ratio);
   ve.setSize(innerWidth, innerHeight, false); hau?.co();
   may.aspect = innerWidth / innerHeight;
@@ -962,7 +958,7 @@ function capNang(){
   const y=yXe(toi), u=Math.cos(toi.huong), v=Math.sin(toi.huong), ham=y<-.55;
   if(!denHam){denHam=new THREE.PointLight(0xffe4ba,0,15,2);canh.add(denHam);}
   denHam.intensity=ham?12:0;denHam.position.set(toi.x+u*2.8,y+1.3,toi.z+v*2.8);
-  const bat=!ham && doHoa!=="nhe" && doHoa!=="thap" && chonLua.troi!=="dem" && net>.65;
+  const bat=!ham && doHoa!=="thap" && chonLua.troi!=="dem" && net>.65;
   if(nang.castShadow!==bat){
     nang.castShadow=bat;
     bongNang.visible=bat;
@@ -1156,12 +1152,12 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
     canh.environment = pm.fromScene(troi, .04).texture; canh.environmentIntensity = .7;
     pm.dispose(); g.dispose();
   }
-  canh.fog = new THREE.FogExp2(0x8d9bb5, ({dep:.0011,auto:matchMedia("(pointer:coarse)").matches?.0019:.0015,nhe:.002}[doHoa]||.0026)); // ngoài đời trời trong nhìn xa cả cây số
+  canh.fog = new THREE.FogExp2(0x8d9bb5, ({dep:.0011,auto:matchMedia("(pointer:coarse)").matches?.0019:.0015}[doHoa]||.0026)); // ngoài đời trời trong nhìn xa cả cây số
   may = new THREE.PerspectiveCamera(60, 1, .065, doHoa==="thap"?1000:2400);
   canh.add(nangG = new THREE.HemisphereLight(0xa9c6f0, 0x6a5240, 1.7), nang = new THREE.DirectionalLight(0xffb27a, 2.1));
   ve.shadowMap.enabled=true;
   ve.shadowMap.type=THREE.PCFSoftShadowMap;
-  nang.shadow.mapSize.setScalar(cham.matches?(doHoa==="dep"?1024:768):(doHoa==="dep"?3072:1536));
+  nang.shadow.mapSize.setScalar(cham.matches?(doHoa==="dep"?1024:768):(doHoa==="dep"?4096:1536));
   Object.assign(nang.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:.5,far:170});
   nang.shadow.camera.updateProjectionMatrix();
   nang.shadow.bias=-.00022;

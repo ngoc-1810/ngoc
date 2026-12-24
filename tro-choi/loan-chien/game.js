@@ -1102,7 +1102,7 @@
   // máy đuối: hạ độ nét, tầm cây chi tiết và mật độ cỏ dần, nấc cuối tắt bóng đổ
   let nac = 0;
   function apGiam() {
-    giam = ([1, 0.85, 0.7, 0.55][nac] * cd.net) / 100;
+    giam = ((muc.khoi ? 1 : [1, 0.85, 0.7, 0.55][nac]) * cd.net) / 100; // mức Thấp không hạ nét: khối trơn mà nhoè thì khó nhìn
     if (!rung) return resize();
     rung.he = [1, 0.85, 0.65, 0.45][nac]; coXanh.he = cd.co ? [1, 0.7, 0.4, 0.2][nac] : 0;
     hk.bat({ ao: muc.ao && cd.tia && !nac, tia: muc.tia && cd.tia && !nac });
@@ -1110,14 +1110,13 @@
     st.sang = cd.sang / 100; hat.bat = cd.hat;
     resize();
   }
-  const tune = NM.tuChinh(3, (l) => { nac = l; apGiam(); if (l === 3 && muc.ten !== "nhe") say("Máy đang đuối: tạm dừng, vào Cài đặt chọn mức Nhẹ cho mượt"); });
+  const tune = NM.tuChinh(3, (l) => { nac = l; apGiam(); if (l === 3 && muc.ten !== "nhe") say("Máy đang đuối: tạm dừng, vào Cài đặt chọn đồ hoạ Thấp cho mượt"); });
   NM.chayNgam((dt) => { if (world && net?.host) step(dt); });
   function frame(t) {
     requestAnimationFrame(frame);
-    if (cd.bo(t)) return;
     const raw = Math.max(0, (t - last) / 1000), dt = Math.min(0.05, raw);
     last = t;
-    tune(cd.fps30 ? raw - 1 / 60 : raw, playing); cd.khung(raw);
+    tune(raw, playing);
     D.G.uGio.value += dt * (0.6 + Math.hypot(gioNow[0], gioNow[1]) * 0.09); hat.step(dt);
     if (world && (net || (playing && over === null))) step(dt);
     const nhin = me ? null : nhinSanh(t, dt); // chỗ đặt phương tiện trưng bày, nếu đang ngắm nó

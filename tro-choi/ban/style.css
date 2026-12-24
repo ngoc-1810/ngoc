@@ -345,3 +345,8 @@ body:not([data-ban="go"]) #board.caro { --ke: color-mix(in srgb, var(--o2), tran
 #board.caro.ba > .o-caro:nth-child(n + 7) { border-bottom-width: 0; }
 #board.caro.ba > .gach { inset: 4cqw; }
 #board.caro.ba > .o-caro svg { stroke-width: 4.6; }
+/* Mức đồ hoạ (../muc-hinh.js): Thấp thì bỏ bóng đổ và nhấp nháy cho mát máy, Cao thì quân cờ có bóng dày hơn. */
+[data-hinh="thap"] :is(.chess-piece, .jungle-face, .soi, .soi i, .quan-to, .horse-board svg path, #board svg) { filter: none !important; }
+[data-hinh="thap"] :is(.jungle-water, .tile.hint, .tile.chieu, .horse-can-move) { animation: none !important; }
+[data-hinh="cao"] .grid .tile > .chess-piece { filter: drop-shadow(0 0 .7px #241205) drop-shadow(1px 2px 1px #000a) drop-shadow(4px 7px 5px #0007); }
+#cai-dat .muc-hinh { padding: 8px 20px 0; }

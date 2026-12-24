@@ -972,6 +972,8 @@ function feedback(ms) {
 }
 // Bảng cài đặt: đổi màu thì chỉ đổi CSS, đổi kiểu quân hay ô gợi ý thì vẽ lại bàn.
 const hopCaiDat = $("cai-dat");
+MucHinh.khiDoi = () => {}; // bàn cờ vẽ bằng trang web, đổi mức là kiểu trong style.css đổi theo
+$("cd-ds").after(MucHinh.hang(hopCaiDat, { khung: false }));
 dungCaiDat($("cd-ds"), kind, (k) => {
   if (k === "nhac") nhacNen();
   if (k === "am") sound("move");

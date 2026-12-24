@@ -22,7 +22,7 @@ window.BVVe = (() => {
       xich = [], // vệt bánh xích
       cuXich = new Map();
     function co() {
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      dpr = MucHinh.net();
       w = innerWidth;
       h = innerHeight;
       cv.width = w * dpr;
@@ -35,7 +35,8 @@ window.BVVe = (() => {
       Y = (y) => (y - cam.y) * T + h / 2,
       trongMan = (x, y, r = 2) => X(x) > -r * T && X(x) < w + r * T && Y(y) > -r * T && Y(y) < h + r * T;
     const hat = (x, y, n, mau, v = 4, to = 0.12, lau = 0.5) => {
-      for (let i = 0; i < n && ht.length < 420; i++) {
+      n = Math.ceil(n * MucHinh.hat);
+      for (let i = 0; i < n && ht.length < 420 * MucHinh.hat; i++) {
         const a = Math.random() * HET,
           q = v * (0.3 + Math.random() * 0.7);
         ht.push({
@@ -53,7 +54,7 @@ window.BVVe = (() => {
     };
     // cụm khói đen bốc lên sau vụ nổ
     const khoi = (x, y, r) => {
-      if (ht.length < 420)
+      if (ht.length < 420 * MucHinh.hat)
         ht.push({
           k: "k",
           x: x + (Math.random() - 0.5) * r,

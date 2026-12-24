@@ -1,0 +1,198 @@
+const test = require("node:test"),
+  assert = require("node:assert/strict"),
+  D = require("./du-lieu/tat-ca.js"),
+  DR = require("./luat.js");
+const dao = (toc = "lua") => {
+  const v = DR.moi(0);
+  DR.sangNgay(v, 1);
+  DR.batDau(v, toc, 0);
+  return v;
+};
+test("dữ liệu nối đúng nhau: mỗi tộc khắc một tộc, cặp lai và vùng đất gọi loài có thật", () => {
+  for (const t of Object.values(D.TOC)) assert.ok(D.TOC[t.khac]);
+  assert.equal(new Set(Object.values(D.TOC).map((t) => t.khac)).size, 7);
+  for (const [k, ds] of Object.entries(D.LAI)) {
+    assert.deepEqual(k.split("+"), k.split("+").sort());
+    for (const l of ds) assert.ok(D.LOAI[l], l);
+  }
+  for (const v of Object.values(D.VUNG)) for (const l of [...v.quai, v.trum]) assert.ok(D.LOAI[l], l);
+  for (const a of Object.values(D.AN)) assert.ok(D.TOC[a.thich]);
+  assert.equal(Object.values(D.VUNG).filter((v) => !v.manh).length, 6, "đủ sáu mảnh phong ấn");
+});
+test("tộc nào cũng bắt đầu được, cho ăn thì lớn, no rồi thì thôi", () => {
+  for (const toc in D.TOC) {
+    const v = dao(toc),
+      r = v.rong[0],
+      mon = Object.keys(D.AN).find((k) => D.AN[k].thich === toc);
+    assert.equal(D.LOAI[r.loai].toc, toc);
+    assert.equal(DR.choAn(v, r, mon, 0).thich, true);
+    assert.ok(DR.choAn(v, r, mon, 0).loi);
+    assert.ok(DR.doNo(r, 7200) < 2, "hai tiếng sau thì đói");
+  }
+});
+test("rồng nhả vàng theo giờ, thu xong phải chờ", () => {
+  const v = dao(),
+    r = v.rong[0],
+    cu = v.vang;
+  assert.equal(DR.thu(v, r, 0), 0);
+  const n = DR.thu(v, r, 1800);
+  assert.ok(n > 50);
+  assert.equal(v.vang, cu + n);
+  assert.equal(DR.thu(v, r, 1801), 0);
+});
+test("đào tạo, tiến hoá, nâng sao, trùng sinh", () => {
+  const v = dao(),
+    r = v.rong[0];
+  v.vang = 1e7;
+  assert.match(DR.tienHoa(r), /cấp 10/);
+  while (r.cap < 40) assert.ok(!DR.daoTao(v, r).loi);
+  assert.equal(DR.tienHoa(r), null);
+  assert.equal(DR.tienHoa(r), null);
+  assert.ok(DR.tienHoa(r));
+  for (let i = 1; i < 5; i++) assert.equal(DR.nangSao(v, r), null);
+  assert.ok(DR.nangSao(v, r));
+  assert.equal(DR.trungSinh(r), null);
+  assert.deepEqual([r.cap, r.doan, r.ts], [1, 0, 1]);
+  v.vang = 0;
+  assert.ok(DR.daoTao(v, r).loi);
+});
+test("khảm ngọc cộng đúng chỉ số, đổi viên thì viên cũ về túi, ghép ba thành một", () => {
+  const v = dao(),
+    r = v.rong[0],
+    cu = DR.chiSo(r);
+  DR.themNgoc(v, "danh", 5, 1);
+  assert.equal(DR.kham(v, r, 0, "danh", 5), null);
+  assert.ok(Math.abs(DR.chiSo(r).danh / cu.danh - 1.35) < 0.02);
+  assert.ok(DR.kham(v, r, 1, "danh", 5), "hết viên thì không khảm được");
+  DR.themNgoc(v, "ne", 1, 3);
+  assert.equal(DR.ghepNgoc(v, "ne", 1), null);
+  assert.equal(DR.kham(v, r, 0, "ne", 2), null);
+  assert.equal(v.ngoc.danh5, 1);
+  assert.equal(DR.chiSo(r).ne, 9);
+});
+test("ấp trứng: chưa chín không gõ được, gõ năm cái thì nở", () => {
+  const v = dao();
+  assert.equal(DR.datTrung(v, "hoa", 0, 2), null);
+  assert.ok(DR.go(v, 0, 5).loi);
+  for (let i = 1; i < 5; i++) assert.equal(DR.go(v, 0, 1000).nut, i);
+  const { rong } = DR.go(v, 0, 1000);
+  assert.deepEqual([rong.loai, rong.sao, v.lo.length], ["hoa", 2, 0]);
+  for (let i = 0; i < DR.SO_LO; i++) DR.datTrung(v, "da", 0);
+  assert.ok(DR.datTrung(v, "da", 0));
+});
+test("lai tạo: cần cấp 4, tỉ lệ cộng đủ 100, bố mẹ nhiều sao dễ ra loài hiếm, lai nhiều thì mệt", () => {
+  const v = dao("bang"),
+    a = v.rong[0],
+    b = DR.taoRong(v, "choi", 0);
+  assert.ok(DR.lai(v, a, b, 0, 1).loi);
+  assert.ok(DR.lai(v, a, a, 0, 1).loi);
+  b.cap = 4;
+  const tl = (k) => Object.fromEntries(DR.tiLeLai(a, b, 1))[k];
+  assert.ok(Math.abs(DR.tiLeLai(a, b, 1).reduce((s, x) => s + x[1], 0) - 100) < 1e-6);
+  const cu = tl("cong");
+  assert.ok(cu > 0);
+  a.sao = b.sao = 5;
+  assert.ok(tl("cong") > cu * 1.3);
+  const cao = tl("cong");
+  assert.ok(DR.lai(v, a, b, 0, 1).loai);
+  assert.ok(tl("cong") < cao);
+  assert.equal(v.lo.length, 1);
+});
+test("trận đấu: cùng hạt thì giống hệt, luôn kết thúc, máu không âm, khắc tộc đau hơn", () => {
+  const ds = Object.keys(D.LOAI),
+    sach = [null, ...Object.keys(D.SACH)];
+  for (let i = 0; i < 300; i++) {
+    const r = DR.gieo(i),
+      doi = () =>
+        Array.from({ length: 1 + Math.floor(r() * 5) }, () => ({
+          loai: ds[Math.floor(r() * ds.length)],
+          cap: 1 + Math.floor(r() * 60),
+          sao: 1 + Math.floor(r() * 5),
+          doan: Math.floor(r() * 3),
+          ts: 0,
+          ngoc: [["hut", 5], ["ne", 3], null],
+          sach: sach[Math.floor(r() * sach.length)],
+        })),
+      a = doi(),
+      b = doi(),
+      k = DR.danh(a, b, i);
+    assert.deepEqual(k, DR.danh(a, b, i));
+    assert.ok(k.luot <= 30);
+    for (const v of k.viec) if ("con" in v) assert.ok(v.con >= 0 && v.con <= k.max[v.b], JSON.stringify(v));
+  }
+  const con = (loai) => ({ loai, cap: 10, sao: 1, doan: 1, ts: 0, ngoc: [], sach: null }),
+    tb = (x) => {
+      let n = 0;
+      for (let i = 0; i < 60; i++) n += DR.danh([con("than")], [con(x)], i).viec.find((v) => v.l === "trung" && v.a === 0)?.n || 0;
+      return n;
+    };
+  assert.ok(tb("choi") > tb("da") * 1.3);
+});
+test("viễn chinh: ải đầu vừa sức rồng mới, đủ sáu mảnh mới gặp Hắc Long, thắng thì có quà", () => {
+  let thang = 0;
+  for (const toc in D.TOC)
+    for (let i = 0; i < 20; i++) thang += DR.danh(DR.doiCua(dao(toc)), DR.doiQuai("langco", 0), i, D.VUNG.langco.he).thang === 0;
+  assert.ok(thang > 110, "thắng " + thang + "/140");
+  const v = dao();
+  assert.ok(DR.moAi(v, "langco", 1));
+  assert.match(DR.moAi(v, "vucden", 0), /mảnh/);
+  for (const k in D.VUNG) {
+    if (D.VUNG[k].manh) assert.equal(DR.moAi(v, k, 0), null);
+    for (let i = 0; i < D.SO_AI; i++) {
+      const kq = DR.xongAi(v, k, i, { thang: 0, mat: 0 });
+      assert.equal(kq.sao, 3);
+      assert.ok(kq.qua.length);
+      assert.equal(!!kq.haHac, k === "vucden" && i === 4);
+    }
+  }
+  assert.equal(DR.soManh(v), 6);
+  assert.equal(v.trung.hac, 1);
+});
+test("tháp, đấu trường, thuyền, vòng quay, việc ngày", () => {
+  const v = dao();
+  assert.ok(DR.doiThap(1).length < DR.doiThap(30).length);
+  DR.xongThap(v, { thang: 0 });
+  assert.equal(v.thap, 1);
+  DR.xongDau(v, 0, { thang: 0 });
+  assert.equal(v.cup, 20);
+  DR.xongDau(v, 0, { thang: 0 });
+  assert.equal(v.cup, 23, "đánh lại chỉ được ít cúp");
+  assert.equal(DR.raKhoi(v, [v.rong[0].id], 0), null);
+  assert.equal(DR.thuyenVe(v, 10), null);
+  assert.ok(DR.thuyenVe(v, 600).length);
+  for (let i = 0; i < DR.LUOT_QUAY; i++) assert.ok(DR.quay(v).qua.length);
+  assert.ok(DR.quay(v).loi);
+  assert.ok(DR.nhanViec(v, "quay"));
+  assert.equal(DR.nhanViec(v, "quay"), null);
+  assert.ok(DR.quaNgay(v));
+  assert.equal(DR.quaNgay(v), null);
+  DR.sangNgay(v, 2);
+  assert.ok(DR.quaNgay(v));
+});
+test("bản lưu: đọc lại y nguyên, dữ liệu hỏng hay lạ không làm văng lỗi", () => {
+  const v = dao();
+  DR.taoRong(v, "pha", 0, { ten: "Bé Bông" });
+  v.doi = v.rong.map((r) => r.id);
+  DR.kham(v, v.rong[1], 2, "chi", 1);
+  DR.datTrung(v, "da", 0);
+  DR.raKhoi(v, [v.rong[1].id], 0);
+  const w = DR.doc(JSON.parse(JSON.stringify(v)), 0);
+  assert.deepEqual(
+    w.rong.map((r) => [r.id, r.loai, r.ten, r.ngoc, r.dao]),
+    v.rong.map((r) => [r.id, r.loai, r.ten, r.ngoc, r.dao]),
+  );
+  for (const k of ["doi", "lo", "trung", "ngoc", "bay", "thuyen", "ngay", "vang"]) assert.deepEqual(w[k], v[k], k);
+  for (const x of [
+    null,
+    5,
+    "a",
+    [],
+    { rong: "x", ngoc: [1], bay: { co: { 99: "x", 1: "__proto__" } }, doi: [{}], ngay: 3 },
+    { rong: [null, { loai: "constructor" }, { loai: "da", cap: "x", ngoc: [["__proto__", 9]] }] },
+  ])
+    assert.ok(DR.doc(x, 0));
+  const a = DR.moAnh(JSON.parse(JSON.stringify(DR.chup(v))));
+  assert.deepEqual([a.rong.length, a.doi.length], [2, 2]);
+  for (const x of [null, {}, { dao: "co", rong: 5, doi: [null] }]) DR.moAnh(x);
+  assert.equal(DR.moAnh({ dao: "toString" }), null);
+});

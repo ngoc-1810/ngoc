@@ -3502,7 +3502,7 @@ function paintFog() {
 
 let dpr = 1, netVe = 1, veCham = 0; // net: máy vẽ không kịp thì tự hạ độ nét, tối thiểu 1 điểm ảnh CSS
 function resize() {
-  dpr = Math.max(Math.min(1, devicePixelRatio), Math.min(devicePixelRatio, 2) * netVe); // màn 3x vẽ gấp 2.25 lần điểm ảnh, nóng máy mà mắt không thấy khác
+  dpr = Math.max(Math.min(1, devicePixelRatio), MucHinh.net() * (MucHinh.muc === 'thap' ? 1 : netVe)); // màn 3x vẽ gấp 2.25 lần điểm ảnh, nóng máy mà mắt không thấy khác
   cv.width = innerWidth * dpr;
   cv.height = innerHeight * dpr;
 }
@@ -3769,7 +3769,7 @@ function draw(now) {
   for (const e of fx) if (e.k !== 'die') drawEffect(e, now);
   if (live && !$('chat').hidden && !$('hieu').hidden) ring(cam.x, cam.y, 26, '#fff'); // chỗ sắp được đánh dấu
 
-  if (netVe === 1) { // bóng mây trôi; máy yếu (đã hạ độ nét) thì bỏ
+  if (netVe === 1 && MucHinh.muc !== 'thap') { // bóng mây trôi; máy yếu (đã hạ độ nét) thì bỏ
     g.save();
     g.fillStyle = 'rgba(20,30,40,.13)';
     for (let i = 0; i < 6; i++) {
@@ -3949,14 +3949,12 @@ function drawMap(now) {
   mg.strokeRect((cam.x - w / 2) * s + W / 2, (cam.y - h / 2) * s, w * s, h * s);
 }
 
-let last = performance.now(), fps = 30;
-try { fps = +localStorage.getItem('coChien.fps') || 30; } catch {}
-$('fps').value = fps;
-$('fps').onchange = e => { fps = +e.target.value; try { localStorage.setItem('coChien.fps', fps); } catch {} e.target.blur(); };
+let last = performance.now();
+MucHinh.hang($('cd-hinh'));
+MucHinh.khiDoi = () => { netVe = 1; resize(); };
 function loop(now) {
-  if (now - last < 1000 / fps - 2) return requestAnimationFrame(loop); // giới hạn khung/giây theo cài đặt cho đỡ nóng máy
   const dt = Math.min(0.1, (now - last) / 1000), step = (1000 * dt) / cam.z;
-  veCham = now - last > 1.4 * 1000 / fps && now - last < 500 ? veCham + 1 : Math.max(0, veCham - .5);
+  veCham = now - last > Math.max(22, 1400 * MucHinh.chuKy) && now - last < 500 ? veCham + 1 : Math.max(0, veCham - .5);
   if (veCham > 45 && dpr > 1) { netVe *= .8; veCham = 0; resize(); }
   last = now;
   if (live) {

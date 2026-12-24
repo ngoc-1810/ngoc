@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#27a5dc">
+<title>Di Tích Rồng</title>
+<meta name="description" content="Di Tích Rồng: nuôi rồng trên năm hòn đảo, ấp trứng, lai tạo 28 loài, khảm ngọc, tiến hoá, viễn chinh tìm sáu mảnh phong ấn và đấu rồng với bạn ngay trên trình duyệt.">
+<link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sanh.css">
+<link rel="stylesheet" href="../nhap-vai.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Đảo rồng"></canvas>
+<div id="cho-chi" aria-hidden="true"></div>
+
+<div id="khung">
+  <button id="toi" type="button" aria-label="Sổ rồng của tôi"><img alt=""><span class="sao"></span><span class="thanh"><i></i></span><span class="thanh no"><i></i></span><b id="vang"></b><b id="kim"></b></button>
+  <div id="tren"></div>
+  <div id="trai"></div>
+  <div id="phai"><button id="dao-sau" class="o-vang" type="button" aria-label="Đảo kế tiếp"></button><button id="dao-truoc" class="o-vang" type="button" aria-label="Đảo trước"></button></div>
+  <div id="ten-dao" aria-live="polite"></div>
+  <div id="duoi"></div>
+  <div id="goc"></div>
+</div>
+<div id="xem" hidden><span></span><button type="button" class="chinh" id="xem-dau">Đấu rồng</button><button type="button" class="phu" id="xem-ve">Về đảo mình</button></div>
+
+<div id="man-ban-do" class="man" hidden><div class="cuon"><div class="to"><canvas width="1600" height="900"></canvas></div></div><button type="button" class="nut-dong" aria-label="Về đảo"></button><div id="manh"></div></div>
+<div id="man-tran" class="man" hidden><canvas id="ct"></canvas><div id="tran-ten"></div><div id="tran-nut"><button type="button" id="toc-do" class="o-vang"></button><button type="button" id="bo-qua" class="o-vang">Bỏ qua</button></div><div id="tran-chieu" aria-live="polite"></div></div>
+<div id="chon-toc" class="man" hidden></div>
+
+<div id="nv-bao" aria-live="polite"></div>
+<div id="nv-thoai" class="lop" hidden></div>
+<dialog id="nv-bang" aria-labelledby="nv-bang-ten"><header><h2 id="nv-bang-ten"></h2><nav></nav><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div class="s-than"></div></dialog>
+<div id="nv-man"></div>
+
+<dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
+  <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="s-than">
+    <p id="nv-phong">Tạo phòng rồi gửi link mời, tối đa 8 người. Vào phòng là sang đảo nhau chơi, cho rồng bạn ăn và đấu rồng.</p>
+    <div class="online">
+      <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
+      <button id="tao" class="chinh" type="button">Tạo phòng</button>
+      <div class="hang"><input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng"><button id="vao-phong" type="button">Vào phòng</button></div>
+      <div id="trong-phong" hidden></div><div id="ban-chat"></div>
+    </div>
+  </div>
+</dialog>
+
+<script src="../../giao-dien/app.js"></script>
+<script src="../muc-hinh.js"></script>
+<script src="../bieu-tuong.js"></script>
+<script src="../nhac.js"></script>
+<script src="../may-chu-phong.js"></script>
+<script src="../phong.js"></script>
+<script src="../nhap-vai.js"></script>
+<script src="du-lieu/rong.js"></script>
+<script src="du-lieu/dao.js"></script>
+<script src="du-lieu/vien-chinh.js"></script>
+<script src="luat.js"></script>
+<script src="ve/bieu-tuong.js"></script>
+<script src="ve/net.js"></script>
+<script src="ve/rong.js"></script>
+<script src="ve/dao.js"></script>
+<script src="ve/tran.js"></script>
+<script src="../tap-choi.js"></script>
+<script src="man-hinh/chung.js"></script>
+<script src="man-hinh/dao.js"></script>
+<script src="man-hinh/rong.js"></script>
+<script src="man-hinh/ap-lai.js"></script>
+<script src="man-hinh/tui.js"></script>
+<script src="man-hinh/tran-dau.js"></script>
+<script src="man-hinh/vien-chinh.js"></script>
+<script src="man-hinh/ban-be.js"></script>
+<script src="man-hinh/chay.js"></script>
+</body>
+</html>

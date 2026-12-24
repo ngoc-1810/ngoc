@@ -167,18 +167,23 @@
   }
 
   // ---------- Cả thế giới ----------
-  function tao(canvas, { nhe = false, nhanVao = document.body } = {}) {
-    const ren = new T.WebGLRenderer({ canvas, antialias: !nhe, powerPreference: "high-performance" }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, nhe ? 1.25 : 2));
+  function tao(canvas, { nhe = false, nhanVao = document.body, khoa = null } = {}) {
+    const ren = new T.WebGLRenderer({ canvas, antialias: MucHinh.muc !== "cao", powerPreference: "high-performance" }), cao = MucHinh.muc === "cao"; ren.setPixelRatio(MucHinh.net());
     ren.shadowMap.enabled = !nhe; ren.shadowMap.type = T.PCFSoftShadowMap;
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.3, 330), troi = new T.HemisphereLight(0xffffff, 0x9a8f7a, 2.1), nang = new T.DirectionalLight(0xffffff, 2.3);
-    nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(2048); Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
+    nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(cao ? 4096 : 2048); Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
     canh.add(troi, nang, nang.target);
     const nhom = document.createElement("div"); nhom.className = "tg-nhan"; nhanVao.append(nhom);
-    let L = null, v = null, dat = null, lan = 0, thu = 1, sang = null, toi_ = 0, xaCanh = null, goc = 0, ngh = 0.27, tuTay = 0; const vat = new Set(), p3 = new T.Vector3(), tam = new T.Vector3(), mat = { x: 0, z: 0 };
+    let L = null, v = null, dat = null, lan = 0, thu = 1, sang = null, toi_ = 0, xaCanh = null, goc = khoa?.goc ?? 0, ngh = khoa?.ngh ?? 0.27, tuTay = 0; const vat = new Set(), p3 = new T.Vector3(), tam = new T.Vector3(), mat = { x: 0, z: 0 };
     const tg = { ren, canh, cam, vat, ta: null, get L() { return L; }, get vung() { return v; }, thu: (k) => { thu = Math.max(0.65, Math.min(1.6, thu * k)); }, gan: null, khiCong: null, dung: false, tocDo: 1, tuDi: false, get goc() { return goc; } };
+    // khoa: { goc, ngh, xa, fov } là máy quay đứng yên một hướng, nhìn từ trên xuống như trò gốc; không có thì xoay được.
     // Vuốt để xoay máy quay quanh nhân vật (điểm ảnh).
-    tg.xoayCam = (dx, dy) => { goc -= dx * 0.0062; ngh = Math.max(0.1, Math.min(1.2, ngh + dy * 0.0045)); tuTay = 2.5; }; NhanVat.nhe = nhe;
-    function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 58 : 45; cam.updateProjectionMatrix(); }
+    tg.xoayCam = (dx, dy) => { if (khoa) return; goc -= dx * 0.0062; ngh = Math.max(0.1, Math.min(1.2, ngh + dy * 0.0045)); tuTay = 2.5; }; NhanVat.nhe = nhe;
+    // Mức Cao: quầng sáng, bóng khe và khử răng cưa bằng bộ hậu kỳ chung (do-hoa.js).
+    const st = { phang: true, phoi: 1.02, sang: 1, dem: false, nang: new T.Vector3(-0.38, 0.84, 0.38), nguong: [0.9, 1.7], quang: 1.1 }, hk = cao ? DoHoa.hauKy({ T, renderer: ren, muc: DoHoa.MUC.cao }, st) : null;
+    if (hk) hk.bat({ tia: false });
+    tg.chieu = (canh, cam) => (hk ? hk.ve(canh, cam) : ren.render(canh, cam));
+    function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); hk?.co(); cam.aspect = w / h; cam.fov = khoa ? khoa.fov : w < h ? 58 : 45; cam.updateProjectionMatrix(); }
     addEventListener("resize", co); co();
     tg.co = co;
 
@@ -195,7 +200,7 @@
       const bo = [];
       for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) if (L.loai(x, z) === 2) for (let i = 0; i < (nhe ? 2 : 4); i++) bo.push([x + rn(), z + rn(), 0.8 + rn() * 0.5, rn() * 6.3]);
       if (bo.length) g.add(bui(n, bo));
-      const thap = []; if (!/tuyet|keo|tinh|cat|thanh/.test(v.nen)) for (let i = 0; i < L.W * L.H * (nhe ? 0.4 : 1.7); i++) { const x = rn() * L.W, z = rn() * L.H; if (L.loai(x, z) === 0) thap.push([x, z, 0.24 + rn() * 0.2, rn() * 6.3]); } if (thap.length) g.add(bui(n, thap)); // cỏ thấp rải khắp nơi
+      const thap = []; if (!/tuyet|keo|tinh|cat|thanh/.test(v.nen)) for (let i = 0; i < L.W * L.H * (nhe ? 0.4 : cao ? 3 : 1.7); i++) { const x = rn() * L.W, z = rn() * L.H; if (L.loai(x, z) === 0) thap.push([x, z, 0.24 + rn() * 0.2, rn() * 6.3]); } if (thap.length) g.add(bui(n, thap)); // cỏ thấp rải khắp nơi
       const ngoai = []; for (let i = 0; i < (nhe ? 130 : 340); i++) { const a = rn() * 6.3, d = 1.5 + rn() ** 1.4 * 20, x = Math.cos(a) > 0 ? L.W + d : -d, z = -16 + rn() * (L.H + 32); ngoai.push(i & 1 ? [x, z, 0.9 + rn() * 0.5, rn() * 6, rn()] : [-16 + rn() * (L.W + 32), rn() < 0.5 ? -d : L.H + d, 0.9 + rn() * 0.5, rn() * 6, rn()]); }
       const tat = [...L.cayBia, ...L.cayTrong, ...ngoai], k = n.cay.length;
       await Promise.all([
@@ -263,8 +268,8 @@
     // Vừa sang vùng mới: máy quay tới ngay, đứng ở phía thoáng nhất và nhìn vào giữa vùng.
     tg.nhay = () => {
       const { x, z } = tg.ta; mat.x = x; mat.z = z; let hay = -1e9; const giua = Math.atan2(x - L.W / 2, z - L.H / 2);
-      for (let i = 0; i < 8; i++) { const a = giua + (i * Math.PI) / 4; let d = Math.cos(a - giua) * 2; for (let k = 1; k < 7; k++) if (L.loai(x + Math.sin(a) * k, z + Math.cos(a) * k) === 4) d -= 1.2; if (d > hay) { hay = d; goc = a; } }
-      ngh = 0.27; tuTay = 0; if (tg.ta.hd === undefined) tg.ta.h = goc + Math.PI;
+      if (!khoa) for (let i = 0; i < 8; i++) { const a = giua + (i * Math.PI) / 4; let d = Math.cos(a - giua) * 2; for (let k = 1; k < 7; k++) if (L.loai(x + Math.sin(a) * k, z + Math.cos(a) * k) === 4) d -= 1.2; if (d > hay) { hay = d; goc = a; } }
+      if (!khoa) ngh = 0.27; tuTay = 0; if (tg.ta.hd === undefined) tg.ta.h = goc + Math.PI;
     };
     // Việc diễn dần theo thời gian: viec(k) với k từ 0 tới 1.
     const viecs = []; tg.tung = (viec, dai) => new Promise((xong) => viecs.push({ viec, dai, t: 0, xong }));
@@ -280,7 +285,7 @@
       const ta = tg.ta; if (!L || !ta) return;
       if (tg.tuDi && dk && !tg.dung) { if (dk.x || dk.y) tg.tuDi = false; else dk = tuBuoc(ta, dt) || dk; }
       if (dk && !tg.dung && !ta.bay) { const s = Math.sin(goc), c_ = Math.cos(goc), [hx, hz] = tg.tuDi ? [dk.x, dk.y] : [dk.x * c_ + dk.y * s, dk.y * c_ - dk.x * s]; tuTay -= dt; // đẩy cần theo hướng máy quay đang nhìn
-        if (tuTay < 0 && !tg.tuDi) goc -= dk.x * dt * 0.75; else if (tuTay < 0 && ta.hd !== undefined) goc += (((ta.hd + Math.PI - goc) % 6.2832 + 9.4248) % 6.2832 - 3.1416) * Math.min(1, dt * 1.1);
+        if (khoa); else if (tuTay < 0 && !tg.tuDi) goc -= dk.x * dt * 0.75; else if (tuTay < 0 && ta.hd !== undefined) goc += (((ta.hd + Math.PI - goc) % 6.2832 + 9.4248) % 6.2832 - 3.1416) * Math.min(1, dt * 1.1);
         tg.di(ta, hx, hz, (dk.chay ? 6.4 : 4.2) * tg.tocDo, dt); const c = (v.cong || []).find((c) => ta.x > c.x && ta.x < c.x + c.r && ta.z > c.z && ta.z < c.z + c.s); if (c && !ta.cong) { ta.cong = true; tg.khiCong?.(c); } else if (!c) ta.cong = false; } else ta.dangDi = 0;
       let gan = null, kc = 1.45;
       for (const e of vat) {
@@ -295,12 +300,12 @@
       for (const h of v.nha || []) if (h.noi) { const d = Math.hypot(h.x + (h.r >> 1) + 0.5 - ta.x, h.z + h.s + 0.4 - ta.z); if (d < kc) { kc = d; gan = h; } }
       tg.gan = gan; chi(ta);
       mat.x += (ta.x - mat.x) * Math.min(1, dt * 7); mat.z += (ta.z - mat.z) * Math.min(1, dt * 7);
-      const doc = innerHeight > innerWidth, xa = (doc ? 8.8 : 6.9) * thu * (ta.cuoi ? 1.16 : 1), y = 1.15 + (ta.y || 0) * 0.6 + (ta.nhac || 0) * 0.45;
-      cam.position.set(mat.x + Math.sin(goc) * Math.cos(ngh) * xa, y + Math.sin(ngh) * xa, mat.z + Math.cos(goc) * Math.cos(ngh) * xa); cam.lookAt(mat.x, y + 0.5 - ngh * 0.4, mat.z); tam.set(mat.x, y, mat.z); xaCanh?.theo(cam, tam);
+      const doc = innerHeight > innerWidth, xa = (khoa ? khoa.xa * (doc ? 1.18 : 1) : doc ? 8.8 : 6.9) * thu * (ta.cuoi ? 1.16 : 1), y = 1.15 + (ta.y || 0) * 0.6 + (ta.nhac || 0) * 0.45;
+      cam.position.set(mat.x + Math.sin(goc) * Math.cos(ngh) * xa, y + Math.sin(ngh) * xa, mat.z + Math.cos(goc) * Math.cos(ngh) * xa); cam.lookAt(mat.x, y + 0.5 - (khoa ? 0.5 : ngh * 0.4), mat.z); tam.set(mat.x, y, mat.z); xaCanh?.theo(cam, tam);
       const tx = mat.x - Math.sin(goc) * 7, tz = mat.z - Math.cos(goc) * 7; nang.target.position.set(tx, 0, tz); nang.position.set(tx - 9, 20, tz + 9);
     };
     tg.ve = () => {
-      const w = innerWidth, h = innerHeight, tl = ren.getPixelRatio(); p3.copy(tam).project(cam); CanhXa.che.value.set(((p3.x + 1) / 2) * w * tl, ((p3.y + 1) / 2) * h * tl, cam.position.distanceTo(tam), Math.min(w, h) * 0.3 * tl); ren.render(canh, cam); CanhXa.che.value.w = 0;
+      const w = innerWidth, h = innerHeight, tl = ren.getPixelRatio(); p3.copy(tam).project(cam); CanhXa.che.value.set(((p3.x + 1) / 2) * w * tl, ((p3.y + 1) / 2) * h * tl, cam.position.distanceTo(tam), Math.min(w, h) * 0.3 * tl); tg.chieu(canh, cam); CanhXa.che.value.w = 0;
       for (const e of vat) if (e.el) { p3.set(e.x, (e.y || 0) + (e.cao || 1.15) + 0.28, e.z).project(cam); const an = p3.z > 1 || Math.abs(p3.x) > 1.1 || Math.abs(p3.y) > 1.1 || (tg.ta && Math.hypot(e.x - tg.ta.x, e.z - tg.ta.z) > 17); e.el.hidden = an; if (!an) e.el.style.transform = `translate(${((p3.x + 1) / 2) * w}px, ${((1 - p3.y) / 2) * h}px) translate(-50%, -100%)`; }
     };
     // Bản đồ nhỏ: vẽ lưới ô vào một canvas.

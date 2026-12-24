@@ -33,3 +33,4 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) luu();
 });
 const vuon = () => xem?.v || v;
+MucHinh.khiDoi = () => dispatchEvent(new Event("resize")); // đổi mức đồ hoạ là vẽ lại ngay

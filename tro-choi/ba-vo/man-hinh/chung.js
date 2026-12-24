@@ -67,3 +67,4 @@ let bam = [0, 0, 0, 1],
   dungTay = false,
   soKy = 0,
   soBan = 0;
+MucHinh.khiDoi = () => dispatchEvent(new Event("resize")); // đổi mức đồ hoạ là vẽ lại ngay

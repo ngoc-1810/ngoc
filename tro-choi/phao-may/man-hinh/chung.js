@@ -32,3 +32,4 @@ hs.muc = [0, 1, 2].includes(cu.muc) ? cu.muc : 1;
 const luu = () => NhapVai.ghi(KHOA, hs),
   ngau = (a) => a[Math.floor(Math.random() * a.length)],
   hatMoi = () => 1 + Math.floor(Math.random() * 1e6);
+MucHinh.khiDoi = () => dispatchEvent(new Event("resize")); // đổi mức đồ hoạ là vẽ lại ngay

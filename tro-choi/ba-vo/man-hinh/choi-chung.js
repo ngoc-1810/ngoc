@@ -202,7 +202,7 @@ Phong.sanSang();
 $("thoat").innerHTML = BT("thoat");
 $("cai").innerHTML = BT("cai");
 $("noi-mo").innerHTML = BT("chat");
-$("cai").onclick = moCaiDat;
+$("cai").onclick = $("nut-cai").onclick = moCaiDat;
 $("toi").onclick = moGara;
 $("nut-dau").onclick = dauMay;
 $("nut-chon").onclick = moTuyChon;

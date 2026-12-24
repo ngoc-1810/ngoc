@@ -1,0 +1,43 @@
+# Di Tích Rồng
+
+Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm trong thư mục này. Rồng, đảo, biểu tượng, tên đều tự vẽ, tự đặt.
+
+## Muốn sửa gì thì mở tệp nào
+
+| Tệp | Có gì |
+|---|---|
+| `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
+| `bia/` | Ảnh bìa |
+| `du-lieu/rong.js` | Bảy tộc, 28 loài rồng, cặp lai ra loài hiếm, sách kỹ năng |
+| `du-lieu/dao.js` | Năm hòn đảo, đồ trang trí, thức ăn, ngọc |
+| `du-lieu/vien-chinh.js` | Vùng, ải, việc mỗi ngày, vòng quay, đối thủ đấu trường |
+| `luat.js` | Luật chơi: nuôi, lai, ấp, chỉ số, trận đấu. Không vẽ gì |
+| `ve/rong.js` | Vẽ rồng bằng mã, ba dạng tiến hoá |
+| `ve/dao.js`, `ve/tran.js` | Vẽ đảo, đồ trang trí, bản đồ viễn chinh; nền và hiệu ứng trận |
+| `ve/bieu-tuong.js`, `ve/net.js` | Biểu tượng nút; nét vẽ dùng chung |
+| `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
+| `man-hinh/dao.js` | Màn đảo: rồng đi lại, thu vàng, bày đồ |
+| `man-hinh/rong.js` | Bảng rồng: chăm sóc, khảm ngọc, sách, tiến hoá |
+| `man-hinh/ap-lai.js` | Lò ấp, lai tạo, trứng nở |
+| `man-hinh/tui.js` | Shop, balo, sổ rồng, nhiệm vụ, quà ngày, vòng quay, thuyền, cài đặt |
+| `man-hinh/tran-dau.js` | Diễn trận đấu |
+| `man-hinh/vien-chinh.js` | Bản đồ, ải, đội hình, đấu trường, tháp |
+| `man-hinh/ban-be.js` | Phòng: thăm đảo, cho ăn hộ, đấu rồng |
+| `man-hinh/chay.js` | Khung nút, chọn tộc, tập chơi, vòng khung hình |
+| `style.css`, `index.html` | Kiểu dáng, khung trang |
+| `*.test.cjs` | Bài kiểm tra, chạy `node --test tro-choi/di-tich-rong/*.test.cjs` |
+
+Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài cùng của tệp này thì tệp kia gọi được, nên đừng đặt trùng tên. Thêm tệp mới vào `du-lieu` hoặc `man-hinh` thì ghi thêm một dòng `<script>` trong `index.html`; tệp dữ liệu thì ghi cả vào `du-lieu/tat-ca.js`.
+
+## Đã làm
+
+| Việc | Commit | Bằng chứng |
+|---|---|---|
+| Trò mới Di Tích Rồng: 28 loài, 5 đảo, lai, ấp, tiến hoá, khảm ngọc, sách, viễn chinh 7 vùng, tháp, đấu trường, thăm đảo và đấu với bạn | commit có `tro-choi/di-tich-rong/luat.js` | `di-tich-rong.test.cjs`; đi trọn mọi màn ở 390×844, 740×360, 1366×768; hai trình duyệt thăm đảo, cho ăn hộ, đấu rồng ra kết quả khớp nhau |
+
+## Bẫy đã gặp
+
+- Trận đấu tính xong từ đầu bằng `luat.js` theo số `hat`, màn hình chỉ diễn lại. Hai máy phải nhận cùng đội và cùng `hat`, nếu không mỗi bên thấy một kết quả.
+- `NhapVai.bang` dùng lại một thẻ `.s-than` cho mọi bảng. Đừng đổi `className` của nó, bảng mở sau sẽ dính bố cục của bảng trước.
+- Hộp thoại (`NhapVai.thoai`) nằm dưới bảng `dialog` đang mở. Hỏi người chơi lúc chưa biết họ đang mở gì thì đóng bảng trước.
+- Dữ liệu đảo bạn gửi sang là của người lạ: luôn đọc qua `DR.moAnh`.

@@ -19,7 +19,7 @@ const MAU_AO = [0xe8433a, 0x2f9e8f, 0x4a86e8, 0xf0902c, 0x7a5ad0, 0x3fae5f, 0xff
     const { ao, mau } = mac(nv);
     return NhanVat.anh(nv, ao, mau);
   };
-const nhe = NhapVai.doc("ngoc.nhe") ?? (matchMedia("(pointer: coarse)").matches && (navigator.deviceMemory || 4) <= 4),
+const nhe = MucHinh.muc === "thap",
   ngauN = (n) => Math.floor(Math.random() * n),
   ten = (o) => LT.L(o.l).ten;
 const KEO_DAN = LT.DS.filter((l) => LT.L(l).tien),

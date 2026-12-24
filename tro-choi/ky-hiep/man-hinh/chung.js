@@ -8,7 +8,7 @@ const { $, an, bao, bang, thoai, man, dongBang, homNay } = NhapVai,
   MUC = ["Thường", "Khó", "Ác mộng"],
   GIO = 25,
   co = Object.hasOwn;
-const nhe = NhapVai.doc("ngoc.nhe") ?? (matchMedia("(pointer: coarse)").matches && (navigator.deviceMemory || 4) <= 4),
+const nhe = MucHinh.muc === "thap",
   ngauN = (n) => Math.floor(Math.random() * n),
   so = (v, a, b, m = a) => (Number.isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : m),
   mau = (x) => "#" + x.toString(16).padStart(6, "0");
@@ -51,7 +51,7 @@ function docLuu() {
 }
 let G = docLuu(),
   daBao = false;
-const tg = TheGioi.tao($("c"), { nhe }),
+const tg = TheGioi.tao($("c"), { nhe, khoa: { goc: Math.PI / 4, ngh: 0.72, xa: 17, fov: 28 } }),
   DAU = KHTran.tao(tg);
 let ban = true,
   dung = null,

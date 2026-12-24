@@ -460,7 +460,7 @@ window.KHTran = (() => {
           { x: p.x, y: (m.cao || 1.6) + 0.45, z: p.z },
           ...(m.cao > 2 ? [{ x: p.x + Math.sign(p.x) * m.cao * 0.28, y: m.cao * 0.6, z: p.z }] : []),
         );
-      sd.nhinDu(doc ? { x: 0, y: 0, z: 0, xa: 10.4, cao: 9.5, goc: 0.95 } : { x: 0, y: 0.6, z: 0.2, xa: 11, cao: 6.4, goc: 0 }, ds, {
+      sd.nhinDu(doc ? { x: 0, y: 0, z: 0, xa: 10.4, cao: 9.5, goc: 0.95 } : { x: 0, y: 0.6, z: 0.2, xa: 11, cao: 9.6, goc: 0 }, ds, {
         tren: doc ? 84 : 58,
         duoi: caoNut + 14,
         ngang: doc ? 42 : 64,
@@ -567,7 +567,6 @@ window.KHTran = (() => {
         setTimeout(() => x.nut.classList.remove("noi"), 900);
         if (lon) {
           Nhac.phat("hoa");
-          sd.nhin({ x: x.goc.x * 0.8, z: x.goc.z * 0.6, xa: 6.4, cao: 1.8 });
           $("k-tuyet").textContent = C.ten;
           $("k-tuyet").classList.remove("chay");
           void $("k-tuyet").offsetWidth;
@@ -585,7 +584,6 @@ window.KHTran = (() => {
         if (!ds.length) return;
         if (C.muc === "1" && kieu === "lao") {
           dong(x, C.he > 1.4 ? "danh2" : "danh", 1.7);
-          if (!lon) sd.nhin({ x: ds[0].goc.x * 0.45, xa: 9 });
           await LAO(x, ds[0]);
           laoRa = x;
         } else {

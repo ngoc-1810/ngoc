@@ -72,7 +72,7 @@ window.SanDau = (() => {
         q.copy(cam.quaternion); const n = [0, 0]; for (const h of hat) { const j = h.sang ? 0 : 1, l = luoi[j], a = 1 - h.t / h.song; if (n[j] >= N) continue; s3.setScalar(h.co * (0.25 + 0.75 * a)); l.setMatrixAt(n[j], m4.compose(p.set(h.x, h.y, h.z), q, s3)); l.setColorAt(n[j]++, mau.set(h.m)); }
         luoi.forEach((l, j) => { l.count = n[j]; l.visible = !!n[j]; l.instanceMatrix.needsUpdate = true; l.instanceColor.needsUpdate = true; });
       },
-      ve() { tg.ren.render(canh, cam); },
+      ve() { tg.chieu(canh, cam); },
       // Điểm trong cảnh ra toạ độ màn hình, để đặt số sát thương.
       man(o) { p.set(o.x, o.y, o.z).project(cam); return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight]; },
     };

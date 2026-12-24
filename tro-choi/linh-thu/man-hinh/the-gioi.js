@@ -1,6 +1,6 @@
 // Linh Thú: thế giới.
 
-const tg = TheGioi.tao($("c"), { nhe }),
+const tg = TheGioi.tao($("c"), { nhe, khoa: { goc: 0, ngh: 0.86, xa: 17, fov: 28 } }),
   DAU = LTTran.tao(tg);
 let ban = true,
   dung = null,

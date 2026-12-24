@@ -266,6 +266,7 @@ function moCaiDat() {
       Nhac.phat("mo");
     };
     $("cd-nhac").oninput = f;
+    MucHinh.hang(h);
   });
 }
 $("nut-cach").onclick = () =>

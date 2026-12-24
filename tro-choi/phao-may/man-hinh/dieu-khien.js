@@ -146,7 +146,7 @@ $("phong").onclick = () => {
   ve.doCo();
 };
 $("doi-sung").onclick = () => moTrangBi("sung");
-$("cai").onclick = () => moCaiDat();
+$("cai").onclick = $("nut-cai").onclick = () => moCaiDat();
 $("thoat").onclick = () =>
   bang("Thoát trận?", (h) => {
     h.innerHTML =
