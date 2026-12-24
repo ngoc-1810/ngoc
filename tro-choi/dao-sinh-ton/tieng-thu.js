@@ -256,6 +256,15 @@ window.Tieng3 = (() => {
       on(g, 400, 900, 0.3, 0.25);
     }
   }
+  // Sấm: nổ giòn rồi rền dài. tre: số giây sau tia chớp.
+  function sam(tre, to) {
+    if (!ac || ac.state !== "running" || !nen) return;
+    const g = ac.createGain();
+    g.gain.value = to * nen;
+    g.connect(raNen);
+    on(g, 900, 120, 0.5, 0.9, 0.5, tre);
+    on(g, 160, 45, 3.8, 1.6, 0.6, tre + 0.12, "lowpass");
+  }
   // Mỗi khung: gió, mưa, sóng, chim ban ngày, dế ban đêm, bước chân con to ở gần.
   function nghe(dt) {
     if (!ac || ac.state !== "running") return;
@@ -301,6 +310,7 @@ window.Tieng3 = (() => {
     dat,
     keu,
     phat,
+    sam,
     nghe,
     get am() {
       return am;

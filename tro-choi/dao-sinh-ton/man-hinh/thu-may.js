@@ -69,6 +69,8 @@ function thay(a, b, xaThem = 1) {
   let r = (26 + 24 * Math.min(1.6, b.L.kt[4] * b.cs.co * 0.4)) * xaThem;
   if (b.ngoi) r *= 0.4;
   if (b.bu?.an) r *= 0.25;
+  if (b.lan) r *= 0.2;
+  if (b.chay > 0 && a.L.an !== "co") r *= 1.6; // ngửi thấy mùi máu
   if (b.nghi) r *= 0.7;
   if (b.v > b.cs.chay * 0.6) r *= 1.25;
   if (laDem()) r *= 0.8;
@@ -198,15 +200,26 @@ function nghi(c) {
   if (cha) {
     x = cha.x + rd(-10, 10) * (0.5 + c.cs.co);
     z = cha.z + rd(-10, 10) * (0.5 + c.cs.co);
-  } else
+  } else {
+    // đàn ăn cỏ kéo về vùng di cư, thú dữ cũng lần theo nhưng ít hơn
+    const dc =
+      tg.diCu && !L.boi && !trongDiCu(c) && Math.random() < (L.an === "co" ? 0.8 : 0.3) && Math.atan2(tg.diCu.z - c.z, tg.diCu.x - c.x);
     for (let i = 0; i < 12; i++) {
-      const a = rd(0, 6.283),
-        r = rd(15, L.bay ? 160 : 60);
+      const huong = Number.isFinite(dc) && i < 7,
+        a = huong ? dc + rd(-0.5, 0.5) : rd(0, 6.283),
+        r = huong ? rd(40, 70) : rd(15, L.bay ? 160 : 60);
       x = c.x + Math.cos(a) * r;
       z = c.z + Math.sin(a) * r;
       const h = caoDat(x, z);
-      if (DH.bo(x, z) > 12 && h < 50 && (h > 0.3 || L.bay || (chanSau(c) && h > -4)) && (i > 7 || L.vung.includes(DH.vung(x, z, h)))) break;
+      if (
+        DH.bo(x, z) > 12 &&
+        h < 50 &&
+        (h > 0.3 || L.bay || (chanSau(c) && h > -4)) &&
+        (huong || i > 7 || L.vung.includes(DH.vung(x, z, h)))
+      )
+        break;
     }
+  }
   datViec(c, "di", { x, z, het: rd(10, 24) });
 }
 
@@ -216,6 +229,7 @@ function maySong(c, dt) {
     L = c.L;
   c.cs ||= Luat.chiSo(c);
   if (c.chet) return;
+  if (L.bay && c.boi) catCanh(c); // loài bay rơi xuống nước thì bay lên ngay, không thì chết đuối
   if (c.theoT !== undefined && (c.theoT -= dt) <= 0) c.theo = null;
   if ((M.nghi -= dt) <= 0) {
     M.nghi = rd(0.35, 0.7);
@@ -227,6 +241,7 @@ function maySong(c, dt) {
   o.goc = null;
   o.v = 0;
   o.len = 0;
+  o.lan = false;
   c.an = 0;
   c.nghi = false;
   c.ngoi = false;
@@ -283,6 +298,7 @@ function maySong(c, dt) {
       d < tam * 0.6 ? 0.01 : xaRinh ? c.cs.di * 1.5 : c.suc > 3 ? c.cs.chay : c.cs.chay * 0.5,
     );
     c.ngoi = xaRinh;
+    o.lan = !!L.lan && !v.giu && d > 6; // lặn tới sát con mồi
     if (!xaRinh) v.lo = 1;
     const thang = Math.abs(goc_(o.goc - c.goc));
     if (!c.don && c.gamT <= 0 && (M.danh = (M.danh || 0) - dt) <= 0) {
@@ -365,6 +381,7 @@ function maySong(c, dt) {
     chay: c.v > c.cs.chay * 0.75 ? 0.8 : 0,
     nghi: c.nghi,
     boi: c.boi,
+    lan: c.lan,
     bay: false,
     nhanh: M.riengTu ? 0.6 : 0,
   });

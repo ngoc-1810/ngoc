@@ -39,6 +39,7 @@
           return "Trời mưa.";
         },
       },
+      { ten: "Đổi vùng di cư", lam: () => ((tg.diCu.con = 0), "Vùng di cư vừa đổi.") },
       {
         ten: "Đột biến",
         chon: () => (tg.toi ? Object.entries(DOT_BIEN).map(([k, d]) => [k, d.ten + (tg.toi.dot.includes(k) ? " (đang có)" : "")]) : []),
@@ -80,7 +81,7 @@
         lam: () => {
           const c = co();
           c.mau = c.cs.mau;
-          c.chay = c.doc = 0;
+          c.chay = c.doc = c.gay = 0;
         },
       },
     ],

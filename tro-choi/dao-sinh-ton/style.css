@@ -399,7 +399,7 @@ button {
   --x: 164px;
   --y: 104px;
 }
-body:not(.co-canh) #bay {
+.ran #bay {
   display: none;
 }
 .nut.trai {
@@ -503,8 +503,9 @@ body:not(.co-canh) #bay {
     width: 204px;
   }
   #bao {
+    left: calc(50% - 40px); /* chừa nút Nhảy */
     bottom: calc(var(--duoi) + 84px);
-    max-width: 300px;
+    max-width: 250px;
   }
   body #tap {
     left: calc(var(--trai) + 214px);

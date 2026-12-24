@@ -145,5 +145,5 @@
     return dong(x, z) > 0.5 ? "dong" : "rung";
   }
   const TEN_VUNG = { bien: "Biển", bai: "Bãi biển", dam: "Đầm lầy", song: "Bờ sông", nui: "Núi đá", dong: "Đồng cỏ", rung: "Rừng già" };
-  return { CO, cao, nuoc, vung, bo, dam, dong, cachSong, nhieu, nhieuLop, muot, kep, tron, HO, TEN_VUNG };
+  return { CO, cao, nuoc, vung, bo, dam, dong, cachSong, nhieu, nhieuLop, muot, kep, tron, HO, DONG, TEN_VUNG };
 });

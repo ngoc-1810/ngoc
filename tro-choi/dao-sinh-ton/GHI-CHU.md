@@ -13,8 +13,9 @@ Người dùng đặt làm 24/12/2026, theo kiểu The Isle: sống đời một
 | Nạp mô hình, ba mức chi tiết | `thu.js` |
 | Dáng đi, bơi, bay, cắn, húc, quất đuôi, nằm, chết | `dong-tac.js` (tính từng khung, không có tệp động tác) |
 | Tiếng kêu | `tieng-thu.js` (tự tổng hợp, không có tệp âm thanh) |
-| Cây cỏ, trời, mưa, ngày đêm | `man-hinh/dao.js` |
+| Cây cỏ, trời, mưa, giông sét, ngày đêm | `man-hinh/dao.js` |
 | Đánh nhau, trúng đòn, vẽ con vật | `man-hinh/con-vat.js` |
+| Dấu chân, vết máu, vùng di cư | `man-hinh/dau-vet.js` |
 | Thú máy: săn, trốn, ăn, uống, đi đàn | `man-hinh/thu-may.js` |
 | Con của người chơi, máy quay, chết, làm tổ | `man-hinh/nguoi.js` |
 | Thanh máu, mũi tên đánh hơi, bản đồ | `man-hinh/hud.js` |
@@ -36,6 +37,11 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 - Con cùng loài do máy điều khiển không đánh trúng nhau, trừ khi cố ý nhắm.
 - Thử nhanh: đặt `window.requestAnimationFrame = () => 0` rồi gọi `nhip_(0.05)` nhiều lần, 10 phút trên đảo chạy hết khoảng 4 giây.
 
+- Nút `#bay` là Bay với loài có cánh, là Nhảy với loài khác. Nút `#nap` là Rình, đang bơi mà loài đó có `lan` thì là Lặn.
+- Lặn: máy quay xuống nước, `duoiNuoc` đổi sương và ẩn vòm trời. Ngoi lên thì đặt `troiCu = ""` để `troiLuc` trả lại như cũ.
+- Dấu chân chỉ ghi cho con cách máy quay dưới 100 m. Script thử chạy nhiều nhịp liền thì phải dời `camera.position` theo.
+- `vaoDoi` đổi chỗ nếu toạ độ nằm dưới nước. Muốn thử bơi thì đặt `tg.toi.x`, `tg.toi.z` sau khi vào.
+
 ## Việc đã làm
 
 | Việc | Đã thử |
@@ -44,5 +50,6 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 | Làm mới cả trò | `dao-sinh-ton.test.cjs`; trình duyệt chạm thật theo Tập chơi, lên giai đoạn, chọn đột biến, lưu, tải lại, chết ở 390×844 và 640×360; bấm phím ở 1366×768; đảo tự chạy 10 phút; cả 22 loài đánh trúng bằng mọi đòn |
 | 24/12/2026: dựng lại hình 22 loài (đầu, mõm, tai, răng, hoa văn, lông), sửa thú bị đen ở mặt khuất nắng | Xem ảnh cả 22 loài, chạy lại mọi đòn |
 | 24/12/2026: chơi cùng bạn | Hai trình duyệt với máy chủ phòng chạy tại chỗ: thấy nhau, cắn nhau, ăn xác, săn thú của chủ phòng, làm tổ, rời phòng; test giả mạo tin |
+| 24/12/2026: nhảy, ngã, gãy chân, lặn, chết đuối, dấu chân và vết máu, vùng di cư, giông sét | Test trong `dao-sinh-ton.test.cjs`; xem ảnh từng thứ; đảo tự chạy; hai trình duyệt cùng phòng |
 
 Chưa thử: chơi chung từ 3 người trở lên, điện thoại thật, Safari, card đồ hoạ thật (tốc độ khung hình chưa biết).

@@ -19,6 +19,25 @@ function xoayMay(dx, dy, k = 0.0045) {
   mq.ngang = goc_(mq.ngang - dx * k);
   mq.doc = kep(mq.doc + dy * k * 0.8, -0.32, 1.35);
 }
+const mauNuoc = new T.Color();
+let dangLan = false;
+// Nhìn trong nước: chỉ thấy gần, mọi thứ ngả xanh, mặt nước ở trên đầu.
+function duoiNuoc(co) {
+  if (co) {
+    mauNuoc.set(0x12545a).multiplyScalar(laDem() ? 0.35 : 1);
+    scene.fog.color.copy(mauNuoc);
+    scene.fog.near = 1;
+    scene.fog.far = 24;
+  }
+  if (co === dangLan) return;
+  dangLan = co;
+  st.vom.visible = !co;
+  scene.background = co ? mauNuoc : null;
+  bien.material.side = co ? T.DoubleSide : T.FrontSide;
+  bien.material.needsUpdate = true;
+  if (co) hat.dat(null);
+  else troiCu = ""; // trả lại sương và mưa theo trời
+}
 const vMat = new T.Vector3(),
   vNhin = new T.Vector3();
 function buocMay(dt, c) {
@@ -44,6 +63,16 @@ function buocMay(dt, c) {
     ha = Math.max(ha, (h - tron(mq.y, vMat.y, t)) / t);
   }
   vMat.y += Math.max(0, ha);
+  if (c.lan) {
+    // lặn thì máy quay cũng ở dưới nước, chỗ cạn thì tiến sát con vật
+    for (let t = 1; t > 0.2; t -= 0.15) {
+      vMat.x = tron(mq.x, vMat.x, t);
+      vMat.z = tron(mq.z, vMat.z, t);
+      if (caoDat(vMat.x, vMat.z) < -0.9) break;
+    }
+    vMat.y = Math.min(Math.max(vMat.y, caoDat(vMat.x, vMat.z) + 0.25), -0.45);
+  }
+  duoiNuoc(!!c.lan);
   mq.rung = Math.max(0, mq.rung - dt * 1.6);
   const r = mq.rung ** 2 * 0.5 * (0.4 + co);
   camera.position.copy(vMat).add(vNhin.set(rd(-r, r), rd(-r, r), rd(-r, r)));
@@ -79,6 +108,7 @@ function nguoiSong(c, dt) {
   o.goc = null;
   o.v = 0;
   o.len = 0;
+  o.lan = c.muonLan;
   if (di) {
     o.goc = goc_(mq.ngang + Math.PI - Math.atan2(x, -y));
     o.v = chay ? c.cs.chay : nhe ? c.cs.di : tron(c.cs.di, c.cs.chay, 0.42);
@@ -134,13 +164,15 @@ function nguoiSong(c, dt) {
     chay: chay && di && c.v > c.cs.chay * 0.5 && !c.bay ? 0.9 : 0,
     nghi: c.nghi,
     boi: c.boi,
+    lan: c.lan,
     bay: c.bay && (o.v > 0 || o.len > 0),
-    nhanh: MIS.bat("lonNhanh") ? 20 : 1,
+    nhanh: (MIS.bat("lonNhanh") ? 20 : 1) * (trongDiCu(c) ? 1.5 : 1),
   });
   if (MIS.bat("no")) c.doi = c.khat = 100;
   if (MIS.bat("batTu")) {
     c.mau = c.cs.mau;
-    c.chay = c.doc = 0;
+    c.chay = c.doc = c.gay = 0;
+    c.tho = 100;
   }
   c.tuoi += dt;
   c.keDanhT = Math.max(0, (c.keDanhT || 0) - dt);
@@ -156,6 +188,11 @@ function nguoiSong(c, dt) {
           doc: kep((mq.doc - 0.24) * 0.6, -0.5, 0.3),
         };
   buocCon(c, dt, o);
+  if (c.chet) return;
+  if (c.muonLan && (c.tho <= 0 || !c.boi)) {
+    c.muonLan = false;
+    if (c.boi) bao("Hết hơi, phải ngoi lên thở");
+  }
   if ((timT -= dt) <= 0) {
     timT = 0.2;
     monGan = timMon(c);
@@ -170,6 +207,11 @@ function nguoiSong(c, dt) {
   canhBao(c);
 }
 let nhacT = {};
+const nhacDau = () => {
+  if (tg.luc < (nhacT.dau || 0)) return;
+  nhacT.dau = tg.luc + 120;
+  bao("Dấu chân quanh đây sáng lên. Màu đỏ là của thú dữ.", 4);
+};
 function canhBao(c) {
   const nhac = (k, dk, chu) => {
     if (dk && tg.luc > (nhacT[k] || 0)) {
@@ -179,6 +221,8 @@ function canhBao(c) {
   };
   nhac("khat", c.khat < 25, "Khát nước. Bấm Đánh hơi để tìm sông hồ.");
   nhac("doi", c.doi < 25, "Đói bụng. Bấm Đánh hơi để tìm món ăn.");
+  nhac("boi", c.boi && !c.L.boi && c.suc < 30, "Sắp kiệt sức, bơi vào bờ ngay kẻo chết đuối.");
+  nhac("gay", c.gay > 0 && c.gay < 38, "Chân đang gãy, chạy chậm một nửa. Nằm nghỉ thì lành nhanh gấp ba.");
   nhac("chay", c.chay > c.cs.mau * 0.008, "Đang chảy máu. Đứng yên hoặc nằm nghỉ cho cầm máu.");
 }
 
@@ -269,6 +313,11 @@ function batNghi() {
 function batNap() {
   const c = tg.toi;
   if (c.bay) return;
+  if (c.boi && c.L.lan) {
+    if (!c.muonLan && c.sau < c.L.kt[4] * c.cs.co + 0.3) return bao("Nước ở đây cạn quá, ra chỗ sâu hơn mới lặn được");
+    c.muonLan = !c.muonLan && c.tho > 15;
+    return toe(c.x, c.z, 5);
+  }
   c.ngoi = !c.ngoi;
   c.nghi = false;
 }
@@ -279,6 +328,19 @@ function batBay() {
     if (c.y - caoDat(c.x, c.z) < 4 && c.sau <= 0) haCanh(c);
     else bao("Nhìn xuống và bay thấp lại để đáp");
   } else if (!catCanh(c)) bao("Hết sức, nghỉ một lúc rồi hãy bay");
+}
+function batNhay() {
+  const c = tg.toi;
+  if (c.nhayV || c.boi || c.don || c.choang > 0 || c.biQuan > 0) return;
+  if (ran(c)) return bao("Loài rắn không nhảy được");
+  if (c.gay > 0) return bao("Chân đang gãy, chưa nhảy được");
+  if (c.suc < 8) return bao("Hết sức, nghỉ một lúc rồi hãy nhảy");
+  c.suc -= 8;
+  c.nhayV = 1;
+  c.vy = Luat.nhay(c);
+  c.nghi = c.ngoi = false;
+  c.an = 0;
+  Tieng3.phat("vut", c);
 }
 function dungKy(i) {
   const c = tg.toi;
@@ -298,9 +360,10 @@ function danhHoi() {
     L = c.L;
   muiDs = [];
   const them = (loai, chu, o, xa = Math.hypot(o.x - c.x, o.z - c.z)) => muiDs.push({ loai, chu, o, xa });
+  if (tg.diCu && !trongDiCu(c)) them("la", "Vùng di cư", tg.diCu);
   const n = timNuoc(c.x, c.z, 320);
   if (n) them("nuoc", "Nước ngọt", n);
-  const ds = tg.con.filter((b) => b !== c && b.cs && xa2(b, c) < r).sort((a, b) => xa2(a, c) - xa2(b, c));
+  const ds = tg.con.filter((b) => b !== c && b.cs && !b.lan && xa2(b, c) < r).sort((a, b) => xa2(a, c) - xa2(b, c));
   let moi = 0,
     du = 0,
     ban = 0;
@@ -353,6 +416,7 @@ function danhHoi() {
     }
   }
   Tieng3.phat("ngui", c);
+  nhacDau();
 }
 
 // ---------- Lớn lên, chết, đời sau ----------
@@ -406,13 +470,17 @@ function hienChet() {
   KhoDo.cong(tien);
   const ly = tg.keGiet
     ? `Bị ${tg.keGiet.L.ten} hạ gục`
-    : c.khat <= 0
-      ? "Chết khát"
-      : c.doi <= 0
-        ? "Chết đói"
-        : c.doc > 0
-          ? "Trúng độc quá nặng"
-          : "Mất máu quá nhiều";
+    : tg.luc - tg.vuaNga < 5
+      ? "Ngã chết"
+      : c.boi && c.suc <= 0
+        ? "Chết đuối"
+        : c.khat <= 0
+          ? "Chết khát"
+          : c.doi <= 0
+            ? "Chết đói"
+            : c.doc > 0
+              ? "Trúng độc quá nặng"
+              : "Mất máu quá nhiều";
   $("chet-ly").textContent = ly;
   $("chet-so").innerHTML = [
     ["Đời thứ", c.doi_],
@@ -467,7 +535,8 @@ function vaoDoi(con) {
   }
   cho ||= [120, 60];
   const c = themCon(con.loai, con.lon, cho[0], cho[1]);
-  for (const k of ["dot", "mau", "suc", "doi", "khat", "mon", "tuoi", "ha", "doi_", "cho", "to"]) if (con[k] !== undefined) c[k] = con[k];
+  for (const k of ["dot", "mau", "suc", "doi", "khat", "mon", "tuoi", "ha", "doi_", "cho", "to", "gay"])
+    if (con[k] !== undefined) c[k] = con[k];
   Object.assign(c, { tuoi: c.tuoi || 0, ha: c.ha || 0, doi_: c.doi_ || 1, kim: Mang.co ? 1 : KhoDo.kim("loai", c.loai), may: null });
   c.cs = Luat.chiSo(c);
   c.mau = Math.min(c.mau, c.cs.mau);
@@ -483,7 +552,7 @@ function vaoDoi(con) {
   $("chet").hidden = true;
   $("hud").hidden = false;
   $("touch").hidden = false;
-  document.body.classList.toggle("co-canh", !!L.bay);
+  document.body.classList.toggle("ran", ran(c));
   capNhatNut();
   ghiLuu();
   bao(
