@@ -6,14 +6,16 @@
   const TT = {
     choang: { ten: "Choáng", xau: 1, ket: 1, bt: "choang" }, bang: { ten: "Đóng băng", xau: 1, ket: 1, bt: "bang" }, doc: { ten: "Trúng độc", xau: 1, bt: "doc" }, chay: { ten: "Cháy", xau: 1, bt: "lua" },
     cham: { ten: "Chậm", xau: 1, bt: "dongho" }, cam: { ten: "Câm lặng", xau: 1, bt: "canh" }, phagiap: { ten: "Vỡ giáp", xau: 1, bt: "giap" }, yeu: { ten: "Yếu sức", xau: 1, bt: "x2" }, khieu: { ten: "Bị khiêu khích", xau: 1, bt: "thet" },
-    cong: { ten: "Tăng công", bt: "no" }, thu: { ten: "Tăng thủ", bt: "khien" }, nhanh: { ten: "Nhanh", bt: "tocBien" }, hoidan: { ten: "Hồi dần", bt: "hoiMau" }, ne: { ten: "Né đòn", bt: "gio" }, phan: { ten: "Phản đòn", bt: "gai" },
+    cong: { ten: "Tăng công", bt: "no" }, thu: { ten: "Tăng thủ", bt: "khien" }, nhanh: { ten: "Nhanh", bt: "tocBien" }, hoidan: { ten: "Hồi dần", bt: "hoiMau" }, ne: { ten: "Né đòn", bt: "gio" }, phan: { ten: "Phản đòn", bt: "gai" }, ho: { ten: "Hộ chủ", bt: "khienDoi" },
   };
   // Chiêu. h: kiểu hình ở san-dau.js, muc: 1 một địch, hang cả hàng, het cả đám, ngau ngẫu nhiên từng đòn, ta một đồng đội, caTa cả đội, minh bản thân.
   // he: sức mỗi đòn, lan: số đòn, nl: nội lực, cho: số lượt chờ. hq: hiệu ứng kèm theo (đọc ở luat.js, hàm ra).
   const c = (ten, h, bt, muc, he, nl, cho, hq = {}, lan = 1) => ({ ten, h, bt, muc, he, nl, cho, hq, lan });
   const CHIEU = {
     // Đánh thường, đan dược: ai cũng có
-    thuong: c("Đánh thường", "thuong", "kiem", "1", 1, 0, 0, { no: 12 }), dan: c("Hồi Thiên Đan", "sang", "thuoc", "ta", 0, 0, 4, { hoi: 0.45 }),
+    thuong: c("Đánh thường", "thuong", "kiem", "1", 1, 0, 0, { no: 12 }), dan: c("Hồi Thiên Đan", "sang", "thuoc", "ta", 0, 0, 4, { hoi: 0.45 }), thu: c("Phòng thủ", "sang", "khien", "minh", 0, 0, 0, { minh: [["thu", 1]], khien: 0.1, no: 18 }),
+    // Thú cưng
+    hochu: c("Hộ Chủ", "sang", "khienDoi", "minh", 0, 0, 0, { minh: [["ho", 1], ["thu", 1]] }), thuVo: c("Vồ Mồi", "dau", "gai", "1", 1.7, 0, 2, { chi: 15 }), thuHoi: c("Liếm Lành", "co", "hoiMau", "ta", 0, 0, 2, { hoi: 0.2 }), thuChe: c("Che Chở", "sang", "khienDoi", "caTa", 0, 0, 3, { khien: 0.25 }), thuCo: c("Cổ Vũ", "lua", "thet", "caTa", 0, 0, 4, { minh: [["cong", 2]] }),
     // Kiếm Khách
     kiem1: c("Lưu Tinh Kiếm", "bay", "kiemkhi", "1", 0.75, 18, 0, {}, 3), kiem2: c("Hoành Tảo Thiên Quân", "dau", "kiemvu", "hang", 1.15, 30, 1), kiem3: c("Phá Giáp Kiếm", "thuong", "giap", "1", 1.5, 24, 2, { tt: [["phagiap", 100, 3]] }), kiem4: c("Kiếm Tâm", "sang", "no", "minh", 0, 20, 4, { minh: [["cong", 3], ["nhanh", 3]] }), kiem5: c("Nhất Kiếm Đoạn Hồn", "dau", "vukhi", "1", 2.3, 40, 3, { chi: 40, ket: 1 }), kiemX: c("Vạn Kiếm Quy Tông", "bay", "kiemvu", "het", 0.75, 0, 0, { chi: 20 }, 3),
     // Võ Tăng
@@ -39,13 +41,13 @@
   };
   // Phái: cs là chỉ số gốc cấp 1 [máu, công, thủ, nhanh, chí mạng %, né %]. vk: vũ khí cầm tay. hang: 0 đứng trước, 1 đứng sau.
   const PHAI = {
-    kiem: { ten: "Kiếm Khách", phe: "nam", hanh: "kim", hang: 0, vk: "kiem", nv: "mini_male_c", cs: [500, 112, 60, 108, 14, 6], ta: "Nhiều đòn, đánh một người rất đau.", ch: ["kiem1", "kiem2", "kiem3", "kiem4", "kiem5"], x: "kiemX" },
+    kiem: { ten: "Kiếm Khách", phe: "nam", hanh: "kim", hang: 0, vk: "kiem", nv: "mini_male_c", cs: [510, 115, 60, 108, 14, 6], ta: "Nhiều đòn, đánh một người rất đau.", ch: ["kiem1", "kiem2", "kiem3", "kiem4", "kiem5"], x: "kiemX" },
     tang: { ten: "Võ Tăng", phe: "nam", hanh: "tho", hang: 0, vk: "gay", nv: "mini_male_b", cs: [700, 88, 92, 90, 5, 3], ta: "Đỡ đòn cho cả đội, khiêu khích, làm choáng.", ch: ["tang1", "tang2", "tang3", "tang4", "tang5"], x: "tangX" },
-    dao: { ten: "Đạo Sĩ", phe: "nam", hanh: "moc", hang: 1, vk: "phattran", nv: "mini_male_e", cs: [440, 118, 50, 104, 8, 6], ta: "Gọi sấm sét, khoá chân địch.", ch: ["dao1", "dao2", "dao3", "dao4", "dao5"], x: "daoX" },
-    y: { ten: "Y Sư", phe: "nam", hanh: "thuy", hang: 1, vk: "quat", nv: "mini_female_d", cs: [470, 92, 56, 106, 5, 6], ta: "Hồi máu, giải độc, cứu người ngã.", ch: ["y1", "y2", "y3", "y4", "y5"], x: "yX" },
+    dao: { ten: "Đạo Sĩ", phe: "nam", hanh: "moc", hang: 1, vk: "phattran", nv: "mini_male_e", cs: [430, 115, 50, 104, 8, 6], ta: "Gọi sấm sét, khoá chân địch.", ch: ["dao1", "dao2", "dao3", "dao4", "dao5"], x: "daoX" },
+    y: { ten: "Y Sư", phe: "nam", hanh: "thuy", hang: 1, vk: "quat", nv: "mini_female_d", cs: [460, 88, 55, 106, 5, 6], ta: "Hồi máu, giải độc, cứu người ngã.", ch: ["y1", "y2", "y3", "y4", "y5"], x: "yX" },
     thich: { ten: "Thích Khách", phe: "nam", hanh: "moc", hang: 0, vk: "dao", nv: "mini_female_a", cs: [430, 120, 48, 122, 24, 14], ta: "Nhanh nhất, chí mạng cao, tẩm độc.", ch: ["thich1", "thich2", "thich3", "thich4", "thich5"], x: "thichX" },
     hiep: { ten: "Hiệp Sĩ", phe: "bac", hanh: "kim", hang: 0, vk: "kiemkhien", nv: "mini_male_d", cs: [660, 94, 90, 92, 7, 3], ta: "Giáp dày, che chở đồng đội.", ch: ["hiep1", "hiep2", "hiep3", "hiep4", "hiep5"], x: "hiepX" },
-    phap: { ten: "Pháp Sư", phe: "bac", hanh: "hoa", hang: 1, vk: "truong", nv: "mini_female_b", cs: [420, 126, 46, 98, 10, 4], ta: "Lửa và băng, đánh cả đám rất mạnh.", ch: ["phap1", "phap2", "phap3", "phap4", "phap5"], x: "phapX" },
+    phap: { ten: "Pháp Sư", phe: "bac", hanh: "hoa", hang: 1, vk: "truong", nv: "mini_female_b", cs: [440, 134, 48, 98, 10, 4], ta: "Lửa và băng, đánh cả đám rất mạnh.", ch: ["phap1", "phap2", "phap3", "phap4", "phap5"], x: "phapX" },
     cung: { ten: "Cung Thủ", phe: "bac", hanh: "thuy", hang: 1, vk: "cung", nv: "mini_female_f", cs: [450, 114, 52, 114, 18, 8], ta: "Bắn xa, xuyên giáp, tăng công cả đội.", ch: ["cung1", "cung2", "cung3", "cung4", "cung5"], x: "cungX" },
     cuong: { ten: "Cuồng Chiến", phe: "bac", hanh: "hoa", hang: 0, vk: "riu", nv: "mini_male_f", cs: [580, 118, 58, 100, 12, 4], ta: "Càng đánh càng hút máu, liều mạng.", ch: ["cuong1", "cuong2", "cuong3", "cuong4", "cuong5"], x: "cuongX" },
     giao: { ten: "Thương Khách", phe: "bac", hanh: "tho", hang: 0, vk: "giao", nv: "mini_male_a", cs: [580, 102, 72, 103, 10, 5], ta: "Thương dài đâm vỡ giáp, vừa đánh vừa phản đòn.", ch: ["giao1", "giao2", "giao3", "giao4", "giao5"], x: "giaoX" },
@@ -70,7 +72,17 @@
     thanhquang: { ten: "Thánh Quang", mau: 0xfff2a8, b1: ["Máu +15%, hồi máu mạnh thêm 50%", { mau: 0.15, hoiHe: 0.5 }], b2: ["Mỗi lượt hồi 8% máu", { hoiLuot: 0.08 }] },
     loithan: { ten: "Lôi Thần", mau: 0x5b7bff, b1: ["Nộ tăng nhanh thêm 40%", { noHe: 0.4 }], b2: ["25% đánh thêm một tia sét", { set: 0.25 }] },
   };
-  // Thú cưng: đi theo ngoài bản đồ, vào trận thỉnh thoảng ra tay giúp chủ. viec: danh, hoi, khien, no
+  // Tiềm năng: mỗi cấp được 4 điểm. Số bên phải là phần cộng cho mỗi điểm. suc chỉ có ích cho phái đánh vật lý, tri chỉ có ích cho phái phép.
+  const TIEM = {
+    suc: ["Sức mạnh", "Tăng công cho phái đánh vật lý.", { cong: 0.001 }], the: ["Thể lực", "Tăng máu và thủ.", { mau: 0.0011, thu: 0.0005 }], nhanh: ["Nhanh nhẹn", "Ra tay sớm, dễ được đánh hai lần trong một hiệp, né tốt hơn.", { nhanh: 0.0007, ne: 0.015 }],
+    tri: ["Trí lực", "Tăng công cho phái phép: Đạo Sĩ, Y Sư, Pháp Sư.", { cong: 0.001 }], cam: ["Cảm trí", "Kháng trạng thái xấu, thêm nội lực, hồi máu mạnh hơn.", { khang: 0.12, nl: 0.0015, hoiHe: 0.001 }],
+  }, PHEP = ["dao", "y", "phap"];
+  // Chiêu bị động: học tới cấp 10, luôn có tác dụng. Số bên phải là phần cộng cho mỗi cấp.
+  const BI_DONG = {
+    binhkhi: ["Thành Thạo Binh Khí", "Công +1,2%", "vukhi", { cong: 0.012 }], cuongthan: ["Cường Thân", "Máu +1,2%", "hoiMau", { mau: 0.012 }], thietgiap: ["Thiết Giáp Công", "Thủ +2%", "giap", { thu: 0.02 }], nhanluc: ["Nhãn Lực", "Chí mạng +0,8%", "mat", { chi: 0.8 }], khinhthan: ["Khinh Thân Pháp", "Né +0,6%", "gio", { ne: 0.6 }],
+    phagiap: ["Xuyên Tâm Kình", "Bỏ qua 1% thủ", "kiem", { xuyen: 0.01 }], noicong: ["Nội Công Tâm Pháp", "Nội lực +4%", "no", { nl: 0.04 }], haptinh: ["Hấp Tinh Quyết", "Hút máu 0,6%", "huViet", { hut: 0.006 }], duongsinh: ["Dưỡng Sinh Quyết", "Mỗi hiệp hồi 0,25% máu", "hoiDoi", { hoiLuot: 0.0025 }], sathu: ["Sát Thủ Kinh", "Chí mạng đau thêm 3%", "boss", { chiHe: 0.03 }],
+  };
+  // Thú cưng: đi theo ngoài bản đồ, vào trận đứng trước mặt chủ và nghe lệnh riêng. viec: danh, hoi, khien, no
   const PET = {
     cao: ["Cáo Lửa", "fox", 0.75, "danh", "lua"], cho: ["Cún Vàng", "shiba", 0.75, "hoi", "sang"], meo: ["Mèo Điện", "cat", 0.7, "danh", "dien"], ech: ["Ếch Cốm", "frog", 0.6, "hoi", "nuoc"], rongcon: ["Rồng Con", "dragon_whelp", 0.95, "danh", "rong"], nai: ["Nai Ngọc", "deer", 1, "hoi", "co"],
     ong: ["Ong Giáp", "armored_bee", 0.8, "khien", "dat"], robo: ["Robo Bay", "robot_flyer", 0.8, "danh", "dien"], tuyet: ["Tuyết Con", "blob_yeti", 0.85, "khien", "bang"], doi: ["Dơi Tím", "bat", 0.75, "danh", "ma"], nam: ["Nấm Nhỏ", "mushroom_imp", 0.75, "hoi", "doc"], long: ["Khủng Long Nhí", "dino", 0.9, "no", "dau"],
@@ -116,6 +128,7 @@
   ];
   // Phước lành chọn giữa các tầng Hầm Mộ, cộng dồn tới hết chuyến.
   const PHUOC = [["Công +25%", { cong: 0.25 }, "no"], ["Máu +30%", { mau: 0.3 }, "hoiMau"], ["Thủ +40%", { thu: 0.4 }, "khien"], ["Nhanh +12%", { nhanh: 0.12 }, "tocBien"], ["Chí mạng +15%", { chi: 15 }, "mat"], ["Né +10%", { ne: 10 }, "gio"], ["Hút máu 10%", { hut: 0.1 }, "huViet"], ["Bỏ qua 20% thủ", { xuyen: 0.2 }, "giap"], ["Mỗi lượt hồi 5% máu", { hoiLuot: 0.05 }, "hoiDoi"], ["Chí mạng đau thêm 50%", { chiHe: 0.5 }, "boss"], ["20% đánh thêm tia sét", { set: 0.2 }, "set"], ["Nộ nhanh thêm 50%", { noHe: 0.5 }, "lua"]];
+  const CHIEU_THU = { danh: ["thuVo"], hoi: ["thuVo", "thuHoi"], khien: ["thuVo", "thuChe"], no: ["thuVo", "thuCo"] };
   const TEN_BAN = ["Tiểu Vân", "Hắc Phong", "Arthur", "Luna", "A Tú", "Robin", "Bạch Hổ", "Elsa", "Thiết Đầu", "Merlin"], NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((k) => `mini_${g}_${k}`));
   // Trận pháp: [tên, lời tả, biểu tượng, cộng cho hàng trước, cộng cho hàng sau]. mau, cong, thu, nhanh nhân thẳng vào chỉ số cuối; còn lại cộng thêm.
   const cung = (x) => [x, x], TRAN = {
@@ -129,6 +142,6 @@
     nonuong: ["Nộ Dương", "Cả đội tăng nộ nhanh thêm 40%, máu −8%.", "lua", ...cung({ noHe: 0.4, mau: -0.08 })],
     truongsinh: ["Trường Sinh", "Mỗi lượt hồi 4% máu, công −5%.", "hoiDoi", ...cung({ hoiLuot: 0.04, cong: -0.05 })],
   };
-  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV };
+  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV, TIEM, PHEP, BI_DONG, CHIEU_THU };
   goc.KHD = ra; if (typeof module !== "undefined") module.exports = ra;
 })(typeof window === "undefined" ? globalThis : window);

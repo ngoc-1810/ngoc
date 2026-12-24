@@ -1,6 +1,6 @@
 # Trạng thái
 
-23/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất xem `git log`. `npm test` đạt hết.
+24/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất xem `git log`. `npm test` đạt hết.
 
 # Ba trò người dùng đặt làm
 
@@ -18,6 +18,7 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Bắc Nam Truyền Kỳ: đổi lối chơi theo Phong Vân Truyền Kỳ 2 (người dùng chê bản cũ chưa giống). Đánh theo hiệp (tối đa 30), cầm một nhân vật và một thú cưng, bốn trợ thủ máy đánh; địch cột trái, ta cột phải; tiềm năng, cấp chiêu, 10 chiêu bị động, chiêu tự động ba hiệp đầu; Auto treo máy; cả đoàn đi theo ngoài bản đồ | commit có `function hiep` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Tỷ thí kéo dài khoảng 7 hiệp, 10 phái thắng 45–56%; phụ bản Thường 12/12, Khó 11–12/12, Ác mộng 5–12/12; trùm vùng 18–20/20 ở giữa cấp vùng. Hai trình duyệt chung phòng ở phụ bản và tỷ thí ra cùng số máu |
 | Linh Thú: Linh thú khổng lồ, mỗi ngày một con (nút Khổng lồ). Đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu; hạ lần đầu trong ngày được một con màu hiếm. Sửa lỗi nặng: trên điện thoại mọi nút trong bảng bị cần điều khiển nuốt cú chạm (Bắc Nam, Linh Thú, Loạn chiến, Chiến sĩ). Đua xe: Street Triple có hai đèn tròn | commit có `khongLo` trong `tro-choi/linh-thu/loai.js` | `linh-thu.test.cjs`. Đội đúng hệ khắc thắng khoảng 78%, đội bừa 45%. Hai trình duyệt chung phòng ra cùng số máu; một bạn rời giữa trận vẫn hạ được |
 | Đua xe: đủ 55/55 xe có thân dựng theo số đo từ ảnh (ảnh ngang của hãng hoặc Wikimedia; ảnh chéo thì nắn phẳng bằng bốn điểm trên hai bánh). CB500F đo theo CB500 Hornet (đời kế nhiệm), Street Triple theo đời 675, PCX theo đời 2015, R1 theo đời 2011, GSX-R750 theo đời 2007. Satria và Raider đen chung thân với Raider. Đã xoá các nhánh thân cũ trong `mo-hinh.js` | commit có `raiderBlade: THAN_XE.raider` trong `tro-choi/dua-xe/than-xe.js` | `tro-choi/dua-xe/than-xe.test.cjs`; trình duyệt ở 390×844, 640×360, 1366×768; mọi món độ dựng không lỗi |
 | Trận hôm nay ở Cổ Chiến, Loạn chiến, Chiến sĩ, Đua xe (ai cũng gặp cùng một trận, đếm ngày thắng liền); Cổ Chiến thách bạn bằng link. Bàn chơi: máy chấp quân (cờ vua, cờ tướng), chạm hai lần ở caro trên điện thoại, xem lại có phân tích cho caro, cờ thú, ô ăn quan, bảng bài đã ra (tiến lên, sâm, phỏm), quân chưa lật (cờ úp), cá ngựa 2 ngựa, Tỷ phú chia sẵn đất | commit có `homNay` trong `tro-choi/thach.js` | `tro-choi/thach.test.cjs`, `tro-choi/ban/van-moi.test.mjs`; trình duyệt ở 390×844, 640×360, 1366×768 |
@@ -112,7 +113,8 @@ Sửa code
 
 - Pháo Mây: `luat.js` tính xong cả phát bắn rồi trả về kịch bản (danh sách sự kiện theo nhịp), `game.js` chỉ chiếu lại. Chủ phòng tính, khách nhận kịch bản kèm cả ván. Sửa luật thì sửa ở `luat.js`, đừng tính lại trong `game.js`.
 
-- Bắc Nam Truyền Kỳ: `luat.js` tính cả lượt rồi trả về danh sách sự kiện, `tran-ve.js` diễn lại, chủ trận gửi chính danh sách đó cho bạn. Sửa luật thì đo lại bằng test, đừng chỉ nhìn.
+- Bắc Nam Truyền Kỳ: `KH.hiep(s, lệnh)` tính cả hiệp rồi trả về danh sách sự kiện, `tran-ve.js` diễn lại, chủ trận gửi chính danh sách đó cho bạn. `s.cho` là đang chờ ra lệnh; sang đợt quái mới thì `s.hiep` đếm lại, `s.lan` thì không. Sửa luật thì đo lại bằng test, đừng chỉ nhìn.
+- Bắc Nam Truyền Kỳ: thú cưng phải đứng ngay sau chủ trong danh sách `phe0`, `phe1` (`them` lấy người liền trước làm chủ), và chủ phải có `coThu`. Thú có `tc`, quái có `q`, người có `p`: đếm người (số sao, cỡ đội) thì lọc theo `p`.
 - Linh Thú và Bắc Nam Truyền Kỳ dùng chung `the-gioi.js` (thế giới, cổng nối vùng) và `nhap-vai.js` (phòng, bản đồ nhỏ, thoại, bảng). Sửa hai tệp này thì mở thử cả hai game.
 - Số hiệu người trong phòng bắt đầu từ `0` (chủ phòng). Đừng viết `if (id)` hay `u.chu && …`, phải so với `null` hoặc `undefined`.
 - Pháo Mây: khoét đất trong luật thì gọi `khoet` (làm tròn trước khi đào), đừng gọi thẳng `dao`, nếu không đất của khách lệch với chủ phòng. Quái gục được giữ thêm một đợt trong `s.ng` để diễn cho xong.

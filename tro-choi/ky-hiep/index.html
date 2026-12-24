@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#3a1f2e">
 <title>Bắc Nam Truyền Kỳ</title>
-<meta name="description" content="Bắc Nam Truyền Kỳ: nhập vai đánh theo lượt, 10 môn phái Bắc và Nam, đội 5 người, 18 món trang bị, 14 phụ bản, tháp, hầm mộ, tỷ thí với bạn bè. Mọi thứ miễn phí. Game 3D chơi ngay trên trình duyệt.">
+<meta name="description" content="Bắc Nam Truyền Kỳ: nhập vai đánh theo hiệp, 10 môn phái Bắc và Nam, thú cưng ra trận, đội 5 người, 18 món trang bị, 14 phụ bản, tháp, hầm mộ, tỷ thí với bạn bè. Mọi thứ miễn phí. Game 3D chơi ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../cam-ung.css">
 <link rel="stylesheet" href="../sanh.css">
@@ -29,10 +29,10 @@
 
 <div id="tran" class="lop" hidden>
   <div id="k-lop"></div>
-  <div class="k-tren"><b id="k-dot"></b><div id="k-hang" aria-label="Thứ tự lượt"></div><span class="k-goc"><button id="k-auto" type="button" aria-pressed="false">Tự đánh</button><button id="k-toc" type="button" aria-label="Tốc độ">×1</button><button id="k-thoat" type="button">Thoát</button></span></div>
+  <div class="k-tren"><div id="k-toi"></div><b id="k-dot"></b><span class="k-goc"><button id="k-auto" type="button" aria-pressed="false">Auto</button><button id="k-tua" type="button" hidden>Bỏ qua</button><button id="k-toc" type="button" aria-label="Tốc độ">×1</button><button id="k-thoat" type="button">Thoát</button></span></div>
   <p id="k-chu" aria-live="polite"></p>
   <div id="k-tuyet" aria-hidden="true"></div>
-  <div id="k-nut" hidden><div class="k-dau"><div id="k-ai"></div><p id="k-mo"></p><b id="k-gio"></b></div><div class="k-ds"></div></div>
+  <div id="k-nut" hidden><div class="k-dau"><div id="k-ai"></div><p id="k-mo"></p><b id="k-gio"></b><button id="k-lui" type="button" hidden>‹ Chọn lại</button></div><div class="k-ds"></div></div>
 </div>
 
 <div id="nv-bao" aria-live="polite"></div>
@@ -41,7 +41,7 @@
 <div id="nv-man" class="toi">Đang tải…</div>
 
 <div id="dau" class="lop">
-  <h1>Bắc Nam<br>Truyền Kỳ<small>10 môn phái, đội 5 người, 18 món trang bị. Mọi thứ đều miễn phí.</small></h1>
+  <h1>Bắc Nam<br>Truyền Kỳ<small>10 môn phái, thú cưng ra trận, đánh theo hiệp cùng cả đội. Mọi thứ đều miễn phí.</small></h1>
   <div class="nhan-vat" id="nhan-vat" role="group" aria-label="Chọn nhân vật"></div>
   <button id="choi" class="chinh" type="button" disabled>Bắt đầu</button>
   <div class="hang"><button id="mo-mang" class="phu" type="button">Chơi cùng bạn</button><a class="phu" href="../../index.html#game">Trang chủ</a></div>

@@ -1,8 +1,8 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const D = require("./du-lieu.js"), K = require("./luat.js"), { V, toi, cho, keTiep, THU_TU, BUOC } = require("./vung.js"), { luoi } = require("../the-gioi.js");
 const tep = (p) => path.join(__dirname, p), co = (m) => fs.existsSync(tep(`../mo-hinh/${m}.glb`)), DOI = ["kiem", "tang", "phap", "y", "cung"];
-const boDo = (b, p, c) => K.chuanDo(Object.fromEntries(Object.keys(D.O).map((o) => [o, { b, p, c }]))), doi = (ds, c, d) => ds.map((p) => K.taoNguoi(K.chuanNguoi({ p }), c, K.congDo(d)));
-const danh = (s, rn, gioi = 1) => { K.tiep(s, [], rn); let n = 0; while (s.win === null && n++ < 600) K.ra(s, K.mayNghi(s, rn, K.nguoiDi(s).phe ? 0.8 : gioi), rn); assert.notEqual(s.win, null, "trận kẹt"); for (const u of s.u) for (const v of [u.hp, u.nl, u.no]) assert.ok(Number.isFinite(v) && v >= 0, `${u.ten} ${v}`); return s; };
+const boDo = (b, p, c) => K.chuanDo(Object.fromEntries(Object.keys(D.O).map((o) => [o, { b, p, c }]))), doi = (ds, c, d) => { const t = K.congDo(d); return ds.flatMap((p, i) => [K.taoNguoi(K.chuanNguoi({ p }), c, t, i ? {} : { coThu: 1 }), ...(i ? [] : [K.taoThu("cao", c, t)])]); }; // người chơi có thú cưng, bốn trợ thủ thì không
+const danh = (s, rn, gioi = 1) => { let n = 0; while (s.win === null && n++ < 400) K.hiep(s, {}, rn, (u) => (u.phe ? 0.8 : gioi)); assert.notEqual(s.win, null, "trận kẹt"); for (const u of s.u) for (const v of [u.hp, u.nl, u.no]) assert.ok(Number.isFinite(v) && v >= 0, `${u.ten} ${v}`); return s; };
 
 test("dữ liệu đủ mô hình, biểu tượng, ảnh; trang kê đủ tệp để mất mạng vẫn chơi được", () => {
   const w = {}; vm.runInNewContext(fs.readFileSync(tep("../bieu-tuong.js"), "utf8"), { window: w }); const bt = (k) => assert.ok(!w.BT(k).includes('d=""'), "thiếu biểu tượng " + k), html = fs.readFileSync(tep("index.html"), "utf8"), ke = (m) => assert.ok(co(m) && html.includes(`/${m}.glb`), "thiếu mô hình " + m), anh = (a) => assert.ok(fs.existsSync(tep(`anh/${a}.webp`)) && html.includes(`anh/${a}.webp`), "thiếu ảnh " + a);
@@ -20,8 +20,8 @@ test("mọi vùng đi lại được: cổng hai chiều, nhà, người, trùm,
 });
 test("chiêu nào cũng ra được, trận nào cũng kết thúc", () => {
   const rn = K.ngau(5), P = Object.keys(D.PHAI), B = Object.keys(D.BO);
-  for (const k in D.CHIEU) { const s = K.vanMoi({ phe0: doi(DOI, 50, boDo("huyetlong", 3, 8)), phe1: doi(DOI, 50, boDo("kimo", 3, 8)) }); K.tiep(s, [], rn); const u = K.nguoiDi(s); u.ch = [k]; u.x = k; u.no = 100; u.nl = 999; const kb = K.ra(s, { ch: k, m: K.nham(s, u, k)[0].id }, rn); assert.equal(kb.find((e) => e.k === "chieu")?.ch, k); for (const x of s.u) assert.ok(Number.isFinite(x.hp) && x.hp <= x.max, k); }
-  for (let i = 0; i < 40; i++) { const r = () => [0, 1, 2, 3, 4].map(() => P[Math.floor(rn() * P.length)]); danh(K.vanMoi({ phe0: doi(r(), 100, boDo(B[i % 9], 5, 16)), phe1: doi(r(), 100, boDo(B[(i * 4 + 1) % 9], 5, 16)), kieu: "pvp", han: 160 }), rn); }
+  for (const k in D.CHIEU) { const s = K.vanMoi({ phe0: doi(DOI, 50, boDo("huyetlong", 3, 8)), phe1: doi(DOI, 50, boDo("kimo", 3, 8)) }); const u = s.u[0]; u.ch = [k]; u.x = k; u.no = 100; u.nl = 999; u.nhanh = 9999; u.td = []; const kb = K.hiep(s, { 0: { ch: k, m: K.nham(s, u, k)[0].id } }, rn); assert.equal(kb.find((e) => e.k === "chieu" && e.i === 0)?.ch, k); for (const x of s.u) assert.ok(Number.isFinite(x.hp) && x.hp <= x.max, k); }
+  for (let i = 0; i < 40; i++) { const r = () => [0, 1, 2, 3, 4].map(() => P[Math.floor(rn() * P.length)]); danh(K.vanMoi({ phe0: doi(r(), 100, boDo(B[i % 9], 5, 16)), phe1: doi(r(), 100, boDo(B[(i * 4 + 1) % 9], 5, 16)), kieu: "pvp" }), rn); }
 });
 test("truyện chơi tới cùng được: phụ bản mức Thường thắng bằng đồ thưởng nhiệm vụ; Tháp và Hầm Mộ khó dần", () => {
   const rn = K.ngau(2), do_ = (c) => boDo("huyetlong", Math.min(5, Math.floor(c / 17)), Math.floor(c * 0.16));
@@ -31,16 +31,28 @@ test("truyện chơi tới cùng được: phụ bản mức Thường thắng b
 test("dữ liệu lạ từ bản lưu và máy khác không làm hỏng", () => {
   for (const x of [null, 5, "a", [], { p: "__proto__", ch: ["__proto__", "constructor", 3], nv: "../x", ten: {} }, { p: "kiem", ch: "abc" }]) { const n = K.chuanNguoi(x); assert.ok(Object.hasOwn(D.PHAI, n.p) && D.NV.includes(n.nv) && n.ch.length === 5); K.taoNguoi(n, 10, K.congDo(K.chuanDo(x))); }
   const d = K.chuanDo({ vukhi: { b: "__proto__", p: 99, c: "x" }, pet: { b: "toString" } }); assert.deepEqual(d.vukhi, { b: Object.keys(D.BO)[0], p: 5, c: 0 }); assert.ok(Object.hasOwn(D.PET, d.pet.b));
-  const rn = K.ngau(1), s = K.vanMoi({ phe0: doi(DOI, 20, null), phe1: doi(DOI, 20, null) }); K.tiep(s, [], rn); for (const l of [null, {}, { ch: "__proto__", m: "x" }, { ch: "danX", m: -1 }, { ch: 7, m: {} }]) if (s.win === null) assert.ok(Array.isArray(K.ra(s, l, rn)));
+  const rn = K.ngau(1), s = K.vanMoi({ phe0: doi(DOI, 20, null), phe1: doi(DOI, 20, null) }); for (const l of [null, {}, { ch: "__proto__", m: "x" }, { ch: "danX", m: -1 }, { ch: 7, m: {} }]) assert.ok(Array.isArray(K.hiep(s, { 0: l, 1: l, x: l }, rn)));
 });
 test("trận pháp: cộng đúng hàng, tên lạ thì coi như không có, trận nào cũng kết thúc", () => {
   const rn = K.ngau(8), d = boDo("huyetlong", 5, 16), lap = (p, tp) => K.taoNguoi(K.chuanNguoi({ p }), 100, K.congDo(d, [], tp)), thuong = lap("kiem"), sau = Object.keys(D.PHAI).find((p) => D.PHAI[p].hang === 1), truoc = Object.keys(D.PHAI).find((p) => D.PHAI[p].hang === 0);
   assert.deepEqual(lap("kiem", "__proto__").max, thuong.max); assert.ok(Math.abs(lap(truoc, "thietbich").thu / lap(truoc).thu - 1.35) < 1e-9); assert.equal(lap(sau, "thietbich").thu, lap(sau).thu); assert.ok(lap(sau, "hacduc").cong > lap(sau).cong * 1.2); assert.equal(lap(truoc, "batquai").ne, lap(truoc).ne + 9);
   for (const tp in D.TRAN) for (const x of [3, 4]) for (const c in D.TRAN[tp][x]) assert.ok(Number.isFinite(D.TRAN[tp][x][c]), tp);
-  for (const tp in D.TRAN) { const t = K.congDo(d, [], tp), dd = () => DOI.map((p) => K.taoNguoi(K.chuanNguoi({ p }), 100, t)); danh(K.vanMoi({ phe0: dd(), phe1: dd(), kieu: "pvp", han: 160 }), rn); }
+  for (const tp in D.TRAN) { const t = K.congDo(d, [], tp), dd = () => DOI.map((p) => K.taoNguoi(K.chuanNguoi({ p }), 100, t)); danh(K.vanMoi({ phe0: dd(), phe1: dd(), kieu: "pvp" }), rn); }
 });
 test("săn trùm ngày: cùng ngày thì cùng trùm, ngày kế trùm khác, trụ hết lượt là thắng, điểm là máu trùm đã mất", () => {
   assert.deepEqual(K.trumNgay(20810), K.trumNgay(20810)); assert.equal(new Set(Array.from({ length: 10 }, (_, i) => K.trumNgay(20810 + i).q)).size, 10);
   const rn = K.ngau(4), d = boDo("huyetlong", 5, 16), t = K.trumNgay(20810), [a, ...dot] = t.dot, s = danh(K.vanMoi({ phe0: DOI.map((p) => K.taoNguoi(K.chuanNguoi({ p }), 100, K.congDo(d, [t.phuoc[1]]))), phe1: a, dot, kieu: "ngay", han: K.HAN_NGAY }), rn);
-  assert.ok(s.lan <= K.HAN_NGAY); assert.equal(s.win, K.song(s, 0).length ? 0 : 1); assert.ok(K.diemTrum(s) > 1e4); if (s.dot) assert.ok(K.diemTrum(s) > a[0].max);
+  assert.ok(s.lan <= K.HAN_NGAY + 1); assert.equal(s.win, K.song(s, 0).length ? 0 : 1); assert.ok(K.diemTrum(s) > 1e4); if (s.dot) assert.ok(K.diemTrum(s) > a[0].max);
+});
+test("đánh theo hiệp: ai cũng ra tay một lần, thủ thì thủ trước, thú cưng đứng trước mặt chủ và đỡ đòn thay", () => {
+  const rn = K.ngau(6), van = () => K.vanMoi({ phe0: doi(DOI, 50, boDo("huyetlong", 3, 8)), phe1: doi(DOI, 50, boDo("huyetlong", 3, 8)) }), s = van(), [chu, thu] = s.u; assert.equal(thu.cua, chu.id); assert.equal(chu.o, thu.o + 5); assert.equal(new Set(s.u.filter((u) => !u.phe).map((u) => u.o)).size, 6);
+  for (const u of s.u) { u.td = []; u.khang = 100; } const kb = K.hiep(s, { 2: { ch: "thu" } }, rn), di = kb.filter((e) => e.k === "luot").map((e) => e.i); assert.equal(s.hiep, 2); assert.ok(s.cho); for (const u of K.song(s)) assert.ok(di.includes(u.id), u.ten); assert.equal(di[0], 2);
+  const t = van(); for (const u of t.u) { u.td = []; u.ne = 0; u.ch = u.ch.filter((k) => k === "hochu"); u.x = null; } const lenh = { 1: { ch: "hochu" } }; for (const u of t.u) if (u.phe) lenh[u.id] = { ch: "thuong", m: 0 }; K.hiep(t, lenh, rn); assert.equal(t.u[0].hp, t.u[0].max); assert.ok(t.u[1].hp < t.u[1].max);
+  const h = K.vanMoi({ phe0: doi(DOI, 50, null), phe1: doi(DOI, 50, null), han: 3 }); for (const u of h.u) { u.max = u.hp = 1e7; u.hoiLuot = 0; } while (h.win === null) K.hiep(h, {}, rn); assert.equal(h.hiep, 4);
+});
+test("tiềm năng, kỹ năng, chiêu tự động: tự chia vừa hết điểm, cộng thì mạnh lên, số lạ thì về mặc định", () => {
+  const t = K.congDo(null), nguoi = (x) => K.taoNguoi(K.chuanNguoi({ p: "kiem", ...x }), 100, t); for (const p in D.PHAI) for (const c of [1, 37, 100]) { const n = K.chuanNguoi({ p }); assert.equal(K.tong(K.tnCua(n, c)), K.diemTn(c)); const kn = Object.values(K.knCua(n, c)); assert.equal(K.tong(kn), K.diemKn(c)); assert.ok(Math.max(...kn) <= K.CAP_KN); assert.ok(K.tdCua(n).some((k) => k), p); }
+  const khong = nguoi({ tn: [0, 0, 0, 0, 0], kn: {} }), suc = nguoi({ tn: [400, 0, 0, 0, 0], kn: {} }), the = nguoi({ tn: [0, 400, 0, 0, 0], kn: { cuongthan: 10 } }); assert.ok(suc.cong > khong.cong * 1.3 && suc.max === khong.max); assert.ok(the.max > khong.max * 1.4 && the.cong === khong.cong); assert.equal(nguoi({ tn: [0, 0, 0, 400, 0], kn: {} }).cong, khong.cong);
+  assert.equal(nguoi({ tn: [400, 400, 400, 400, 400] }).cong, nguoi({}).cong); assert.deepEqual(K.chuanNguoi({ td: ["kiem1", "__proto__", "kiem4"], kn: { __proto__: 5, toString: 9, kiem1: 99 } }), { ...K.chuanNguoi({}), td: [null, null, "kiem4"], kn: { kiem1: 10 } });
+  const s = K.vanMoi({ phe0: [nguoi({ td: ["kiem4", null, null] })], phe1: doi(DOI, 100, null) }), kb = K.hiep(s, { 0: { ch: "thuong", m: 1 } }, K.ngau(3)), ra = kb.filter((e) => e.k === "chieu" && e.i === 0).map((e) => e.ch); if (ra.length) assert.deepEqual(ra.slice(0, 2), ["kiem4", "thuong"]);
 });
