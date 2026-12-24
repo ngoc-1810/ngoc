@@ -823,9 +823,8 @@ window.PMVe = (() => {
     }
     const set = [],
       danhSet = (x, y) => {
-        let px = x;
         const p = [[x, y - 900]];
-        for (let k = y - 840; k < y; k += 46) p.push([(px = x + (Math.random() - 0.5) * 70), k]);
+        for (let k = y - 840; k < y; k += 46) p.push([x + (Math.random() - 0.5) * 70, k]);
         p.push([x, y]);
         set.push({ p, t: 0 });
         chop = 0.45;

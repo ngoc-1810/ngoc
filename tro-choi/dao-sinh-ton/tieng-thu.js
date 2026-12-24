@@ -8,7 +8,6 @@ window.Tieng3 = (() => {
     am = 0.8,
     nen = 0.6,
     chimT = 2,
-    tai = null,
     nenG = {};
   try {
     const c = JSON.parse(localStorage.getItem("dst-tieng"));

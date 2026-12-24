@@ -242,7 +242,7 @@ const Mang = (() => {
     } else if (m.t === "n" && Array.isArray(m.ds)) {
       const co = new Set();
       for (const s of m.ds) if (Number.isInteger(s?.[0]) && mo(s, 0)) co.add(s[0]);
-      for (const [ma, c] of bong) if (typeof ma === "number" && !co.has(ma)) bo(ma);
+      for (const ma of bong.keys()) if (typeof ma === "number" && !co.has(ma)) bo(ma);
     } else chung(m);
   }
   function roi(id) {

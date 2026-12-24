@@ -1022,10 +1022,6 @@ window.KHTran = (() => {
       get tuDong() {
         return tuDong;
       },
-      tatAuto() {
-        tuDong = false;
-        veToc();
-      },
       chay: (g) => cho(g),
       buoc(dt) {
         gio += dt;

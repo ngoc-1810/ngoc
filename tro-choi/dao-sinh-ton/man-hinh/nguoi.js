@@ -85,8 +85,7 @@ function buocMay(dt, c) {
 const bam = (...ds) => ds.some((k) => phim.has(k));
 function nguoiSong(c, dt) {
   c.cs ||= Luat.chiSo(c);
-  const o = lenhT,
-    L = c.L;
+  const o = lenhT;
   let x = (bam("KeyD", "ArrowRight") ? 1 : 0) - (bam("KeyA", "ArrowLeft") ? 1 : 0),
     y = (bam("KeyS", "ArrowDown") ? 1 : 0) - (bam("KeyW", "ArrowUp") ? 1 : 0),
     chay = bam("ShiftLeft", "ShiftRight"),

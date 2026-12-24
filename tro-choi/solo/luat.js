@@ -704,7 +704,6 @@
   function taoMay(i, kho, rn) {
     let ke = 0,
       giu = 0,
-      nhan = 0,
       nhip = 0;
     const tuyetNao = (f) => (f.khi >= TON.wi && rn() < 0.35 ? N.w | N.tuyet : rn() < 0.5 ? N.thu | N.tuyet : N.tuyet);
     return (st) => {
@@ -713,7 +712,7 @@
         V = D.VO_SI[f.id];
       nhip++;
       if (st.pha !== "danh") return 0;
-      if (nhip % 2) return giu | (nhan = 0); // nhả nút một khung để lần bấm sau được tính
+      if (nhip % 2) return giu; // nhả nút một khung để lần bấm sau được tính
       const xa = Math.abs(d.x - f.x),
         toi = d.x >= f.x ? N.phai : N.trai,
         lui = toi === N.phai ? N.trai : N.phai,
