@@ -4,6 +4,7 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Trang chủ mượt hơn: tải danh mục song song, ảnh bìa thu nhỏ WebP, phông nằm trên web, ảnh bìa bay từ thẻ lên trang chi tiết | commit có `giao-dien/anh-nho.py` | Giả lập điện thoại CPU chậm 6 lần, HTTP/2, trễ 100 ms: danh sách game hiện sau 0,67 giây (trước 1,40) |
 | Tách hướng dẫn máy tính và điện thoại ở mọi trò và thẻ trên trang chủ | commit có `mayKhac` trong `giao-dien/web.js` | trình duyệt giả lập 844×390 và 1366×768, quét chữ cả 12 trò: điện thoại không còn chữ phím, chuột |
 | Trang chủ sáng hơn (nền trời nhạt, chữ đậm, cuối trang cũng sáng), bỏ khung game tự chuyển và nút "Cài vào máy" theo ý người dùng. Hộp đăng nhập làm lại: tranh game, thẻ Đăng nhập / Tạo tài khoản, nhãn ô nhập, nút xem mật khẩu, kín màn trên điện thoại. Cờ úp vào chung thẻ Cờ tướng | commit có `veTranh` trong `giao-dien/tai-khoan.js` | trình duyệt với mã máy chủ tài khoản thật: tạo, đăng xuất, sai mật khẩu, đăng nhập ở 320, 390, 640, 768, 844, 1366 px; đổi Cờ tướng, Cờ úp ở 5 cỡ màn |
 | Mỗi trò một ví và một loại tiền riêng. Trang chủ chỉ điểm danh theo ngày lấy xu web; Tiệm Ánh Kim bán 24 món hơn bản thường 4% cho tám trò, đổi xu web ra tiền trong trò. Bỏ ba việc trong ngày | commit có `muaKim` trong `kho-do.js` | `kho-do.test.cjs`; mở thử ở 390, 640, 1366 px và trong tám trò |
