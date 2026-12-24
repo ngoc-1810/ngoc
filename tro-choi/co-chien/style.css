@@ -214,13 +214,13 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
   #top span[data-workers]::after {font-size:10px;padding-left:2px;}
   #top span img {width:13px;height:13px;object-fit:contain;}
   #top #age {order:5;flex:1 1 auto; margin:0; text-align:left;font-size:11px;}
-  #top button,#top select { min-height:30px;padding:3px 4px; font-size:11px;}
+  #top button,#top select { min-height:36px;padding:3px 4px; font-size:11px;}
   #top #speed { order:6; }
-  #who {top:calc(env(safe-area-inset-top) + 68px);font-size:11px;}
+  #who {top:calc(env(safe-area-inset-top) + 80px);font-size:11px;}
 }
 @media (any-pointer:coarse) and (max-width:1020px) and (orientation:landscape) {
   #top {white-space:nowrap;flex-wrap:nowrap;overflow-x:auto;}
-  #top button,#top select {min-height:31px;padding:3px 5px;}
+  #top button,#top select {min-height:36px;padding:3px 5px;}
   #panel:not([hidden]) {min-height:0;max-height:min(38vh,122px);max-height:min(38dvh,122px);grid-template-columns:minmax(0,1fr) minmax(90px,126px);}
   #cmds {display:grid;grid-template-columns:minmax(178px,.78fr) minmax(0,1fr);grid-auto-rows:min-content;gap:3px;}
   #touch-tools {grid-column:1;grid-row:1;}
@@ -347,3 +347,4 @@ body:has(#lobby:not([hidden])) #toasts { top: auto; bottom: 214px; left: 20px; f
 @media (max-width: 700px) and (orientation: portrait) { #end { padding: 14px 12px; } #end[open] { gap: 8px; } #end h2 { font-size: 30px; } #score span { display: none; } #score td:first-child { white-space: nowrap; } #bieu-do svg { height: 80px; } #end .row { flex-wrap: wrap; justify-content: center; } #end #man-ke { flex: 1 0 100%; font-size: 1.05rem; } }
 @media (max-height: 500px) { #ket-mo { max-width: 74ch; font-size: .8rem; line-height: 1.3; } #end .s-ket-sao { display: flex; gap: 14px; font-size: .84rem; } #end .s-ket-sao i { font-size: 1.05rem; } #end .row { position: sticky; bottom: -12px; padding-bottom: 4px; background: #2f1e10; } #end h2 { font-size: 22px; } #bieu-do svg { height: 46px; } #bieu-do p, #why:has(+ #ket-mo:not([hidden])) { display: none; } #lobby #about li { line-height: 1.22; } #about { gap: 1px; } }
 @media (pointer: coarse) { #tactics kbd, #buttons kbd { display: none; } }
+@media (max-width: 400px) and (orientation: portrait) { #lobby .s-dau h1 { font-size: 1.25rem; } }

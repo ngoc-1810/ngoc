@@ -4,6 +4,7 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Nút và sảnh trên điện thoại dọc, ngang: ô lựa chọn ở sảnh rộng hơn, màn dọc 360×640 không còn mất nút Vào trận; Chiến sĩ, Loạn chiến cầm dọc không còn nút chồng, tràn; Đua xe, Đảo, Cổ Chiến nút to hơn; Solo trên điện thoại ghi tên nút thay tên phím | commit có `tenNut` trong `tro-choi/solo/man-hinh/chung.js` | trình duyệt giả lập 1366×768, 844×390, 740×360, 640×360, 390×844, 360×640, đo tự động nút tràn, bị che, cắt chữ. Chưa thử điện thoại thật |
 | Năm mức hình (Siêu cao chỉ máy tính, điện thoại cao nhất là Cực cao, có số riêng cho điện thoại), hỏi chơi ngang, ép xoay ngang cả trên iPhone, toàn màn hình khi chạm lần đầu | commit có `tro-choi/ngang.html` | Hòn Đảo ở 932×430 màn 3x: Siêu cao cũ 3,61 triệu điểm và 3,84 triệu tam giác mỗi khung, Cực cao 2,5 và 1,94. Chạm trong khung quay đúng chỗ ở Chromium và WebKitGTK. Chưa thử iPhone thật |
 | Đổi đồ hoạ ngay trong trận ở mọi trò, không tải lại trang | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập sáu trò 3D, đổi qua lại các mức giữa trận: không tải lại, không lỗi. Chưa thử điện thoại thật |
 | Đăng nhập giữ tới khi tự đăng xuất (500 phiên mỗi tài khoản, cookie dự phòng). Mật khẩu ít nhất 6 ký tự. Cờ `du` cho tài khoản có sẵn mọi món | commit có `/api/tk/-/nho` trong `may-chu-tai-khoan/index.mjs` | `tai-khoan.test.cjs`, `kho-do.test.cjs` |

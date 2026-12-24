@@ -245,7 +245,7 @@ button {
   gap: 6px;
 }
 #goc-phai .hang button {
-  min-height: 34px;
+  min-height: 40px;
   padding: 0 10px;
   border: 1px solid var(--vien);
   border-radius: 8px;
