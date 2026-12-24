@@ -1,4 +1,4 @@
-// Pháo Mây: súng, đồ dùng, bạn đồng hành, bản đồ, quái, chặng phiêu lưu. Sửa số ở đây là đổi cân bằng game.
+// Pháo Mây: súng, kỹ năng, đạo cụ, bạn đồng hành, bản đồ, quái, chặng phiêu lưu. Sửa số ở đây là đổi cân bằng game.
 (function (goc) {
   // Súng. dan: hình viên đạn; st: sát thương trúng giữa; r: bán kính nổ; ho: bán kính hố; goc: [thấp nhất, cao nhất]; toc: hệ số bay xa; gio: hệ số ảnh hưởng gió.
   // Cách bay: n viên toả ra (lech độ), lien viên nối nhau, nay lần nảy, khoan điểm ảnh xuyên đất, phan mảnh tách ở đỉnh, duoi độ bám mục tiêu, manh mảnh văng khi nổ, mua viên rơi từ trời.
@@ -29,25 +29,45 @@
     dongxu: { ten: "Đồng Xu Nảy", dan: "coin", sung: "blaster_h~90", mo: "Hai đồng xu nảy ba lần, càng nảy càng đau.", st: 138, r: 50, ho: 28, goc: [8, 78], n: 2, lech: 5, nay: 3, pow: { ten: "Trúng độc đắc", n: 7, lech: 6, nay: 4, st: 105 } },
     phale: { ten: "Pha Lê Băng", dan: "crystal", sung: "blaster_n~180", mo: "Vỡ thành ba mảnh, làm đối thủ chậm lượt.", st: 170, r: 55, ho: 36, goc: [15, 80], manh: 3, lanh: 150, pow: { ten: "Rừng pha lê", manh: 12, lanh: 420, st: 220, r: 80 } },
   };
-  // Đồ dùng: gia là năng lượng (mỗi lượt có 240). Càng dùng nhiều càng lâu tới lượt sau.
-  const DO = {
-    doi: { ten: "Bắn đôi", gia: 100, mo: "Bắn 2 lần, mỗi lần 65% sức." }, ba: { ten: "Bắn ba", gia: 150, mo: "Bắn 3 lần, mỗi lần 50% sức." },
-    manh: { ten: "Đau +30%", gia: 70, mo: "Phát này đau thêm 30%." }, manh2: { ten: "Đau +50%", gia: 110, mo: "Phát này đau thêm 50%." },
-    hosau: { ten: "Hố sâu", gia: 60, mo: "Hố to gấp 1,6 lần." }, tim: { ten: "Tìm đích", gia: 130, mo: "Đạn tự bẻ lái khi rơi." },
-    ngam: { ten: "Ngắm dài", gia: 40, mo: "Thấy trọn đường đạn." }, langgio: { ten: "Lặng gió", gia: 50, mo: "Phát này không có gió." },
-    hoi: { ten: "Hồi máu", gia: 120, mo: "Hồi 260 máu cho mình." }, hoidoi: { ten: "Hồi đội", gia: 150, mo: "Hồi 160 máu cho cả đội." },
-    khien: { ten: "Khiên", gia: 90, mo: "Đòn trúng kế tiếp chỉ còn 40%." }, bay: { ten: "Bay", gia: 110, mo: "Bắn đi đâu, mình tới đó. Không gây đau." },
+  // Mỗi lượt làm một việc: bắn (kèm một kỹ năng), dùng đạo cụ, bay hoặc bỏ lượt. gia là điểm hành động: tốn càng nhiều càng lâu tới lượt sau.
+  // cho: số điểm phải chờ mới dùng lại được. he: phần sức của mỗi viên; lien: số phát nối nhau; toa: số tia; r, ho: hệ số nổ và hố.
+  // cam, troi, yeu, mu: hiệu ứng đặt lên người trúng, tính bằng điểm hành động. lanh: đẩy lùi lượt.
+  const KY = {
+    thuong: { ten: "Bắn", hinh: "phitieu", gia: 3, cho: 0, he: 1, mo: "Một phát, sức 100%." },
+    lien: { ten: "Liên tục", hinh: "x3", gia: 4, cho: 0, he: 0.3, lien: 5, mo: "Năm phát nối nhau, mỗi phát 30%." },
+    toa: { ten: "Lan toả", hinh: "muaLua", gia: 4, cho: 0, he: 0.55, toa: 3, mo: "Ba tia toả ra, mỗi tia 55%. Đứng gần trúng cả ba." },
+    uyluc: { ten: "Uy lực", hinh: "bom", gia: 5, cho: 7, he: 1.8, r: 1.15, ho: 1.4, mo: "Một phát 180%, hố rất to." },
+    hut: { ten: "Hút máu", hinh: "hoiMau", gia: 4, cho: 9, he: 1, hut: 0.8, mo: "Sức 100%, hồi 80% sát thương gây ra." },
+    bang: { ten: "Băng giá", hinh: "bang", gia: 5, cho: 14, he: 0.6, lanh: 5, mo: "Sức 60%, đẩy lùi thanh hành động của địch 5 điểm." },
+    doc: { ten: "Bom độc", hinh: "doc", gia: 4, cho: 7, he: 0.7, doc: 4, mo: "Sức 70%, trúng độc bốn lượt." },
+    cam: { ten: "Câm lặng", hinh: "huy", gia: 4, cho: 12, he: 0.6, cam: 6, mo: "Sức 60%. Địch không dùng được kỹ năng, đạo cụ, POW và bay." },
+    troi: { ten: "Trói buộc", hinh: "troi", gia: 4, cho: 9, he: 0.9, troi: 8, mo: "Sức 90%. Địch không đi, không bay được." },
+    day: { ten: "Đánh bay", hinh: "gio", gia: 4, cho: 7, he: 0.9, day: 150, mo: "Sức 90%, hất địch văng xa, dễ rơi vực." },
+    yeu: { ten: "Phá giáp", hinh: "giap", gia: 4, cho: 9, he: 0.9, yeu: 7, mo: "Sức 90%, địch nhận thêm 30% sát thương." },
+    mu: { ten: "Đạn khói", hinh: "mu", gia: 4, cho: 10, he: 0.7, mu: 7, mo: "Sức 70%, địch mù, chỉ thấy quanh mình." },
+    duoi: { ten: "Truy đuổi", hinh: "tenlua", gia: 4, cho: 8, he: 0.85, duoi: 1.5, mo: "Sức 85%, đạn tự bẻ lái về phía địch khi rơi." },
+    chi: { ten: "Chí mạng", hinh: "no", gia: 3, cho: 12, he: 1.7, mo: "Một phát 170%." },
+    giamno: { ten: "Dập nộ", hinh: "amduong", gia: 3, cho: 12, he: 0.8, giamno: 50, mo: "Sức 80%, địch mất 50% nộ." },
   };
-  const NANG = 240;
+  const KY_CHON = ["uyluc", "hut", "bang", "doc", "cam", "troi", "day", "yeu", "mu", "duoi"], KY_MAC = ["uyluc", "hut", "bang"], CHO_THU = 11; // hai ô đầu của súng luôn là lien và toa; CHO_THU: thời gian chờ kỹ năng của thú
+  const DO = {
+    khien: { ten: "Khiên", hinh: "khien", gia: 1, cho: 8, mo: "Đòn trúng kế tiếp chỉ còn 40%." }, phan: { ten: "Phản đòn", hinh: "docVu", gia: 2, cho: 14, mo: "Dội lại 40% sát thương nhận vào, kéo dài 7 điểm." },
+    hoi: { ten: "Trị liệu", hinh: "hoiMau", gia: 2, cho: 12, mo: "Hồi 28% máu." }, hoidoi: { ten: "Trị liệu nhóm", hinh: "hoiDoi", gia: 3, cho: 14, mo: "Cả đội hồi 18% máu." },
+    no: { ten: "Cuồng nộ", hinh: "lua", gia: 2, cho: 12, mo: "Thêm 50% nộ." }, an: { ten: "Tàng hình", hinh: "ma", gia: 2, cho: 14, mo: "Địch không thấy bạn và chỉ gây 75% sát thương, kéo dài 7 điểm." },
+    ando: { ten: "Tàng hình nhóm", hinh: "nhom", gia: 3, cho: 18, mo: "Cả đội tàng hình, kéo dài 5 điểm." }, lang: { ten: "Định phong", hinh: "loc", gia: 1, cho: 10, mo: "Lặng gió, kéo dài 6 điểm." },
+    soi: { ten: "Khai sáng", hinh: "mat", gia: 1, cho: 8, mo: "Xoá hiệu ứng xấu trên mình, làm địch hết tàng hình." },
+  };
+  const DO_MAC = ["khien", "hoi", "no"], BAY = { ten: "Bay", hinh: "tau", gia: 2, cho: 7, mo: "Kéo thả để bay tới chỗ đạn rơi. Không gây đau." };
+  const TT = { bang: ["Băng", "#9fe6ff"], cam: ["Câm", "#d9b3ff"], troi: ["Trói", "#ffc27a"], yeu: ["Vỡ giáp", "#ff9a8f"], mu: ["Mù", "#c9c9d6"], an: ["Ẩn", "#b9f3ff"], phan: ["Phản", "#ffe066"] }; // hiệu ứng tính giờ: tên, màu
   // Thùng tiếp tế thả từ trời. Đi chạm vào hoặc bắn trúng là được.
   // Cột trời: đứng giữa bản đồ vài lượt rồi tan. [tên, việc nó làm, màu]
   const COT = { loc: ["Lốc xoáy", "đạn bay qua bị hất lên", "#d6f3ff"], nang: ["Cột nắng", "đạn bay qua đau gấp rưỡi", "#ffd75e"], set: ["Cột sét", "nổ trong cột thì sét đánh thêm", "#b98bff"] };
   const THUNG = { mau: ["Hồi 300 máu", "#ff6b7d"], no: ["Đầy nộ, sẵn sàng POW", "#ffb52e"], khien: ["Khiên", "#5cc8ff"], manh: ["Phát sau đau gấp rưỡi", "#b06bff"] };
   // Bạn đồng hành (hình lấy từ Linh Thú Phiêu Lưu). Mỗi con một nội tại.
   const BAN = {
-    longcon: { ten: "Long Con", mo: "Sát thương +10%.", st: 1.1 }, meodien: { ten: "Mèo Điện", mo: "15% ra đòn chí mạng gấp rưỡi.", chi: 0.15 }, cunvang: { ten: "Cún Vàng", mo: "Hồi 45 máu đầu mỗi lượt.", hoi: 45 },
-    onggiap: { ten: "Ong Giáp", mo: "Giảm 12% sát thương nhận.", giap: 0.88 }, robobay: { ten: "Robo Bay", mo: "Thêm 50 năng lượng mỗi lượt.", nang: 50 }, echphihanh: { ten: "Ếch Phi Hành", mo: "Đi xa gấp đôi.", di: 2 },
-    chimgio: { ten: "Chim Gió", mo: "Tới lượt nhanh hơn 12%.", nhanh: 0.88 }, giotnuoc: { ten: "Giọt Nước", mo: "Máu tối đa +15%.", mau: 1.15 }, matroi: { ten: "Ma Trơi", mo: "Nộ đầy nhanh gấp rưỡi.", no: 1.5 },
+    longcon: { ten: "Long Con", kn: "chi", mo: "Sát thương +10%.", st: 1.1 }, meodien: { ten: "Mèo Điện", kn: "giamno", mo: "15% ra đòn chí mạng gấp rưỡi.", chi: 0.15 }, cunvang: { ten: "Cún Vàng", kn: "hut", mo: "Hồi 45 máu đầu mỗi lượt.", hoi: 45 },
+    onggiap: { ten: "Ong Giáp", kn: "doc", mo: "Giảm 12% sát thương nhận.", giap: 0.88 }, robobay: { ten: "Robo Bay", kn: "cam", mo: "Kỹ năng và đạo cụ hồi nhanh hơn 25%.", hoiKy: 0.75 }, echphihanh: { ten: "Ếch Phi Hành", kn: "day", mo: "Đi xa gấp đôi.", di: 2 },
+    chimgio: { ten: "Chim Gió", kn: "mu", mo: "Tới lượt nhanh hơn 12%.", nhanh: 0.88 }, giotnuoc: { ten: "Giọt Nước", kn: "bang", mo: "Máu tối đa +15%.", mau: 1.15 }, matroi: { ten: "Ma Trơi", kn: "troi", mo: "Nộ đầy nhanh gấp rưỡi.", no: 1.5 },
   };
   const NHAN_VAT = ["mini_male_a", "mini_female_a", "mini_male_b", "mini_female_b", "mini_male_c", "mini_female_c", "mini_male_d", "mini_female_d", "mini_male_e", "mini_female_e", "mini_male_f", "mini_female_f"];
   const TEN_MAY = ["Bơ", "Mít", "Xoài", "Cam", "Đậu", "Kẹo", "Bắp", "Nho", "Dừa", "Mận", "Ổi", "Khế"];
@@ -108,6 +128,6 @@
   // Sinh tồn: đợt thứ n (từ 0). Cứ 5 đợt gặp một trùm, hạ xong thì sang bản đồ mới.
   const NHO = Object.keys(QUAI).filter((k) => !QUAI[k].trum), TRUM = Object.keys(QUAI).filter((k) => QUAI[k].trum), THU_MAP = Object.keys(BAN_DO);
   const dotSinh = (n, rn) => { const con = (k) => Array.from({ length: k }, () => NHO[Math.floor(rn() * Math.min(NHO.length, 3 + n))]); return n % 5 === 4 ? [TRUM[((n - 4) / 5) % TRUM.length], ...con(Math.min(2, Math.floor(n / 10)))] : con(Math.min(5, 2 + Math.floor(n / 4))); };
-  const ra = { SUNG, DO, NANG, COT, THUNG, dotSinh, THU_MAP, BAN, NHAN_VAT, TEN_MAY, BAN_DO, QUAI, CHANG };
+  const ra = { SUNG, KY, KY_CHON, KY_MAC, CHO_THU, DO, DO_MAC, BAY, TT, COT, THUNG, dotSinh, THU_MAP, BAN, NHAN_VAT, TEN_MAY, BAN_DO, QUAI, CHANG };
   goc.PMD = ra; if (typeof module !== "undefined") module.exports = ra;
 })(typeof window === "undefined" ? globalThis : window);

@@ -15,16 +15,19 @@
 <canvas id="c"></canvas>
 
 <div id="tran" hidden>
-  <div id="tren-trai"><button id="thoat" class="nut-tron" type="button" aria-label="Thoát trận"></button><button id="noi-mo" class="nut-tron" type="button" aria-label="Nhắn" hidden></button><button id="cai" class="nut-tron" type="button" aria-label="Cài đặt"></button></div>
+  <div id="tren-trai"><button id="thoat" class="nut-tron" type="button" aria-label="Thoát trận"></button><button id="noi-mo" class="nut-tron" type="button" aria-label="Nhắn" hidden></button><button id="cai" class="nut-tron" type="button" aria-label="Cài đặt"></button><button id="phong" class="nut-tron" type="button" aria-label="Thu nhỏ bản đồ"></button></div>
   <div id="gio" aria-live="polite"><div id="gio-so"><i></i><b>0</b></div><div id="dong-ho">25</div></div>
-  <ol id="hang-luot" aria-label="Thứ tự lượt"></ol>
+  <ul id="hang-luot" aria-label="Thanh hành động"></ul>
   <div id="bang-ron" aria-live="assertive"></div>
   <div id="duoi" hidden>
-    <div id="do-bang" role="group" aria-label="Đồ dùng"></div>
+    <div class="hang-tren">
+      <p id="nhac-keo"></p>
+      <div class="cum"><div id="dc" class="cum" role="group" aria-label="Đạo cụ"></div><button id="doi-sung" class="phim" type="button" aria-label="Đổi súng"><b>Súng</b></button><button id="bo" class="phim" type="button">Bỏ lượt</button></div>
+    </div>
     <div class="hang-nut">
       <div class="cum"><button id="trai" class="phim" type="button" aria-label="Đi trái"></button><button id="phai" class="phim" type="button" aria-label="Đi phải"></button></div>
-      <p id="nhac-keo">Kéo ngược từ nhân vật rồi thả để bắn</p>
-      <div class="cum"><button id="doi-sung" class="phim vuong" type="button" aria-label="Đổi súng"></button><button id="mo-do" class="phim vuong" type="button" aria-label="Đồ dùng"></button><button id="pow" class="phim vuong" type="button" aria-label="Tuyệt chiêu"><i></i><b>POW</b></button></div>
+      <div id="ky" class="cum" role="group" aria-label="Kỹ năng"></div>
+      <button id="pow" type="button" aria-label="Tuyệt chiêu"><b>POW</b></button>
     </div>
     <div id="luc" aria-label="Lực bắn"><i></i><u hidden></u><span>25</span><span>50</span><span>75</span></div>
     <div id="di-con"><i></i></div>

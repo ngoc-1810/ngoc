@@ -16,6 +16,7 @@
     thuong: c("Đánh thường", "thuong", "kiem", "1", 1, 0, 0, { no: 12 }), dan: c("Hồi Thiên Đan", "sang", "thuoc", "ta", 0, 0, 4, { hoi: 0.45 }), thu: c("Phòng thủ", "sang", "khien", "minh", 0, 0, 0, { minh: [["thu", 1]], khien: 0.1, no: 18 }),
     // Thú cưng
     hochu: c("Hộ Chủ", "sang", "khienDoi", "minh", 0, 0, 0, { minh: [["ho", 1], ["thu", 1]] }), thuVo: c("Vồ Mồi", "dau", "gai", "1", 1.7, 0, 2, { chi: 15 }), thuHoi: c("Liếm Lành", "co", "hoiMau", "ta", 0, 0, 2, { hoi: 0.2 }), thuChe: c("Che Chở", "sang", "khienDoi", "caTa", 0, 0, 3, { khien: 0.25 }), thuCo: c("Cổ Vũ", "lua", "thet", "caTa", 0, 0, 4, { minh: [["cong", 2]] }),
+    thuCao: c("Cào Loạn", "dau", "gai", "ngau", 0.6, 0, 3, {}, 4), thuDoc: c("Nanh Độc", "doc", "doc", "1", 1, 0, 2, { tt: [["doc", 90, 3]] }), thuHat: c("Hất Bụi", "dat", "diaChan", "hang", 0.8, 0, 3, { tt: [["cham", 80, 2]] }), thuHu: c("Hú Dài", "ma", "thet", "het", 0.4, 0, 4, { tt: [["yeu", 75, 2]] }), thuDung: c("Húc Đầu", "dau", "choang", "1", 0.9, 0, 4, { tt: [["choang", 60, 1]] }), thuRu: c("Rũ Lông", "nuoc", "loc", "caTa", 0, 0, 4, { giai: 1, hoi: 0.06 }), thuGoi: c("Lay Gọi", "co", "hoiSinh", "ta", 0, 0, 6, { song: 0.35 }),
     // Kiếm Khách
     kiem1: c("Lưu Tinh Kiếm", "bay", "kiemkhi", "1", 0.75, 18, 0, {}, 3), kiem2: c("Hoành Tảo Thiên Quân", "dau", "kiemvu", "hang", 1.15, 30, 1), kiem3: c("Phá Giáp Kiếm", "thuong", "giap", "1", 1.5, 24, 2, { tt: [["phagiap", 100, 3]] }), kiem4: c("Kiếm Tâm", "sang", "no", "minh", 0, 20, 4, { minh: [["cong", 3], ["nhanh", 3]] }), kiem5: c("Nhất Kiếm Đoạn Hồn", "dau", "vukhi", "1", 2.3, 40, 3, { chi: 40, ket: 1 }), kiemX: c("Vạn Kiếm Quy Tông", "bay", "kiemvu", "het", 0.75, 0, 0, { chi: 20 }, 3),
     // Võ Tăng
@@ -82,6 +83,13 @@
     binhkhi: ["Thành Thạo Binh Khí", "Công +1,2%", "vukhi", { cong: 0.012 }], cuongthan: ["Cường Thân", "Máu +1,2%", "hoiMau", { mau: 0.012 }], thietgiap: ["Thiết Giáp Công", "Thủ +2%", "giap", { thu: 0.02 }], nhanluc: ["Nhãn Lực", "Chí mạng +0,8%", "mat", { chi: 0.8 }], khinhthan: ["Khinh Thân Pháp", "Né +0,6%", "gio", { ne: 0.6 }],
     phagiap: ["Xuyên Tâm Kình", "Bỏ qua 1% thủ", "kiem", { xuyen: 0.01 }], noicong: ["Nội Công Tâm Pháp", "Nội lực +4%", "no", { nl: 0.04 }], haptinh: ["Hấp Tinh Quyết", "Hút máu 0,6%", "huViet", { hut: 0.006 }], duongsinh: ["Dưỡng Sinh Quyết", "Mỗi hiệp hồi 0,25% máu", "hoiDoi", { hoiLuot: 0.0025 }], sathu: ["Sát Thủ Kinh", "Chí mạng đau thêm 3%", "boss", { chiHe: 0.03 }],
   };
+  // Ngọc: mỗi món đồ (trừ thú cưng, thú cưỡi) có hai lỗ, tất cả 32 lỗ. [tên, lời tả mỗi viên, màu, phần cộng]
+  const NGOC = {
+    hong: ["Hồng Ngọc", "Công +1,6%", "#ff5a4d", { cong: 0.016 }], luc: ["Lục Ngọc", "Máu +2%", "#4fd06a", { mau: 0.02 }], lam: ["Lam Ngọc", "Thủ +5%", "#4aa3ff", { thu: 0.05 }],
+    hoang: ["Hoàng Ngọc", "Nhanh +0,3%", "#ffd23f", { nhanh: 0.003 }], tu: ["Tử Ngọc", "Chí mạng +0,6%", "#b46bff", { chi: 0.6 }], bach: ["Bạch Ngọc", "Né +0,3%", "#eef6ff", { ne: 0.3 }],
+  };
+  // Ép chiêu: năm ô này ép được một chiêu, món đạt tối đa thì chiêu đó thêm EP cấp cho cả đội.
+  const O_EP = ["vukhi", "mu", "ao", "nhan", "day"], EP = 3;
   // Thú cưng: đi theo ngoài bản đồ, vào trận đứng trước mặt chủ và nghe lệnh riêng. viec: danh, hoi, khien, no
   const PET = {
     cao: ["Cáo Lửa", "fox", 0.75, "danh", "lua"], cho: ["Cún Vàng", "shiba", 0.75, "hoi", "sang"], meo: ["Mèo Điện", "cat", 0.7, "danh", "dien"], ech: ["Ếch Cốm", "frog", 0.6, "hoi", "nuoc"], rongcon: ["Rồng Con", "dragon_whelp", 0.95, "danh", "rong"], nai: ["Nai Ngọc", "deer", 1, "hoi", "co"],
@@ -129,6 +137,10 @@
   // Phước lành chọn giữa các tầng Hầm Mộ, cộng dồn tới hết chuyến.
   const PHUOC = [["Công +25%", { cong: 0.25 }, "no"], ["Máu +30%", { mau: 0.3 }, "hoiMau"], ["Thủ +40%", { thu: 0.4 }, "khien"], ["Nhanh +12%", { nhanh: 0.12 }, "tocBien"], ["Chí mạng +15%", { chi: 15 }, "mat"], ["Né +10%", { ne: 10 }, "gio"], ["Hút máu 10%", { hut: 0.1 }, "huViet"], ["Bỏ qua 20% thủ", { xuyen: 0.2 }, "giap"], ["Mỗi lượt hồi 5% máu", { hoiLuot: 0.05 }, "hoiDoi"], ["Chí mạng đau thêm 50%", { chiHe: 0.5 }, "boss"], ["20% đánh thêm tia sét", { set: 0.2 }, "set"], ["Nộ nhanh thêm 50%", { noHe: 0.5 }, "lua"]];
   const CHIEU_THU = { danh: ["thuVo"], hoi: ["thuVo", "thuHoi"], khien: ["thuVo", "thuChe"], no: ["thuVo", "thuCo"] };
+  // Chiêu thú học được (mang tối đa ba) và tư chất: [tên, lời tả, nhân máu, công, thủ, nhanh, cộng chí mạng]
+  const HOC_THU = ["thuVo", "thuCao", "thuDoc", "thuHat", "thuHu", "thuDung", "thuHoi", "thuChe", "thuCo", "thuRu", "thuGoi"], TU_CHAT = {
+    deu: ["Đều Đặn", "Không thêm, không bớt", 1, 1, 1, 1, 0], hung: ["Hung Hăng", "Công +20%, máu −12%", 0.88, 1.2, 1, 1, 0], lilom: ["Lì Lợm", "Máu +20%, thủ +15%, công −15%", 1.2, 0.85, 1.15, 1, 0], lanh: ["Lanh Lẹ", "Nhanh +15%, thủ −15%", 1, 1, 0.85, 1.15, 0], tinh: ["Tinh Ranh", "Chí mạng +15%, máu −8%", 0.92, 1, 1, 1, 15],
+  };
   const TEN_BAN = ["Tiểu Vân", "Hắc Phong", "Arthur", "Luna", "A Tú", "Robin", "Bạch Hổ", "Elsa", "Thiết Đầu", "Merlin"], NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((k) => `mini_${g}_${k}`));
   // Trận pháp: [tên, lời tả, biểu tượng, cộng cho hàng trước, cộng cho hàng sau]. mau, cong, thu, nhanh nhân thẳng vào chỉ số cuối; còn lại cộng thêm.
   const cung = (x) => [x, x], TRAN = {
@@ -142,6 +154,6 @@
     nonuong: ["Nộ Dương", "Cả đội tăng nộ nhanh thêm 40%, máu −8%.", "lua", ...cung({ noHe: 0.4, mau: -0.08 })],
     truongsinh: ["Trường Sinh", "Mỗi lượt hồi 4% máu, công −5%.", "hoiDoi", ...cung({ hoiLuot: 0.04, cong: -0.05 })],
   };
-  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV, TIEM, PHEP, BI_DONG, CHIEU_THU };
+  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV, TIEM, PHEP, BI_DONG, CHIEU_THU, HOC_THU, TU_CHAT, NGOC, O_EP, EP };
   goc.KHD = ra; if (typeof module !== "undefined") module.exports = ra;
 })(typeof window === "undefined" ? globalThis : window);

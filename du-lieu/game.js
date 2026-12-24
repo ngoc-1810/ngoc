@@ -10,7 +10,7 @@ themMuc({
     nhomGame: "nhap-vai",
     nhan: "Đánh theo hiệp 3D · Online",
     anh: "ky-hiep.jpg",
-    moTa: "Cầm một hiệp khách và một thú cưng, cùng bốn trợ thủ đi qua 11 vùng đất từ Bắc vào Nam. Đánh theo hiệp, cộng tiềm năng, luyện chiêu, có Auto treo máy. 10 môn phái, 60 chiêu học chéo phái thoải mái, 18 món trang bị với 9 bộ đồ, 12 thú cưng, thú cưỡi. 14 phụ bản ba mức khó, Tháp Thông Thiên không có điểm cuối, Hầm Mộ chọn phước lành, tỷ thí 5 đấu 5. Nhân vật 3D cổ trang, xoay góc nhìn thoải mái, khinh công bay qua mái nhà, đáp trúng quái là tập kích. Bấm mục tiêu là tự đi làm nhiệm vụ, tự săn quái. Đổi phái, mặc đồ Vô Song +16, lên cấp 100 đều miễn phí ngay từ đầu. Online: rủ bạn đi chung phụ bản hoặc tỷ thí.",
+    moTa: "Cầm một hiệp khách và một thú cưng, cùng bốn trợ thủ đi qua 11 vùng đất từ Bắc vào Nam. Đánh theo hiệp, cộng tiềm năng, luyện chiêu, có Auto treo máy. 10 môn phái, 60 chiêu học chéo phái thoải mái, 18 món trang bị với 9 bộ đồ, khảm 32 viên ngọc, ép chiêu vào trang bị. 12 thú cưng tự chọn tư chất và chiêu, thú cưỡi. 14 phụ bản ba mức khó, Tháp Thông Thiên không có điểm cuối, Hầm Mộ chọn phước lành, tỷ thí 5 đấu 5. Nhân vật 3D cổ trang, xoay góc nhìn thoải mái, khinh công bay qua mái nhà, đáp trúng quái là tập kích. Bấm mục tiêu là tự đi làm nhiệm vụ, tự săn quái. Đổi phái, mặc đồ Vô Song +16, lên cấp 100 đều miễn phí ngay từ đầu. Online: rủ bạn đi chung phụ bản hoặc tỷ thí.",
     anhThem: ["ky-hiep-tran.jpg"],
     cachLam: [
       "Đi theo mũi tên vàng tới Quản Gia Trầm, chọn đi từ đầu hoặc nhận luôn đồ xịn nhất.",
@@ -18,7 +18,7 @@ themMuc({
       "Đầu mỗi hiệp: chọn chiêu cho nhân vật rồi cho thú cưng, bấm vào địch để nhắm. Xong thì hai bên cùng ra đòn, ai nhanh đi trước.",
       "Nút Auto: tự tìm quái trong vùng và tự đánh. Kéo cần điều khiển là dừng.",
       "Nộ đầy 100% thì ra được tuyệt chiêu. Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim: khắc thì đau thêm 30%.",
-      "Nút Đội đổi phái, cộng tiềm năng, luyện chiêu, lên cấp. Nút Đồ mặc cả bộ hoặc chỉnh từng món. Bấm bản đồ nhỏ để dịch chuyển.",
+      "Nút Đội đổi phái, cộng tiềm năng, luyện chiêu, lên cấp. Nút Đồ mặc cả bộ, chỉnh từng món, khảm ngọc, ép chiêu, dạy chiêu cho thú cưng. Bấm bản đồ nhỏ để dịch chuyển.",
       "Chơi cùng bạn: tạo phòng, gửi link mời, vào Thử thách chọn phụ bản rồi bấm Rủ cả phòng.",
     ],
     link: {
@@ -31,12 +31,12 @@ themMuc({
     nhomGame: "chien-thuat",
     nhan: "Kéo thả bắn pháo · Online",
     anh: "phao-may.jpg",
-    moTa: "Kéo ngược từ nhân vật như kéo ná, canh gió rồi thả tay là bắn. 24 khẩu súng đồ ăn, mỗi khẩu một tuyệt chiêu, 12 món đồ dùng và 9 bạn đồng hành, tất cả miễn phí. Lốc xoáy, cột nắng, cột sét giữa trời làm đổi đường đạn. Đất bắn là thủng: đào hố cho đối thủ rơi khỏi bản đồ. Đấu máy từ 1 đấu 1 tới 4 đấu 4, 4 mức máy, 13 bản đồ, có cả trạm vũ trụ trọng lực nhẹ. Phiêu lưu 12 chặng, mỗi chặng một trùm. Online 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm. Sinh tồn thì gửi link thách bạn xem ai trụ lâu hơn.",
+    moTa: "Kéo ngược từ nhân vật như kéo ná, canh gió rồi thả tay là bắn. Mỗi người một thanh hành động: đòn nhẹ thì sớm tới lượt lại. 24 khẩu súng đồ ăn, chọn 3 trong 10 kỹ năng (băng, trói, câm lặng, làm mù…), 3 trong 9 đạo cụ và 9 con thú có kỹ năng riêng, tất cả miễn phí. Lốc xoáy, cột nắng, cột sét giữa trời làm đổi đường đạn. Đất bắn là thủng: đào hố cho đối thủ rơi khỏi bản đồ. Đấu máy từ 1 đấu 1 tới 4 đấu 4, 4 mức máy, 13 bản đồ, có cả trạm vũ trụ trọng lực nhẹ. Phiêu lưu 12 chặng, ba độ khó, mỗi chặng một trùm. Online 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm. Sinh tồn thì gửi link thách bạn xem ai trụ lâu hơn.",
     anhThem: ["phao-may-trum.jpg"],
     cachLam: [
       "Đặt ngón tay (hoặc chuột) lên nhân vật, kéo ngược hướng muốn bắn rồi thả. Kéo càng dài đạn bay càng xa, kéo về chỗ cũ là huỷ.",
       "Xem mũi tên gió ở giữa màn hình: số càng lớn thì đạn bị đẩy càng xa.",
-      "Mỗi lượt có 240 năng lượng để dùng đồ: bắn đôi, bắn ba, tăng sức, khiên, hồi máu, bay. Dùng nhiều đồ thì lâu tới lượt sau.",
+      "Mỗi lượt làm một việc: bắn, dùng đạo cụ, bay hoặc bỏ lượt. Số nhỏ trên nút là điểm hành động phải tốn, tốn càng nhiều thì càng lâu tới lượt sau.",
       "Nộ đầy 100% thì bật POW rồi bắn để tung tuyệt chiêu của khẩu súng.",
       "Chơi cùng bạn: tạo phòng, gửi link mời, chọn đấu đội hoặc cùng đánh trùm.",
     ],

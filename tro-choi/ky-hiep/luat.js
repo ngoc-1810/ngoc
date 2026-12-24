@@ -7,8 +7,11 @@
   const sucDo = (d) => Object.keys(O).reduce((t, o) => t + diemMon(d[o]), 0) / 18;
 
   // ---------- Đọc dữ liệu lạ (bản lưu, bạn trong phòng) ----------
-  function chuanDo(d) {
-    const ra = {}; for (const o in O) { const m = d?.[o], kho = o === "pet" ? D.PET : o === "thu" ? D.THU : BO, dau = Object.keys(kho)[0]; ra[o] = { b: co(kho, m?.b) ? m.b : dau, p: nguyen(m?.p, 0, 5), c: nguyen(m?.c, 0, D.CUONG) }; } return ra;
+  const epDuoc = (k) => typeof k === "string" && (co(D.BI_DONG, k) || (co(CHIEU, k) && !!CHIEU[k].p));
+  function chuanDo(d) { // n: hai viên ngọc, k: chiêu ép; thú cưng thì ch: chiêu đã học, tc: tư chất
+    const ra = {}; for (const o in O) { const m = d?.[o], kho = o === "pet" ? D.PET : o === "thu" ? D.THU : BO, dau = Object.keys(kho)[0]; ra[o] = { b: co(kho, m?.b) ? m.b : dau, p: nguyen(m?.p, 0, 5), c: nguyen(m?.c, 0, D.CUONG) };
+      if (o === "pet") { const ch = [...new Set(Array.isArray(m?.ch) ? m.ch : [])].filter((k) => D.HOC_THU.includes(k)).slice(0, 3); ra[o].ch = ch.length ? ch : [...D.CHIEU_THU[D.PET[ra[o].b][3]]]; ra[o].tc = co(D.TU_CHAT, m?.tc) ? m.tc : "deu"; }
+      else if (o !== "thu") { ra[o].n = [0, 1].map((i) => (typeof m?.n?.[i] === "string" && co(D.NGOC, m.n[i]) ? m.n[i] : null)); if (D.O_EP.includes(o)) ra[o].k = epDuoc(m?.k) ? m.k : null; } } return ra;
   }
   function chuanNguoi(n) {
     const p = co(PHAI, n?.p) ? n.p : "kiem", ch = [...new Set((Array.isArray(n?.ch) ? n.ch : []).filter((k) => co(CHIEU, k) && CHIEU[k].p && !k.endsWith("X")))].slice(0, 5);
@@ -26,15 +29,16 @@
 
   // ---------- Chỉ số ----------
   function congDo(d, them = [], tp = "tudo") { // cộng 18 món, thưởng bộ, phước lành và trận pháp
-    const t = { mau: 0, cong: 0, thu: 0, nhanh: 0, nl: 0, chi: 0, ne: 0, hut: 0, phan: 0, chiHe: 0, hoisinh: 0, khang: 0, xuyen: 0, hoiHe: 0, hoiLuot: 0, noHe: 0, set: 0 }, dem = {}, gop = (x, k = 1) => { for (const i in x) t[i] += x[i] * k; };
-    if (d) { for (const o in O) gop(O[o][1], diemMon(d[o])); for (const o of O_BO) dem[d[o].b] = (dem[d[o].b] || 0) + 1; for (const b in dem) { if (dem[b] >= 6) gop(BO[b].b1[1]); if (dem[b] >= 12) gop(BO[b].b2[1]); } }
-    for (const x of them) gop(x); t.dem = dem; t.tp = D.TRAN[tp]; return t;
+    const t = { mau: 0, cong: 0, thu: 0, nhanh: 0, nl: 0, chi: 0, ne: 0, hut: 0, phan: 0, chiHe: 0, hoisinh: 0, khang: 0, xuyen: 0, hoiHe: 0, hoiLuot: 0, noHe: 0, set: 0 }, dem = {}, ep = {}, gop = (x, k = 1) => { for (const i in x) t[i] += x[i] * k; };
+    if (d) { for (const o in O) gop(O[o][1], diemMon(d[o])); for (const o of O_BO) dem[d[o].b] = (dem[d[o].b] || 0) + 1; for (const b in dem) { if (dem[b] >= 6) gop(BO[b].b1[1]); if (dem[b] >= 12) gop(BO[b].b2[1]); }
+      for (const o of O_BO) for (const n of d[o].n || []) if (n) gop(D.NGOC[n][3]); for (const o of D.O_EP) if (d[o].k) ep[d[o].k] = (ep[d[o].k] || 0) + Math.floor(D.EP * diemMon(d[o]) + 1e-9); }
+    for (const x of them) gop(x); t.dem = dem; t.ep = ep; t.pet = d?.pet; t.tp = D.TRAN[tp]; return t;
   }
   // Đánh theo hiệp thì ai cũng ra đòn liền một lượt, nên máu phải dày để trận kéo dài vài hiệp. Đã đo bằng test, sửa thì đo lại.
   const DAY = 2, QM = 1.4, QC = 2.4;
   const PHU = ["hut", "phan", "chiHe", "hoisinh", "khang", "xuyen", "hoiHe", "hoiLuot", "noHe", "set"];
   function taoNguoi(n, c, t, them = {}) {
-    const tn = tnCua(n, c), kn = knCua(n, c), r = { mau: 1, cong: 1, thu: 1, nhanh: 1, nl: 1 }, gop = (x, k) => { for (const i in x) if (i in r) r[i] += x[i] * k; else t[i] += x[i] * k; }; t = { ...t };
+    const tn = tnCua(n, c), kn = { ...knCua(n, c) }, r = { mau: 1, cong: 1, thu: 1, nhanh: 1, nl: 1 }, gop = (x, k) => { for (const i in x) if (i in r) r[i] += x[i] * k; else t[i] += x[i] * k; }; t = { ...t }; for (const k in t.ep) if (t.ep[k]) kn[k] = (kn[k] || 0) + t.ep[k];
     TN.forEach((k, i) => { if (k !== (D.PHEP.includes(n.p) ? "suc" : "tri")) gop(TIEM[k][2], tn[i]); }); for (const k in kn) if (co(BI_DONG, k)) gop(BI_DONG[k][3], kn[k]);
     const P = PHAI[n.p], [mau, cong, thu, nhanh, chi, ne] = P.cs, f = LEN(c), u = { ten: n.ten, p: n.p, nv: n.nv, hanh: P.hanh, hang: P.hang, c, ch: [...n.ch], x: P.x, max: Math.round(DAY * mau * f * (1 + t.mau) * r.mau), cong: cong * f * (1 + t.cong) * r.cong, thu: thu * f * (1 + t.thu) * r.thu, nhanh: nhanh * (1 + t.nhanh) * r.nhanh, chi: chi + t.chi, ne: Math.min(45, ne + t.ne), nlMax: Math.round(100 * (1 + t.nl) * r.nl), hoiNl: 17 * (1 + t.nl * 0.6) * r.nl, no: 30, cap: Object.fromEntries([...n.ch, P.x, ...tdCua(n)].filter((k) => k && kn[k]).map((k) => [k, kn[k]])), td: tdCua(n), ...them };
     for (const k of PHU) if (t[k]) u[k] = t[k];
@@ -42,7 +46,7 @@
   }
   // Thú cưng ra trận: ăn theo đồ của chủ, đứng trước mặt chủ. them() cho đứng ngay sau chủ trong danh sách.
   const HANH_THU = { lua: "hoa", rong: "hoa", sang: "kim", dien: "kim", nuoc: "thuy", bang: "thuy", ma: "thuy", co: "moc", doc: "moc", dat: "tho", dau: "tho" };
-  function taoThu(k, c, t, them = {}) { const [ten, , , viec, h] = D.PET[k], f = LEN(c), nang = viec === "danh" ? [420, 92, 50] : [520, 74, 62]; return { ten, tc: k, hanh: HANH_THU[h], hang: 0, c, ch: ["hochu", ...D.CHIEU_THU[viec]], max: Math.round(DAY * nang[0] * f * (1 + t.mau)), cong: nang[1] * f * (1 + t.cong), thu: nang[2] * f * (1 + t.thu), nhanh: 104 * (1 + t.nhanh), chi: 8 + t.chi, ne: Math.min(45, 5 + t.ne), nlMax: 100, hoiNl: 100, no: 0, ...them }; }
+  function taoThu(k, c, t, them = {}) { const [ten, , , viec, h] = D.PET[k], f = LEN(c), nang = viec === "danh" ? [420, 92, 50] : [520, 74, 62], [, , m, cg, th, nh, ci] = D.TU_CHAT[t.pet?.tc || "deu"]; return { ten, tc: k, hanh: HANH_THU[h], hang: 0, c, ch: ["hochu", ...(t.pet?.ch || D.CHIEU_THU[viec])], max: Math.round(DAY * nang[0] * f * (1 + t.mau) * m), cong: nang[1] * f * (1 + t.cong) * cg, thu: nang[2] * f * (1 + t.thu) * th, nhanh: 104 * (1 + t.nhanh) * nh, chi: 8 + ci + t.chi, ne: Math.min(45, 5 + t.ne), nlMax: 100, hoiNl: 100, no: 0, ...them }; }
   function taoQuai(q, c, g, manh = 1, dau = 1) { // g: sức trang bị 0..1 tương đương người chơi
     const o = D.QUAI[q], f = LEN(c); return { ten: o.ten, q, hanh: o.hanh, hang: o.mau > 5 ? 0 : o.ch.some((k) => /phap|nhotdoc|tru|laser|hoiQuai/.test(k)) ? 1 : 0, c, ch: [...o.ch], trum: o.mau > 5 ? 1 : 0, max: Math.round(QM * 520 * f * (1 + 2.9 * g) * o.mau * manh), cong: QC * 108 * f * (1 + 3 * g) * o.cong * dau, thu: 62 * f * (1 + 2.9 * g) * o.thu, nhanh: o.nhanh * (1 + 0.3 * g), chi: 6 + 14 * g, ne: 3 + 5 * g, nlMax: 100, hoiNl: 100, no: 0 };
   }
@@ -182,6 +186,6 @@
   const xpTran = (s) => Math.round(s.u.filter((u) => u.phe === 1 && u.hp <= 0).reduce((t, u) => t + (u.trum ? 16 : 3) * (6 + u.c * 1.3), 0));
   function themXp(o, xp) { const cu = o.c; o.xp = Math.max(canXp(o.c), nguyen(o.xp, 0, 1e9)) + xp; while (o.c < 100 && o.xp >= canXp(o.c + 1)) o.c++; if (o.c >= 100) o.xp = canXp(100); return o.c - cu; }
 
-  const PM = { LEN, canXp, diemMon, sucDo, chuanDo, chuanNguoi, congDo, taoNguoi, taoThu, taoQuai, vanMoi, song, nguoiDi, dungDuoc, nham, khac, giaTri, ra, hiep, CAP_KN, diemTn, diemKn, tnCua, knCua, tdCua, tuDong, tong, mayNghi, gCap, doPhuBan, trumNgay, diemTrum, HAN_NGAY, doThap, doHam, ngau, xpTran, themXp };
+  const PM = { epDuoc, O_BO, LEN, canXp, diemMon, sucDo, chuanDo, chuanNguoi, congDo, taoNguoi, taoThu, taoQuai, vanMoi, song, nguoiDi, dungDuoc, nham, khac, giaTri, ra, hiep, CAP_KN, diemTn, diemKn, tnCua, knCua, tdCua, tuDong, tong, mayNghi, gCap, doPhuBan, trumNgay, diemTrum, HAN_NGAY, doThap, doHam, ngau, xpTran, themXp };
   goc.KH = PM; if (typeof module !== "undefined") module.exports = PM;
 })(typeof window === "undefined" ? globalThis : window);
