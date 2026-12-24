@@ -141,6 +141,28 @@
   const HOC_THU = ["thuVo", "thuCao", "thuDoc", "thuHat", "thuHu", "thuDung", "thuHoi", "thuChe", "thuCo", "thuRu", "thuGoi"], TU_CHAT = {
     deu: ["Đều Đặn", "Không thêm, không bớt", 1, 1, 1, 1, 0], hung: ["Hung Hăng", "Công +20%, máu −12%", 0.88, 1.2, 1, 1, 0], lilom: ["Lì Lợm", "Máu +20%, thủ +15%, công −15%", 1.2, 0.85, 1.15, 1, 0], lanh: ["Lanh Lẹ", "Nhanh +15%, thủ −15%", 1, 1, 0.85, 1.15, 0], tinh: ["Tinh Ranh", "Chí mạng +15%, máu −8%", 0.92, 1, 1, 1, 15],
   };
+  // ---------- Bang hội ----------
+  // Tâm pháp: chọn ba, cả đội được cộng khi đánh quái, phụ bản, công thành; tỷ thí và săn trùm ngày thì không tính.
+  const TAM_PHAP = {
+    khi: ["Khí Huyết Trường Lưu", "Máu +8%", "hoiMau", { mau: 0.3 }], luc: ["Đồng Lòng Phá Trận", "Công +8%", "no", { cong: 0.3 }], thanh2: ["Tường Người Chắn Gió", "Thủ +14%", "khien", { thu: 0.5 }], buoc: ["Bước Theo Trống", "Nhanh +4%", "tocBien", { nhanh: 0.05 }], mat: ["Trăm Mắt Cùng Nhìn", "Chí mạng +6%", "mat", { chi: 6 }],
+    hut: ["Lấy Chiến Nuôi Chiến", "Hút máu 4%", "huViet", { hut: 0.04 }], lua2: ["Lửa Trại Đêm Dài", "Mỗi hiệp hồi 1,5% máu", "hoiDoi", { hoiLuot: 0.015 }], hung: ["Hò Reo Dậy Đất", "Nộ nhanh thêm 25%", "thet", { noHe: 0.25 }], ghe: ["Tìm Khe Đá Nứt", "Bỏ qua 8% thủ", "giap", { xuyen: 0.08 }], ben: ["Tâm Bền Như Sắt", "Kháng 25% trạng thái xấu", "amduong", { khang: 25 }],
+  };
+  // Mười thành, mỗi vùng một thành: [bang đang giữ, chủ tướng, năm phái (người đầu là chủ tướng), hai bộ đồ, trận pháp, luật thành, phần cộng cho cả hai bên, sức]
+  const THANH = {
+    nguyen: ["Trại Lạc Nhạn", "Đỗ Hoành", ["cuong", "kiem", "cung", "y", "tang"], ["huyetlong", "thanhphong"], "tudo", "Đồng trống gió lộng: hai bên nhanh +10%.", { nhanh: 0.12 }, 0.7],
+    truc: ["Trúc Ảnh Môn", "Vi Lam", ["thich", "dao", "cung", "y", "thich"], ["thanhphong", "amanh"], "batquai", "Bóng trúc chập chờn: hai bên né +10%.", { ne: 10 }, 0.76],
+    dao: ["Hoa Đăng Hội", "Hạnh Nương", ["y", "phap", "dao", "hiep", "kiem"], ["thanhquang", "bangtam"], "thietbich", "Đèn hoa đăng: mỗi hiệp hai bên hồi 4% máu.", { hoiLuot: 0.04 }, 0.88],
+    sa: ["Sa Hành Đoàn", "Mạc Kha", ["cung", "cuong", "giao", "phap", "y"], ["kimo", "huyetlong"], "hacduc", "Nắng gắt lộ sơ hở: hai bên chí mạng +15%.", { chi: 15 }, 0.84],
+    nui: ["Thiết Lò Bang", "Tạ Cương", ["hiep", "tang", "giao", "y", "cung"], ["huyenvu", "kimo"], "thietbich", "Ai cũng mặc giáp sắt: hai bên thủ +25%.", { thu: 0.95 }, 0.95],
+    tuyet: ["Bạch Sương Cốc", "Tuyết Kỳ", ["phap", "phap", "hiep", "y", "dao"], ["bangtam", "phuonghoang"], "nonuong", "Tuyết làm tỉnh người: hai bên kháng 40% trạng thái xấu.", { khang: 40 }, 1],
+    ma: ["Dạ Hành Giáo", "Ô Dạ", ["thich", "cuong", "dao", "phap", "tang"], ["amanh", "loithan"], "huyetchien", "Đất hút máu: hai bên hút máu 12%.", { hut: 0.12 }, 0.96],
+    lua: ["Xích Viêm Đường", "Liệt Sơn", ["cuong", "phap", "giao", "kiem", "y"], ["huyetlong", "phuonghoang"], "muinhon", "Hơi nóng bốc lên đầu: hai bên công +20%.", { cong: 0.78 }, 1],
+    long: ["Triều Âm Phái", "Hải Vân", ["dao", "y", "hiep", "cung", "giao"], ["thanhquang", "huyenvu"], "phongvan", "Triều lên dồi dào sinh khí: hai bên máu +20%.", { mau: 0.74 }, 1.04],
+    thien: ["Quan Tinh Các", "Tinh Hà", ["kiem", "thich", "phap", "tang", "y"], ["loithan", "kimo"], "nonuong", "Sao sáng dồn khí: hai bên nộ nhanh thêm 60%.", { noHe: 0.6 }, 1.08],
+  };
+  // Việc bang mỗi ngày bốc ba việc trong số này: [lời tả, số lần]
+  const VIEC_BANG = { quai: ["Hạ nhóm quái ngoài đồng", 5], trum: ["Hạ trùm vùng", 2], pb: ["Qua phụ bản", 2], thap: ["Lên tầng Tháp Thông Thiên", 3], ham: ["Qua tầng Hầm Mộ", 3], ty: ["Thắng tỷ thí", 2], ngay: ["Đánh Săn trùm ngày", 1], thanh: ["Thắng trận công thành hoặc giữ thành", 1] };
+  const CO_BANG = { mau: ["#d8342c", "#e58a1f", "#c9a514", "#2f9a52", "#1f8fb5", "#3b5bd6", "#8a43c9", "#3a3440"], hinh: ["kiem", "khien", "lua", "set", "amduong", "gio", "thet", "boss"], hieu: [[0, "Bang mới lập"], [100, "Bang có tiếng"], [300, "Đại bang"], [800, "Bang trấn một phương"], [2000, "Minh chủ Bắc Nam"]] };
   const TEN_BAN = ["Tiểu Vân", "Hắc Phong", "Arthur", "Luna", "A Tú", "Robin", "Bạch Hổ", "Elsa", "Thiết Đầu", "Merlin"], NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((k) => `mini_${g}_${k}`));
   // Trận pháp: [tên, lời tả, biểu tượng, cộng cho hàng trước, cộng cho hàng sau]. mau, cong, thu, nhanh nhân thẳng vào chỉ số cuối; còn lại cộng thêm.
   const cung = (x) => [x, x], TRAN = {
@@ -154,6 +176,6 @@
     nonuong: ["Nộ Dương", "Cả đội tăng nộ nhanh thêm 40%, máu −8%.", "lua", ...cung({ noHe: 0.4, mau: -0.08 })],
     truongsinh: ["Trường Sinh", "Mỗi lượt hồi 4% máu, công −5%.", "hoiDoi", ...cung({ hoiLuot: 0.04, cong: -0.05 })],
   };
-  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV, TIEM, PHEP, BI_DONG, CHIEU_THU, HOC_THU, TU_CHAT, NGOC, O_EP, EP };
+  const ra = { HANH, KHAC, TT, CHIEU, PHAI, O, PHAM, CUONG, BO, PET, THU, QUAI, PHUBAN, PHUOC, TRAN, TEN_BAN, NV, TIEM, PHEP, BI_DONG, CHIEU_THU, HOC_THU, TU_CHAT, NGOC, O_EP, EP, TAM_PHAP, THANH, VIEC_BANG, CO_BANG };
   goc.KHD = ra; if (typeof module !== "undefined") module.exports = ra;
 })(typeof window === "undefined" ? globalThis : window);

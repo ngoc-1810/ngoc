@@ -186,6 +186,19 @@
   const xpTran = (s) => Math.round(s.u.filter((u) => u.phe === 1 && u.hp <= 0).reduce((t, u) => t + (u.trum ? 16 : 3) * (6 + u.c * 1.3), 0));
   function themXp(o, xp) { const cu = o.c; o.xp = Math.max(canXp(o.c), nguyen(o.xp, 0, 1e9)) + xp; while (o.c < 100 && o.xp >= canXp(o.c + 1)) o.c++; if (o.c >= 100) o.xp = canXp(100); return o.c - cu; }
 
-  const PM = { epDuoc, O_BO, LEN, canXp, diemMon, sucDo, chuanDo, chuanNguoi, congDo, taoNguoi, taoThu, taoQuai, vanMoi, song, nguoiDi, dungDuoc, nham, khac, giaTri, ra, hiep, CAP_KN, diemTn, diemKn, tnCua, knCua, tdCua, tuDong, tong, mayNghi, gCap, doPhuBan, trumNgay, diemTrum, HAN_NGAY, doThap, doHam, ngau, xpTran, themXp };
+  // ---------- Bang hội ----------
+  // cong: cống hiến, giu: các thành đang giữ, ngay: ngày d đã làm được gì (v) và đã giữ thành chưa (giu).
+  function chuanBang(b) {
+    const ds = (a, kho, n) => [...new Set(Array.isArray(a) ? a : [])].filter((k) => typeof k === "string" && co(kho, k)).slice(0, n), v = b?.ngay?.v, tp = ds(b?.tp, D.TAM_PHAP, 3);
+    return { ten: String((typeof b?.ten === "string" && b.ten.trim()) || "Bang Bắc Nam").slice(0, 18), mau: nguyen(b?.mau, 0, D.CO_BANG.mau.length - 1), hinh: nguyen(b?.hinh, 0, D.CO_BANG.hinh.length - 1), cong: nguyen(b?.cong, 0, 1e7), tp: Array.isArray(b?.tp) ? tp : ["khi", "luc", "thanh2"], giu: ds(b?.giu, D.THANH, 10), ngay: { d: nguyen(b?.ngay?.d, 0, 1e6), v: Object.fromEntries(Object.keys(D.VIEC_BANG).map((k) => [k, nguyen(v?.[k], 0, 99)])), giu: !!b?.ngay?.giu } };
+  }
+  const boc = (ds, rn) => ds.splice(Math.floor(rn() * ds.length), 1)[0], viecBang = (ngay) => { const rn = ngau(ngay * 31 + 7), ds = Object.keys(D.VIEC_BANG); return [0, 1, 2].map(() => boc(ds, rn)); };
+  const vayThanh = (ngay, giu) => (giu.length ? boc(Object.keys(D.THANH).filter((k) => giu.includes(k)), ngau(ngay * 17 + 3)) : null); // thành bị vây hôm nay
+  function doThanh(ma, dong = 5, vay = false) { // đội giữ thành: cấp 100, đồ Vô Song +16. Trả về đội và đồ đang mặc
+    const [, chu, phai, bo, tp, , luat, suc] = D.THANH[ma], mac = chuanDo(Object.fromEntries(Object.keys(O).map((o, i) => [o, { b: o === "pet" ? "doi" : bo[i % 3 ? 0 : 1], p: 5, c: D.CUONG }]))), t = congDo(mac, [luat], tp), k = suc * (vay ? 1.08 : 1), m = k * (0.35 + dong * 0.13), c = k * (0.6 + dong * 0.08);
+    const ds = phai.flatMap((p, i) => { const n = taoNguoi(chuanNguoi({ p, ten: i ? "" : chu, nv: D.NV[(ma.length * 5 + ma.charCodeAt(0) + i * 7) % 12] }), 100, t, i ? {} : { coThu: 1 }); return i ? [n] : [n, taoThu("doi", 100, t)]; }); for (const u of ds) { u.max = Math.round(u.max * m); u.cong *= c; } return { ds, mac };
+  }
+
+  const PM = { chuanBang, viecBang, vayThanh, doThanh, epDuoc, O_BO, LEN, canXp, diemMon, sucDo, chuanDo, chuanNguoi, congDo, taoNguoi, taoThu, taoQuai, vanMoi, song, nguoiDi, dungDuoc, nham, khac, giaTri, ra, hiep, CAP_KN, diemTn, diemKn, tnCua, knCua, tdCua, tuDong, tong, mayNghi, gCap, doPhuBan, trumNgay, diemTrum, HAN_NGAY, doThap, doHam, ngau, xpTran, themXp };
   goc.KH = PM; if (typeof module !== "undefined") module.exports = PM;
 })(typeof window === "undefined" ? globalThis : window);

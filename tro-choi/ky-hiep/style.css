@@ -70,3 +70,13 @@
   .k-chieu { height: 50px; border-radius: 12px; } .k-chieu svg { width: 21px; height: 21px; } .k-chieu span { font-size: .58rem; } .k-dau { margin-bottom: 4px; padding: 2px 10px 2px 3px; } #k-ai img { width: 28px; height: 28px; } #k-ai small { display: none; } #k-mo { font-size: .68rem; line-height: 1.25; } #k-chu { font-size: 1.05rem; top: calc(max(6px, env(safe-area-inset-top)) + 42px); } .k-goc button { height: 34px; } .k-nguoi b { font-size: .6rem; margin-top: -27px; } .k-nguoi .vach { height: 7px; width: 56px; }
 }
 @media (prefers-reduced-motion: reduce) { .k-chieu.tuyet:not(:disabled), .k-nguoi.goi-y::after { animation: none; } }
+
+/* bang hội */
+.co-bang { position: relative; display: inline-grid; place-items: center; flex: none; width: 40px; height: 48px; padding-bottom: 6px; background: linear-gradient(160deg, color-mix(in srgb, var(--c), #fff 22%), var(--c) 55%, color-mix(in srgb, var(--c), #000 28%)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); color: #fff; } .co-bang svg { width: 26px; height: 26px; color: #fff; } .co-bang.to { width: 74px; height: 88px; padding-bottom: 12px; } .co-bang.to svg { width: 46px; height: 46px; color: #fff; }
+#the-toi .co-bang { position: absolute; left: 34px; bottom: 0; width: 18px; height: 22px; padding-bottom: 3px; } #the-toi .co-bang svg { width: 12px; height: 12px; }
+.ban-do .o .co-bang { position: absolute; right: 6px; top: 0; width: 24px; height: 30px; padding-bottom: 4px; } .ban-do .o .co-bang svg { width: 16px; height: 16px; }
+.thanh-ds small { display: block; } .thanh-ds > div { grid-template-columns: 44px 1fr; } .thanh-ds > div > button { grid-column: 1 / -1; justify-self: stretch; min-height: 42px; } .thanh-ds > .vay { border-color: #e0342c; background: #ffe6de; } .diem > .xong { background: #e6f7dc; border-color: #7cbf5a; }
+.ten-bang { display: grid; gap: 4px; font-weight: 700; } .ten-bang input { min-height: 46px; padding: 0 12px; border: 2px solid rgb(0 0 0 / .14); border-radius: 12px; font: inherit; } .mau-co button, .hinh-co button { display: grid; place-items: center; min-width: 50px; min-height: 56px; padding: 3px; border: 3px solid transparent; border-radius: 14px; background: rgb(0 0 0 / .06); } .mau-co button { min-height: 46px; background: var(--c); } .mau-co [aria-pressed="true"], .hinh-co [aria-pressed="true"] { border-color: var(--nut2); box-shadow: 0 0 0 2px #fff inset; }
+/* thực đơn bảy nút: màn thấp thì khít lại */
+@media (orientation: portrait) and (max-height: 700px) { .thuc-don { gap: 11px; } .thuc-don button { width: 40px; height: 40px; margin-left: auto; } }
+@media (orientation: landscape) and (max-width: 720px) { .thuc-don { gap: 2px; } .thuc-don button { width: 36px; } .thuc-don button::after { font-size: .52rem; } }
