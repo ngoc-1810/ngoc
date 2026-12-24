@@ -19,6 +19,7 @@ let nhip = 0;
 function chay() {
   VM.sangNgay(v, NhapVai.homNay());
   VM.donMoi(v, gio());
+  if (VM.mua(v, gio())) doi();
   if (!(nhip++ % 60)) datTroi();
   if (!document.hidden) veHet();
   $("qua-bay").hidden = !!xem || gio() < v.bayT;

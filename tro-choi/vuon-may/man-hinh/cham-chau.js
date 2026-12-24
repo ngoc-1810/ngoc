@@ -40,6 +40,11 @@ function chamO(e, lan = true) {
     Nhac.phat("tien");
     bay(e, "+" + r.n, V.mon(r.k));
     if (r.vang) bay(e, "+" + r.vang, V.vang, "vang-ra");
+    if (r.lai) {
+      Nhac.phat("tang");
+      bay(e, "", V.mon(r.lai), "hoa-lai");
+      bao(v.st[r.lai] === 1 ? `Hoa lai mới: ${VM.ten(r.lai)}!` : `Được ${VM.ten(r.lai)}`, "vui");
+    }
   } else if (r.viec === "tuoi") {
     Nhac.phat("nuoc");
     bay(e, "", V.tuoi());

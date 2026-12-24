@@ -148,6 +148,79 @@ body {
 .troi-4 #troi .sao {
   display: block;
 }
+/* Thời tiết: vẽ sẵn một tấm rộng hơn màn rồi chỉ dời đi, đỡ phải vẽ lại từng khung hình */
+#troi .tt {
+  display: none;
+  inset: -240px;
+  will-change: transform;
+}
+.tt-mua #troi .tt {
+  display: block;
+  background:
+    radial-gradient(1.5px 13px at 20px 30px, #fff, transparent) 0 0 / 60px 120px,
+    radial-gradient(1.5px 11px at 48px 90px, #dff0ff, transparent) 0 0 / 60px 120px,
+    rgb(70 100 140 / 0.35);
+  animation: mua 0.6s linear infinite;
+}
+@keyframes mua {
+  to {
+    transform: translate(-10px, 120px);
+  }
+}
+.tt-gio #troi .tt {
+  display: block;
+  background:
+    radial-gradient(5px 3px at 40px 50px, #fff3a0 90%, transparent) 0 0 / 240px 200px,
+    radial-gradient(6px 4px at 150px 130px, #ffb6d0 90%, transparent) 0 0 / 240px 200px,
+    radial-gradient(3px 3px at 210px 20px, #fff 90%, transparent) 0 0 / 240px 200px;
+  animation: gio 5s linear infinite;
+}
+@keyframes gio {
+  to {
+    transform: translate(240px, 0);
+  }
+}
+.tt-suong #troi .tt {
+  display: block;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.15) 30%, rgb(255 255 255 / 0.75) 70%);
+}
+.tt-cau #troi .cau-vong {
+  display: block;
+  opacity: 0.85;
+}
+.o-chau > em {
+  position: absolute;
+  right: -11px;
+  bottom: 12px;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.75);
+  color: #c79ab0;
+  font: 700 15px/22px var(--tieu);
+  pointer-events: none;
+}
+.o-chau > em.san {
+  background: #fff3a0;
+  color: #e0407a;
+  box-shadow: 0 0 8px 3px #ffe95a;
+}
+.tim {
+  color: #e0407a;
+}
+.dong:has(q) {
+  flex-wrap: wrap;
+}
+.dong q {
+  flex: 0 0 100%;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.dong svg.chua {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
 #cuon {
   position: fixed;
   inset: 0;
@@ -665,6 +738,23 @@ body {
   height: 1.4em;
   vertical-align: -0.35em;
 }
+#troi-nay {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px 0 6px;
+  border: 2px solid var(--vien);
+  border-radius: 22px;
+  background: var(--kinh);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+#troi-nay svg {
+  width: 28px;
+  height: 28px;
+}
 #menu {
   display: flex;
   gap: 6px;
@@ -965,9 +1055,27 @@ body {
   color: #fff;
 }
 @media (max-width: 560px) {
+  #troi-nay {
+    position: absolute;
+    top: 100%;
+    left: 8px;
+    padding: 0 6px;
+  }
+  #troi-nay span {
+    display: none;
+  }
+  #nv-bao {
+    top: calc(var(--hud) + 6px);
+  }
+  :root {
+    --hud: calc(max(6px, env(safe-area-inset-top)) + 100px);
+  }
   #vang {
-    padding: 0 9px 0 4px;
-    font-size: 0.84rem;
+    position: absolute;
+    top: 100%;
+    left: 60px;
+    height: 44px;
+    border-radius: 22px;
   }
   #toi {
     padding-right: 4px;
@@ -1034,6 +1142,7 @@ body {
   .tang,
   .than-cay,
   #troi .m,
+  #troi .tt,
   .khoi,
   #khi {
     animation: none !important;
@@ -1041,7 +1150,7 @@ body {
 }
 
 /* Mức đồ hoạ (../muc-hinh.js): Thấp thì cảnh nền đứng yên cho mát máy, Cao thì cây và đồ có bóng đổ. */
-[data-hinh="thap"] :is(#troi .m, .tang, .do-bay *, .o-chau:not(.chin) .than-cay, .khoi, .nguoi-vuon svg, #khi) {
+[data-hinh="thap"] :is(#troi .m, #troi .tt, .tang, .do-bay *, .o-chau:not(.chin) .than-cay, .khoi, .nguoi-vuon svg, #khi) {
   animation: none !important;
 }
 [data-hinh="cao"] :is(.than-cay, .nguoi-vuon svg, .do-hang svg) {

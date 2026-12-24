@@ -67,6 +67,7 @@
     lam: ["Làm món ở xưởng", 8],
     don: ["Giao đơn", 6],
     giup: ["Giúp vườn bạn", 3],
+    lai: ["Thu hoa lai", 3],
   };
   const DANH = [
       "Người gieo hạt",

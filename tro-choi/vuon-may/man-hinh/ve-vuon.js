@@ -1,14 +1,16 @@
 // Khu Vườn: vẽ vườn: chỉ dựng lại chỗ nào đổi.
 
-const khoaO = (o, t) => [o.c, o.k, VM.giaiDoan(o, t), VM.coBo(o, t) ? o.b : -1, o.w].join();
-function veO(e, o, t) {
-  const k = khoaO(o, t),
-    g = VM.giaiDoan(o, t);
+const khoaO = (o, t, l) => [o.c, o.k, VM.giaiDoan(o, t), VM.coBo(o, t) ? o.b : -1, o.w, l].join();
+// ke: chậu bên phải. Hai cây hợp nhau thì hiện đốm phấn ở giữa, sáng lên khi cả hai đã có nụ.
+function veO(e, o, t, ke) {
+  const g = VM.giaiDoan(o, t),
+    l = VM.hop(o, ke) ? (g >= 3 && VM.giaiDoan(ke, t) >= 3 ? 2 : 1) : 0,
+    k = khoaO(o, t, l);
   if (e.dataset.k !== k) {
     e.dataset.k = k;
     const bo = VM.coBo(o, t);
     e.className = "o-chau" + (g === 4 ? " chin" : "");
-    e.innerHTML = `<svg viewBox="-28 -76 56 102">${o.k ? `<g transform="translate(0 -6)"><g class="than-cay">${V.cay(o.k, g)}</g></g>` : ""}${V.chau(o.c)}${bo ? `<g transform="translate(12 -50)"><g class="bo">${V.bo(o.b)}</g></g>` : ""}</svg>${o.k && g < 4 ? `<i></i>${o.w || bo ? "" : "<u></u>"}` : ""}`;
+    e.innerHTML = `<svg viewBox="-28 -76 56 102">${o.k ? `<g transform="translate(0 -6)"><g class="than-cay">${V.cay(o.k, g)}</g></g>` : ""}${V.chau(o.c)}${bo ? `<g transform="translate(12 -50)"><g class="bo">${V.bo(o.b)}</g></g>` : ""}</svg>${o.k && g < 4 ? `<i></i>${o.w || bo ? "" : "<u></u>"}` : ""}${l ? `<em class="${l > 1 ? "san" : ""}">✿</em>` : ""}`;
     e.setAttribute(
       "aria-label",
       o.k ? `${D.CAY[o.k][0]}, ${g === 4 ? "đã chín" : bo ? "có " + D.BO[o.b][0] : o.w ? "đang lớn" : "cần tưới"}` : "Chậu trống",
@@ -65,7 +67,7 @@ function veVuon() {
   w.tang.forEach((g, i) => {
     const s = h.children[i],
       os = s.querySelectorAll(".o-chau");
-    g.o.forEach((o, j) => veO(os[j], o, t));
+    g.o.forEach((o, j) => veO(os[j], o, t, g.o[j + 1]));
     veMay(s.querySelector(".xuong"), g, t);
   });
   h.querySelector(".thu").classList.toggle("co", !xem && t >= v.thuT);
@@ -111,7 +113,23 @@ function veKhay() {
     )
     .join("");
 }
+let troiCu = "";
+function veTroi() {
+  const { k } = VM.troi(gio());
+  if (k === troiCu) return;
+  if (troiCu) bao(`${D.TROI[k][0]}: ${D.TROI[k][1].toLowerCase()}`, "vui");
+  document.body.classList.remove("tt-" + troiCu);
+  document.body.classList.add("tt-" + k);
+  $("troi-nay").innerHTML = `${V.troi(k)}<span>${D.TROI[k][0]}</span>`;
+  $("troi-nay").setAttribute("aria-label", `Thời tiết: ${D.TROI[k][0]}. ${D.TROI[k][1]}`);
+  troiCu = k;
+}
+$("troi-nay").onclick = () => {
+  const { k, het } = VM.troi(gio());
+  bao(`${D.TROI[k][0]}: ${D.TROI[k][1].toLowerCase()}. Còn ${lauChu(het - gio())}.`);
+};
 const veHet = () => {
+  veTroi();
   veVuon();
   veSan();
   veDau();
@@ -130,5 +148,9 @@ function mung(r) {
   if (r?.len) {
     Nhac.phat("len");
     bao(`Lên cấp ${r.len}: ${VM.danh(r.len)}!`, "vui");
+  }
+  if (r?.than) {
+    Nhac.phat("hoi");
+    bao(`${D.KHACH[r.ai]} thân với bạn mức ${r.than}, tặng ${VM.ten(r.hoa)} và kể một chuyện. Xem ở Nhà kho, mục Khách quen.`, "vui");
   }
 }

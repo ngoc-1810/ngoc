@@ -1,8 +1,9 @@
 // Khu Vườn Thiên Đường: luật. Hàm thuần: nhận vườn v và giờ t (giây), không đọc đồng hồ, không vẽ. Mỗi việc trả về null nếu không làm được.
 ((goc) => {
   const D = goc.VMD || require("./du-lieu/tat-ca.js"),
-    { CAY, CHAU, MAY, MON } = D,
+    { CAY, CHAU, MAY, MON, LAI } = D,
     co = Object.hasOwn,
+    laMon = (k) => co(CAY, k) || co(MON, k) || co(LAI, k),
     so = (v, a, b, m) => (Number.isFinite(v) && v >= a && v <= b ? v : m),
     nguyen = (v, a, b, m) => (Number.isInteger(v) ? so(v, a, b, m) : m);
   const THU = 480,
@@ -41,6 +42,8 @@
       st: {},
       thuT: 0, // giờ bạn nhỏ có quà tiếp
       bayT: t + 60, // giờ hộp quà bay ngang trời lần tới
+      than: D.KHACH.map(() => 0), // số đơn đã giao cho từng khách
+      hut: 0, // số lần có cơ hội mà chưa ra hoa lai
       moi: 1,
     };
     v.kho.hong = 4;
@@ -57,8 +60,10 @@
     v.thuT = so(x.thuT, 0, t + THU, 0);
     v.bayT = so(x.bayT, 0, t + BAY, t + 60);
     v.kho = {};
-    for (const k in x.kho || {}) if ((co(CAY, k) || co(MON, k)) && nguyen(x.kho[k], 1, 1e9, 0)) v.kho[k] = x.kho[k];
+    for (const k in x.kho || {}) if (laMon(k) && nguyen(x.kho[k], 1, 1e9, 0)) v.kho[k] = x.kho[k];
     v.bo = D.BO.map((_, i) => nguyen(x.bo?.[i], 0, 1e9, 0));
+    v.than = D.KHACH.map((_, i) => nguyen(x.than?.[i], 0, 1e9, 0));
+    v.hut = nguyen(x.hut, 0, 99, 0);
     if (Array.isArray(x.tang) && x.tang.length)
       v.tang = x.tang.slice(0, D.TANG).map((g, i) => {
         const m = tangMoi(i);
@@ -87,10 +92,10 @@
     for (const k in v.canh) v.canh[k] = nguyen(x.canh?.[k], 0, D.CANH[k].ds.length - 1, v.canh[k]);
     if (x.viec && Number.isInteger(x.viec.ngay)) {
       v.viec.ngay = x.viec.ngay;
-      v.viec.qua = nguyen(x.viec.qua, 0, 63, 0);
+      v.viec.qua = nguyen(x.viec.qua, 0, 2 ** Object.keys(D.VIEC).length - 1, 0);
       for (const k in D.VIEC) if (nguyen(x.viec.dem?.[k], 1, 1e6, 0)) v.viec.dem[k] = x.viec.dem[k];
     }
-    for (const k in x.st || {}) if ((co(CAY, k) || co(MON, k)) && nguyen(x.st[k], 1, 1e9, 0)) v.st[k] = x.st[k];
+    for (const k in x.st || {}) if (laMon(k) && nguyen(x.st[k], 1, 1e9, 0)) v.st[k] = x.st[k];
     const hopDon = (d) =>
       d &&
       Array.isArray(d.c) &&
@@ -116,8 +121,8 @@
     donMoi(v, t);
     return v;
   }
-  const gia = (k) => (co(CAY, k) ? CAY[k][2] : MON[k][3]),
-    ten = (k) => (co(CAY, k) ? CAY[k][0] : MON[k][0]),
+  const gia = (k) => (co(CAY, k) ? CAY[k][2] : co(LAI, k) ? LAI[k][6] : MON[k][3]),
+    ten = (k) => (CAY[k] || LAI[k] || MON[k])[0],
     chin = (o, t) => !!o.k && t >= o.xong,
     giaiDoan = (o, t) => {
       if (!o.k) return 0;
@@ -142,19 +147,92 @@
       return { vang, diem, len: capCua(v.diem) > c ? capCua(v.diem) : 0 };
     };
 
+  // ---------- Thời tiết và lai giống ----------
+  // Trời lúc t: chỉ tính từ giờ nên máy nào cũng ra giống nhau. het: lúc đổi trời.
+  function troi(t) {
+    const i = Math.floor(t / D.LAU_TROI),
+      ds = Object.keys(D.TROI).flatMap((k) => Array(D.TROI[k][2]).fill(k));
+    return { k: ds[(((Math.imul(i + 1, 2654435761) >>> 0) ^ (i * 31)) >>> 9) % ds.length], het: (i + 1) * D.LAU_TROI };
+  }
+  // Mưa tưới mọi cây chưa tưới, trả về số cây.
+  function mua(v, t) {
+    if (troi(t).k !== "mua") return 0;
+    let n = 0;
+    for (const g of v.tang)
+      for (const o of g.o)
+        if (o.k && !o.w && !chin(o, t)) {
+          uot(g, o, t);
+          n++;
+        }
+    if (n) dem(v, "tuoi", n);
+    return n;
+  }
+  const LAI_CAP = {};
+  for (const k in LAI) LAI_CAP[LAI[k][1] + LAI[k][2]] = LAI_CAP[LAI[k][2] + LAI[k][1]] = k;
+  // Chậu a và b cạnh nhau có hợp để lai không: trả về mã hoa lai.
+  const hop = (a, b) => (a?.k && b?.k && LAI_CAP[a.k + b.k]) || null;
+  // Hái ở chậu j: cây bên cạnh hợp và đã có nụ thì có cơ hội. Hụt sáu lần liền thì lần sau chắc chắn được.
+  function thuLai(v, g, j, t) {
+    const o = g.o[j],
+      k = [g.o[j - 1], g.o[j + 1]].map((b) => (b && giaiDoan(b, t) >= 3 ? hop(o, b) : null)).find(Boolean);
+    if (!k) return null;
+    if (v.hut < 6 && ngau(v) >= (troi(t).k === "gio" ? 0.4 : 0.2)) {
+      v.hut++;
+      return null;
+    }
+    v.hut = 0;
+    them(v, k, 1);
+    dem(v, "lai");
+    return k;
+  }
+  // Gieo xen kẽ hai cây của hoa lai k vào tầng còn nhiều chậu trống nhất.
+  function xen(v, k, t) {
+    if (!co(LAI, k)) return null;
+    const trong = v.tang.map((g) => g.o.filter((o) => !o.k).length),
+      n = Math.max(...trong),
+      i = trong.indexOf(n);
+    if (n < 2) return null;
+    v.tang[i].o.forEach((_, j) => gieo(v, i, j, LAI[k][1 + (j % 2)], t));
+    return { i, n };
+  }
+
+  // ---------- Khách quen ----------
+  const mucThan = (v, ai) => D.THAN.filter((n) => v.than[ai] >= n).length;
+  const traDon = (v, d) => Math.round(d.v * (1 + 0.05 * mucThan(v, d.ai)));
+  // Thân thêm n; lên mức thì khách tặng một bông hoa lai.
+  function thanThem(v, ai, n) {
+    const m = mucThan(v, ai);
+    v.than[ai] += n;
+    if (mucThan(v, ai) === m) return {};
+    const ds = Object.keys(LAI),
+      k = ds[Math.floor(ngau(v) * ds.length)];
+    them(v, k, 1);
+    return { ai, than: mucThan(v, ai), hoa: k };
+  }
+  // Tặng khách bông hoa lai rẻ nhất trong kho, bằng hai lần giao đơn.
+  function tangKhach(v, ai) {
+    const k = Object.keys(LAI)
+      .filter((x) => v.kho[x])
+      .sort((a, b) => gia(a) - gia(b))[0];
+    if (!k || !D.KHACH[ai]) return null;
+    them(v, k, -1);
+    return { k, ...thuong(v, 0, 10), ...thanThem(v, ai, 2) };
+  }
+
   // ---------- Trên chậu ----------
   function gieo(v, i, j, k, t) {
     const o = v.tang[i]?.o[j];
     if (!o || o.k || !co(CAY, k)) return null;
     const c = CHAU[o.c][4],
-      g = v.tang[i];
+      g = v.tang[i],
+      tr = troi(t).k;
     Object.assign(o, {
       k,
       t,
-      xong: t + CAY[k][1] * (1 - (c.nhanh || 0)) * (1 - bay(g, "nhanh")),
+      xong: t + CAY[k][1] * (1 - (c.nhanh || 0)) * (1 - bay(g, "nhanh")) * (tr === "nang" ? 0.9 : 1),
       n: (o.n || 0) + 1,
       w: 0,
-      b: c.bo || bay(g, "bo") || ngau(v) < 0.3 ? Math.floor(ngau(v) * D.BO.length) : -1,
+      b: c.bo || bay(g, "bo") || tr === "suong" || ngau(v) < 0.3 ? Math.floor(ngau(v) * D.BO.length) : -1,
     });
     if (bay(g, "tu")) uot(g, o, t);
     return { k };
@@ -185,7 +263,8 @@
     if (!o || !chin(o, t)) return null;
     const c = CHAU[o.c][4],
       g = v.tang[i],
-      k = o.k;
+      k = o.k,
+      lai = thuLai(v, g, j, t);
     let n = 2;
     if (c.them && (c.them >= 1 || o.n % 3 === 0)) n++;
     if (bay(g, "bon") && o.n % 4 === 0) n++;
@@ -195,9 +274,10 @@
     return {
       k,
       n,
+      lai,
       ...thuong(
         v,
-        Math.ceil(CAY[k][2] * ((c.vang || 0) + bay(g, "vang"))),
+        Math.ceil(CAY[k][2] * ((c.vang || 0) + bay(g, "vang") + (troi(t).k === "cau" ? 0.25 : 0))),
         Math.max(1, Math.round((CAY[k][2] / 3) * (1 + bay(g, "diem")))),
       ),
     };
@@ -326,9 +406,10 @@
     const d = v.don[i];
     if (!d || t < d.t || !d.c.every(([k, n]) => (v.kho[k] || 0) >= n)) return null;
     for (const [k, n] of d.c) them(v, k, -n);
+    const tra = traDon(v, d);
     thayDon(v, i, t, 4);
     dem(v, "don");
-    return thuong(v, d.v, Math.round(d.v / 3) + 2);
+    return { ...thuong(v, tra, Math.round(d.v / 3) + 2), ...thanThem(v, d.ai, 1) };
   }
   function boDon(v, i, t) {
     if (!v.don[i] || t < v.don[i].t) return null;
@@ -438,6 +519,14 @@
     danh,
     du,
     donMoi,
+    laMon,
+    troi,
+    mua,
+    hop,
+    xen,
+    mucThan,
+    traDon,
+    tangKhach,
   };
   if (typeof module !== "undefined") module.exports = ra;
   else goc.VM = ra;

@@ -126,9 +126,54 @@ window.VMVe = (() => {
       bong(-4, -4, 2),
     sao: (m, p) => d("M0-13 3.500-4 13-4 5.500 2 8 11 0 6-8 11-5.500 2-13-4-3.500-4Z", m) + `<circle r="3" fill="${p}"/>`,
   };
+  // Hoa lai: dáng riêng, quanh có đốm phấn lấp lánh
+  const LAP =
+      '<path d="M-13-9v5M-15.500-6.500h5M13 5v5M10.500 7.500h5M11-13v3M9.500-11.500h3" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/>',
+    HOA_LAI = {
+      buom: (m, p) =>
+        d("M0 0C-4-14-15-13-13-4-12 1-5 2 0 0ZM0 0C4-14 15-13 13-4 12 1 5 2 0 0Z", m) +
+        d("M0 0C-9 1-12 9-6 11-2 12 0 6 0 0ZM0 0C9 1 12 9 6 11 2 12 0 6 0 0Z", p) +
+        tron(-8, -6, 2, p, 0) +
+        tron(8, -6, 2, p, 0) +
+        `<path d="M0-3Q-2-10-5-13M0-3Q2-10 5-13" fill="none" stroke="${NET}" stroke-width="1.500" stroke-linecap="round"/>` +
+        tron(0, 1, 2.2, "#ffd23f", 1, 5),
+      phao: (m, p) =>
+        Array.from({ length: 10 }, (_, i) =>
+          xoay(d("M-1.500-3-2.600-12Q0-15 2.600-12L1.500-3Z", i & 1 ? sang(m, 0.45) : m), i * 36, 0, 0),
+        ).join("") +
+        tron(0, 0, 5, p) +
+        tron(-1.4, -1.4, 1.5, "#fff", 0),
+      long: (m, p) =>
+        d("M0-13V-9", "none") +
+        d("M-9-1C-9-8-4-10 0-10 4-10 9-8 9-1 9 5 4 8 0 8-4 8-9 5-9-1Z", m) +
+        `<path d="M-3.500-9Q-7-1-3.500 7M3.500-9Q7-1 3.500 7" fill="none" stroke="${dam(m)}" stroke-width="1.500"/>` +
+        tron(0, -1, 3.2, p, 0, 4.4) +
+        d("M-5-10Q0-14 5-10L3-7.500H-3Z", "#6cc04a") +
+        `<path d="M-3 8v5M0 8v6M3 8v5" stroke="${p}" stroke-width="1.800" stroke-linecap="round"/>`,
+      chuong: (m, p) =>
+        `<path d="M-8-3Q-7-13 2-13 9-12 8-4" fill="none" stroke="#4f9a3a" stroke-width="2.600" stroke-linecap="round"/>` +
+        [
+          [-7, 0, 1],
+          [7, -1, 1],
+          [0, 3, 1.15],
+        ]
+          .map(
+            ([x, y, c]) =>
+              `<g transform="translate(${x} ${y}) scale(${c})">${d("M0-5C4-5 4 0 6 4L3 3 0 5-3 3-6 4C-4 0-4-5 0-5Z", m)}${tron(0, 5, 1.6, p)}</g>`,
+          )
+          .join(""),
+      xoay: (m, p) =>
+        Array.from({ length: 6 }, (_, i) => xoay(d("M0 0C-5-5-3-13 5-13 2-9 4-4 0 0Z", i & 1 ? p : m), i * 60, 0, 0)).join("") +
+        tron(0, 0, 3.4, "#fff6cf"),
+      trang: (m, p) =>
+        [0, 60, 120, 180, 240, 300].map((g) => xoay(tron(0, -8.5, 5, m), g, 0, 0)).join("") +
+        tron(0, 0, 7.5, dam(m, 0.35)) +
+        d("M2-5A5.500 5.500 0 1 0 5 3 4.600 4.600 0 0 1 2-5Z", p, 0) +
+        `<circle cx="3.500" cy="-1.500" r="1" fill="#fff"/>`,
+    };
   const qua = (k) => {
-    const [, , , kieu, m, p] = D.CAY[k];
-    return HOA[kieu](m, p);
+    const [, , , kieu, m, p] = D.CAY[k] || D.LAI[k];
+    return D.CAY[k] ? HOA[kieu](m, p) : HOA_LAI[kieu](m, p) + LAP;
   };
   // Cây trên chậu, gốc ở 0,0, cao tới -62. g: 1 mầm, 2 lớn, 3 nụ, 4 chín
   function cay(k, g) {
@@ -268,7 +313,10 @@ window.VMVe = (() => {
   const nho = new Map(),
     mon = (k) => {
       if (!nho.has(k))
-        nho.set(k, D.CAY[k] ? svg(`<g transform="translate(32 33) scale(1.900)">${qua(k)}</g>`) : svg(MON_VE[D.MON[k][4]](D.MON[k][5])));
+        nho.set(
+          k,
+          D.CAY[k] || D.LAI[k] ? svg(`<g transform="translate(32 33) scale(1.900)">${qua(k)}</g>`) : svg(MON_VE[D.MON[k][4]](D.MON[k][5])),
+        );
       return nho.get(k);
     };
   function bo(i, to = 1) {
@@ -482,5 +530,33 @@ window.VMVe = (() => {
       ),
     vang =
       '<svg viewBox="0 0 24 24" class="vang" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc62e" stroke="#b5721a" stroke-width="2"/><path d="M12 6.500 13.700 10.300 17.700 10.700 14.700 13.400 15.500 17.300 12 15.300 8.500 17.300 9.300 13.400 6.300 10.700 10.300 10.300Z" fill="#fff3b8"/></svg>';
-  return { cay, chau, mon, bo, may, thu, nguoi, doBay, hopQua, tang, khi, tuoi, vang, svg };
+  // Biểu tượng thời tiết, ô 64
+  const MAY_NHO = (m) => d("M16 42C6 42 6 28 17 28 18 16 36 14 39 25 52 22 56 42 45 42Z", m),
+    mat = (x, y, r) =>
+      Array.from({ length: 8 }, (_, i) =>
+        xoay(`<path d="M${x} ${y - r - 4}v-5" stroke="#ff9a2e" stroke-width="4" stroke-linecap="round"/>`, i * 45, x, y),
+      ).join("") + tron(x, y, r, "#ffd23f");
+  const TROI_VE = {
+      nang: () => mat(32, 32, 14),
+      mua: () =>
+        MAY_NHO("#b9cfe6") + `<path d="M20 48l-3 8M32 48l-3 8M44 48l-3 8" stroke="#3f9af0" stroke-width="4.500" stroke-linecap="round"/>`,
+      gio: () =>
+        `<path d="M6 24H38C48 24 48 10 39 12M6 36H50C60 36 58 52 48 49M6 48H30" fill="none" stroke="#4aa6b8" stroke-width="5" stroke-linecap="round"/>` +
+        tron(52, 22, 3.5, "#ffd23f") +
+        tron(20, 14, 3, "#ff9ac0"),
+      suong: () => MAY_NHO("#fff") + `<path d="M10 50H42M20 58H54" stroke="#9fb8c8" stroke-width="5" stroke-linecap="round"/>`,
+      cau: () =>
+        [
+          ["#ff6a6a", 26],
+          ["#ffd23f", 20],
+          ["#5ac46a", 14],
+          ["#5a9bff", 8],
+        ]
+          .map(([m, r]) => `<path d="M${32 - r} 46A${r} ${r} 0 0 1 ${32 + r} 46" fill="none" stroke="${m}" stroke-width="6"/>`)
+          .join("") +
+        tron(8, 48, 7, "#fff", 1, 5) +
+        tron(56, 48, 7, "#fff", 1, 5),
+    },
+    troi = (k) => svg(TROI_VE[k]());
+  return { troi, cay, chau, mon, bo, may, thu, nguoi, doBay, hopQua, tang, khi, tuoi, vang, svg };
 })();

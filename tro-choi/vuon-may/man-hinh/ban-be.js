@@ -31,7 +31,7 @@ const phong = NhapVai.phong({
       doi();
       if (!xem) veVuon();
     }
-    if (d.k === "q" && typeof d.m === "string" && (co(D.CAY, d.m) || co(D.MON, d.m))) {
+    if (d.k === "q" && typeof d.m === "string" && VM.laMon(d.m)) {
       v.kho[d.m] = (v.kho[d.m] || 0) + 1;
       v.st[d.m] = (v.st[d.m] || 0) + 1;
       Nhac.phat("hoi");

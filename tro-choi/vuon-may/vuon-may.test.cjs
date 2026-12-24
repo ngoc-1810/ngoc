@@ -149,3 +149,77 @@ test("đồ bày: có tác dụng cho cả tầng; bạn nhỏ và hộp quà ph
   assert.equal(VM.nhatQua(v, 62), null);
   assert.deepEqual(VM.moAnh(VM.chup(v, 5), 5).tang[0].d, ["coi", "coi"]);
 });
+test("lai giống: chỉ cặp hợp, liền kề, cả hai có nụ; hụt sáu lần thì chắc chắn được", () => {
+  const cap = new Set();
+  for (const k in D.LAI) {
+    const [, a, b] = D.LAI[k];
+    assert.ok(D.CAY[a] && D.CAY[b] && a !== b, k);
+    cap.add([a, b].sort().join());
+    assert.equal(VM.hop({ k: b }, { k: a }), k);
+  }
+  assert.equal(cap.size, Object.keys(D.LAI).length, "không trùng công thức");
+  const v = VM.moi(0, 3);
+  v.hut = 6;
+  VM.gieo(v, 0, 0, "hong", 0);
+  VM.gieo(v, 0, 2, "tao", 0);
+  assert.equal(VM.hai(v, 0, 0, 100).lai, null, "cách một chậu");
+  VM.gieo(v, 0, 0, "hong", 100);
+  VM.gieo(v, 0, 1, "tao", 119);
+  assert.equal(VM.hai(v, 0, 0, 121).lai, null, "cây bên còn mầm");
+  VM.gieo(v, 0, 0, "hong", 200);
+  assert.equal(VM.hai(v, 0, 0, 300).lai, "laiMa");
+  assert.equal(v.hut, 0);
+  assert.equal(v.kho.laiMa, 1);
+  assert.equal(VM.doc(JSON.parse(JSON.stringify(v)), 300).kho.laiMa, 1);
+  const w = VM.moi(0, 5);
+  assert.deepEqual(VM.xen(w, "laiMa", 0), { i: 0, n: 6 });
+  assert.equal(w.tang[0].o.map((o) => o.k).join(), "hong,tao,hong,tao,hong,tao");
+  assert.equal(VM.xen(w, "constructor", 0), null);
+  w.tang.forEach((g) => (g.o = g.o.map((o) => ({ ...o, k: "tao" }))));
+  assert.equal(VM.xen(w, "laiMa", 0), null, "hết chậu trống");
+});
+test("thời tiết: đủ năm kiểu theo tỉ lệ, đổi đúng giờ, có tác dụng", () => {
+  const dem = {},
+    luc = {};
+  for (let i = 0; i < 5000; i++) {
+    const t = (1.7e9 / 900 + i) * 900,
+      { k, het } = VM.troi(t);
+    dem[k] = (dem[k] || 0) + 1;
+    luc[k] ??= Math.floor(t / 900) * 900;
+    assert.ok(het > t && het <= t + 900);
+  }
+  for (const k in D.TROI) assert.ok(Math.abs(dem[k] / 5000 - D.TROI[k][2] / 10) < 0.05, `${k}: ${dem[k]}`);
+  const gieo = (k) => {
+    const v = VM.moi(luc[k], 8);
+    v.tang[0].d = ["gieng", "gieng"];
+    v.tang[0].o.forEach((o, j) => {
+      o.c = "go";
+      VM.gieo(v, 0, j, "tao", luc[k]);
+    });
+    return v;
+  };
+  assert.ok(Math.abs(gieo("nang").tang[0].o[0].xong - luc.nang - 45 * 0.9) < 1e-6);
+  assert.ok(gieo("suong").tang[0].o.every((o) => o.b >= 0));
+  const m = gieo("mua");
+  assert.equal(VM.mua(m, luc.mua), 6);
+  assert.equal(VM.mua(m, luc.mua), 0, "không tưới hai lần");
+  assert.equal(VM.mua(gieo("nang"), luc.nang), 0);
+  assert.ok(VM.hai(gieo("cau"), 0, 0, luc.cau + 60).vang > 0);
+});
+test("khách quen: giao đủ đơn thì thân thêm, trả nhiều hơn, tặng hoa lai", () => {
+  assert.equal(D.CHUYEN.length, D.KHACH.length);
+  assert.ok(D.CHUYEN.every((c) => c.length === D.THAN.length));
+  const v = VM.moi(0, 4),
+    ai = v.don[0].ai;
+  v.than[ai] = D.THAN[0] - 1;
+  v.kho = Object.fromEntries(v.don[0].c);
+  const r = VM.giao(v, 0, 0);
+  assert.equal(r.than, 1);
+  assert.equal(v.kho[r.hoa], 1);
+  assert.equal(VM.traDon(v, { ai, v: 100 }), 105);
+  assert.equal(VM.tangKhach(v, ai).k, r.hoa);
+  assert.equal(v.than[ai], D.THAN[0] + 2);
+  assert.equal(VM.tangKhach(v, ai), null, "hết hoa");
+  assert.equal(VM.doc(JSON.parse(JSON.stringify(v)), 1).than[ai], D.THAN[0] + 2);
+  assert.ok(VM.doc({ v: 1, than: ["x", -1], hut: NaN }, 1).than.every((n) => n === 0));
+});

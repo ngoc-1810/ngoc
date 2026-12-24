@@ -17,6 +17,7 @@ const canDo = (c) =>
     h.append(x);
     return x;
   };
+const timThan = (ai) => "♥".repeat(VM.mucThan(v, ai)) + "♡".repeat(D.THAN.length - VM.mucThan(v, ai));
 const cachLay = (k) => (co(D.CAY, k) ? `trồng, ${lauChu(D.CAY[k][1])}` : `làm ở ${D.MAY[D.MON[k][6]][0]}`);
 function moMay(i) {
   bang(D.MAY[v.tang[i].m][0], (h, _, lai) => {
@@ -146,7 +147,7 @@ function moDon(i) {
     dong(
       h,
       V.vang.replace("vang", "vang to"),
-      `<b>Trả ${soVang(d.v)} vàng</b>`,
+      `<b>Trả ${soVang(VM.traDon(v, d))} vàng</b><small>Độ thân ${timThan(d.ai)}</small>`,
       "Giao",
       () => {
         if (giao(i)) dongBang();
@@ -191,12 +192,68 @@ function moKhi() {
     );
   });
 }
+function veLai(h) {
+  const ds = Object.keys(D.LAI);
+  h.innerHTML = `<p class="ghi-chu">Đã có ${ds.filter((k) => v.st[k]).length}/${ds.length} loài. Trồng hai cây hợp nhau ở hai chậu liền kề, đợi hiện hoa sáng ở giữa rồi hái: có thể được hoa lai. Hụt sáu lần thì lần sau chắc chắn được.</p>`;
+  for (const k of ds) {
+    const [t, a, b] = D.LAI[k];
+    dong(
+      h,
+      v.st[k] ? V.mon(k) : V.mon(k).replace("<svg", '<svg class="chua"'),
+      `<b>${t}</b><small>Bán ${soVang(VM.gia(k))} vàng · đã thu ${v.st[k] || 0}</small><div class="can"><span>${V.mon(a)}${VM.ten(a)}</span><span>${V.mon(b)}${VM.ten(b)}</span></div>`,
+      "Gieo xen",
+      () => {
+        const r = VM.xen(v, k, gio());
+        if (!r) return bao("Cần một tầng còn ít nhất hai chậu trống.");
+        Nhac.phat("dat");
+        bao(`Đã gieo ${r.n} chậu ở tầng ${r.i + 1}`, "vui");
+        doi();
+        veHet();
+        dongBang();
+        $("vuon").children[r.i].scrollIntoView({ block: "center" });
+      },
+    );
+  }
+}
+function veKhachQuen(h, lai) {
+  const co = Object.keys(D.LAI).some((k) => v.kho[k]);
+  h.innerHTML =
+    '<p class="ghi-chu">Giao đơn thì khách thân dần. Mỗi mức thân: trả thêm 5% vàng, tặng một hoa lai, kể một chuyện. Tặng khách hoa lai thì thân nhanh gấp đôi.</p>';
+  D.KHACH.forEach((t, i) => {
+    const m = VM.mucThan(v, i),
+      toi = D.THAN[m];
+    dong(
+      h,
+      V.nguoi(i, D.CANH.ao.ds[(i * 2 + 1) % 5]),
+      `<b>${t} <span class="tim">${timThan(i)}</span></b><small>${toi ? `Độ thân ${v.than[i]}/${toi}` : "Bạn thân của vườn"}</small>`,
+      "Tặng hoa",
+      () => {
+        const r = VM.tangKhach(v, i);
+        if (!r) return;
+        Nhac.phat("tang");
+        bao(`${t} nhận ${VM.ten(r.k)}`, "vui");
+        mung(r);
+        doi();
+        lai(true);
+      },
+      !co,
+    ).insertAdjacentHTML(
+      "beforeend",
+      D.CHUYEN[i]
+        .slice(0, m)
+        .map((c) => `<q>${c}</q>`)
+        .join(""),
+    );
+  });
+}
 function moKho() {
   bang(
     "Nhà kho",
     (h, the, lai) => {
-      const het = [...Object.keys(D.CAY), ...Object.keys(D.MON)];
-      if (the === "kho") {
+      const het = [...Object.keys(D.CAY), ...Object.keys(D.MON), ...Object.keys(D.LAI)];
+      if (the === "lai") veLai(h);
+      else if (the === "khach") veKhachQuen(h, lai);
+      else if (the === "kho") {
         const ds = het.filter((k) => v.kho[k]);
         h.innerHTML = ds.length
           ? '<p class="ghi-chu">Bấm một món để bán hoặc tặng bạn cùng phòng.</p><div class="luoi"></div>'
@@ -217,6 +274,8 @@ function moKho() {
       the: [
         ["kho", "Trong kho"],
         ["st", "Sưu tập"],
+        ["lai", "Hoa lai"],
+        ["khach", "Khách quen"],
       ],
     },
   );
@@ -308,7 +367,7 @@ function moCanh() {
 }
 function moCai() {
   bang("Cài đặt", (h) => {
-    h.innerHTML = `<div class="hang"><label>Tiếng động <input type="range" min="0" max="1" step=".05" value="${Nhac.am}"></label><label>Nhạc <input type="range" min="0" max="1" step=".05" value="${Nhac.nhac}"></label></div><ul class="cach"><li>Chọn hạt ở khay dưới, chạm hoặc <b>vuốt ngang</b> qua các chậu trống để gieo.</li><li>Cũng cách đó để <b>tưới</b> (giọt nước), <b>bắt bọ</b> và <b>hái</b> cây chín. Cây lớn theo giờ thật, tắt máy vẫn lớn.</li><li>Bấm <b>ngôi nhà</b> trên mỗi tầng để chế biến. Bấm <b>biển tên tầng</b> để đổi chậu, đổi xưởng, bày đồ.</li><li>Chạm <b>bạn nhỏ</b> khi có dấu tim để nhận quà. Thấy <b>hộp quà bay</b> ngang trời thì chạm cho kịp.</li><li>Giao đơn cho khách ở mặt đất, chất hàng lên khinh khí cầu để nhận thưởng lớn.</li><li>Vào phòng cùng bạn để thăm vườn, tưới cây hộ và tặng quà.</li><li>Mọi hạt giống, chậu, xưởng, đồ trang trí đều miễn phí từ đầu.</li></ul><div class="hang"><a class="phu" href="../../index.html#game">Trang chủ</a></div>`;
+    h.innerHTML = `<div class="hang"><label>Tiếng động <input type="range" min="0" max="1" step=".05" value="${Nhac.am}"></label><label>Nhạc <input type="range" min="0" max="1" step=".05" value="${Nhac.nhac}"></label></div><ul class="cach"><li>Chọn hạt ở khay dưới, chạm hoặc <b>vuốt ngang</b> qua các chậu trống để gieo.</li><li>Cũng cách đó để <b>tưới</b> (giọt nước), <b>bắt bọ</b> và <b>hái</b> cây chín. Cây lớn theo giờ thật, tắt máy vẫn lớn.</li><li>Bấm <b>ngôi nhà</b> trên mỗi tầng để chế biến. Bấm <b>biển tên tầng</b> để đổi chậu, đổi xưởng, bày đồ.</li><li>Hai cây hợp nhau ở hai chậu liền kề thì hiện <b>hoa nhỏ ở giữa</b>, hái lúc hoa sáng có thể được <b>hoa lai</b>. Công thức ở Nhà kho.</li><li><b>Thời tiết</b> đổi mỗi 15 phút: nắng cây mau lớn, mưa tưới hộ, gió dễ lai giống, sương gọi bọ, cầu vồng thêm vàng.</li><li>Chạm <b>bạn nhỏ</b> khi có dấu tim để nhận quà. Thấy <b>hộp quà bay</b> ngang trời thì chạm cho kịp.</li><li>Giao đơn cho khách ở mặt đất, chất hàng lên khinh khí cầu để nhận thưởng lớn.</li><li>Vào phòng cùng bạn để thăm vườn, tưới cây hộ và tặng quà.</li><li>Mọi hạt giống, chậu, xưởng, đồ trang trí đều miễn phí từ đầu.</li></ul><div class="hang"><a class="phu" href="../../index.html#game">Trang chủ</a></div>`;
     const [a, b] = h.querySelectorAll("input");
     a.oninput = b.oninput = () => Nhac.dat(+a.value, +b.value);
     a.closest(".hang").after(MucHinh.hang(h, { khung: false }));
