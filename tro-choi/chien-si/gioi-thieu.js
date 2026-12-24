@@ -12,7 +12,7 @@ themGame(
       "Đấu súng 2 phe (thẻ cuối ở tab Nhiệm vụ): hạ đủ 20 trước là thắng, bị hạ thì 5 giây sau vào lại và đổi được súng. Phòng online thì mỗi người tự chọn phe, bên ít người hơn được máy bù.",
       "Máy tính: W/A/S/D đi, chuột trái bắn, chuột phải ngắm, Shift chạy. C ngồi, Z nằm, V đi chậm không tiếng chân, R nạp đạn.",
       "Đồng đội máy im lặng đi theo khi chưa lộ. Trên đầu hiện ◎ là họ đã ngắm sẵn: bạn nổ súng thì họ hạ mục tiêu cùng lúc. Phím X hoặc nút Theo/Giữ để bảo họ đi theo hay giữ chỗ. Ai gục thì lại gần cứu, bạn gục thì họ tới cứu, tối đa 2 lần mỗi trận.",
-      "Phím 1–9 hoặc lăn chuột để đổi súng, dao, lựu đạn, khói, C4, ống nhòm, băng cứu thương, tay không. F đặt C4, G kích nổ, Q ném lựu đạn. E để leo tháp canh, kéo xác giấu vào bụi, cởi trói tù binh, lấy tài liệu. N bật kính nhìn đêm.",
+      "Máy tính: phím 1–9 hoặc lăn chuột để đổi súng, dao, lựu đạn, khói, C4, ống nhòm, băng cứu thương, tay không. F đặt C4, G kích nổ, Q ném lựu đạn. E để leo tháp canh, kéo xác giấu vào bụi, cởi trói tù binh, lấy tài liệu. N bật kính nhìn đêm.",
       "Nấp trong bụi, nằm trong cỏ cao để khó bị thấy. Đâm dao từ phía sau là hạ ngay không tiếng động. Lính thấy xác đồng đội sẽ báo động.",
       "Điện thoại: xoay ngang. Ngón trái đi (đẩy nhẹ là đi khẽ, đẩy quá lên trên là chạy), ngón phải vuốt để nhìn, giữ nút bắn rồi kéo để vừa bắn vừa xoay. Chạm thanh vũ khí ở dưới để đổi súng. Tạm dừng để vào Cài đặt: mức đồ hoạ, độ nét, độ sáng, độ nhạy, cỡ nút.",
       "Đeo tai nghe để nghe tiếng chân địch từ hướng nào. Vết chân trên màn hình cũng chỉ hướng địch đang đi gần bạn.",

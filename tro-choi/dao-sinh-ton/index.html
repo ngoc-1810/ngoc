@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10201a">
+<title>Hòn Đảo Sinh Tồn</title>
+<meta property="og:title" content="Hòn Đảo Sinh Tồn">
+<meta property="og:description" content="Hòn Đảo Sinh Tồn: chọn một trong 22 loài, từ khủng long bạo chúa, thằn lằn bay tới hổ, voi, cá sấu, rắn. Nở từ trứng, tìm ăn uống, lớn qua bốn giai đoạn thành đầu đàn. Game 3D chơi ngay trên trình duyệt.">
+<meta property="og:image" content="https://ngoct1810.dpdns.org/tro-choi/dao-sinh-ton/bia/dao-sinh-ton.jpg">
+<meta property="og:type" content="website">
+<meta name="description" content="Hòn Đảo Sinh Tồn: chọn một trong 22 loài, từ khủng long bạo chúa, thằn lằn bay tới hổ, voi, cá sấu, rắn. Nở từ trứng, tìm ăn uống, lớn qua bốn giai đoạn thành đầu đàn. Game 3D chơi ngay trên trình duyệt.">
+<link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../cam-ung.css">
+<link rel="stylesheet" href="../sanh.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="mat-do" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <button id="the-toi" class="lop" type="button" aria-label="Xem lộ trình lớn lên">
+    <span class="dong"><b id="ten-con"></b><span id="nang"></span></span>
+    <span class="lon" id="b-lon"><em id="doan"></em></span>
+    <span class="o-thanh"><span class="t mau" id="b-mau">Máu</span><span class="t suc" id="b-suc">Sức</span><span class="t doi" id="b-doi">No</span><span class="t khat" id="b-khat">Nước</span></span>
+  </button>
+  <ul id="mon" aria-label="Món cần ăn"></ul>
+  <p id="tinh-trang" aria-live="polite"></p>
+  <div id="dich" hidden><span id="dich-ten"></span><i id="b-dich"></i></div>
+  <div id="goc-phai" class="lop">
+    <button id="nho" type="button" aria-label="Mở bản đồ"><canvas id="nho-ve"></canvas></button>
+    <div class="hang"><button id="n-lt" type="button">Lộ trình</button><button id="n-cd" type="button">Cài đặt</button></div>
+    <p><span id="vung"></span> <span id="gio"></span></p>
+  </div>
+  <div id="mui" aria-hidden="true"></div>
+</div>
+<div id="touch" hidden>
+  <div id="joy"><i></i></div>
+  <button id="danh" class="nut to do" type="button" aria-label="Đánh" data-phim="Chuột trái"></button>
+  <button id="k1" class="nut" type="button"></button>
+  <button id="k2" class="nut" type="button"></button>
+  <button id="k3" class="nut" type="button"></button>
+  <button id="an" class="nut" type="button"></button>
+  <button id="hoi" class="nut trai" type="button" aria-label="Đánh hơi" data-phim="Q"></button>
+  <button id="nghi" class="nut trai" type="button" aria-label="Nằm nghỉ" data-phim="Z"></button>
+  <button id="nap" class="nut trai" type="button" aria-label="Rình" data-phim="C"></button>
+  <button id="bay" class="nut" type="button" aria-label="Bay" data-phim="Cách"></button>
+</div>
+<div id="bao" role="status"></div>
+
+<main id="dau" class="lop" hidden>
+  <div id="dau-canh" aria-hidden="true"></div>
+  <header><h1>Hòn Đảo Sinh Tồn</h1><span id="vi"></span><button id="d-cd" type="button">Cài đặt</button><a href="../../index.html#game">Trang chủ</a></header>
+  <section id="the-loai" aria-live="polite">
+    <h2 id="l-ten"></h2><p id="l-an"></p><p id="l-mo"></p><ul id="l-so"></ul>
+    <button id="xem-lt" type="button">Xem lộ trình và kỹ năng</button>
+  </section>
+  <section id="chon">
+    <div class="tren"><div id="loc" role="group" aria-label="Nhóm loài"></div><div class="vao"><button id="tiep" class="chinh" type="button" hidden></button><button id="vao" type="button"></button></div></div>
+    <div id="ds-loai" role="group" aria-label="Chọn loài"></div>
+  </section>
+</main>
+
+<section id="chet" class="lop" hidden aria-labelledby="chet-ly">
+  <div><h2 id="chet-ly"></h2><dl id="chet-so"></dl><p id="chet-mo"></p><button id="chet-tiep" class="chinh" type="button"></button><button id="chet-dau" type="button">Chọn loài khác</button></div>
+</section>
+
+<dialog id="lo-trinh" class="bang" aria-labelledby="lt-ten">
+  <header><h2 id="lt-ten"></h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="than" id="lt-than"></div>
+</dialog>
+<dialog id="dot-bien" class="bang" aria-labelledby="dot-bien-t">
+  <header><h2 id="dot-bien-t">Chọn một đột biến</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="than"><p>Bạn vừa lớn thêm một giai đoạn. Đột biến theo bạn suốt đời.</p><div id="db-ds"></div></div>
+</dialog>
+<dialog id="ban-do" class="bang" aria-labelledby="ban-do-t">
+  <header><h2 id="ban-do-t">Bản đồ đảo</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="than"><canvas id="bd-ve"></canvas><p>Xanh lơ sáng là nước ngọt uống được. Biển là nước mặn. Đánh hơi trước rồi mở bản đồ thì thấy cả chỗ có mồi và thú dữ.</p></div>
+</dialog>
+<dialog id="cai-dat" class="bang" aria-labelledby="cai-dat-t">
+  <header><h2 id="cai-dat-t">Cài đặt</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="than"><div id="cd-hinh"></div><label>Tiếng thú<input id="cd-am" type="range" min="0" max="100"></label><label>Tiếng rừng<input id="cd-nen" type="range" min="0" max="100"></label><label>Độ nhạy xoay máy quay<input id="cd-nhay" type="range" min="30" max="250"></label><p class="phim chi-may">W A S D đi, Shift chạy, chuột trái đánh, 1 2 3 kỹ năng, E ăn uống, Q đánh hơi, Z nằm nghỉ, C rình, M bản đồ, L lộ trình. Loài biết bay: phím cách để cất cánh và bay lên, C để bay xuống.</p><button id="cd-ve" type="button">Lưu và về màn chọn loài</button></div>
+</dialog>
+
+<div id="tai"><h1>Hòn Đảo Sinh Tồn</h1><p id="tai-chu" role="status">Đang tải</p></div>
+
+<script src="../../giao-dien/app.js" data-them="../do-hoa/cay.bin ../do-hoa/cay.webp ../do-hoa/cay-a.webp ../do-hoa/cay.json ../do-hoa/xay.webp ../do-hoa/xay-n.webp ../do-hoa/may-thua.webp ../do-hoa/may-day.webp ../do-hoa/khoi.webp ../do-hoa/nuoc.webp ../do-hoa/co.webp ../do-hoa/co-n.webp ../do-hoa/la.webp ../do-hoa/la-n.webp ../do-hoa/cat.webp ../do-hoa/cat-n.webp ../do-hoa/da.webp ../do-hoa/da-n.webp thu/ba-sung-n.webp thu/ba-sung.bin thu/ba-sung.webp thu/bao-chua-n.webp thu/bao-chua.bin thu/bao-chua.webp thu/bao-n.webp thu/bao.bin thu/bao.webp thu/ca-sau-n.webp thu/ca-sau.bin thu/ca-sau.webp thu/carno-n.webp thu/carno.bin thu/carno.webp thu/chi-tiet.webp thu/co-dai-n.webp thu/co-dai.bin thu/co-dai.webp thu/compy-n.webp thu/compy.bin thu/compy.webp thu/dau-vom-n.webp thu/dau-vom.bin thu/dau-vom.webp thu/dilo-n.webp thu/dilo.bin thu/dilo.webp thu/giap-long-n.webp thu/giap-long.bin thu/giap-long.webp thu/ho-mang-n.webp thu/ho-mang.bin thu/ho-mang.webp thu/ho-n.webp thu/ho.bin thu/ho.webp thu/huou-n.webp thu/huou.bin thu/huou.webp thu/lon-rung-n.webp thu/lon-rung.bin thu/lon-rung.webp thu/mo-vit-n.webp thu/mo-vit.bin thu/mo-vit.webp thu/phien-sung-n.webp thu/phien-sung.bin thu/phien-sung.webp thu/raptor-n.webp thu/raptor.bin thu/raptor.webp thu/soi-n.webp thu/soi.bin thu/soi.webp thu/spino-n.webp thu/spino.bin thu/spino.webp thu/than-lan-bay-n.webp thu/than-lan-bay.bin thu/than-lan-bay.webp thu/tran-n.webp thu/tran.bin thu/tran.webp thu/voi-n.webp thu/voi.bin thu/voi.webp"></script>
+<script src="../../giao-dien/tai-khoan.js"></script>
+<script src="../muc-hinh.js"></script>
+<script src="../mis.js"></script>
+<script src="../kho-do.js"></script>
+<script src="../da-cham.js"></script>
+<script src="../lib/three.js"></script>
+<script src="../do-hoa/meshopt.js"></script>
+<script src="../do-hoa.js"></script>
+<script src="../cam-ung.js"></script>
+<script src="../tap-choi.js"></script>
+<script src="du-lieu/loai.js"></script>
+<script src="luat.js"></script>
+<script src="dia-hinh.js"></script>
+<script src="thu.js"></script>
+<script src="dong-tac.js"></script>
+<script src="tieng-thu.js"></script>
+<script src="gia.js"></script>
+<script src="man-hinh/chung.js"></script>
+<script src="man-hinh/dao.js"></script>
+<script src="man-hinh/con-vat.js"></script>
+<script src="man-hinh/thu-may.js"></script>
+<script src="man-hinh/nguoi.js"></script>
+<script src="man-hinh/hud.js"></script>
+<script src="man-hinh/bang.js"></script>
+<script src="man-hinh/chon.js"></script>
+<script src="man-hinh/dieu-khien.js"></script>
+<script src="man-hinh/vong-lap.js"></script>
+<script src="man-hinh/mo-dau.js"></script>
+<script src="mis.js"></script>
+</body>
+</html>

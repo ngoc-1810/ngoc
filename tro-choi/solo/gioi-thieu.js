@@ -13,7 +13,7 @@ themGame({
     "Đang lướt mà bấm Đánh thì ra đòn lướt. Đang nhảy mà bấm chiêu thì ra đòn bổ.",
     "Đang bị đánh mà còn một vạch khí thì bấm Gọi để thoát thân.",
     "Đấu với bạn ở xa: bấm Đấu với bạn ở xa, Tạo phòng, gửi link mời. Bạn vào xong thì bấm Bắt đầu.",
-    "Hai người một máy: người một dùng nửa trái bàn phím, người hai dùng mũi tên và nửa phải. Xem đủ phím trong Cách chơi.",
+    "Máy tính: hai người chung một máy, người một dùng nửa trái bàn phím, người hai dùng mũi tên và nửa phải. Xem đủ phím trong Cách chơi.",
   ],
   link: { "Trình duyệt": "tro-choi/solo/" },
 });

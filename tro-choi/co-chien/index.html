@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="../sanh.css">
   <link rel="stylesheet" href="../ho-so.css">
   <link rel="stylesheet" href="../mic.css">
-  <link rel="stylesheet" href="style.css?v=hieu-1">
+  <link rel="stylesheet" href="style.css?v=tach-may-1">
   <link rel="stylesheet" href="cay-cong-nghe.css">
   <script src="../ngon-ngu.js" defer></script>
 <style>html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}</style>
@@ -91,7 +91,7 @@
           <option value="compact">Cụm sát</option><option value="line">Hàng ngang</option><option value="loose">Giãn cách</option>
         </select>
       </div>
-      <div id="rally" hidden><button id="batch" aria-pressed="false" title="Đổi số quân mỗi lượt luyện">Luyện ×1</button> <button id="lap" type="button" aria-pressed="false" title="Tự luyện tiếp loại quân vừa chọn khi đủ tiền và đủ chỗ">Lặp</button> ⚑ Chuột phải đặt cờ <button id="clear-flag">Bỏ cờ</button></div>
+      <div id="rally" hidden><button id="batch" aria-pressed="false" title="Đổi số quân mỗi lượt luyện">Luyện ×1</button> <button id="lap" type="button" aria-pressed="false" title="Tự luyện tiếp loại quân vừa chọn khi đủ tiền và đủ chỗ">Lặp</button> ⚑ <span class="chi-may">Chuột phải đặt cờ</span><span class="chi-cham">Ra lệnh để đặt cờ</span> <button id="clear-flag">Bỏ cờ</button></div>
       <div id="buttons"></div>
       <p id="hint"></p>
     </section>
@@ -202,29 +202,33 @@
       <p>Xây làng, lên đời, luyện quân. Tối đa 8 người hoặc máy, chia đội tuỳ ý.</p>
       <p><b>Chiến dịch</b>: 12 trận trong sử Việt, từ Văn Lang tới Đống Đa. Thắng được 1 sao, thêm 2 sao cho hai mục tiêu phụ ghi ở góc phải lúc chơi. Qua một màn thì mở màn kế.</p>
       <ul>
-        <li><b>Cảm ứng</b>: kéo một ngón để xem bản đồ. Chạm hai lần gần nhau, giữ và kéo từ lần chạm thứ hai để khoanh chọn quân. Chụm hoặc tách hai ngón để thu phóng. Chọn quân hoặc dân, bật <b>Nối đường</b> rồi chạm liên tiếp các điểm trên bản đồ.</li>
-        <li><b>Kinh tế</b> cạnh bản đồ nhỏ (hoặc phím <b>I</b>): xem số dân theo việc và chọn cả nhóm để phân công lại.</li>
+        <li class="chi-cham"><b>Điều khiển</b>: kéo một ngón để xem bản đồ. Chạm hai lần gần nhau, giữ và kéo từ lần chạm thứ hai để khoanh chọn quân. Chụm hoặc tách hai ngón để thu phóng. Chọn quân hoặc dân, bật <b>Nối đường</b> rồi chạm liên tiếp các điểm trên bản đồ.</li>
+        <li><b>Kinh tế</b> cạnh bản đồ nhỏ<span class="chi-may"> (hoặc phím <b>I</b>)</span>: xem số dân theo việc và chọn cả nhóm để phân công lại.</li>
         <li><b>Báo động</b> cạnh bản đồ nhỏ: dân chạy vào nhà chính (15 chỗ) và chòi canh (5 chỗ) để nấp, càng đông thì nhà bắn càng nhanh. Bấm lại thì dân ra làm tiếp việc cũ.</li>
         <li><b>Lặp</b> khi chọn nhà tạo quân: bật rồi bấm một loại quân, nhà tự luyện tiếp loại đó khi đủ tiền và đủ chỗ ở.</li>
         <li><b>Do thám</b> khi chọn Ngựa do thám: ngựa tự đi mở bản đồ. Ruộng hết thức ăn thì dân tự trả gỗ gieo lại, tắt được trong <b>Kinh tế</b>.</li>
-        <li><b>Chuột trái</b>: chọn, kéo để chọn nhiều, nhấp đúp để chọn cùng loại.</li>
-        <li><b>F2</b> chọn toàn quân. Bấm <b>A</b> rồi nhấp điểm đến để đánh dọc đường. <b>X</b> dừng, <b>Space</b> xem nơi bị đánh.</li>
-        <li>Chọn nhà tạo quân rồi nhấp phải đặt cờ. Đặt cờ nhà chính vào cây hoặc mỏ để dân mới tự làm việc.</li>
-        <li><b>Chuột phải</b>: đi, khai thác, xây tiếp, đánh.</li>
-        <li><b>Phím mũi tên</b> hoặc đưa chuột ra mép: cuộn màn hình. <b>Lăn chuột</b>: phóng to, thu nhỏ.</li>
-        <li><b>H</b>: về nhà chính. <b>Dấu chấm</b>: dân rảnh. <b>X</b>: dừng. <b>Delete</b>: phá bỏ.</li>
-        <li>Giữ <b>Shift</b> rồi nhấp chuột phải vào đất trống để nối tối đa 8 điểm. Bấm <b>A</b> rồi Shift + nhấp trái để nối chặng tiến công màu đỏ. <b>X</b> hủy cả đường đi.</li>
-        <li>Nhấp hoặc chạm đúp nhà sản xuất để chọn các nhà cùng loại trên màn hình. Giữ <b>Shift</b> khi nhấp để thêm hoặc bỏ từng nhà. Chuột phải đặt cờ chung.</li>
-        <li><b>Shift + lệnh luyện</b> hoặc bật <b>Luyện ×5</b> để chia tối đa 5 quân cho các nhà sớm rảnh nhất. Chọn một nhà rồi nhấn vào mục đang chờ để hủy và nhận lại tài nguyên.</li>
-        <li><b>H</b> lần lượt về từng nhà chính. <b>Shift + H</b> chọn tất cả nhà chính. <b>Shift + dấu chấm</b> chọn tất cả dân rảnh.</li>
-        <li><b>Shift + số</b>: lưu nhóm quân. <b>Số</b>: gọi nhóm. <b>Shift</b> khi đặt nhà: đặt tiếp.</li>
-        <li><b>Tường</b>: kéo chuột để xây cả dãy. <b>Dân</b> bấm chuột phải vào nhà hỏng để sửa, vào thú để săn.</li>
-        <li><b>Thầy tu</b>: chuột phải vào địch để cải đạo, vào quân mình để chữa thương.</li>
+        <li class="chi-may"><b>Chuột trái</b>: chọn, kéo để chọn nhiều, nhấp đúp để chọn cùng loại.</li>
+        <li class="chi-may"><b>F2</b> chọn toàn quân. Bấm <b>A</b> rồi nhấp điểm đến để đánh dọc đường. <b>X</b> dừng, <b>Space</b> xem nơi bị đánh.</li>
+        <li class="chi-may">Chọn nhà tạo quân rồi nhấp phải đặt cờ. Đặt cờ nhà chính vào cây hoặc mỏ để dân mới tự làm việc.</li>
+        <li class="chi-may"><b>Chuột phải</b>: đi, khai thác, xây tiếp, đánh.</li>
+        <li class="chi-may"><b>Phím mũi tên</b> hoặc đưa chuột ra mép: cuộn màn hình. <b>Lăn chuột</b>: phóng to, thu nhỏ.</li>
+        <li class="chi-may"><b>H</b>: về nhà chính. <b>Dấu chấm</b>: dân rảnh. <b>X</b>: dừng. <b>Delete</b>: phá bỏ.</li>
+        <li class="chi-may">Giữ <b>Shift</b> rồi nhấp chuột phải vào đất trống để nối tối đa 8 điểm. Bấm <b>A</b> rồi Shift + nhấp trái để nối chặng tiến công màu đỏ. <b>X</b> hủy cả đường đi.</li>
+        <li class="chi-may">Nhấp đúp nhà sản xuất để chọn các nhà cùng loại trên màn hình. Giữ <b>Shift</b> khi nhấp để thêm hoặc bỏ từng nhà. Chuột phải đặt cờ chung.</li>
+        <li class="chi-may"><b>Shift + lệnh luyện</b> hoặc bật <b>Luyện ×5</b> để chia tối đa 5 quân cho các nhà sớm rảnh nhất. Chọn một nhà rồi nhấn vào mục đang chờ để hủy và nhận lại tài nguyên.</li>
+        <li class="chi-may"><b>H</b> lần lượt về từng nhà chính. <b>Shift + H</b> chọn tất cả nhà chính. <b>Shift + dấu chấm</b> chọn tất cả dân rảnh.</li>
+        <li class="chi-may"><b>Shift + số</b>: lưu nhóm quân. <b>Số</b>: gọi nhóm. <b>Shift</b> khi đặt nhà: đặt tiếp.</li>
+        <li class="chi-may"><b>Tường</b>: kéo chuột để xây cả dãy. <b>Dân</b> bấm chuột phải vào nhà hỏng để sửa, vào thú để săn.</li>
+        <li class="chi-may"><b>Thầy tu</b>: chuột phải vào địch để cải đạo, vào quân mình để chữa thương.</li>
+        <li class="chi-cham"><b>Ra lệnh</b>: chọn dân hoặc quân, bấm <b>Ra lệnh</b> rồi chạm chỗ cần tới, cây, mỏ, nhà hỏng, thú, thuyền hay địch.</li>
+        <li class="chi-cham">Chọn nhà tạo quân, bấm <b>Ra lệnh</b> rồi chạm để đặt cờ. Đặt cờ nhà chính vào cây hoặc mỏ để dân mới tự làm việc.</li>
+        <li class="chi-cham">Bật <b>Luyện ×5</b> để luyện một lượt năm quân. Bấm vào mục đang chờ để hủy và nhận lại tài nguyên.</li>
+        <li class="chi-cham"><b>Thầy tu</b> cải đạo địch, chữa thương quân mình. <b>Thuyền chở quân</b> vào sát đất liền thì đổ quân. <b>Thuyền buôn</b> tới bến người khác để lấy vàng.</li>
         <li>Nút có dấu ▲ là nghiên cứu, nâng cấp.</li>
         <li>Kho lúa nhận thức ăn. Kho gỗ mỏ nhận gỗ, vàng, đá, thịt. Nhà chính nhận tất cả.</li>
-        <li><b>Thuyền chở quân</b>: chọn quân, chuột phải vào thuyền để lên. Sai thuyền vào đất liền để đổ quân.</li>
-        <li><b>Thuyền buôn</b>: chuột phải vào bến của người khác để đổi hàng lấy vàng.</li>
-        <li><b>Enter</b>: nhắn tin. Bấm tên người chơi ở góc phải để tặng tài nguyên.</li>
+        <li class="chi-may"><b>Thuyền chở quân</b>: chọn quân, chuột phải vào thuyền để lên. Sai thuyền vào đất liền để đổ quân.</li>
+        <li class="chi-may"><b>Thuyền buôn</b>: chuột phải vào bến của người khác để đổi hàng lấy vàng.</li>
+        <li class="chi-may"><b>Enter</b>: nhắn tin. Bấm tên người chơi ở góc phải để tặng tài nguyên.</li>
         <li>Thắng khi đội khác mất hết quân và nhà, hoặc khi giữ Kỳ quan hay toàn bộ Cổ vật đủ lâu. Cổ vật theo người đứng gần nó.</li>
       </ul>
     </div>
@@ -266,7 +270,7 @@
   <script>
     const game = document.createElement('script');
     if (location.protocol === 'file:') game.src = 'mot-file.js';
-    else { game.type = 'module'; game.src = 'client.js?v=bao-dong-1'; }
+    else { game.type = 'module'; game.src = 'client.js?v=tach-may-1'; }
     document.body.append(game);
   </script>
 </body>

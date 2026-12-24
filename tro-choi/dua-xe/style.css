@@ -257,3 +257,4 @@ body:not(.gara) #nhac { bottom: 7.4rem; }
 /* Đang giao hàng trên điện thoại: chỉ giữ giờ và số mét, bảng tốc độ nhích sang phải nhường nút Giao hàng. */
 @media (pointer:coarse) { .tu-do #gio i { display:none; } }
 @media (pointer:coarse) and (orientation:landscape) and (max-width:740px) { body.tu-do .pv-dh { left:calc(50% + 3.1rem); } }
+@media (pointer:coarse) { .chi-may { display:none; } }

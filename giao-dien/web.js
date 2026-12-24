@@ -96,7 +96,10 @@ const cacNut = item => cacMay(item).length
   : item.link ? [nutLink("Mở link", item.link)] : [];
 const nhanNho = ds => ds.length ? [el("ul", { className: "may" }, ...ds.map(chu => el("li", {}, chu)))] : [];
 const nhanMay = item => nhanNho(cacMay(item));
+// Trò chơi: dòng "Điện thoại: …" chỉ hiện trên điện thoại, dòng "Máy tính: …" chỉ hiện trên máy tính.
+const mayKhac = matchMedia("(pointer: coarse)").matches ? "Máy tính: " : "Điện thoại: ";
 const cacBuoc = item => el("ol", { className: "cac-buoc" }, ...item.cachLam.map((buoc, i) => {
+  if (item.nhomGame && buoc.startsWith(mayKhac)) return "";
   const li = el("li", {}, el("p", {}, buoc));
   const src = item.anhBuoc?.[i];
   if (src) {

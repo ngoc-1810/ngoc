@@ -92,7 +92,7 @@ function moGara() {
           h.querySelector(".luoi").append(KhoDo.gan(b, "phu", k, t));
         }
       } else if (the === "dao") {
-        h.innerHTML = `<p class="ghi-chu">Mang một món vào trận. Bấm nút xanh ngọc (máy tính: phím 4 hoặc F), dùng lại được sau khi hồi.</p><div class="luoi" style="--o:150px"></div>`;
+        h.innerHTML = `<p class="ghi-chu">Mang một món vào trận. <span class="chi-cham">Bấm nút xanh ngọc</span><span class="chi-may">Bấm phím 4 hoặc F</span>, dùng lại được sau khi hồi.</p><div class="luoi" style="--o:150px"></div>`;
         for (const k of DAO) {
           const K = D.DAO[k],
             b = document.createElement("button");
@@ -230,7 +230,7 @@ async function vaoChienDich(i) {
 }
 const moCach = () =>
   bang("Cách chơi", (h) => {
-    h.innerHTML = `<ul class="cach"><li><b>Điện thoại:</b> kéo ngón ở nửa trái để lái. Giữ nút cam để bắn, kéo nó để ngắm; chỉ giữ mà không kéo thì tự ngắm xe gần nhất.</li><li><b>Kỹ năng:</b> chạm là tự ngắm. Giữ rồi kéo để ngắm tay, thả ra là tung. Kéo về giữa nút là huỷ.</li><li><b>Máy tính:</b> WASD để lái, chuột để ngắm, giữ chuột trái để bắn, phím 1 2 3 hoặc Q E R ra kỹ năng, 4 hoặc F dùng đạo cụ.</li><li><b>Bụi cỏ</b> giấu được xe. Bắn hoặc đứng sát thì lộ.</li><li><b>Gạch</b> bắn thủng được, thép thì không. Nước chặn xe nhưng đạn bay qua. Bùn thì qua được nhưng chạy chậm.</li><li>Đứng gần nhà mình thì hồi máu nhanh. Viên ngọc giữa sân cho hồi máu, đau hơn hoặc chạy nhanh.</li>${Object.values(
+    h.innerHTML = `<ul class="cach"><li class="chi-cham"><b>Lái và bắn:</b> kéo ngón ở nửa trái để lái. Giữ nút cam để bắn, kéo nó để ngắm; chỉ giữ mà không kéo thì tự ngắm xe gần nhất.</li><li class="chi-cham"><b>Kỹ năng:</b> chạm là tự ngắm. Giữ rồi kéo để ngắm tay, thả ra là tung. Kéo về giữa nút là huỷ.</li><li class="chi-may"><b>Phím:</b> WASD để lái, chuột để ngắm, giữ chuột trái để bắn, phím 1 2 3 hoặc Q E R ra kỹ năng, 4 hoặc F dùng đạo cụ.</li><li><b>Bụi cỏ</b> giấu được xe. Bắn hoặc đứng sát thì lộ.</li><li><b>Gạch</b> bắn thủng được, thép thì không. Nước chặn xe nhưng đạn bay qua. Bùn thì qua được nhưng chạy chậm.</li><li>Đứng gần nhà mình thì hồi máu nhanh. Viên ngọc giữa sân cho hồi máu, đau hơn hoặc chạy nhanh.</li>${Object.values(
       D.CHE,
     )
       .map((c) => `<li><b>${c.ten}:</b> ${c.ta}</li>`)

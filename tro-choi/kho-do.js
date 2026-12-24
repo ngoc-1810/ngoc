@@ -7,7 +7,7 @@
 (function (root) {
   const KHOA = "ngoc.kho-do", THUA = 40, THANG = 120, THANG_DAU = 200; // thắng trận đầu mỗi ngày được thêm THANG_DAU
   const so = (n) => (Number.isFinite(n) && n > 0 ? Math.min(1e12, Math.floor(n)) : 0);
-  const TIEN = { solo: "sao", "ba-vo": "kim cương", "phao-may": "hồng ngọc", "dua-xe": "cúp", "loan-chien": "huân chương", "chien-si": "quân huy", "ky-hiep": "KNB", "linh-thu": "vàng" }; // riêng web gọi là xu
+  const TIEN = { solo: "sao", "ba-vo": "kim cương", "phao-may": "hồng ngọc", "dua-xe": "cúp", "loan-chien": "huân chương", "chien-si": "quân huy", "ky-hiep": "KNB", "linh-thu": "vàng", "dao-sinh-ton": "hổ phách" }; // riêng web gọi là xu
   const bang = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
   // xuCu: ví chung hồi trước. Trò nào chưa có ví riêng thì bắt đầu bằng số đó, để không ai mất xu đã kiếm.
   const chuan = (o) => ({ vi: Object.fromEntries(Object.entries(bang(o?.vi)).map(([k, n]) => [k, so(n)])), xuCu: so(o?.xuCu ?? o?.xu), co: bang(o?.co), cu: bang(o?.cu), ngay: bang(o?.ngay), web: so(o?.web), kim: bang(o?.kim), dd: { ngay: String(o?.dd?.ngay || ""), chuoi: so(o?.dd?.chuoi) } });
@@ -35,6 +35,7 @@
     ["chien-si", "Chiến sĩ", "tốc độ nạp đạn và độ chụm", [["sung", "ak", "AKM", 300], ["sung", "dmr", "SVD", 600], ["sung", "lmg", "PKM", 1000]]],
     ["ky-hiep", "Bắc Nam Truyền Kỳ", "máu và công, khi cầm vũ khí của bộ", [["bo", "huyenvu", "Bộ Huyền Vũ", 300], ["bo", "phuonghoang", "Bộ Phượng Hoàng", 600], ["bo", "loithan", "Bộ Lôi Thần", 1000]]],
     ["linh-thu", "Linh Thú Phiêu Lưu", "sức công cho con đang giữ", [["giu", "giay", "Giày Gió", 300], ["giu", "com", "Cơm Nắm", 600], ["giu", "nanh", "Nanh Hút", 1000]]],
+    ["dao-sinh-ton", "Hòn Đảo Sinh Tồn", "máu và sức cắn", [["loai", "bao", "Báo", 300], ["loai", "ho", "Hổ", 600], ["loai", "bao-chua", "Bạo Chúa", 1000]]],
   ];
   // Trả về giá đã trừ, 0 nếu thiếu xu, đã có hay không bán.
   const muaKim = (h, tro, l, k) => {

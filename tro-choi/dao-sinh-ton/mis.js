@@ -1,0 +1,87 @@
+// Hòn Đảo Sinh Tồn: các lệnh trong menu MIS (khung bảng ở tro-choi/mis.js).
+{
+  const co = () => {
+    if (tg.che !== "choi") throw new Error("chưa vào đảo");
+    return tg.toi;
+  };
+  MIS.menu({
+    ten: "dao-sinh-ton",
+    muc: [
+      { k: "batTu", ten: "Không mất máu" },
+      { k: "no", ten: "Luôn no và đủ nước" },
+      { k: "suc", ten: "Không mệt" },
+      { k: "hoi", ten: "Kỹ năng không phải chờ" },
+      { k: "motDon", ten: "Một đòn là hạ" },
+      { k: "lonNhanh", ten: "Lớn nhanh gấp 20" },
+      {
+        ten: "Độ lớn (0 tới 100)",
+        so: () => co().lon * 100,
+        dat: (n) => {
+          const c = co(),
+            g = Luat.giaiDoan(c.lon);
+          c.lon = Math.min(100, n) / 100;
+          c.cs = Luat.chiSo(c);
+          c.mau = c.cs.mau;
+          c.cho = (c.cho || 0) + Math.max(0, Luat.giaiDoan(c.lon) - g);
+        },
+      },
+      { ten: "Giờ trên đảo (0 tới 23)", so: () => tg.gio, dat: (n) => void (tg.gio = n % 24) },
+      {
+        ten: "Đổi mưa, nắng",
+        lam: () => {
+          if (tg.mua > 0) {
+            tg.mua = 0;
+            tg.muaSau = 300;
+            return "Tạnh mưa.";
+          }
+          tg.mua = 90;
+          return "Trời mưa.";
+        },
+      },
+      {
+        ten: "Đột biến",
+        chon: () => (tg.toi ? Object.entries(DOT_BIEN).map(([k, d]) => [k, d.ten + (tg.toi.dot.includes(k) ? " (đang có)" : "")]) : []),
+        nut: [
+          [
+            "Thêm",
+            (k) => {
+              const c = co();
+              if (!c.dot.includes(k)) c.dot = [...c.dot, k];
+            },
+          ],
+          [
+            "Bỏ",
+            (k) => {
+              const c = co();
+              c.dot = c.dot.filter((d) => d !== k);
+            },
+          ],
+        ],
+      },
+      {
+        ten: "Thả một con vật bên cạnh",
+        chon: () => Object.entries(LOAI).map(([k, L]) => [k, L.ten]),
+        nut: [
+          [
+            "Thả",
+            (k) => {
+              const c = co();
+              themCon(k, 1, c.x + Math.sin(c.goc) * 14, c.z + Math.cos(c.goc) * 14, {
+                dan: ++soDan,
+                may: { viec: null, nghi: 1, cha: null },
+              });
+            },
+          ],
+        ],
+      },
+      {
+        ten: "Hồi đầy máu",
+        lam: () => {
+          const c = co();
+          c.mau = c.cs.mau;
+          c.chay = c.doc = 0;
+        },
+      },
+    ],
+  });
+}

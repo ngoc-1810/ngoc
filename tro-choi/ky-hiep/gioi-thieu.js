@@ -9,7 +9,8 @@ themGame({
   anhThem: ["ky-hiep-tran.jpg"],
   cachLam: [
     "Đi theo mũi tên vàng tới Quản Gia Trầm, chọn đi từ đầu hoặc nhận luôn đồ xịn nhất.",
-    "Điện thoại: kéo ngón ở nửa trái màn hình để đi, nút vàng để nói chuyện. Máy tính: WASD hoặc mũi tên, phím E để nói chuyện, 1–9 chọn chiêu.",
+    "Điện thoại: kéo ngón ở nửa trái màn hình để đi, nút vàng để nói chuyện.",
+    "Máy tính: WASD hoặc mũi tên, phím E để nói chuyện, 1–9 chọn chiêu.",
     "Đầu mỗi hiệp: chọn chiêu cho nhân vật rồi cho thú cưng, bấm vào địch để nhắm. Xong thì hai bên cùng ra đòn, ai nhanh đi trước.",
     "Nút Auto: tự tìm quái trong vùng và tự đánh. Kéo cần điều khiển là dừng.",
     "Nộ đầy 100% thì ra được tuyệt chiêu. Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim: khắc thì đau thêm 30%.",

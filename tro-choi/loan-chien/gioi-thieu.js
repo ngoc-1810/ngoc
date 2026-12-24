@@ -10,9 +10,10 @@ themGame(
     cachLam: [
       "Chọn bản đồ, phương tiện, độ khó rồi bấm Đấu với máy. Muốn chơi cùng bạn: bấm Tạo phòng, gửi mã 6 số cho bạn, bạn nhập mã rồi bấm Vào phòng. Trong phòng thấy ai ở phe nào, bấm nút phe để đổi.",
       "Máy tính: bấm vào màn hình để khoá chuột, rê chuột để nhắm, W/A/S/D để đi, chuột trái để bắn.",
-      "Giáp trước xe tăng rất dày, bắn vào hông hoặc đuôi mới đau. Trúng tháp có thể nổ kho đạn, trúng thấp bên hông làm đứt xích. Giữ chuột phải để nhìn qua ống ngắm phóng to.",
+      "Giáp trước xe tăng rất dày, bắn vào hông hoặc đuôi mới đau. Trúng tháp có thể nổ kho đạn, trúng thấp bên hông làm đứt xích.",
+      "Máy tính: giữ chuột phải để nhìn qua ống ngắm phóng to.",
       "Sở chỉ huy địch được tháp pháo che chắn: phá tháp trước rồi mới phá sở chỉ huy. Chế độ Chiếm cờ: đứng trong vòng tròn A, B, C để chiếm.",
-      "Máy bay bay theo hướng chuột, W/S tăng giảm ga, chuột phải hoặc Space bắn tên lửa hay thả bom.",
+      "Máy tính: máy bay bay theo hướng chuột, W/S tăng giảm ga, chuột phải hoặc Space bắn tên lửa hay thả bom.",
       "Điện thoại: xoay ngang. Ngón trái lái (máy bay thì kéo cần ga), ngón phải vuốt để nhắm, giữ nút bắn rồi kéo để vừa bắn vừa nhắm. Tạm dừng để vào Cài đặt: mức đồ hoạ, độ nét, độ sáng, độ nhạy, cỡ nút.",
     ],
     link: { "Trình duyệt": "tro-choi/loan-chien/index.html" },

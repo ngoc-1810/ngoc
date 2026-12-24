@@ -351,7 +351,11 @@ const tapLai = TapChoi.tao({
       ...TapChoi.doc(8),
       chi: () => $("dc"),
     },
-    { cham: "Thùng rơi từ trời là quà: đi chạm vào, hoặc bắn trúng là được.", ...TapChoi.doc(6) },
+    {
+      chuot: "Thùng rơi từ trời là quà: đi tới nhặt, hoặc bắn trúng là được.",
+      cham: "Thùng rơi từ trời là quà: đi chạm vào, hoặc bắn trúng là được.",
+      ...TapChoi.doc(6),
+    },
   ],
 });
 
