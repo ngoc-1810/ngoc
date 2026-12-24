@@ -39,7 +39,7 @@ window.NhapVai = (() => {
   let bangVe = null;
   function bang(ten, ve, { the = null, dang = the?.[0][0], dong = null } = {}) {
     const h = $("nv-bang"), than = h.querySelector(".s-than"), nav = h.querySelector("nav"); h.querySelector("h2").textContent = ten; h.dataset.ten = ten;
-    const lai = (giu) => { const y = than.scrollTop; than.innerHTML = ""; nav.hidden = !the; nav.innerHTML = ""; for (const [k, t] of the || []) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", k === dang); b.onclick = () => { dang = k; Nhac.phat("bam"); lai(); }; nav.append(b); } ve(than, dang, lai); than.scrollTop = giu ? y : 0; };
+    const lai = (giu) => { const y = than.scrollTop; than.innerHTML = ""; than.onclick = than.onchange = than.oninput = null; /* hàm của bảng trước, không gỡ thì bấm ở bảng này lại chạy việc của bảng kia */ nav.hidden = !the; nav.innerHTML = ""; for (const [k, t] of the || []) { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-pressed", k === dang); b.onclick = () => { dang = k; Nhac.phat("bam"); lai(); }; nav.append(b); } nav.querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" }); ve(than, dang, lai); than.scrollTop = giu ? y : 0; };
     bangVe = lai; if (!h.open) { h.showModal(); Nhac.phat("mo"); } h.khiDong = dong; lai(); return lai;
   }
   // Sự kiện close tới trễ một nhịp: gọi khiDong ngay lúc đóng, nếu không bảng mở liền sau đó sẽ bị đóng nhầm.

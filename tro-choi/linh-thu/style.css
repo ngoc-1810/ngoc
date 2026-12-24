@@ -614,11 +614,6 @@
   font-size: 0.84rem;
   font-weight: 600;
 }
-#nv-bang input[type="range"] {
-  width: 100%;
-  height: 34px;
-  accent-color: var(--nut2);
-}
 #nv-bang a.phu {
   color: inherit;
   text-decoration: none;

@@ -877,6 +877,7 @@ body {
   transition: rotate 4s cubic-bezier(0.12, 0.7, 0.1, 1);
 }
 .dia span {
+  pointer-events: none; /* ô nhãn xoay chìa ra ngoài đĩa, che nút Quay */
   position: absolute;
   inset: 0;
   display: grid;

@@ -1,6 +1,11 @@
 // Di Tích Rồng: biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên.
 
-const { $, an, bao, bang, dongBang } = NhapVai,
+const { $, an, bao, dongBang } = NhapVai,
+  // Mở bảng này đè lên bảng kia thì phải tắt đồng hồ của bảng cũ, nếu không nó vẽ đè lên bảng mới.
+  bang = (...x) => {
+    lamMoiLo = lamMoiThuyen = lamMoiVuon = null;
+    return NhapVai.bang(...x);
+  },
   D = DRD,
   R = DRRong,
   BI = DRBT,

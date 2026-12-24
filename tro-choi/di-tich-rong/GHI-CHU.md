@@ -41,6 +41,7 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Sửa bảng: thẻ Shop "Vàng, đồ vườn" vỡ khung, nút Quay bị nhãn đĩa che, bảng cũ vẽ đè lên bảng mới | commit có `lamMoiLo = lamMoiThuyen` trong `man-hinh/chung.js` | trình duyệt giả lập ba cỡ màn |
 | Trang bị rồng: mũ, giáp cổ, yên giáp hiện trên cả bốn dáng rồng, sáu bộ, cường hoá +10; bảy cảnh tuyệt chiêu riêng cho bảy tộc, dải chân dung, hàng sau phun hơi thở; đảo sáng tối theo giờ thật | commit có `du-lieu/trang-bi.js` | `di-tich-rong.test.cjs`: sáu bộ thắng nhau 30–54%; trình duyệt ở 360×640, 390×844, 640×360, 740×360, 1366×768; hai máy đấu nhau ra kết quả khớp |
 | Ra lệnh trong trận (nhắm địch, Gầm, Che chắn, Hồi sức, tốn long khí), thanh nộ và vòng khiên hiện trên rồng. Đua bay: giữ và thả để bay qua vòng gió, mỗi ngày một đường, cả phòng so điểm. Cả hai tự nghĩ, không lấy từ bản gốc | commit có `du-lieu/lenh-bay.js` | `di-tich-rong.test.cjs`: hai đội ngang sức để tự đánh thắng 52%, ra lệnh đều thắng 81%; 60 ngày đường bay đều qua được; trình duyệt cảm ứng ở 360×640, 390×844, 740×360, 1366×768; hai máy chung phòng |
 | Vườn hoa theo sự kiện của bản gốc: xới đất bằng xẻng, ô vàng miễn phí, hoa nở 0 giờ và 12 giờ, phân bón, chậu giấu món đặc biệt; Rồng Hoa đổi mỗi ngày, quà theo máu trừ được, cả phòng cộng sức; ba loài mới Mẫu Đơn, Lam Ngọc, Cốt Cổ | commit có `gatHoa` trong `tro-choi/di-tich-rong/luat.js` | `di-tich-rong.test.cjs` in sức đánh Rồng Hoa; trình duyệt ở 360×640, 390×844, 740×360, 1366×768; hai trình duyệt chung phòng thấy cùng một số máu |
@@ -62,3 +63,4 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 - Vườn hoa đếm theo buổi (`buoi()` trong `man-hinh/vuon-hoa.js`, đổi lúc 0 giờ và 12 giờ theo giờ máy). `v.vuon.o` lưu số thứ tự ô, nên đừng đổi thứ tự `O_DAT`; muốn thêm ô thì thêm vào cuối.
 - Sức cả phòng với Rồng Hoa là tổng số mỗi máy tự khai trong `h` của `DR.chup`, không ai giữ tổng chung. Bạn rời phòng thì phần của họ không còn tính, mốc đã nhận thì vẫn giữ.
 - Rồng Hoa lấy cấp theo con cao nhất đội. Đổi `than` hay `HE_HOA` thì xem lại tỷ lệ test in ra.
+- Lớp `.to` là khung bản đồ rộng bằng màn hình. Đừng gắn nó cho ô trong bảng.

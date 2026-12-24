@@ -1484,3 +1484,7 @@ body {
 :is([data-hinh="cuc"], [data-hinh="sieu"]) :is(.than-cay, .nguoi-vuon svg) {
   filter: drop-shadow(0 -1px 1px rgb(255 250 220 / 0.75)) drop-shadow(0 6px 5px rgb(20 40 70 / 0.4)) saturate(1.12) contrast(1.06);
 }
+/* bảng chung nền tối, chữ trắng: không dùng nền sáng --kinh của trò này */
+.s-hop {
+  --kinh: rgb(9 15 23 / 0.62);
+}

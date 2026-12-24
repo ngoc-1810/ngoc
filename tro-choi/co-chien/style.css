@@ -76,6 +76,7 @@ table { border-collapse: collapse; }
 td, th { padding: 4px 8px; text-align: left; }
 #score td:not(:first-child), #score th { text-align: right; font-variant-numeric: tabular-nums; }
 i { display: inline-block; width: 14px; height: 14px; border: 1px solid #000; border-radius: 3px; vertical-align: -2px; }
+.hs-thanh, .hs-son i { width: auto; border: 0; }
 #speed { display: flex; gap: 4px; }
 #who { position: fixed; top: 58px; right: 14px; display: grid; gap: 3px; justify-items: end; text-shadow: 0 1px 2px #000, 0 0 5px #000; }
 #who button { padding: 2px 8px; background: #1a1007a8; border-color: #8a653288; box-shadow: none; color: var(--paper); }
@@ -252,7 +253,7 @@ ul { padding: 10px 0 0 18px; display: grid; gap: 5px; }
 #queue { overflow-x: auto; }
 #queue button { flex-shrink: 0; }
 
-#econ { width:min(92vw,385px); max-height:calc(100dvh - 26px); overflow:auto; margin:auto; }
+#econ { padding:16px 18px; background:#3b2716; color:var(--paper); border:2px solid var(--edge); border-radius:8px; width:min(92vw,385px); max-height:calc(100dvh - 26px); overflow:auto; margin:auto; }
 #econ h2 { margin:0 0 8px; }
 #econ p { margin:6px 0; }
 #econ-jobs { display:grid; gap:5px; margin:10px 0; }

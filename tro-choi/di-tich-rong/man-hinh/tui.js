@@ -25,7 +25,7 @@ function moShop(dang = "trung") {
           )
           .join("");
       else
-        h.innerHTML = `<div class="luoi" style="--o:150px"><button type="button" class="o to" data-x="vang"><span class="bieu">🪙</span>Túi 5.000 vàng${free}</button><button type="button" class="o to" data-x="kim"><span class="bieu">💎</span>Túi 50 kim cương${free}</button><button type="button" class="o to" data-x="xeng"><span class="bieu">⛏️</span>5 xẻng xới vườn${free}</button><button type="button" class="o to" data-x="phan"><span class="bieu">🌱</span>5 túi phân bón${free}</button></div>`;
+        h.innerHTML = `<div class="luoi" style="--o:150px"><button type="button" class="o" data-x="vang"><span class="bieu">🪙</span>Túi 5.000 vàng${free}</button><button type="button" class="o" data-x="kim"><span class="bieu">💎</span>Túi 50 kim cương${free}</button><button type="button" class="o" data-x="xeng"><span class="bieu">⛏️</span>5 xẻng xới vườn${free}</button><button type="button" class="o" data-x="phan"><span class="bieu">🌱</span>5 túi phân bón${free}</button></div>`;
       h.onclick = (e) => {
         const b = e.target.closest("button.o");
         if (!b) return;

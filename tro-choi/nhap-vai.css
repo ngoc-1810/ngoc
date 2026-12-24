@@ -74,6 +74,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #nv-bang header { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; }
 #nv-bang h2 { margin: 0; font: 700 1.5rem/1 var(--tieu); white-space: nowrap; }
 #nv-bang nav { flex: 1; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+#nv-bang nav:focus-visible { outline: 0; } /* mở lại bảng thì trình duyệt chọn cả thanh này, hiện khung trắng */
+#nv-bang .hang > label:has([type="range"]) { display: grid; gap: 4px; flex: 1; min-width: 150px; font-size: .84rem; font-weight: 600; }
+#nv-bang .hang [type="range"] { width: 100%; height: 34px; accent-color: var(--nut2); }
 #nv-bang nav button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: none; font-weight: 600; font-size: .86rem; white-space: nowrap; }
 #nv-bang nav button[aria-pressed="true"] { background: var(--nav); color: #fff; }
 #nv-bang header > button { flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; border-radius: 14px; background: var(--mo); }
