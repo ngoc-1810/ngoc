@@ -5,7 +5,7 @@
   if (!matchMedia("(pointer: coarse)").matches) return;
   const the = document.currentScript, canNgang = "ngang" in the.dataset && new RegExp(the.dataset.ngang).test(location.search), tro = location.pathname.split("/").at(-2), CO = "ngoc.ngang";
   let trong = false;
-  try { trong = root !== root.top && root.parent.location.pathname.endsWith("/ngang.html"); } catch { /* trang khác nhúng trò vào */ }
+  try { trong = root !== root.top && /\/ngang(\.html)?$/.test(root.parent.location.pathname); } catch { /* Cloudflare bỏ đuôi .html. Lỗi ở đây là trang khác nhúng trò vào */ }
   const dung = matchMedia("(orientation: portrait)");
   const khoaDuoc = !!document.fullscreenEnabled && !!screen.orientation?.lock;
   const nho = (v) => { try { if (v) sessionStorage.setItem(CO, "1"); else sessionStorage.removeItem(CO); } catch { /* không nhớ được thì lần sau hỏi lại */ } };
