@@ -2,25 +2,25 @@
 themGame(
   {
     ten: "Cờ vua",
-    moi: "2026-12-22",
+    moi: "2026-12-24",
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-vua.svg",
-    moTa: "Chiếu hết vua đối phương. Hết ván máy chấm từng nước, chỉ chỗ sai. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Chiếu hết vua đối phương. Hết ván máy chấm từng nước, chỉ chỗ sai. Có Leo tháp mười đối thủ, 50 cờ thế, kiểu xếp quân ngẫu nhiên. Đấu máy, hai người chung một máy hoặc mời bạn bằng mã phòng 8 số.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=vua" },
   },
   {
     ten: "Cờ tướng",
-    moi: "2026-12-22",
+    moi: "2026-12-24",
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-tuong.svg",
-    moTa: "Hai kiểu trong một trò: Cờ tướng, và Cờ úp (quân nào cũng úp mặt, đi một nước mới lật ra). Máy cờ úp không nhìn trộm quân. Hết ván cờ tướng máy chấm từng nước, chỉ chỗ sai. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Hai kiểu trong một trò: Cờ tướng, và Cờ úp (quân nào cũng úp mặt, đi một nước mới lật ra). Máy cờ úp không nhìn trộm quân. Hết ván cờ tướng máy chấm từng nước, chỉ chỗ sai. Có Leo tháp mười đối thủ, 60 cờ thế. Đấu máy, hai người chung một máy hoặc mời bạn bằng mã phòng 8 số.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=tuong" },
   },
   {
     ten: "Cờ caro",
-    moi: "2026-12-22",
+    moi: "2026-12-24",
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-caro.svg",
@@ -29,7 +29,7 @@ themGame(
   },
   {
     ten: "Ô ăn quan",
-    moi: "2026-12-22",
+    moi: "2026-12-24",
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-oaq.svg",
@@ -42,7 +42,7 @@ themGame(
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2–4 người",
     anh: "ban-bai.svg",
-    moTa: "Ba kiểu trong một trò: Tiến lên miền Nam, Sâm lốc và Phỏm (tá lả), chơi 2, 3 hoặc 4 người. Máy 4 mức, mức cao biết nhớ bài. Chơi với máy hoặc mời bạn bằng mã phòng 8 số.",
+    moTa: "Ba kiểu trong một trò: Tiến lên miền Nam, Sâm lốc và Phỏm (tá lả), chơi 2, 3 hoặc 4 người. Máy 4 mức, mức cao biết nhớ bài. Tiến lên tính điểm theo hạng hoặc đếm lá. Có Leo tháp mười đối thủ. Chơi với máy hoặc mời bạn bằng mã phòng 8 số.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=bai" },
   },
   {
@@ -63,7 +63,7 @@ themGame(
   },
   {
     ten: "Cờ thú",
-    moi: "2026-12-22",
+    moi: "2026-12-24",
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-thu.svg",

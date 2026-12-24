@@ -69,12 +69,27 @@ export function playCards(s, set, label, isChop) {
       }
     }
   }
+  if (s.done.length && s.opt?.kieu === "la") return demLa(s, p);
   const left = [...Array(count).keys()].filter((k) => !s.done.includes(k));
   if (left.length <= 1) return finish(s, left[0]);
   const next = nextActive(s, p);
   // mọi người khác đã bỏ lượt: vòng mới cho người đánh cuối
   if (next < 0 || next === s.lead) return newRound(s, s.lead);
   return next;
+}
+// Kiểu đếm lá: có người hết bài là xong ván. Người thua trả mỗi lá còn lại 1 điểm, chưa đánh được lá nào (cóng) thì gấp đôi, thối heo tính thêm 2 điểm mỗi điểm heo.
+function demLa(s, nhat) {
+  const ke = [];
+  s.hands.forEach((h, k) => {
+    if (k === nhat) return;
+    const cong = h.length === 13, heo = s.opt.thoi !== "0" ? pigCost(h) * 2 : 0, tra = h.length * (cong ? 2 : 1) + heo;
+    s.tally[k] -= tra;
+    s.tally[nhat] += tra;
+    ke.push(`Người ${k + 1} ${cong ? "cóng" : `còn ${h.length} lá`}${heo ? ", thối heo" : ""} (−${tra})`);
+  });
+  s.win = nhat;
+  s.note = ke.join(" · ");
+  return s.turn;
 }
 function finish(s, last) {
   const count = s.count;

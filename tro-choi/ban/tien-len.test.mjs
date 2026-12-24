@@ -52,3 +52,15 @@ test("máy đánh hết ván, xếp đủ hạng, tổng điểm bằng 0", () =
     assert.equal(s.tally.reduce((a, b) => a + b, 0), 0);
   }
 });
+test("đếm lá: có người hết bài là xong, trả theo số lá, cóng gấp đôi, thối heo tính thêm, tổng điểm bằng 0", () => {
+  const s = start("bai", 3, null, { kieu: "la", trang: "0" });
+  Object.assign(s, { turn: 0, ply: 5, table: [], hands: [[C(5)], [C(1), C(2), C(12, 3)], [...Array(13).keys()].map((r) => C(r, 1)).slice(0, 12).concat(C(3, 2))], win: null, tally: [0, 0, 0] });
+  play(s, moves(s).find((m) => m[0] === "play"));
+  assert.equal(s.win, 0);
+  assert.deepEqual(s.tally, [33, -7, -26]);
+  for (let g = 0; g < 40; g++) {
+    const v = start("bai", 2 + (g % 3), null, { kieu: "la" });
+    for (let i = 0; v.win === null; i++) { assert.ok(i < 300); const l = moves(v); play(v, l[bot(l, "hard")]); }
+    assert.equal(v.tally.reduce((a, b) => a + b), 0);
+  }
+});

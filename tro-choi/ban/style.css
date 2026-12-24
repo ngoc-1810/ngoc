@@ -93,7 +93,7 @@ body:not([data-ban="go"]) .tuong { background: url("ban-co-tuong.svg") center / 
   width: 92%; height: 92%; display: grid; place-items: center;
   position: relative; font: 750 6cqw/1 "Noto Serif CJK SC", "Songti SC", "PingFang SC", SimSun, serif;
   background: url("anh/quan-go.webp") center / 100%;
-  filter: drop-shadow(1.5px 3px 2px #3a1c08b0);
+  filter: var(--nhuom,) drop-shadow(1.5px 3px 2px #3a1c08b0);
   text-shadow: 0 1px 0 #fff9, 0 -.5px 0 #0004; /* chữ khắc */
   pointer-events: none;
 }
@@ -255,7 +255,7 @@ body:not([data-ban="go"]) .tuong { background: url("ban-co-tuong.svg") center / 
 }
 /* Chiều sâu chung cho bàn cờ lưới: quân đứng nổi, bàn có độ dày. */
 .grid { box-shadow: 0 7px 0 #00000055, 0 18px 28px #000a; }
-.grid .tile > .chess-piece { filter: drop-shadow(0 0 .7px #241205) drop-shadow(2px 3px 2px #0009); }
+.grid .tile > .chess-piece { filter: var(--nhuom,) drop-shadow(0 0 .7px #241205) drop-shadow(2px 3px 2px #0009); }
 .tile.hint { box-shadow: inset 0 0 0 4px #ffd34d, 0 0 14px #ffd34d; animation: nhap-nhay 1s ease-in-out infinite alternate; }
 @keyframes nhap-nhay { to { box-shadow: inset 0 0 0 4px #ffb300, 0 0 4px #ffb300; } }
 /* Nút ẩn góc dưới phải (bấm 20 lần bật AI VIP) */
@@ -346,8 +346,18 @@ body:not([data-ban="go"]) #board.caro { --ke: color-mix(in srgb, var(--o2), tran
 #board.caro.ba > .gach { inset: 4cqw; }
 #board.caro.ba > .o-caro svg { stroke-width: 4.6; }
 /* Mức đồ hoạ (../muc-hinh.js): Thấp thì bỏ bóng đổ và nhấp nháy cho mát máy, Cao thì quân cờ có bóng dày hơn. */
-[data-hinh="thap"] :is(.chess-piece, .jungle-face, .soi, .soi i, .quan-to, .horse-board svg path, #board svg) { filter: none !important; }
+[data-hinh="thap"] .chess-piece { filter: var(--nhuom, none) !important; }
+[data-hinh="thap"] :is(.jungle-face, .soi, .soi i, .quan-to, .horse-board svg path, #board svg) { filter: none !important; }
 [data-hinh="thap"] :is(.jungle-water, .tile.hint, .tile.chieu, .horse-can-move) { animation: none !important; }
-:is([data-hinh="cao"], [data-hinh="cuc"], [data-hinh="sieu"]) .grid .tile > .chess-piece { filter: drop-shadow(0 0 .7px #241205) drop-shadow(1px 2px 1px #000a) drop-shadow(4px 7px 5px #0007); }
-:is([data-hinh="cuc"], [data-hinh="sieu"]) .grid .tile > .chess-piece { filter: drop-shadow(0 -1px .6px #fff9) drop-shadow(0 0 .7px #241205) drop-shadow(1px 2px 1px #000b) drop-shadow(5px 9px 6px #0008) contrast(1.06); }
+:is([data-hinh="cao"], [data-hinh="cuc"], [data-hinh="sieu"]) .grid .tile > .chess-piece { filter: var(--nhuom,) drop-shadow(0 0 .7px #241205) drop-shadow(1px 2px 1px #000a) drop-shadow(4px 7px 5px #0007); }
+:is([data-hinh="cuc"], [data-hinh="sieu"]) .grid .tile > .chess-piece { filter: var(--nhuom,) drop-shadow(0 -1px .6px #fff9) drop-shadow(0 0 .7px #241205) drop-shadow(1px 2px 1px #000b) drop-shadow(5px 9px 6px #0008) contrast(1.06); }
 #cai-dat .muc-hinh { padding: 8px 20px 0; }
+
+/* Đồ mua ở Kho đồ (gia.js, tuy-chinh.mjs). --nhuom: nhuộm quân cờ vua, gỗ quân cờ tướng */
+body[data-ban="hong"] { --o1: #fbeceb; --o2: #cf8f97; --o3: #8a4a55; } body[data-ban="tim"] { --o1: #efeaf8; --o2: #8a74b8; --o3: #4d3b78; } body[data-ban="than"] { --o1: #c3c8d0; --o2: #5a626f; --o3: #22262e; } body[data-ban="vang"] { --o1: #fdf3d0; --o2: #c99a2e; --o3: #6e4c10; }
+body[data-quan="nga"] .chess-piece.trang { --nhuom: saturate(.35) brightness(1.12); } body[data-quan="nga"] .chess-piece.den { --nhuom: sepia(1) saturate(1.6) hue-rotate(-18deg) brightness(1.15); }
+body[data-quan="ngoc"] .chess-piece.trang { --nhuom: sepia(.6) hue-rotate(75deg) saturate(1.1) brightness(1.08); } body[data-quan="ngoc"] .chess-piece.den { --nhuom: brightness(1.5) sepia(1) hue-rotate(115deg) saturate(2.4) brightness(.8); }
+body[data-quan="hong"] .chess-piece.trang { --nhuom: sepia(.7) hue-rotate(-50deg) saturate(1.5) brightness(1.08); } body[data-quan="hong"] .chess-piece.den { --nhuom: brightness(1.5) sepia(1) hue-rotate(235deg) saturate(2) brightness(.8); }
+body[data-quan="vang"] .chess-piece.trang { --nhuom: sepia(1) saturate(1.9) hue-rotate(-8deg) brightness(.92); } body[data-quan="vang"] .chess-piece.den { --nhuom: brightness(1.6) sepia(1) hue-rotate(180deg) saturate(.7) brightness(.9); }
+body[data-quan]:not([data-quan="go"]) .piece-glyph { background-image: none; background-color: var(--q1, #efe6d2); border-radius: 50%; box-shadow: inset 0 0 0 .5cqw #ffffff66, inset 0 -.6cqw 1cqw #0004, inset 0 .6cqw .9cqw #fff8; }
+body[data-quan="nga"] { --q1: #f3ebd9; } body[data-quan="ngoc"] { --q1: #a9dcc4; } body[data-quan="hong"] { --q1: #f3c3cf; } body[data-quan="vang"] { --q1: #f0cb62; }
