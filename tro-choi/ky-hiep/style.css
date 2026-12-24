@@ -1455,7 +1455,7 @@
 #nv-bang .s-than {
   padding-top: 10px;
 }
-#nv-bang select {
+#nv-bang select:not([data-tuy]) {
   color: inherit;
 }
 #nv-bang option {
