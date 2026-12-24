@@ -72,7 +72,7 @@ Sửa code
 - `giao-dien/app.js` dựng kho tạm khi trình duyệt chặn lưu dữ liệu, nên phải nạp trước mọi file đọc `localStorage`.
 - Mọi hàm nhận tin ở máy chủ phòng phải nằm trong `try/catch`: một tin hỏng của người lạ mà văng lỗi ra ngoài là sập cả máy chủ, mất hết các phòng.
 - Đừng viết `t % 7 === 0` với `t` cộng theo thời gian thật: `t` là số lẻ nên gần như không bao giờ đúng.
-- Thêm trò thì tạo `gioi-thieu.js`, thêm tên thư mục vào `du-lieu/game.js` và sửa số lượng ở `catalogue.test.mjs`. Thêm file test thì ghi tên vào `scripts.test` của `package.json`.
+- Thêm trò thì tạo `gioi-thieu.js`, thêm tên thư mục vào `du-lieu/game.js`, thêm dòng `preload` ở `index.html`, chạy `python3 giao-dien/anh-nho.py` (ảnh thu nhỏ `bia/nho`, đổi ảnh bìa cũng phải chạy) và sửa số lượng ở `catalogue.test.mjs`. Thêm file test thì ghi tên vào `scripts.test` của `package.json`.
 - Sảnh trên màn cao 360 px rất chật. Thêm nút hay dòng chữ là phải soát chồng chỗ ở 640×360, 740×360 và 844×390.
 - Linh Thú và Bắc Nam Truyền Kỳ dùng chung `the-gioi.js` (thế giới, cổng nối vùng) và `nhap-vai.js` (phòng, bản đồ nhỏ, thoại, bảng). Sửa hai tệp này thì mở thử cả hai game.
 - Số hiệu người trong phòng bắt đầu từ `0` (chủ phòng). Đừng viết `if (id)` hay `u.chu && …`, phải so với `null` hoặc `undefined`.

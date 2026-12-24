@@ -22,8 +22,8 @@ function themGioiThieu(gioiThieu) {
 // Thẻ của từng trò nằm trong thư mục của trò đó: tro-choi/<tên>/gioi-thieu.js gọi themGame({...}, ...).
 let theGame = [];
 const themGame = (...the) => theGame.push(...the);
-const napTep = (src) => new Promise(xong => {
-  const script = el("script", { src });
+const napTep = (src, async = true) => new Promise(xong => {
+  const script = el("script", { src, async });
   script.onload = script.onerror = xong;
   document.head.append(script);
 });
@@ -34,13 +34,11 @@ async function napGame(ds) {
   return [...goc].flatMap(([ten, cac]) => cac.map(item => ({ ...item, noiAnh: `tro-choi/${ten}/bia` })));
 }
 
-// Nạp lần lượt để biết chính xác file nào bị lỗi.
+// Tải mọi file cùng lúc nhưng chạy đúng thứ tự (async: false), nên vẫn biết chính xác file nào bị lỗi.
 async function napDuLieu() {
-  for (const file of WEB.muc) {
-    const truoc = cacMuc.length;
-    await napTep(`du-lieu/${file}.js`);
-    if (cacMuc.length === truoc) cacMuc.push({ ten: file, danhSach: [], loi: true });
-    const muc = cacMuc.at(-1);
+  cacMuc.push(...await Promise.all(WEB.muc.map(async file => {
+    await napTep(`du-lieu/${file}.js`, false);
+    const muc = cacMuc.splice(0).at(-1) || { ten: file, danhSach: [], loi: true };
     muc.id = file;
     if (muc.gioiThieu) muc.gioiThieu.anh = muc.gioiThieu.anh ? `anh/${file}/${muc.gioiThieu.anh}` : "anh/logo/logo.svg";
     if (file === "game") muc.danhSach = await napGame(muc.danhSach);
@@ -51,19 +49,28 @@ async function napDuLieu() {
       item.tim = boDau(`${item.ten} ${item.nhan || ""} ${muc.ten} ${tenNhomGame.get(item.nhomGame)||""} ${item.moTa||""}`);
       traMuc.set(item.id, {item,muc});
       if (item.anh) item.anh = `${noiAnh}/${item.anh}`;
+      // Ảnh thu nhỏ do giao-dien/anh-nho.py làm ra; chưa có thì anhBia tự lấy ảnh gốc.
+      if (item.noiAnh) item.anhNho = item.anh?.replace(/([^/]+)\.jpg$/, "nho/$1.webp");
       item.anhThem = item.anhThem?.map(anh => `${noiAnh}/${anh}`);
     }
-  }
+    return muc;
+  })));
 }
 
 // Nhãn MỚI hiện trong 21 ngày kể từ ngày ghi ở "moi" (ngày không hiện ra ngoài).
 const laMoi = item => item.moi && Date.now() - Date.parse(item.moi) < 21 * 864e5;
-function anhBia(item) {
+// lon: ảnh đầu trang chi tiết, lấy ảnh gốc; lúc chờ thì ảnh nhỏ đã có sẵn nằm lót bên dưới.
+function anhBia(item, lon) {
   const chu = el("div", { className: "letter", ariaHidden: "true" }, [...item.ten][0]);
   const khung = el("div", { className: "cover" }, chu);
   if (item.anh) {
-    const img = el("img", { alt: "", src: item.anh, loading: "lazy", decoding: "async" });
-    img.onerror = () => img.replaceWith(chu);
+    const nho = !lon && item.anhNho || item.anh;
+    const img = el("img", { alt: "", loading: lon ? "eager" : "lazy", decoding: "async", src: nho });
+    img.onerror = () => {
+      if (nho === item.anh || img.src.endsWith(item.anh)) img.replaceWith(chu);
+      else img.src = item.anh;
+    };
+    if (lon && item.anhNho) khung.style.background = `url("${item.anhNho}") center / cover`;
     chu.replaceWith(img);
   }
   khung.dataset.id = item.id;
@@ -135,7 +142,7 @@ function thanhGame(muc,so){
   const f = el("div",{className:"game-loc",role:"group",ariaLabel:"Lọc thể loại game"});
   for(const [k,ten] of NHOM_GAME){
     const a=el("button",{type:"button",ariaPressed:String(k===nhomGame)},ten);
-    a.onclick=()=>{if(nhomGame===k)return;nhomGame=k;hienThi();$("game")?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});};
+    a.onclick=()=>{if(nhomGame===k)return;nhomGame=k;chuyenCanh(()=>{hienThi();$("game")?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});});};
     f.append(a);
   }
   const kq=el("p",{className:"game-dem sub",role:"status"},so+" game");
@@ -193,11 +200,13 @@ function nutMis() {
 function noiDungMuc(muc, danhSach) {
   if (muc.loi) return el("p", { className: "notice" }, `Không đọc được du-lieu/${muc.id}.js. Kiểm tra lại dấu phẩy, ngoặc kép và ngoặc nhọn ở chỗ vừa sửa.`);
   if (!danhSach.length) return el("p", { className: "notice" }, "Chưa có gì ở mục này.");
-  if (muc.kieu === "danh-sach") return el("div", { className: "rows" }, ...danhSach.map(hang));
-  if (muc.kieu === "meo") return el("div", { className: "rows" }, ...danhSach.map(meo));
-  if (muc.kieu === "tai") return el("div", { className: "rows" }, ...danhSach.map(hangTai));
-  if (muc.kieu === "link") return el("div", { className: "rows hang-box" }, ...danhSach.map(hangLink));
-  return el("div", { className: "grid" }, ...danhSach.map(the));
+  // Thẻ dựng một lần rồi dùng lại: lọc hay gõ tìm thì ảnh không phải tải và vẽ lại.
+  const dung = ham => danhSach.map(item => item.nutSan ??= ham(item));
+  if (muc.kieu === "danh-sach") return el("div", { className: "rows" }, ...dung(hang));
+  if (muc.kieu === "meo") return el("div", { className: "rows" }, ...dung(meo));
+  if (muc.kieu === "tai") return el("div", { className: "rows" }, ...dung(hangTai));
+  if (muc.kieu === "link") return el("div", { className: "rows hang-box" }, ...dung(hangLink));
+  return el("div", { className: "grid" }, ...dung(the));
 }
 
 // Hình nhỏ cạnh tên mục, theo tên file trong du-lieu. Mục không có ở đây thì chỉ hiện chữ.
@@ -211,11 +220,32 @@ const HINH_MUC = {
   "certificate": "M6 3h9l3 3v6H6ZM9 7h6M9 10h6M12 12v6l-2.500-1.500L7 18v-6",
 };
 
+const giam = matchMedia("(prefers-reduced-motion: reduce)");
+let vuotVe = false; // Vuốt mép để quay lại: trình duyệt đã tự chạy hiệu ứng rồi, đừng chạy thêm.
+addEventListener("popstate", e => { vuotVe = !!e.hasUAVisualTransition; });
+// Đổi cảnh mềm. Có item thì ảnh bìa của món đó bay từ thẻ lên đầu trang chi tiết và ngược lại.
+function chuyenCanh(doi, item) {
+  const khong = vuotVe || giam.matches || !document.startViewTransition;
+  vuotVe = false;
+  if (khong) return doi();
+  const datTen = () => {
+    for (const x of document.querySelectorAll(".cover[style*=view-transition-name]")) x.style.viewTransitionName = "";
+    const bia = item && [...document.querySelectorAll(".cover")].find(x => {
+      if (x.dataset.id !== item.id) return false;
+      const o = x.getBoundingClientRect();
+      return o.width && o.bottom > 0 && o.top < innerHeight;
+    });
+    if (bia) bia.style.viewTransitionName = "bia";
+  };
+  datTen();
+  document.startViewTransition(() => { doi(); datTen(); }).ready.catch(() => {});
+}
+
 let mayDangLoc = "";
 // Dùng lại ảnh và đường dẫn trong danh mục. Chỉ lưu trò gần nhất trên máy.
 function hienDauTrang() {
   const ds = cacMuc.find(m => m.id === "game")?.danhSach.filter(i => i.anh && i.link?.["Trình duyệt"]) || [];
-  if (!ds.length) return;
+  if (!ds.length) { $("trung-bay").className = ""; return; }
   const key = "ngoc.gameGanNhat";
   const url = i => i.link["Trình duyệt"];
   let gan;
@@ -273,7 +303,6 @@ function hienDauTrang() {
     info.replaceChildren(el("small",{},url(item)===gan?"Vừa chơi":tenNhomGame.get(item.nhomGame)||"Nổi bật"),
       el("a",{href:diaChi(item)},item.ten),linkChoi(item));
   }
-  const giam = matchMedia("(prefers-reduced-motion: reduce)");
   let dung = giam.matches, timer, hien = true;
   const tam = el("button",{type:"button",className:"tam-dung"});
   function hen() {
@@ -288,7 +317,7 @@ function hienDauTrang() {
   }
   tam.onclick = () => { dung = !dung; luot++; hen(); };
   document.addEventListener("visibilitychange",hen);
-  new IntersectionObserver(([entry]) => { hien = entry.isIntersecting; hen(); }).observe(box);
+  new IntersectionObserver(([entry]) => { hien = entry.isIntersecting; $("bia").classList.toggle("nghi",!hien); hen(); }).observe(box);
   box.replaceChildren(anh,info,tam,el("div",{className:"doi-game"},nut("Game trước","‹",-1),nut("Game tiếp theo","›",1)));
   doi(0);
   hen();
@@ -312,7 +341,7 @@ function hienBoLoc() {
     nut.onclick = () => {
       mayDangLoc = may;
       for (const n of $("loc").children) n.ariaPressed = String(n === nut);
-      document.startViewTransition ? document.startViewTransition(hienThi) : hienThi();
+      chuyenCanh(hienThi);
     };
     return nut;
   }));
@@ -359,10 +388,15 @@ function nutGui(item) {
 }
 
 // Mỗi mục mở ra một trang riêng (#game/co-chien, #meo-vat/...) để dễ xem, dễ thao tác và gửi thẳng cho bạn bè.
-let viTriCuon = 0;
+let viTriCuon = 0, dangMo;
+function doiTrang() {
+  const item = mucDangXem()?.item;
+  if (item || !$("chi-tiet-trang").hidden) chuyenCanh(moChiTiet, item || dangMo);
+}
 function moChiTiet() {
   const trang = mucDangXem();
   if (!trang) return dongChiTiet();
+  dangMo = trang.item;
   const {item,muc} = trang;
   const chu = el("div", { className: "detail" }, el("h2", { id: "chi-tiet-ten" }, item.ten), ...chuNho(item.nhan));
   const nut = el("div", { className: "actions" });
@@ -386,7 +420,7 @@ function moChiTiet() {
   if (khac.some(x => x.anh)) chu.append(el("h3", {}, "Xem thêm"),
     el("div", { className: "moi-hang" }, ...khac.map(x => el("a", { href: diaChi(x) }, anhBia(x), el("b", {}, x.ten)))));
 
-  const dau = item.kieu === "meo" || item.kieu === "tai" ? [] : [anhBia(item)];
+  const dau = item.kieu === "meo" || item.kieu === "tai" ? [] : [anhBia(item, true)];
   $("chi-tiet-muc").textContent = muc.ten;
   $("chi-tiet-noi-dung").className = `wrap chi-tiet-than ${item.kieu}`;
   $("chi-tiet-noi-dung").replaceChildren(...dau, chu);
@@ -410,13 +444,16 @@ function dongChiTiet() {
   scrollTo({ top: viTriCuon, behavior: "instant" });
 }
 
-$("dong").onclick = dongChiTiet;
+const dong = () => chuyenCanh(dongChiTiet, dangMo);
+$("dong").onclick = dong;
 addEventListener("keydown", event => {
-  if (event.key === "Escape" && !$("chi-tiet-trang").hidden) dongChiTiet();
+  if (event.key === "Escape" && !$("chi-tiet-trang").hidden) dong();
 });
 
 // Rê chuột: ghi vị trí con trỏ vào thẻ để CSS làm nổi, nghiêng và rọi sáng đúng chỗ đó.
 function theoChuot() {
+  const den = el("span", { className: "den", ariaHidden: "true" });
+  $("day").prepend(den);
   let frame = 0, viTri;
   addEventListener("pointermove", e => {
     viTri = e;
@@ -431,15 +468,16 @@ function theoChuot() {
       khung.style.setProperty("--x", (clientX - o.x) / o.width);
       khung.style.setProperty("--y", (clientY - o.y) / o.height);
     } else if (target.closest?.("#day")) {
-      $("day").style.setProperty("--mx", `${clientX}px`);
-      $("day").style.setProperty("--my", `${clientY}px`);
+      den.style.transform = `translate(${clientX}px, ${clientY - $("day").getBoundingClientRect().top}px)`;
     }
   }
 }
 
 // Cuộn tới đâu nội dung hiện lên tới đó, mỗi phần một lần.
 function hienDan() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (giam.matches) return;
+  // Hiện xong thì gỡ lớp, để lọc lại thẻ không chạy lại hiệu ứng.
+  document.addEventListener("animationend", e => e.target.classList.remove("hien"));
   const quanSat = new IntersectionObserver(ds => {
     for (const { isIntersecting, target } of ds) if (isIntersecting) {
       target.classList.replace("cho", "hien");
@@ -479,7 +517,7 @@ if (typeof WEB === "undefined") {
         $("noi-dung").scrollIntoView();
       }
     });
-    addEventListener("hashchange", moChiTiet);
+    addEventListener("hashchange", doiTrang);
     moChiTiet();
   });
 }

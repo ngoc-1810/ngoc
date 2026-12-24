@@ -10,6 +10,11 @@ test('Danh mục và các đường dẫn trò chơi hiện có khớp nhau', ()
   runInNewContext(read('du-lieu/game.js'), { themMuc: (_,games) => {ten = games;} });
   for (const t of ten) runInNewContext(read(`tro-choi/${t}/gioi-thieu.js`), { themGame: (...the) => { for (const x of the) { assert.ok(x.link['Trình duyệt'].startsWith(`tro-choi/${t}/`),x.ten); list.push({...x,noi:`tro-choi/${t}/bia/`}); } } });
   assert.equal(list.length,20);
+  // Trang chủ tải trước mọi tệp danh mục và có ảnh thu nhỏ cho mọi ảnh bìa: thiếu thì web vẫn chạy nhưng chậm.
+  const {muc} = runInNewContext(read('du-lieu/cau-hinh.js') + ';WEB'), trang = read('index.html');
+  assert.deepEqual([...trang.matchAll(/rel="preload" href="([^"]+)" as="script"/g)].map(m => m[1]),
+    [...muc.map(m => `du-lieu/${m}.js`), ...ten.map(t => `tro-choi/${t}/gioi-thieu.js`)]);
+  for (const x of list) if (x.anh.endsWith('.jpg')) assert.ok(existsSync(new URL(x.noi+'nho/'+x.anh.replace('.jpg','.webp'),root)),'Chạy python3 giao-dien/anh-nho.py: '+x.anh);
   for (const item of list) {
     assert.ok(item.nhomGame,item.ten);
     const link = new URL(item.link['Trình duyệt'],root);

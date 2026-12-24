@@ -15,7 +15,7 @@ Muốn món nào hiện nhãn **MỚI** và lên hàng "Mới cập nhật": th�
 
 Chưa có thư mục ảnh nào thì tự tạo đúng tên như trên.
 
-`game.js` chỉ có danh sách tên thư mục: tên nào viết trước thì game đó đứng trước trên web. Muốn sửa bên trong một game thì mở `GHI-CHU.md` trong thư mục của nó, có bảng chỉ sửa gì mở tệp nào. Ảnh bìa nên là ảnh chụp trong game, khổ ngang 3:2.
+`game.js` chỉ có danh sách tên thư mục: tên nào viết trước thì game đó đứng trước trên web. Muốn sửa bên trong một game thì mở `GHI-CHU.md` trong thư mục của nó, có bảng chỉ sửa gì mở tệp nào. Ảnh bìa nên là ảnh chụp trong game, khổ ngang 3:2. Đổi ảnh bìa xong chạy `python3 giao-dien/anh-nho.py` để làm lại ảnh thu nhỏ cho trang chủ, nếu không thẻ vẫn hiện ảnh cũ.
 
 ## Thêm một game, app, mod
 

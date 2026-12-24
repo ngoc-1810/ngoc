@@ -6,7 +6,7 @@ self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(fetch(goc).then((res) => res.text()).then(async (html) => catNot([...(await fetch(goc + "du-lieu/game.js").then((res) => res.text()).catch(() => "")).matchAll(/^ {2}"([\w-]+)",/gm)].map((m) => `${goc}tro-choi/${m[1]}/gioi-thieu.js`).concat([goc, goc + "du-lieu/game.js", goc + "anh/logo/logo.svg", ...[...html.matchAll(/(?:src|href)="([^":]+\.(?:css|js)(?:\?[^"]*)?)"/g)].map((m) => new URL(m[1], goc).href)]))).catch(() => {}));
 });
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (e) => e.waitUntil(Promise.all([self.clients.claim(), self.registration.navigationPreload?.enable()])));
 
 // Trang có ?game=, ?phong= hay index.html đều là một trang.
 const khoa = (dc) => { const u = new URL(dc); u.hash = ""; if (/\/(index\.html)?$/.test(u.pathname)) { u.search = ""; u.pathname = u.pathname.replace(/index\.html$/, ""); } return u.href; };
@@ -16,7 +16,8 @@ const MAT_MANG = '<!doctype html><html lang="vi"><meta charset="utf-8"><meta nam
 async function lay(e) {
   const r = e.request, nha = r.method === "GET" && r.url.startsWith(goc);
   try {
-    const res = await fetch(r);
+    // Mở trang: trình duyệt đã tải song song trong lúc đánh thức file này, đỡ chờ một nhịp.
+    const res = (r.mode === "navigate" && await e.preloadResponse) || await fetch(r);
     if (nha && res.status === 200 && !res.redirected) e.waitUntil(cat(r.url, res.clone()));
     return res;
   } catch (loi) {

@@ -2,3 +2,11 @@
 /tro-choi/ban/*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
+
+# Ảnh bìa và phông: hiện ngay bản có sẵn trong máy, bản mới tải ngầm cho lần mở sau.
+/tro-choi/:tro/bia/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=604800
+/anh/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=604800
+/tro-choi/lib/be-vietnam-pro-*
+  Cache-Control: public, max-age=600, stale-while-revalidate=604800

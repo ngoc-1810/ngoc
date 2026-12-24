@@ -18,11 +18,30 @@
 <link rel="icon" href="anh/logo/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="anh/logo/logo-iphone.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Phông tải song song, không chặn trang hiện ra -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="giao-dien/style.css?v=2412-07">
+<!-- Phông nằm ngay trên web; ba tệp của chữ đầu trang tải trước để chữ không đổi dáng giữa chừng -->
+<link rel="preload" href="tro-choi/lib/be-vietnam-pro-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="tro-choi/lib/be-vietnam-pro-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="tro-choi/lib/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="giao-dien/style.css?v=2412-08">
+<!-- Tải trước các tệp danh mục, để danh sách game hiện ngay. Thêm trò hay thêm mục thì thêm một dòng; catalogue.test.mjs soát. -->
+<link rel="preload" href="du-lieu/game.js" as="script">
+<link rel="preload" href="du-lieu/shadowrocket.js" as="script">
+<link rel="preload" href="du-lieu/certificate.js" as="script">
+<link rel="preload" href="du-lieu/meo-vat.js" as="script">
+<link rel="preload" href="du-lieu/box.js" as="script">
+<link rel="preload" href="du-lieu/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/solo/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/di-tich-rong/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/ba-vo/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/vuon-may/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/ky-hiep/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/phao-may/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/linh-thu/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/co-chien/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/chien-si/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/loan-chien/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/dua-xe/gioi-thieu.js" as="script">
+<link rel="preload" href="tro-choi/ban/gioi-thieu.js" as="script">
 <script src="du-lieu/cau-hinh.js"></script>
 <script>
 // Chạy ngay khi thanh thông báo vừa có trong trang, để trang không bị đẩy xuống sau khi hiện.
@@ -57,7 +76,7 @@ function hienThongBao() {
       <input id="tim" type="search" placeholder="Tìm game, mẹo" aria-label="Tìm game, mẹo">
     </label>
     <button id="cai" class="button" type="button" hidden>Cài vào máy, mất mạng vẫn chơi</button>
-    <div id="trung-bay" aria-hidden="true"></div>
+    <div id="trung-bay" class="noi-bat" aria-hidden="true"></div>
   </div>
   <svg class="song" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 70C240 10 480 10 720 70S1200 130 1440 70 1920 10 2160 70 2640 130 2880 70V160H0Z"/>
@@ -104,6 +123,6 @@ function hienThongBao() {
 <script src="giao-dien/tai-khoan.js?v=2412-04"></script>
 <script src="tro-choi/kho-do.js?v=2412-04"></script>
 <script src="giao-dien/hom-nay.js?v=2412-04"></script>
-<script src="giao-dien/web.js?v=2412-06"></script>
+<script src="giao-dien/web.js?v=2412-08"></script>
 </body>
 </html>
