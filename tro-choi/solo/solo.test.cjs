@@ -105,7 +105,7 @@ test("nối đòn, thoát thân, trợ chiến, hiện thân, vỡ thủ", () =>
   }
   assert.ok(vo, "đỡ mãi phải vỡ thủ");
 });
-test("tám võ sĩ ngang sức, máy khó thắng máy dễ", () => {
+test("mười hai võ sĩ ngang sức, máy khó thắng máy dễ", () => {
   const mon = (k) => [D.DSDO[k % 12], D.DSDO[(k * 5 + 1) % 12]];
   const thang = Object.fromEntries(D.DS.map((k) => [k, 0]));
   let kho = 0,
@@ -122,7 +122,7 @@ test("tám võ sĩ ngang sức, máy khó thắng máy dễ", () => {
       kho += dau({ id: a, tro: "mai" }, { id: b, tro: "mai" }, n, 0.95, 0.2).thang === 0;
       n++;
     }
-  const p = Object.entries(thang).map(([k, x]) => [k, x / (7 * V * 2)]);
+  const p = Object.entries(thang).map(([k, x]) => [k, x / ((D.DS.length - 1) * V * 2)]);
   console.log(
     "# Tỷ lệ thắng (%): " +
       p.map(([k, x]) => `${k} ${(x * 100).toFixed(0)}`).join(", ") +
@@ -151,7 +151,7 @@ test("trang bị: có tác dụng đúng, không món nào quá mạnh hay vô d
       n = 0;
     for (const a of D.DS)
       for (let v = 0; v < 8; v++) {
-        const b = D.DS[(v + D.DS.indexOf(a) + 1) % 8],
+        const b = D.DS[(v + D.DS.indexOf(a) + 1) % D.DS.length],
           t = v % 2;
         const s = t
           ? dau({ id: b, tro: "gom" }, { id: a, tro: "gom", do: [m] }, n * 13)
@@ -177,5 +177,30 @@ test("đòn lướt hất địch lên, đòn bổ từ trên không trúng đ�
       assert.equal(st.ng[0].y, 0);
     }
     assert.ok(co, id + " đòn bổ");
+  }
+});
+
+test("đồng đội 3 đấu 3: gục thì thay người, người thắng giữ máu, hết người là thua", () => {
+  const nguoi = (ds) => ({ id: ds[0], tro: "mai", doi: ds.slice(1).map((id) => ({ id, tro: "mai" })) });
+  for (let hat = 0; hat < 12; hat++) {
+    const ta = D.DS.slice(hat % 9, (hat % 9) + 3),
+      dich = [...D.DS].reverse().slice(hat % 9, (hat % 9) + 3);
+    let cu = null,
+      thay = 0;
+    const st = dau(nguoi(ta), nguoi(dich), hat, 0.8, 0.8, (s) => {
+      if (cu && s.hiep !== cu.hiep) {
+        thay++;
+        const t = cu.ket;
+        if (t >= 0) {
+          assert.equal(s.ng[t].id, cu.id[t]);
+          assert.ok(s.ng[t].mau <= Math.min(s.ng[t].max, cu.mau[t] + s.ng[t].max * 0.2) + 1e-6);
+          assert.notEqual(s.ng[1 - t].id, cu.id[1 - t]);
+          assert.equal(s.ng[1 - t].mau, s.ng[1 - t].max);
+        }
+      }
+      cu = { hiep: s.hiep, ket: s.ket, id: s.ng.map((f) => f.id), mau: s.ng.map((f) => f.mau) };
+    });
+    assert.ok(thay >= 2 && thay <= 4, String(thay));
+    if (st.thang >= 0) assert.equal(st.doi[1 - st.thang].length, 0);
   }
 });

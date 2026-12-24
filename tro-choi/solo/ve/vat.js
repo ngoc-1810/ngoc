@@ -196,6 +196,129 @@
       ])
         lua(c, 48 * k, 250 * k * s, o.t + k * 9, m);
     },
+    trang(c, o) {
+      c.rotate(o.t * 0.24);
+      for (let i = -3; i <= 3; i++)
+        for (const h of [-1, 1])
+          mang(c, da([h * 2, i * 9 - 4], [h * 15, i * 9 - 1], [h * 14, i * 9 + 6], [h * 2, i * 9 + 3]), i % 2 ? HOE : SON, 2);
+      mang(c, tron(0, -34, 6 + (o.t % 4)), GIAY, 2);
+    },
+    lua(c, o) {
+      const w = (x) => Math.sin(o.t / 2.4 + x / 22) * 11;
+      mang(
+        c,
+        (k) => {
+          for (let x = -76; x <= 66; x += 8) k.lineTo(x, w(x) - 11);
+          k.lineTo(82, w(74));
+          for (let x = 66; x >= -76; x -= 8) k.lineTo(x, w(x) + 11);
+          k.closePath();
+        },
+        "#e8567c",
+        3.5,
+      );
+      c.beginPath();
+      for (let x = -70; x <= 62; x += 8) c.lineTo(x, w(x));
+      c.lineWidth = 5;
+      c.strokeStyle = HOE;
+      c.stroke();
+    },
+    ken(c, o) {
+      c.translate(0, 70);
+      if (o.t < o.cho) {
+        const p = o.t / o.cho;
+        for (let i = 0; i < 3; i++) {
+          c.beginPath();
+          c.ellipse(0, -30 - i * 40, 70 - p * 24, 12, 0, o.t / 4 + i, o.t / 4 + i + 4.4);
+          c.lineWidth = 5;
+          c.strokeStyle = HOE;
+          c.stroke();
+        }
+        return;
+      }
+      const s = Math.min(1, (o.t - o.cho) / 4);
+      mang(c, tron(0, -76, 46 * s, 80 * s), GIAY, 4);
+      for (let i = 0; i < 7; i++) {
+        c.beginPath();
+        c.ellipse(0, -136 + i * 20, 45 * s * Math.sin(((i + 1) / 8) * Math.PI), 9, 0.2, 0, 3.2);
+        c.lineWidth = 3;
+        c.strokeStyle = i % 2 ? HOE : "#d8b35a";
+        c.stroke();
+      }
+    },
+    long(c, o) {
+      c.rotate(-Math.atan2(o.vy, Math.abs(o.vx)));
+      mang(
+        c,
+        (k) => {
+          k.moveTo(34, 0);
+          k.quadraticCurveTo(6, -15, -26, -7);
+          k.lineTo(-20, 0);
+          k.lineTo(-26, 7);
+          k.quadraticCurveTo(6, 13, 34, 0);
+        },
+        GIAY,
+      );
+      mang(c, da([34, 0], [14, -7], [16, 0], [14, 6]), "#3f5d5a", 1.5);
+      net(c, 2, [-34, 0], [24, 0]);
+    },
+    hac(c, o) {
+      const v = Math.sin(o.t / 3.4) * 30;
+      for (const h of [0.6, 1])
+        mang(
+          c,
+          (k) => {
+            k.moveTo(12, -4);
+            k.quadraticCurveTo(-4, -30 * h - v, -36, -44 * h - v * 1.3);
+            k.quadraticCurveTo(-34, -10 - v * 0.4, -18, 4);
+            k.closePath();
+          },
+          h < 1 ? "#cfd8cf" : GIAY,
+          3,
+        );
+      mang(c, tron(0, 2, 30, 12), GIAY);
+      mang(c, da([-26, 2], [-56, -6], [-50, 10], [-24, 9]), "#3f5d5a");
+      mang(c, da([22, -4], [48, -16], [54, -10], [26, 8]), GIAY, 3);
+      mang(c, tron(52, -13, 8, 7), GIAY, 2.5);
+      mang(c, tron(52, -18, 5, 3), SON, 1.5);
+      mang(c, da([58, -15], [82, -9], [58, -9]), HOE, 2);
+      mang(c, tron(54, -13, 1.8), MUC, 0);
+    },
+    giot(c, o) {
+      c.rotate(-Math.atan2(o.vy, Math.abs(o.vx)));
+      mang(
+        c,
+        (k) => {
+          k.moveTo(-40, 0);
+          k.quadraticCurveTo(-8, -18, 8, -16);
+          k.arc(8, 0, 16, -1.57, 1.57);
+          k.quadraticCurveTo(-8, 18, -40, 0);
+        },
+        MUC,
+        0,
+      );
+      mang(c, tron(12, -5, 4, 3), "#8b8f98", 0);
+      for (const [x, y] of [
+        [-46, 8],
+        [-54, -6],
+      ])
+        mang(c, tron(x, y, 4), MUC, 0);
+    },
+    chu(c, o) {
+      const p = Math.min(1, o.t / o.cho),
+        ra = o.t > o.cho + 14 ? Math.max(0, (o.cho + o.song - o.t) / 12) : 1,
+        k = 1 + (1 - p) ** 2 * 1.6;
+      c.globalAlpha = p * ra;
+      c.scale(k * o.h, k); // chữ luôn đọc xuôi
+      mang(c, da([-140, -128], [140, -128], [140, 122], [-140, 122]), "#e2452e", 6);
+      mang(c, da([-126, -114], [126, -114], [126, 108], [-126, 108]), GIAY, 3);
+      c.font = '700 190px "Saira Condensed", sans-serif';
+      c.textAlign = "center";
+      c.fillStyle = MUC;
+      c.fillText("VÕ", 0, 82);
+      if (o.t >= o.cho)
+        for (let i = 0; i < 9; i++)
+          mang(c, tron(Math.cos(i * 2.4) * (140 + (o.t - o.cho) * 4), Math.sin(i * 2.4) * (120 + (o.t - o.cho) * 3), 9 - (i % 4)), MUC, 0);
+    },
   };
   function ve(c, o) {
     if (!VAT[o.k]) return;
@@ -236,6 +359,10 @@
     },
     gio: (e) => them({ l: "vong", x: e.x, y: e.y, r: 70, song: 16, mau: "#a9dcea", det: 0.6 }),
     trang: (e) => them({ l: "trang", x: e.x, y: e.y, r: Math.max(70, e.r), song: 14, h: e.h, mau: "#cbd3ff" }),
+    net: (e) => {
+      them({ l: "trang", x: e.x - e.h * 40, y: e.y, r: 130, song: 18, h: e.h, mau: "#3a2f2a" });
+      vang(12, e.x, e.y, [MUC, "#4a4f5a"], 10, 9);
+    },
     manh: (e) => {
       vang(18, e.x, e.y, ["#f4f1e6", "#3d78b8"], 11, 11);
       them({ l: "vong", x: e.x, y: e.y, r: 100, song: 16, mau: "#7fb0de" });
@@ -252,8 +379,10 @@
       vang(14, e.x, e.y, ["#6fa8d8", GIAY], 10, 9);
     } else if (e.l === "no") NO[e.k]?.(e);
     else if (e.l === "tan") {
-      if (e.vo) NO.manh(e);
-      else if (["den", "chum", "chep"].includes(e.k)) vang(7, e.x, e.y, e.k === "chep" ? ["#5fb6cc", SON] : [HOE, "#f2642b"], 6, 6);
+      if (e.k === "trang") (them({ l: "toe", x: e.x, y: e.y, r: 74, song: 14, mau: SON }), vang(14, e.x, e.y, [SON, HOE], 11, 7));
+      else if (e.vo) NO.manh(e);
+      else if (["den", "chum", "chep", "giot", "long"].includes(e.k))
+        vang(7, e.x, e.y, { chep: ["#5fb6cc", SON], giot: MUC, long: GIAY }[e.k] || [HOE, "#f2642b"], 6, 6);
     } else if (e.l === "luot")
       for (let i = 0; i < 5; i++) them({ l: "vach", x: e.x - e.h * i * 12, y: e.y + 30 + i * 24, r: 60, h: e.h, song: 12, mau: GIAY });
     else if (e.l === "nga" || e.l === "cham" || e.l === "nhay")

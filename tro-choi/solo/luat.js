@@ -82,7 +82,7 @@
   // tổng phần cộng thêm của hai món đang đeo
   const cong = (f, k) => f.do.reduce((a, m) => a + (D.DO[m][k] || 0), 0);
   function nguoi({ id, tro, do: mon = [] }, phe) {
-    const f = { id, tro, phe, thang: 0, khi: 0, do: [...new Set(mon)].filter((m) => D.DO[m]).slice(0, 2) };
+    const f = { id, tro, phe, thang: 0, khi: 0, con: null, do: [...new Set(mon)].filter((m) => D.DO[m]).slice(0, 2) };
     f.max = Math.round(D.VO_SI[id].mau * (1 + cong(f, "mau_")));
     f.bua = cong(f, "bua");
     return f;
@@ -95,7 +95,7 @@
         vx: 0,
         vy: 0,
         h: i ? -1 : 1,
-        mau: f.max,
+        mau: f.con ?? f.max, // đấu đồng đội: người thắng giữ máu còn lại sang hiệp sau
         tt: "dung",
         t: 0,
         don: null,
@@ -119,9 +119,18 @@
     for (const f of st.ng) f.khi = Math.max(f.khi, cong(f, "dau"));
     Object.assign(st, { vat: [], tro: [], gio: GIAY * 60, pha: "vao", tp: 0, dung: 0, dien: null });
   }
-  // a, b: { id: võ sĩ, tro: võ sĩ trợ chiến, do: [hai món trang bị] }
+  // a, b: { id: võ sĩ, tro: võ sĩ trợ chiến, do: [hai món trang bị], doi: [những người vào sau, cùng kiểu] }. Có doi thì ai gục là thay người, hết người là thua.
   function tao(a, b, san = 0) {
-    const st = { ng: [nguoi(a, 0), nguoi(b, 1)], hiep: 1, san, so: 0, sk: [], thang: null, tap: false };
+    const st = {
+      ng: [nguoi(a, 0), nguoi(b, 1)],
+      hiep: 1,
+      san,
+      so: 0,
+      sk: [],
+      thang: null,
+      tap: false,
+      doi: a.doi ? [[...a.doi], [...b.doi]] : null,
+    };
     xepHiep(st);
     return st;
   }
@@ -518,6 +527,20 @@
     }
     if (a.t > m.dung + 8) a.het = 1;
   }
+  function thayNguoi(st) {
+    const con = st.ng.map((f, i) => i === st.ket || st.doi[i].length > 0);
+    if (!con[0] || !con[1]) {
+      st.pha = "xong";
+      st.thang = con[0] ? 0 : con[1] ? 1 : -1;
+      return;
+    }
+    st.ng = st.ng.map((f, i) => {
+      if (i === st.ket) return ((f.con = Math.min(f.max, f.mau + f.max * 0.2)), f);
+      return Object.assign(nguoi(st.doi[i].shift(), i), { thang: f.thang, khi: f.khi });
+    });
+    st.hiep++;
+    xepHiep(st);
+  }
   // Một khung. b0, b1: các nút đang giữ của hai bên (cộng các số trong N).
   function buoc(st, b0, b1) {
     st.sk = [];
@@ -574,6 +597,7 @@
         }
       }
     } else if (st.pha === "het" && st.tp >= 150) {
+      if (st.doi) return (thayNguoi(st), st.sk);
       const x = st.ng.findIndex((f) => f.thang >= THANG);
       if (x >= 0 || st.hiep >= 5) {
         st.pha = "xong";

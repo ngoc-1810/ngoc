@@ -1,4 +1,4 @@
-// Bốn sàn đấu, vẽ sẵn ra ảnh một lần rồi chỉ dán lại. Gốc toạ độ ở giữa sàn, sát mặt đất, trục y chỉ xuống.
+// Sáu sàn đấu, vẽ sẵn ra ảnh một lần rồi chỉ dán lại. Gốc toạ độ ở giữa sàn, sát mặt đất, trục y chỉ xuống.
 ((root) => {
   const { MUC, mang, da, tron, net } = VeNguoi;
   const gieo = (h) => () => (h = (h * 16807) % 2147483647) / 2147483647;
@@ -365,6 +365,187 @@
         }
       },
     },
+    pho: {
+      ten: "Phố Đèn",
+      troi: ["#20264f", "#7a4a78"],
+      dat: "#5d5668",
+      tron: [300, -350, 40, "#fff0c2"],
+      hat: "dom",
+      xa(c) {
+        doi(
+          c,
+          [
+            [-600, -170, 200],
+            [-100, -110, 220],
+            [420, -190, 230],
+            [1000, -120, 300],
+          ],
+          "#33305c",
+        );
+        for (let i = 0; i < 9; i++) {
+          const x = -880 + i * 210,
+            y = -150 - ((i * 37) % 60);
+          mang(c, da([x, 0], [x + 150, 0], [x + 150, y], [x, y]), "#443c6a", 3);
+          mang(c, da([x - 14, y], [x + 164, y], [x + 140, y - 40], [x + 10, y - 40]), "#2c2850", 3);
+          for (const a of [28, 88])
+            mang(c, da([x + a, y + 30], [x + a + 32, y + 30], [x + a + 32, y + 72], [x + a, y + 72]), i % 3 ? "#ffcf5a" : "#6c5f8f", 2);
+        }
+      },
+      gan(c) {
+        // dãy nhà cổ hai tầng, hiên treo đèn
+        [
+          ["#e5a83a", -1040],
+          ["#d98f3a", -640],
+          ["#edc060", -240],
+          ["#d98f3a", 160],
+          ["#e5a83a", 560],
+          ["#edc060", 960],
+        ].forEach(([m, x], j) => {
+          const cao = j % 2 ? 300 : 260;
+          mang(c, da([x, 0], [x + 380, 0], [x + 380, -cao], [x, -cao]), m, 4);
+          mai(c, x + 190, -cao + 6, 214, "#6f3a35");
+          mang(c, da([x - 8, -140], [x + 388, -140], [x + 372, -172], [x + 8, -172]), "#7c4038", 3.5);
+          for (let i = 1; i < 12; i++) net(c, 1.8, [x + i * 32, -170], [x + i * 33 - 6, -142]);
+          mang(c, da([x + 132, 0], [x + 248, 0], [x + 248, -118], [x + 132, -118]), "#3a2230", 3.5);
+          for (const a of [132, 220]) mang(c, da([x + a, 0], [x + a + 28, 0], [x + a + 28, -118], [x + a, -118]), "#7a4a34", 2.5);
+          for (const a of [36, 284]) {
+            mang(c, da([x + a, -40], [x + a + 60, -40], [x + a + 60, -112], [x + a, -112]), "#ffe08a", 3);
+            net(c, 2.5, [x + a + 30, -40], [x + a + 30, -112]);
+            net(c, 2.5, [x + a, -76], [x + a + 60, -76]);
+          }
+          for (const a of [70, 170, 270])
+            mang(c, da([x + a, -186], [x + a + 40, -186], [x + a + 40, -224], [x + a, -224]), (a + j) % 3 ? "#4d7a5e" : "#ffcf5a", 2.5);
+        });
+        for (let j = 0; j < 5; j++) {
+          const a = -1040 + j * 420;
+          c.beginPath();
+          c.moveTo(a, -250);
+          c.quadraticCurveTo(a + 210, -170, a + 420, -250);
+          c.lineWidth = 3;
+          c.strokeStyle = MUC;
+          c.stroke();
+          for (let i = 1; i < 6; i++) {
+            const t = i / 6;
+            c.save();
+            c.translate(a + 420 * t, -250 + 160 * t * (1 - t));
+            VeNguoi.denVe(c, 0.85, i + j);
+            c.restore();
+          }
+        }
+      },
+      nen(c, r) {
+        for (let y = 0; y < 6; y++)
+          for (let x = -24; x < 24; x++)
+            mang(c, tron(x * 48 + (y % 2) * 24, 16 + y * 26, 23, 12), ["#6d667a", "#645d70", "#787087"][Math.floor(r() * 3)], 1.8);
+      },
+    },
+    ben: {
+      ten: "Bến Đua Ghe",
+      troi: ["#aee0ee", "#f3efc9"],
+      dat: "#b98a52",
+      tron: [-300, -330, 52, "#ffd257"],
+      hat: "la",
+      xa(c) {
+        doi(
+          c,
+          [
+            [-700, -120, 200],
+            [-250, -90, 200],
+            [260, -140, 220],
+            [1000, -90, 300],
+          ],
+          "#86b48c",
+        );
+        mang(c, da([-1000, -46], [1000, -46], [1000, 20], [-1000, 20]), "#58aebf", 3);
+        for (const x of [-560, 60, 620]) {
+          // ghe ngo dài, mũi cong, hàng tay chèo
+          mang(
+            c,
+            (k) => {
+              k.moveTo(x - 170, -58);
+              k.quadraticCurveTo(x, -8, x + 170, -58);
+              k.quadraticCurveTo(x + 110, -4, x, -2);
+              k.quadraticCurveTo(x - 110, -4, x - 170, -58);
+            },
+            "#c8402f",
+            3,
+          );
+          for (let i = -4; i < 5; i++) {
+            mang(c, tron(x + i * 26, -44, 8), "#e3ad83", 2);
+            mang(
+              c,
+              da([x + i * 26 - 8, -36], [x + i * 26 + 8, -36], [x + i * 26 + 9, -20], [x + i * 26 - 9, -20]),
+              i % 2 ? "#e5a823" : "#fbf3e0",
+              2,
+            );
+            net(c, 3, [x + i * 26 + 4, -30], [x + i * 26 + 18, 0]);
+          }
+        }
+      },
+      gan(c, r) {
+        for (const [x, k] of [
+          [-900, 1.3],
+          [-560, 1],
+          [600, 1.05],
+          [930, 1.35],
+        ]) {
+          c.beginPath();
+          c.moveTo(x, 0);
+          c.quadraticCurveTo(x + 26 * k, -120 * k, x + 8 * k, -230 * k);
+          for (const [w, m] of [
+            [25 * k, MUC],
+            [18 * k, "#9a7048"],
+          ]) {
+            c.lineWidth = w;
+            c.strokeStyle = m;
+            c.stroke();
+          }
+          for (let i = 0; i < 8; i++) {
+            const g = -2.9 + i * 0.37,
+              l = 118 * k,
+              X = x + 8 * k,
+              Y = -230 * k,
+              tx = X + Math.cos(g) * l,
+              ty = Y + Math.sin(g) * l * 0.6 + 34 * k;
+            mang(
+              c,
+              (q) => {
+                q.moveTo(X, Y);
+                q.quadraticCurveTo((X + tx) / 2, Y - 46 * k, tx, ty);
+                q.quadraticCurveTo((X + tx) / 2, Y - 12 * k, X, Y);
+              },
+              i % 2 ? "#4d8a4a" : "#6aa552",
+              3,
+            );
+          }
+          for (const a of [-10, 12]) mang(c, tron(x + 8 * k + a * k, -218 * k, 11 * k), "#8a5a34", 2.5);
+        }
+        // cổng tre hội đua
+        for (const x of [-250, 250])
+          for (const a of [0, 20]) {
+            mang(c, da([x + a, 0], [x + a + 14, 0], [x + a + 14, -270], [x + a, -270]), "#c9b25a", 3);
+            for (let i = 1; i < 6; i++) net(c, 2, [x + a, -i * 46], [x + a + 14, -i * 46]);
+          }
+        mang(c, da([-290, -270], [310, -270], [310, -214], [-290, -214]), "#c8402f", 4);
+        mang(c, da([-276, -260], [296, -260], [296, -224], [-276, -224]), "#ffe08a", 2);
+        c.fillStyle = MUC;
+        c.font = '700 34px "Saira Condensed", sans-serif';
+        c.textAlign = "center";
+        c.fillText("HỘI ĐUA GHE", 10, -231);
+        for (let i = 0; i < 15; i++)
+          mang(c, da([-290 + i * 40, -214], [-258 + i * 40, -214], [-274 + i * 40, -186]), ["#e5a823", "#4d8a4a", "#3f9fc4"][i % 3], 2.5);
+        for (let i = 0; i < 40; i++) {
+          const x = -1080 + r() * 2160;
+          mang(c, da([x, 0], [x + 5, -16 - r() * 16], [x + 10, 0]), "#5f9a52", 1.8);
+        }
+      },
+      nen(c) {
+        for (let i = -20; i < 20; i++) {
+          mang(c, da([i * 58, 2], [i * 58 + 56, 2], [i * 66 + 62, 170], [i * 66, 170]), i % 2 ? "#c99a5e" : "#b98a50", 2.4);
+          net(c, 1.6, [i * 60 + 20, 40], [i * 62 + 22, 90]);
+        }
+      },
+    },
   };
   const kho = {};
   // Vẽ sẵn ra hai ảnh: lớp xa trôi chậm, lớp gần dính với mặt đất. net: số điểm ảnh trên một đơn vị.
@@ -434,6 +615,12 @@
         [500, 60, 220, "255 130 50"],
       ],
     },
+    pho: {
+      tren: "rgb(255 205 130 / .22)",
+      duoi: "rgb(30 16 90 / .38)",
+      den: [0, 1, 2, 3, 4].flatMap((j) => [1, 3, 5].map((i) => [-1040 + j * 420 + i * 70, 212, 120, "255 180 80"])),
+    },
+    ben: { tren: "rgb(255 250 210 / .22)", duoi: "rgb(40 90 110 / .2)", den: [] },
   };
   const hat = [];
   // Lớp trước mặt: đèn và lửa bập bùng, lá rơi, bụi lúa, đom đóm, tàn lửa. Mức Thấp thì bỏ quầng sáng.

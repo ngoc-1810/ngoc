@@ -157,13 +157,18 @@ h2 {
 }
 .luoi {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(12, 1fr);
   gap: 8px;
   margin-top: 10px;
 }
 #chon .luoi button {
   padding: 5px;
   font-size: 0.82rem;
+}
+@media (max-width: 800px) {
+  .luoi {
+    grid-template-columns: repeat(6, 1fr);
+  }
 }
 .luoi canvas {
   width: 100%;
@@ -413,6 +418,10 @@ h2 {
   }
 }
 @media (max-width: 480px) {
+  .o-chon:has(:nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
   #chon h2 {
     font-size: 1.25rem;
   }

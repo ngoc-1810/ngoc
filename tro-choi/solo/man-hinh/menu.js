@@ -1,22 +1,29 @@
 // Menu đầu và màn chọn võ sĩ.
 let cheChon = "may",
   oChon = "toi";
-const TEN_CHE = { may: "Đấu với máy", leo: "Leo lôi đài", hai: "Hai người một máy", tap: "Tập đánh" };
+const TEN_CHE = { may: "Đấu với máy", doi: "Đồng đội", leo: "Leo lôi đài", hai: "Hai người một máy", tap: "Tập đánh" };
 // đang chọn cho bạn hay cho đối thủ
 const kDo = () => (oChon === "dich" ? "doDich" : "do"),
   kMau = () => (oChon === "dich" ? "mauDich" : "mau");
 function moChon(che) {
   cheChon = che;
   oChon = "toi";
+  if (che === "doi" && new Set([luu.toi, luu.toi2, luu.toi3]).size < 3) [luu.toi2, luu.toi3] = D.DS.filter((k) => k !== luu.toi);
   man("chon");
   veChon();
 }
 function veChon() {
   const o = [
-    ["toi", cheChon === "hai" ? "Người 1" : "Bạn"],
+    ["toi", cheChon === "hai" ? "Người 1" : cheChon === "doi" ? "Vào đầu" : "Bạn"],
+    ...(cheChon === "doi"
+      ? [
+          ["toi2", "Thứ hai"],
+          ["toi3", "Thứ ba"],
+        ]
+      : []),
     ["tro", "Trợ chiến"],
   ];
-  if (cheChon !== "leo") o.push(["dich", cheChon === "hai" ? "Người 2" : "Đối thủ"]);
+  if (cheChon !== "leo" && cheChon !== "doi") o.push(["dich", cheChon === "hai" ? "Người 2" : "Đối thủ"]);
   const v = D.VO_SI[luu[oChon]],
     hang = (ten, ds, k) =>
       `<div class="hang" role="group" aria-label="${ten}"><b>${ten}</b>${ds.map(([m, t]) => `<button type="button" data-${k}="${m}" aria-pressed="${luu[k] === m}">${t}</button>`).join("")}</div>`;
@@ -33,14 +40,14 @@ function veChon() {
     }
     ${
       cheChon === "leo"
-        ? `<p class="leo">Trận ${luu.leo + 1}/8: gặp <b>${D.VO_SI[THU_TU_LEO[luu.leo]].ten}</b>. Máy khó dần.</p>`
+        ? `<p class="leo">Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp <b>${D.VO_SI[THU_TU_LEO[luu.leo]].ten}</b>. Máy khó dần.</p>`
         : hang(
             "Sàn",
             Object.entries(VeSan.SAN).map(([k, s]) => [k, s.ten]),
             "san",
           )
     }
-    ${cheChon === "may" ? hang("Máy", KHO, "kho") : ""}`;
+    ${cheChon === "doi" ? `<p class="leo">Đối thủ là ba võ sĩ bất kỳ.</p>` : ""}${["may", "doi"].includes(cheChon) ? hang("Máy", KHO, "kho") : ""}`;
   for (const c of $("chon").querySelectorAll("canvas")) {
     c.width = c.height = 128;
     const g = c.getContext("2d"),
@@ -48,7 +55,7 @@ function veChon() {
     if (mon) VeVat.veDo(g, mon, 6, 6, 116);
     else {
       const o = c.closest("[data-o]")?.dataset.o;
-      g.drawImage(VeNguoi.chanDung(mat, 128, false, so ? +so : o === "toi" ? luu.mau : o === "dich" ? luu.mauDich : 0), 0, 0);
+      g.drawImage(VeNguoi.chanDung(mat, 128, false, so ? +so : o?.startsWith("toi") ? luu.mau : o === "dich" ? luu.mauDich : 0), 0, 0);
     }
   }
 }
@@ -63,7 +70,12 @@ $("chon").onclick = (e) => {
   }
   const { o, id, san, kho, ao: mauAo, do: mon } = b.dataset;
   if (o) oChon = o;
-  if (id) luu[oChon] = id;
+  if (id) {
+    // đội ba người không trùng nhau: chọn người đã có thì đổi chỗ
+    const trung = cheChon === "doi" && oChon !== "tro" && ["toi", "toi2", "toi3"].find((k) => k !== oChon && luu[k] === id);
+    if (trung) luu[trung] = luu[oChon];
+    luu[oChon] = id;
+  }
   if (mauAo) luu[kMau()] = +mauAo;
   if (mon) {
     const ds = luu[kDo()];

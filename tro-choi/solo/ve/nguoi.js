@@ -580,6 +580,302 @@
         net(c, 1.8, [-14, 0], [-8, 6], [-12, 12]);
       },
     },
+    lan: {
+      mau: "#e0432e",
+      tay: ["#e0432e", HOE, 15],
+      chan: [HOE, "#e0432e", 17],
+      vai: 1.05,
+      sau(c, t) {
+        const v = Math.sin(t / 8) * 7;
+        mang(
+          c,
+          (k) => {
+            k.moveTo(2, -54);
+            k.quadraticCurveTo(-40, -58 + v, -60, -14 + v);
+            k.lineTo(-48, -10 + v);
+            k.lineTo(-46, 6 + v);
+            k.lineTo(-34, -4 + v);
+            k.lineTo(-26, 12);
+            k.quadraticCurveTo(-14, -10, 2, -20);
+            k.closePath();
+          },
+          "#e0432e",
+        );
+        for (const [x, y] of [
+          [-40, -30],
+          [-24, -38],
+          [-26, -14],
+        ])
+          mang(c, tron(x, y + v * 0.6, 5), HOE, 2);
+      },
+      than(c) {
+        mang(c, da([-16, -55], [18, -55], [17, 2], [-15, 2]), "#e0432e");
+        for (const y of [-42, -26, -10])
+          mang(c, da([-16, y], [-8, y + 9], [0, y], [8, y + 9], [17, y], [17, y - 5], [-16, y - 5]), y % 4 ? HOE : TRANG, 2);
+        mang(c, da([-17, -4], [19, -4], [21, 14], [10, 8], [2, 17], [-7, 8], [-18, 14]), LA);
+      },
+      dau(c, t) {
+        const m = Math.abs(Math.sin(t / 18)) * 5;
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-26, 12);
+            k.quadraticCurveTo(-36, -34, 4, -38);
+            k.quadraticCurveTo(36, -34, 38, -6);
+            k.lineTo(30, 6);
+            k.lineTo(-6, 12);
+            k.closePath();
+          },
+          "#e0432e",
+          3.5,
+        );
+        mang(c, da([-6, 12], [32, 8], [28, 20 + m], [0, 24 + m]), "#7d1f1a", 3);
+        mang(c, da([4, 11], [9, 10], [7, 17]), TRANG, 1.5);
+        mang(c, da([22, 9], [27, 8], [25, 15]), TRANG, 1.5);
+        mang(c, da([-4, 24 + m], [30, 20 + m], [24, 32 + m], [12, 26 + m], [2, 34 + m]), TRANG, 2.5);
+        mang(c, tron(4, -38, 7, 9), LA, 2.5);
+        mang(c, tron(4, -48, 5), HOE, 2);
+        for (const x of [2, 24]) {
+          mang(c, tron(x, -12, 9, 10), TRANG, 3);
+          mang(c, tron(x + 2, -11, 4, 5), MUC, 0);
+          mang(c, da([x - 11, -22], [x + 9, -26], [x + 9, -20], [x - 10, -17]), HOE, 2);
+        }
+        mang(c, tron(30, 0, 9, 6), LA, 2.5);
+        mang(c, tron(-22, -20, 8, 11), HOE, 2.5);
+        for (let j = 0; j < 4; j++) mang(c, tron(-24 + j * 3, 0 + j * 7, 6), j % 2 ? HOE : TRANG, 2);
+      },
+    },
+    to: {
+      mau: "#f0b429",
+      tay: ["#f6d774", "#f8dcc0", 10],
+      chan: ["#7a3558", "#f5d9bd", 12],
+      vai: 0.86,
+      sau(c, t) {
+        for (const [h, m] of [
+          [1, "#f0b429"],
+          [-1, "#e8567c"],
+        ]) {
+          const v = Math.sin(t / 11 + h) * 9;
+          mang(
+            c,
+            (k) => {
+              k.moveTo(-6, -50);
+              k.bezierCurveTo(-34, -90 * (h > 0 ? 1 : 0.4) + v, -60, -30 + v, -84, -64 * (h > 0 ? 1 : 0.1) - v);
+              k.bezierCurveTo(-62, -16 + v, -30, -60 * (h > 0 ? 1 : 0.2), -4, -36);
+              k.closePath();
+            },
+            m,
+            2.5,
+          );
+        }
+      },
+      than(c) {
+        mang(c, da([-12, -12], [14, -12], [26, 42], [10, 36], [0, 46], [-11, 36], [-24, 42]), "#7a3558");
+        mang(c, da([-20, 28], [22, 28], [25, 40], [10, 34], [0, 44], [-11, 34], [-24, 40]), HOE, 2);
+        mang(c, da([-12, -54], [13, -54], [12, -8], [-11, -8]), "#f6d774");
+        mang(c, da([-4, -54], [8, -54], [3, -38]), TRANG, 2);
+        mang(c, da([-13, -15], [15, -15], [15, -5], [-13, -5]), "#e8567c");
+      },
+      dau(c) {
+        mang(c, tron(-2, -1, 22, 22), MUC, 0);
+        mang(c, tron(5, 3, 16, 17), "#f8dcc0", 2);
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-14, 2);
+            k.quadraticCurveTo(0, -6, 4, -16);
+            k.quadraticCurveTo(12, -8, 21, -4);
+            k.quadraticCurveTo(18, -24, 0, -24);
+            k.quadraticCurveTo(-18, -20, -14, 2);
+          },
+          MUC,
+          0,
+        );
+        mang(c, tron(-4, -27, 17, 8), "#7a3558", 2.5);
+        mang(c, tron(-4, -30, 11, 4), HOE, 2);
+        mang(c, tron(-12, 14, 3.5), HOE, 1.5);
+        mat(c, { may: 2 });
+        net(c, 3, [8, 11], [12, 11]);
+      },
+      vu(c, t) {
+        const v = Math.sin(t / 7) * 6;
+        chi(
+          c,
+          [
+            [0, -8],
+            [0, 22],
+          ],
+          5,
+          GO,
+        );
+        mang(c, tron(0, 10, 8, 11), "#f0b429", 2.5);
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-3, 18);
+            k.bezierCurveTo(-16, 34, 14 + v, 46, -4 + v, 70);
+            k.lineTo(6 + v, 72);
+            k.bezierCurveTo(24 + v, 48, -4, 36, 5, 18);
+            k.closePath();
+          },
+          "#e8567c",
+          2.5,
+        );
+      },
+    },
+    hac: {
+      mau: "#5aa79a",
+      tay: ["#e9ece4", "#e9ece4", 11],
+      chan: ["#3f5d5a", HOE, 9],
+      vai: 0.9,
+      sau(c, t) {
+        const v = Math.sin(t / 9) * 7;
+        for (let j = 4; j >= 0; j--)
+          mang(
+            c,
+            (k) => {
+              const g = -2.55 + j * 0.27,
+                l = 96 - j * 9,
+                x = -4 + Math.cos(g) * l,
+                y = -42 + Math.sin(g) * l + v;
+              k.moveTo(0, -50);
+              k.quadraticCurveTo(x * 0.5 - 9, y * 0.6 - 26, x, y);
+              k.quadraticCurveTo(x * 0.5 + 8, y * 0.5, -2, -30);
+              k.closePath();
+            },
+            j < 2 ? "#3f5d5a" : j % 2 ? "#cfd8cf" : "#f7f6ee",
+            2.5,
+          );
+      },
+      than(c) {
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-12, -55);
+            k.lineTo(14, -55);
+            k.quadraticCurveTo(25, -24, 13, 6);
+            k.quadraticCurveTo(-4, 16, -16, 2);
+            k.quadraticCurveTo(-22, -28, -12, -55);
+          },
+          "#f7f6ee",
+        );
+        mang(c, da([-15, -12], [17, -12], [17, -3], [-16, -3]), "#5aa79a");
+        mang(c, da([-16, -3], [-4, -3], [-14, 24], [-26, 16]), "#3f5d5a", 2.5);
+        for (const [x, y] of [
+          [2, -40],
+          [9, -30],
+          [-2, -26],
+        ])
+          net(c, 2, [x, y], [x + 5, y + 5]);
+      },
+      dau(c) {
+        mang(c, da([-8, 24], [12, 22], [11, 4], [-6, 4]), "#f7f6ee", 2.5);
+        mang(c, tron(3, -4, 17, 16), "#f7f6ee");
+        mang(
+          c,
+          (k) => {
+            k.arc(3, -5, 17, Math.PI * 1.02, Math.PI * 1.86);
+            k.quadraticCurveTo(2, -12, -13, -4);
+            k.closePath();
+          },
+          SON,
+          2.5,
+        );
+        mang(c, da([15, -6], [58, 5], [17, 6]), HOE, 3);
+        net(c, 2, [18, 1], [50, 4]);
+        mang(c, tron(9, -3, 4), TRANG, 2);
+        mang(c, tron(10, -3, 2), MUC, 0);
+        net(c, 3, [2, -9], [15, -8]);
+        mang(c, da([-12, -10], [-34, -20], [-26, -8], [-36, 0], [-13, 2]), "#3f5d5a", 2.5);
+      },
+    },
+    muc: {
+      mau: "#8b8f98",
+      tay: ["#3a4a5e", DA, 14],
+      chan: [TRANG, "#2b2f38", 13],
+      vai: 1,
+      sau(c, t) {
+        const v = Math.sin(t / 13) * 5;
+        mang(c, da([-8, -52], [-24, -44], [-34 - v, 24], [-12, 30], [-4, -10]), "#3a4a5e");
+        mang(c, tron(-22, -30, 8, 20), "#f8ecce", 2.5);
+        net(c, 2, [-26, -44], [-26, -18]);
+      },
+      than(c) {
+        mang(c, da([-14, -55], [16, -55], [22, 34], [4, 28], [-20, 34]), "#3a4a5e");
+        net(c, 2.2, [12, -54], [6, -30], [10, 28]);
+        for (const y of [-40, -24]) mang(c, tron(9, y, 2.4), HOE, 1);
+        mang(c, tron(-3, -10, 8), "#55677d", 2);
+        mang(c, tron(9, 12, 7), "#55677d", 2);
+      },
+      dau(c) {
+        mang(c, tron(2, 0, 20, 21), "#e3ad83");
+        mang(
+          c,
+          (k) => {
+            k.moveTo(3, 12);
+            k.quadraticCurveTo(2, 34, 10, 46);
+            k.quadraticCurveTo(18, 32, 17, 12);
+            k.closePath();
+          },
+          "#e9e4d6",
+          2.5,
+        );
+        mang(c, da([-2, 10], [8, 8], [10, 12], [-6, 17]), "#e9e4d6", 2);
+        mang(c, da([12, 9], [20, 9], [25, 16], [12, 12]), "#e9e4d6", 2);
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-20, -4);
+            k.quadraticCurveTo(-24, -26, 2, -27);
+            k.quadraticCurveTo(25, -25, 23, -7);
+            k.quadraticCurveTo(2, -13, -20, -4);
+          },
+          "#2b2f38",
+        );
+        net(c, 2, [-19, -11], [2, -20], [22, -14]);
+        mat(c, { may: 0.1, rau: 1 });
+        for (const x of [5, 16]) {
+          c.beginPath();
+          c.arc(x, 0, 6, 0, 7);
+          c.lineWidth = 2;
+          c.strokeStyle = MUC;
+          c.stroke();
+        }
+      },
+      vu(c) {
+        chi(
+          c,
+          [
+            [0, -34],
+            [0, 50],
+          ],
+          6,
+          "#b5703a",
+        );
+        mang(c, da([-6, 48], [6, 48], [6, 58], [-6, 58]), HOE, 2);
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-8, 57);
+            k.quadraticCurveTo(-15, 76, 2, 98);
+            k.quadraticCurveTo(14, 76, 8, 57);
+            k.closePath();
+          },
+          TRANG,
+        );
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-10, 74);
+            k.quadraticCurveTo(-6, 88, 2, 98);
+            k.quadraticCurveTo(10, 86, 11, 73);
+            k.quadraticCurveTo(0, 80, -10, 74);
+          },
+          MUC,
+          0,
+        );
+      },
+    },
   };
   function denVe(c, co, t = 0) {
     c.scale(co, co);
@@ -652,8 +948,8 @@
   // m: bộ nhớ tư thế đang vẽ, để chuyển mượt từ thế này sang thế kia.
   const theo = (m, p, k) => (m.p ? m.p.forEach((x, i) => (m.p[i] = x + (p[i] - x) * k)) : (m.p = p.slice()), m.p);
 
-  // Vẽ ở gốc toạ độ: chân chạm (0, 0), mặt quay sang phải. mauSo: màu áo thứ mấy trong AO.
-  function ve(c, id, p, t, { mauSo = 0 } = {}) {
+  // Vẽ ở gốc toạ độ: chân chạm (0, 0), mặt quay sang phải. mauSo: màu áo thứ mấy trong AO. mon: trang bị đang đeo.
+  function ve(c, id, p, t, { mauSo = 0, mon = [] } = {}) {
     ao = mauSo;
     const H = HINH[id],
       [ng, ha, dau, a1, a2, b1, b2, c1, c2, d1, d2, vk, xo] = p,
@@ -704,6 +1000,7 @@
     c.translate(0, hy);
     c.rotate(ng * RAD);
     H.than(c, t);
+    mon.forEach((m, i) => root.VeVat.veDo(c, m, i ? -27 : 5, -17, 24)); // trang bị đeo ở thắt lưng
     c.restore();
     c.save();
     c.translate(vx + Math.sin(ng * RAD) * 10, vy - 16);
