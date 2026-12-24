@@ -250,10 +250,22 @@ window.Tieng3 = (() => {
       on(g, 1300, 2600, 0.22, 0.35, 0.8);
       on(g, 1300, 2800, 0.26, 0.4, 0.8, 0.3);
     } else if (k === "canh") on(g, 260, 700, 0.3, 0.8, 0.6);
-    else if (k === "the") {
+    else if (k === "chim") {
+      for (let i = 0; i < 9; i++) on(g, 500, 1100, 0.07, 0.5, 0.7, 0.05 + i * 0.09 + Math.random() * 0.03);
+      for (let i = 0; i < 5; i++) am1(g, 2600 + Math.random() * 900, 1900, 0.09, 0.22, 0.1 + i * 0.16);
+    } else if (k === "bun") {
+      on(g, 380, 120, 0.35, 0.9, 1.6);
+      am1(g, 190, 70, 0.22, 0.5, 0.12);
+    } else if (k === "the") {
       am1(g, 220, 420, 0.3, 0.3);
       on(g, 400, 900, 0.3, 0.25);
     }
+  }
+  // Nhịp tim của chính mình: hai tiếng trầm liền nhau.
+  function tim() {
+    if (!ac || ac.state !== "running" || am <= 0) return;
+    am1(ra, 62, 38, 0.13, 0.5);
+    am1(ra, 54, 34, 0.15, 0.36, 0.2);
   }
   // Sấm: nổ giòn rồi rền dài. tre: số giây sau tia chớp.
   function sam(tre, to) {
@@ -310,6 +322,7 @@ window.Tieng3 = (() => {
     keu,
     phat,
     sam,
+    tim,
     nghe,
     get am() {
       return am;

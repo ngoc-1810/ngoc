@@ -9,7 +9,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
 | `bia/` | Ảnh bìa và ảnh chụp của trò |
 | `du-lieu/chieu.js` | Ngũ hành, trạng thái và mọi chiêu (cả chiêu thú cưng) |
-| `du-lieu/mon-phai.js` | 10 môn phái, tiềm năng, chiêu bị động, trận pháp |
+| `du-lieu/mon-phai.js` | 11 môn phái, tiềm năng, chiêu bị động, trận pháp |
 | `du-lieu/trang-bi.js` | 18 ô trang bị, 9 bộ, phẩm chất, ngọc, dòng chỉ số, phù ma, ép chiêu, y phục và màu nhuộm |
 | `du-lieu/thu-cung.js` | Thú cưng, thú cưỡi, tư chất |
 | `du-lieu/quai.js` | Quái và trùm |
@@ -17,11 +17,12 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `du-lieu/bang-hoi.js` | Tâm pháp, mười thành, việc bang, cờ bang |
 | `du-lieu/quoc-chien.js` | Hai nước, chín cứ điểm, quân hàm |
 | `du-lieu/ky-ngo.js` | 20 chuyện kỳ ngộ, ba đức tính, danh hiệu |
+| `du-lieu/che-do.js` | Quân lệnh, thế vận công của từng trùm, bậc Võ Đài, mốc Vạn Yêu Lục |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `vat-pham.js` | Hình từng món trang bị |
 | `vung.js` | Các vùng đất, người, chuỗi nhiệm vụ |
 | `canh-vat.js` | Đồ vật dựng thêm ở từng vùng: đèn đá, trúc, bia mộ, san hô… |
-| `tuyet-ky.js` | Màn diễn riêng của 10 tuyệt kỹ và đòn vận công của trùm. Đồ nghề dùng chung với Linh Thú ở `tro-choi/man-dien.js`: sửa ở đó thì mở thử cả hai trò |
+| `tuyet-ky.js` | Màn diễn riêng của 11 tuyệt kỹ và 7 đòn vận công của trùm. Đồ nghề dùng chung với Linh Thú ở `tro-choi/man-dien.js`: sửa ở đó thì mở thử cả hai trò |
 | `tran-ve.js` | Diễn trận đấu, đồ mặc trên người, hiệu ứng |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/the-gioi.js` | Thế giới |
@@ -35,6 +36,8 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `man-hinh/trang-bi.js` | Trang bị |
 | `man-hinh/thu-thach.js` | Thử thách |
 | `man-hinh/ky-ngo.js` | Gặp kỳ ngộ, sổ kỳ ngộ, danh hiệu trên đầu |
+| `man-hinh/che-do.js` | Ngũ Hành Trận, Võ Đài, Vạn Yêu Lục |
+| `man-hinh/tap-choi.js` | Tập chơi trận đầu |
 | `man-hinh/nut-phim.js` | Nút, phím |
 | `man-hinh/vong-lap.js` | Vòng lặp |
 | `man-hinh/mo-dau.js` | Mở đầu |
@@ -49,6 +52,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Phái thứ 11 Cầm Sư (6 chiêu, cổ cầm, màn diễn riêng). Mỗi trùm vận công ra một chiêu riêng, phá được thì cả đội +12 nộ. Quân lệnh cho đồng đội (Tuỳ ý, Dồn đòn, Giữ đội). Sát thương dự kiến dưới thanh máu, đếm đòn, quay chậm lúc hạ kẻ cuối, bảng kể công cuối trận. Ngũ Hành Trận (5 cửa tự chọn thứ tự, Ma Tôn đổi hành mỗi hiệp), Võ Đài 8 bậc, Vạn Yêu Lục 45 con. Tập chơi 6 bước. Sửa lỗi chơi chung: bạn ra lệnh xong trước khi máy chủ trận diễn xong thì lệnh bị bỏ, cả hai đứng chờ khoảng 30 giây mỗi hiệp | commit có `doMaTon` trong `luat.js` | `ky-hiep.test.cjs`. Máy đánh máy 1.500 trận: 11 phái thắng 45–55%. Ác mộng 43–100% (trước đó 43–100%). Ngũ Hành Trận ở cấp 100: đúng thế khắc khoảng 87%, sai thế khoảng 60%. Võ Đài: bậc đầu 95%, bậc cuối khoảng 30% khi để máy đánh. Trình duyệt giả lập ở 844×390, 640×360, 1366×768; hai trình duyệt chung phòng ở phụ bản và tỷ thí ra cùng số máu |
 | Đổi đồ hoạ giữa ván, cả trong trận đánh (`MucHinh.khiDoi` trong `tro-choi/the-gioi.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |
 | Đồ phải tự kiếm: hạ quái có lúc rơi đá nâng món kém nhất, trùm chắc chắn rơi (`nhatDo`); giá xu ở `gia.js`. Mô phỏng: hết truyện chính khoảng 144 trận | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Mười tuyệt kỹ mỗi chiêu một màn diễn 3D, sàn tối lại, dải chân dung; chín bộ đồ mỗi bộ một dáng vũ khí, vòng hoa văn dưới chân và ba ấn bay quanh người khi mặc đủ 12 món. Chỉ đổi hình, không đổi luật | commit có `tro-choi/ky-hiep/tuyet-ky.js` | `ky-hiep.test.cjs`; trình duyệt diễn đủ 11 màn, diễn xong không còn vật thừa, đèn về như cũ; 390×844, 740×360, 900×500 |
@@ -83,4 +87,11 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Quốc chiến: `t.nham` là nơi địch sẽ đánh cuối lượt, chọn trước để người chơi thấy mà giữ. Địch mạnh dần theo số chiến dịch đã thắng (`t.kho`). Đổi `CU_DIEM` thì đường nối phải ghi ở cả hai đầu.
 - `KY_NGO` chỉ nối thêm vào cuối: `G.kn[i]` ghi lựa chọn (1–3) theo số thứ tự. Danh hiệu tính lại từ `G.kn`, không lưu riêng cái nào đã có.
 - Trùm vận công: `u.van` là phần thế còn lại, `u.the` là lúc đầu, `u.vo` là vừa bị phá nên mất lượt. Sửa `VAN` hay sức của chiêu `vanCong` thì đo lại Ác mộng.
+- Mã phái phải trùng tên một dáng y phục trong `AO` của `../nhan-vat.js` (Cầm Sư dùng `tien`). Vũ khí mới thì thêm ở `vuKhi`, `NGU` (`tran-ve.js`) và `VK` (`vat-pham.js`).
+- Chiêu vận công của trùm phải có mã bắt đầu bằng `van`, có `don: 1`, và có màn diễn cùng tên trong `tuyet-ky.js`. Trùm không ghi ở `VAN_TRUM` thì dùng Thiên Địa Chấn.
+- `s.ql` là quân lệnh, chỉ đặt khi đánh một mình. Chơi chung thì để `null` và ẩn nút, vì đội là của mọi người.
+- Ấn khắc của Ngũ Hành Trận phải nhân vào chỉ số cuối (`themAn`). Cộng qua `congDo` thì gần như không thấy gì, vì đồ xịn đã cộng tới vài trăm phần trăm.
+- Lệnh của bạn trong phòng có thể tới lúc máy chủ trận còn đang diễn: `nhanLenh` giữ lại ở `tran.som` để dùng cho hiệp kế. Đừng bỏ.
+- `ketMan` chờ người chơi bấm Tiếp tục, đang Auto thì tự qua sau 5 giây trận. Script thử phải bấm `#k-ket .chinh`.
+- Mốc Vạn Yêu Lục thưởng đúng lúc số đếm bằng mốc. Đổi số ở `MOC_YEU` thì người đã qua mốc cũ không được thưởng bù.
 - Giao dịch giữa người chơi không làm: bản lưu nằm trên từng máy, ai cũng tự sửa được nên đổi đồ không công bằng.

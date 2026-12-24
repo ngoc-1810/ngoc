@@ -267,3 +267,184 @@ test("năm khách ở sân luôn là năm người khác nhau", () => {
     VM.boDon(v, n % 5, 1000 + n);
   }
 });
+
+test("món phải mở bằng vàng: chưa mở thì không dùng được, khách không đòi, mua một lần rồi nhớ", () => {
+  for (const [l, ds] of Object.entries(D.GIA)) {
+    const co = { cay: D.CAY, chau: D.CHAU, may: D.MAY, do: D.DO }[l] || D.CANH[l === "may_mau" ? "may" : l].ds;
+    for (const k in ds) assert.ok(co[k] && ds[k] > 0, `${l}/${k}`);
+  }
+  const v = VM.moi(0, 5);
+  assert.equal(VM.gieo(v, 0, 0, "xoai", 0), null);
+  assert.equal(VM.doiChau(v, 0, "rong"), null);
+  assert.equal(VM.doiMay(v, 0, "kem"), null);
+  assert.equal(VM.doiDo(v, 0, 0, "loc"), null);
+  assert.equal(VM.xen(v, "laiHe", 0), null);
+  v.tang[0].m = "kem"; // có xưởng mà chưa có hạt thì khách cũng không đòi món đó
+  for (let i = 0; i < 400; i++) {
+    VM.boDon(v, i % 5, i * 100);
+    for (const d of v.don)
+      for (const [k] of d.c) for (const c of D.CAY[k] ? [k] : Object.keys(D.MON[k][1])) assert.ok(VM.coMo(v, "cay", c), k);
+  }
+  v.vang = 4999;
+  assert.equal(VM.moKhoa(v, "cay", "xoai"), null, "thiếu vàng");
+  v.vang = 5100;
+  assert.ok(VM.moKhoa(v, "cay", "xoai"));
+  assert.equal(v.vang, 100);
+  assert.equal(VM.moKhoa(v, "cay", "xoai"), null, "không trừ lần hai");
+  assert.equal(VM.moKhoa(v, "cay", "hong"), null, "món cho sẵn không bán");
+  assert.equal(VM.moKhoa(v, "constructor", "name"), null);
+  assert.ok(VM.gieo(VM.doc(JSON.parse(JSON.stringify(v)), 1), 0, 0, "xoai", 1));
+  for (let i = 3; i < D.TANG; i++) VM.themTang(v);
+  assert.ok(
+    v.tang.every((g, i) => i === 0 || (!D.GIA.may[g.m] && !D.GIA.chau[g.o[0].c])),
+    "tầng mới chỉ có đồ cho sẵn",
+  );
+});
+test("bản lưu trước đợt này: không mất gì, số cũ được tính vào huy hiệu", () => {
+  const cu = JSON.parse(JSON.stringify(VM.moi(1000, 5)));
+  for (const k of ["mo", "boT", "tk", "sap", "hoi", "hx", "dem", "huy"]) delete cu[k];
+  for (const g of cu.tang) {
+    delete g.s;
+    delete g.x;
+  }
+  Object.assign(cu, { vang: 777, bo: [40, 0, 0, 0, 0], than: cu.than.slice(0, 10).map(() => 3), st: { tao: 150 } });
+  const v = VM.doc(cu, 1000);
+  assert.equal(v.vang, 777);
+  assert.deepEqual(v.boT, cu.bo);
+  assert.equal(v.tk.don, 30);
+  assert.equal(v.than.length, D.KHACH.length);
+  assert.equal(VM.nhanHuy(v, "hai").muc, 1);
+  assert.equal(VM.nhanHuy(v, "hai"), null, "mốc sau chưa đủ");
+  assert.ok(VM.nhanHuy(v, "bo") && VM.nhanHuy(v, "don"));
+  assert.equal(VM.nhanHuy(v, "constructor"), null);
+  assert.deepEqual(VM.doc(JSON.parse(JSON.stringify(v)), 1000), JSON.parse(JSON.stringify(v)));
+  const hong = VM.doc(
+    {
+      v: 1,
+      sap: [
+        { k: "x", n: 5, v: 1, xong: 1 },
+        { k: "tao", n: 99 },
+      ],
+      hoi: 5,
+      hx: { d: [["a", -1, 5]] },
+      tk: [],
+      huy: { hai: 9 },
+      mo: "x",
+      tang: [{ s: 99, x: -1 }],
+    },
+    50,
+  );
+  assert.deepEqual(hong.sap, [null, null, null]);
+  assert.deepEqual([hong.tang[0].s, hong.tang[0].x, hong.huy, hong.mo, hong.hx.d[0]], [0, 0, {}, {}, [5]]);
+});
+test("gian hàng: bán được hơn 30%, chưa tới giờ thì rút về được, không sinh thêm đồ", () => {
+  const v = VM.moi(0, 5);
+  v.kho = { tao: 12 };
+  assert.equal(VM.bayBan(v, 0, "tao", 11, 0), null);
+  assert.equal(VM.bayBan(v, 0, "tao", 1.5, 0), null);
+  assert.equal(VM.bayBan(v, 9, "tao", 1, 0), null);
+  assert.ok(VM.bayBan(v, 0, "tao", 10, 0));
+  assert.equal(VM.bayBan(v, 0, "tao", 1, 0), null, "sạp đang có hàng");
+  assert.equal(VM.thuSap(v, 0, 5), null);
+  const st = v.st.tao;
+  assert.ok(VM.rutSap(v, 0, 5));
+  assert.deepEqual([v.kho.tao, v.st.tao], [12, st]);
+  VM.bayBan(v, 0, "tao", 10, 0);
+  const s = VM.doc(JSON.parse(JSON.stringify(v)), 9999); // tắt máy vẫn bán
+  assert.equal(VM.rutSap(s, 0, 9999), null);
+  assert.equal(VM.thuSap(s, 0, 9999).vang, 65);
+  assert.equal(VM.thuSap(s, 0, 9999), null);
+  v.vang = 6000;
+  for (const n of [4, 5, 6]) assert.ok(VM.themSap(v) && v.sap.length === n);
+  assert.equal(VM.themSap(v), null);
+  assert.equal(v.vang, 0);
+  assert.equal(VM.doc(JSON.parse(JSON.stringify(v)), 1).sap.length, 6);
+});
+test("sao chậu tốn đúng bọ và vàng, cây nhanh hơn; xưởng lên cấp thì thêm chỗ; bạn thấy số sao", () => {
+  const v = VM.moi(0, 5);
+  assert.equal(VM.lenSao(v, 0), null);
+  v.vang = 1e6;
+  v.bo = [99, 99, 99, 99, 99];
+  for (let i = 1; i <= 5; i++) assert.equal(VM.lenSao(v, 0).s, i);
+  assert.equal(VM.lenSao(v, 0), null, "tối đa năm sao");
+  assert.deepEqual(v.bo, [94, 91, 88, 85, 82]);
+  assert.equal(VM.moAnh(JSON.parse(JSON.stringify(VM.chup(v, 5))), 5).tang[0].s, 5);
+  v.tang[0].d = ["gieng", "gieng"];
+  VM.gieo(v, 0, 0, "lan", 0);
+  assert.ok(Math.abs(v.tang[0].o[0].xong - 3240 * (VM.troi(0).k === "nang" ? 0.9 : 1)) < 1e-6);
+  for (let i = 0; i < 3; i++) assert.ok(VM.nangXuong(v, 0));
+  assert.equal(VM.nangXuong(v, 0), null);
+  v.kho.hong = 99;
+  for (let i = 0; i < 7; i++) assert.ok(VM.lam(v, 0, "ddhong", 0));
+  assert.equal(VM.lam(v, 0, "ddhong", 0), null);
+  assert.equal(VM.doc(JSON.parse(JSON.stringify(v)), 1).tang[0].h.length, 7);
+});
+test("Hội vườn: ba cây chủ đề khác nhau, mốc nhận một lần, sang tuần thì trả hạng rồi làm lại", () => {
+  for (let t = 0; t < 300; t++) assert.equal(new Set(VM.chuDe(t)).size, 3);
+  assert.equal(VM.tuanCua(4), VM.tuanCua(10), "thứ Hai tới Chủ nhật cùng một tuần");
+  assert.notEqual(VM.tuanCua(3), VM.tuanCua(4));
+  const v = VM.moi(0, 5),
+    t2 = 20001 - ((20001 + 3) % 7); // một thứ Hai
+  assert.equal(VM.sangNgay(v, t2), null);
+  assert.equal(v.hoi.ngay, 0);
+  const [m] = VM.mocHoi(v);
+  assert.equal(VM.nhanMoc(v, 0), null);
+  v.hoi.d = m;
+  assert.ok(VM.nhanMoc(v, 0));
+  assert.equal(VM.nhanMoc(v, 0), null);
+  assert.equal(VM.nhanMoc(v, 99), null);
+  const dau = VM.bangHoi(v, 0.2),
+    cuoi = VM.bangHoi(v, 1);
+  assert.equal(cuoi.length, 7);
+  for (const x of dau) if (!x.toi) assert.ok(cuoi.find((y) => y.i === x.i).d >= x.d, "điểm hàng xóm không tụt");
+  assert.equal(VM.sangNgay(v, t2 + 6), null, "chưa hết tuần");
+  v.hoi.d = 1e6;
+  const vang = v.vang,
+    r = VM.sangNgay(v, t2 + 9);
+  assert.equal(r.hang, 1);
+  assert.equal(r.hoa.length, 3);
+  assert.equal(v.vang, vang + r.vang);
+  assert.deepEqual([v.hoi.d, v.hoi.qua, v.hoi.ngay, v.tk.hoi], [0, 0, 2, 1]);
+  assert.equal(VM.sangNgay(v, t2 + 14), null, "tuần không chơi thì không có quà");
+});
+test("hàng xóm: vườn mở lại vẫn y như cũ, mỗi nhà giúp sáu việc, giúp đủ có quà, bốn giờ sau có việc mới", () => {
+  const t = 1.7e9,
+    v = VM.moi(t, 5);
+  assert.deepEqual(VM.vuonHx(v, 2, t).tang, VM.vuonHx(v, 2, t + 60).tang);
+  for (let n = 0; n < D.HANG_XOM.length; n++)
+    for (const s of [t, t + 14400, t + 14399 * 3]) {
+      const viec = VM.vuonHx(VM.moi(s, 5), n, s).tang.flatMap((g) => g.o.filter((o) => (o.k && !o.w) || VM.coBo(o, s)));
+      assert.ok(viec.length >= 4, `nhà ${n} có ${viec.length} chỗ cần giúp`);
+    }
+  let qua = 0,
+    lan = 0;
+  for (let a = 0; a < 4; a++)
+    for (let b = 0; b < 6; b++)
+      for (const viec of ["bo", "tuoi"]) {
+        const r = VM.giupHx(v, 2, viec, a, b, t);
+        if (!r) continue;
+        lan++;
+        if (r.qua) qua++;
+        if (lan < D.GIUP) assert.equal(VM.giupHx(v, 2, viec, a, b, t), null, "một việc chỉ làm một lần");
+      }
+  assert.deepEqual([lan, qua, v.viec.dem.giup, v.tk.giup], [6, 1, 6, 6]);
+  assert.equal(VM.giupHx(v, 2, "hai", 0, 0, t), null);
+  assert.equal(VM.doc(JSON.parse(JSON.stringify(v)), t).hx.d[2].length, 6);
+  VM.kyHx(v, t + 14400);
+  assert.equal(v.hx.d[2].length, 0);
+});
+test("hái liền tay thưởng mỗi sáu cây; Bắt bọ đêm thưởng ba ván một ngày", () => {
+  const v = VM.moi(0, 5);
+  VM.sangNgay(v, 100);
+  assert.deepEqual(
+    [1, 5, 6, 7, 12].map((n) => !!VM.lienTay(v, n)),
+    [false, false, true, false, true],
+  );
+  assert.equal(v.tk.lien, 12);
+  for (let i = 0; i < 3; i++) assert.deepEqual(VM.xongDem(v, [3, 0, 99, 1, 0], 20).bo, [2, 0, 6, 1, 0]);
+  const vang = v.vang;
+  assert.ok(VM.xongDem(v, [9, 9, 9, 9, 9], 55).het);
+  assert.deepEqual([v.vang, v.tk.dem], [vang, 55]);
+  VM.sangNgay(v, 101);
+  assert.ok(VM.xongDem(v, [1], 5).vang > 0);
+});

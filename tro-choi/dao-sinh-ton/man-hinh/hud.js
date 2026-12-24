@@ -14,6 +14,7 @@ const HINH_NUT = {
   phun: '<path d="M4 12c4-4 7-4 9-1M13 11l7-4M14 13l7 0M13 15l6 5"/><circle cx="6" cy="16" r="2"/>',
   quan: '<path d="M12 12a2 2 0 1 1 2 2c-4 1-6-1-6-4a5 5 0 0 1 10-1c1 6-4 10-10 9-3-1-5-3-5-6"/>',
   the: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+  keu: '<path d="M3 13c3-6 7-8 11-8l-1 4 3 1-4 2 3 3c-3 2-8 1-12-2zM18 8c1.500 2 1.500 5 0 7M21 6c2.500 3.500 2.500 8 0 11"/>',
   vong: '<path d="M20 12a8 8 0 1 1-3-6M17 2v5h-5"/>',
 };
 const svg = (k) =>
@@ -83,8 +84,8 @@ function veHud(dt) {
   dai("b-suc", c.suc / c.cs.suc);
   dai("b-doi", c.doi / 100);
   dai("b-khat", c.khat / 100);
-  dai("b-lon", g > 2 ? 1 : (c.lon - tu) / (toi - tu));
-  chu("doan", g > 2 ? "Đầu đàn" : `${G[g].ten} ${Math.floor(c.lon * 100)}%`);
+  dai("b-lon", g > 2 ? c.gia : (c.lon - tu) / (toi - tu));
+  chu("doan", g > 2 ? (c.gia >= 1 ? "Lão làng" : `Đầu đàn ${Math.floor(c.gia * 100)}%`) : `${G[g].ten} ${Math.floor(c.lon * 100)}%`);
   chu(
     "nang",
     c.cs.nang >= 1000
@@ -100,6 +101,10 @@ function veHud(dt) {
     (c.lan || c.tho < 99) && `Hơi thở ${Math.ceil(c.tho)}%`,
     trongDiCu(c) && "Vùng di cư: lớn nhanh gấp rưỡi",
     c.choang > 0 && "Choáng",
+    doiSong.san && "Đang bị săn",
+    duocTru(c) && "Chỗ trú: thú dữ không thấy",
+    c.bun > 0 && `Phủ bùn ${Math.ceil(c.bun)} giây`,
+    tg.tuChay && "Tự chạy",
     c.bu?.an && "Tàng hình",
     c.trongLa && "Nấp trong lá",
     c.cho > 0 && "Chọn đột biến",
@@ -107,6 +112,8 @@ function veHud(dt) {
     .filter(Boolean)
     .join(" · ");
   chu("tinh-trang", ts);
+  chu("ban-nang", c.bn ? chuBN(c.bn) : "");
+  $("n-dem").hidden = !laDem();
   const mon = L_mon(c);
   if ($("mon")._c !== mon) {
     $("mon")._c = mon;
@@ -145,7 +152,7 @@ function veHud(dt) {
   const d = tg.dich;
   $("dich").hidden = !(tg.dichT > 0 && d);
   if (tg.dichT > 0 && d) {
-    chu("dich-ten", d.chet ? `${d.L.ten} đã gục` : `${d.L.ten}, ${Luat.GIAI_DOAN[Luat.giaiDoan(d.lon)].ten.toLowerCase()}`);
+    chu("dich-ten", d.chet ? `${tenCon(d)} đã gục` : `${tenCon(d)}, ${Luat.GIAI_DOAN[Luat.giaiDoan(d.lon)].ten.toLowerCase()}`);
     dai("b-dich", d.mau / d.cs.mau);
   }
   const gio = Math.floor(tg.gio);
@@ -201,10 +208,21 @@ function veMui() {
       }
     }
     e.className = m.loai;
-    const px = kep(((x + 1) / 2) * W, 40, W - 40),
-      tran = px < 290 || px > W - 170 ? (W > H ? Math.min(210, H * 0.5) : 230) : 60; // chừa thẻ máu và bản đồ nhỏ ở hai góc trên
-    let py = kep(((1 - y) / 2) * H, tran, H * 0.72);
-    for (const [a, b] of daCo) if (Math.abs(a - px) < 76 && Math.abs(b - py) < 38) py = b + 38; // hai nhãn chồng nhau thì xếp xuống dưới
+    let px = kep(((x + 1) / 2) * W, 40, W - 40);
+    const dem = !$("n-dem").hidden,
+      tran = px < 290 ? (W > H ? Math.min(250, H * 0.62) : 270) : px > W - 170 ? (W > H ? Math.min(dem ? 290 : 210, H * 0.5) : 230) : 60, // chừa thẻ máu và bản đồ nhỏ ở hai góc trên
+      trai = cham && W > H && px < 230, // chỗ hẹp giữa thẻ máu và cần đi: xếp sang phải
+      phai = cham && W > H && px > W - 250; // điện thoại nằm ngang: góc phải dưới là cụm nút đánh
+    if (phai && dem) px = Math.min(px, W - 140); // chừa nút Nhìn đêm
+    let py = phai
+      ? kep(((1 - y) / 2) * H, H * 0.4, Math.max(H * 0.4, H - 215))
+      : trai
+        ? tran
+        : kep(((1 - y) / 2) * H, tran, H * (cham ? 0.62 : 0.72));
+    // hai nhãn chồng nhau: xếp xuống dưới, ở góc phải của điện thoại thì xếp sang trái
+    for (let lan = 0; lan < 4; lan++)
+      for (const [a, b] of daCo)
+        if (Math.abs(a - px) < 80 && Math.abs(b - py) < 38) phai ? (px = a - 80) : trai ? (px = a + 80) : (py = b + 38);
     daCo.push([px, py]);
     e.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
     e.style.opacity = Math.min(1, hoiT);
@@ -255,7 +273,7 @@ function veAnhDao() {
   x.putImageData(d, 0, 0);
   return c;
 }
-const MAU_MUI = { nuoc: "#8fd8ff", moi: "#ffb08a", du: "#ff5b4a", ban: "#fff3a8", la: "#b8ee8a" };
+const MAU_MUI = { nuoc: "#8fd8ff", moi: "#ffb08a", du: "#ff5b4a", ban: "#fff3a8", la: "#b8ee8a", tru: "#7dffb0" };
 function veBanDo(cv, tam) {
   // tam: số mét từ giữa ra mép, bỏ trống là cả đảo
   anhDao ||= veAnhDao();
@@ -292,6 +310,15 @@ function veBanDo(cv, tam) {
     x.fill();
     x.lineWidth = 2 * p;
     x.strokeStyle = "#f2a93b";
+    x.stroke();
+  }
+  for (const [a, b] of DH.TRU) {
+    x.beginPath();
+    x.arc(X(a), Z(b), Math.max(DH.TRU_R * k, 4 * p), 0, 7);
+    x.fillStyle = "rgb(125 255 176 / .3)";
+    x.fill();
+    x.lineWidth = 1.5 * p;
+    x.strokeStyle = "#7dffb0";
     x.stroke();
   }
   if (hoiT > 0) for (const m of muiDs) cham_(m.o.x, m.o.z, MAU_MUI[m.loai], 3.5);

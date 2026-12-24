@@ -102,6 +102,26 @@
         },
       },
       {
+        ten: "Độ khó hầm đã phá",
+        so: () => v.hamCap,
+        dat: (n) => ((v.hamCap = Math.max(0, Math.min(D.HAM.khoMax, Math.floor(n)))), doi()),
+      },
+      {
+        ten: "Hồi đầy máu đội trong hầm",
+        lam: () => {
+          if (!v.ham) return "Chưa vào hầm.";
+          for (const x of v.ham.doi) x.con = 1;
+          doi();
+        },
+      },
+      {
+        ten: "Mở hết sách, trang bị, đồ trang trí",
+        lam: () => {
+          for (const l of ["sach", "bo", "tri"]) for (const k in D.GIA[l]) v.co[l + "/" + k] = 1;
+          doi();
+        },
+      },
+      {
         ten: "Rồng no bụng",
         lam: () => {
           for (const r of v.rong) Object.assign(r, { no: 100, noT: gio() });

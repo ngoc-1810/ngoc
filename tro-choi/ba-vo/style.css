@@ -201,6 +201,7 @@ body {
 }
 #nut {
   --c: 104px;
+  z-index: 2;
   right: calc(max(18px, env(safe-area-inset-right)) + 8px);
   bottom: calc(max(18px, env(safe-area-inset-bottom)) + 8px);
   width: var(--c);
@@ -582,6 +583,318 @@ body {
     translate: -50% 0;
   }
 }
-.sao-cd{color:#f5b52e;letter-spacing:.1em}
-.sao-cd i{color:#0004;font-style:normal}
-.ke-cd{line-height:1.5}
+.sao-cd {
+  color: #f5b52e;
+  letter-spacing: 0.1em;
+}
+.sao-cd i {
+  color: #0004;
+  font-style: normal;
+}
+.ke-cd {
+  line-height: 1.5;
+}
+
+/* ---------- Giữa trận: máu của mình, mở màn, bảng điểm, cảnh báo ---------- */
+#ti-so {
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+}
+#mau {
+  --mau: #5fd04a;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: 176px;
+  height: 22px;
+  border: 2px solid #ffe2a8;
+  border-radius: 9px;
+  background:
+    linear-gradient(90deg, #e8f6ff var(--k, 0%), transparent 0) 0 0 / 100% 5px no-repeat,
+    linear-gradient(90deg, var(--mau) var(--v, 100%), rgb(20 8 20 / 0.8) 0);
+  text-align: center;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+}
+#mau.it {
+  --mau: #ff4f45;
+}
+#mau b {
+  font:
+    700 0.8rem/18px "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+}
+#mau small {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0;
+  padding-bottom: 3px;
+  font:
+    700 0.74rem/1.2 "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+#nguy {
+  inset: 0;
+  box-shadow: inset 0 0 70px 14px rgb(255 30 30 / 0.55);
+  animation: nguy 0.9s infinite alternate;
+}
+@keyframes nguy {
+  from {
+    opacity: 0.35;
+  }
+}
+#mo-man {
+  left: 50%;
+  top: 24%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 70px;
+  background: linear-gradient(90deg, transparent, rgb(38 20 34 / 0.85) 22% 78%, transparent);
+  text-align: center;
+  animation: mo-man 2.6s both;
+}
+#mo-man b {
+  color: #ffd84a;
+  font: 700 2.1rem/1.1 var(--tieu);
+  white-space: nowrap;
+}
+#mo-man span {
+  font:
+    600 0.9rem/1.35 "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+@keyframes mo-man {
+  0% {
+    opacity: 0;
+    scale: 1.25;
+  }
+  9%,
+  82% {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+#cho small {
+  display: block;
+  max-width: min(420px, 52vw);
+  font:
+    600 0.8rem/1.4 "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+  white-space: normal;
+}
+#cho small:empty {
+  display: none;
+}
+#bang-tran {
+  left: 50%;
+  top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+  z-index: 1;
+  translate: -50% 0;
+  width: min(560px, calc(100vw - 24px));
+  padding: 6px;
+  border: 2px solid #ffe2a8;
+  border-radius: 14px;
+  background: rgb(38 20 34 / 0.93);
+}
+#bang-tran .bang-diem :is(td, th) {
+  padding: 4px 7px;
+}
+.bang-diem .xuat {
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: #ffc93c;
+  color: #4a1a05;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bac {
+  font-size: 0.8rem;
+}
+.bac i {
+  display: block;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e0a01c var(--v), rgb(0 0 0 / 0.13) 0);
+}
+.chuong {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  font: 700 1.15rem/1.2 var(--tieu);
+}
+.tay {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+}
+.tay label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.tay .chi-may,
+.tay .chi-cham {
+  display: none;
+}
+.tay input {
+  width: 22px;
+  height: 22px;
+}
+#nut small {
+  display: none;
+}
+.co-tam #c {
+  cursor: none;
+}
+@media (pointer: coarse) {
+  .tay .chi-cham {
+    display: flex;
+  }
+}
+/* Máy tính: không có cần và nút bắn cảm ứng, kỹ năng xếp hàng giữa đáy màn hình */
+@media not (pointer: coarse) {
+  #touch {
+    display: none;
+  }
+  #nut {
+    right: auto;
+    left: 50%;
+    bottom: 34px;
+    translate: -50% 0;
+    display: flex;
+    gap: 16px;
+    width: auto;
+    height: auto;
+  }
+  #nut #n-ban {
+    display: none;
+  }
+  #nut button {
+    position: relative;
+    inset: auto;
+    width: 62px;
+    height: 62px !important;
+    border-radius: 16px;
+  }
+  #nut #n-4 small {
+    max-width: none;
+  }
+  #nut em {
+    border-radius: 13px;
+  }
+  #n-1 {
+    order: 1;
+  }
+  #n-2 {
+    order: 2;
+  }
+  #n-3 {
+    order: 3;
+  }
+  #n-4 {
+    order: 4;
+    margin-left: 12px;
+  }
+  #nut small {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 50%;
+    display: block;
+    translate: -50% 0;
+    max-width: 84px;
+    overflow: hidden;
+    font:
+      600 0.7rem/1.2 "Be Vietnam Pro",
+      system-ui,
+      sans-serif;
+    text-overflow: ellipsis;
+    text-shadow:
+      0 1px 2px #000,
+      0 0 4px #000;
+    white-space: nowrap;
+  }
+  #mau {
+    bottom: 112px;
+    width: 300px;
+  }
+}
+@media (max-width: 560px) {
+  #mo-man {
+    padding: 8px 24px;
+    max-width: 100vw;
+  }
+  #mo-man span,
+  #mo-man b {
+    white-space: normal;
+  }
+  #mau {
+    bottom: auto;
+    top: calc(max(8px, env(safe-area-inset-top)) + 106px);
+    left: max(8px, env(safe-area-inset-left));
+    width: 150px;
+    translate: 0;
+  }
+  #mau small {
+    top: 100%;
+    bottom: auto;
+    left: 0;
+    padding: 3px 0 0;
+    translate: 0;
+  }
+  #bang-tran {
+    top: 150px;
+  }
+}
+@media (max-height: 440px) {
+  #mo-man b {
+    font-size: 1.6rem;
+  }
+  #mau {
+    width: 150px;
+  }
+  #bang-tran {
+    width: min(440px, calc(100vw - 220px));
+  }
+  #bang-tran .bang-diem {
+    font-size: 0.74rem;
+  }
+  #bang-tran .bang-diem :is(td, th) {
+    padding: 2px 5px;
+  }
+}
+/* sáu chế độ và sáu nút dưới phải nằm gọn mỗi thứ một hàng trên màn ngang nhỏ */
+@media (max-height: 440px) and (max-width: 800px) {
+  #dau .hang {
+    flex-wrap: nowrap;
+    gap: 5px;
+    max-width: calc(100vw - 16px);
+  }
+  #dau .hang :is(button, a) {
+    padding: 0 9px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 440px) and (max-width: 700px) {
+  #bang-tran {
+    left: 286px;
+    width: 380px;
+  }
+}

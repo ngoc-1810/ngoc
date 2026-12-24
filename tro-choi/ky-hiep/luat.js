@@ -352,11 +352,13 @@
   function noThem(u, v) {
     u.no = Math.min(100, u.no + v * (1 + (u.noHe || 0)));
   }
-  function hoi(u, v, kb, he = 0) {
+  function hoi(u, v, kb, he = 0, tu = null) {
+    // tu: người chữa, để cuối trận kể công
     if (u.hp <= 0) return;
     v = Math.min(u.max - u.hp, Math.round(v * (1 + he)));
     if (v <= 0) return;
     u.hp += v;
+    if (tu) tu.cuu = (tu.cuu || 0) + v;
     kb.push({ k: "hoi", i: u.id, v, hp: u.hp });
   }
   function tru(s, tu, x, v, kb, e = {}) {
@@ -373,6 +375,7 @@
     x.hp -= that;
     noThem(x, (that / x.max) * 70);
     if (tu && tu.phe !== x.phe) tu.diem = (tu.diem || 0) + that + do_;
+    x.chiu = (x.chiu || 0) + that + do_;
     const van = x.van;
     if (van) x.van = Math.max(0, van - that - do_);
     kb.push({ k: "mat", i: x.id, v, hp: x.hp, khien: x.khien, do: do_, ...(van ? { van: x.van } : {}), ...e });
@@ -424,18 +427,20 @@
     v *= 1 + LIEN * n;
     const that = tru(s, u, x, v, kb, { chi, he: khac(u.hanh, x.hanh), ...(n && tr.i !== u.id ? { lien: n } : {}), ...e }),
       hut = (hq.hut || 0) + (u.hut || 0);
-    if (hut && that) hoi(u, that * hut, kb);
+    if (hut && that) hoi(u, that * hut, kb, 0, u);
     const p = (x.phan || 0) + (x.tt.phan ? 0.3 : 0);
     if (p && that && x.hp > 0) tru(s, x, u, Math.min(that * p, u.max * 0.12), kb, { phan: 1 });
     return that;
   }
   // Trùm vận công: đầu hiệp 3, 7, 11… trùm gồng tới cuối hiệp rồi bung Thiên Địa Chấn. u.van là phần thế còn lại,
   // đánh hết phần đó hoặc làm trùm choáng, đóng băng thì phá được: trùm mất lượt và vỡ giáp.
-  const VAN = 0.12;
+  const VAN = 0.12,
+    theVan = (u) => (co(D.VAN_TRUM, u.q || "") ? D.VAN_TRUM[u.q] : "vanCong");
   function phaThe(s, x, kb) {
     x.van = 0;
     x.vo = 1;
     kb.push({ k: "pha", i: x.id });
+    for (const y of song(s, 1 - x.phe)) noThem(y, 12); // phá được thế thì cả đội lên tinh thần
     dat(s, x, "phagiap", 2, kb);
   }
   function dat(s, x, t, n, kb) {
@@ -475,7 +480,7 @@
     const u = nguoiDi(s),
       kb = [];
     if (!u || s.win !== null) return kb;
-    const k = u.van ? "vanCong" : typeof lenh?.ch === "string" && co(CHIEU, lenh.ch) && dungDuoc(u, lenh.ch) ? lenh.ch : "thuong",
+    const k = u.van ? theVan(u) : typeof lenh?.ch === "string" && co(CHIEU, lenh.ch) && dungDuoc(u, lenh.ch) ? lenh.ch : "thuong",
       C = CHIEU[k],
       hq = C.hq,
       chon = nham(s, u, k);
@@ -561,8 +566,8 @@
               delete x.tt[t];
               kb.push({ k: "het", i: x.id, t });
             }
-        if (hq.hoi) hoi(x, x.max * hq.hoi * L, kb, u.hoiHe);
-        else if (hq.song) hoi(x, x.max * 0.35, kb, u.hoiHe);
+        if (hq.hoi) hoi(x, x.max * hq.hoi * L, kb, u.hoiHe, u);
+        else if (hq.song) hoi(x, x.max * 0.35, kb, u.hoiHe, u);
       }
     for (const [t, pt, n] of hq.tt || [])
       for (const x of trungDs)
@@ -578,7 +583,7 @@
     };
     if (hq.khien) for (const x of ta) kh(x, hq.khien);
     if (hq.khienCa) for (const x of song(s, u.phe)) kh(x, hq.khienCa);
-    if (hq.hoiMinh) hoi(u, u.max * hq.hoiMinh, kb, u.hoiHe);
+    if (hq.hoiMinh) hoi(u, u.max * hq.hoiMinh, kb, u.hoiHe, u);
     if (hq.goi)
       for (let j = 0; j < hq.goi && song(s, u.phe).length < 8; j++) {
         const l = s.linh?.[j % s.linh.length];
@@ -625,6 +630,11 @@
         s.cho = true;
         if (!xetHet(s, kb)) {
           kb.push({ k: "hiep", v: s.hiep });
+          for (const x of song(s))
+            if (x.xoay) {
+              x.hanh = D.SINH[x.hanh]; // Ngũ Hành Ma Tôn: mỗi hiệp đổi hành một lần
+              kb.push({ k: "hanh", i: x.id, h: x.hanh });
+            }
           const tr = s.hiep % 4 === 3 && song(s).find((x) => x.trum);
           if (tr) {
             tr.van = Math.round(tr.max * VAN);
@@ -775,6 +785,11 @@
         if (hq.hy) v -= u.hp < u.max * 0.3 ? 1e9 : u.max * hq.hy * 0.5;
         v -= C.nl * u.cong * 0.004;
         if (k === u.x) v *= 1.15;
+        // Quân lệnh của người chơi: { k: "don" | "giu", m: địch đang nhắm }
+        if (s.ql && u.phe === 0 && v > 0) {
+          if (s.ql.k === "don" && C.he && m.id === s.ql.m && (C.muc === "1" || C.muc === "hang")) v *= 1.8;
+          if (s.ql.k === "giu") v *= C.he ? 0.75 : 1.9;
+        }
         v *= 1 + (rn() - 0.5) * (1.1 - gioi);
         if (v > diem) {
           diem = v;
@@ -1037,6 +1052,97 @@
     return ra;
   }
 
+  // Sát thương dự kiến của chiêu k lên x, chưa tính chí mạng và may rủi. Để người chơi thấy trước khi bấm.
+  function uocTinh(s, u, x, k) {
+    const C = CHIEU[k],
+      hq = C.hq;
+    if (!C.he || x.hp <= 0) return 0;
+    let v = giaTri(u, x, C.he * cap(u, k), hq.xuyen) * (C.muc === "ngau" ? C.lan / song(s, x.phe).length : C.lan);
+    if (hq.ket && x.hp < x.max * 0.35) v *= 1 + hq.ket;
+    return Math.round(v);
+  }
+
+  // ---------- Võ Đài ----------
+  // vd: { d: điểm, cao: bậc cao nhất từng tới, chuoi: thắng liền }
+  const bacVoDai = (d) => D.VO_DAI.findLastIndex((b) => d >= b[1]);
+  function chuanVoDai(v) {
+    const d = nguyen(v?.d, 0, 99999);
+    return { d, cao: Math.max(bacVoDai(d), nguyen(v?.cao, 0, D.VO_DAI.length - 1)), chuoi: nguyen(v?.chuoi, 0, 9999) };
+  }
+  // Tính điểm sau một trận, sửa thẳng vào vd. Thua thì không rớt khỏi bậc đang đứng. Trả về { diem, thuong: KNB lên bậc mới }.
+  function quaVoDai(vd, thang) {
+    const cu = vd.d,
+      san = D.VO_DAI[bacVoDai(cu)][1];
+    vd.chuoi = thang ? vd.chuoi + 1 : 0;
+    vd.d = thang ? Math.min(99999, cu + 25 + Math.min(4, vd.chuoi - 1) * 5) : Math.max(san, cu - 15);
+    let thuong = 0;
+    for (const b = bacVoDai(vd.d); vd.cao < b;) thuong += D.VO_DAI[++vd.cao][3];
+    return { diem: vd.d - cu, thuong };
+  }
+  function doVoDai(d, dong = 5, rn = Math.random) {
+    const phai = Object.keys(D.PHAI),
+      bo = Object.keys(BO),
+      tps = Object.keys(D.TRAN),
+      chu = D.TEN_BAN[Math.floor(rn() * D.TEN_BAN.length)];
+    return {
+      chu,
+      ...doDich({
+        chu,
+        phai: [0, 1, 2, 3, 4].map(() => boc(phai, rn)),
+        bo: [boc(bo, rn), boc(bo, rn)],
+        tp: tps[Math.floor(rn() * tps.length)],
+        suc: D.VO_DAI[bacVoDai(d)][2],
+        dong,
+        hat: Math.floor(rn() * 12),
+      }),
+    };
+  }
+
+  // ---------- Ngũ Hành Trận ----------
+  // Năm cửa đi theo thứ tự tuỳ chọn. Qua cửa nào được ấn hành đó; ấn khắc hành của cửa đang đánh thì cả đội mạnh thêm. Mỗi ngày một cửa Thịnh.
+  const NGU = Object.keys(D.HANH),
+    AN = 0.25, // đánh đúng thế khắc: công, thủ của cả đội nhân thêm từng này
+    themAn = (ds) => ds.map((u) => ({ ...u, cong: u.cong * (1 + AN), thu: u.thu * (1 + AN) })),
+    cuaThinh = (ngay) => NGU[Math.floor(ngau(ngay * 13 + 1)() * 5)],
+    anKhac = (an, h) => an.some((x) => D.KHAC[x] === h);
+  function doCua(h, buoc, thinh, c, suc, dong = 5, rn = Math.random) {
+    // buoc 0..4: cửa đi sau thì khó hơn. Bốn quái cùng hành, một con đứng đầu to khoẻ hơn.
+    const kho = Object.keys(D.QUAI).filter((q) => D.QUAI[q].hanh === h && D.QUAI[q].mau < 5),
+      manh = (0.35 + dong * 0.13) * (0.9 + c / 28) * (1 + buoc * 0.1) * (thinh ? 1.35 : 1),
+      dau = (0.6 + dong * 0.08) * (1.15 + c / 200) * (1 + buoc * 0.08) * (thinh ? 1.25 : 1);
+    return [0, 1, 2, 3].map((i) => {
+      const u = taoQuai(kho[Math.floor(rn() * kho.length)], Math.max(5, c), suc, manh * (i ? 1 : 2.2), dau * (i ? 1 : 1.25));
+      if (!i) u.ten = "Hộ Pháp " + D.HANH[h];
+      return u;
+    });
+  }
+  // Ma Tôn yếu đi theo số cửa đã đánh đúng thế khắc (dung 0..4).
+  function doMaTon(dung, c, suc, dong = 5) {
+    const u = taoQuai(
+      "thienma",
+      Math.max(5, c),
+      suc,
+      (0.35 + dong * 0.13) * (1 + c / 80) * (1 - dung * 0.09),
+      (0.6 + dong * 0.08) * (1.5 + c / 90) * (1 - dung * 0.09),
+    );
+    return [{ ...u, ten: "Ngũ Hành Ma Tôn", hanh: "kim", xoay: 1 }];
+  }
+  const chuanNguHanh = (o) => ({ d: nguyen(o?.d, 0, 1e6), qua: nguyen(o?.qua, 0, 1e6), kl: nguyen(o?.kl, 0, 999) }); // d: ngày đã nhận thưởng, kl: ít hiệp nhất
+
+  // ---------- Vạn Yêu Lục ----------
+  const mocYeu = (q) => D.MOC_YEU[D.QUAI[q].mau > 5 ? "trum" : "thuong"],
+    chuanYeu = (o) => Object.fromEntries(Object.keys(D.QUAI).flatMap((q) => (nguyen(o?.[q], 0, 1e6) ? [[q, nguyen(o[q], 0, 1e6)]] : [])));
+  // Ghi quái vừa hạ trong ván s vào sổ. Trả về các mốc vừa đạt [[quái, số, KNB]].
+  function ghiYeu(yeu, s) {
+    const dat_ = [];
+    for (const u of s.u)
+      if (u.phe === 1 && u.q && u.hp <= 0) {
+        const n = (yeu[u.q] = (yeu[u.q] || 0) + 1);
+        for (const [m, k] of mocYeu(u.q)) if (n === m) dat_.push([u.q, m, k]);
+      }
+    return dat_;
+  }
+
   // Kỳ ngộ: kn[i] là lựa chọn thứ mấy (1–3) ở chuyện thứ i, 0 là chưa gặp.
   const demDuc = (kn) => {
     const n = { nghia: 0, tri: 0, dung: 0, tong: 0 };
@@ -1055,6 +1161,22 @@
   };
 
   const PM = {
+    theVan,
+    uocTinh,
+    bacVoDai,
+    chuanVoDai,
+    quaVoDai,
+    doVoDai,
+    AN,
+    themAn,
+    cuaThinh,
+    anKhac,
+    doCua,
+    doMaTon,
+    chuanNguHanh,
+    mocYeu,
+    chuanYeu,
+    ghiYeu,
     demDuc,
     coHieu,
     dongCua,

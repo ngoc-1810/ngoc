@@ -32,6 +32,30 @@ MIS.menu({
       },
     },
     {
+      ten: "Điểm Võ Đài",
+      so: () => G.vd.d,
+      dat: (n) => {
+        G.vd = KH.chuanVoDai({ ...G.vd, d: n });
+        luu();
+      },
+    },
+    {
+      ten: "Mở hết Vạn Yêu Lục",
+      lam: () => {
+        for (const q in D.QUAI) G.yeu[q] = Math.max(G.yeu[q] || 0, 1);
+        luu();
+        return "Mở sổ trong Thử thách để xem. Không cộng KNB.";
+      },
+    },
+    {
+      ten: "Nhận lại thưởng Ngũ Hành Trận hôm nay",
+      lam: () => {
+        G.nh.d = 0;
+        luu();
+        return "Phá trận lần nữa là có thưởng.";
+      },
+    },
+    {
       ten: "Đồ thần: mọi món cao nhất",
       lam: () => {
         for (const m of Object.values(G.do)) Object.assign(m, { p: 5, c: D.CUONG });

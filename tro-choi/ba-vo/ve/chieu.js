@@ -259,6 +259,26 @@ window.BVChieu = (() => {
   };
 
   // Vật rơi xuống trước khi nổ, vẽ đúng chỗ nó đang ở trên cao. Xe không có tên ở đây rơi bom thường.
+  Object.assign(DAN, {
+    coc(g) {
+      tron(g, 0, 0, 0.17, "#8c4a34", N, 0.15);
+      tron(g, 0.03, -0.05, 0.05, "#e8c86a", 0);
+      tron(g, -0.07, 0.04, 0.035, "#e8c86a", 0);
+    },
+    muc(g, t) {
+      tron(g, 0, 0, 0.16, "#3a2a66", N, 0.13);
+      for (let i = 0; i < 3; i++)
+        net(g, "#3a2a66", 0.05, [
+          [-0.1, (i - 1) * 0.07],
+          [-0.32, (i - 1) * 0.1 + 0.04 * S(t * 18 + i * 2)],
+        ]);
+      tron(g, 0.05, -0.04, 0.04, "#ffb0c8", 0);
+    },
+    quai(g) {
+      tron(g, 0, 0, 0.17, "#ffb84a", N);
+      tron(g, 0, 0, 0.09, "#fff3b0", 0);
+    },
+  });
   const ROI = {
     voi(g) {
       hinh(
@@ -342,6 +362,9 @@ window.BVChieu = (() => {
     nhen(g, t) {
       g.scale(1.6, 1.6);
       DAN.nhen(g, t);
+    },
+    muc(g, t) {
+      for (let i = 0; i < 5; i++) tron(g, 0.13 * C(t * 5 + i * 1.26), 0.13 * S(t * 5 + i * 1.26), 0.17, i & 1 ? "#2b2050" : "#5a4690", 0);
     },
     soc: () => {}, // sét đánh xuống một nhát, không có vật rơi
   };
@@ -444,6 +467,48 @@ window.BVChieu = (() => {
   };
 
   // Tuyệt chiêu. lau: số giây diễn. theo: đi theo xe. xoay: quay theo hướng nòng lúc bấm.
+  Object.assign(NO, {
+    // thùng pháo: quầng lửa phồng lên, mảnh thép văng
+    thung: {
+      mau: ["#fff3b0", "#ffb02e", "#ff5a2a", "#4a3038"],
+      ve(g, k, r) {
+        tron(g, 0, -k * 0.5, r * (0.35 + k * 0.6), `rgba(255,${Math.round(190 - k * 130)},60,${0.75 * (1 - k)})`, 0);
+        tron(g, 0, -k * 0.6, r * (0.2 + k * 0.35), `rgba(255,246,190,${0.9 * (1 - k)})`, 0);
+        for (let i = 0; i < 6; i++) {
+          const a = i * 1.05 + le(i),
+            d = r * (0.3 + k * 1.1);
+          hinh(
+            g,
+            [
+              [C(a) * d, S(a) * d - k * 0.6],
+              [C(a + 0.1) * (d + 0.22), S(a + 0.1) * (d + 0.22) - k * 0.6],
+              [C(a - 0.12) * (d + 0.16), S(a - 0.12) * (d + 0.16) - k * 0.6],
+            ],
+            "#c8402e",
+            N * 0.6,
+          );
+        }
+      },
+    },
+    coc: {
+      mau: ["#d9b57a", "#a9713d", "#fff0c8"],
+      lanh: 1,
+      ve(g, k, r) {
+        for (const q of [0.5, 0.78, 1]) vong(g, r * q * (0.4 + k * 0.6), `rgba(232,200,106,${1 - k})`, 0.09 * (1 - k) + 0.02);
+        nut(g, r * 0.9, `rgba(60,34,26,${0.7 * (1 - k)})`, 0.06);
+      },
+    },
+    muc: {
+      mau: ["#2b2050", "#5a4690", "#ffb0c8"],
+      lanh: 1,
+      ve(g, k, r) {
+        for (let i = 0; i < 9; i++) {
+          const a = (i * HET) / 9 + le(i) * 0.4;
+          tron(g, C(a) * r * (0.3 + k * 0.65), S(a) * r * (0.3 + k * 0.65), r * 0.2 * (1 - k * 0.6), `rgba(58,42,102,${0.8 * (1 - k)})`, 0);
+        }
+      },
+    },
+  });
   const canh = (g, a, dai, mau) => {
     g.save();
     g.rotate(a);
@@ -636,6 +701,44 @@ window.BVChieu = (() => {
           g.lineWidth = N;
           g.strokeStyle = NET;
           g.stroke();
+        }
+      },
+    },
+    coc: {
+      lau: 0.9,
+      ve(g, k) {
+        // mây kéo tới và vạch gió hút theo cú nhảy
+        g.globalAlpha = Math.min(1, (1 - k) * 2);
+        for (let i = 0; i < 5; i++)
+          tron(g, (i - 2) * 0.55, -2.6 - le(i) * 0.4, 0.45 + le(i + 3) * 0.2, i & 1 ? "#7f8ba0" : "#9aa6ba", 0, 0.32);
+        for (let i = 0; i < 4; i++)
+          net(g, "#fff0c8", 0.07, [
+            [(i - 1.5) * 0.35, 0.2 - k * 1.2],
+            [(i - 1.5) * 0.35, 0.9 - k * 0.8],
+          ]);
+        net(g, "#ffe27a", 0.09, [
+          [0.2, -2.3],
+          [-0.1, -1.7],
+          [0.2, -1.6],
+          [-0.15, -0.9],
+        ]);
+      },
+    },
+    muc: {
+      lau: 0.8,
+      ve(g, k, t) {
+        g.globalAlpha = 1 - k;
+        for (let i = 0; i < 8; i++) {
+          const a = (i * HET) / 8 + k * 2;
+          net(
+            g,
+            i & 1 ? "#ffb0c8" : "#6a4fa8",
+            0.14 * (1 - k) + 0.03,
+            Array.from({ length: 6 }, (_, j) => [
+              C(a + j * 0.22) * (0.3 + j * 0.32 * (0.5 + k)),
+              S(a + j * 0.22) * (0.3 + j * 0.32 * (0.5 + k)),
+            ]),
+          );
         }
       },
     },

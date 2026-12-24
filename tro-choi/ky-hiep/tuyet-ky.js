@@ -355,6 +355,177 @@ window.KHTuyet = (() => {
       }, 1.25);
       v.dap(tam, 0xff9a3f, r * 1.8);
     },
+    // Thiên Âm Bát Khúc: bảy dây đàn căng ngang trời, mỗi lần gảy một vòng sóng âm quét qua trận địch
+    async tienX({ v, a, tam, ds }) {
+      const r = v.rong(ds) + 1,
+        MAU = [0xffd75a, 0xff9ad0, 0x9fe8ff],
+        day = Array.from({ length: 7 }, (_, i) => {
+          const o = v.ve(H.ten, i % 2 ? 0xffffff : 0xffe28a, 0.9);
+          o.rotation.z = Math.PI / 2;
+          return o;
+        }),
+        giua = V3((a.x + tam.x) / 2, 0, (a.z + tam.z) / 2),
+        dai = Math.abs(a.x - tam.x) + r * 2;
+      await v.tung((k) => {
+        const t = em(k);
+        day.forEach((o, i) => {
+          o.position.set(giua.x, 1.1 + i * 0.32 * t, giua.z - 0.6 - i * 0.12);
+          o.scale.set(0.7, Math.max(0.01, dai * t), 0.7);
+        });
+      }, 0.35);
+      for (let i = 0; i < 6; i++) {
+        const o = day[(i * 3) % 7],
+          y = o.position.y,
+          m = MAU[i % 3],
+          vong = v.ve(H.vong, m, 0.95);
+        v.tung((k) => (o.position.y = y + Math.sin(k * 38) * 0.14 * (1 - k)), 0.4);
+        v.tung((k) => {
+          vong.position.set(a.x + (tam.x - a.x) * em(k), 0.25 + Math.sin(k * 3.14) * 0.7, a.z + (tam.z - a.z) * em(k));
+          vong.scale.setScalar(0.4 + r * 1.2 * k);
+          vong.material.opacity = 0.95 * (1 - k * k);
+        }, 0.5).then(() => v.bo(vong));
+        v.sd.no(V3(a.x, 1, a.z), { mau: [m, 0xffffff], n: 5, toc: 2.4, co: 0.4, song: 0.6, roi: -1 });
+        Nhac.phat("tien", [0.6, 0.75, 0.9, 0.8, 1, 1.2][i]);
+        await v.nghi(0.12);
+      }
+      v.dap(tam, 0xffd75a, r * 1.7);
+      for (const o of day) v.tan(o, 0.35);
+      await v.nghi(0.1);
+    },
+    // Vạn Độc Triều Dâng: bong bóng độc phồng lên khắp sàn rồi vỡ
+    async vanDoc({ v, tam, ds, n }) {
+      const r = v.rong(ds) + 1.2,
+        ao = v.ve(H.dia, 0x7a3fc0, 0, { blending: T.NormalBlending }),
+        bong = Array.from({ length: n(18) }, (_, i) => {
+          const o = v.ve(H.cau, i % 2 ? 0x9a3ff0 : 0x8fd03a, 0.62, { blending: T.NormalBlending }),
+            g = i * 2.4,
+            k = Math.sqrt((i + 1) / 18) * r;
+          o.position.set(tam.x + Math.cos(g) * k, 0, tam.z + Math.sin(g) * k);
+          return o;
+        });
+      ao.position.set(tam.x, 0.05, tam.z);
+      await v.tung((k) => {
+        ao.scale.setScalar(r * 1.2 * em(k));
+        ao.material.opacity = 0.55 * Math.min(1, k * 3);
+        bong.forEach((o, i) => {
+          const t = Math.max(0, Math.min(1, k * 1.8 - (i / bong.length) * 0.8));
+          o.scale.setScalar(0.01 + 0.42 * em(t));
+          o.position.y = t * 1.2;
+        });
+      }, 0.85);
+      for (const o of bong) {
+        v.sd.no(o.position, { mau: [0xb35cff, 0xd6ff5a], n: 3, toc: 2.4, co: 0.4, song: 0.4 });
+        v.bo(o);
+      }
+      v.dap(tam, 0xa04aff, r * 1.6);
+      v.tan(ao, 0.6);
+    },
+    // Tuyết Táng: gai băng trồi lên thành rừng
+    async vanBang({ v, tam, ds, n }) {
+      const r = v.rong(ds) + 1.1,
+        gai = Array.from({ length: n(22) }, (_, i) => {
+          const o = v.dac(H.sung, i % 3 ? 0xbfeaff : 0xffffff, null, 0x3a8fd0),
+            g = i * 2.4,
+            k = Math.sqrt((i + 0.5) / 22) * r;
+          o.position.set(tam.x + Math.cos(g) * k, 0, tam.z + Math.sin(g) * k);
+          o.rotation.set(ng(0.35), 0, ng(0.35));
+          o.userData.c = 1 + Math.random() * 1.3;
+          return o;
+        });
+      await v.tung((k) => {
+        gai.forEach((o, i) => {
+          const t = em(Math.max(0, Math.min(1, k * 2.2 - (i / gai.length) * 1.2)));
+          o.scale.set(1.5, 0.01 + o.userData.c * 1.5 * t, 1.5);
+        });
+        v.sd.no(V3(tam.x + ng(r), 2.6, tam.z + ng(r)), { mau: [0xffffff, 0xbfeaff], n: 1, toc: 0.8, co: 0.35, song: 0.7 });
+      }, 0.8);
+      v.dap(tam, 0x9fe8ff, r * 1.6);
+      for (const o of gai) v.tan(o, 0.5);
+    },
+    // Phần Thiên Hoả Hải: cột lửa cuộn thành vòng, khép lại giữa trận
+    async vanLua({ v, tam, ds, n }) {
+      const r = v.rong(ds) + 1.5,
+        cot = Array.from({ length: n(9) }, (_, i) => v.ve(H.cot, i % 2 ? 0xff4a10 : 0xff8a1f, 0.26));
+      v.nut(tam, 0xff6a1a, r * 1.4, 1.3);
+      await v.tung((k) => {
+        cot.forEach((o, i) => {
+          const g = (i / cot.length) * 6.283 + k * 5,
+            q = r * (1.25 - k * 0.95);
+          o.position.set(tam.x + Math.cos(g) * q, 0, tam.z + Math.sin(g) * q);
+          o.scale.set(0.34, 0.01 + 3.2 * Math.min(1, k * 3), 0.34);
+          v.sd.no(V3(o.position.x, 0.3 + Math.random() * 2, o.position.z), {
+            mau: [0xff5a1f, 0xffd23f],
+            n: 1,
+            toc: 1.2,
+            co: 0.7,
+            song: 0.4,
+            roi: -2,
+          });
+        });
+      }, 0.95);
+      v.dap(tam, 0xff6a1f, r * 1.9);
+      v.sd.no(tam, { mau: [0xff5a1f, 0xffd23f, 0x6a3a2a], n: 36, toc: 6, co: 0.9, song: 0.7, len: 1.6 });
+      for (const o of cot) v.tan(o, 0.3);
+    },
+    // Nhiếp Hồn Đại Pháp: hồn phách bị kéo khỏi thân, xoáy về phía trùm
+    async vanHon({ v, a, ds, n }) {
+      const hon = ds.flatMap((o) =>
+        Array.from({ length: n(5) }, (_, i) => ({
+          o,
+          i,
+          m: v.ve(H.cau, i % 2 ? 0x8a4aff : 0xe04ac0, 0.9, { blending: T.NormalBlending }),
+        })),
+      );
+      await v.tung((k) => {
+        for (const { o, i, m } of hon) {
+          const t = Math.max(0, k * 1.5 - i * 0.1),
+            q = Math.min(1, t) ** 2,
+            g = t * 9 + i * 1.3;
+          m.position.set(
+            o.x + (a.x - o.x) * q + Math.cos(g) * 0.45 * (1 - q),
+            0.6 + t * 0.9 * (1 - q) + q * 0.7,
+            o.z + (a.z - o.z) * q + Math.sin(g) * 0.45 * (1 - q),
+          );
+          m.scale.setScalar(0.2 * (1 - q * 0.5));
+        }
+      }, 1.05);
+      for (const { m } of hon) v.bo(m);
+      v.dap(a, 0x8a5aff, 2.2);
+      for (const o of ds) v.sd.no(o, { mau: [0x7a4dff, 0xff6adf], n: 7, toc: 2.6, co: 0.5, song: 0.4 });
+    },
+    // Thiên Lôi Liên Kích: mười tia sét đuổi theo từng người
+    async vanLoi({ v, ds }) {
+      for (let i = 0; i < 10; i++) {
+        const o = ds[i % ds.length];
+        v.set(V3(o.x + ng(0.2), 0.1, o.z + ng(0.2)), i % 3 ? 0xffe14a : 0xffffff);
+        await v.nghi(0.08);
+      }
+    },
+    // Nhất Đao Lưỡng Đoạn: một vệt chém dài xẻ ngang cả hàng
+    async vanTram({ v, x, tam, ds }) {
+      const r = v.rong(ds) + 1.6,
+        vet = v.ve(H.vet, 0xff5a5a, 1, { depthTest: false }),
+        sang = v.ve(H.vet, 0xffffff, 1, { depthTest: false });
+      v.sd.no(V3(x.goc.x, 0.9, x.goc.z), { mau: [0xff5a5a, 0xffffff], n: 20, toc: 3, co: 0.5 });
+      await v.nghi(0.3);
+      for (const [o, cao] of [
+        [vet, 7],
+        [sang, 3],
+      ]) {
+        o.renderOrder = 6;
+        o.position.copy(tam);
+        o.quaternion.copy(v.sd.cam.quaternion);
+        o.rotateZ(1.15);
+        o.scale.set(0.1, cao, 1);
+      }
+      await v.tung((k) => {
+        vet.scale.x = 0.2 + em(k) * r * 1.5;
+        sang.scale.x = 0.2 + em(k) * r * 1.7;
+      }, 0.16);
+      v.dap(tam, 0xff4a4a, r * 1.4);
+      v.tan(vet, 0.45);
+      v.tan(sang, 0.3);
+    },
     // Thiên Địa Chấn: đất nứt, đá trồi lên khắp nơi
     async vanCong({ v, tam, ds, n }) {
       const r = v.rong(ds) + 1.2;

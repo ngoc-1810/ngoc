@@ -6,6 +6,27 @@ const buocNhat = (o) => {
   kb.forEach(viec);
   return kb.length;
 };
+// Tiếng phụ nghe kèm tiếng nổ, cho mỗi loại đạn một chất riêng.
+const TIENG_DAN = {
+  ice_cream: "bang",
+  crystal: "bang",
+  gem_pink: "bang",
+  pumpkin: "lua",
+  hot_dog: "lua",
+  rocket: "dat",
+  meteor: "dat",
+  durian: "dat",
+  rice: "dat",
+  taco: "doc",
+  watermelon: "nuoc",
+  grape: "nuoc",
+  apple: "nuoc",
+  coin: "tien",
+  cake: "hoa",
+  cupcake: "hoi",
+  baguette: "chem",
+  cookie: "chem",
+};
 const TIENG_MAU = { lua: "lua", doc: "doc", chi: "manh" };
 function viec(e) {
   const v = V.get(e.i),
@@ -26,9 +47,10 @@ function viec(e) {
       Nhac.phat("ban", 0.9 + Math.random() * 0.25);
       break;
     case "no":
-      ve.khoet(e.x, e.y, e.ho);
+      if (e.ho) ve.khoet(e.x, e.y, e.ho);
       ve.no(e.x, e.y, e.r, e.l, e.h);
       Nhac.phat(e.r > 100 ? "noTo" : "no", 0.85 + Math.random() * 0.3);
+      if (TIENG_DAN[e.h]) Nhac.phat(TIENG_DAN[e.h], 0.9 + Math.random() * 0.2);
       if (!camTuDo) {
         ve.cam.dx = e.x;
         ve.cam.dy = e.y - 40;
@@ -52,6 +74,12 @@ function viec(e) {
         if (e.l === "khien") v.khien = 0;
         ve.bay(v.x, v.y - (o?.R || 24) * 2.2, "-" + e.v, e.l);
         Nhac.phat(TIENG_MAU[e.l] || "trung");
+        if (e.i === minh?.id) rungTay(e.v > 200 ? 60 : 25);
+        // cộng dồn sát thương của cả loạt để thấy đòn nhiều viên đau tới đâu
+        if (minh && o && o.phe !== minh.phe && kich) {
+          kich.tong = (kich.tong || 0) + e.v;
+          if (++kich.soTrung > 2) $("tong").textContent = `${kich.soTrung} phát trúng · ${kich.tong}`;
+        }
       }
       break;
     case "hoi":
@@ -69,7 +97,18 @@ function viec(e) {
         v.het = 999;
         ve.bay(v.x, Math.min(PM.H - 60, v.y - 80), e.vuc ? "Rơi vực!" : "Hạ gục!", "to");
         Nhac.phat("nga");
+        // cú kết liễu: chiếu chậm lại một nhịp
+        if (s.win !== null && !e.vuc && !kich.kb.slice(kich.i).some((x) => x.k === "chet")) kich.cham = 34;
       }
+      break;
+    case "dapdat":
+      ve.dapDat(e.x, e.y, e.ho);
+      Nhac.phat("dat", 1.3);
+      break;
+    case "dep":
+      ve.bay(e.x, e.y - 118, e.ten, "dep");
+      if (v) ve.bay(v.x, v.y - 90, "Nộ +10%", "chi");
+      Nhac.phat("tien");
       break;
     case "roi":
       if (v) {
@@ -200,6 +239,10 @@ function viec(e) {
 function chayKich(n) {
   const k = kich;
   n *= k.toc;
+  if (k.cham > 0) {
+    k.cham -= n;
+    n *= 0.35;
+  }
   k.t += n;
   while (k.i < k.kb.length && k.kb[k.i].t <= k.t) viec(k.kb[k.i++]);
   if (k.nhin > 0) k.nhin -= n;
@@ -226,6 +269,7 @@ function chayKich(n) {
   }
   if (k.i >= k.kb.length && !dan.length && (k.du -= n) <= 0) {
     kich = null;
+    $("tong").textContent = "";
     if (hang.length) nhanKich(hang.shift());
     else vaoLuot();
   }

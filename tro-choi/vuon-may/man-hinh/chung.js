@@ -15,6 +15,7 @@ const { $, an, bao, bang, dongBang } = NhapVai,
         : `${Math.floor(s / 3600)} giờ${Math.ceil((s % 3600) / 60) ? " " + Math.ceil((s % 3600) / 60) + "p" : ""}`,
   ngan = (s) => (s < 60 ? s + "s" : s < 3600 ? Math.round(s / 60) + "p" : +(s / 3600).toFixed(1) + "h");
 const v = VM.doc(NhapVai.doc(KHOA), gio());
+if (NhapVai.doc("ngoc.kho-do")?.du === 1) VM.moHet(v); // tài khoản có sẵn mọi món, xem kho-do.js
 let hat = "hong",
   xem = null,
   can = 0,

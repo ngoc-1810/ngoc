@@ -28,6 +28,8 @@ const hs = {
     so: nguyen(cu.so, 1, 4, 3),
     thang: nguyen(cu.thang, 0, 1e6, 0),
     tran: nguyen(cu.tran, 0, 1e6, 0),
+    tt: Object.fromEntries(XE.map((k) => [k, nguyen(cu.tt?.[k], 0, 1e6, 0)])), // điểm thành thạo từng xe
+    tay: { rung: nguyen(cu.tay?.rung, 0, 1, 1), may: nguyen(cu.tay?.may, 0, 1, 1), tuBan: nguyen(cu.tay?.tuBan, 0, 1, 0) }, // rung màn, rung máy, tự bắn
     cd: D.CHIEN_DICH.map((_, i) => nguyen(cu.cd?.[i], 0, 3, 0)), // sao từng màn chiến dịch
   },
   luu = () => NhapVai.ghi(KHOA, hs);
@@ -47,8 +49,20 @@ const HINH = {
   trao: "doiCho",
   cuon: "giap",
   den: "mat",
+  nhay: "bay",
 };
+// Bậc thành thạo của từng xe: tới đủ điểm thì lên bậc, mỗi bậc được thưởng một lần.
+const BAC = [
+    [0, "Tập lái"],
+    [6, "Quen tay"],
+    [18, "Vững lái"],
+    [40, "Lão luyện"],
+    [80, "Bậc thầy"],
+    [140, "Bá Vô"],
+  ],
+  bacCua = (n) => BAC.findLastIndex(([m]) => n >= m);
 const ve = BVVe.tao($("c"));
+ve.cam.rung = hs.tay.rung;
 let s = null,
   minh = null,
   demo = true,
@@ -69,5 +83,7 @@ let bam = [0, 0, 0, 1],
   chuotGiu = false,
   dungTay = false,
   soKy = 0,
-  soBan = 0;
+  soBan = 0,
+  guc_ = null, // lần gục gần nhất của mình: ai hạ, ai góp sức
+  xemDiem = false; // đang mở bảng điểm giữa trận
 MucHinh.khiDoi = () => dispatchEvent(new Event("resize")); // đổi mức đồ hoạ là vẽ lại ngay

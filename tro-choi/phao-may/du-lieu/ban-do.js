@@ -125,6 +125,47 @@
       may: 0,
       sao: 1,
     },
+    coixay: {
+      ten: "Đồi Cối Xay",
+      kieu: "gon",
+      gio: 1.6, // gió mạnh hơn chỗ khác
+      troi: ["#58b8d8", "#fff4d2"],
+      nui: ["#cfe3b4", "#a9cf8a", "#7fb468"],
+      dat: ["#f2d25a", "#c79a2e", "#a8703c", "#6f4726", "#372111"],
+      nhac: "dong",
+      may: 2,
+    },
+    thach: {
+      ten: "Vương Quốc Thạch",
+      kieu: "thach",
+      nay: 1, // đất dẻo: đạn nào cũng nảy thêm một lần
+      troi: ["#7de3d6", "#fff0fa"],
+      nui: ["#c8f5e6", "#a3e6dc", "#82cfd6"],
+      dat: ["#ff9fe0", "#d968c8", "#b765d8", "#7a3fa8", "#3a1c58"],
+      nhac: "vui",
+      may: 1,
+    },
+    longden: {
+      ten: "Phố Lồng Đèn",
+      kieu: "mai",
+      troi: ["#1a1f4e", "#c2577a"],
+      nui: ["#5a3f78", "#40305f", "#2a2148"],
+      dat: ["#e8663c", "#a53a2a", "#7a4a3a", "#4a2c2a", "#22131a"],
+      nhac: "lang",
+      may: 0,
+      sao: 1,
+    },
+    matbao: {
+      ten: "Mắt Bão",
+      kieu: "bao",
+      gio: 1.4,
+      troi: ["#2c3556", "#9fb2c8"],
+      nui: ["#6a7896", "#525f7e", "#3b4764"],
+      dat: ["#9fd0d8", "#5d98a8", "#56647e", "#343f58", "#161c2c"],
+      nhac: "trum",
+      may: 2,
+      mua: 1,
+    },
   };
   Object.assign(D, { BAN_DO });
 })((globalThis.PMD ??= {}));

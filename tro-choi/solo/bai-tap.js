@@ -1,4 +1,4 @@
-// Chín bài của màn Tập đánh: xem người chơi ra đòn gì, trúng chưa thì qua bài. Chạy được trong Node.
+// Mười một bài của màn Tập đánh: xem người chơi ra đòn gì, trúng chưa thì qua bài. Chạy được trong Node.
 ((root) => {
   const LD = typeof module === "object" ? require("./luat.js") : root.LD,
     { N } = LD;
@@ -25,6 +25,15 @@
       { ten: "Nối tuyệt kỹ", ta: "Cần một vạch khí.", buoc: [...BA, ["tuyet", "I", "Tuyệt"]], lien: 1 },
       { ten: "Thoát thân", ta: "Đang bị đánh mà có một vạch khí thì gọi.", dem: "thoat", can: 1, nut: ["O", "Gọi"], dich: 1 },
       { ten: "Biến hình", ta: "Cần đủ ba vạch khí.", dem: "hien", can: 1, nut: ["J + K", "Biến hình"] },
+      {
+        ten: "Đỡ trọn",
+        ta: "Địch vung tay mới bấm đỡ: không mất máu, địch khựng lại.",
+        dem: "tron",
+        can: 1,
+        nut: ["S đúng lúc", "kéo cần xuống đúng lúc"],
+        dich: 1,
+      },
+      { ten: "Vật", ta: "Đứng sát. Vật được cả người đang đỡ, hụt thì hở lâu.", buoc: [["wl", "W + L", "đẩy cần lên + Lướt"]], lien: 1 },
     ];
   // tu: bắt đầu ở bài mấy. Bằng BAI.length là đã xong hết, chỉ còn tập tự do.
   function tao(tu = 0) {

@@ -35,6 +35,9 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Nâng cấp lớn 25/12/2026. Chế độ **Sinh Tử** (vòng khói khép dần, thắng 3 hiệp). Hai xe **Cóc Tía** (nhảy qua tường) và **Mực Khói** (màn mực giấu đội, xoáy hút địch). Hai sân **Kho Pháo**, **Đầm Sen**, ô **thùng pháo** nổ dây chuyền. Săn Trùm thêm Bọ Nổ, Bọ Pháo, trùm Rết Thép, trùm nào cũng có chiêu báo trước. Chiến dịch chương hai (màn 19–24). Hai phụ kiện, một đạo cụ, ba đồ gắn, hai vệt, hai màu sơn, hai loại ngọc. Tính góp sức, hiệp phụ khi hoà, bậc thành thạo từng xe. Máy tính: thanh kỹ năng dưới đáy, hồng tâm, Tab xem điểm, tay cầm. Điện thoại: tự bắn, rung máy. Mũi tên chỉ mục tiêu, vạch chỉ hướng bị bắn, xác xe cháy, thời tiết từng sân, xem đồng đội lúc gục | commit có `buocHiep` trong `luat.js` | `ba-vo.test.cjs`; trình duyệt 844×390, 640×360, 1366×768; hai trình duyệt chung phòng ở Sinh Tử, Săn Trùm, Đấu Điểm; chỉ dẫn Tập chơi chạm từng bước. Máy đấu máy mức Khó: 220 trận bốn chế độ cũ, xe thắng 40–63%; 170 trận Sinh Tử, hai đội 87–83, nhưng Cú Đêm và Chuồn Chuồn chỉ 21–26%, Sao Chổi 70% (máy lái xe áp sát còn vụng) |
+| Nhà chính 4200 lên 7500 máu, trụ 1900 lên 3200 ở Phá Thành (Săn Trùm giữ 4200): trước đó 24 trận máy đấu máy có một nửa xong trong 1 phút, giờ khoảng 2 phút | như trên | 24 trận máy đấu máy |
+| Sửa lỗi: khách trong phòng thấy tên trùm là "undefined"; hai máy trùng tên trong một trận; máy tính hiện cần lái và nút bắn cảm ứng | như trên | như trên |
 | Chiến dịch 18 màn có lời kể và 3 sao (`du-lieu/chien-dich.js`, `moChienDich` trong `man-hinh/menu.js`). Đồ mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Đồ hoạ thật ở mức Trung, Cao: đất, gạch, gỗ, đá, lá, bùn, nước chảy; xe giáp thép có ốc, mối hàn, bụi bám; khói và tàn lửa. Mức Thấp giữ hình khối cũ | commit có `ve/that.js` | trình duyệt giả lập: 7 sân, 390×844, 844×390, 1000×560, khoảng 60 hình/giây; tải ảnh hỏng vẫn chơi được |
 | 16 xe mỗi xe một hình đạn và một màn tuyệt chiêu riêng, 9 kiểu nổ theo xe, bảng báo hạ liền tay. Sát thương không đổi | commit có `ve/chieu.js` | `ba-vo.test.cjs`; diễn đủ 16 tuyệt chiêu bằng trình duyệt; 390×844, 740×360, 1366×768; hai máy chung phòng |
@@ -52,3 +55,9 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Trạng thái mới của xe (`u.tt.…`) phải ghi vào mảng `TT` trong `luat.js`, chỉ nối vào cuối, nếu không khách trong phòng không thấy.
 - Rước Trống: hai hàng ô giữa sân (`lanTrong`) tự dọn trống lúc mở ván. Vẽ sân mới thì đừng trông vào tường ở hai hàng đó.
 - `ve/chieu.js`: hình vẽ theo đơn vị một ô đất, độ dày nét cũng vậy (0,045 chứ không phải 3). Thêm xe mới thì thêm hình vào `DAN` và `CHIEU`; thiếu thì xe vẫn chơi được nhưng đạn là chấm tròn.
+- Ô mới trên sân (như `p`) phải khai ở: `chanXe`, `chanDan`, `duong` của máy, `chup` và `nhanChup` trong `luat.js`, màu ở `banNho` và hình trong `ve/tran.js`.
+- Đang nhảy thì `u.nhay` có giá trị (chỉ máy chủ phòng biết), khách nhìn `u.tt.bay`. Chỗ nào bắt trúng xe thì nhớ bỏ qua xe đang nhảy.
+- `v.to` của vùng: 1 lưới tơ, 2 màn mực, 3 xoáy. Khách chỉ nhận số này, không nhận kỹ năng gốc.
+- Sinh Tử: `s.bo` có giá trị là đang ở chế độ này. Mỗi hiệp `moHiep` dựng lại sân, xoá đạn, vùng, mìn, pháo con; thêm thứ gì nằm trên sân thì dọn cả ở đó.
+- Săn Trùm gửi loại bọ cho khách bằng số âm ở cột thứ 12 (`-kq`), số dương là trùm.
+- `suKien` trong `ve/tran.js` trả về Map tên tiếng → cao độ, không còn là Set.

@@ -1,5 +1,11 @@
 // Bắc Nam Truyền Kỳ: trận đấu.
 
+// Nhận lệnh của một người bạn cho hiệp đang chờ. Trả về false nếu chưa tới lúc.
+function nhanLenh(t, id, d) {
+  if (d.lan !== t.s.lan || !t.thieu.has(id)) return false;
+  for (const u of t.s.u) if (u.chu === id && d.l?.[u.id]) t.lenh[u.id] = { ch: d.l[u.id].ch, m: d.l[u.id].m };
+  return t.thieu.delete(id);
+}
 // Máy mình tính cả trận, gửi kịch bản cho bạn trong phòng. ban_: danh sách id người chơi khác, mac: đồ theo số hiệu nhân vật.
 async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6 } = {}) {
   ban = true;
@@ -10,7 +16,7 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
   $("nv-man").classList.add("toi");
   await new Promise((r) => setTimeout(r, 240));
   const minh = toiId(),
-    t = (tran = { chu: true, s, ban_, thieu: new Set(), lenh: {}, du: null, thoat: false, mac, ten, nhac });
+    t = (tran = { chu: true, s, ban_, thieu: new Set(), lenh: {}, som: new Map(), du: null, thoat: false, mac, ten, nhac });
   if (!ban_.length && MIS.bat("khoe"))
     for (const u of s.u) if (u.phe === 0) Object.assign(u, { max: u.max * 10, hp: u.hp * 10, cong: u.cong * 10 });
   for (const u of s.u) if (u.p && u.phe === 0 && !mac[u.id]) mac[u.id] = macU(u, G.do);
@@ -18,6 +24,8 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
     phat = (kb) => {
       for (const id of t.ban_) phong.gui(id, { k: "sk", kb, s });
     };
+  $("k-lenh").hidden = ban_.length > 0; // chơi chung thì đội là của mọi người, không ai ra lệnh thay
+  veLenh();
   try {
     for (const id of ban_) phong.gui(id, { k: "bd", s, mac, ten, nhac });
     await DAU.mo(s, { phe: 0, doMac: mac, ten, nhac, minh: cam, auto: treo });
@@ -25,6 +33,9 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
       // mỗi vòng một hiệp: gom lệnh của mình và của bạn, tính cả hiệp, gửi đi rồi diễn
       t.lenh = {};
       t.thieu = new Set(t.ban_.filter((id) => s.u.some((u) => u.chu === id && u.hp > 0)));
+      // Bạn diễn xong trước mình thì lệnh của bạn đã tới từ lúc mình còn đang diễn: lấy ra dùng.
+      for (const [id, d] of t.som) nhanLenh(t, id, d);
+      t.som.clear();
       let het = 0;
       const khach = new Promise((r) => {
         t.du = () => {
@@ -41,6 +52,7 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
       if (t.thieu.size) DAU.nhan("Chờ bạn ra lệnh…");
       await khach;
       if (t.thoat) break;
+      s.ql = t.ban_.length || G.ql === "tuy" ? null : { k: G.ql, m: l?.[cam[0]]?.m ?? DAU.dang?.ngam };
       const kb = KH.hiep(s, { ...t.lenh, ...l }, Math.random, (u) =>
         u.phe === 0 || u.chu != null || s.kieu === "pvp" ? 1 : u.trum ? 0.85 : gioi,
       );
@@ -51,7 +63,8 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
       s.win = 1;
       for (const id of t.ban_) phong.gui(id, { k: "thoi" });
     }
-    await ketMan(s.win === 0, t.thoat);
+    if (!t.thoat) soYeu(s);
+    await ketMan(s.win === 0, t.thoat, s, 0);
   } catch (e) {
     s.win ??= 1;
     console.error(e);
@@ -61,15 +74,66 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
   }
   return s.win === 0;
 }
-async function ketMan(thang, thoat) {
+// Quân lệnh: nút trên đầu màn đấu, bấm là đổi vòng. Có hiệu lực từ hiệp kế.
+function veLenh() {
+  const b = $("k-lenh"),
+    [ten, ngan] = D.QUAN_LENH[G.ql];
+  b.innerHTML = `<small>Lệnh</small>${ngan}`;
+  b.setAttribute("aria-label", `Quân lệnh: ${ten}. Bấm để đổi`);
+  b.classList.toggle("bat", G.ql !== "tuy");
+}
+$("k-lenh").onclick = () => {
+  const ds = Object.keys(D.QUAN_LENH);
+  G.ql = ds[(ds.indexOf(G.ql) + 1) % ds.length];
+  Nhac.phat("mo");
+  bao(D.QUAN_LENH[G.ql][2]);
+  veLenh();
+  luu();
+};
+// Bảng kể công cuối trận: ai gây nhiều sát thương, chữa nhiều, đỡ nhiều.
+function bangCong(s, phe, thang) {
+  const ds = s.u.filter((u) => u.phe === phe && (u.p || u.tc)),
+    lon = (k) => Math.max(1, ...ds.map((u) => u[k] || 0)),
+    [a, b, c] = ["diem", "cuu", "chiu"].map(lon),
+    cong_ = (u) => (u.diem || 0) + (u.cuu || 0) * 0.9 + (u.chiu || 0) * 0.35,
+    nhat = ds.reduce((x, y) => (cong_(y) > cong_(x) ? y : x)),
+    cot = (v, m, lop) => `<i class="${lop}"><u style="width:${((v || 0) / m) * 100}%"></u><em>${soVn(Math.round(v || 0))}</em></i>`;
+  return `<h2>${thang ? "Chiến thắng!" : "Thất bại"}<small>${s.lan - 1} hiệp</small></h2><div class="kc-dau"><span></span><span>Sát thương</span><span>Hồi máu</span><span>Chịu đòn</span></div>${ds
+    .map(
+      (u) =>
+        `<div class="kc${u.hp > 0 ? "" : " nga"}"><span><img src="${KHTran.anhU(u)}" alt=""><b>${an(u.ten)}${u === nhat ? "<small>Công đầu</small>" : ""}</b></span>${cot(u.diem, a, "sat")}${cot(u.cuu, b, "cuu")}${cot(u.chiu, c, "chiu")}</div>`,
+    )
+    .join("")}<button class="chinh" type="button">Tiếp tục</button>`;
+}
+async function ketMan(thang, thoat, s, phe) {
   if (thoat) return;
   Nhac.nen("");
   Nhac.phat(thang ? "thang" : "thua");
   for (const x of DAU.dang?.con.values() || []) if (x.u.hp > 0) x.m.choi("vui");
-  $("k-chu").textContent = thang ? "Chiến thắng!" : "Thất bại";
-  $("k-chu").dataset.ten = "";
+  $("k-chu").textContent = "";
   DAU.sd.nhin({ x: thang ? 1.6 : 0, xa: 8.5, cao: 2.6, goc: 0.1 });
-  await DAU.chay(1.4);
+  await DAU.chay(0.5);
+  // Chờ người chơi bấm. Đang treo máy hay bật Auto thì tự qua sau ít giây, đếm theo giờ của trận nên bỏ trận là hết.
+  const h = $("k-ket");
+  h.innerHTML = bangCong(s, phe, thang);
+  h.hidden = false;
+  h.classList.toggle("thua", !thang);
+  let xong = false;
+  const bam = new Promise((r) => {
+    h.querySelector(".chinh").onclick = () => {
+      Nhac.phat("bam");
+      xong = true;
+      r();
+    };
+  });
+  h.querySelector(".chinh").focus({ preventScroll: true });
+  const nhip = async () => {
+    for (let i = 0; i < (treo || DAU.tuDong ? 5 : 60) && !xong; i++) await DAU.chay(1);
+  };
+  await Promise.race([bam, nhip()]);
+  xong = true;
+  h.hidden = true;
+  h.innerHTML = "";
 }
 // Máy người khác tính, mình chỉ diễn lại và gửi lệnh của các nhân vật mình cầm.
 const vanDung = (s) =>
@@ -90,6 +154,7 @@ async function theo(chu, d) {
   if ($("choi-mang").open) $("choi-mang").close();
   $("nv-man").textContent = "";
   $("nv-man").classList.add("toi");
+  $("k-lenh").hidden = true;
   const t = (tran = { chu: false, chuTran: chu, hang: [], tin: null, thoat: false });
   let s = d.s,
     im = 0;
@@ -131,7 +196,8 @@ async function theo(chu, d) {
       s = m.s;
       await DAU.dien(m.kb, s);
     }
-    await ketMan(s.win === phe, t.thoat);
+    if (!t.thoat && phe === 0) soYeu(s);
+    await ketMan(s.win === phe, t.thoat, s, phe);
   } catch (e) {
     console.error(e);
     bao("Trận đấu gặp lỗi, về lại bản đồ.");

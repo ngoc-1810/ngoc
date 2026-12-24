@@ -3,7 +3,7 @@ window.BVVe = (() => {
   const D = BVD,
     { W, H } = D,
     { HET, DOI, NET, pha, dam, sang, hop, hinh, tron, bong } = BVNet,
-    { xe, anh, hinhXe, chong, cua, boSat, truPhao } = BVXe,
+    { xe, xac, anh, hinhXe, chong, cua, ret, boSat, boNo, boPhao, truPhao } = BVXe,
     { DAN, ROI, NO, CHIEU } = BVChieu,
     cua_ = (bang, xe) => (Object.hasOwn(bang, xe) ? bang[xe] : null), // tên xe có thể đến từ mạng
     C = Math.cos,
@@ -28,10 +28,11 @@ window.BVVe = (() => {
       T = 48,
       lac = 0,
       t = 0;
-    const cam = { x: W / 2, y: H / 2 },
+    const cam = { x: W / 2, y: H / 2, rung: 1 }, // rung: 0 là tắt rung màn
       ht = [],
       vet = [], // vết cháy, mảnh gạch vụn trên đất
       xich = [], // vệt bánh xích
+      xacXe = [], // xác xe vừa gục, cháy rồi mờ dần
       cuXich = new Map();
     function co() {
       dpr = MucHinh.net();
@@ -77,36 +78,44 @@ window.BVVe = (() => {
         });
     };
     function suKien(ds, s, toi) {
-      // đổi sự kiện của luật thành hiệu ứng, trả về tiếng cần phát
-      const tieng = new Set();
+      // đổi sự kiện của luật thành hiệu ứng, trả về tiếng cần phát: tên → cao độ
+      const tieng = new Map(),
+        keu = (ten, toc = 1) => tieng.set(ten, toc);
       for (const e of ds) {
         const [k, x, y, a, b, c] = e,
           xeNo = k === "no" ? cua_(NO, c) : null;
         if (k === "bao") continue;
         const gan = trongMan(x, y, 1);
         if (k === "so") {
-          const cua = b === toi?.id;
+          const cua = b === toi?.id,
+            trungAi = s.u.find((v) => v.id === b),
+            tuAi = c === null || c === undefined ? null : s.u.find((v) => v.id === c);
+          if (trungAi) trungAi.chop = 1;
+          // vạch đỏ chỉ hướng kẻ vừa bắn mình
+          if (cua && tuAi && !ht.some((p) => p.k === "m" && p.tu === c && p.t > 0.6))
+            ht.push({ k: "m", x, y, u: toi, tu: c, n: Math.atan2(tuAi.y - y, tuAi.x - x), t: 0.9, t0: 0.9 });
+          if (c === toi?.id && toi && !cua) keu("bay2", 1.5);
           if (gan)
             ht.push({
               k: "s",
               x: x + (Math.random() - 0.5) * 0.5,
               y: y - 0.5,
               chu: a,
-              mau: cua ? "#ff8b7a" : "#fff2a8",
+              mau: cua ? "#ff8b7a" : c === toi?.id || !toi ? "#fff2a8" : "#e9e4ee",
               t: 0.8,
               t0: 0.8,
               to: a >= 200 ? 1.35 : 1,
             });
           if (cua) {
             lac = Math.max(lac, Math.min(0.2, a / 1500));
-            tieng.add("trung");
+            keu("trung");
           }
         } else if (k === "hoi") ht.push({ k: "s", x, y: y - 0.6, chu: "+" + a, mau: "#9dff9a", t: 0.9, t0: 0.9, to: 1 });
         else if (k === "cham") hat(x, y, 5, ["#ffd86b", "#fff"], 4, 0.07, 0.25);
         else if (k === "gach") {
           hat(x, y, 14, san?.vun || "#c96f45", 4, 0.15, 0.55);
           vet.push([x, y, 0, Math.random() * 6]);
-          if (gan) tieng.add("dat");
+          if (gan) keu("dat");
         } else if (k === "ban") {
           const u = s.u.find((v) => v.id === a);
           if (u) {
@@ -114,7 +123,8 @@ window.BVVe = (() => {
             ht.push({ k: "l", x: m[0], y: m[1] - 0.2, r: b ? 0.34 : 0.2, t: 0.08, t0: 0.08 });
             u.giat = 1;
           }
-          if (gan) tieng.add(b ? "ban" : "bay2");
+          // xe súng to kêu trầm, súng nhỏ kêu cao
+          if (gan) keu(b ? "ban" : "bay2", u?.xe ? Math.max(0.62, Math.min(1.5, 1.55 - D.XE[u.xe].cong / 160)) : 0.8);
         } else if (k === "no") {
           const M = {
             lua: ["#ffcf4a", "#ff7a2f", "#fff3b0", "#7a4a3a"],
@@ -131,33 +141,41 @@ window.BVVe = (() => {
           }
           while (vet.length > 60) vet.shift();
           if (gan) {
-            tieng.add(b === "bang" ? "bang" : "no");
-            lac = Math.max(lac, 0.1 + a * 0.03);
+            keu(b === "bang" ? "bang" : c === "thung" ? "noTo" : "no", c === "thung" ? 1.2 : 1);
+            lac = Math.max(lac, 0.1 + a * (c === "thung" ? 0.06 : 0.03));
           }
         } else if (k === "guc") {
           hat(x, y, 30, ["#ffcf4a", "#ff7a2f", "#5a4a55", "#fff"], 6, 0.2, 0.8);
           ht.push({ k: "v", x, y, r: 1.6, mau: "#ffd36b", t: 0.5, t0: 0.5 });
           vet.push([x, y, c || 0.42]);
           for (let i = 0; i < 5; i++) khoi(x, y, 0.5);
+          const chet = s.u.find((v) => v.id === a);
+          if (chet?.xe) {
+            xacXe.push({ xe: chet.xe, son: chet.son, x, y, h: chet.h, n: chet.n, t: 6 });
+            if (xacXe.length > 8) xacXe.shift();
+          }
           if (gan) {
-            tieng.add("noTo");
+            keu("noTo");
             lac = 0.25;
           }
         } else if (k === "vong") {
           ht.push({ k: "v", x, y, r: a, mau: "#8dffb0", t: 0.6, t0: 0.6 });
-          if (gan) tieng.add("hoi");
+          if (gan) keu("hoi");
+        } else if (k === "xoay") {
+          ht.push({ k: "v", x, y, r: a, mau: "#8fc8ff", t: 0.5, t0: 0.5, vao: 1 });
         } else if (k === "trong") {
           for (const r of [1.4, 2.4]) ht.push({ k: "v", x, y, r, mau: "#ffd36b", t: 0.5, t0: 0.5 });
-          if (gan) tieng.add("no");
+          if (gan) keu("no");
         } else if (k === "keo") ht.push({ k: "d", x, y, x1: a, y1: b, t: 0.25, t0: 0.25 });
         else if (k === "ve") {
           ht.push({ k: "v", x, y, r: 1.2, mau: "#bfe4ff", t: 0.5, t0: 0.5 });
         } else if (k === "rune") {
           hat(x, y, 16, D.RUNE[a][1], 4, 0.14, 0.6);
-          if (b === toi?.id) tieng.add("len");
+          ht.push({ k: "s", x, y: y - 1.1, chu: D.RUNE[a][0], mau: D.RUNE[a][1], t: 1.2, t0: 1.2, to: 1.1 });
+          if (b === toi?.id) keu("len");
         } else if (k === "khien" || k === "bat") ht.push({ k: "v", x, y, r: 0.8, mau: "#9fd8ff", t: 0.2, t0: 0.2 });
         else if (k === "ky") {
-          if (gan) tieng.add("nem");
+          if (gan) keu(b === 2 ? "manh" : "nem");
           const u = b === 2 && s.u.find((v) => v.id === a);
           if (!u || (toi && !BV.pheThay(s, toi.phe, u))) continue;
           const X_ = D.XE[u.xe],
@@ -190,8 +208,198 @@ window.BVVe = (() => {
       g.fillStyle = "rgba(25,12,28,.4)";
       for (let m = 250; m < u.max && u.max < 2000; m += 250) g.fillRect(a + (d * m) / u.max, y, 1.5, cao);
     }
-    // toi: xe của mình (null là xem). ngam: { n, xa, k } đang kéo ngắm kỹ năng nào
-    function ve(s, toi, dt, { ngam = null, lechX = 0 } = {}) {
+    // Thời tiết từng sân. Không nhớ hạt nào: chỗ của hạt i tính thẳng từ giờ và chỗ máy quay, nên hạt trôi theo sân.
+    const TROI = {
+      lang: { m: ["#8fae4a", "#c9a23c"], vx: 0.9, vy: 0.55, r: 0.085, la: 1 },
+      cang: { m: ["#ffffff"], vx: 1.6, vy: 0.1, r: 0.03, mo: 0.45 },
+      tuyet: { m: ["#ffffff"], vx: 0.5, vy: 1.5, r: 0.06, mo: 0.9, n: 2 },
+      phe: { m: ["#e8dcc0", "#c9b795"], vx: 1.3, vy: 0.25, r: 0.035, mo: 0.5 },
+      ruong: { m: ["#fff3b0", "#ffffff"], vx: 0.6, vy: -0.25, r: 0.04, mo: 0.75 },
+      gom: { m: ["#ffb050", "#ff7a3a"], vx: 0.35, vy: -0.9, r: 0.04, mo: 0.8, sang: 1 },
+      dem: { m: ["#f4ff8a", "#ffd86b"], vx: 0.25, vy: -0.2, r: 0.05, mo: 0.9, sang: 1, nhay: 1 },
+      kho: { m: ["#c9ced8", "#ffb050"], vx: 0.8, vy: -0.3, r: 0.035, mo: 0.55 },
+      sen: { m: ["#ffb3cc", "#ffe0ec"], vx: 0.6, vy: 0.45, r: 0.085, la: 1 },
+    };
+    const so1 = (i) => {
+        const v = S(i * 91.7 + 13.3) * 43758.5453;
+        return v - Math.floor(v);
+      },
+      vongLai = (v, m) => ((v % m) + m) % m;
+    function thoiTiet(ma) {
+      const Q = TROI[ma];
+      if (!Q) return;
+      const n = Math.min(90, Math.ceil(22 * MucHinh.hat * (Q.n || 1))),
+        dw = w / T + 2,
+        dh = h / T + 2;
+      for (let i = 0; i < n; i++) {
+        const q = 0.6 + so1(i + 50) * 0.8,
+          x = (vongLai(so1(i) * dw + t * Q.vx * q - cam.x + S(t * 0.9 + i) * 0.3, dw) - 1) * T,
+          y = (vongLai(so1(i + 200) * dh + t * Q.vy * q - cam.y, dh) - 1) * T,
+          r = Q.r * T * q;
+        g.globalAlpha = (Q.mo || 0.85) * (Q.nhay ? 0.5 + 0.5 * S(t * 2.4 + i * 1.7) : 1);
+        g.fillStyle = Q.m[i % Q.m.length];
+        g.beginPath();
+        if (Q.la) g.ellipse(x, y, r, r * (0.25 + 0.3 * Math.abs(S(t * 2 + i))), t * q + i, 0, HET);
+        else g.arc(x, y, r, 0, HET);
+        g.fill();
+        if (Q.sang) {
+          g.globalAlpha *= 0.22;
+          g.beginPath();
+          g.arc(x, y, r * 3.4, 0, HET);
+          g.fill();
+        }
+      }
+      g.globalAlpha = 1;
+    }
+    // bóng mây trôi ngang sân, từ mức Trung trở lên
+    let may = null; // ảnh một cụm bóng, vẽ sẵn một lần rồi phóng to
+    function bongMay() {
+      if (MucHinh.muc === "thap") return;
+      if (!may) {
+        const [c, a] = BVThat.giay(64),
+          q = a.createRadialGradient(32, 32, 0, 32, 32, 32);
+        q.addColorStop(0, "rgba(20,16,40,.2)");
+        q.addColorStop(0.6, "rgba(20,16,40,.13)");
+        q.addColorStop(1, "rgba(20,16,40,0)");
+        a.fillStyle = q;
+        a.fillRect(0, 0, 64, 64);
+        may = c;
+      }
+      for (let i = 0; i < 2; i++) {
+        const x = X(vongLai(i * 17 + t * 0.5, W + 16) - 8),
+          y = Y(5 + i * 9 + S(t * 0.05 + i) * 2),
+          r = T * (4 + i);
+        if (x < -r || x > w + r || y < -r || y > h + r) continue;
+        g.drawImage(may, x - r, y - r, r * 2, r * 2);
+      }
+    }
+    // Sinh Tử: khói độc phủ mọi chỗ ngoài vòng
+    function veBo(b) {
+      if (b.r > 19.5) return;
+      const x = X(b.x),
+        y = Y(b.y),
+        r = Math.max(0, b.r * T);
+      g.fillStyle = "rgba(92,28,120,.36)";
+      g.beginPath();
+      g.rect(-60, -60, w + 120, h + 120);
+      g.arc(x, y, r, 0, HET, true);
+      g.fill();
+      if (r < 1) return;
+      const n = Math.ceil(b.r * 5);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * HET + t * 0.06,
+          px = x + C(a) * (r + T * 0.35),
+          py = y + S(a) * (r + T * 0.35);
+        if (px < -T || px > w + T || py < -T || py > h + T) continue;
+        g.fillStyle = i & 1 ? "rgba(150,70,190,.3)" : "rgba(80,30,110,.34)";
+        g.beginPath();
+        g.arc(px, py, T * (0.5 + 0.16 * S(t * 1.7 + i * 2)), 0, HET);
+        g.fill();
+      }
+      g.strokeStyle = `rgba(255,150,255,${0.75 + 0.2 * S(t * 4)})`;
+      g.lineWidth = T * 0.07;
+      g.beginPath();
+      g.arc(x, y, r, 0, HET);
+      g.stroke();
+    }
+    const veThung = (x, y, i) => {
+      const a = X(x + 0.5),
+        b = Y(y + 0.5);
+      g.fillStyle = "rgba(26,15,28,.32)";
+      g.beginPath();
+      g.ellipse(a + T * 0.14, b + T * 0.24, T * 0.46, T * 0.27, 0, 0, HET);
+      g.fill();
+      hop(g, a - T * 0.35, b - T * 0.42, T * 0.7, T * 0.78, T * 0.12, bong(g, a - T * 0.35, b, a + T * 0.35, b, "#ff7a55", "#a3261c"), 3);
+      for (const d of [-0.14, 0.14]) {
+        g.fillStyle = "rgba(60,10,14,.55)";
+        g.fillRect(a - T * 0.34, b + d * T, T * 0.68, T * 0.045);
+      }
+      tron(g, a, b - T * 0.42, T * 0.35, "#e2563c", 3, T * 0.17);
+      tron(g, a + T * 0.12, b - T * 0.44, T * 0.06, "#3a1218", 0, T * 0.035);
+      // dấu lửa vàng nhấp nháy để ai cũng biết là đừng đứng gần
+      const q = 1 + 0.08 * S(t * 4 + i);
+      hinh(
+        g,
+        [
+          [a, b - T * 0.17 * q],
+          [a + T * 0.15 * q, b + T * 0.13],
+          [a - T * 0.15 * q, b + T * 0.13],
+        ],
+        "#ffd84a",
+        2,
+      );
+      g.fillStyle = "#3a1218";
+      g.fillRect(a - T * 0.02, b - T * 0.05, T * 0.04, T * 0.09);
+      g.fillRect(a - T * 0.02, b + T * 0.065, T * 0.04, T * 0.035);
+    };
+    // Mũi tên ở mép màn chỉ tới mục tiêu nằm ngoài tầm nhìn
+    function veChi(s, toi) {
+      const ds = [];
+      if (s.co) {
+        const minh = s.co[toi.phe],
+          dich = s.co[1 - toi.phe];
+        if (dich.ai === toi.id) ds.push([BV.NHA(toi.phe), "#72e05a"]);
+        else ds.push([dich, DOI[dich.phe]]);
+        const n = BV.NHA(toi.phe);
+        if (minh.ai !== null || minh.x !== n.x) ds.push([minh, DOI[toi.phe]]);
+      }
+      if (s.trong) ds.push([s.trong, "#ffd24a"]);
+      if (s.bo && s.bo.r < 19 && Math.hypot(toi.x - s.bo.x, toi.y - s.bo.y) > s.bo.r) ds.push([s.bo, "#ff9aff"]);
+      for (const u of s.u) {
+        if (u.phe !== toi.phe && BV.song(u) && (u.trum || (u.loai === "nha" && !BV.batTu(s, u)))) ds.push([u, DOI[u.phe]]);
+        if (u.loai === "nha" && u.phe === toi.phe && u.chop > 0) ds.push([u, "#ff5a4d"]);
+      }
+      if (s.rune) ds.push([s.rune, D.RUNE[s.rune.k][1]]);
+      for (const [o, mau] of ds) {
+        const x = X(o.x),
+          y = Y(o.y);
+        if (x > 0 && x < w && y > 0 && y < h) continue;
+        const a = Math.atan2(y - h / 2, x - w / 2),
+          k = Math.min((w / 2 - 34) / Math.abs(C(a) || 1e-6), (h / 2 - 34) / Math.abs(S(a) || 1e-6));
+        g.save();
+        g.translate(w / 2 + C(a) * k, h / 2 + S(a) * k);
+        g.rotate(a);
+        g.globalAlpha = 0.75 + 0.25 * S(t * 5);
+        hinh(
+          g,
+          [
+            [15, 0],
+            [-9, -11],
+            [-3, 0],
+            [-9, 11],
+          ],
+          mau,
+          3,
+        );
+        g.restore();
+      }
+      g.globalAlpha = 1;
+    }
+    // Hồng tâm thay con trỏ chuột: quá tầm bắn thì hoá xám
+    function veTam(toi, [x, y]) {
+      const [ox, oy] = [cam.x + (x - w / 2) / T, cam.y + (y - h / 2) / T],
+        trong = Math.hypot(ox - toi.x, oy - toi.y) <= toi.tam + 0.3,
+        r = 11 + 5 * (toi.giat || 0);
+      for (const [day, m] of [
+        [5, "rgba(25,12,28,.75)"],
+        [2.4, trong ? "#ffe27a" : "#b9b3c0"],
+      ]) {
+        g.strokeStyle = m;
+        g.lineWidth = day;
+        g.lineCap = "round";
+        g.beginPath();
+        g.arc(x, y, r, 0, HET);
+        for (let i = 0; i < 4; i++) {
+          const a = (i * HET) / 4;
+          g.moveTo(x + C(a) * (r - 4), y + S(a) * (r - 4));
+          g.lineTo(x + C(a) * (r + 6), y + S(a) * (r + 6));
+        }
+        g.stroke();
+      }
+      tron(g, x, y, 1.8, "#fff", 0);
+    }
+    // toi: xe của mình (null là xem). theo: xe đang xem nhờ lúc mình gục. tam: chỗ con trỏ chuột. ngam: { n, xa, k } đang kéo ngắm kỹ năng nào
+    function ve(s, toi, dt, { ngam = null, lechX = 0, theo = null, tam = null } = {}) {
       t += dt;
       const khoaSan = s.map + MucHinh.muc + BVThat.co;
       if (BVThat.bat()) BVThat.nap();
@@ -200,20 +408,25 @@ window.BVVe = (() => {
         if (BVThat.co) [khoiDen, khoiLua] = ["#4a433e", "#ff8a30"].map(nhuomKhoi);
         san = BVSan.tao(s.map);
         dat = khoaSan;
-        vet.length = xich.length = 0;
+        vet.length = xich.length = xacXe.length = 0;
       }
       const B = D.BAN_DO[s.map],
         dx = w / 2 / T,
         dy = h / 2 / T,
         kep = (v, d, m) => (d * 2 > m + 3 ? m / 2 : Math.max(d - 1.5, Math.min(m - d + 1.5, v)));
-      const muc = toi ? [toi.x + C(toi.n) * 1.1, toi.y + S(toi.n) * 1.1] : [W / 2 + C(t * 0.12) * 6, H / 2 + S(t * 0.17) * 3],
+      const goc = theo || toi,
+        muc = theo
+          ? [theo.x, theo.y]
+          : toi
+            ? [toi.x + C(toi.n) * 1.1, toi.y + S(toi.n) * 1.1]
+            : [W / 2 + C(t * 0.12) * 6, H / 2 + S(t * 0.17) * 3],
         m = 1 - Math.exp(-dt * 6);
       cam.x += (kep(muc[0], dx, W) - cam.x) * m;
       cam.y += (kep(muc[1], dy, H) - cam.y) * m;
-      if (toi && Math.hypot(cam.x - toi.x, cam.y - toi.y) > 26) Object.assign(cam, { x: toi.x, y: toi.y });
+      if (goc && Math.hypot(cam.x - goc.x, cam.y - goc.y) > 26) Object.assign(cam, { x: goc.x, y: goc.y });
       lac *= Math.exp(-dt * 7);
-      const rx = (Math.random() - 0.5) * lac * T,
-        ry = (Math.random() - 0.5) * lac * T;
+      const rx = (Math.random() - 0.5) * lac * T * cam.rung,
+        ry = (Math.random() - 0.5) * lac * T * cam.rung;
       g.setTransform(dpr, 0, 0, dpr, rx * dpr + lechX * dpr, ry * dpr);
       g.fillStyle = dam(B.co, 0.55);
       g.fillRect(-60, -60, w + 120, h + 120);
@@ -251,6 +464,7 @@ window.BVVe = (() => {
         for (let x = x0; x <= x1; x++)
           if (s.o[y * W + x] === "n") {
             san.nuoc(g, X(x), Y(y), T, x, y, s.o, t);
+            san.la(g, X(x), Y(y), T, x, y, t);
           } else if (s.o[y * W + x] === "s") san.bun(g, X(x), Y(y), T, x, y, s.o, t);
       if (s.trong) veDuongTrong(s);
       for (const v of s.vung) {
@@ -260,6 +474,49 @@ window.BVVe = (() => {
           k = Math.max(0, 1 - (v.t - s.t) / v.tre),
           mau = v.phe === toi?.phe ? "90,190,255" : "255,70,60";
         if (v.no) {
+          if (v.to === 2) {
+            // màn mực: cuộn khói tím than, mép viền màu đội
+            for (let i = 0; i < 12; i++) {
+              const c = i * 2.4 + t * 0.3 * (i & 1 ? 1 : -1),
+                d = v.r * 0.74 * Math.sqrt((i + 0.5) / 12);
+              g.fillStyle = i % 3 ? "rgba(43,32,80,.34)" : "rgba(106,79,168,.3)";
+              g.beginPath();
+              g.arc(a + C(c) * d * T, b + S(c) * d * T, T * v.r * (0.36 + 0.05 * S(t * 1.6 + i)), 0, HET);
+              g.fill();
+            }
+            g.strokeStyle = `rgba(${mau},.75)`;
+            g.lineWidth = 3;
+            g.setLineDash([9, 8]);
+            g.beginPath();
+            g.arc(a, b, v.r * T, 0, HET);
+            g.stroke();
+            g.setLineDash([]);
+            continue;
+          }
+          if (v.to === 3) {
+            // xoáy: sáu cánh xoắn quay vào tâm
+            const q = g.createRadialGradient(a, b, 0, a, b, v.r * T);
+            q.addColorStop(0, "rgba(16,24,70,.8)");
+            q.addColorStop(0.6, "rgba(40,90,170,.42)");
+            q.addColorStop(1, "rgba(90,170,230,.12)");
+            g.fillStyle = q;
+            g.beginPath();
+            g.arc(a, b, v.r * T, 0, HET);
+            g.fill();
+            g.lineCap = "round";
+            for (let i = 0; i < 6; i++) {
+              g.strokeStyle = i & 1 ? "rgba(190,230,255,.75)" : `rgba(${mau},.7)`;
+              g.lineWidth = T * 0.07;
+              g.beginPath();
+              for (let j = 0; j <= 9; j++) {
+                const k2 = j / 9,
+                  c = (i * HET) / 6 - t * 4 + k2 * 2.6;
+                g[j ? "lineTo" : "moveTo"](a + C(c) * v.r * T * k2, b + S(c) * v.r * T * k2);
+              }
+              g.stroke();
+            }
+            continue;
+          }
           if (v.to) {
             // lưới tơ
             g.strokeStyle = "rgba(240,246,255,.8)";
@@ -355,7 +612,7 @@ window.BVVe = (() => {
           g.save();
           g.translate(a, b);
           g.rotate(ngam.n);
-          if (K?.kieu === "vung") {
+          if (K?.kieu === "vung" || K?.kieu === "nhay") {
             const d = K.xa * ngam.xa * T;
             g.fillStyle = "rgba(255,255,255,.18)";
             g.strokeStyle = "rgba(255,255,255,.8)";
@@ -389,6 +646,7 @@ window.BVVe = (() => {
         for (let x = x0; x <= x1; x++) {
           const k = s.o[y * W + x];
           if (k === "t" || k === "g") ds.push([y + 0.75, () => san.khoi(g, X(x), Y(y), T, k, x, y, s.hpg?.[y * W + x])]);
+          else if (k === "p") ds.push([y + 0.8, () => veThung(x, y, x * 3 + y)]);
           else if (k === "b") {
             const gan = toi && s.o[(toi.y | 0) * W + (toi.x | 0)] === "b" && Math.hypot(toi.x - x - 0.5, toi.y - y - 0.5) < 2.2;
             ds.push([y + 1.05, () => san.bui(g, X(x), Y(y), T, x, y, gan ? 0.45 : 1, t)]);
@@ -396,9 +654,28 @@ window.BVVe = (() => {
         }
       for (const u of s.u) {
         u.giat = Math.max(0, (u.giat || 0) - dt * 7);
+        u.chop = Math.max(0, (u.chop || 0) - dt * 7);
         if (!BV.song(u) && u.loai !== "tru" && u.loai !== "nha") continue;
         if (!trongMan(u.x, u.y, 3) || (toi && !BV.pheThay(s, toi.phe, u))) continue;
         ds.push([u.y + (u.loai === "nha" ? 0.9 : 0.35), () => veU(s, u, toi, dt)]);
+      }
+      for (let i = xacXe.length - 1; i >= 0; i--) {
+        const p = xacXe[i];
+        if ((p.t -= dt) <= 0) {
+          xacXe.splice(i, 1);
+          continue;
+        }
+        if (!trongMan(p.x, p.y, 2) || !D.XE[p.xe]) continue;
+        ds.push([
+          p.y + 0.1,
+          () => {
+            g.globalAlpha = Math.min(1, p.t / 1.5) * 0.9;
+            xac(g, D.XE[p.xe], p.son, X(p.x), Y(p.y), p.h, p.n, T);
+            g.globalAlpha = 1;
+          },
+        ]);
+        if (dt && Math.random() < 0.12) khoi(p.x, p.y - 0.2, 0.4);
+        if (dt && p.t > 3 && Math.random() < 0.25) hat(p.x, p.y - 0.2, 1, ["#ffcf4a", "#ff7a2f"], 0.7, 0.12, 0.6);
       }
       if (s.co) for (const c of s.co) ds.push([c.y + 0.4, () => veCo(c)]);
       if (s.trong) ds.push([s.trong.y + 0.6, () => veTrong(s.trong)]);
@@ -420,6 +697,7 @@ window.BVVe = (() => {
       ds.sort((a, b) => a[0] - b[0]);
       for (const [, f] of ds) f();
       for (const b of s.dan) veDan(b);
+      bongMay();
       for (let i = ht.length - 1; i >= 0; i--) {
         const p = ht[i];
         p.t -= dt;
@@ -487,7 +765,15 @@ window.BVVe = (() => {
           g.strokeStyle = p.mau;
           g.lineWidth = T * 0.16 * k + 1;
           g.beginPath();
-          g.arc(a, b, p.r * T * (1 - k * k * 0.7), 0, HET);
+          g.arc(a, b, p.r * T * (p.vao ? k : 1 - k * k * 0.7), 0, HET);
+          g.stroke();
+        } else if (p.k === "m") {
+          g.globalAlpha = k;
+          g.strokeStyle = "#ff3b30";
+          g.lineWidth = T * 0.13;
+          g.lineCap = "round";
+          g.beginPath();
+          g.arc(X(p.u.x), Y(p.u.y), T * 1.35, p.n - 0.36, p.n + 0.36);
           g.stroke();
         } else if (p.k === "l") {
           g.globalAlpha = k;
@@ -530,6 +816,11 @@ window.BVVe = (() => {
         }
         g.globalAlpha = 1;
       }
+      if (s.bo) veBo(s.bo);
+      thoiTiet(s.map);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (toi && s.win === null) veChi(s, goc);
+      if (toi && tam && BV.song(toi) && s.win === null) veTam(toi, tam);
       MucHinh.hau(g);
     }
     function veU(s, u, toi, dt) {
@@ -594,6 +885,16 @@ window.BVVe = (() => {
         thanhMau(u, toi, x, y - T * (u.con ? 0.8 : 1.2), T * (u.con ? 0.35 : 0.6));
         return;
       }
+      // đang nhảy: thân bay lên, bóng ở lại dưới đất và thu nhỏ
+      const bay = u.tt.bay > s.t ? S(Math.PI * Math.max(0, Math.min(1, 1 - (u.tt.bay - s.t) / BV.BAY))) : 0,
+        yB = y - bay * T * 1.7,
+        TB = T * (1 + bay * 0.28);
+      if (bay) {
+        g.fillStyle = "rgba(25,12,28,.35)";
+        g.beginPath();
+        g.ellipse(x, y + T * 0.1, T * (0.6 - bay * 0.2), T * (0.42 - bay * 0.14), 0, 0, HET);
+        g.fill();
+      }
       const an_ = u.tt.an > s.t,
         trong = s.o[(u.y | 0) * W + (u.x | 0)] === "b";
       if (an_ || trong) g.globalAlpha = 0.55;
@@ -605,7 +906,15 @@ window.BVVe = (() => {
       if (u.loai === "quai")
         chong(
           g,
-          u.trum ? hinhXe("cua", (c) => cua(c, "#d8442f")) : hinhXe("bo", boSat),
+          u.trum === 2
+            ? hinhXe("ret", (c) => ret(c, "#7a2f8a"))
+            : u.trum
+              ? hinhXe("cua", (c) => cua(c, "#d8442f"))
+              : u.kq === 1
+                ? hinhXe("boNo", boNo)
+                : u.kq === 2
+                  ? hinhXe("boPhao", boPhao)
+                  : hinhXe("bo", boSat),
           x,
           y,
           u.n,
@@ -613,7 +922,14 @@ window.BVVe = (() => {
           T * (u.trum ? 0.42 : 0.2),
           0,
         );
-      else xe(g, D.XE[u.xe], u.son, x, y, u.h, u.n, T, u.giat, u.do, t);
+      else xe(g, D.XE[u.xe], u.son, x, yB, u.h, u.n, TB, u.giat, u.do, t);
+      if (u.chop > 0.05 && u.loai === "xe") {
+        // trúng đạn thì loé trắng
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = u.chop * 0.3;
+        xe(g, D.XE[u.xe], u.son, x, yB, u.h, u.n, TB, u.giat);
+        g.globalCompositeOperation = "source-over";
+      }
       g.globalAlpha = 1;
       if (u.di > s.t - 0.1 || Math.hypot((u.x1 ?? u.x) - u.x, (u.y1 ?? u.y) - u.y) > 0.03) {
         const cu = cuXich.get(u.id);
@@ -803,7 +1119,7 @@ window.BVVe = (() => {
         k = c.width / W;
       a.fillStyle = "rgba(30,18,34,.82)";
       a.fillRect(0, 0, c.width, c.height);
-      const M = { t: "#a9a5b8", g: "#c56a40", n: "#3f9fd0", b: "#5b9a45", s: "#8a6a48" };
+      const M = { t: "#a9a5b8", g: "#c56a40", n: "#3f9fd0", b: "#5b9a45", s: "#8a6a48", p: "#ff4a32" };
       for (let i = 0; i < s.o.length; i++)
         if (M[s.o[i]]) {
           a.fillStyle = M[s.o[i]];
@@ -813,6 +1129,13 @@ window.BVVe = (() => {
         a.fillStyle = D.RUNE[s.rune.k][1];
         a.beginPath();
         a.arc(s.rune.x * k, s.rune.y * k, k, 0, HET);
+        a.fill();
+      }
+      if (s.bo && s.bo.r < 20) {
+        a.fillStyle = "rgba(190,80,230,.4)";
+        a.beginPath();
+        a.rect(0, 0, c.width, c.height);
+        a.arc(s.bo.x * k, s.bo.y * k, s.bo.r * k, 0, HET, true);
         a.fill();
       }
       for (const u of s.u) {
@@ -842,8 +1165,21 @@ window.BVVe = (() => {
       suKien,
       banNho,
       xoa() {
-        ht.length = vet.length = xich.length = 0;
+        ht.length = vet.length = xich.length = xacXe.length = 0;
         cuXich.clear();
+      },
+      // giấy màu tung quanh chỗ máy quay lúc thắng
+      mung() {
+        for (let i = 0; i < 5; i++)
+          hat(
+            cam.x + (Math.random() - 0.5) * 12,
+            cam.y + (Math.random() - 0.5) * 6,
+            9,
+            ["#ffd24a", "#ff5a7a", "#5ab4ff", "#6ee06a", "#ffffff"],
+            5,
+            0.16,
+            1.2,
+          );
       },
       veO: (x, y) => [cam.x + (x - w / 2) / T, cam.y + (y - h / 2) / T],
       raMan: (x, y) => [X(x), Y(y)],

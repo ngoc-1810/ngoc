@@ -17,7 +17,38 @@ window.DRTran = (() => {
     lua: { troi: ["#a92f4e", "#ffb27a"], nui: ["#c25f6b", "#7c3a52", "#472439"], dat: ["#b0504c", "#6a2a3a"], cay: "da" },
     tuyet: { troi: ["#6ab2ea", "#f3fbff"], nui: ["#cbe4f5", "#9cc6e4", "#6ea3cb"], dat: ["#f6fcff", "#b4d6ec"], cay: "thong" },
     toi: { troi: ["#1a1433", "#7a3f7e"], nui: ["#5a3a72", "#3c2756", "#22183a"], dat: ["#5f4570", "#2d2040"], cay: "da" },
+    ham: { troi: ["#0f2a33", "#3f8f86"], nui: ["#2f6a68", "#214d50", "#16363c"], dat: ["#5d7f76", "#26433f"], cay: "cot" },
   };
+  // Cột đá đổ của di tích, có chữ cổ phát sáng. cao: chiều cao còn lại.
+  function cot(g, x, y, k, cao, nua) {
+    to(g, (h) => h.roundRect(x - 26 * k, y - 12 * k, 52 * k, 14 * k, 3 * k), "#8fa398", { net: 2 * k });
+    to(
+      g,
+      (h) => {
+        h.moveTo(x - 18 * k, y - 10 * k);
+        h.lineTo(x - 17 * k, y - cao);
+        nua ? (h.lineTo(x - 5 * k, y - cao - 13 * k), h.lineTo(x + 4 * k, y - cao + 5 * k)) : 0;
+        h.lineTo(x + 17 * k, y - cao - (nua ? 7 * k : 0));
+        h.lineTo(x + 18 * k, y - 10 * k);
+        h.closePath();
+      },
+      "#9db3a6",
+      {
+        net: 2 * k,
+        trong: (h) => {
+          h.fillStyle = "rgb(20 50 50 / .3)";
+          h.fillRect(x + 5 * k, y - cao - 20 * k, 20 * k, cao + 20 * k);
+          h.fillRect(x - 10 * k, y - cao - 20 * k, 3 * k, cao + 20 * k);
+        },
+      },
+    );
+    if (!nua) to(g, (h) => h.roundRect(x - 27 * k, y - cao - 14 * k, 54 * k, 16 * k, 3 * k), "#b3c6b8", { net: 2 * k });
+    g.fillStyle = quang(g, x, y - cao * 0.55, 34 * k, "rgb(125 255 216 / .55)", "rgb(125 255 216 / 0)");
+    g.fillRect(x - 40 * k, y - cao * 0.55 - 40 * k, 80 * k, 80 * k);
+    g.strokeStyle = "#9dffe2";
+    g.lineWidth = 2.6 * k;
+    g.strokeRect(x - 5 * k, y - cao * 0.55 - 6 * k, 10 * k, 12 * k);
+  }
   // Cảnh nền cỡ w × h, chân trời ở 0,42 chiều cao.
   function nen(kieu, w, h) {
     const k = NEN[kieu] || NEN.co,
@@ -55,7 +86,8 @@ window.DRTran = (() => {
       g.ellipse(r(w), y, r(60, 190) * q * (p + 0.4), r(8, 22) * q * (p + 0.4), 0, 0, 7);
       g.fill();
     }
-    for (let i = 0; i < 26; i++) {
+    if (k.cay === "cot") for (let i = 0; i < 9; i++) cot(g, ((i + 0.5) / 9) * w, y0 + h * 0.055, 1.25 * q, r(70, 210) * q, i % 3 !== 1);
+    for (let i = 0; i < (k.cay === "cot" ? 0 : 26); i++) {
       const y = y0 + h * 0.04 + r(0, 0.03) * h,
         x = r(w);
       k.cay === "co"
@@ -132,6 +164,18 @@ window.DRTran = (() => {
 
   // ---------- Bản đồ viễn chinh, 1600 × 900 ----------
   const MOC = {
+    ham(g, t) {
+      // đảo nhỏ ngoài khơi có cửa đền
+      to(g, tron2(0, 14, 104, 34), "#e8d39a", { net: 3 });
+      to(g, tron2(0, 8, 88, 26), "#7fbf52", { net: 2.4 });
+      cot(g, -66, 14, 0.8, 58, true);
+      cot(g, 66, 18, 0.8, 40, true);
+      for (let i = 0; i < 4; i++)
+        to(g, (h) => h.roundRect(-46 + i * 7, -2 - i * 20, 92 - i * 14, 21, 3), i & 1 ? "#a9bdb0" : "#8fa398", { net: 2.4 });
+      to(g, (h) => h.roundRect(-15, -30, 30, 48, [15, 15, 0, 0]), "#10262c", { net: 2.6 });
+      g.fillStyle = quang(g, 0, -4, 40 + Math.sin(t * 2.2) * 5, "rgb(125 255 216 / .85)", "rgb(125 255 216 / 0)");
+      g.fillRect(-46, -50, 92, 92);
+    },
     cong(g) {
       for (const x of [-46, 30])
         to(g, (h) => h.roundRect(x, -76, 20, 80, 4), "#b9b09a", {

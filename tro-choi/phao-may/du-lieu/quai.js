@@ -20,6 +20,13 @@
     maxac: { ten: "Xác Sống", mo: "zombie_grunt", mau: 600, st: 0.5, vk: "taco", R: 26, cao: 76 },
     sao: { ten: "Người Sao", mo: "blob_alien", mau: 480, st: 0.55, vk: "thienthach", R: 26, cao: 68 },
     sua: { ten: "Sứa Trời", mo: "jelly_flyer", mau: 420, st: 0.52, vk: "dongxu", R: 26, cao: 66, bay: 1 },
+    maydong: { ten: "Mây Dông", mo: "maydong", mau: 430, st: 0.52, vk: "tenlua", R: 27, cao: 62, bay: 1 },
+    denma: { ten: "Đèn Lồng Ma", mo: "denma", mau: 440, st: 0.52, vk: "nho", R: 25, cao: 68, bay: 1 },
+    thachcon: { ten: "Thạch Con", mo: "thachcon", mau: 540, st: 0.55, vk: "donut", R: 26, cao: 58 },
+    // Bia của Thử tài: im là không bao giờ tới lượt, giap là hệ số sát thương nhận.
+    bia: { ten: "Bia Gỗ", mo: "bia", mau: 60, st: 0, vk: "tao", R: 22, cao: 58, im: 1 },
+    bong: { ten: "Bóng Bay", mo: "bong", mau: 20, st: 0, vk: "tao", R: 20, cao: 60, bay: 1, im: 1 },
+    biasat: { ten: "Bia Sắt", mo: "biasat", mau: 400, st: 0, vk: "tao", R: 24, cao: 60, giap: 0.05, im: 1 },
     vuanhot: {
       ten: "Vua Nhớt",
       mo: "slime_horned",
@@ -121,6 +128,29 @@
       cao: 200,
       trum: 1,
       chieu: ["goi:maxac", "mua", "dap", "hoi"],
+    },
+    vuathach: {
+      ten: "Thạch Vương",
+      mo: "vuathach",
+      mau: 5600,
+      st: 0.95,
+      vk: "donut",
+      R: 66,
+      cao: 165,
+      trum: 1,
+      chieu: ["dap", "goi:thachcon", "hoi"],
+    },
+    vuabao: {
+      ten: "Vua Bão",
+      mo: "vuabao",
+      mau: 6000,
+      st: 1,
+      vk: "tenlua",
+      R: 72,
+      cao: 190,
+      trum: 1,
+      bay: 1,
+      chieu: ["set", "cuon", "goi:maydong", "set"],
     },
   };
   // Phiêu lưu: mỗi chặng ba đợt, đợt cuối có trùm, ke là lời kể trước trận. Qua chặng trước mới mở chặng sau.
@@ -277,9 +307,49 @@
         ["hacvuong", "chuasao"],
       ],
     },
+    {
+      ten: "Đồi Cối Xay",
+      ke: "Các mảnh sao về trời rồi, mà gió thì không chịu ngừng. Cối xay quay ngược, bột bay đầy đồi, và mây dông biết giận.",
+      map: "coixay",
+      dot: [
+        ["maydong", "nhotgai"],
+        ["maydong", "yeu", "maydong"],
+        ["cuopbien", "maydong"],
+      ],
+    },
+    {
+      ten: "Vương Quốc Thạch",
+      ke: "Ở đây đất dẻo, bắn đâu nảy đó. Thạch Vương ngồi rung rinh trên ngai và cũng nghe thấy tiếng gió.",
+      map: "thach",
+      dot: [
+        ["thachcon", "thachcon"],
+        ["thachcon", "sua", "thachcon"],
+        ["vuathach", "thachcon"],
+      ],
+    },
+    {
+      ten: "Phố Lồng Đèn",
+      ke: "Phố thắp đèn dẫn đường cho người đi bão. Có vài chiếc đèn không ai thắp mà vẫn sáng.",
+      map: "longden",
+      dot: [
+        ["denma", "denma"],
+        ["denma", "ninja", "denma"],
+        ["nhanvuong", "denma"],
+      ],
+    },
+    {
+      ten: "Mắt Bão",
+      ke: "Giữa cơn bão là chỗ lặng nhất. Vua Bão ngồi đó, buồn vì cả bầu trời chỉ nhìn Sao Mây mà quên mất gió.",
+      map: "matbao",
+      dot: [
+        ["maydong", "maydong"],
+        ["maydong", "denma", "maydong"],
+        ["vuabao", "maydong"],
+      ],
+    },
   ];
   // Sinh tồn: đợt thứ n (từ 0). Cứ 5 đợt gặp một trùm, hạ xong thì sang bản đồ mới.
-  const NHO = Object.keys(QUAI).filter((k) => !QUAI[k].trum),
+  const NHO = Object.keys(QUAI).filter((k) => !QUAI[k].trum && !QUAI[k].im),
     TRUM = Object.keys(QUAI).filter((k) => QUAI[k].trum),
     THU_MAP = Object.keys(BAN_DO);
   const dotSinh = (n, rn) => {

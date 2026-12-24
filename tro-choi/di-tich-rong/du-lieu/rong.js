@@ -107,6 +107,34 @@
       [134, 35, 15],
     ),
     cot: loai("Rồng Cốt Cổ", "toi", 4, "rua", "mang", "gai", "gai", 4, ["#e9e0c8", "#8b7d68", "#5a4a7c", "#7dffb0"], [175, 29, 9]),
+    // sáu tộc còn thiếu loài hiếm thì thêm ở đây
+    denlong: loai("Rồng Đèn Lồng", "lua", 4, "ran", "khong", "long", "lua", 4, ["#e8362e", "#ffe9b0", "#ffb52e", "#ffd84d"], [130, 34, 15]),
+    trongsam: loai("Rồng Trống Sấm", "sam", 4, "rua", "tinh", "sam", "sam", 4, ["#5a4fcf", "#ffe9a8", "#b8893a", "#ffe640"], [172, 29, 10]),
+    binhminh: loai(
+      "Rồng Bình Minh",
+      "sang",
+      3,
+      "chim",
+      "long",
+      "long",
+      "quat",
+      3,
+      ["#ffc48a", "#fff6e0", "#ff9fb0", "#ffe27a"],
+      [124, 27, 15],
+    ),
+    nguyetthuc: loai(
+      "Rồng Nguyệt Thực",
+      "toi",
+      3,
+      "chim",
+      "long",
+      "tinh",
+      "quat",
+      3,
+      ["#3a3560", "#ffd9a0", "#7a63c8", "#ffb45c"],
+      [118, 31, 15],
+    ),
+    cothach: loai("Cổ Thạch Long", "dat", 5, "rua", "mang", "tinh", "bua", 4, ["#7f9488", "#e6dcb8", "#4f6b62", "#5ff0c8"], [225, 34, 9]),
     hac: loai("Hắc Long", "toi", 5, "bon", "mang", "gai", "lua", 4, ["#2a2230", "#a33a4a", "#5c1f3d", "#ff3b3b"], [210, 38, 14]),
   };
   // Hai tộc này ghép với nhau thì có thể ra loài lai. Cặp cùng tộc ra loài của tộc đó.
@@ -122,6 +150,10 @@
     "bang+dat": ["dem", "pha"],
     "cay+dat": ["dem", "ho"],
     "sang+toi": ["thien", "linh"],
+    "cay+sang": ["binhminh"],
+    "lua+sang": ["denlong"],
+    "sam+sang": ["trongsam"],
+    "sam+toi": ["nguyetthuc"],
   };
   // Mỗi rồng học một quyển, đổi lúc nào cũng được.
   const SACH = {

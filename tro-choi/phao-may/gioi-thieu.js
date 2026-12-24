@@ -5,7 +5,7 @@ themGame({
   nhomGame: "chien-thuat",
   nhan: "Kéo thả bắn pháo · Online",
   anh: "phao-may.jpg",
-  moTa: "Kéo ngược từ nhân vật như kéo ná, canh gió rồi thả tay là bắn. Mỗi người một thanh hành động: đòn nhẹ thì sớm tới lượt lại. 24 khẩu súng đồ ăn, chọn 3 trong 10 kỹ năng (băng, trói, câm lặng, làm mù…), 3 trong 9 đạo cụ và 9 con thú có kỹ năng riêng. Cưỡi thú ra trận (9 con), mặc cánh, kính, đồ đội đầu (16 món), mở dần bằng xu. Đấu hạng với máy từ Đồng lên Thách Đấu. Lốc xoáy, cột nắng, cột sét giữa trời làm đổi đường đạn. Đất bắn là thủng: đào hố cho đối thủ rơi khỏi bản đồ. Đấu máy từ 1 đấu 1 tới 4 đấu 4, 4 mức máy, 13 bản đồ, có cả trạm vũ trụ trọng lực nhẹ. Phiêu lưu 12 chặng, ba độ khó, mỗi chặng một trùm. Online 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm. Sinh tồn thì gửi link thách bạn xem ai trụ lâu hơn.",
+  moTa: "Kéo ngược từ nhân vật như kéo ná, canh gió rồi thả tay là bắn. Mỗi người một thanh hành động: đòn nhẹ thì sớm tới lượt lại. 28 khẩu súng đồ ăn, có khẩu bay vòng về, có khẩu lăn theo dốc, có khẩu đắp thêm đất. Chọn 3 trong 11 kỹ năng (băng, trói, hoán đổi, làm mù…), 3 trong 10 đạo cụ và 11 con thú có kỹ năng riêng. Cưỡi thú ra trận (11 con), mặc cánh, kính, đồ đội đầu (16 món), mở dần bằng xu. Đấu hạng với máy từ Đồng lên Thách Đấu. Lốc xoáy, cột nắng, cột sét giữa trời làm đổi đường đạn. Đất bắn là thủng: đào hố cho đối thủ rơi khỏi bản đồ. Đấu máy từ 1 đấu 1 tới 4 đấu 4, 4 mức máy, 17 bản đồ, có trạm vũ trụ trọng lực nhẹ và xứ thạch bắn đâu nảy đó. Phiêu lưu 22 chặng, ba độ khó, mỗi chặng một trùm. Thử tài 15 bài: bắn hết bia bằng vài phát. Online 8 người: chia hai đội bắn nhau hoặc cùng đánh trùm. Sinh tồn thì gửi link thách bạn xem ai trụ lâu hơn.",
   anhThem: ["phao-may-trum.jpg"],
   cachLam: [
     "Đặt ngón tay hoặc chuột lên nhân vật, kéo ngược hướng muốn bắn rồi thả. Kéo càng dài đạn bay càng xa, kéo về chỗ cũ là huỷ.",
@@ -13,6 +13,7 @@ themGame({
     "Mỗi lượt làm một việc: bắn, dùng đạo cụ, bay hoặc bỏ lượt. Số nhỏ trên nút là điểm hành động phải tốn, tốn càng nhiều thì càng lâu tới lượt sau.",
     "Nộ đầy 100% thì bật POW rồi bắn để tung tuyệt chiêu của khẩu súng.",
     "Bấm ô nhân vật ở màn đầu để đổi súng, kỹ năng, thú cưỡi, thời trang.",
+    "Muốn luyện tay thì vào Thử tài: bia đứng yên, không tính giờ, bắn càng ít phát càng nhiều sao.",
     "Chơi cùng bạn: tạo phòng, gửi link mời, chọn đấu đội hoặc cùng đánh trùm.",
   ],
   link: {

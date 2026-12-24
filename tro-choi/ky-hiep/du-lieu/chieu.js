@@ -168,6 +168,23 @@
     }),
     giao5: c("Bách Điểu Triều Phượng", "lua", "giao", "ngau", 0.7, 36, 2, { chi: 15 }, 6),
     giaoX: c("Long Đảm Phá Trận", "rong", "giao", "het", 1.05, 0, 0, { tt: [["phagiap", 70, 3]], xuyen: 0.2 }, 2),
+    // Cầm Sư
+    tien1: c("Cung Thương Chỉ", "ma", "gio", "1", 0.78, 16, 0, { tt: [["yeu", 40, 2]] }, 2),
+    tien2: c("Thất Huyền Loạn Vũ", "bay", "song", "ngau", 0.72, 32, 1, {}, 5),
+    tien3: c("Nhiếp Hồn Khúc", "ma", "ngu", "het", 0.6, 34, 3, {
+      tt: [
+        ["cam", 50, 2],
+        ["cham", 60, 2],
+      ],
+    }),
+    tien4: c("Phá Trận Nhạc", "sang", "thet", "caTa", 0, 38, 4, {
+      minh: [
+        ["cong", 2],
+        ["nhanh", 2],
+      ],
+    }),
+    tien5: c("Thanh Tâm Khúc", "co", "hoiDoi", "caTa", 0, 36, 3, { giai: 1, hoi: 0.12, minh: [["hoidan", 2]] }),
+    tienX: c("Thiên Âm Bát Khúc", "ma", "song", "het", 0.68, 0, 0, { tt: [["yeu", 70, 3]], khienCa: 0.12 }, 3),
     // Chiêu của quái và trùm
     can: c("Cắn", "dau", "gai", "1", 1.3, 0, 2),
     nhotdoc: c("Phun Độc", "doc", "doc", "1", 0.8, 0, 3, { tt: [["doc", 70, 2]] }),
@@ -188,6 +205,19 @@
     }),
     diet: c("Huỷ Diệt", "ma", "boss", "het", 1.5, 0, 6, { tt: [["phagiap", 60, 2]] }),
     vanCong: c("Thiên Địa Chấn", "rong", "boss", "het", 1.3, 0, 0, { don: 1 }), // trùm vận công xong thì bung ra. don: đang Phòng thủ thì chịu nửa
+    // Thế vận công riêng của từng trùm (VAN_TRUM ở che-do.js). Mỗi đòn nhẹ hơn Thiên Địa Chấn vì có kèm trạng thái.
+    vanDoc: c("Vạn Độc Triều Dâng", "doc", "doc", "het", 1.05, 0, 0, { don: 1, tt: [["doc", 100, 3]] }),
+    vanBang: c("Tuyết Táng", "bang", "bangTran", "het", 1.1, 0, 0, {
+      don: 1,
+      tt: [
+        ["bang", 25, 1],
+        ["cham", 80, 2],
+      ],
+    }),
+    vanLua: c("Phần Thiên Hoả Hải", "lua", "muaLua", "het", 1.05, 0, 0, { don: 1, tt: [["chay", 100, 3]] }),
+    vanHon: c("Nhiếp Hồn Đại Pháp", "ma", "huViet", "het", 1.1, 0, 0, { don: 1, hut: 0.25, tt: [["yeu", 60, 2]] }),
+    vanLoi: c("Thiên Lôi Liên Kích", "dien", "setChuoi", "ngau", 0.85, 0, 0, { don: 1, tt: [["phagiap", 40, 2]] }, 10),
+    vanTram: c("Nhất Đao Lưỡng Đoạn", "dau", "vukhi", "hang", 1.75, 0, 0, { don: 1 }),
     goiLinh: c("Gọi Lính", "ma", "doi", "minh", 0, 0, 7, { goi: 2 }),
   };
   const CHIEU_THU = { danh: ["thuVo"], hoi: ["thuVo", "thuHoi"], khien: ["thuVo", "thuChe"], no: ["thuVo", "thuCo"] };

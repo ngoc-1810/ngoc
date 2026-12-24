@@ -66,7 +66,13 @@ const NUT = {
     ["an", "Cho ăn", "thuoc", choHet, () => rongDao().some((r) => DR.doNo(r, gio()) < 30)],
   ],
   goc: [
-    ["viec", "Nhiệm vụ", "cuon", moViec, () => D.VIEC.some((x) => (v.ngay.d[x.k] || 0) >= x.n && !v.ngay.nhan.includes(x.k))],
+    [
+      "viec",
+      "Nhiệm vụ",
+      "cuon",
+      moViec,
+      () => D.VIEC.some((x) => (v.ngay.d[x.k] || 0) >= x.n && !v.ngay.nhan.includes(x.k)) || DR.xongTT(v).length > 0,
+    ],
     ["shop", "Shop", "shop", () => moShop()],
     ["balo", "Balo", "balo", moBalo],
   ],
@@ -175,8 +181,9 @@ const tap = TapChoi.tao({
     {
       chuot: "Đây là đảo của bạn. Bấm vào rồng để thu vàng hay mở bảng chăm sóc.",
       cham: "Đây là đảo của bạn. Chạm vào rồng để thu vàng hay mở bảng chăm sóc.",
-      moc: () => 0,
-      xong: () => $("nv-bang").open || (v.ngay.d.thu || 0) > 0,
+      // khung tập ẩn khi bảng đang mở, nên phải xét dấu vết của bảng sau lúc đóng
+      moc: () => delete $("nv-bang").dataset.ten,
+      xong: () => !!$("nv-bang").dataset.ten || (v.ngay.d.thu || 0) > 0,
       chi: () => $("cho-chi"),
     },
     {
@@ -192,7 +199,7 @@ const tap = TapChoi.tao({
       chi: () => $("n-lo"),
     },
     {
-      cham: "Shop phát trứng và ngọc miễn phí. Lấy vài quả về ấp cho đủ đội năm con.",
+      cham: "Shop bán trứng bằng vàng. Mua vài quả bậc 1 về ấp cho đủ đội năm con.",
       moc: () => performance.now(),
       xong: (m) => performance.now() - m > 12000 || $("nv-bang").dataset.ten === "Shop",
       chi: () => $("n-shop"),
@@ -206,6 +213,27 @@ const tap = TapChoi.tao({
   ],
 });
 addEventListener("pointerdown", () => Nhac.mo(), { once: true });
+// Phím tắt cho máy tính. Đọc e.code để Shift và bộ gõ tiếng Việt không làm sai.
+addEventListener("keydown", (e) => {
+  if (
+    e.repeat ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.altKey ||
+    /^(INPUT|TEXTAREA)$/.test(e.target.tagName) ||
+    document.querySelector("dialog[open]")
+  )
+    return;
+  if (tran) {
+    const lenh = $("tran-lenh").querySelectorAll("button")[["Digit1", "Digit2", "Digit3"].indexOf(e.code)];
+    if (lenh) lenh.click();
+    else if (e.code === "Space") $("toc-do").click();
+    else if (e.code === "KeyX") $("bo-qua").click();
+    else return;
+    e.preventDefault();
+  } else if (v.toc && !chuyen && $("man-ban-do").hidden && $("nv-thoai").hidden && /^Arrow(Left|Right)$/.test(e.code))
+    sangDao(e.code === "ArrowRight" ? 1 : -1);
+});
 requestAnimationFrame(khung);
 window.diTichRong = {
   v,

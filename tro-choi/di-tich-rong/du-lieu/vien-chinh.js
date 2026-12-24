@@ -73,6 +73,7 @@
     { k: "lai", n: 1, ten: "Lai tạo 1 lần" },
     { k: "quay", n: 1, ten: "Quay may mắn 1 lần" },
     { k: "bay", n: 1, ten: "Đua bay 1 chuyến" },
+    { k: "ham", n: 3, ten: "Qua 3 tầng Hầm Di Tích" },
   ];
   // Tám ô của vòng quay, đi theo chiều kim đồng hồ.
   const QUAY = [

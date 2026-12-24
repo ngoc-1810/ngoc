@@ -1,4 +1,4 @@
-// Hòn Đảo Sinh Tồn: giá mở từng loài, tính bằng hổ phách. Không có tên ở đây là cho sẵn.
+// Hòn Đảo Sinh Tồn: giá mở từng loài và màu da, tính bằng hổ phách. Không có tên ở đây là cho sẵn.
 KhoDo.khai("dao-sinh-ton", {
   loai: {
     "dau-vom": 300,
@@ -20,4 +20,5 @@ KhoDo.khai("dao-sinh-ton", {
     spino: 2400,
     "bao-chua": 3000,
   },
+  da: { tro: 200, reu: 250, cat: 300, gach: 400, lam: 600, den: 900, bach: 1200 },
 });

@@ -9,24 +9,27 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 |---|---|
 | `du-lieu/chieu.js` | Năm chiêu kèm phím của từng võ sĩ: S+J, W+J, W+U, S+I, W+I. Ghép từ các khuôn ở đầu tệp |
 | `mis.js` | Lệnh trong menu MIS |
-| `du-lieu/vo-si.js` | Mười bảy võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
+| `du-lieu/vo-si.js` | Mười chín võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
 | `du-lieu/trang-bi.js` | Mười hai món trang bị |
+| `du-lieu/tru-dai.js` | Luật lạ (`LA`), phúc lộc và độ khó từng tầng của Trụ đài. Chạy được trong Node |
 | `luat.js` | Luật đấu 60 khung một giây, máy đánh (`taoMay`). Chạy được trong Node |
 | `dong-bo.js` | Đấu hai máy: gửi nút bấm, đoán trước rồi tính lại. Chạy được trong Node |
-| `bai-tap.js` | Chín bài của Tập đánh: đòn phải ra, cách xét qua bài, địch bước tới đánh. Chạy được trong Node |
+| `bai-tap.js` | Mười một bài của Tập đánh: đòn phải ra, cách xét qua bài, địch bước tới đánh. Chạy được trong Node |
 | `ve/nguoi.js` | Tư thế (`TU_THE`), hình từng võ sĩ (`HINH`), chân dung |
-| `ve/san.js` | Sáu sàn đấu, ánh sáng từng sàn (`SANG`) |
+| `ve/san.js` | Bảy sàn đấu, ánh sáng từng sàn (`SANG`) |
 | `ve/vat.js` | Vật bay, vụ nổ, mảnh văng |
 | `man-hinh/chung.js` | Bản lưu `solo-luu`, bảng, cài đặt, cách chơi |
-| `man-hinh/dieu-khien.js` | Phím và nút cảm ứng |
+| `man-hinh/dieu-khien.js` | Phím, nút cảm ứng, tay cầm (`TAY`), rung (`lac`) |
 | `man-hinh/tran.js` | Vòng chơi, máy quay, thanh máu, kết quả |
 | `man-hinh/mang.js` | Phòng, link mời, vào trận với bạn |
+| `man-hinh/tru-dai.js` | Trụ đài: các bảng giữa hai tầng. Trận hôm nay và link thách bạn (`../thach.js`) |
 | `man-hinh/menu.js` | Menu, chọn võ sĩ |
 
 ## Đã làm
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Nâng cấp đêm 25/12/2026. Luật: đỡ trọn (`cuaSo`), vật W+L (`wl`), vướng lưới (`quan`), cháy (`chay`), bốn luật lạ (`st.la`). Chế độ: Trụ đài, Trận hôm nay. Người mới: Lưới Bạc, Than Hồng; truyện thêm hồi hai (trận 18, 19). Sàn Bến Lưới Đêm, áo Mực Tàu và Dát Vàng, máy mức Cao thủ, tay cầm, rung, vệt chém, dải tên đầu trận, thống kê cuối trận, danh hiệu theo số trận thắng. Sửa: nền sàn ở mức Cực cao, Siêu cao vẽ kém nét hơn mức Cao; thẻ trang chủ ghi sai phím | commit "Nâng cấp toàn diện Solo" | `solo.test.cjs` 21 bài; trình duyệt 640×360, 844×390, 1366×768; hai trình duyệt chung phòng |
 | Nâng cấp đêm 24/12/2026. Điện thoại nằm ngang: máy quay đặt hai võ sĩ vào phần không bị nút che (`trong`, `mayQuay`), nút cho biết dùng được chưa (`datNut`), đang bị đánh thì Gọi thành Thoát, chạm thật nhanh không còn mất. Tập đánh thành chín bài. Cảnh hô tuyệt kỹ mới: mảng chéo, hình nửa người lớn (`veCatCanh`) | commit "Nâng cấp đêm (solo)" | `solo.test.cjs`: 17 võ sĩ đều làm được chín bài; trình duyệt chạm thật ở 640×360, 740×360, 844×390, 390×844; cảnh tuyệt kỹ đủ 17 võ sĩ, hai phía |
 | Leo lôi đài thành truyện 17 trận (`du-lieu/truyen.js`: lời trước và sau mỗi trận). Võ sĩ, trang bị mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Bốn ninja tự nghĩ, tự vẽ (Khói Lam, Mộc Dây, Đá Ong, Đom Đóm), mỗi người đổi hình khi hiện thân; nhát nối trên không `kh2` cho mọi võ sĩ | commit có `kh2` trong `luat.js` | `solo.test.cjs`: mười sáu võ sĩ cùng nằm trong 33–67%, hai máy vẫn khớp |
@@ -38,7 +41,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 ## Hệ phím
 
-J đánh, K nhảy, L lướt, U bắn, I tuyệt kỹ, O gọi trợ thủ, S đỡ. S hoặc W giữ cùng J, U, I, O thì ra chiêu khác. W đứng một mình không làm gì. J+K cùng lúc là biến hình. Người dùng yêu cầu đúng hệ này.
+J đánh, K nhảy, L lướt, U bắn, I tuyệt kỹ, O gọi trợ thủ, S đỡ. S hoặc W giữ cùng J, U, I, O thì ra chiêu khác. W đứng một mình không làm gì. J+K cùng lúc là biến hình. Người dùng yêu cầu đúng hệ này. W+L là vật (thêm 25/12/2026, trước đó W+L ra lướt thường); trên không hay đang ra đòn thì W+L vẫn là lướt.
 Võ sĩ Ảnh Đăng (nghệ nhân đèn kéo quân) là người dùng ảo thuật: `loan` làm địch loạn hướng, `trao` tráo bóng ra sau lưng địch.
 
 ## Bẫy đã gặp
@@ -51,6 +54,11 @@ Võ sĩ Ảnh Đăng (nghệ nhân đèn kéo quân) là người dùng ảo thu
 - Chiêu có `day[1]` lớn hơn 0 là hất bay, địch ngã thì không trúng đòn nữa. Chiêu nhiều nhịp thì chỉ nhịp cuối được hất.
 - Năm chiêu trúng được từ sau lưng, đỡ không chặn: Rìu Lượn lúc quay về, Đàn Trâu Về, Lặn Ao, Tan Khói, Khói Phủ Mái Đình.
 - Hình người ở mức Trung, Cao vẽ ra ảnh riêng (`nguoiSang` trong `man-hinh/tran.js`) rồi phủ ánh sáng `VeSan.SANG`. Màu da phải ghi ở `GIU` trong `ve/nguoi.js`, nếu không đổi áo là đổi cả da.
+- Máy đánh gửi `N.thu | N.vung` khi chỉ đỡ thường. Bỏ `vung` là máy nào cũng đỡ trọn liên tục.
+- Máy hai bên khác bản luật thì báo lệch: đổi `luat.js` hay `vo-si.js` là cả hai người phải tải lại trang.
+- Trận hôm nay chọn theo thứ tự `D.DS`, `VeSan.SAN`, `D.LA`: thêm võ sĩ, sàn, luật lạ là trận ngày đó đổi theo.
+- `luu.truVan` là chuyến Trụ đài đang dở, đọc lại qua `docTru`. Đổi cấu trúc thì sửa cả `docTru`.
+- Menu có mười dòng nút: màn thấp hơn 760 px xếp hai cột, màn ngang thấp hơn 560 px xếp ba cột.
 - Đừng đặt lớp CSS tên `do`: nút cảm ứng đỏ đã dùng tên đó.
 - Đồng đội: `LD.tao` nhận `doi` (những người vào sau). Ai gục thì `thayNguoi` thay **đối tượng** trong `st.ng`, nên đừng giữ `st.ng[i]` qua hiệp.
 - Thêm võ sĩ thì thêm vào `HINH`, `VAT` (hình vật bay) và `THU_TU_LEO`.

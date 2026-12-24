@@ -157,7 +157,7 @@ h2 {
 }
 .luoi {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(10, 1fr);
   gap: 8px;
   margin-top: 10px;
 }
@@ -454,14 +454,37 @@ h2 {
     font-size: 0.78rem;
   }
 }
-@media (max-height: 560px) and (orientation: landscape) {
+/* mười dòng nút không vừa màn thấp: xếp hai cột */
+@media (max-height: 760px) {
   #menu {
     display: grid;
     grid-template-columns: 1fr 1fr;
     justify-items: center;
     align-content: center;
-    gap: 7px 12px;
+    gap: 9px;
     width: min(620px, 100%);
+    margin: auto;
+  }
+  #menu > :is(button, div) {
+    width: 100%;
+  }
+  #menu :is(h1, p, a) {
+    grid-column: 1 / -1;
+  }
+  #menu > div button {
+    padding-inline: 2px;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #menu {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 7px 12px;
+    width: min(760px, 100%);
     margin: auto;
   }
   #menu :is(h1, p) {
@@ -621,3 +644,89 @@ h2 {
 }
 .loi{margin:.6em 0;padding:.6em .9em;border-left:3px solid #e0a43c;background:#00000012;border-radius:0 8px 8px 0;text-align:left;line-height:1.5}
 .loi b{display:block;color:#b3261e}
+/* Trụ đài: ba phúc lộc để chọn */
+.phuc {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.phuc button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 46px;
+  padding: 8px 6px;
+  border: 3px solid var(--muc);
+  border-radius: 6px;
+  background: #fffaf0;
+  color: var(--muc);
+  font:
+    400 0.8rem/1.35 "Be Vietnam Pro",
+    sans-serif;
+  cursor: pointer;
+}
+/* bảng chọn phúc lộc: ba thẻ mới là nút chính */
+#bang > div:has(.phuc) #bang-nut .chinh {
+  background: var(--giay);
+  color: var(--muc);
+}
+.phuc canvas {
+  width: 48px;
+}
+.phuc b {
+  display: block;
+  font-size: 0.92rem;
+}
+.thanh input[type="checkbox"] {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--son);
+}
+/* Trận hôm nay, Thách bạn: khung dùng chung ở ../sanh.css, sơn lại theo màu giấy */
+#menu .hom-nay {
+  border-color: var(--muc) !important;
+  background: var(--hoe) !important;
+  text-align: center;
+}
+#menu .hom-nay b {
+  color: var(--muc);
+}
+#menu .hom-nay small {
+  color: var(--muc);
+}
+#bang #thach .vuot {
+  color: #2f6b34;
+}
+#bang #thach :is(button, input) {
+  border: 3px solid var(--muc);
+  background: #fffaf0;
+  color: var(--muc);
+}
+#thach-hop {
+  border: 3px solid var(--muc);
+  background: var(--giay);
+  color: var(--muc);
+}
+#thach-hop p {
+  color: var(--muc);
+}
+#thach-hop .thach-diem {
+  color: var(--son);
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #menu > a {
+    grid-column: auto;
+    align-self: center;
+  }
+}
+#thach-hop button {
+  border: 3px solid var(--muc);
+  border-radius: 6px;
+  background: #fffaf0;
+  color: var(--muc);
+}
+#thach-hop .chinh {
+  background: var(--son);
+  color: #fff;
+}

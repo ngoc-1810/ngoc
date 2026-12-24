@@ -26,8 +26,15 @@
     lan: ["Lan mây", 3600, 118, "chum", "#6fb7ff", "#e2f1ff"],
     saobang: ["Hoa sao", 5400, 165, "sao", "#ffe04a", "#fff8c8"],
     cauvong: ["Cây cầu vồng", 9000, 260, "cayqua", "#ff6fb5", "#7ce0ff"],
+    // Hạt phải mở bằng vàng (giá ở gia.js), lời hơn cây cùng thời gian một chút
+    carot: ["Cà rốt", 60, 8, "carot", "#ff8a2e", "#6cc04a"],
+    catim: ["Cà tím", 240, 19, "catim", "#7b45b5", "#c79bf0"],
+    nam: ["Nấm đèn", 420, 28, "nam", "#46cfc0", "#eafff4"],
+    xoai: ["Xoài cát", 1700, 76, "xoai", "#ffb92e", "#ff8a4a"],
+    dua: ["Dứa mật", 2100, 90, "dua", "#f6b52e", "#5aa83f"],
+    tuyet: ["Tuyết liên", 7200, 240, "tuyet", "#dff3ff", "#8fc8ff"],
   };
-  // Chậu: [tên, tác dụng, màu, màu viền, { nhanh, them, vang, tuoi, bo }]
+  // Chậu: [tên, tác dụng, màu, màu viền, { nhanh, them, vang, tuoi, bo, lai, diem }]
   const CHAU = {
     dat: ["Chậu Đất Nung", "Vàng khi hái +10%", "#d0713f", "#a34d26", { vang: 0.1 }],
     gom: ["Chậu Gốm Lam", "Lớn nhanh hơn 12%", "#4c86d6", "#dcecff", { nhanh: 0.12 }],
@@ -37,6 +44,9 @@
     lan: ["Chậu Long Lân", "Lúc nào cũng thêm 1 quả", "#e2453c", "#ffd35a", { them: 1 }],
     ngoc: ["Bình Ngọc Bích", "Tưới một lần bớt 30% thời gian", "#35b58a", "#c9ffe6", { tuoi: 0.15 }],
     meo: ["Chậu Mèo", "Bọ luôn ghé, bắt được 2 con", "#ffb3c7", "#ff7a9c", { bo: 1 }],
+    vong: ["Chậu Cầu Vồng", "Điểm khi hái +60%", "#8fd8ff", "#ff8fc0", { diem: 0.6 }],
+    sen: ["Chậu Đài Sen", "Dễ được hoa lai thêm 15%", "#ff9ac0", "#ffe3ee", { lai: 0.15 }],
+    rong: ["Chậu Rồng Con", "Lớn nhanh hơn 15%, vàng +15%", "#57c08a", "#ffd35a", { nhanh: 0.15, vang: 0.15 }],
   };
   Object.assign(D, { CAY, CHAU });
 })((globalThis.VMD ??= {}));

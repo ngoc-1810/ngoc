@@ -20,6 +20,9 @@
       },
       { ten: "Điểm đội bạn", so: () => s.diem[minh.phe], dat: (n) => void (s.diem[minh.phe] = n) },
       { ten: "Điểm đội địch", so: () => s.diem[1 - minh.phe], dat: (n) => void (s.diem[1 - minh.phe] = n) },
+      { ten: "Gọi ngọc giữa sân", lam: () => void ((s.rune = null), (s.runeT = 0)) },
+      { ten: "Đợt đang đánh (Săn Trùm)", so: () => s.dot, dat: (n) => void (s.dot = Math.max(0, Math.min(9, n))) },
+      { ten: "Điểm thành thạo xe đang lái", so: () => hs.tt[hs.xe], dat: (n) => void ((hs.tt[hs.xe] = nguyen(n, 0, 1e6, 0)), luu()) },
       { ten: "Thắng nhanh", lam: () => void (s.win = minh.phe) },
     ],
   });

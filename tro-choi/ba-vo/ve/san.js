@@ -18,8 +18,12 @@ window.BVSan = (() => {
     phe: { dat: "betong", t: ["thep", "#a9a294"], g: ["gach", "#a8603f"], ria: "cay" },
     ruong: { dat: "ruong", t: ["da", "#a8a48f"], g: ["go", "#c9a45e"], ria: "cay" },
     gom: { dat: "gom", t: ["gach", "#9a5a48"], g: ["chum", "#b8603a"], ria: "cay" },
+    kho: { dat: "kho", t: ["thep", "#8f97a5"], g: ["go", "#a08a5c"], ria: "cay" },
+    sen: { dat: "sen", t: ["da", "#9fb0a0"], g: ["go", "#b98a52"], ria: "cay" },
     dem: { dat: "da", t: ["da", "#7f78a0"], g: ["gach", "#8d4f78"], ria: "cay" },
   };
+  const C = Math.cos,
+    S = Math.sin;
   const ngau = (i) => {
     const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
     return v - Math.floor(v);
@@ -264,6 +268,76 @@ window.BVSan = (() => {
         0,
       );
     }
+  };
+
+  // Kho Pháo: sàn bê tông xám kẻ ô, vạch cảnh báo vàng đen. Dùng chung nền của betong rồi tô thêm.
+  const vachKho = (a, w, h) => {
+    for (const [x, y, dai] of [
+      [w * 0.25, h * 0.32, 5],
+      [w * 0.75, h * 0.68, 5],
+      [w * 0.36, h * 0.86, 4],
+      [w * 0.64, h * 0.14, 4],
+    ]) {
+      a.save();
+      a.beginPath();
+      a.rect(x - (dai * K) / 2, y - 9, dai * K, 18);
+      a.clip();
+      a.fillStyle = "#e2b53acc";
+      a.fillRect(x - (dai * K) / 2, y - 9, dai * K, 18);
+      for (let i = -1; i < dai * 3; i++) {
+        const u = x - (dai * K) / 2 + i * 22;
+        hinh(
+          a,
+          [
+            [u, y + 9],
+            [u + 10, y + 9],
+            [u + 28, y - 9],
+            [u + 18, y - 9],
+          ],
+          "#2c2a30cc",
+          0,
+        );
+      }
+      a.restore();
+    }
+    a.lineWidth = 5;
+    a.strokeStyle = "#ffffff44";
+    for (const [x, y] of [
+      [0.3, 0.55],
+      [0.7, 0.45],
+    ]) {
+      a.beginPath();
+      a.arc(x * w, y * h, K * 1.3, 0, HET);
+      a.stroke();
+      a.font = `700 ${K * 1.3}px "Be Vietnam Pro", system-ui, sans-serif`;
+      a.textAlign = "center";
+      a.textBaseline = "middle";
+      a.fillStyle = "#ffffff44";
+      a.fillText(x < 0.5 ? "K1" : "K2", x * w, y * h + 4);
+    }
+  };
+  DAT.kho = (a, B, w, h) => {
+    DAT.betong(a, B, w, h);
+    a.fillStyle = "rgba(96,112,140,.3)";
+    a.fillRect(0, 0, w, h);
+    vachKho(a, w, h);
+  };
+  // Đầm Sen: bờ cỏ ẩm, đường lát ván dọc hai bên giữa sân
+  const cauVan = (a, w, h) => {
+    for (const x of [w * 0.17, w * 0.83])
+      for (let y = 0; y < h; y += 13) {
+        const q = ngau(y + x);
+        hop(a, x - K * 0.62 + q * 5, y, K * 1.24, 11, 2, pha("#b98f5c", "#7d5a36", q * 0.6), 0);
+        a.fillStyle = "rgba(255,240,210,.25)";
+        a.fillRect(x - K * 0.6 + q * 5, y + 1, K * 1.18, 1.5);
+      }
+  };
+  DAT.sen = (a, B, w, h) => {
+    DAT.co(a, B, w, h);
+    a.fillStyle = "rgba(70,140,84,.34)";
+    a.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) loang(a, ngau(i + 3) * w, ngau(i + 8) * h, 50 + ngau(i) * 80, "#2f7a5a55");
+    cauVan(a, w, h);
   };
 
   // ---------- Khối: ảnh cao K + CAO, phần trên là mặt, phần dưới là hông ----------
@@ -549,8 +623,11 @@ window.BVSan = (() => {
     a.beginPath();
     a.rect(0, 0, w, h);
     a.clip();
-    if (TH) BVThat.DAT[Q.dat](a, w, h, K);
-    else DAT[Q.dat](a, B, w, h);
+    if (TH) {
+      BVThat.DAT[Q.dat](a, w, h, K);
+      if (ma === "kho") vachKho(a, w, h);
+      if (ma === "sen") cauVan(a, w, h);
+    } else DAT[Q.dat](a, B, w, h);
     // vạch giữa sân và sân nhà hai đội
     a.lineWidth = 6;
     a.strokeStyle = "#ffffff55";
@@ -677,6 +754,35 @@ window.BVSan = (() => {
     return {
       nen: dungNen(ma, Q),
       vun: [Q.g[1], sang(Q.g[1], 0.3), dam(Q.g[1], 0.4)],
+      // lá sen và bông sen nổi trên ô nước
+      la(g, x, y, T, i, j, t) {
+        if (ma !== "sen") return;
+        for (let n = 0; n < 2; n++) {
+          const q = ngau(j * W + i + n * 77),
+            a = x + T * (0.28 + n * 0.42 + (q - 0.5) * 0.2),
+            b = y + T * (0.34 + n * 0.34 + S(t + q * 9) * 0.02),
+            r = T * (0.2 + q * 0.1);
+          g.fillStyle = "rgba(8,30,30,.3)";
+          g.beginPath();
+          g.ellipse(a + 2, b + 3, r, r * 0.74, 0, 0, HET);
+          g.fill();
+          g.fillStyle = q > 0.5 ? "#4fa05a" : "#3d8a50";
+          g.beginPath();
+          g.moveTo(a, b);
+          g.ellipse(a, b, r, r * 0.74, 0, q * 6 + 0.25, q * 6 + HET - 0.25);
+          g.fill();
+          g.strokeStyle = "rgba(220,255,200,.35)";
+          g.lineWidth = 1;
+          g.stroke();
+          if (q > 0.72)
+            for (const [d, m] of [
+              [0.13, "#f58ab5"],
+              [0.075, "#ffd3e4"],
+            ])
+              for (let c = 0; c < 6; c++)
+                tron(g, a + C((c * HET) / 6) * d * T, b - T * 0.05 + S((c * HET) / 6) * d * T * 0.7, T * 0.065, m, 0);
+        }
+      },
       khoi(g, x, y, T, k, i, j, mau) {
         const c = (k === "t" ? anhT : mau < 170 ? anhN : anhG)[(ngau(j * W + i) * 3) | 0],
           cao = (CAO / K) * T;

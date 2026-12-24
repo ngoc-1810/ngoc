@@ -82,6 +82,7 @@ function phim(ma) {
     const k = /^Digit([1-9])$/.exec(ma)?.[1];
     if (k) DAU.dang.phim?.(k - 1);
     if (ma === "KeyA") $("k-auto").click();
+    if (ma === "KeyX" && !$("k-lenh").hidden) $("k-lenh").click();
     return;
   }
   if (ma === "Space" && !tg.gan && !NhapVai.dangThoai()) return nhay();

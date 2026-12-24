@@ -366,12 +366,35 @@
       ["Đội Quân Giấy", "song"],
       ["Đêm Hội Không Lối Ra", "chem"],
     ],
+    chai: [
+      "chai",
+      [32, 32],
+      "nuoc",
+      ["Chèo Hất", "hat"],
+      ["Rẽ Sóng", "xong"],
+      ["Lưới Chụp", "giang"],
+      ["Bủa Lưới", "song"],
+      ["Kéo Cả Khúc Sông", "vay"],
+    ],
+    ren: [
+      "than",
+      [22, 22],
+      "tia",
+      ["Quai Búa", "hat"],
+      ["Búa Tạ Bay", "nhao"],
+      ["Hất Than", "cau"],
+      ["Thổi Bễ", "phat"],
+      ["Lò Rèn Đổ Lửa", "troi"],
+    ],
   };
+  // Lưới Bạc trói chân, Than Hồng làm cháy: gắn vào nhịp cuối của bốn chiêu (tuyệt kỹ hai thì không).
+  const DINH = { chai: ["quan", 70], ren: ["chay", 100] };
   for (const [id, [k, r, no, ...ds]] of Object.entries(B)) {
     const o = { t: D.VO_SI[id].tam, k, r, no, loan: id === "anh" ? 90 : undefined };
     ["sj", "wj", "wu", "si", "wi"].forEach((m, i) => {
       const [ten, khuon] = ds[i];
       D.VO_SI[id][m] = { ten, ...(m === "wi" ? dai(khuon, o) : KHUON[khuon](o)) };
+      if (DINH[id] && m !== "si") D.VO_SI[id][m].viec.findLast((v) => v.sat)[DINH[id][0]] = DINH[id][1];
     });
   }
 })(globalThis.LDD);

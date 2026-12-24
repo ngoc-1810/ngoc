@@ -49,6 +49,29 @@ const saoChu = (n) => `<span class="sao-chu" aria-label="${n} sao">${"★".repea
         ).join(" ");
     return `<svg class="ngoc" viewBox="0 0 40 40" aria-hidden="true"><polygon points="${p(17)}" fill="${DRNet.toi(n.mau, 0.35)}" stroke="${DRNet.toi(n.mau, 0.7)}" stroke-width="2.5" stroke-linejoin="round"/><polygon points="${p(12)}" fill="${n.mau}"/><polygon points="${p(6.5)}" fill="${DRNet.sang(n.mau, 0.55)}"/><path d="M11 13l6-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><text x="33" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="#1b1020" stroke-width="3" paint-order="stroke">${c}</text></svg>`;
   };
+// Tài khoản có cờ du trong kho đồ chung thì được mọi món, mua không trừ tiền.
+const laDu = () => NhapVai.doc("ngoc.kho-do")?.du === 1,
+  giaChu = (g) => (g && !laDu() ? `<em class="gia">${g[1].toLocaleString("vi")} ${g[0] === "kim" ? "💎" : "🪙"}</em>` : ""),
+  // Nhãn giá của món mở một lần (sách, bộ trang bị, đồ trang trí); đã có thì không hiện gì.
+  giaMon = (l, k) => (DR.coMon(v, l, k, laDu()) ? "" : giaChu(D.GIA[l][k])),
+  viChu = () => `<p class="vi-tien">Đang có <b>${soDep(v.vang)}</b> 🪙 <b>${soDep(v.kim)}</b> 💎</p>`;
+// Việc tốn tiền thì hỏi bằng cách đổi chữ trên nút; bấm lần nữa mới làm.
+function chacChua(b) {
+  if (b.dataset.chac) return true;
+  b.dataset.chac = 1;
+  (b.querySelector(".gia") || b).textContent = "Bấm lần nữa để mua";
+  Nhac.phat("bam");
+  return false;
+}
+// Món đã có thì true. Chưa có thì hỏi mua, mua được mới true.
+function moKhoa(b, l, k, ten) {
+  if (DR.coMon(v, l, k, laDu())) return true;
+  if (!chacChua(b)) return false;
+  const q = DR.moMon(v, l, k, laDu());
+  if (q) return (loi(q), false);
+  bao(`Đã mở ${ten}`, "vui");
+  return true;
+}
 const loi = (chu) => {
   Nhac.phat("loi");
   bao(chu);

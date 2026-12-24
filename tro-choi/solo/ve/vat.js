@@ -589,6 +589,70 @@
         for (let i = 0; i < 9; i++)
           mang(c, tron(Math.cos(i * 2.4) * (140 + (o.t - o.cho) * 4), Math.sin(i * 2.4) * (120 + (o.t - o.cho) * 3), 9 - (i % 4)), MUC, 0);
     },
+    chai(c, o) {
+      // tấm chài xoè tròn, viền chì, mắt lưới thưa
+      const k = Math.min(1, 0.45 + o.t / 14),
+        r = 40 * k;
+      c.rotate(o.t * 0.09);
+      mang(c, tron(0, 0, r, r), "#cfe3e6", 0);
+      c.save();
+      c.beginPath();
+      c.arc(0, 0, r, 0, 7);
+      c.clip();
+      for (let i = -3; i <= 3; i++) {
+        net(c, 1.8, [i * 12, -r], [i * 12 + 14, r]);
+        net(c, 1.8, [-r, i * 12], [r, i * 12 - 14]);
+      }
+      c.restore();
+      for (let i = 0; i < 10; i++) {
+        const a = i * 0.63;
+        mang(c, tron(Math.cos(a) * r, Math.sin(a) * r, 4.6), i % 2 ? "#8d9aa3" : HOE, 1.6);
+      }
+    },
+    than(c, o) {
+      if (that()) {
+        c.save();
+        c.globalCompositeOperation = "lighter";
+        dat(c, "quang", "#ff7a2a", 0, 0, 44, 0.8);
+        c.restore();
+      } else mang(c, tron(0, 0, 21), "#f2642b", 2);
+      c.rotate(o.t * 0.22);
+      mang(c, da([-15, -5], [-6, -15], [9, -13], [16, 0], [8, 13], [-9, 13]), "#3a2420", 3);
+      net(c, 3, [-8, -3], [0, 2], [9, -4]);
+      mang(c, da([-6, -2], [1, -7], [6, 1], [-1, 7]), "#ffb03a", 1);
+    },
+    de(c, o) {
+      // cái đe nung đỏ rơi từ trên cao
+      if (that()) {
+        c.save();
+        c.globalCompositeOperation = "lighter";
+        dat(c, "quang", "#ff6a1e", 0, 0, 120, 0.7);
+        c.restore();
+      }
+      lua(c, 40, 120, o.t, "#f2642b");
+      mang(
+        c,
+        da(
+          [-74, -30],
+          [-34, -38],
+          [52, -38],
+          [56, -10],
+          [20, -2],
+          [18, 18],
+          [42, 28],
+          [42, 44],
+          [-42, 44],
+          [-42, 28],
+          [-18, 18],
+          [-20, -4],
+          [-52, -12],
+        ),
+        "#4a4650",
+        5,
+      );
+      mang(c, da([-34, -38], [52, -38], [54, -26], [-46, -26]), "#f2642b", 2);
+      mang(c, da([-42, 34], [42, 34], [42, 44], [-42, 44]), "#d8492a", 2);
+    },
   };
   function ve(c, o) {
     if (!VAT[o.k]) return;
@@ -649,6 +713,11 @@
       them({ l: "vong", x: e.x, y: 14, r: 90, song: 16, mau: "#d08a56", det: 0.25 });
     },
     vong: (e) => them({ l: "vong", x: e.x, y: e.y, r: e.r, song: 18, mau: HOE }),
+    tia: (e) => {
+      vang(20, e.x, 60, ["#ffcf5a", "#f2642b", "#fff1c4"], 12, 6);
+      them({ l: "toe", x: e.x, y: e.y, r: 60, song: 12, xoay: 1, mau: "#f2642b" });
+      them({ l: "vong", x: e.x, y: 14, r: 80, song: 16, mau: "#f2642b", det: 0.25 });
+    },
     nuoc: (e) => {
       vang(16, e.x, 20, ["#5fb6cc", "#cfeef2"], 11, 9);
       them({ l: "vong", x: e.x, y: 14, r: 70, song: 16, mau: "#5fb6cc", det: 0.25 });
@@ -669,6 +738,12 @@
     if (e.l === "trung") {
       them({ l: "toe", x: e.x, y: e.y, r: e.manh ? 62 : 38, song: 11, xoay: Math.random() * 6, mau: e.manh ? SON : HOE });
       vang(e.manh ? 9 : 4, e.x, e.y, [HOE, SON, GIAY], e.manh ? 10 : 6, 6);
+    } else if (e.l === "tron") {
+      // đỡ trọn: chớp trắng, hai vòng lan, tia vàng
+      them({ l: "toe", x: e.x, y: e.y, r: 74, song: 16, mau: "#9fe0ff" });
+      them({ l: "vong", x: e.x, y: e.y, r: 120, song: 20, mau: "#9fe0ff" });
+      them({ l: "vong", x: e.x, y: e.y, r: 64, song: 14, mau: HOE });
+      vang(14, e.x, e.y, [HOE, "#d8f3ff", GIAY], 12, 6);
     } else if (e.l === "do") them({ l: "vong", x: e.x, y: e.y, r: 34, song: 10, mau: "#6fa8d8" });
     else if (e.l === "vothu") {
       them({ l: "toe", x: e.x, y: e.y, r: 90, song: 20, mau: "#6fa8d8" });
@@ -677,6 +752,8 @@
     else if (e.l === "tan") {
       if (e.k === "trang") (them({ l: "toe", x: e.x, y: e.y, r: 74, song: 14, mau: SON }), vang(14, e.x, e.y, [SON, HOE], 11, 7));
       else if (e.vo) NO.manh(e);
+      else if (e.k === "de") (NO.da(e), NO.tia({ ...e, h: 1 }));
+      else if (e.k === "than") vang(6, e.x, e.y, ["#ffcf5a", "#f2642b"], 6, 5);
       else if (e.k === "dom") vang(10, e.x, e.y, ["#e8ff7a", "#b6e04a"], 7, 5);
       else if (e.k === "nghe" || e.k === "cot" || e.k === "tang") NO.da(e);
       else if (e.k === "roi") vang(8, e.x, e.y, ["#d9a55e", "#b5783c", SON], 7, 8);
@@ -836,7 +913,7 @@
     },
   };
   function veDo(c, ma, x, y, co) {
-    const o = LDD.DO[ma];
+    const o = LDD.DO[ma] || ma; // mã trang bị, hoặc thẳng một món có hinh, mau (phúc lộc của Trụ đài)
     c.save();
     c.translate(x + co / 2, y + co / 2);
     c.scale(co / 48, co / 48);

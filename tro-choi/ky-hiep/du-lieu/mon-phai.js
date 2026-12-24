@@ -1,4 +1,4 @@
-// Bắc Nam Truyền Kỳ: 10 môn phái, tiềm năng, chiêu bị động, trận pháp.
+// Bắc Nam Truyền Kỳ: 11 môn phái, tiềm năng, chiêu bị động, trận pháp.
 ((D) => {
   const { CHIEU } = D;
 
@@ -124,6 +124,19 @@
       ch: ["giao1", "giao2", "giao3", "giao4", "giao5"],
       x: "giaoX",
     },
+    // Mã phái phải trùng một dáng y phục trong AO của ../nhan-vat.js: "tien" là Tiên y
+    tien: {
+      ten: "Cầm Sư",
+      phe: "nam",
+      hanh: "kim",
+      hang: 1,
+      vk: "dan",
+      nv: "mini_female_c",
+      cs: [450, 108, 52, 107, 9, 7],
+      ta: "Tiếng đàn làm địch yếu sức, câm lặng, giục cả đội xông lên.",
+      ch: ["tien1", "tien2", "tien3", "tien4", "tien5"],
+      x: "tienX",
+    },
   };
   for (const [p, o] of Object.entries(PHAI)) for (const k of [...o.ch, o.x]) CHIEU[k].p = p;
   // Tiềm năng: mỗi cấp được 4 điểm. Số bên phải là phần cộng cho mỗi điểm. suc chỉ có ích cho phái đánh vật lý, tri chỉ có ích cho phái phép.
@@ -131,10 +144,10 @@
       suc: ["Sức mạnh", "Tăng công cho phái đánh vật lý.", { cong: 0.001 }],
       the: ["Thể lực", "Tăng máu và thủ.", { mau: 0.0011, thu: 0.0005 }],
       nhanh: ["Nhanh nhẹn", "Ra tay sớm, dễ được đánh hai lần trong một hiệp, né tốt hơn.", { nhanh: 0.0007, ne: 0.015 }],
-      tri: ["Trí lực", "Tăng công cho phái phép: Đạo Sĩ, Y Sư, Pháp Sư.", { cong: 0.001 }],
+      tri: ["Trí lực", "Tăng công cho phái phép: Đạo Sĩ, Y Sư, Pháp Sư, Cầm Sư.", { cong: 0.001 }],
       cam: ["Cảm trí", "Kháng trạng thái xấu, thêm nội lực, hồi máu mạnh hơn.", { khang: 0.12, nl: 0.0015, hoiHe: 0.001 }],
     },
-    PHEP = ["dao", "y", "phap"];
+    PHEP = ["dao", "y", "phap", "tien"];
   // Chiêu bị động: học tới cấp 10, luôn có tác dụng. Số bên phải là phần cộng cho mỗi cấp.
   const BI_DONG = {
     binhkhi: ["Thành Thạo Binh Khí", "Công +1,2%", "vukhi", { cong: 0.012 }],

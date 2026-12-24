@@ -578,3 +578,171 @@ test("phái nào cũng có màn diễn tuyệt kỹ, bộ nào cũng có dáng v
   for (const p in D.PHAI) assert.ok(nhip.includes(`async ${D.PHAI[p].x}(`), "thiếu màn diễn " + D.PHAI[p].x);
   for (const b in D.BO) assert.ok(dang.includes(`${b}: [`), "thiếu dáng vũ khí " + b);
 });
+
+test("mỗi trùm một thế vận công, phá được thì cả đội thêm nộ, thế nào cũng có màn diễn", () => {
+  const nhip = fs.readFileSync(tep("tuyet-ky.js"), "utf8"),
+    trum = Object.keys(D.QUAI).filter((q) => D.QUAI[q].mau > 5);
+  for (const q in D.VAN_TRUM) assert.ok(trum.includes(q), q);
+  for (const q of trum) {
+    const k = K.theVan({ q });
+    assert.ok(D.CHIEU[k].hq.don && nhip.includes(`async ${k}(`), q);
+    const s = K.vanMoi({ phe0: doi(DOI, 100, boDo("huyetlong", 5, 16)), phe1: [K.taoQuai(q, 100, 1, 50, 0.01)] }),
+      tr = s.u.find((u) => u.trum);
+    tr.van = tr.the = 1e9;
+    for (const u of s.u) Object.assign(u, { td: [], khang: 100 });
+    const kb = K.hiep(s, {}, K.ngau(4));
+    assert.ok(
+      kb.some((e) => e.k === "chieu" && e.i === tr.id && e.ch === k),
+      `${q} phải ra ${k}`,
+    );
+    const p = structuredClone(s);
+    p.u.find((u) => u.trum).van = 1;
+    for (const u of p.u) u.no = 0;
+    const kb2 = K.hiep(p, {}, K.ngau(4)),
+      pha = kb2.findIndex((e) => e.k === "pha");
+    assert.ok(pha >= 0 && p.u.filter((u) => u.p).every((u) => u.no >= 12), q);
+  }
+  assert.equal(K.theVan({ q: "__proto__" }), "vanCong");
+});
+test("quân lệnh: Dồn đòn thì đánh chỗ người chơi nhắm nhiều hơn, Giữ đội thì hồi máu nhiều hơn, địch không nghe theo", () => {
+  const chay = (ql) => {
+    let trung = 0,
+      cuu = 0;
+    for (let i = 0; i < 40; i++) {
+      const s = K.vanMoi({
+          phe0: doi(DOI, 100, boDo("huyetlong", 5, 16)),
+          phe1: doi(["hiep", "tang", "kiem"], 100, boDo("huyetlong", 5, 16)),
+        }),
+        m = s.u.filter((u) => u.phe && u.p).at(-1).id;
+      for (const u of s.u) {
+        u.td = [];
+        if (!u.phe) u.hp = Math.round(u.max * 0.6);
+      }
+      s.ql = ql && { k: ql, m };
+      for (const e of K.hiep(s, {}, K.ngau(i + 1))) if (e.k === "chieu" && !s.u[e.i].phe && e.ds.length === 1 && e.ds[0] === m) trung++;
+      cuu += s.u.filter((u) => !u.phe).reduce((t, u) => t + (u.cuu || 0), 0);
+    }
+    return [trung, cuu];
+  };
+  const [t0, c0] = chay(null);
+  assert.ok(chay("don")[0] > t0 * 1.3);
+  assert.ok(chay("giu")[1] > c0);
+});
+test("sát thương dự kiến sát với đòn thật", () => {
+  const s = K.vanMoi({ phe0: doi(["kiem"], 50, null), phe1: doi(["y"], 50, null) }),
+    x = s.u.find((u) => u.phe && u.p);
+  for (const u of s.u) Object.assign(u, { td: [], ne: 0, chi: 0, max: 1e7, hp: 1e7, phan: 0 });
+  s.u.find((u) => u.phe && u.tc).tt.choang = 9;
+  const du = K.uocTinh(s, s.u[0], x, "kiem5"),
+    that = K.hiep(s, { 0: { ch: "kiem5", m: x.id } }, () => 0.5).find((e) => e.k === "mat" && e.i === x.id).v;
+  assert.ok(Math.abs(that / du - 1) < 0.08, `${that} ${du}`);
+  assert.equal(K.uocTinh(s, s.u[0], x, "kiem4"), 0);
+});
+test("cuối trận kể công: sát thương, hồi máu, chịu đòn khớp nhau", () => {
+  const s = danh(
+      K.vanMoi({ phe0: doi(DOI, 60, boDo("huyetlong", 3, 9)), phe1: doi(DOI, 60, boDo("kimo", 3, 9)), kieu: "pvp" }),
+      K.ngau(12),
+    ),
+    tong = (p, k) => s.u.filter((u) => u.phe === p).reduce((t, u) => t + (u[k] || 0), 0);
+  assert.ok(tong(0, "diem") > 0 && tong(0, "cuu") > 0);
+  assert.ok(tong(0, "diem") <= tong(1, "chiu") && tong(1, "diem") <= tong(0, "chiu"));
+});
+test("Võ Đài: lên bậc được thưởng một lần, thua không rớt bậc, đối thủ mạnh dần, dữ liệu lạ không hỏng", () => {
+  const vd = K.chuanVoDai(null);
+  assert.deepEqual(vd, { d: 0, cao: 0, chuoi: 0 });
+  assert.deepEqual(K.quaVoDai(vd, false), { diem: 0, thuong: 0 });
+  let tien = 0;
+  for (let i = 0; i < 40; i++) tien += K.quaVoDai(vd, true).thuong;
+  assert.equal(
+    tien,
+    D.VO_DAI.reduce((t, b) => t + b[3], 0),
+  );
+  assert.equal(K.bacVoDai(vd.d), D.VO_DAI.length - 1);
+  for (let i = 0; i < 200; i++) K.quaVoDai(vd, false);
+  assert.equal(K.bacVoDai(vd.d), D.VO_DAI.length - 1);
+  assert.equal(K.quaVoDai({ d: 95, cao: 1, chuoi: 0 }, true).thuong, 0);
+  for (const x of [5, "a", { d: -4, cao: 99, chuoi: "x" }, { d: 1e9 }]) {
+    const v = K.chuanVoDai(x);
+    assert.ok(D.VO_DAI[v.cao] && v.d >= 0 && v.chuoi >= 0);
+    assert.deepEqual(K.chuanVoDai(v), v);
+  }
+  const suc = (d) => K.doVoDai(d, 5, K.ngau(3)).ds.reduce((t, u) => t + u.max * u.cong, 0);
+  for (let i = 1; i < D.VO_DAI.length; i++) assert.ok(suc(D.VO_DAI[i][1]) > suc(D.VO_DAI[i - 1][1]));
+  const { ds, mac } = K.doVoDai(0, 5, K.ngau(3));
+  assert.equal(ds.length, 6);
+  assert.deepEqual(K.chuanDo(mac), mac);
+});
+test("Ngũ Hành Trận: cửa nào cũng đủ quái đúng hành, đi đúng thế khắc thì dễ hơn, Ma Tôn đổi hành mỗi hiệp", () => {
+  const rn = K.ngau(21),
+    d = boDo("huyetlong", 5, 16),
+    HANH = Object.keys(D.HANH);
+  for (const h of HANH) {
+    const q = K.doCua(h, 0, false, 40, 0.4, 5, rn);
+    assert.equal(q.length, 4);
+    assert.ok(q.every((u) => u.hanh === h && u.max > 0));
+  }
+  for (let n = 20800; n < 20860; n++) assert.ok(HANH.includes(K.cuaThinh(n)) && K.cuaThinh(n) === K.cuaThinh(n));
+  assert.equal(new Set(Array.from({ length: 60 }, (_, i) => K.cuaThinh(20800 + i))).size, 5);
+  assert.ok(K.anKhac(["kim"], "moc") && !K.anKhac(["moc"], "kim") && !K.anKhac([], "moc"));
+  const di = (thuTu) => {
+      const an = [];
+      let mau = null,
+        dung = 0;
+      for (let b = 0; b < 6; b++) {
+        const co_ = b < 5 && K.anKhac(an, thuTu[b]);
+        let phe0 = doi(DOI, 100, d);
+        if (co_) {
+          dung++;
+          phe0 = K.themAn(phe0);
+        }
+        if (mau) phe0.forEach((u, i) => (u.hp = Math.max(1, Math.round(Math.min(1, mau[i] + 0.4) * u.max))));
+        const s = danh(K.vanMoi({ phe0, phe1: b < 5 ? K.doCua(thuTu[b], b, false, 100, 1, 5, rn) : K.doMaTon(dung, 100, 1, 5) }), rn);
+        if (s.win) return 0;
+        an.push(thuTu[b]);
+        mau = s.u.filter((u) => !u.phe).map((u) => u.hp / u.max);
+      }
+      return 1;
+    },
+    lap = (t) => Array.from({ length: 40 }, () => di(t)).reduce((a, b) => a + b, 0),
+    khac = lap(["moc", "tho", "thuy", "hoa", "kim"]),
+    nguoc = lap(["tho", "moc", "kim", "hoa", "thuy"]);
+  console.log(`ngũ hành trận: đúng thế khắc ${khac}/40, ngược ${nguoc}/40`);
+  assert.ok(khac >= 28 && khac > nguoc);
+  const s = K.vanMoi({ phe0: doi(DOI, 100, d), phe1: K.doMaTon(0, 100, 1, 5) }),
+    m = s.u.at(-1),
+    kb = [];
+  m.max = m.hp = 1e9;
+  m.cong = 1;
+  const thay = [m.hanh];
+  for (let i = 0; i < 5; i++) {
+    kb.push(...K.hiep(s, {}, rn));
+    thay.push(m.hanh);
+  }
+  assert.deepEqual(thay, ["kim", "thuy", "moc", "hoa", "tho", "kim"]);
+  assert.equal(kb.filter((e) => e.k === "hanh").length, 5);
+  assert.deepEqual(K.chuanNguHanh({ d: "x", qua: -1, kl: {} }), { d: 0, qua: 0, kl: 0 });
+});
+test("Vạn Yêu Lục: đếm đúng, mốc chỉ thưởng một lần, tên lạ bị bỏ", () => {
+  const yeu = {},
+    s = {
+      u: [
+        { phe: 1, q: "vuanhot", hp: 0 },
+        ...Array.from({ length: 10 }, () => ({ phe: 1, q: "nhot", hp: 0 })),
+        { phe: 1, q: "soi", hp: 5 },
+        { phe: 0, p: "kiem", hp: 0 },
+      ],
+    };
+  assert.deepEqual(K.ghiYeu(yeu, s), [
+    ["vuanhot", 1, 100],
+    ["nhot", 10, 60],
+  ]);
+  assert.deepEqual(yeu, { vuanhot: 1, nhot: 10 });
+  assert.deepEqual(K.ghiYeu(yeu, s), []);
+  assert.deepEqual(K.chuanYeu({ nhot: 3, __proto__: 4, toString: 9, soi: -1, nam: "x" }), { nhot: 3 });
+  for (const x of [null, 5, "a", []]) assert.deepEqual(K.chuanYeu(x), {});
+});
+test("tệp nào trong du-lieu, man-hinh cũng được trang nạp", () => {
+  const html = fs.readFileSync(tep("index.html"), "utf8");
+  for (const t of ["du-lieu", "man-hinh"])
+    for (const f of fs.readdirSync(tep(t))) if (f !== "tat-ca.js") assert.ok(html.includes(`"${t}/${f}"`), f);
+});

@@ -39,6 +39,33 @@
           return "Trời mưa.";
         },
       },
+      {
+        ten: "Tuổi già (0 tới 100, từ Đầu đàn tới Lão làng)",
+        so: () => co().gia * 100,
+        dat: (n) => {
+          const c = co(),
+            cu = c.gia;
+          if (c.lon < 1) throw new Error("phải là Đầu đàn đã");
+          c.gia = Math.max(0, Math.min(100, n)) / 100;
+          c.cs = Luat.chiSo(c);
+          c.mau = c.cs.mau;
+          if (c.gia >= 1 && cu < 1) c.cho = (c.cho || 0) + 1;
+        },
+      },
+      {
+        ten: "Bản năng",
+        chon: () => Object.entries(BAN_NANG).map(([k, b]) => [k, b.ten]),
+        nut: [["Đặt", (k) => void (co().bn = { k, n: 0 })]],
+      },
+      {
+        ten: "Gọi thú chúa tới",
+        lam: () => {
+          const c = co();
+          boChua();
+          return thaChua(c) ? "Thú chúa đã tới." : "Chưa tìm được chỗ thả.";
+        },
+      },
+      { ten: "Phủ bùn", lam: () => void (co().bun = 180) },
       { ten: "Đổi vùng di cư", lam: () => ((tg.diCu.con = 0), "Vùng di cư vừa đổi.") },
       {
         ten: "Đột biến",

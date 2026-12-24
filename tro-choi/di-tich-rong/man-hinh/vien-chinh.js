@@ -7,6 +7,7 @@ const MOC_DO = [
   ...Object.entries(D.VUNG).map(([k, V]) => ({ k, ...V })),
   { k: "thap", ...D.THAP, hinh: "vo" },
   { k: "dau", ...D.DAU, hinh: "dautruong" },
+  { k: "ham", ...D.HAM, hinh: "ham" },
 ];
 function moBanDo() {
   banDoNen ||= DRTran.banDo();
@@ -42,15 +43,21 @@ function veNutBanDo() {
           ? "Tầng " + (v.thap + 1)
           : m.k === "dau"
             ? v.cup + " cúp"
-            : m.manh && DR.moAi(v, m.k, 0)
-              ? "Còn phong ấn"
-              : n >= D.SO_AI
-                ? "Đã qua ✓"
-                : `Ải ${n + 1}/${D.SO_AI}`,
+            : m.k === "ham"
+              ? v.ham
+                ? `Đang ở tầng ${v.ham.tang}`
+                : v.hamCap
+                  ? "Đã phá độ khó " + v.hamCap
+                  : "Mười tầng"
+              : m.manh && DR.moAi(v, m.k, 0)
+                ? "Còn phong ấn"
+                : n >= D.SO_AI
+                  ? "Đã qua ✓"
+                  : `Ải ${n + 1}/${D.SO_AI}`,
       b = el(
         `<button type="button" class="moc" style="left:${m.x / 16}%;top:${m.y / 9}%"><span>${m.ten}<small>${phu}</small></span></button>`,
       );
-    b.onclick = () => (m.k === "thap" ? moThap() : m.k === "dau" ? moDau() : moVung(m.k));
+    b.onclick = () => (m.k === "thap" ? moThap() : m.k === "dau" ? moDau() : m.k === "ham" ? moHam() : moVung(m.k));
     to.append(b);
   }
   $("manh").innerHTML = `Mảnh phong ấn ${"◆".repeat(DR.soManh(v))}<i>${"◇".repeat(6 - DR.soManh(v))}</i>`;
@@ -175,13 +182,31 @@ function moDau() {
     };
   });
 }
+// Cộng hưởng tộc của đội đang xếp.
+const TEN_CS_NGAN = { mau: "máu", danh: "sát thương", hut: "hút máu", ne: "né", chi: "chí mạng" };
+function huongChu(ds) {
+  const { ds: h } = DR.congHuong(ds),
+    cong = (o, he) =>
+      Object.entries(o)
+        .map(([k, n]) => `+${n * he}% ${TEN_CS_NGAN[k]}`)
+        .join(", ");
+  return `<p class="huong">${
+    h
+      .map(([k, n]) =>
+        k === "ngu"
+          ? `<span class="toc" style="--m:#ffd23d">Ngũ tộc: ${cong(D.NGU_TOC, 1)}</span>`
+          : `<span class="toc" style="--m:${D.TOC[k].mau}">${BI(D.TOC[k].bt)}${n} ${D.TOC[k].ten}: ${cong(D.HUONG[k], n > 2 ? 2 : 1)}</span>`,
+      )
+      .join("") || "<small>Hai rồng cùng tộc, hoặc năm tộc khác nhau, thì cả đội được cộng hưởng.</small>"
+  }</p>`;
+}
 // Đội hình: chạm rồng ở dưới để vào hay rời đội; chạm ô ở trên để đổi lên đầu hàng.
 function moDoi(ve = null) {
   let quay = ve;
   bang("Đội hình", (h, _, lai) => {
     const doi2 = DR.doiCua(v);
     h.innerHTML = `<div class="xep">${[2, 3, 4, 0, 1].map((i) => `<button type="button" class="${i < 2 ? "truoc" : ""}" data-o="${i}" ${doi2[i] ? "" : "disabled"}>${doi2[i] ? `<img src="${R.anh(doi2[i].loai, doi2[i].doan, doi2[i].mac)}" alt="${an(DR.tenCua(doi2[i]))}">` : ""}<small>${i < 2 ? "Hàng trước" : "Hàng sau"}</small></button>`).join("")}</div>
-      <p class="ghi-chu">Tổng lực chiến <b>${soDep(doi2.reduce((s, r) => s + DR.lucChien(r), 0))}</b>. Hàng trước chịu đòn trước, nên để rồng trâu máu ở đó. Chạm ô đang có rồng để đẩy nó lên đầu.</p>
+      ${huongChu(doi2)}<p class="ghi-chu">Tổng lực chiến <b>${soDep(doi2.reduce((s, r) => s + DR.lucChien(r), 0))}</b>. Hàng trước chịu đòn trước, nên để rồng trâu máu ở đó. Chạm ô đang có rồng để đẩy nó lên đầu.</p>
       <div class="hang"><button type="button" class="chinh nho" data-manh>Xếp năm con mạnh nhất</button>${quay ? '<button type="button" class="phu nho" data-xong>Xong</button>' : ""}</div>
       <div class="luoi">${xepManh(v.rong)
         .map((r) =>

@@ -1,7 +1,8 @@
 // Cốt truyện của Leo lôi đài. Mỗi đối thủ hai câu: [trước trận, sau khi thua bạn]. Thứ tự gặp ở THU_TU_LEO (man-hinh/chung.js).
 LDD.TRUYEN = {
   MO: "Đêm rằm, chuông làng Đồng Vọng bỗng câm tiếng. Không có chuông gọi, sông không biết đường rút, lũ sắp về. Trên thân chuông thiếu mười bảy mảnh, mỗi mảnh nằm trong tay một võ sĩ của lôi đài.",
-  KET: "Mười bảy mảnh khít lại, chuông Đồng Vọng ngân một tiếng dài. Nước rút khỏi ruộng, đèn trong làng sáng lên từng nhà. Trâu Đồng cúi đầu: từ nay người giữ chuông là bạn. Nhưng lôi đài chưa bao giờ vắng người thách đấu…",
+  HAI: "Mười bảy mảnh đã khít, vậy mà chuông vẫn câm. Quả dùi đã chìm xuống đáy sông từ đêm rằm, còn vết nứt thì chưa ai hàn. Vẫn phải đi tiếp.",
+  KET: "Dùi chuông đã vớt, vết nứt đã liền, chuông Đồng Vọng ngân một tiếng dài. Nước rút khỏi ruộng, đèn trong làng sáng lên từng nhà. Trâu Đồng cúi đầu: từ nay người giữ chuông là bạn. Nhưng lôi đài chưa bao giờ vắng người thách đấu…",
   teu: [
     "Há há! Muốn hỏi chuyện chuông thì phải làm tôi hết cười đã!",
     "Thua mà vẫn vui! Mảnh này trôi vào ao nhà tôi đêm rằm. Còn mảnh nữa, hỏi cô Mai Đăng ấy.",
@@ -66,5 +67,13 @@ LDD.TRUYEN = {
   trau: [
     "Ta nghe chuông nứt từ mùa trước. Chuông nứt mà còn đánh thì con nước cũ sẽ dậy. Nên ta giấu nó đi. Ngươi muốn ghép lại? Chứng minh cho ta thấy ngươi giữ nổi!",
     "Ngươi mạnh hơn nỗi sợ của ta. Mang mảnh cuối này về. Lần này, ta đỡ chuông cho ngươi ghép.",
+  ],
+  chai: [
+    "Đêm rằm lưới em vướng phải thứ gì nặng trịch, sáng bằng đồng. Của trời cho, muốn lấy thì thắng mái chèo này đã!",
+    "Thì ra là dùi chuông. Trả làng đấy! Nhưng chuông còn nứt thì đánh một tiếng là vỡ. Anh Than Hồng mới hàn nổi.",
+  ],
+  ren: [
+    "Hàn chuông cổ à? Lửa phải đủ già, tay phải đủ vững. Để ta thử tay ngươi trước!",
+    "Tay vững lắm. Giữ chặt nhé… Xong! Vết nứt liền rồi. Đánh đi, cho cả làng nghe.",
   ],
 };

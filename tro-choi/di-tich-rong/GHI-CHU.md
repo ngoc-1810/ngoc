@@ -8,17 +8,21 @@ Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm tro
 |---|---|
 | `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
 | `bia/` | Ảnh bìa |
-| `du-lieu/rong.js` | Bảy tộc, 31 loài rồng, cặp lai ra loài hiếm, sách kỹ năng |
+| `du-lieu/rong.js` | Bảy tộc, 36 loài rồng, cặp lai ra loài hiếm, sách kỹ năng |
 | `du-lieu/trang-bi.js` | Ba chỗ mặc, sáu bộ: chỉ số, màu, sức mạnh khi đủ bộ |
 | `du-lieu/dao.js` | Năm hòn đảo, đồ trang trí, thức ăn, ngọc |
 | `du-lieu/vien-chinh.js` | Vùng, ải, việc mỗi ngày, vòng quay, đối thủ đấu trường |
 | `du-lieu/vuon-hoa.js` | Hai mươi ô đất, chậu hoa, Rồng Hoa và các mốc quà |
 | `du-lieu/lenh-bay.js` | Lệnh trong trận (giá long khí), số liệu đua bay: số vòng, tốc độ, mốc quà |
-| `luat.js` | Luật chơi: nuôi, lai, ấp, chỉ số, trận đấu. Không vẽ gì |
+| `gia.js` | Giá mọi món phải mua: trứng, ngọc, sách, bộ trang bị, đồ trang trí, đồ vườn. Không ghi là cho sẵn |
+| `du-lieu/ham.js` | Hầm Di Tích: loại cửa, 12 cổ vật; cộng hưởng tộc |
+| `du-lieu/thanh-tuu.js` | 18 thành tựu và quà |
+| `luat.js` | Luật chơi: nuôi, lai, ấp, chỉ số, trận đấu, hầm, mua bán. Không vẽ gì |
 | `ve/rong.js` | Vẽ rồng bằng mã, ba dạng tiến hoá |
 | `ve/trang-bi.js` | Vẽ mũ, giáp cổ, yên lên rồng và làm hình trong bảng |
 | `ve/chieu.js` | Cảnh tuyệt chiêu của bảy tộc, hơi thở của hàng sau |
 | `ve/dao.js`, `ve/tran.js` | Vẽ đảo, đồ trang trí, bản đồ viễn chinh; nền và hiệu ứng trận |
+| `ve/khong-khi.js` | Cánh hoa, tuyết, tàn lửa, mưa bay trên đảo và trong trận |
 | `ve/bieu-tuong.js`, `ve/net.js` | Biểu tượng nút; nét vẽ dùng chung |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/dao.js` | Màn đảo: rồng đi lại, thu vàng, bày đồ |
@@ -28,6 +32,7 @@ Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm tro
 | `man-hinh/tui.js` | Shop, balo, sổ rồng, nhiệm vụ, quà ngày, vòng quay, thuyền, cài đặt |
 | `man-hinh/tran-dau.js` | Diễn trận đấu |
 | `man-hinh/vien-chinh.js` | Bản đồ, ải, đội hình, đấu trường, tháp |
+| `man-hinh/ham.js` | Bảng Hầm Di Tích: độ khó, chọn cửa, chọn cổ vật |
 | `man-hinh/vuon-hoa.js` | Bảng Vườn hoa: vườn, chậu, đánh Rồng Hoa |
 | `man-hinh/dua-bay.js` | Đua bay: bảng chọn rồng, màn bay, bảng điểm cả phòng |
 | `man-hinh/ban-be.js` | Phòng: thăm đảo, cho ăn hộ, đấu rồng |
@@ -41,6 +46,7 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Hầm Di Tích mười tầng, mười độ khó, 12 cổ vật, trùm Cổ Thạch Long. Đồ trong Shop, sách, trang bị, trang trí phải mua (trước đây phát miễn phí). Cộng hưởng tộc, 18 thành tựu, năm loài mới (Đèn Lồng, Trống Sấm, Bình Minh, Nguyệt Thực, Cổ Thạch), sổ rồng ghi cách kiếm từng loài, đồ bày trên đảo thêm 3% vàng mỗi món. Trận đấu: xếp đội chéo cho khỏi đè nhau, bảng sát thương từng con, hiệu ứng thời tiết, phím tắt máy tính, nhớ tốc độ. Sửa bước 1 Tập chơi bị kẹt, nút Trang trí đè nút Nhiệm vụ ở 640×360 | commit có `du-lieu/ham.js` | `di-tich-rong.test.cjs` in tỷ lệ phá hầm; trình duyệt giả lập ở 844×390, 640×360, 1366×768 đi hết một chuyến hầm; bản lưu cũ mở được; hai máy chung phòng đấu ra kết quả khớp |
 | Sửa bảng: thẻ Shop "Vàng, đồ vườn" vỡ khung, nút Quay bị nhãn đĩa che, bảng cũ vẽ đè lên bảng mới | commit có `lamMoiLo = lamMoiThuyen` trong `man-hinh/chung.js` | trình duyệt giả lập ba cỡ màn |
 | Trang bị rồng: mũ, giáp cổ, yên giáp hiện trên cả bốn dáng rồng, sáu bộ, cường hoá +10; bảy cảnh tuyệt chiêu riêng cho bảy tộc, dải chân dung, hàng sau phun hơi thở; đảo sáng tối theo giờ thật | commit có `du-lieu/trang-bi.js` | `di-tich-rong.test.cjs`: sáu bộ thắng nhau 30–54%; trình duyệt ở 360×640, 390×844, 640×360, 740×360, 1366×768; hai máy đấu nhau ra kết quả khớp |
 | Ra lệnh trong trận (nhắm địch, Gầm, Che chắn, Hồi sức, tốn long khí), thanh nộ và vòng khiên hiện trên rồng. Đua bay: giữ và thả để bay qua vòng gió, mỗi ngày một đường, cả phòng so điểm. Cả hai tự nghĩ, không lấy từ bản gốc | commit có `du-lieu/lenh-bay.js` | `di-tich-rong.test.cjs`: hai đội ngang sức để tự đánh thắng 52%, ra lệnh đều thắng 81%; 60 ngày đường bay đều qua được; trình duyệt cảm ứng ở 360×640, 390×844, 740×360, 1366×768; hai máy chung phòng |
@@ -49,6 +55,12 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 
 ## Bẫy đã gặp
 
+- Tiền của trò này là vàng và kim cương trong bản lưu (`v.vang`, `v.kim`), không dùng ví của `kho-do.js`. Món đã mua nằm ở `v.co`. Bản lưu cũ: món nào đang dùng thì `DR.doc` coi như đã mua. Tài khoản có cờ `du` thì `laDu()` cho mọi món.
+- Máu rồng vào trận có thể không đầy (trường `con`), nên màn trận lấy máu đầu từ `kq.dau`, không phải `kq.max`.
+- Quái có cờ `quai: 1` để không được cộng hưởng. Tạo địch mới thì đi qua hàm `quai()` trong `luat.js`, thiếu cờ là ải khó lên.
+- Trận trong hầm dùng hạt cố định theo tầng, để thoát ra vào lại không đổi được vận. Đổi `COVAT`, `suc` hay `heHam` thì xem lại tỷ lệ test in ra.
+- Thêm loài rồng là đội ở tháp và đấu trường đổi theo, vì hai chỗ đó bốc loài theo số thứ tự.
+- Khung Tập chơi ẩn khi có bảng mở, nên điều kiện xong bước không được chỉ xét `$("nv-bang").open`.
 - Vẽ rồng của người chơi hay của địch thì truyền `r.mac` vào `R.anh` và `R.dan`, thiếu là con đó hiện ra không mặc gì.
 - Đổi số trong `du-lieu/trang-bi.js` thì xem lại bảng tỷ lệ thắng của sáu bộ mà test in ra: mỗi bộ thắng các bộ khác 25–75%.
 - Cảnh tuyệt chiêu cần biết trước ai trúng, nên `chieuTran` đọc trước các việc `trung` đứng sau việc `chieu`. Thêm loại việc mới vào `danh` thì giữ thứ tự này.

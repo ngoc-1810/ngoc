@@ -130,7 +130,7 @@ function moRong(id, the = theCuoi) {
         )
         .join("")}</ul>
       ${r.ngoc[oNgoc] ? '<button type="button" class="phu nho" data-thao>Tháo ngọc ở ổ đang chọn</button>' : '<p class="ghi-chu">Chọn một ổ rồi bấm viên ngọc trong kho để khảm.</p>'}</div>
-      <div class="kho-ngoc">${tui.map(([k, c, n]) => `<div><button type="button" data-n="${k}" data-c="${c}" aria-label="${D.NGOC[k].ten} cấp ${c}, có ${n} viên">${ngocHinh(k, c)}<b>${n}</b></button>${c < 5 && n >= 3 ? `<button type="button" class="ghep" data-g="${k}" data-c="${c}">Ghép 3</button>` : ""}</div>`).join("") || '<p class="ghi-chu">Kho chưa có ngọc. Vào Shop lấy miễn phí.</p>'}</div></div>`;
+      <div class="kho-ngoc">${tui.map(([k, c, n]) => `<div><button type="button" data-n="${k}" data-c="${c}" aria-label="${D.NGOC[k].ten} cấp ${c}, có ${n} viên">${ngocHinh(k, c)}<b>${n}</b></button>${c < 5 && n >= 3 ? `<button type="button" class="ghep" data-g="${k}" data-c="${c}">Ghép 3</button>` : ""}</div>`).join("") || '<p class="ghi-chu">Kho chưa có ngọc. Mua ở Shop hoặc đi viễn chinh.</p>'}</div></div>`;
     h.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;
@@ -153,17 +153,18 @@ function moRong(id, the = theCuoi) {
     };
   }
   function veSach(h, r, cs, xong) {
-    h.innerHTML = `<p class="ghi-chu">Mỗi rồng học một quyển, đổi lúc nào cũng được, miễn phí.</p><div class="luoi" style="--o:200px">${Object.entries(
+    h.innerHTML = `<p class="ghi-chu">Mỗi rồng học một quyển. Sách mua một lần, cả đàn học chung và đổi lúc nào cũng được.</p>${viChu()}<div class="luoi" style="--o:200px">${Object.entries(
       D.SACH,
     )
       .map(
         ([k, s]) =>
-          `<button type="button" class="o sach" data-k="${k}" aria-pressed="${r.sach === k}">${BI(s.bt)}<span><b>${s.ten}</b><small>${s.ta}</small></span></button>`,
+          `<button type="button" class="o sach" data-k="${k}" aria-pressed="${r.sach === k}">${BI(s.bt)}<span><b>${s.ten}</b><small>${s.ta}</small>${giaMon("sach", k)}</span></button>`,
       )
       .join("")}</div>`;
     h.onclick = (e) => {
       const b = e.target.closest("[data-k]");
       if (!b) return;
+      if (!moKhoa(b, "sach", b.dataset.k, "sách " + D.SACH[b.dataset.k].ten)) return;
       r.sach = r.sach === b.dataset.k ? null : b.dataset.k;
       Nhac.phat("tang");
       xong();

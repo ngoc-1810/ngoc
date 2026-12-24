@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#3a1f2e">
 <title>Bắc Nam Truyền Kỳ</title>
 <meta property="og:title" content="Bắc Nam Truyền Kỳ">
-<meta property="og:description" content="Bắc Nam Truyền Kỳ: nhập vai đánh theo hiệp, 10 môn phái Bắc và Nam, thú cưng ra trận, đội 5 người, 18 món trang bị, 14 phụ bản, tháp, hầm mộ, tỷ thí với bạn bè. Đồ xịn phải tự kiếm. Game 3D chơi ngay trên trình duyệt.">
+<meta property="og:description" content="Bắc Nam Truyền Kỳ: nhập vai đánh theo hiệp, 11 môn phái Bắc và Nam, thú cưng ra trận, đội 5 người, 18 món trang bị, 14 phụ bản, Ngũ Hành Trận, tháp, hầm mộ, Võ Đài, tỷ thí với bạn bè. Đồ xịn phải tự kiếm. Game 3D chơi ngay trên trình duyệt.">
 <meta property="og:image" content="https://ngoct1810.dpdns.org/tro-choi/ky-hiep/bia/ky-hiep.jpg">
 <meta property="og:type" content="website">
-<meta name="description" content="Bắc Nam Truyền Kỳ: nhập vai đánh theo hiệp, 10 môn phái Bắc và Nam, thú cưng ra trận, đội 5 người, 18 món trang bị, 14 phụ bản, tháp, hầm mộ, tỷ thí với bạn bè. Đồ xịn phải tự kiếm. Game 3D chơi ngay trên trình duyệt.">
+<meta name="description" content="Bắc Nam Truyền Kỳ: nhập vai đánh theo hiệp, 11 môn phái Bắc và Nam, thú cưng ra trận, đội 5 người, 18 món trang bị, 14 phụ bản, Ngũ Hành Trận, tháp, hầm mộ, Võ Đài, tỷ thí với bạn bè. Đồ xịn phải tự kiếm. Game 3D chơi ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../cam-ung.css">
 <link rel="stylesheet" href="../sanh.css">
@@ -35,9 +35,11 @@
 
 <div id="tran" class="lop" hidden>
   <div id="k-lop"></div>
-  <div class="k-tren"><div id="k-toi"></div><b id="k-dot"></b><span class="k-goc"><button id="k-auto" type="button" aria-pressed="false">Auto</button><button id="k-tua" type="button" hidden>Bỏ qua</button><button id="k-toc" type="button" aria-label="Tốc độ">×1</button><button id="k-thoat" type="button">Thoát</button></span></div>
+  <div class="k-tren"><div id="k-toi"></div><b id="k-dot"></b><span class="k-goc"><button id="k-lenh" type="button"></button><button id="k-auto" type="button" aria-pressed="false">Auto</button><button id="k-tua" type="button" hidden>Bỏ qua</button><button id="k-toc" type="button" aria-label="Tốc độ">×1</button><button id="k-thoat" type="button">Thoát</button></span></div>
   <p id="k-chu" aria-live="polite"></p>
   <div id="k-tuyet" aria-hidden="true"></div>
+  <div id="k-don" aria-hidden="true"></div>
+  <div id="k-ket" role="dialog" aria-label="Kết quả trận đấu" hidden></div>
   <div id="k-nut" hidden><div class="k-dau"><div id="k-ai"></div><p id="k-mo"></p><b id="k-gio"></b><button id="k-lui" type="button" hidden>‹ Chọn lại</button></div><div class="k-ds"></div></div>
 </div>
 
@@ -47,7 +49,7 @@
 <div id="nv-man" class="toi">Đang tải…</div>
 
 <div id="dau" class="lop">
-  <h1>Bắc Nam<br>Truyền Kỳ<small>10 môn phái, thú cưng ra trận, đánh theo hiệp cùng cả đội. Hạ quái nhặt đồ, đi khắp Bắc Nam.</small></h1>
+  <h1>Bắc Nam<br>Truyền Kỳ<small>11 môn phái, thú cưng ra trận, đánh theo hiệp cùng cả đội. Hạ quái nhặt đồ, đi khắp Bắc Nam.</small></h1>
   <div class="nhan-vat" id="nhan-vat" role="group" aria-label="Chọn nhân vật"></div>
   <button id="choi" class="chinh" type="button" disabled>Bắt đầu</button>
   <div class="hang"><button id="mo-mang" class="phu" type="button">Chơi cùng bạn</button><a class="phu" href="../../index.html#game">Trang chủ</a></div>
@@ -90,6 +92,7 @@
 <script src="../phong.js"></script>
 <script src="../nhap-vai.js"></script>
 <script src="../thach.js"></script>
+<script src="../tap-choi.js"></script>
 <script src="du-lieu/chieu.js"></script>
 <script src="du-lieu/mon-phai.js"></script>
 <script src="du-lieu/trang-bi.js"></script>
@@ -99,6 +102,7 @@
 <script src="du-lieu/bang-hoi.js"></script>
 <script src="du-lieu/quoc-chien.js"></script>
 <script src="du-lieu/ky-ngo.js"></script>
+<script src="du-lieu/che-do.js"></script>
 <script src="luat.js"></script>
 <script src="vat-pham.js"></script>
 <script src="vung.js"></script>
@@ -119,8 +123,10 @@
 <script src="man-hinh/trang-bi.js"></script>
 <script src="man-hinh/thu-thach.js"></script>
 <script src="man-hinh/ky-ngo.js"></script>
+<script src="man-hinh/che-do.js"></script>
 <script src="man-hinh/nut-phim.js"></script>
 <script src="man-hinh/vong-lap.js"></script>
+<script src="man-hinh/tap-choi.js"></script>
 <script src="man-hinh/mo-dau.js"></script>
 <script src="mis.js"></script>
 </body>

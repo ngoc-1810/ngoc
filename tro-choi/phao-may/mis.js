@@ -17,6 +17,24 @@ MIS.menu({
       },
     },
     { k: "no", ten: "Nộ luôn đầy", moi: () => (minh.no = 100) },
+    {
+      ten: "Thêm 3 phát (Thử tài)",
+      lam: () => {
+        if (s.che !== "thu" || s.win !== null) return "Chỉ dùng lúc đang chơi Thử tài.";
+        s.dan += 3;
+      },
+    },
+    {
+      ten: "Mở mọi chặng, mọi bài",
+      lam: () => {
+        for (const [k, n] of [
+          ["sao", D.CHANG.length],
+          ["tai", D.THU_TAI.length],
+        ])
+          for (let i = 0; i < n; i++) hs[k][i] ||= 1;
+        luu();
+      },
+    },
     { ten: "Thêm 15 giây", lam: () => void (dongHo += 15) },
     {
       ten: "Thắng nhanh",

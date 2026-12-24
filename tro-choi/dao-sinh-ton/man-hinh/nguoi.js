@@ -90,6 +90,11 @@ function nguoiSong(c, dt) {
     y = (bam("KeyS", "ArrowDown") ? 1 : 0) - (bam("KeyW", "ArrowUp") ? 1 : 0),
     chay = bam("ShiftLeft", "ShiftRight"),
     nhe = false;
+  if (y > 0 || (canDi && (canDi.x || canDi.y))) tg.tuChay = false;
+  if (tg.tuChay && !y) {
+    y = -1;
+    chay = true;
+  }
   if (canDi && !x && !y) {
     x = canDi.x;
     y = canDi.y;
@@ -165,6 +170,8 @@ function nguoiSong(c, dt) {
     boi: c.boi,
     lan: c.lan,
     bay: c.bay && (o.v > 0 || o.len > 0),
+    doi: daoNay().doi,
+    mua: tg.mua > 0,
     nhanh: (MIS.bat("lonNhanh") ? 20 : 1) * (trongDiCu(c) ? 1.5 : 1),
   });
   if (MIS.bat("no")) c.doi = c.khat = 100;
@@ -176,6 +183,7 @@ function nguoiSong(c, dt) {
   c.tuoi += dt;
   c.keDanhT = Math.max(0, (c.keDanhT || 0) - dt);
   if (viec.includes("doan")) lenDoan(c);
+  if (viec.includes("lao")) thanhLao(c);
   if (viec.includes("chet") && !MIS.bat("batTu")) return chetDi(c, c.keDanhT > 0 ? c.keDanh : null);
   // con vật nhìn theo hướng máy quay khi đứng yên
   c.nhin = tg.dichT > 0 && tg.dich && !tg.dich.chet && xa2(tg.dich, c) < 25 ? tg.dich : null;
@@ -188,6 +196,7 @@ function nguoiSong(c, dt) {
         };
   buocCon(c, dt, o);
   if (c.chet) return;
+  buocDoiSong(c, dt);
   if (c.muonLan && (c.tho <= 0 || !c.boi)) {
     c.muonLan = false;
     if (c.boi) bao("Hết hơi, phải ngoi lên thở");
@@ -292,6 +301,7 @@ function batAn() {
     toe(g.o.x, g.o.z, 9);
     c.don = { k: { kieu: "don", dt: "can", x: 0, chinh: 1 }, t: 0, T: 0.6, trung: new Set(), lan: 0 };
     Luat.anMon(c, "ca", 2.6);
+    if (c.doi > 96) banNang("no");
     Tieng3.phat("toe", c);
     monGan = null;
     return bao("Bắt được cá");
@@ -358,11 +368,26 @@ function danhHoi() {
   const r = 130 * Luat.he(c, "mui"),
     L = c.L;
   muiDs = [];
-  const them = (loai, chu, o, xa = Math.hypot(o.x - c.x, o.z - c.z)) => muiDs.push({ loai, chu, o, xa });
+  // Cả đàn đứng gần nhau thì gộp vào một nhãn. Trả về 1 nếu là nhãn mới.
+  const them = (loai, chu, o, xa = Math.hypot(o.x - c.x, o.z - c.z)) => {
+    const cu = o.L && !o.chet && muiDs.find((m) => m.loai === loai && m.o.loai === o.loai && !m.o.chet && xa2(m.o, o) < 40);
+    if (cu) {
+      cu.so++;
+      cu.chu = `${chu} ×${cu.so}`;
+      return 0;
+    }
+    muiDs.push({ loai, chu, o, xa, so: 1 });
+    return 1;
+  };
+  if (tg.chua && !tg.chua.chet && tg.con.includes(tg.chua)) them("du", "Thú chúa " + tenCon(tg.chua), tg.chua);
+  if (c.lon < 0.6 && !DH.trongTru(c.x, c.z)) {
+    const [x, z] = [...DH.TRU].sort((a, b) => Math.hypot(a[0] - c.x, a[1] - c.z) - Math.hypot(b[0] - c.x, b[1] - c.z))[0];
+    them("tru", "Chỗ trú", { x, z });
+  }
   if (tg.diCu && !trongDiCu(c)) them("la", "Vùng di cư", tg.diCu);
   const n = timNuoc(c.x, c.z, 320);
   if (n) them("nuoc", "Nước ngọt", n);
-  const ds = tg.con.filter((b) => b !== c && b.cs && !b.lan && xa2(b, c) < r).sort((a, b) => xa2(a, c) - xa2(b, c));
+  const ds = tg.con.filter((b) => b !== c && b.cs && !b.lan && !b.chua && xa2(b, c) < r).sort((a, b) => xa2(a, c) - xa2(b, c));
   let moi = 0,
     du = 0,
     ban = 0;
@@ -371,11 +396,11 @@ function danhHoi() {
       if (b.thit > 0.05 && !b.chim && Luat.anDuoc(c.loai, b.L.nhom) && b.loai !== c.loai) them("moi", "Xác " + b.L.ten, b);
     } else if (b.theo === c || b.may?.riengTu) continue;
     else if (b.loai === c.loai) {
-      if (ban++ < 2) them("ban", b.L.ten, b);
+      if (ban < 2 || muiDs.some((m) => m.loai === "ban")) ban += them("ban", b.L.ten, b);
     } else if (b.L.an !== "co" && manh(b) > manh(c) * 0.9) {
-      if (du++ < 3) them("du", b.L.ten, b);
+      if (du < 3) du += them("du", b.L.ten, b);
     } else if (L.an !== "co" && Luat.anDuoc(c.loai, b.L.nhom) && manh(b) < manh(c) * 1.2) {
-      if (moi++ < 4) them("moi", b.L.ten, b);
+      if (moi < 4) moi += them("moi", b.L.ten, b);
     }
   }
   if (Luat.anDuoc(c.loai, "ca")) {
@@ -423,10 +448,21 @@ const THUONG_DOAN = [0, 100, 180, 300]; // hổ phách mỗi lần lên giai đo
 function lenDoan(c) {
   const g = Luat.giaiDoan(c.lon);
   c.cho = (c.cho || 0) + 1; // số lần còn được chọn đột biến
-  KhoDo.cong(THUONG_DOAN[g]);
+  KhoDo.cong(thuong(THUONG_DOAN[g]));
   Tieng3.keu(c, 1);
   c.gamT = 1.4;
   bao(`Lên ${Luat.GIAI_DOAN[g].ten}!${c.L.ky[g] ? ` Mở kỹ năng ${c.L.ky[g].ten}` : " Mạnh thêm 10%, được làm tổ"}`, 5);
+  if (g > 2) ghiKyLuc(c);
+  ghiLuu();
+  hienDotBien();
+}
+function thanhLao(c) {
+  c.cho = (c.cho || 0) + 1;
+  KhoDo.cong(thuong(400));
+  Tieng3.keu(c, 1);
+  c.gamT = 1.4;
+  bao("Thành Lão làng! To khoẻ nhất đời, được chọn thêm một đột biến.", 6);
+  ghiKyLuc(c);
   ghiLuu();
   hienDotBien();
 }
@@ -440,6 +476,7 @@ function lamTo() {
   c.to = true;
   thaConCai(2);
   bao("Hai con non đã nở và sẽ đi theo bạn", 5);
+  banNang("to");
   ghiLuu();
   capNhatNut();
 }
@@ -458,17 +495,24 @@ function toiChet(ai) {
   tg.che = "chet";
   tg.chetT = 0;
   tg.keGiet = ai;
+  const c = tg.toi;
+  // con nối dõi được lưu ngay lúc này, lỡ đóng trang trước khi bấm nút cũng không mất
+  tg.noiDoi =
+    c.to || Luat.giaiDoan(c.lon) >= 3 ? Object.assign(Luat.doiSau(c, Math.random), { doi_: c.doi_ + 1, x: c.x, z: c.z, dao: c.dao }) : null;
+  if (tg.noiDoi) luuCon(tg.noiDoi);
+  else xoaLuu();
   document.exitPointerLock?.();
   canDi?.tha();
 }
 function hienChet() {
   const c = tg.toi,
     g = Luat.giaiDoan(c.lon),
-    con = c.to || g >= 3,
-    tien = Math.round(20 + c.tuoi / 12 + c.ha * 4 + g * 25);
+    con = tg.noiDoi,
+    tien = thuong(20 + c.tuoi / 12 + c.ha * 4 + g * 25 + c.gia * 60);
+  const vuot = ghiKyLuc(c);
   KhoDo.cong(tien);
   const ly = tg.keGiet
-    ? `Bị ${tg.keGiet.L.ten} hạ gục`
+    ? `Bị ${tenCon(tg.keGiet)} hạ gục`
     : tg.luc - tg.vuaNga < 5
       ? "Ngã chết"
       : c.boi && c.suc <= 0
@@ -483,9 +527,10 @@ function hienChet() {
   $("chet-ly").textContent = ly;
   $("chet-so").innerHTML = [
     ["Đời thứ", c.doi_],
-    ["Sống được", phutGiay(c.tuoi)],
-    ["Lớn tới", Luat.GIAI_DOAN[g].ten],
-    ["Đã hạ", c.ha + " con"],
+    ["Sống được", phutGiay(c.tuoi) + (vuot.includes("lau") ? ", kỷ lục mới" : "")],
+    ["Lớn tới", c.gia >= 1 ? "Lão làng" : Luat.GIAI_DOAN[g].ten],
+    ["Đã hạ", c.ha + " con" + (c.ha && vuot.includes("ha") ? ", kỷ lục mới" : "")],
+    ["Bản năng đã xong", c.bx || 0],
     ["Nhận được", KhoDo.chu(tien)],
   ]
     .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`)
@@ -493,16 +538,11 @@ function hienChet() {
   $("chet-tiep").textContent = con ? "Sống tiếp bằng con của mình" : "Nở lại từ trứng";
   $("chet-tiep").onclick = () => {
     $("chet").hidden = true;
-    vaoDoi(
-      con
-        ? Object.assign(Luat.doiSau(c, Math.random), { doi_: c.doi_ + 1, x: c.x, z: c.z })
-        : Object.assign(Luat.taoCon(c.loai, 0), { doi_: 1 }),
-    );
+    vaoDoi(con || Object.assign(Luat.taoCon(c.loai, 0), { doi_: 1, dao: c.dao }));
   };
   $("chet-mo").textContent = con
     ? "Con của bạn lớn sẵn 15% và giữ một đột biến của bạn."
     : "Lên Đầu đàn rồi làm tổ thì đời sau được sống tiếp bằng con của mình.";
-  xoaLuu();
   $("chet").hidden = false;
   $("hud").hidden = true;
   $("touch").hidden = true;
@@ -523,6 +563,11 @@ function vaoDoi(con) {
       q = [ban.x + Math.cos(a) * rd(8, 30), ban.z + Math.sin(a) * rd(8, 30)];
     if (caoDat(...q) > 0.3) cho = q;
   }
+  if (!cho && con.lon < 0.01 && L.nhom !== "bo") {
+    // mới nở thì ở trong một chỗ trú vắng thú dữ
+    const vang = DH.TRU.filter(([x, z]) => !tg.con.some((b) => !b.chet && b.L.an !== "co" && Math.hypot(b.x - x, b.z - z) < 35));
+    if (vang.length) cho = lay1(vang).map((v) => v + rd(-1, 1));
+  }
   if (!cho || caoDat(...cho) < 0.2) {
     // chỗ nở: gần nước ngọt, đúng vùng của loài, không có thú dữ kề bên
     for (let i = 0; i < 60; i++) {
@@ -534,12 +579,17 @@ function vaoDoi(con) {
   }
   cho ||= [120, 60];
   const c = themCon(con.loai, con.lon, cho[0], cho[1]);
-  for (const k of ["dot", "mau", "suc", "doi", "khat", "mon", "tuoi", "ha", "doi_", "cho", "to", "gay"])
+  for (const k of ["dot", "mau", "suc", "doi", "khat", "mon", "tuoi", "ha", "doi_", "cho", "to", "gay", "gia", "dao", "bx", "bn"])
     if (con[k] !== undefined) c[k] = con[k];
   Object.assign(c, { tuoi: c.tuoi || 0, ha: c.ha || 0, doi_: c.doi_ || 1, kim: Mang.co ? 1 : KhoDo.kim("loai", c.loai), may: null });
+  c.da = daCua(c.loai);
+  c.dao ||= daoChon();
   c.cs = Luat.chiSo(c);
   c.mau = Math.min(c.mau, c.cs.mau);
-  Object.assign(tg, { toi: c, che: "choi", dich: null, dichT: 0, dung: false });
+  Object.assign(tg, { toi: c, che: "choi", dich: null, dichT: 0, dung: false, tuChay: false });
+  boChua();
+  keuT = 0;
+  Object.assign(doiSong, { san: null, demCu: laDem() });
   if (Number.isFinite(con.gio)) tg.gio = con.gio;
   hoiT = 0;
   nhacT = {};
@@ -556,7 +606,7 @@ function vaoDoi(con) {
   ghiLuu();
   bao(
     c.lon < 0.01
-      ? `Bạn vừa nở. Ăn, uống và tránh xa thú dữ để lớn lên.`
+      ? `Bạn vừa nở. Làm theo dòng Bản năng ở góc trái để biết nên làm gì trước.`
       : `Đời thứ ${c.doi_}, ${L.ten} ${Luat.GIAI_DOAN[Luat.giaiDoan(c.lon)].ten.toLowerCase()}`,
     5,
   );

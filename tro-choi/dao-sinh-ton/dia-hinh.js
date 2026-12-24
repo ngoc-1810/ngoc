@@ -76,6 +76,17 @@
       [255, 215, 95],
       [0, -330, 85],
     ];
+  // Chỗ trú: bụi gai rậm gần nước ngọt, đất bằng. Con chưa trưởng thành nằm trong thì thú dữ không thấy.
+  const TRU = [
+      [-8, -48],
+      [120, 64],
+      [-216, -16],
+      [112, -248],
+      [-168, 320],
+      [160, 232],
+    ],
+    TRU_R = 9;
+  const trongTru = (x, z) => TRU.some(([a, b]) => Math.hypot(x - a, z - b) < TRU_R);
   const cachDoan = (x, z, a, b) => {
     const dx = b[0] - a[0],
       dz = b[1] - a[1],
@@ -145,5 +156,5 @@
     return dong(x, z) > 0.5 ? "dong" : "rung";
   }
   const TEN_VUNG = { bien: "Biển", bai: "Bãi biển", dam: "Đầm lầy", song: "Bờ sông", nui: "Núi đá", dong: "Đồng cỏ", rung: "Rừng già" };
-  return { CO, cao, nuoc, vung, bo, dam, dong, cachSong, nhieu, nhieuLop, muot, kep, tron, HO, DONG, TEN_VUNG };
+  return { CO, cao, nuoc, vung, bo, dam, dong, cachSong, nhieu, nhieuLop, muot, kep, tron, HO, DONG, TRU, TRU_R, trongTru, TEN_VUNG };
 });

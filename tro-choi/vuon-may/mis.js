@@ -50,6 +50,47 @@
         ],
       },
       {
+        ten: "Mở hết món phải mua",
+        lam: () => {
+          VM.moHet(v);
+          doi();
+          veKhay();
+        },
+      },
+      {
+        ten: "Thêm 20 bọ mỗi loài",
+        lam: () => {
+          D.BO.forEach((_, i) => {
+            v.bo[i] += 20;
+            v.boT[i] += 20;
+          });
+          doi();
+        },
+      },
+      {
+        ten: "Gian hàng bán hết ngay",
+        lam: () => {
+          for (const s of v.sap) if (s) s.xong = gio();
+          doi();
+        },
+      },
+      {
+        ten: "Điểm Hội vườn",
+        so: () => v.hoi.d,
+        dat: (n) => {
+          v.hoi.d = n;
+          doi();
+        },
+      },
+      {
+        ten: "Hàng xóm và Bắt bọ đêm: tính lại lượt",
+        lam: () => {
+          v.hx.ky = 0;
+          v.dem = 0;
+          doi();
+        },
+      },
+      {
         ten: "Lên một cấp",
         lam: () => {
           v.diem = 40 * VM.capCua(v.diem) ** 2;

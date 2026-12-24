@@ -65,7 +65,7 @@ body {
   height: 16px;
   background: linear-gradient(90deg, #bfeaff, #fff);
   clip-path: polygon(0 30%, 72% 30%, 72% 0, 100% 50%, 72% 100%, 72% 70%, 0 70%);
-  scale: calc(clamp(-1, var(--g) * 100, 1) * (0.35 + max(var(--g), -1 * var(--g)) * 0.13)) 1;
+  scale: calc(clamp(-1, var(--g) * 100, 1) * (0.35 + min(5, max(var(--g), -1 * var(--g))) * 0.13)) 1;
 }
 #dong-ho {
   display: grid;
@@ -176,6 +176,39 @@ body {
 #bang-ron.pow {
   color: var(--nhan);
   font-size: clamp(2rem, 8vmin, 3.8rem);
+}
+
+#hang-luot .trum canvas {
+  box-shadow: 0 0 0 2px #ff4b2f;
+}
+/* tổng sát thương của cả loạt đang bắn */
+#tong {
+  left: 50%;
+  top: 34%;
+  translate: -50% 0;
+  color: #ffe066;
+  font: 700 clamp(1.1rem, 4.4vmin, 1.9rem)/1.2 var(--tieu);
+  text-shadow:
+    0 2px 0 #5a2a10,
+    0 0 10px rgb(20 10 40 / 0.8);
+  white-space: nowrap;
+}
+/* Thử tài: vòng tròn cạnh gió là số phát còn lại, súng cho sẵn nên không có nút đổi */
+.thu-tai #dong-ho {
+  background: #b6f07a;
+  color: #123d10;
+}
+.thu-tai #dong-ho::after {
+  content: "phát";
+  margin-top: -8px;
+  font:
+    700 0.56rem/1 "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+}
+.thu-tai #doi-sung,
+.thu-tai #hang-luot {
+  display: none;
 }
 
 /* bảng điều khiển */
@@ -594,6 +627,10 @@ body {
 #dau .tim {
   background: linear-gradient(180deg, #d9a6ff, #9a5bf0);
   color: #2a0a55;
+}
+#dau .luc {
+  background: linear-gradient(180deg, #b6f07a, #4fb84a);
+  color: #123d10;
 }
 #dau .xanh {
   background: linear-gradient(180deg, #6fe0ff, #2f8ff0);

@@ -11,6 +11,7 @@ const VIEC = {
   hoi: danhHoi,
   nghi: batNghi,
   nap: batNap,
+  keu: keuGoi,
   bay: () => (tg.toi.L.bay ? batBay() : batNhay()),
 };
 for (const [id, f] of Object.entries(VIEC)) {
@@ -35,7 +36,7 @@ for (const [id, f] of Object.entries(VIEC)) {
   }); // máy tính vẫn bấm được bằng chuột
   addEventListener("mouseup", len);
 }
-const PHIM = { KeyE: "an", KeyQ: "hoi", KeyZ: "nghi", KeyC: "nap", Digit1: "k1", Digit2: "k2", Digit3: "k3", KeyF: "bay" };
+const PHIM = { KeyE: "an", KeyQ: "hoi", KeyZ: "nghi", KeyC: "nap", KeyV: "keu", Digit1: "k1", Digit2: "k2", Digit3: "k3", KeyF: "bay" };
 addEventListener("keydown", (e) => {
   if (e.target.closest?.("input, select, textarea") || e.ctrlKey || e.metaKey) return;
   if (tg.che !== "choi" || document.querySelector("dialog[open]")) return;
@@ -48,6 +49,8 @@ addEventListener("keydown", (e) => {
   else if (e.code === "Space" && !tg.toi.L.bay) batNhay();
   else if (e.code === "KeyM") moBanDo();
   else if (e.code === "Tab" || e.code === "KeyL") moLoTrinh();
+  else if (e.code === "KeyN") batNhinDem();
+  else if (e.code === "KeyR") tg.tuChay = !tg.tuChay;
   else if (e.code === "KeyP") moCaiDat();
 });
 addEventListener("keyup", (e) => phim.delete(e.code));
@@ -85,6 +88,7 @@ addEventListener(
 $("n-lt").onclick = moLoTrinh;
 $("the-toi").onclick = moLoTrinh;
 $("nho").onclick = moBanDo;
+$("n-dem").onclick = batNhinDem;
 $("n-cd").onclick = $("d-cd").onclick = moCaiDat;
 $("chet-dau").onclick = veDau;
 document.addEventListener("visibilitychange", () => {

@@ -11,6 +11,8 @@
     chimgio: { ten: "Chim Gió", kn: "mu", mo: "Tới lượt nhanh hơn 12%.", nhanh: 0.88 },
     giotnuoc: { ten: "Giọt Nước", kn: "bang", mo: "Máu tối đa +15%.", mau: 1.15 },
     matroi: { ten: "Ma Trơi", kn: "troi", mo: "Nộ đầy nhanh gấp rưỡi.", no: 1.5 },
+    namcon: { ten: "Nấm Con", kn: "yeu", mo: "Máu +8%, cháy và độc chỉ còn 40%.", mau: 1.08, dot: 0.4 },
+    saonhi: { ten: "Sao Nhí", kn: "duoi", mo: "Nộ nhanh hơn 20%, tới lượt nhanh hơn 6%.", no: 1.2, nhanh: 0.94 },
   };
   const NHAN_VAT = [
     "mini_male_a",
