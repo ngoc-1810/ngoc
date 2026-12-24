@@ -19,6 +19,6 @@ test("trò nào trên trang chủ cũng nạp mis.js và có gọi MIS.menu", ()
     const goi = tep.filter((f) => /MIS\.menu\(/.test(fs.readFileSync(f, "utf8")));
     assert.equal(goi.length, 1, t);
     if (goi[0].endsWith("/mis.js")) assert.match(html, /<script src="mis\.js"><\/script>/, t);
-    assert.match(fs.readFileSync(goi[0], "utf8"), /mang: \(\)/.test(fs.readFileSync(goi[0], "utf8")) ? /mang: \(\)/ : /di-tich-rong|vuon-may|dao-sinh-ton/, t); // ba trò không đấu trực tiếp với ai
+    assert.match(fs.readFileSync(goi[0], "utf8"), /mang: \(\)/.test(fs.readFileSync(goi[0], "utf8")) ? /mang: \(\)/ : /di-tich-rong|vuon-may/, t); // hai trò nuôi trồng không đấu trực tiếp với ai
   }
 });

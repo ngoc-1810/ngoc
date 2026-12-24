@@ -32,7 +32,7 @@ window.CaiDat = (el, { muc, doi, dangChoi, them = [] }) => {
   function ap() { document.documentElement.style.setProperty("--k", v.nut / 100); document.body.classList.toggle("khong-trai", !v.banTrai); window.Tieng?.amLuong(v.am / 100, v.amNen / 100); }
 
   nhom("Đồ hoạ");
-  MucHinh.hang(hop, { dangChoi });
+  MucHinh.hang(hop, { dangChoi, muc3D: ["rang", "bong", "quang", "co", "xa", "lam", "mau", "vien", "tu"] }); // độ nét, độ sáng, tia nắng đã có hàng riêng ở dưới
   keo("net", "Độ nét", 50, 100, "Giảm xuống thì mượt hơn");
   keo("sang", "Độ sáng", 60, 200, "Tăng lên nếu ban đêm khó nhìn");
   bat("bong", "Bóng đổ", "Mức Thấp không có");

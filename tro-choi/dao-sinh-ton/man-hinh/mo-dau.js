@@ -7,7 +7,7 @@
     await new Promise((ok) => setTimeout(ok, 30));
     st = DD.troi(kho, scene);
     hk = DD.hauKy(kho, st);
-    fx = DD.khoi(kho, scene, 260);
+    fx = DD.khoi(kho, scene, 406, () => 145 * MucHinh.hat); // 406: đủ chỗ cho mức nhiều hạt nhất
     fx.nen = (x, z) => Math.max(0, caoDat(x, z));
     hat = DD.hatBay(kho, scene);
     dungDao();
@@ -31,6 +31,7 @@
     return;
   }
   $("tai").hidden = true;
+  Phong.sanSang();
   requestAnimationFrame((t) => {
     truoc = t;
     khung(t + 16);

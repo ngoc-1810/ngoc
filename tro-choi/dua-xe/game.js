@@ -435,7 +435,6 @@ function veGaraLai() {
   giaoThong=null;
   trangThai = "gara"; boQuaXoay=false; capNhatHuong();
   updateDongHo(null,{},false);
-  if(net<1){net=1;giat=0;coMan()}
   document.body.className = "gara";
   for (const k in phim) phim[k] = 0;
   xepHang(toi, 0);
@@ -875,7 +874,7 @@ document.addEventListener("fullscreenchange",capNhatHuong);
 
 const dangMoHop = () => $("the-gioi").open ||
   (nhacXoay.open || $("huong-dan").open || $("dung").open) && !globalThis.phongDua?.dangChoi();
-let truoc = 0, giat = 0, net = 1;
+let truoc = 0, net = 1; // net: hệ số độ nét, máy đuối thì MucHinh hạ dần
 function khung(t) {
   requestAnimationFrame(khung);
   const that = (t - truoc) / 1000, dt = Math.min(.1, that);
@@ -928,17 +927,18 @@ function khung(t) {
   capNang();
   soiGuong(toi,t);
   // Máy yếu thì giảm độ nét cho đỡ giật. Làm trước khi vẽ: đổi cỡ sẽ xoá khung hình, vẽ sau mới không nháy đen.
-  giat = that > Math.max(.03, 1.3 * MucHinh.chuKy) && that < .5 ? giat + 1 : Math.max(0, giat - .5);
-  if ((doHoa==="auto"||doHoa==="dep") && giat > 50 && net > .5) { net *= .8; giat = 0; coMan(); }
-  if (coHau()) { hau.bat({ ao: !cham.matches && net > .75, tia: false }); hau.ve(canh, may); }
+  if (net !== MucHinh.giam) { net = MucHinh.giam; coMan(); }
+  if (coHau()) { hau.bat({ ao: MucHinh.tuy.ao !== 0 && !cham.matches && net > .75, tia: false }); hau.ve(canh, may); }
   else { ve.toneMappingExposure = PHOI; ve.render(canh, may); }
 }
 // Hậu kỳ dùng chung với Loạn chiến (../do-hoa.js): quầng sáng đèn, bóng khe, đường ướt soi bóng. Máy đuối thì tự bỏ.
 const PHOI = 1.12, stHau = { phoi: PHOI, sang: 1, dem: false, nang: null, guong: null };
 let hau = null, mua = null;
 const coHau = () => hau && net > .6 && (doHoa === "dep" || doHoa === "auto" && !cham.matches);
+const rangCua = () => MucHinh.tuy.rang ?? (cham.matches ? 2 : 4);
+let khoHau = null;
 function taoHau() {
-  const kho = { T: THREE, renderer: ve, muc: { ten: cham.matches ? "vua" : "cao", hau: true, msaa: cham.matches ? 2 : 4, ao: true, tia: true } }, G = DoHoa.G;
+  const G = DoHoa.G, kho = khoHau = { T: THREE, renderer: ve, muc: { ten: cham.matches ? "vua" : "cao", hau: true, msaa: rangCua(), ao: true, tia: true }, khiDoi: new Set() };
   stHau.nang = new THREE.Vector3(); G.uTroi.value = new THREE.Color(); G.uHuong.value = new THREE.Vector2(2.2, 1.1);
   hau = DoHoa.hauKy(kho, stHau); mua = DoHoa.hatBay(kho, canh); datTroi();
 }
@@ -962,7 +962,7 @@ function apMuc() {
   ve.toneMapping = dep ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; ve.toneMappingExposure = PHOI;
   canh.fog.density = {dep:.0011,auto:cham.matches?.0019:.0015}[doHoa]||.0026; // ngoài đời trời trong nhìn xa cả cây số
   may.far = dep ? 2400 : 1000; may.updateProjectionMatrix();
-  nang.shadow.mapSize.setScalar(cham.matches?(sieu?2048:doHoa==="dep"?1024:768):(sieu?Math.min(8192,ve.capabilities.maxTextureSize):doHoa==="dep"?4096:1536));
+  nang.shadow.mapSize.setScalar(MucHinh.tuy.bong||(cham.matches?(sieu?2048:doHoa==="dep"?1024:768):(doHoa==="dep"?4096:1536)));
   nang.shadow.map?.dispose(); nang.shadow.map = null;
   // Mây: một tấm trên đầu, vẽ sau trời trước mọi thứ khác, xoay chậm.
   if (dep && !may2) {
@@ -982,9 +982,11 @@ function apMuc() {
     may2.renderOrder = -99; may2.frustumCulled = false; troi.add(may2);
   }
   if (may2) may2.visible = dep;
-  if (dep && !hau) taoHau(); else datTroi();
+  if (dep && !hau) return taoHau();
+  if (hau && khoHau.muc.msaa !== rangCua()) { khoHau.muc.msaa = rangCua(); for (const f of khoHau.khiDoi) f(); }
+  datTroi();
 }
-MucHinh.khiDoi = () => { if (!muiTen) return location.reload(); docMuc(); doiHinhThap(doHoa === "thap"); net = 1; giat = 0; apMuc(); coMan(); };
+MucHinh.khiDoi = () => { if (!muiTen) return location.reload(); docMuc(); doiHinhThap(doHoa === "thap"); net = 1; apMuc(); coMan(); };
 function ketThuc() {
   toi.xong = gio;
   veHud(0);
@@ -1003,7 +1005,7 @@ function ketThuc() {
 }
 function coMan() {
   xem.daVe=null;
-  const ratio=doHoa==="thap"?MucHinh.net():doHoa==="dep"?(sieu?MucHinh.net():Math.min(devicePixelRatio,2.5))*net:Math.min(devicePixelRatio,1.7)*net;
+  const ratio=doHoa==="thap"?MucHinh.net():doHoa==="dep"?sieu?MucHinh.net():Math.min(devicePixelRatio,2.5)*net*(MucHinh.tuy.net??100)/100:Math.min(devicePixelRatio,1.7)*net*(MucHinh.tuy.net??100)/100;
   ve.setPixelRatio(ratio);
   ve.setSize(innerWidth, innerHeight, false); hau?.co();
   may.aspect = innerWidth / innerHeight;
@@ -1014,7 +1016,7 @@ function capNang(){
   const y=yXe(toi), u=Math.cos(toi.huong), v=Math.sin(toi.huong), ham=y<-.55;
   if(!denHam){denHam=new THREE.PointLight(0xffe4ba,0,15,2);canh.add(denHam);}
   denHam.intensity=ham?12:0;denHam.position.set(toi.x+u*2.8,y+1.3,toi.z+v*2.8);
-  const bat=!ham && doHoa!=="thap" && chonLua.troi!=="dem" && net>.65;
+  const bat=!ham && doHoa!=="thap" && MucHinh.tuy.bong!==0 && chonLua.troi!=="dem" && net>.65;
   if(nang.castShadow!==bat){
     nang.castShadow=bat;
     bongNang.visible=bat;

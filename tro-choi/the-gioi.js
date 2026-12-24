@@ -197,7 +197,7 @@
 
   // ---------- Cả thế giới ----------
   function tao(canvas, { nhe = false, nhanVao = document.body, khoa = null } = {}) {
-    const ren = new T.WebGLRenderer({ canvas, antialias: !MucHinh.cao, powerPreference: "high-performance" }), min = ren.getContext().getContextAttributes().antialias; let cao, sieu;
+    const ren = new T.WebGLRenderer({ canvas, antialias: !MucHinh.cao && MucHinh.tuy.rang !== 0, powerPreference: "high-performance" }), min = ren.getContext().getContextAttributes().antialias; let cao, sieu;
     ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.3, 330), troi = new T.HemisphereLight(0xffffff, 0x9a8f7a, 2.1), nang = new T.DirectionalLight(0xffffff, 2.3);
     Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
@@ -213,18 +213,19 @@
     tg.chieu = (canh, cam) => (quaHk ? hk.ve(canh, cam) : ren.render(canh, cam));
     function apMuc() {
       nhe = MucHinh.muc === "thap"; cao = MucHinh.cao; sieu = MucHinh.muc === "sieu"; ren.setPixelRatio(MucHinh.net());
-      nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(Math.min(sieu ? 8192 : cao ? 4096 : 2048, ren.capabilities.maxTextureSize)); nang.shadow.map?.dispose(); nang.shadow.map = null;
+      nang.castShadow = !nhe && MucHinh.tuy.bong !== 0; nang.shadow.mapSize.setScalar(Math.min(MucHinh.tuy.bong || (cao ? 4096 : 2048), ren.capabilities.maxTextureSize)); nang.shadow.map?.dispose(); nang.shadow.map = null;
       Object.assign(khoHk.muc, DoHoa.chonMuc(), { hau: cao }); quaHk = cao || !min; // khung vẽ mở ở mức Cao không tự khử răng cưa nên mức thấp hơn vẫn phải đi qua hậu kỳ
       if (hk) for (const f of khoHk.khiDoi) f(); else if (quaHk) { hk = DoHoa.hauKy(khoHk, st); hk.bat({ tia: false }); }
       if (!quaHk) ren.toneMapping = T.NoToneMapping;
     }
     apMuc();
-    function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); hk?.co(); cam.aspect = w / h; cam.fov = khoa ? khoa.fov : w < h ? 58 : 45; cam.updateProjectionMatrix(); }
+    function co() { const w = innerWidth, h = innerHeight; ren.setPixelRatio(MucHinh.net()); ren.setSize(w, h, false); hk?.co(); cam.aspect = w / h; cam.fov = khoa ? khoa.fov : w < h ? 58 : 45; cam.updateProjectionMatrix(); }
     addEventListener("resize", co); co();
     tg.co = co;
     // Đổi đồ hoạ giữa ván: dựng lại cảnh của vùng, còn người, quái, nhiệm vụ, trận đang đánh thì giữ nguyên. tg.khiDoi: sàn đấu (san-dau.js) dựng lại phần của nó.
     tg.khiDoi = new Set();
-    MucHinh.khiDoi = async () => { apMuc(); co(); CanhThat.doi(); VL.clear(); NGOI.clear(); for (const e of vat) if (e.lot) e.lot.visible = nhe; for (const f of tg.khiDoi) f(nhe); if (v) await tg.vao(v, true); };
+    let mucCanh = MucHinh.muc;
+    MucHinh.khiDoi = async () => { apMuc(); co(); if (mucCanh === MucHinh.muc) return; mucCanh = MucHinh.muc; /* chỉ chỉnh lẻ từng mục thì cảnh vẫn dùng được */ CanhThat.doi(); VL.clear(); NGOI.clear(); for (const e of vat) if (e.lot) e.lot.visible = nhe; for (const f of tg.khiDoi) f(nhe); if (v) await tg.vao(v, true); };
 
     let lanDung = 0, nheVung = nhe; // nheVung: mức lúc mới vào vùng. Đồ vật chặn lối phải giữ nguyên chỗ, không thì người chơi kẹt trong đó
     tg.vao = async (vung, giu = false) => { // giu: vẫn vùng này, chỉ dựng lại cảnh

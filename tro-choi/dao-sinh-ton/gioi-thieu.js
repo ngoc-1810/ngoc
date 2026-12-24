@@ -3,7 +3,7 @@ themGame({
   ten: "Hòn Đảo Sinh Tồn",
   moi: "2026-12-24",
   nhomGame: "chien-thuat",
-  nhan: "Làm khủng long, thú rừng · 3D xoay tự do",
+  nhan: "Làm khủng long, thú rừng · chơi cùng bạn",
   anh: "dao-sinh-ton.jpg",
   moTa: "Sống đời một con thú trên hòn đảo hoang 3D, máy quay xoay tự do quanh mình. 22 loài: bạo chúa, raptor, thằn lằn bay, ba sừng, cổ dài, cá sấu, hổ, báo, voi, sói, rắn hổ mang, trăn… mỗi loài có cách đi đứng, tiếng kêu và ba kỹ năng riêng. Biết đói, biết khát: con ăn cỏ tìm lá, quả, con ăn thịt phải đi săn. Nở từ trứng rồi lớn qua bốn giai đoạn, mỗi giai đoạn mở kỹ năng và chọn một đột biến. Trên đảo có ngày đêm, mưa, sông hồ, đầm lầy, núi, và hơn 60 con thú khác tự đi kiếm ăn, uống nước, săn nhau.",
   cachLam: [
@@ -14,6 +14,7 @@ themGame({
     "Mỗi loài thích ba món. Ăn đủ cả ba thì lớn nhanh gấp đôi, từ con non tới đầu đàn mất khoảng 7 phút.",
     "Săn mồi: bấm Rình để lại gần không bị nghe thấy, rồi vồ. Con to hơn mình thì tránh xa, hoặc gọi bầy.",
     "Lạc đường thì mở bản đồ. Biển là nước mặn, không uống được.",
+    "Chơi cùng bạn: tạo phòng rồi gửi link, tối đa 8 người một đảo. Cùng loài thì thành bầy, khác loài thì săn được nhau.",
     "Lên Đầu đàn rồi làm tổ. Chết thì sống tiếp bằng con của mình: lớn sẵn 15% và giữ một đột biến.",
   ],
   link: { "Trình duyệt": "tro-choi/dao-sinh-ton/" },

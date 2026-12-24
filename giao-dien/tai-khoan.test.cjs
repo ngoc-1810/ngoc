@@ -120,3 +120,24 @@ test("đăng nhập nhiều máy không máy nào bị đẩy ra; trình duyệt
   assert.equal(await tao(kho(), g).nhoLai(() => true), false);
   assert.equal(await tao(kho(), may()).nhoLai(() => true), false, "máy lạ không có cookie");
 });
+test("khách: đóng web là mất tiến trình, tải lại hay mở thẻ khác thì còn; giữ cài đặt máy; 15 phút nhắc một lần; có tài khoản thì không đụng", async () => {
+  const k = kho(), P = 60000, t = tao(k, async () => ({ ma: 200, the: "the", v: 1 }));
+  k.setItem("solo-luu", "cũ"); k.setItem("ngoc.hinh", "cao");
+  assert.equal(t.khachVao(false, 0), false, "khách từ trước khi có luật này không mất ngay");
+  assert.equal(k.getItem("solo-luu"), "cũ");
+  assert.equal(t.khachCon(P, 60), true, "có sẵn tiến trình thì nhắc sớm");
+  let nhac = 0;
+  for (let i = 0; i < 120; i++) if (t.khachCon(P, 15)) nhac++;
+  assert.equal(nhac, 2);
+  assert.equal(t.khachVao(false, 2 * P), false, "thẻ khác vẫn đang mở");
+  assert.equal(t.khachVao(true, 99 * P), false, "tải lại cùng thẻ");
+  assert.equal(k.getItem("solo-luu"), "cũ");
+  assert.equal(t.khachVao(false, 110 * P), true);
+  assert.equal(k.getItem("solo-luu"), null);
+  assert.equal(k.getItem("ngoc.hinh"), "cao");
+  k.setItem("solo-luu", "mới");
+  await t.taoMang("anh", "khoa");
+  assert.equal(t.khachVao(false, 999 * P), false);
+  assert.equal(t.khachCon(999 * P, 9999), false);
+  assert.equal(k.getItem("solo-luu"), "mới");
+});

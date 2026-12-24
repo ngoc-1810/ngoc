@@ -11,7 +11,12 @@ const xa2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const rd = (a, b) => a + Math.random() * (b - a);
 const lay1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
 
-const renderer = new T.WebGLRenderer({ canvas: $("c"), antialias: !muc.hau, stencil: false, powerPreference: "high-performance" });
+const renderer = new T.WebGLRenderer({
+  canvas: $("c"),
+  antialias: !muc.hau && MucHinh.tuy.rang !== 0,
+  stencil: false,
+  powerPreference: "high-performance",
+});
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(58, 1, 0.08, 2600);
 scene.add(camera);
@@ -21,12 +26,13 @@ let kho = null,
   fx = null,
   hat = null; // kho ảnh và cây, trời, hậu kỳ, khói bụi, hạt bay: có sau khi tải xong
 function doiCo() {
-  renderer.setPixelRatio(DD.doNet(muc));
+  renderer.setPixelRatio(DD.doNet(muc, MucHinh.giam));
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight;
   camera.fov = innerWidth < innerHeight ? 72 : 58;
   camera.updateProjectionMatrix();
   hk?.co();
+  if (hk && rung) rung.he = coXanh.he = [1, 0.85, 0.7, 0.5, 0.35][MucHinh.nac]; // máy đuối thì thưa cỏ, thu tầm cây chi tiết
 }
 addEventListener("resize", doiCo);
 // Đổi đồ hoạ giữa ván: cảnh thay ngay, con vật dựng lại dáng theo mức mới ở khung sau (con-vat.js).

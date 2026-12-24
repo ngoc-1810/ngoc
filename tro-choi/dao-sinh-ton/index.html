@@ -51,7 +51,7 @@
 
 <main id="dau" class="lop" hidden>
   <div id="dau-canh" aria-hidden="true"></div>
-  <header><h1>Hòn Đảo Sinh Tồn</h1><span id="vi"></span><button id="d-cd" type="button">Cài đặt</button><a href="../../index.html#game">Trang chủ</a></header>
+  <header><h1>Hòn Đảo Sinh Tồn</h1><span id="vi"></span><button id="mo-mang" type="button">Chơi cùng bạn</button><button id="d-cd" type="button">Cài đặt</button><a href="../../index.html#game">Trang chủ</a></header>
   <section id="the-loai" aria-live="polite">
     <h2 id="l-ten"></h2><p id="l-an"></p><p id="l-mo"></p><ul id="l-so"></ul>
     <button id="xem-lt" type="button">Xem lộ trình và kỹ năng</button>
@@ -80,7 +80,14 @@
 </dialog>
 <dialog id="cai-dat" class="bang" aria-labelledby="cai-dat-t">
   <header><h2 id="cai-dat-t">Cài đặt</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
-  <div class="than"><div id="cd-hinh"></div><label>Tiếng thú<input id="cd-am" type="range" min="0" max="100"></label><label>Tiếng rừng<input id="cd-nen" type="range" min="0" max="100"></label><label>Độ nhạy xoay máy quay<input id="cd-nhay" type="range" min="30" max="250"></label><p class="phim chi-may">W A S D đi, Shift chạy, chuột trái đánh, 1 2 3 kỹ năng, E ăn uống, Q đánh hơi, Z nằm nghỉ, C rình, M bản đồ, L lộ trình. Loài biết bay: phím cách để cất cánh và bay lên, C để bay xuống.</p><button id="cd-ve" type="button">Lưu và về màn chọn loài</button></div>
+  <div class="than"><div id="cd-hinh"></div><label>Tiếng thú<input id="cd-am" type="range" min="0" max="100"></label><label>Tiếng rừng<input id="cd-nen" type="range" min="0" max="100"></label><label>Độ nhạy xoay máy quay<input id="cd-nhay" type="range" min="30" max="250"></label><p class="phim chi-may">W A S D đi, Shift chạy, chuột trái đánh, 1 2 3 kỹ năng, E ăn uống, Q đánh hơi, Z nằm nghỉ, C rình, M bản đồ, L lộ trình. Loài biết bay: phím cách để cất cánh và bay lên, C để bay xuống.</p><button id="cd-mang" type="button">Chơi cùng bạn</button><button id="cd-ve" type="button">Lưu và về màn chọn loài</button></div>
+</dialog>
+
+<dialog id="choi-mang" class="bang" aria-labelledby="cm-ten">
+  <header><h2 id="cm-ten">Chơi cùng bạn</h2><button type="button" data-dong aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="than"><p id="nv-phong" role="status">Tối đa 8 người sống trên cùng một đảo. Cùng loài thì thành bầy, không cắn trúng nhau. Khác loài thì săn được nhau.</p>
+    <div id="ngoai-phong"><label>Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label><button id="tao" class="chinh" type="button">Tạo phòng</button><div class="hang"><input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng"><button id="vao-phong" type="button">Vào phòng</button></div></div>
+    <div id="trong-phong" hidden></div></div>
 </dialog>
 
 <div id="tai"><h1>Hòn Đảo Sinh Tồn</h1><p id="tai-chu" role="status">Đang tải</p></div>
@@ -96,6 +103,8 @@
 <script src="../do-hoa.js"></script>
 <script src="../cam-ung.js"></script>
 <script src="../tap-choi.js"></script>
+<script src="../may-chu-phong.js"></script>
+<script src="../phong.js"></script>
 <script src="du-lieu/loai.js"></script>
 <script src="luat.js"></script>
 <script src="dia-hinh.js"></script>
@@ -111,6 +120,7 @@
 <script src="man-hinh/hud.js"></script>
 <script src="man-hinh/bang.js"></script>
 <script src="man-hinh/chon.js"></script>
+<script src="man-hinh/mang.js"></script>
 <script src="man-hinh/dieu-khien.js"></script>
 <script src="man-hinh/vong-lap.js"></script>
 <script src="man-hinh/mo-dau.js"></script>

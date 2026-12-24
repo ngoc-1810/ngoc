@@ -631,6 +631,9 @@ body:not(.co-canh) #bay {
 #tiep,
 #chet button,
 .bang .hang button,
+#ngoai-phong button,
+#trong-phong button,
+#cd-mang,
 #cd-ve {
   display: inline-flex;
   align-items: center;
@@ -770,11 +773,12 @@ body:not(.co-canh) #bay {
     flex-wrap: wrap;
   }
   #dau > header h1 {
-    flex: 1 1 100%;
-    font-size: 1.9rem;
+    flex: 1 1 auto;
+    font-size: 1.6rem;
   }
-  #vi {
-    margin-right: auto;
+  #dau > header button,
+  #dau > header a {
+    flex: 1 1 auto;
   }
   #l-so {
     grid-template-columns: 1fr 1fr;
@@ -1101,4 +1105,39 @@ body:not(.co-canh) #bay {
   .t.thap {
     animation: none;
   }
+}
+
+/* ---------- Chơi cùng bạn ---------- */
+#ngoai-phong,
+#trong-phong {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+#choi-mang input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--vien);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.07);
+  color: var(--chu);
+  font: inherit;
+  font-size: 16px;
+}
+#choi-mang ul {
+  margin: 0;
+  padding-left: 20px;
+}
+#mui .ten-ban {
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: rgb(10 22 18 / 0.6);
+  color: #ffc4ea;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#mui .ten-ban::after {
+  content: none;
 }

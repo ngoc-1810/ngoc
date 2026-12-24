@@ -3,11 +3,13 @@ let truoc = 0;
 const vTam = new T.Vector3();
 function nhip_(dt) {
   tg.luc += dt;
+  Mang.buoc(dt);
   buocTroi(dt);
   buocDao(dt);
   buThem(dt);
   for (let i = tg.con.length - 1; i >= 0; i--) {
     const c = tg.con[i];
+    if (c.xa !== undefined) continue;
     if (c.chet) {
       if (!buocXac(c, dt) && c !== tg.toi) boCon(c);
     } else if (c === tg.toi) nguoiSong(c, dt);
@@ -35,6 +37,7 @@ function khung(nay) {
     }
   }
   camera.updateMatrixWorld();
+  Mang.veTen();
   const c = tg.toi || mau;
   if (!tg.dung) veCacCon(dt);
   st.theo(vTam.set(c.x, c.y, c.z), kep(22 + mq.kc * 2.2, 26, 80));

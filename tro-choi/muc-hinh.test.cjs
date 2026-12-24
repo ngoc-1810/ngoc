@@ -29,3 +29,18 @@ test("máy bận đo ra thấp thì chưa tin ngay", () => {
   assert.equal(nhanHz(144, 30, 0), 144); assert.equal(nhanHz(144, 60, 72), 144); assert.equal(nhanHz(144, 60, 60), 60);
   assert.equal(nhanHz(60, 120, 0), 120); assert.equal(nhanHz(60, 30, 30), 60); assert.equal(nhanHz(60, 0, 0), 60);
 });
+
+test("máy đuối: chậm liên tục mới hạ, vài cú khựng hay chuyển thẻ thì không", () => {
+  const { doDuoi } = require("./muc-hinh.js"), dem = (ds, chuan, n = 1200) => { const d = doDuoi(); let k = 0; for (let i = 0; i < n; i++) if (d(ds[i % ds.length], chuan)) k++; return k; };
+  assert.equal(dem([8.3], 8.33), 0);
+  assert.equal(dem([16.7], 8.33), 5, "chọn 120 mà chỉ chạy 60 là đuối");
+  assert.equal(dem([16.7], 16.7), 0);
+  assert.equal(dem([8, 8, 8, 8, 200], 8.33), 0, "khựng lẻ tẻ");
+  assert.equal(dem([6.06, 6.06, 12.1], 8.33), 0, "120 trên màn 165 xen khung dài là bình thường");
+  assert.equal(dem([...Array(100).fill(16.7), 300], 8.33), 0, "chuyển thẻ thì đếm lại");
+});
+test("tuỳ chỉnh từng mục: giá trị lạ hay bản lưu hỏng thì bỏ", () => {
+  const { locTuy } = require("./muc-hinh.js");
+  assert.deepEqual(locTuy({ rang: 8, bong: 0, co: "x", la: 1, net: 1e9 }), { rang: 8, bong: 0 });
+  for (const x of [null, undefined, 5, "a", []]) assert.deepEqual(locTuy(x), {});
+});

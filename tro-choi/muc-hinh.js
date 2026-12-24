@@ -1,11 +1,12 @@
 // Cài đặt hình dùng chung cho mọi trò: mức đồ hoạ (Thấp, Trung, Cao, Siêu cao) và số khung hình mỗi giây (30, 60, 120). Nhớ trên máy, chỉnh ở trò nào thì trò kia theo.
 // Nạp ngay sau giao-dien/app.js, trước mọi tệp của trò, vì tệp này bọc requestAnimationFrame để giới hạn khung hình.
 // Trò dùng: MucHinh.muc ("thap" | "trung" | "cao" | "sieu"), MucHinh.cao (đúng cho cả Cao và Siêu cao), MucHinh.hau(ct) (hậu kỳ mức Siêu cao, gọi khi vẽ xong khung 2D), MucHinh.net() (độ nét canvas), MucHinh.hat (hệ số hạt hiệu ứng), MucHinh.hang(chỗ, {dangChoi}).
+// Người chơi chỉnh riêng từng mục (khử răng cưa, bóng đổ, cỏ…): MucHinh.tuy giữ những mục đã chỉnh, mục không có trong đó thì theo mức. Máy đuối thì MucHinh.nac tăng 1..4, MucHinh.giam là hệ số độ nét; mỗi lần đổi có sự kiện resize.
 // Trò vẽ lại được ngay thì gán MucHinh.khiDoi = () => …; không gán thì đổi mức sẽ tải lại trang.
 ((root) => {
   const CHUAN = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 240, 300, 360, 480],
     MUC = { thap: "Thấp", trung: "Trung", cao: "Cao", sieu: "Siêu cao" },
-    TA = { thap: "Hình đơn giản, vẫn nét, nhẹ và mát máy nhất", trung: "Cân bằng giữa đẹp và mượt", cao: "Rất nét, đủ bóng đổ và hiệu ứng. Máy mạnh hãy chọn", sieu: "Mức cao nhất: vẽ dư điểm ảnh, thêm quầng sáng, chiều sâu, bóng và hạt. Rất nặng, cần card đồ hoạ rời hay điện thoại đời mới" },
+    TA = { thap: "Hình đơn giản, vẫn nét, nhẹ và mát máy nhất", trung: "Cân bằng giữa đẹp và mượt", cao: "Rất nét, đủ bóng đổ và hiệu ứng. Máy mạnh hãy chọn", sieu: "Mức cao nhất: vẽ dư điểm ảnh, thêm quầng sáng, chiều sâu, bóng và hạt. Rất nặng, cần card đồ hoạ rời hay điện thoại đời mới. Muốn đủ 120 FPS thì nên chọn Cao" },
     FPS = [30, 60, 120];
   // Tần số quét của màn hình, tính từ khoảng cách (mili giây) giữa các khung. Lúc máy bận thì khung bị bỏ, nên chỉ tin nhóm khung nhanh nhất.
   function doHz(ds) {
@@ -19,6 +20,37 @@
   }
   // Máy bận lúc đang nạp hay đo ra thấp hơn thật. Số thấp hơn chỉ được tin khi hai lần đo liền nhau cùng ra; dưới 60 thì không tin.
   const nhanHz = (cu, h, truoc) => (h >= cu || (h >= 60 && h === truoc) ? Math.max(60, h) : cu);
+  // Máy đuối: trong 120 khung có quá 45% khung dài hơn 1,35 lần mức đã chọn, hai lượt liền nhau. Đếm khung chứ không lấy trung bình, để vài cú khựng lúc nạp không bị tính.
+  function doDuoi() {
+    let n = 0, cham = 0, luot = 0;
+    return (ms, chuan) => {
+      if (ms > 250) { n = cham = luot = 0; return false; } // vừa đổi thẻ hay đang nạp
+      n++; if (ms > chuan * 1.35) cham++;
+      if (n < 120) return false;
+      luot = cham > 54 ? luot + 1 : 0; n = cham = 0;
+      if (luot < 2) return false;
+      luot = 0; return true;
+    };
+  }
+  // Các mục chỉnh riêng. [khoá, tên, [[giá trị, chữ]…], đổi là thấy ngay]
+  const BT = [[0, "Tắt"], [1, "Bật"]];
+  const TUY = [
+    ["net", "Độ nét khung hình", [[50, "50%"], [70, "70%"], [85, "85%"], [100, "100%"], [125, "125%"], [150, "150%"]], 1],
+    ["rang", "Khử răng cưa", [[0, "Tắt"], [2, "2x"], [4, "4x"], [8, "8x"]]],
+    ["bong", "Bóng đổ", [[0, "Tắt"], [1024, "Thấp"], [2048, "Vừa"], [4096, "Cao"], [8192, "Rất cao"]]],
+    ["ao", "Bóng ở khe, góc khuất", BT],
+    ["tia", "Tia nắng", BT],
+    ["quang", "Quầng sáng", [[0, "Tắt"], [50, "Nhẹ"], [100, "Vừa"], [170, "Mạnh"]], 1],
+    ["co", "Cỏ và lá rụng", [[0, "Tắt"], [35, "Thưa"], [65, "Vừa"], [100, "Dày"], [140, "Rất dày"]]],
+    ["xa", "Tầm thấy cây chi tiết", [[40, "Gần"], [70, "Vừa"], [100, "Xa"], [150, "Rất xa"]]],
+    ["hat", "Hạt, khói, tia lửa", [[40, "Ít"], [100, "Vừa"], [180, "Nhiều"], [280, "Rất nhiều"]]],
+    ["lam", "Làm sắc cạnh", [[0, "Tắt"], [28, "Vừa"], [60, "Mạnh"]], 1],
+    ["sang", "Độ sáng", [[75, "Tối"], [100, "Vừa"], [125, "Sáng"], [155, "Rất sáng"]], 1],
+    ["mau", "Màu sắc", [[0, "Đen trắng"], [80, "Nhạt"], [100, "Thường"], [125, "Rực"]], 1],
+    ["vien", "Góc màn tối dần", BT, 1],
+    ["tu", "Tự giảm nét khi máy đuối", BT, 1],
+  ];
+  const locTuy = (o) => Object.fromEntries(TUY.filter(([k, , ds]) => o && ds.some(([v]) => v === o[k])).map(([k]) => [k, o[k]]));
   // Bản cũ cho chọn 90, 144, 165, 240 và 0 (hết sức màn hình): đưa về mức gần nhất trong ba mức bây giờ.
   const mucFps = (f) => (f === 0 || f > 90 ? 120 : f > 45 ? 60 : 30);
   // Luật chạy nhịp cứng (30 hay 60 lần một giây) mà màn hình nhanh hơn: nhớ chỗ cũ trước mỗi nhịp, lúc vẽ thì đặt vật vào giữa chỗ cũ và chỗ mới.
@@ -44,7 +76,7 @@
       return true;
     };
   }
-  if (typeof module === "object") return void (module.exports = { doHz, nhanHz, mucFps, cong, nhoCho, chenGiua });
+  if (typeof module === "object") return void (module.exports = { doHz, nhanHz, mucFps, cong, nhoCho, chenGiua, doDuoi, locTuy });
 
   const doc = (k) => { try { return localStorage.getItem(k); } catch { return null; } },
     ghi = (k, v) => { try { localStorage.setItem(k, v); } catch { /* không nhớ được thì thôi */ } },
@@ -61,21 +93,29 @@
   let muc = doc("ngoc.hinh"), hz = +doc("ngoc.hz") || 60, fps = doc("ngoc.fps"), hien = doc("ngoc.hien-fps") === "1";
   if (!co(muc)) muc = tuChon();
   fps = fps === null || !(+fps >= 0) ? (cham ? 60 : 120) : mucFps(+fps); // chưa chọn: điện thoại 60 cho mát máy, máy tính tới 120
+  let tuy = {}, nac = 0;
+  try { tuy = locTuy(JSON.parse(doc("ngoc.tuy"))); } catch { /* bản lưu hỏng thì theo mức */ }
   function co(m) { return m !== null && Object.hasOwn(MUC, m); }
   const M = {
     get muc() { return muc; }, get cao() { return muc === "cao" || muc === "sieu"; }, get hz() { return hz; },
     get fps() { return fps && fps < hz * 0.97 ? fps : 0; }, // 0: không giới hạn
     get chuKy() { return 1 / (M.fps || hz); }, // một khung đúng ra dài bao nhiêu giây
-    get hat() { return { thap: 0.4, trung: 1, cao: 1.8, sieu: 2.8 }[muc]; },
+    get tuy() { return tuy; }, get nac() { return nac; }, get giam() { return [1, 0.85, 0.7, 0.6, 0.5][nac]; },
+    get hat() { return tuy.hat ? tuy.hat / 100 : { thap: 0.4, trung: 1, cao: 1.8, sieu: 2.8 }[muc]; },
     // Độ nét canvas. Mức thấp vẫn giữ 1,5 điểm ảnh trên màn điện thoại để không nhoè.
-    // Siêu cao vẽ dư điểm ảnh rồi thu lại cho mép mịn, nhưng cả màn không quá 14 triệu điểm.
-    net: () => { const d = root.devicePixelRatio || 1; return muc === "sieu" ? Math.max(Math.min(d, 3), Math.min(Math.max(2, d * 1.25), 4, Math.sqrt(14e6 / (innerWidth * innerHeight)))) : Math.min(d, { thap: 1.5, trung: 2, cao: 3 }[muc]); },
+    // Siêu cao vẽ dư điểm ảnh rồi thu lại cho mép mịn, nhưng cả màn không quá 8,5 triệu điểm (bằng màn 4K). Máy đuối thì hạ dần, nhưng không dưới 1 điểm ảnh trên màn.
+    net: () => {
+      const d = root.devicePixelRatio || 1, tran = Math.sqrt(8.5e6 / (innerWidth * innerHeight)), t = (tuy.net ?? 100) / 100;
+      const n = (muc === "sieu" ? Math.max(Math.min(d, 1.5), Math.min(Math.max(1.5, d * 1.25), 4, tran)) : Math.min(d, { thap: 1.5, trung: 2, cao: 3 }[muc])) * t;
+      return Math.max(Math.min(n, 1), n * M.giam);
+    },
     khiDoi: null, hang, hau, nhoCho, chenGiua,
   };
   const danh = () => { document.documentElement.dataset.hinh = muc; };
   danh();
 
   // ---------- Bọc requestAnimationFrame ----------
+  const duoi = doDuoi(); let veTruoc = 0;
   const goc = root.requestAnimationFrame.bind(root), mo = cong();
   let cho = new Map(), so = 0, dat = false, truoc = 0, mau = [], dem = 0, moc = 0, o = null;
   root.requestAnimationFrame = (f) => { cho.set(++so, f); if (!dat) { dat = true; goc(nhip); } return so; };
@@ -86,6 +126,8 @@
     truoc = t;
     if (cho.size && mo(t, M.fps)) {
       const ds = cho; cho = new Map(); dem++;
+      if (veTruoc && muc !== "thap" && tuy.tu !== 0 && nac < 4 && !document.hidden && duoi(t - veTruoc, M.chuKy * 1000)) { nac++; dispatchEvent(new Event("resize")); }
+      veTruoc = t;
       for (const f of ds.values()) try { f(t); } catch (e) { reportError(e); } // một hàm hỏng không làm chết các hàm khác, như trình duyệt vẫn làm
       if (o && t - moc > 500) { o.textContent = Math.round((dem * 1000) / (t - moc)) + " FPS"; dem = 0; moc = t; }
     }
@@ -106,7 +148,8 @@
   // Quầng sáng quanh chỗ sáng, tương phản sâu hơn, góc màn tối dần. Làm trên ảnh thu nhỏ nên nhẹ. vien: độ tối của góc.
   let anhHau = null;
   function hau(ct, { quang = 0.34, sau = 0.3, vien = 0.3 } = {}) {
-    if (muc !== "sieu") return;
+    if (nac > 1 || !(muc === "sieu" || tuy.quang) || tuy.quang === 0) return;
+    quang *= (tuy.quang ?? 100) / 100; if (tuy.vien === 0) vien = 0;
     anhHau ??= [0, 1, 2].map(() => document.createElement("canvas").getContext("2d"));
     const { width: W, height: H } = ct.canvas, [a, b, v] = anhHau, w = Math.ceil(W / 8), h = Math.ceil(H / 8), w2 = Math.ceil(w / 4), h2 = Math.ceil(h / 4);
     const chep = (g, anh, gw, gh) => { if (g.canvas.width !== gw || g.canvas.height !== gh) Object.assign(g.canvas, { width: gw, height: gh }); g.globalCompositeOperation = "copy"; g.drawImage(anh, 0, 0, gw, gh); };
@@ -130,11 +173,18 @@
 
   // ---------- Hàng cài đặt ----------
   // khung: false cho trò vẽ bằng trang web, không có vòng khung hình để giới hạn.
-  function hang(el, { dangChoi = () => false, khung = true } = {}) {
+  function hang(el, { dangChoi = () => false, khung = true, muc3D = ["net", "rang", "bong", "hat", "tu", ...(M.cao ? ["ao", "quang", "lam", "sang", "mau", "vien"] : [])] } = {}) {
     const h = document.createElement("div"); h.className = "muc-hinh"; el.append(h);
+    let mo = false, choNap = false;
+    const co3D = !!root.DoHoa, dung = () => TUY.filter(([k]) => (co3D ? muc3D : ["net", "hat", "quang", ...(muc === "sieu" || tuy.quang ? ["vien"] : []), "tu"]).includes(k) && (muc !== "thap" || ["net", "rang", "hat"].includes(k)));
+    // muc3D: các mục mà trò 3D này thật sự dùng; trò vẽ phẳng thì có danh sách riêng.
+    const bangTuy = () => `<details ${mo ? "open" : ""}><summary>Tuỳ chỉnh từng mục${Object.keys(tuy).length ? ` (${Object.keys(tuy).length} mục đã chỉnh)` : ""}</summary><section>${dung().map(([k, t, ds]) => `<label><span>${t}</span><select data-tuy="${k}"><option value="">Theo mức</option>${ds.map(([v, c]) => `<option value="${v}" ${tuy[k] === v ? "selected" : ""}>${c}</option>`).join("")}</select></label>`).join("")}</section>
+        <span>${choNap ? '<button type="button" data-nap>Tải lại trang để áp dụng</button>' : ""}${Object.keys(tuy).length ? '<button type="button" data-goc>Bỏ hết tuỳ chỉnh</button>' : ""}</span><small>Bấm lại một trong bốn mức ở trên cũng bỏ hết tuỳ chỉnh.${muc === "thap" && co3D ? " Muốn chỉnh bóng, cỏ, ánh sáng thì chọn từ Trung trở lên." : ""}</small></details>`;
+    const ghiTuy = (o) => { tuy = o; nac = 0; ghi("ngoc.tuy", JSON.stringify(o)); if (M.khiDoi) M.khiDoi(); else dispatchEvent(new Event("resize")); };
+    const nap = () => { if (!dangChoi() || confirm("Phải tải lại trang, trận hoặc phòng đang chơi sẽ mất. Tải lại luôn?")) location.reload(); };
     const ve = () => {
       h.innerHTML = `<div role="group" aria-label="Đồ hoạ"><b>Đồ hoạ</b><span>${Object.entries(MUC).map(([k, t]) => `<button type="button" data-muc="${k}" aria-pressed="${k === muc}">${t}</button>`).join("")}</span><small>${TA[muc]}</small></div>
-        ${khung ? `<div role="group" aria-label="Khung hình mỗi giây"><b>Khung hình (FPS)</b><span>${FPS.map((f) => `<button type="button" data-fps="${f}" aria-pressed="${f === fps}">${f}</button>`).join("")}</span><small>Màn hình này quét ${hz} lần mỗi giây${fps > hz * 1.03 ? `, nên chọn ${fps} thì chạy hết sức là ${hz}` : ""}. Số thấp thì mát máy, đỡ hao pin.</small></div>
+        ${khung ? `${bangTuy()}<div role="group" aria-label="Khung hình mỗi giây"><b>Khung hình (FPS)</b><span>${FPS.map((f) => `<button type="button" data-fps="${f}" aria-pressed="${f === fps}">${f}</button>`).join("")}</span><small>Màn hình này quét ${hz} lần mỗi giây${fps > hz * 1.03 ? `, nên chọn ${fps} thì chạy hết sức là ${hz}` : ""}. Số thấp thì mát máy, đỡ hao pin.</small></div>
         <label><input type="checkbox" ${hien ? "checked" : ""}> Hiện số FPS trong lúc chơi</label>` : `<small>Trò này tự chạy theo màn hình: ${hz} FPS.</small>`}`;
     };
     ve();
@@ -142,14 +192,22 @@
     if (!mau) doLai(); // có thể vừa kéo cửa sổ sang màn hình khác
     h.onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.fps) { fps = +b.dataset.fps; ghi("ngoc.fps", fps); return ve(); }
-      const m = b.dataset.muc; if (m === muc) return;
+      if (b.dataset.fps) { fps = +b.dataset.fps; nac = 0; ghi("ngoc.fps", fps); dispatchEvent(new Event("resize")); return ve(); }
+      if ("nap" in b.dataset) return nap();
+      const coTuy = Object.keys(tuy).length > 0;
+      if ("goc" in b.dataset) { choNap ||= !M.khiDoi && co3D; ghiTuy({}); return ve(); }
+      const m = b.dataset.muc; if (m === muc && !coTuy) return;
       if (!M.khiDoi && dangChoi() && !confirm("Đổi đồ hoạ phải tải lại trang, trận hoặc phòng đang chơi sẽ mất. Đổi luôn?")) return;
-      ghi("ngoc.hinh", m); muc = m;
+      ghi("ngoc.hinh", m); ghi("ngoc.tuy", "{}"); muc = m; tuy = {}; nac = 0;
       if (!M.khiDoi) return location.reload();
       danh(); ve(); M.khiDoi();
     };
-    h.onchange = (e) => { if (e.target.type === "checkbox") { hien = e.target.checked; ghi("ngoc.hien-fps", hien ? "1" : "0"); bangFps(); } };
+    h.addEventListener("toggle", (e) => { mo = e.target.open; }, true);
+    h.onchange = (e) => {
+      const k = e.target.dataset.tuy;
+      if (k) { const o = { ...tuy }; if (e.target.value === "") delete o[k]; else o[k] = +e.target.value; choNap ||= !TUY.find((x) => x[0] === k)[3] && !M.khiDoi; ghiTuy(o); ve(); h.querySelector(`[data-tuy="${k}"]`)?.focus(); return; }
+      if (e.target.type === "checkbox") { hien = e.target.checked; ghi("ngoc.hien-fps", hien ? "1" : "0"); bangFps(); }
+    };
     return h;
   }
   const kieu = document.createElement("style");
@@ -157,6 +215,8 @@
     .muc-hinh button { flex: 1 0 auto; width: auto; min-width: 56px; min-height: 42px; margin: 0; padding: 0 12px; border: 2px solid rgb(128 128 128 / .45); border-radius: 11px; background: rgb(128 128 128 / .18); color: inherit; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
     .muc-hinh button[aria-pressed="true"] { border-color: #ffb52e; background: linear-gradient(180deg, #ffd760, #f7a52a); color: #3a1c00; }
     .muc-hinh label { display: flex !important; align-items: center; justify-content: flex-start !important; gap: 9px; min-height: 40px; font-size: .88rem; } .muc-hinh input { width: 20px; height: 20px; flex: none; }
+    .muc-hinh summary { min-height: 40px; padding: 9px 2px; font-size: .9rem; font-weight: 700; cursor: pointer; } .muc-hinh section { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px 18px; margin: 0; padding: 0; }
+    .muc-hinh section label { justify-content: space-between !important; } .muc-hinh section span { display: block; flex: 1 1 0; } .muc-hinh select { flex: none !important; width: 118px !important; margin: 0; min-height: 38px; padding: 0 8px; border: 2px solid rgb(128 128 128 / .45); border-radius: 9px; background: #fff; color: #1c2430; font: inherit; font-size: 16px; } .muc-hinh details > span { margin: 8px 0; }
     #mh-fps { position: fixed; z-index: 99; left: 0; top: 50%; padding: 2px 8px; border-radius: 0 8px 8px 0; background: rgb(0 0 0 / .62); color: #7dff8a; font: 700 12px/1.4 ui-monospace, monospace; pointer-events: none; }
     [data-hinh="thap"] *, [data-hinh="thap"] *::before, [data-hinh="thap"] *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }`;
   document.head.append(kieu);

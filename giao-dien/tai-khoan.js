@@ -1,15 +1,18 @@
-// Tài khoản: đặt tên và mật khẩu thì bản lưu mọi trò tự đồng bộ lên mạng (may-chu-tai-khoan), đăng nhập ở máy nào cũng có. Chưa đăng nhập thì chơi như khách, bản lưu nằm trên máy.
+// Tài khoản: đặt tên và mật khẩu thì bản lưu mọi trò tự đồng bộ lên mạng (may-chu-tai-khoan), đăng nhập ở máy nào cũng có. Chưa đăng nhập thì chơi như khách: bản lưu nằm tạm trên máy, đóng web là mất, lần sau chơi lại từ đầu.
 // Bản lưu của người đang chơi nằm thẳng trong localStorage như trước, nên các trò không phải sửa gì. Đổi người thì cất cả bản lưu đó vào ngoc.tk.<mã> rồi lấy bản của người kia ra.
 (function (root) {
   const DS = "ngoc.tk", DICH = "ngoc.tk.dich", O = (id) => "ngoc.tk." + id;
   const MANG = (id) => "ngoc.tk.mang." + id; // nối với tài khoản nào trên mạng: { ten, the, v, dau, luc }
   // Mức hình, FPS, ghế trong phòng là chuyện của từng máy, không mang sang máy khác.
-  const CUA_MAY = /^(ngoc\.(hinh|fps|hz|hz-thap|hien-fps|do-hoa)|phoviet\.(dohoa|tam-may)|cc-(ghe|man)|webshare-phong-server|webshare\.ban\.phong)$/;
+  const CUA_MAY = /^(ngoc\.(hinh|tuy|fps|hz|hz-thap|hien-fps|do-hoa)|phoviet\.(dohoa|tam-may)|cc-(ghe|man)|webshare-phong-server|webshare\.ban\.phong)$/;
   // Dấu của một bản lưu, chỉ để biết đã đổi hay chưa.
   const dau = (chu) => { let a = 5381, b = 52711; for (let i = 0; i < chu.length; i++) { const c = chu.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + chu.length; };
+  const NHAC = 15 * 60; // giây chơi giữa hai lần nhắc khách đăng nhập
   const cuaTk = (k) => k === DS || k.startsWith(DS + ".");
   const maMoi = () => { const b = new Uint32Array(2); crypto.getRandomValues(b); return [...b].map((n) => n.toString(36).padStart(7, "0")).join("").slice(0, 8).toUpperCase(); };
   const sachTen = (t) => String(t || "").trim().slice(0, 20) || "Người chơi";
+  const KHACH = DS + ".khach"; // khách: { luc: lần cuối còn mở web, giay: đã chơi bao lâu }
+  const KHACH_DI = 3 * 60000; // trình duyệt cho thẻ ẩn chạy ít nhất mỗi phút một lần, quá mức này là đã đóng hết web
   function tao(kho, goi) {
     const khoa = () => Array.from({ length: kho.length }, (_, i) => kho.key(i));
     const chup = () => Object.fromEntries(khoa().filter((k) => !cuaTk(k)).map((k) => [k, kho.getItem(k)]));
@@ -139,8 +142,25 @@
       if (r.ma !== 200) throw Error(r.loi);
       kho.removeItem(MANG(id));
     }
+    // Khách mở web. conPhien: vẫn thẻ cũ (tải lại, chuyển trang). Đã đóng hết web thì xoá tiến trình, giữ cài đặt của máy.
+    const docKhach = () => { try { return JSON.parse(kho.getItem(KHACH)); } catch { return null; } };
+    function khachVao(conPhien, luc) {
+      if (mang()) return false;
+      const k = docKhach(), xoa = !!k && !conPhien && !(luc - k.luc < KHACH_DI), tienTrinh = khoa().filter((x) => !cuaTk(x) && !CUA_MAY.test(x));
+      if (xoa) for (const x of tienTrinh) kho.removeItem(x);
+      // Khách cũ từ trước khi có luật này: chưa xoá gì, nhưng nhắc ngay sau một phút.
+      kho.setItem(KHACH, JSON.stringify({ luc, giay: xoa ? 0 : k ? k.giay || 0 : tienTrinh.length ? NHAC - 60 : 0 }));
+      return xoa;
+    }
+    // Khách còn đây. giay: vừa chơi thêm bao nhiêu. Trả về true khi tới lúc nhắc đăng nhập.
+    function khachCon(luc, giay) {
+      if (mang()) return false;
+      const cu = docKhach()?.giay || 0, moi = cu + giay;
+      kho.setItem(KHACH, JSON.stringify({ luc, giay: moi }));
+      return Math.floor(moi / NHAC) > Math.floor(cu / NHAC);
+    }
     return {
-      doc, doi, mang, dongBo, chon, nhoLai, vaoMang, taoMang, raMang, doiMk, xoaMang,
+      khachVao, khachCon, doc, doi, mang, dongBo, chon, nhoLai, vaoMang, taoMang, raMang, doiMk, xoaMang,
       noi: () => { const id = kho.getItem(DICH); if (id) lay(id); }, // làm nốt lần đổi dở dang
       them: (ten) => themNguoi(ten),
     };
@@ -159,6 +179,26 @@
   const trong = localStorage.getItem(DS) === null; // chưa từng mở web, hoặc trình duyệt đã xoá
   tk.noi();
   navigator.storage?.persist?.().catch(() => {}); // xin trình duyệt đừng tự xoá
+  // Phải chạy trước mọi tệp của trò. Dấu trong sessionStorage còn khi tải lại hay chuyển trang, mất khi đóng thẻ.
+  tk.khachVao(sessionStorage.getItem("ngoc.phien") === "1", Date.now());
+  sessionStorage.setItem("ngoc.phien", "1");
+  const TRANG_CHU = new URL("../", document.currentScript.src).href, trongTro = location.pathname.includes("/tro-choi/");
+  setInterval(() => { if (tk.khachCon(Date.now(), trongTro && !document.hidden ? 15 : 0)) nhacKhach(); }, 15000);
+  addEventListener("pagehide", () => tk.khachCon(Date.now(), 0));
+  // Dải nhắc trên đầu màn, không chặn ván đang chơi. Đăng nhập mở ở thẻ mới nên trò vẫn còn nguyên.
+  function nhacKhach() {
+    document.getElementById("nhac-khach")?.remove();
+    const d = document.createElement("div"), p = document.createElement("p"), a = document.createElement("a"), b = document.createElement("button");
+    d.id = "nhac-khach"; d.className = "lop"; d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;z-index:2147483000;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);box-sizing:border-box;width:min(560px,calc(100vw - 16px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#fff;color:#1c2430;box-shadow:0 6px 24px rgb(0 0 0/.35);font:500 14px/1.4 system-ui,sans-serif;text-align:left;touch-action:manipulation";
+    p.style.cssText = "margin:0;flex:1 1 240px;color:inherit"; p.textContent = "Bạn chưa đăng nhập nên tiến trình không được lưu. Đóng web là mất, lần sau phải chơi lại từ đầu.";
+    const nut = "box-sizing:border-box;min-height:42px;margin:0;padding:0 14px;display:inline-flex;align-items:center;border-radius:9px;font:700 14px system-ui,sans-serif;text-decoration:none;cursor:pointer;";
+    a.style.cssText = nut + "border:0;background:#0b63ce;color:#fff"; a.href = TRANG_CHU + "#dang-nhap"; a.target = "_blank"; a.textContent = "Đăng nhập để lưu";
+    b.style.cssText = nut + "border:1px solid #c3cad3;background:#fff;color:#1c2430"; b.type = "button"; b.textContent = "Để sau";
+    a.onclick = b.onclick = () => d.remove();
+    d.append(p, a, b); document.body.append(d);
+    setTimeout(() => d.remove(), 30000);
+  }
   // Trò đang mở ở thẻ khác khi đổi người: khoá việc lưu rồi nạp lại, kẻo nó ghi bản của người cũ đè lên người mới.
   addEventListener("storage", (e) => { if (e.key !== DICH || !e.newValue) return; Storage.prototype.setItem = () => {}; setTimeout(() => location.reload(), 600); });
   const luc = tk.doc().dang;
@@ -237,7 +277,7 @@
         E("details", {}, E("summary", { textContent: "Đổi mật khẩu hoặc xoá tài khoản" }), E("form", { className: "tk-mau", onsubmit: cho(async () => { canMk(cu); canMk(moiMk); await tk.doiMk(await khoaTu(l.ten, cu.value), await khoaTu(l.ten, moiMk.value)); ve(); return "Đã đổi mật khẩu. Các máy khác phải đăng nhập lại."; }) }, oNhan(cu), oNhan(moiMk, "Ít nhất 6 ký tự."), E("button", { className: "button", textContent: "Đổi mật khẩu" }),
           n("Xoá tài khoản trên mạng", (e) => {
             if (!e.target.dataset.chac) { e.target.dataset.chac = 1; e.target.textContent = "Xoá hẳn trên mạng?"; return; }
-            cho(async () => { canMk(cu); await tk.xoaMang(await khoaTu(l.ten, cu.value)); ve(); return "Đã xoá trên mạng. Bản lưu trên máy này vẫn còn."; })();
+            cho(async () => { canMk(cu); await tk.xoaMang(await khoaTu(l.ten, cu.value)); ve(); return "Đã xoá trên mạng. Bản lưu trên máy này chỉ còn tới khi bạn đóng web."; })();
           }, "light")))];
     }
     const dangTao = tao1 && !l;
@@ -252,7 +292,7 @@
     };
     const the = (chu, la) => { const b = E("button", { type: "button", textContent: chu, onclick: () => { if (tao1 === la) return; tao1 = la; bao("", ""); ve(); hop.querySelector('.tk-the [aria-pressed="true"]').focus(); } }); b.setAttribute("aria-pressed", dangTao === la); return b; };
     return [l ? E("p", {}, "Cần đăng nhập lại để lưu tiếp lên mạng.") : E("div", { className: "tk-the", role: "group" }, the("Đăng nhập", false), the("Tạo tài khoản", true)),
-      E("p", {}, dangTao ? "Quên mật khẩu thì không lấy lại được, bạn nhớ ghi lại. Đừng dùng mật khẩu của nơi khác." : "Xu, đồ và tiến độ mọi trò tự lưu, máy nào đăng nhập cũng chơi tiếp được."),
+      E("p", {}, dangTao ? "Quên mật khẩu thì không lấy lại được, bạn nhớ ghi lại. Đừng dùng mật khẩu của nơi khác." : "Đăng nhập thì xu, đồ và tiến độ mọi trò tự lưu, máy nào cũng chơi tiếp được. Không đăng nhập thì đóng web là mất, lần sau chơi lại từ đầu."),
       E("form", { className: "tk-mau", onsubmit: cho(dangTao
         ? async () => { tt = await tk.taoMang(...(await lay())); tao1 = false; ve(); return "Đã tạo. Sang máy khác thì đăng nhập bằng tên và mật khẩu này."; }
         : async () => { await tk.vaoMang(...(await lay())); location.reload(); }) },
@@ -271,4 +311,5 @@
   nut.onclick = () => { bao("", ""); tao1 = false; ve(); hop.showModal(); };
   document.body.append(hop);
   veNut();
+  if (location.hash === "#dang-nhap") { history.replaceState(null, "", location.pathname + location.search); if (!tk.mang()?.the) { nut.click(); if (!tk.mang()) { tao1 = true; ve(); } } }
 })(typeof window === "undefined" ? globalThis : window);

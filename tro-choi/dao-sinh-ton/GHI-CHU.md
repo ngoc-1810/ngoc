@@ -1,6 +1,6 @@
 # Hòn Đảo Sinh Tồn
 
-Người dùng đặt làm 24/12/2026, theo kiểu The Isle: sống đời một con thú trên đảo, máy quay **xoay tự do** quanh mình, đói khát, lớn lên, kỹ năng riêng từng loài, hình và cử động càng giống thật càng tốt. Chơi một mình; chưa có chơi mạng.
+Người dùng đặt làm 24/12/2026, theo kiểu The Isle: sống đời một con thú trên đảo, máy quay **xoay tự do** quanh mình, đói khát, lớn lên, kỹ năng riêng từng loài, hình và cử động càng giống thật càng tốt. Chơi một mình hoặc cùng bạn, tối đa 8 người một đảo.
 
 ## Sửa gì mở tệp nào
 
@@ -18,6 +18,7 @@ Người dùng đặt làm 24/12/2026, theo kiểu The Isle: sống đời một
 | Thú máy: săn, trốn, ăn, uống, đi đàn | `man-hinh/thu-may.js` |
 | Con của người chơi, máy quay, chết, làm tổ | `man-hinh/nguoi.js` |
 | Thanh máu, mũi tên đánh hơi, bản đồ | `man-hinh/hud.js` |
+| Chơi cùng bạn: phòng, tin gửi nhận, tên trên đầu | `man-hinh/mang.js` (đầu tệp có danh sách tin) |
 | Nút, phím | `man-hinh/dieu-khien.js`, `style.css` |
 
 ## Dựng lại mô hình
@@ -26,6 +27,9 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 
 ## Bẫy
 
+- Chơi cùng bạn: con do máy khác tính có `c.xa` (số hiệu người giữ, `0` là chủ phòng, nên phải so với `undefined`). Đừng trừ máu, đẩy lùi hay đổi việc của nó ở máy mình; đi qua `trungDon`, nó tự gửi sang máy giữ. Thú máy chỉ chủ phòng nuôi: khách không gọi `themCon` cho thú.
+- Vật liệu thú phải là `MeshStandardMaterial`. `MeshLambertMaterial` không nhận ánh trời của cảnh, mặt khuất nắng sẽ đen kịt.
+- Lông (`vatLong`) ngắn dần từ má tới mõm theo `uMat`, nếu không sẽ che mắt và miệng.
 - Các tệp `man-hinh/` chung một vùng biến toàn cục với `du-lieu/`: đừng khai trùng tên.
 - Điện thoại dùng nút tròn và cần đi; máy tính dùng thanh phím ở giữa cạnh dưới. Cùng một bộ nút trong `#touch`, khác nhau ở khối `@media not (pointer: coarse)` trong `style.css`.
 - Đòn chỉ trúng con ở trước miệng (`timTrung`). Loài đánh bằng đuôi (`sau`) mà địch ở trước mặt thì tự đổi thành húc.
@@ -38,5 +42,7 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 |---|---|
 | Đổi đồ hoạ giữa ván (`MucHinh.khiDoi` trong `man-hinh/chung.js`): cảnh thay ngay, con vật dựng lại dáng | trình duyệt giả lập: Cao, Thấp, Trung trong lúc chơi, không tải lại trang |
 | Làm mới cả trò | `dao-sinh-ton.test.cjs`; trình duyệt chạm thật theo Tập chơi, lên giai đoạn, chọn đột biến, lưu, tải lại, chết ở 390×844 và 640×360; bấm phím ở 1366×768; đảo tự chạy 10 phút; cả 22 loài đánh trúng bằng mọi đòn |
+| 24/12/2026: dựng lại hình 22 loài (đầu, mõm, tai, răng, hoa văn, lông), sửa thú bị đen ở mặt khuất nắng | Xem ảnh cả 22 loài, chạy lại mọi đòn |
+| 24/12/2026: chơi cùng bạn | Hai trình duyệt với máy chủ phòng chạy tại chỗ: thấy nhau, cắn nhau, ăn xác, săn thú của chủ phòng, làm tổ, rời phòng; test giả mạo tin |
 
-Chưa thử: điện thoại thật, Safari, card đồ hoạ thật (tốc độ khung hình chưa biết).
+Chưa thử: chơi chung từ 3 người trở lên, điện thoại thật, Safari, card đồ hoạ thật (tốc độ khung hình chưa biết).

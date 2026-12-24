@@ -84,8 +84,8 @@ function vao(con) {
   vaoDoi(con);
 }
 function veDau() {
+  for (const b of tg.con.filter((x) => x.may?.riengTu && x.theo === tg.toi)) boCon(b);
   if (tg.toi) boCon(tg.toi);
-  for (const b of tg.con.filter((x) => x.may?.riengTu)) boCon(b);
   Object.assign(tg, { toi: null, che: "dau", dung: false, gio: 9 });
   $("dau").hidden = false;
   $("hud").hidden = true;
