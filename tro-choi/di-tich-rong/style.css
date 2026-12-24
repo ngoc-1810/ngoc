@@ -1142,6 +1142,167 @@ body {
 }
 
 /* màn dọc */
+/* ---------- Vườn hoa ---------- */
+.vuon-hoa {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.vuon-dat,
+.chau-hoa {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 5px solid #8a5523;
+  border-radius: 16px;
+  outline: 2px solid #4d2a0c;
+  background: repeating-linear-gradient(115deg, #7cc84f 0 22px, #71bd46 22px 44px);
+  box-shadow: inset 0 4px 10px rgb(30 70 10 / 0.5);
+}
+.vuon-dat {
+  grid-template-columns: repeat(5, 1fr);
+}
+.vuon-dat button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1.08;
+  padding: 0;
+  border: 3px solid #6b3f1c;
+  border-radius: 12px;
+  background: repeating-linear-gradient(0deg, #a86a35 0 7px, #945a2a 7px 12px);
+  box-shadow: 0 3px 0 #4a2a10;
+  color: #ffe9bf;
+}
+.vuon-dat .vang {
+  border-color: #ffd23d;
+  background: repeating-linear-gradient(0deg, #d99c34 0 7px, #c78827 7px 12px);
+}
+.vuon-dat .khoa {
+  border-color: #4f8a38;
+  background: #5fa53e;
+  color: #eaffd0;
+}
+.vuon-dat [aria-pressed="true"] {
+  outline: 3px solid #fff;
+}
+.vuon-dat b {
+  font-size: 1.15rem;
+  text-shadow: 0 1px 2px #4a2a10;
+}
+.vuon-dat .vang b {
+  font-size: 0.85rem;
+}
+.vuon-dat small {
+  font-weight: 700;
+  font-size: 0.74rem;
+  text-shadow: 0 1px 2px #1f4a10;
+}
+.vuon-dat svg {
+  position: absolute;
+  inset: auto 4% 6%;
+  width: 92%;
+  height: 112%;
+  filter: drop-shadow(0 2px 1px rgb(40 20 0 / 0.4));
+}
+.vuon-cap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+.vuon-do,
+.gop-hoa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.vuon-do span,
+.gop-hoa span {
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: var(--mo);
+}
+.vuon-mon {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.chau-hoa {
+  grid-template-columns: repeat(9, 1fr);
+  max-width: 900px;
+  margin: 0 auto;
+}
+.chau-hoa button {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(30 80 10 / 0.25);
+}
+.chau-hoa svg {
+  width: 100%;
+  max-width: 74px;
+}
+.chau-hoa .mo {
+  opacity: 0.55;
+}
+.chau-hoa .quy {
+  background: radial-gradient(circle, #fff3a8, #f0b52e);
+}
+.rong-hoa {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 14px;
+}
+.rong-hoa-hinh {
+  text-align: center;
+}
+.rong-hoa-hinh :is(h3, p) {
+  margin: 2px 0;
+}
+.rong-hoa-hinh img {
+  width: 200px;
+  max-width: 100%;
+}
+.mau-hoa {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 6px;
+}
+.mau-hoa .thanh i {
+  background: linear-gradient(#ff8f8f, #d92b3f);
+}
+.moc-hoa {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moc-hoa li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var(--mo);
+}
+.moc-hoa .duoc {
+  background: #b97a1c;
+}
+.moc-hoa .nhan {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
 @media (orientation: portrait) {
   #duoi {
     right: 10px;
@@ -1174,8 +1335,18 @@ body {
 }
 @media (max-width: 640px) {
   .hai-cot,
+  .vuon-hoa,
   .co-ngoc {
     grid-template-columns: 1fr;
+  }
+  .rong-hoa {
+    grid-template-columns: 1fr;
+  }
+  .chau-hoa {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .rong-hoa-hinh img {
+    width: 150px;
   }
   .chan-dung {
     grid-template-columns: 120px 1fr;
@@ -1237,7 +1408,22 @@ body {
   }
 }
 /* điện thoại nằm ngang */
+@media (orientation: portrait) and (max-height: 700px) {
+  #tren {
+    gap: 12px;
+    --co: 41px;
+  }
+}
 @media (orientation: landscape) and (max-height: 460px) {
+  .vuon-dat {
+    padding: 8px;
+  }
+  .vuon-dat button {
+    aspect-ratio: 1.38;
+  }
+  .rong-hoa {
+    grid-template-columns: 170px 1fr;
+  }
   .o-vang,
   .tron-vang {
     --co: 43px;

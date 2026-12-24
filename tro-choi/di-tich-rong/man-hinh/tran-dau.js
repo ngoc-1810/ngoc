@@ -294,10 +294,10 @@ $("toc-do").onclick = () => {
 };
 $("bo-qua").onclick = () => tran && (tran.boQua = true);
 // Bảng kết quả. lai: hàm đánh lại hoặc đánh tiếp.
-function baoKq(thang, sao, qua, { tiep = null, chuTiep = "", ve = null } = {}) {
+function baoKq(thang, sao, qua, { ten = "", tiep = null, chuTiep = "", ve = null } = {}) {
   let di = ve;
   bang(
-    thang ? "Chiến thắng!" : "Thua mất rồi",
+    ten || (thang ? "Chiến thắng!" : "Thua mất rồi"),
     (h) => {
       h.innerHTML = `<div class="ket-qua">${thang && sao ? `<div class="sao-to">${[1, 2, 3].map((i) => `<span class="${i <= sao ? "co" : ""}">★</span>`).join("")}</div>` : ""}<p>${thang ? (qua.length ? "Nhận được: " + qua.map((q) => `<b>${an(q)}</b>`).join(", ") : "Hay lắm!") : "Cho rồng ăn, đào tạo, khảm ngọc rồi thử lại. Để ý tộc khắc nhau nữa."}</p><div class="hang giua">${tiep ? `<button type="button" class="chinh">${chuTiep}</button>` : ""}<button type="button" class="phu">Xong</button></div></div>`;
       if (tiep)

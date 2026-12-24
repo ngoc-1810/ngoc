@@ -266,7 +266,7 @@
             he = phe ? heB : 1;
           return {
             ...c,
-            mau: Math.round(c.mau * he),
+            mau: Math.round(c.mau * he * (x.than || 1)), // than: trùm nhiều máu gấp mấy lần
             danh: Math.round(c.danh * he),
             x,
             phe,
@@ -411,7 +411,14 @@
     const phan = (p) => ds.filter((u) => u.phe === p).reduce((s, u) => s + u.mau / u.max, 0);
     // Hết 30 lượt mà chưa ngã ngũ thì bên còn nhiều máu hơn thắng.
     const thang = !song(1).length ? 0 : !song(0).length ? 1 : phan(0) > phan(1) ? 0 : 1;
-    return { viec, thang, luot, max: ds.map((u) => u.max), mat: ds.filter((u) => u.phe === 0 && u.mau <= 0).length };
+    return {
+      viec,
+      thang,
+      luot,
+      max: ds.map((u) => u.max),
+      con: ds.map((u) => u.mau),
+      mat: ds.filter((u) => u.phe === 0 && u.mau <= 0).length,
+    };
   }
 
   // ---------- Viễn chinh, tháp, đấu trường ----------
@@ -442,7 +449,7 @@
   }
   const doiCua = (v) => v.doi.map((id) => rongCua(v, id)).filter(Boolean);
   function thuong(v, q, r = Math.random) {
-    // q: { vang, kim, kn, ngoc: cấp, trung: [bậc thấp, bậc cao] }
+    // q: { vang, kim, kn, ngoc: cấp, trung: [bậc thấp, bậc cao], loai: trứng đúng loài, xeng, phan }
     const ra = [];
     if (q.vang) {
       v.vang += q.vang;
@@ -457,15 +464,25 @@
       themNgoc(v, k, q.ngoc);
       ra.push(`${D.NGOC[k].ten} cấp ${q.ngoc}`);
     }
-    if (q.trung) {
-      const k = chon(
-        LOAI.filter((x) => D.LOAI[x].bac >= q.trung[0] && D.LOAI[x].bac <= q.trung[1]),
-        r,
-      );
+    for (const k of ["xeng", "phan"])
+      if (q[k]) {
+        v.vuon[k] += q[k];
+        ra.push(`${q[k]} ${k === "xeng" ? "xẻng" : "phân bón"}`);
+      }
+    if (q.trung || q.loai) {
+      const k =
+        q.loai ||
+        chon(
+          LOAI.filter((x) => D.LOAI[x].bac >= q.trung[0] && D.LOAI[x].bac <= q.trung[1]),
+          r,
+        );
       v.trung[k] = (v.trung[k] || 0) + 1;
       ra.push(`Trứng ${D.LOAI[k].ten}`);
     }
-    if (q.kn) for (const x of doiCua(v)) themKn(x, q.kn);
+    if (q.kn) {
+      for (const x of doiCua(v)) themKn(x, q.kn);
+      if (!ra.length) ra.push(`${q.kn} kinh nghiệm cho cả đội`);
+    }
     return ra;
   }
   // Thắng ải: ba sao nếu không rồng nào gục, hai sao nếu gục một con.
@@ -587,19 +604,22 @@
     return { o, qua: thuong(v, D.QUAY[o], r) };
   }
   const dem = (v, k) => (v.ngay.d[k] = (v.ngay.d[k] || 0) + 1);
+  const ngayMoi = (so) => ({ so, d: {}, nhan: [], quay: 0, dau: [], qua: 0, luotHoa: 0, st: 0, moc: [] });
   function sangNgay(v, so) {
-    if (v.ngay.so !== so) v.ngay = { so, d: {}, nhan: [], quay: 0, dau: [], qua: 0 };
+    if (v.ngay.so === so) return;
+    v.ngay = ngayMoi(so);
+    v.vuon.ngay = Math.min(10, v.vuon.ngay + 1);
   }
   function nhanViec(v, k) {
     const x = D.VIEC.find((y) => y.k === k);
     if (!x || v.ngay.nhan.includes(k) || (v.ngay.d[k] || 0) < x.n) return null;
     v.ngay.nhan.push(k);
-    return thuong(v, { vang: 400, kim: 8, ngoc: 1 });
+    return thuong(v, { vang: 400, kim: 8, ngoc: 1, xeng: 2, phan: 1 });
   }
   function quaNgay(v) {
     if (v.ngay.qua) return null;
     v.ngay.qua = 1;
-    return thuong(v, { vang: 1000, kim: 20, ngoc: 2, trung: [1, 3] });
+    return thuong(v, { vang: 1000, kim: 20, ngoc: 2, trung: [1, 3], xeng: 5 });
   }
   function bay(v, dao, i, k) {
     v.bay[dao] ||= {};
@@ -608,6 +628,92 @@
   }
   const capCua = (d) => 1 + Math.floor(Math.sqrt(Math.max(0, d) / 25)),
     themDiem = (v, n) => (v.d += n);
+
+  // ---------- Vườn hoa ----------
+  // o: ô đã xới. hoa: bông đang có. kn: kinh nghiệm vườn. gat: buổi đã thu hoạch (mỗi ngày hai buổi, 0 giờ và 12 giờ), -1 là chưa trồng.
+  // bon: phân đã bón cho lần thu tới. ngay: số ngày đã vào vườn. chau: chậu đã mở. quy: chậu giấu món đặc biệt. lan: vườn chậu thứ mấy.
+  const vuonMoi = () => ({ xeng: 8, phan: 2, hoa: 6, kn: 0, o: [], gat: -1, bon: 0, ngay: 0, chau: [], quy: 4, lan: 1 }),
+    capVuon = (v) => D.CAP_VUON.filter((n) => v.vuon.kn >= n).length,
+    BON_MAX = 5,
+    DON_MAX = 4; // vắng lâu thì dồn tối đa bốn buổi
+  function xoi(v, i, k, buoi) {
+    const o = D.O_DAT[i],
+      V = v.vuon;
+    if (!o?.qua[k] || V.o.includes(i)) return { loi: "Ô này xới rồi." };
+    if (capVuon(v) < o.cap) return { loi: `Vườn cấp ${o.cap} mới xới được ô này.` };
+    if (!o.free && V.xeng < 1) return { loi: "Hết xẻng. Làm nhiệm vụ ngày hoặc lấy ở Shop." };
+    if (!o.free) V.xeng--;
+    if (V.gat < 0) V.gat = buoi - 1; // ô đầu tiên trổ hoa ngay cho biết
+    V.o.push(i);
+    return { qua: thuong(v, o.qua[k]) };
+  }
+  const buoiCho = (v, buoi) => (v.vuon.o.length ? kep(buoi - v.vuon.gat, 0, DON_MAX) : 0);
+  function bonPhan(v) {
+    const V = v.vuon;
+    if (V.phan < 1) return "Hết phân bón. Làm nhiệm vụ ngày hoặc lấy ở Shop.";
+    if (V.bon >= BON_MAX) return "Đất đủ màu rồi, chờ thu hoạch đã.";
+    V.phan--;
+    V.bon++;
+    return null;
+  }
+  // Mỗi ngày vào vườn thêm 10% kinh nghiệm, mỗi túi phân thêm 20% cả hoa lẫn kinh nghiệm.
+  function gatHoa(v, buoi, r = Math.random) {
+    const V = v.vuon,
+      n = buoiCho(v, buoi);
+    if (!n) return { loi: "Hoa chưa nở. Hoa nở lúc 0 giờ và 12 giờ." };
+    const cu = capVuon(v),
+      he = 1 + V.bon * 0.2,
+      hoa = Math.round(V.o.length * n * he),
+      kn = Math.round(V.o.length * n * 10 * he * (1 + V.ngay * 0.1));
+    V.hoa += hoa;
+    V.kn += kn;
+    V.bon = 0;
+    V.gat = buoi;
+    const qua = [];
+    for (let i = 0; i < n; i++) if (r() < 0.2 + V.o.length * 0.03) qua.push(...thuong(v, chon(D.CHAU_THUONG, r), r));
+    return { hoa, kn, qua, len: capVuon(v) - cu };
+  }
+  function moChau(v, i, r = Math.random) {
+    const V = v.vuon;
+    if (!(i >= 0 && i < D.SO_CHAU) || V.chau.includes(i)) return { loi: "Chậu này mở rồi." };
+    if (V.hoa < D.GIA_CHAU) return { loi: `Cần ${D.GIA_CHAU} bông hoa. Thu hoạch vườn để có thêm.` };
+    V.hoa -= D.GIA_CHAU;
+    V.chau.push(i);
+    const quy = i === V.quy;
+    return { quy, qua: thuong(v, chon(quy ? D.CHAU_QUY : D.CHAU_THUONG, r), r) };
+  }
+  // Tìm ra chậu quý thì được sang vườn chậu mới, hoặc ở lại mở nốt.
+  function vuonKe(v, r = Math.random) {
+    const V = v.vuon;
+    if (!V.chau.includes(V.quy)) return "Tìm ra chậu có món đặc biệt đã.";
+    Object.assign(V, { chau: [], quy: Math.floor(r() * D.SO_CHAU), lan: V.lan + 1 });
+    return null;
+  }
+  // Rồng Hoa cùng cấp với con cao nhất đội mình, nên đội nào cũng đánh được; nuôi kỹ (ngọc, sao, sách, trùng sinh) thì trừ được nhiều máu hơn.
+  function rongHoa(v, ngay) {
+    const ta = doiCua(v),
+      loai = D.RONG_HOA[ngay % D.RONG_HOA.length],
+      cap = Math.max(1, ...ta.map((x) => x.cap));
+    return quai(loai, cap, { trum: 1, than: 5 * Math.max(1, ta.length), ten: D.LOAI[loai].ten });
+  }
+  function xongHoa(v, kq) {
+    const boss = kq.max.length - 1,
+      p = Math.round((1 - kq.con[boss] / kq.max[boss]) * 1000) / 10;
+    v.ngay.luotHoa++;
+    v.ngay.st = Math.round((v.ngay.st + p) * 10) / 10;
+    themDiem(v, 20);
+    return { p, qua: thuong(v, { vang: 200 + Math.round(p * 40), kn: 100 + Math.round(p * 10) }) };
+  }
+  // tong: phần trăm máu cả phòng đã đánh. Trả về quà của các mốc vừa đạt.
+  const mocCho = (v, tong) => D.MOC_HOA.filter((m) => tong >= m.p && !v.ngay.moc.includes(m.p));
+  function nhanMoc(v, tong) {
+    return mocCho(v, tong).flatMap((m) => {
+      v.ngay.moc.push(m.p);
+      return thuong(v, m.qua);
+    });
+  }
+  // Phần máu bạn cùng phòng đánh hôm nay. Dữ liệu của người lạ nên kẹp lại.
+  const stBan = (a, ngay) => (Array.isArray(a?.h) && a.h[0] === ngay && Number.isFinite(a.h[1]) ? kep(a.h[1], 0, D.LUOT_HOA * 100) : 0);
 
   // ---------- Bản lưu ----------
   const moi = (t) => ({
@@ -629,7 +735,8 @@
     bay: { co: { 0: "maycuoi", 1: "cayto", 2: "trungvang", 3: "caydo", 7: "chuong" } },
     thuyen: null,
     toc: "",
-    ngay: { so: -1, d: {}, nhan: [], quay: 0, dau: [], qua: 0 },
+    vuon: vuonMoi(),
+    ngay: ngayMoi(-1),
     t,
   });
   function batDau(v, toc, t) {
@@ -728,7 +835,23 @@
         quay: so(n.quay, 0, 99, 0),
         dau: Array.isArray(n.dau) ? n.dau.filter(Number.isInteger) : [],
         qua: n.qua ? 1 : 0,
+        luotHoa: so(n.luotHoa, 0, 99, 0),
+        st: Number.isFinite(n.st) ? kep(n.st, 0, D.LUOT_HOA * 100) : 0,
+        moc: Array.isArray(n.moc) ? n.moc.filter(Number.isInteger) : [],
       };
+    const w = laObj(o.vuon),
+      V = v.vuon,
+      ds = (x, n) => (Array.isArray(x) ? [...new Set(x)].filter((i) => Number.isInteger(i) && i >= 0 && i < n) : []);
+    for (const k of ["xeng", "phan", "hoa", "kn"]) V[k] = so(w[k], 0, 1e9, V[k]);
+    Object.assign(V, {
+      o: ds(w.o, D.O_DAT.length),
+      gat: so(w.gat, -1, 1e9, -1),
+      bon: so(w.bon, 0, BON_MAX, 0),
+      ngay: so(w.ngay, 0, 10, 0),
+      chau: ds(w.chau, D.SO_CHAU),
+      quy: so(w.quy, 0, D.SO_CHAU - 1, 4),
+      lan: so(w.lan, 1, 1e6, 1),
+    });
     return v;
   }
   // Ảnh đảo gửi cho bạn trong phòng, và đọc ảnh bạn gửi sang (không tin dữ liệu lạ).
@@ -738,6 +861,7 @@
     bay: v.bay[v.dao] || {},
     rong: v.rong.filter((r) => r.dao === v.dao).map(gonRong),
     doi: doiCua(v).map(gonRong),
+    h: [v.ngay.so, v.ngay.st], // sức đánh Rồng Hoa hôm nay, cộng chung cả phòng
   });
   function moAnh(a) {
     if (!a || typeof a !== "object" || !co(D.DAO, a.dao)) return null;
@@ -800,6 +924,19 @@
     sangNgay,
     nhanViec,
     quaNgay,
+    BON_MAX,
+    capVuon,
+    xoi,
+    buoiCho,
+    bonPhan,
+    gatHoa,
+    moChau,
+    vuonKe,
+    rongHoa,
+    xongHoa,
+    mocCho,
+    nhanMoc,
+    stBan,
     bay,
     capCua,
     moi,

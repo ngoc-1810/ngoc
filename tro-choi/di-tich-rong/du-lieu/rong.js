@@ -92,6 +92,21 @@
     thien: loai("Thiên Sứ Long", "sang", 4, "bon", "long", "long", "quat", 3, ["#fff6df", "#ffffff", "#ffd66b", "#8fd8ff"], [142, 32, 15]),
     dem: loai("Rồng Bóng Đêm", "toi", 2, "bon", "mang", "gai", "gai", 2, ["#4b3b78", "#b9a3e6", "#7a4fd0", "#ff5c8a"], [115, 28, 14]),
     linh: loai("U Linh Long", "toi", 4, "ran", "mang", "lua", "lua", 4, ["#2f2a4d", "#8df0d8", "#46d6b0", "#d8fff2"], [130, 36, 16]),
+    // loài của vườn hoa, không ra khi lai
+    maudon: loai("Rồng Mẫu Đơn", "cay", 4, "bon", "la", "hoa", "hoa", 4, ["#e2477f", "#fff0c9", "#57b86a", "#ffd84d"], [138, 33, 14]),
+    lamngoc: loai(
+      "Rồng Lam Ngọc",
+      "bang",
+      4,
+      "chim",
+      "tinh",
+      "tinh",
+      "quat",
+      4,
+      ["#2455d6", "#dff3ff", "#39c6ff", "#9ff6ff"],
+      [134, 35, 15],
+    ),
+    cot: loai("Rồng Cốt Cổ", "toi", 4, "rua", "mang", "gai", "gai", 4, ["#e9e0c8", "#8b7d68", "#5a4a7c", "#7dffb0"], [175, 29, 9]),
     hac: loai("Hắc Long", "toi", 5, "bon", "mang", "gai", "lua", 4, ["#2a2230", "#a33a4a", "#5c1f3d", "#ff3b3b"], [210, 38, 14]),
   };
   // Hai tộc này ghép với nhau thì có thể ra loài lai. Cặp cùng tộc ra loài của tộc đó.

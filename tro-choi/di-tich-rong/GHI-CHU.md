@@ -8,9 +8,10 @@ Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm tro
 |---|---|
 | `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
 | `bia/` | Ảnh bìa |
-| `du-lieu/rong.js` | Bảy tộc, 28 loài rồng, cặp lai ra loài hiếm, sách kỹ năng |
+| `du-lieu/rong.js` | Bảy tộc, 31 loài rồng, cặp lai ra loài hiếm, sách kỹ năng |
 | `du-lieu/dao.js` | Năm hòn đảo, đồ trang trí, thức ăn, ngọc |
 | `du-lieu/vien-chinh.js` | Vùng, ải, việc mỗi ngày, vòng quay, đối thủ đấu trường |
+| `du-lieu/vuon-hoa.js` | Hai mươi ô đất, chậu hoa, Rồng Hoa và các mốc quà |
 | `luat.js` | Luật chơi: nuôi, lai, ấp, chỉ số, trận đấu. Không vẽ gì |
 | `ve/rong.js` | Vẽ rồng bằng mã, ba dạng tiến hoá |
 | `ve/dao.js`, `ve/tran.js` | Vẽ đảo, đồ trang trí, bản đồ viễn chinh; nền và hiệu ứng trận |
@@ -22,6 +23,7 @@ Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm tro
 | `man-hinh/tui.js` | Shop, balo, sổ rồng, nhiệm vụ, quà ngày, vòng quay, thuyền, cài đặt |
 | `man-hinh/tran-dau.js` | Diễn trận đấu |
 | `man-hinh/vien-chinh.js` | Bản đồ, ải, đội hình, đấu trường, tháp |
+| `man-hinh/vuon-hoa.js` | Bảng Vườn hoa: vườn, chậu, đánh Rồng Hoa |
 | `man-hinh/ban-be.js` | Phòng: thăm đảo, cho ăn hộ, đấu rồng |
 | `man-hinh/chay.js` | Khung nút, chọn tộc, tập chơi, vòng khung hình |
 | `style.css`, `index.html` | Kiểu dáng, khung trang |
@@ -33,6 +35,7 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Vườn hoa theo sự kiện của bản gốc: xới đất bằng xẻng, ô vàng miễn phí, hoa nở 0 giờ và 12 giờ, phân bón, chậu giấu món đặc biệt; Rồng Hoa đổi mỗi ngày, quà theo máu trừ được, cả phòng cộng sức; ba loài mới Mẫu Đơn, Lam Ngọc, Cốt Cổ | commit có `gatHoa` trong `tro-choi/di-tich-rong/luat.js` | `di-tich-rong.test.cjs` in sức đánh Rồng Hoa; trình duyệt ở 360×640, 390×844, 740×360, 1366×768; hai trình duyệt chung phòng thấy cùng một số máu |
 | Trò mới Di Tích Rồng: 28 loài, 5 đảo, lai, ấp, tiến hoá, khảm ngọc, sách, viễn chinh 7 vùng, tháp, đấu trường, thăm đảo và đấu với bạn | commit có `tro-choi/di-tich-rong/luat.js` | `di-tich-rong.test.cjs`; đi trọn mọi màn ở 390×844, 740×360, 1366×768; hai trình duyệt thăm đảo, cho ăn hộ, đấu rồng ra kết quả khớp nhau |
 
 ## Bẫy đã gặp
@@ -41,3 +44,6 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 - `NhapVai.bang` dùng lại một thẻ `.s-than` cho mọi bảng. Đừng đổi `className` của nó, bảng mở sau sẽ dính bố cục của bảng trước.
 - Hộp thoại (`NhapVai.thoai`) nằm dưới bảng `dialog` đang mở. Hỏi người chơi lúc chưa biết họ đang mở gì thì đóng bảng trước.
 - Dữ liệu đảo bạn gửi sang là của người lạ: luôn đọc qua `DR.moAnh`.
+- Vườn hoa đếm theo buổi (`buoi()` trong `man-hinh/vuon-hoa.js`, đổi lúc 0 giờ và 12 giờ theo giờ máy). `v.vuon.o` lưu số thứ tự ô, nên đừng đổi thứ tự `O_DAT`; muốn thêm ô thì thêm vào cuối.
+- Sức cả phòng với Rồng Hoa là tổng số mỗi máy tự khai trong `h` của `DR.chup`, không ai giữ tổng chung. Bạn rời phòng thì phần của họ không còn tính, mốc đã nhận thì vẫn giữ.
+- Rồng Hoa lấy cấp theo con cao nhất đội. Đổi `than` hay `HE_HOA` thì xem lại tỷ lệ test in ra.

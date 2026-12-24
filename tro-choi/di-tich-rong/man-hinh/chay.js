@@ -48,6 +48,13 @@ const NUT = {
     ["bua", "Trang trí", "bua", xepDo],
   ],
   tren: [
+    [
+      "vuon",
+      "Vườn hoa",
+      "vuon",
+      () => moVuon(),
+      () => DR.buoiCho(v, buoi()) > 0 || v.ngay.luotHoa < D.LUOT_HOA || DR.mocCho(v, tongHoa()).length > 0,
+    ],
     ["quay", "Quay may mắn", "quay", moQuay, () => v.ngay.quay < DR.LUOT_QUAY],
     ["thuyen", "Thám hiểm", "thuyen", moThuyen, () => !!v.thuyen && gio() >= v.thuyen.xong],
     ["mang", "Bạn bè", "nhom", () => $("choi-mang").showModal()],
@@ -142,6 +149,7 @@ setInterval(() => {
   phong.buoc(1);
   lamMoiLo?.();
   lamMoiThuyen?.();
+  lamMoiVuon?.();
   if (!(nhip++ % 2)) veKhung();
 }, 1000);
 addEventListener("resize", () => {

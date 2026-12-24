@@ -196,3 +196,84 @@ test("bản lưu: đọc lại y nguyên, dữ liệu hỏng hay lạ không là
   for (const x of [null, {}, { dao: "co", rong: 5, doi: [null] }]) DR.moAnh(x);
   assert.equal(DR.moAnh({ dao: "toString" }), null);
 });
+test("vườn hoa: xới tốn xẻng, ô vàng thì không, hoa nở theo buổi, phân bón thêm hoa, tìm ra chậu quý mới sang vườn mới", () => {
+  assert.equal(D.O_DAT.length, 20);
+  for (const o of [...D.O_DAT.flatMap((x) => x.qua), ...D.CHAU_QUY, ...D.CHAU_THUONG]) if (o.loai) assert.ok(D.LOAI[o.loai], o.loai);
+  for (const l of D.RONG_HOA) assert.ok(D.LOAI[l], l);
+  const v = dao(),
+    V = v.vuon,
+    x = V.xeng;
+  assert.ok(DR.gatHoa(v, 100).loi, "chưa trồng thì không có gì để thu");
+  assert.ok(DR.xoi(v, 0, 0, 100).qua.length);
+  assert.equal(V.xeng, x);
+  assert.ok(DR.xoi(v, 1, 0, 100).qua.length);
+  assert.equal(V.xeng, x - 1);
+  assert.ok(DR.xoi(v, 1, 0, 100).loi);
+  assert.ok(DR.xoi(v, 2, 9, 100).loi);
+  assert.match(DR.xoi(v, 19, 0, 100).loi, /cấp 5/);
+  const cu = V.hoa;
+  assert.equal(DR.gatHoa(v, 100).hoa, 2);
+  assert.ok(DR.gatHoa(v, 100).loi);
+  assert.equal(DR.bonPhan(v), null);
+  assert.equal(DR.gatHoa(v, 101).hoa, 2);
+  assert.equal(DR.gatHoa(v, 999).hoa, 8, "vắng lâu thì dồn bốn buổi");
+  assert.equal(V.hoa, cu + 12);
+  V.xeng = 0;
+  assert.match(DR.xoi(v, 3, 0, 100).loi, /xẻng/);
+  assert.ok(DR.vuonKe(v));
+  V.hoa = 100;
+  assert.equal(DR.moChau(v, V.quy).quy, true);
+  assert.ok(DR.moChau(v, V.quy).loi);
+  assert.equal(DR.vuonKe(v), null);
+  assert.deepEqual([V.chau.length, V.lan], [0, 2]);
+});
+test("Rồng Hoa: đội mới cũng góp được, nuôi kỹ thì góp nhiều, mốc quà nhận một lần, dữ liệu lạ của bạn bị kẹp", () => {
+  const tb = (them) => {
+    let s = 0;
+    for (let i = 0; i < 40; i++) {
+      const v = DR.moi(0);
+      v.doi = ["than", "da", "choi", "tia", "tuyet"].map((l) => DR.taoRong(v, l, 0, them).id);
+      s += DR.xongHoa(v, DR.danh(DR.doiCua(v).map(DR.gonRong), [DR.rongHoa(v, i)], i, D.HE_HOA)).p;
+    }
+    return s / 40;
+  };
+  const non = tb({ cap: 4 }),
+    ky = tb({
+      cap: 60,
+      doan: 2,
+      sao: 5,
+      ngoc: [
+        ["danh", 5],
+        ["mau", 5],
+        ["chi", 5],
+      ],
+    });
+  console.log(`# Rồng Hoa: đội mới trừ ${non.toFixed(1)}% máu mỗi lượt, đội nuôi kỹ ${ky.toFixed(1)}%`);
+  assert.ok(non > 6 && non < 30);
+  assert.ok(ky > non * 2);
+  const v = dao(),
+    n = (q) => DR.nhanMoc(v, q).length;
+  assert.equal(n(9), 0);
+  assert.ok(n(30) > 0);
+  assert.equal(n(30), 0);
+  assert.deepEqual(v.ngay.moc, [10, 25]);
+  assert.equal(DR.stBan({ h: [5, 40] }, 5), 40);
+  for (const a of [null, { h: "x" }, { h: [4, 40] }, { h: [5, NaN] }, { h: [5, -3] }]) assert.equal(DR.stBan(a, 5), 0);
+  assert.equal(DR.stBan({ h: [5, 1e9] }, 5), 500);
+});
+test("bản lưu cũ chưa có vườn vẫn mở được, vườn hỏng thì sửa về mức hợp lệ, lưu rồi đọc lại y nguyên", () => {
+  const v = dao();
+  DR.xoi(v, 0, 0, 50);
+  DR.moChau(v, 1);
+  v.ngay.st = 12.5;
+  const v2 = DR.doc(JSON.parse(JSON.stringify(v)), 0);
+  assert.deepEqual([v2.vuon, v2.ngay], [v.vuon, v.ngay]);
+  const cu = JSON.parse(JSON.stringify(v));
+  delete cu.vuon;
+  for (const k of ["luotHoa", "st", "moc"]) delete cu.ngay[k];
+  assert.deepEqual(DR.doc(cu, 0).vuon, DR.moi(0).vuon);
+  assert.equal(DR.doc(cu, 0).ngay.st, 0);
+  cu.vuon = { o: [0, 0, 99, "a"], xeng: -5, kn: NaN, chau: 3, quy: 70 };
+  const { o, xeng, kn, chau, quy } = DR.doc(cu, 0).vuon;
+  assert.deepEqual([o, xeng, kn, chau, quy], [[0], 0, 0, [], 8]);
+});

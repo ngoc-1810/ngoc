@@ -25,7 +25,7 @@ function moShop(dang = "trung") {
           )
           .join("");
       else
-        h.innerHTML = `<div class="luoi" style="--o:150px"><button type="button" class="o to" data-x="vang"><span class="bieu">🪙</span>Túi 5.000 vàng${free}</button><button type="button" class="o to" data-x="kim"><span class="bieu">💎</span>Túi 50 kim cương${free}</button></div>`;
+        h.innerHTML = `<div class="luoi" style="--o:150px"><button type="button" class="o to" data-x="vang"><span class="bieu">🪙</span>Túi 5.000 vàng${free}</button><button type="button" class="o to" data-x="kim"><span class="bieu">💎</span>Túi 50 kim cương${free}</button><button type="button" class="o to" data-x="xeng"><span class="bieu">⛏️</span>5 xẻng xới vườn${free}</button><button type="button" class="o to" data-x="phan"><span class="bieu">🌱</span>5 túi phân bón${free}</button></div>`;
       h.onclick = (e) => {
         const b = e.target.closest("button.o");
         if (!b) return;
@@ -36,6 +36,9 @@ function moShop(dang = "trung") {
         } else if (n) {
           DR.themNgoc(v, n, +c);
           shopNhan(`${D.NGOC[n].ten} cấp ${c} đã vào kho`);
+        } else if (x === "xeng" || x === "phan") {
+          v.vuon[x] += 5;
+          shopNhan(x === "xeng" ? "+5 xẻng" : "+5 phân bón");
         } else {
           v[x] += x === "vang" ? 5000 : 50;
           shopNhan(x === "vang" ? "+5.000 vàng" : "+50 kim cương");
@@ -46,7 +49,7 @@ function moShop(dang = "trung") {
       the: [
         ["trung", "Trứng rồng"],
         ["ngoc", "Ngọc"],
-        ["tien", "Vàng, kim cương"],
+        ["tien", "Vàng, đồ vườn"],
       ],
       dang,
     },
@@ -220,7 +223,7 @@ function moThuyen() {
 function moCaiDat() {
   bang("Cài đặt", (h) => {
     h.innerHTML = `<label class="dong"><span>Tiếng động</span><input type="range" min="0" max="1" step="0.05" value="${Nhac.am}"></label><label class="dong"><span>Nhạc nền</span><input type="range" min="0" max="1" step="0.05" value="${Nhac.nhac}"></label>
-      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Chạm vào rồng để thu vàng. Hết vàng thì chạm là mở bảng: cho ăn, đào tạo, khảm ngọc, học sách, tiến hoá.</li><li>Nút trứng để ấp. Trứng chín thì gõ vỏ năm cái.</li><li>Nút tim để lai hai rồng từ cấp 4. Khác tộc thì có thể ra loài lai.</li><li>Nút kiếm mở bản đồ viễn chinh. Đội có năm con, hai con đầu đứng hàng trước chịu đòn.</li><li>Khắc nhau: Lửa hơn Cây, Cây hơn Đất, Đất hơn Sấm, Sấm hơn Băng, Băng hơn Lửa. Ánh Sáng và Bóng Tối khắc nhau.</li><li>Hạ trùm sáu vùng để lấy sáu mảnh phong ấn, rồi vào Vực Phong Ấn gặp Hắc Long.</li></ul><div class="hang"><button type="button" class="phu" id="tap-lai">Tập chơi lại</button><a class="phu" href="../../index.html#game">Trang chủ</a></div>`;
+      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Chạm vào rồng để thu vàng. Hết vàng thì chạm là mở bảng: cho ăn, đào tạo, khảm ngọc, học sách, tiến hoá.</li><li>Nút trứng để ấp. Trứng chín thì gõ vỏ năm cái.</li><li>Nút tim để lai hai rồng từ cấp 4. Khác tộc thì có thể ra loài lai.</li><li>Nút kiếm mở bản đồ viễn chinh. Đội có năm con, hai con đầu đứng hàng trước chịu đòn.</li><li>Khắc nhau: Lửa hơn Cây, Cây hơn Đất, Đất hơn Sấm, Sấm hơn Băng, Băng hơn Lửa. Ánh Sáng và Bóng Tối khắc nhau.</li><li>Hạ trùm sáu vùng để lấy sáu mảnh phong ấn, rồi vào Vực Phong Ấn gặp Hắc Long.</li><li>Vườn hoa: dùng xẻng xới ô đất để lấy quà và trồng hoa. Hoa nở lúc 0 giờ và 12 giờ, đem hoa mở chậu tìm món đặc biệt. Rồng Hoa cho đánh năm lượt mỗi ngày, vào phòng thì sức cả phòng cộng lại.</li></ul><div class="hang"><button type="button" class="phu" id="tap-lai">Tập chơi lại</button><a class="phu" href="../../index.html#game">Trang chủ</a></div>`;
     const [x, y] = h.querySelectorAll("input");
     x.oninput = y.oninput = () => Nhac.dat(+x.value, +y.value);
     h.querySelector("h3").before(MucHinh.hang(h));
