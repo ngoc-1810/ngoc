@@ -118,7 +118,17 @@
     cong(n, t = "") { const h = doc(); h.vi[noi] = vi(h, noi) + so(n); ghi(h); bao(`+${chu(so(n))}${t}`); },
     DIEM_DANH,
     get hom() { const h = doc(), ngay = nay(); return { thu: ngayThu(h, ngay), xong: h.dd.ngay === ngay }; },
-    diemDanh() { const h = doc(), n = diemDanh(h, nay()); if (n) { ghi(h); bao(`+${chu(n, "")}`); } },
+    async diemDanh() {
+      const phien = root.PhienDiemDanh;
+      if (!phien?.ten() || !(await phien.kiemTra()) || !phien.ten()) return false;
+      const h = doc(), n = diemDanh(h, nay());
+      if (n) {
+        ghi(h);
+        bao(`+${chu(n, "")}`);
+        await phien.luu();
+      }
+      return true;
+    },
     tran(thang, he = 1) { if (!tro) return 0; const h = doc(), n = thuongTran(h, thang, he, nay(), noi); ghi(h); bao(`+${chu(n)}`); return n; },
   };
 })(typeof window === "undefined" ? globalThis : window);
