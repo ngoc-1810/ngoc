@@ -12,7 +12,7 @@ function viec(e) {
     o = s.ng.find((x) => x.id === e.i);
   switch (e.k) {
     case "dan":
-      dan.push({ e, t0: e.t, h: e.h, to: e.to, x: e.p[0], y: e.p[1], a: 0 });
+      dan.push({ e, t0: e.t, h: e.h, to: e.to, x: e.p[0], y: e.p[1], a: 0, j: 0 });
       break;
     case "ban":
       if (v) {
@@ -27,7 +27,7 @@ function viec(e) {
       break;
     case "no":
       ve.khoet(e.x, e.y, e.ho);
-      ve.no(e.x, e.y, e.r, e.l);
+      ve.no(e.x, e.y, e.r, e.l, e.h);
       Nhac.phat(e.r > 100 ? "noTo" : "no", 0.85 + Math.random() * 0.3);
       if (!camTuDo) {
         ve.cam.dx = e.x;
@@ -165,6 +165,7 @@ function viec(e) {
     case "pow":
       if (v) {
         ron(e.ten + "!", "pow");
+        ve.canh(o);
         ve.tia(v.x, v.y - 30, "#ffd23f", 34, 6);
         Nhac.phat("rong");
         if (!camTuDo) {
@@ -215,6 +216,7 @@ function chayKich(n) {
       x = p[j * 2] + (p[j * 2 + 2] - p[j * 2]) * f,
       y = p[j * 2 + 1] + (p[j * 2 + 3] - p[j * 2 + 1]) * f;
     d.a = Math.atan2(p[j * 2 + 3] - p[j * 2 + 1], p[j * 2 + 2] - p[j * 2]);
+    d.j = j;
     d.x = x;
     d.y = y;
   }

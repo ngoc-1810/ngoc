@@ -406,3 +406,13 @@ test("đấu hạng: bốn sao lên bậc, bậc Đồng không mất sao, thắ
   assert.deepEqual([h.d, h.chuoi, h.cao, D.bacCua(h.d).ten], [3, 0, 4, "Đồng"]);
   assert.deepEqual([D.bacCua(100).ten, D.bacCua(100).sao], ["Thách Đấu", 76]);
 });
+test("loại đạn nào cũng có kiểu nổ riêng, và kịch bản nói rõ viên nào nổ", () => {
+  const { NO, kieu } = require("./vu-no.js");
+  for (const v of Object.values(D.SUNG)) assert.ok(NO[v.dan], v.dan);
+  assert.equal(new Set(Object.values(NO).map((k) => String(k.ve))).size, Object.keys(NO).length);
+  assert.equal(kieu("thu:longcon"), NO.thu);
+  const { s, dat } = van();
+  const no = PM.ban(s, dat, { g: 45, l: 60, h: 1, kn: "thuong" }).filter((x) => x.k === "no");
+  assert.ok(no.length);
+  assert.ok(no.every((e) => e.h === "apple"));
+});

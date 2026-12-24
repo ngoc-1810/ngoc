@@ -17,6 +17,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `du-lieu/quai.js` | Quái, chặng phiêu lưu, đợt sinh tồn |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `ve.js` | Vẽ hình lên màn |
+| `vu-no.js` | Kiểu nổ và màu vệt đạn của từng loại đạn |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/trang-thai.js` | Trạng thái |
 | `man-hinh/luot.js` | Lượt |
@@ -38,6 +39,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Mỗi loại đạn một kiểu nổ và màu vệt đạn riêng (24 súng, thêm dấu chân của bạn đồng hành); tuyệt chiêu và chiêu trùm có dải chân dung. Chỉ đổi phần vẽ, sát thương như cũ | commit có `vu-no.js` | `phao-may.test.cjs`; trình duyệt ở 740×360, 390×844, 1366×768 |
 | Thêm ba thứ bản gốc có: 9 thú cưỡi, 16 món thời trang (cánh, kính, đội đầu), Đấu hạng 7 bậc với máy. Tất cả miễn phí, bậc không khoá đồ | commit có `du-lieu/trang-phuc.js` | `phao-may.test.cjs`. Mặc đủ bộ thắng người không mặc 26/40 trận. Trình duyệt ở 360×640, 390×844, 740×360, 1366×768; hai máy chung phòng khớp ván |
 | Pháo Mây: đổi lối chơi theo Gunpow. Mỗi người một thanh hành động, mỗi lượt làm một việc (bắn, đạo cụ, bay, bỏ lượt), việc nặng thì lâu tới lượt sau. Hai kỹ năng có sẵn, chọn 3/10 kỹ năng, 3/9 đạo cụ, mỗi thú một kỹ năng riêng; hiệu ứng câm, trói, mù, vỡ giáp, tàng hình; Phiêu lưu ba độ khó; màn trận xếp lại | commit có `dungDo` trong `tro-choi/phao-may/luat.js` | `phao-may.test.cjs`. 10 kỹ năng thắng 44–54%; Khó thắng Vừa khoảng 15–5; Phiêu lưu mức Khó ở vài chặng đầu máy thắng 2–5/5. Hai trình duyệt chung phòng ra cùng ván; thử chạm ở 360×640, 390×844, 640×360, 844×390 và 1366×768 |
 | Pháo Mây: kéo ngược từ nhân vật rồi thả là bắn, bỏ nút chỉnh góc và nút giữ lực. Thêm 6 súng, 4 bản đồ (Trạm Vũ Trụ trọng lực nhẹ), 10 quái và trùm, 4 chặng | commit có `keoHet` trong `tro-choi/phao-may/game.js` | `phao-may.test.cjs`; kéo thả bằng trình duyệt ở 640×360, 844×390, 390×844, 1280×720 |
@@ -54,3 +56,4 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Pháo Mây: khoét đất trong luật thì gọi `khoet` (làm tròn trước khi đào), đừng gọi thẳng `dao`, nếu không đất của khách lệch với chủ phòng. Quái gục được giữ thêm một đợt trong `s.ng` để diễn cho xong.
 - `PHUBAN`, `CHUYEN` của Bắc Nam Truyền Kỳ và `CHANG` của Pháo Mây: chỉ nối thêm vào cuối, vì bản lưu ghi theo số thứ tự.
 - Pháo Mây: `PM.cot(s)` tính thẳng từ `s.hat` và `s.vong`, không gửi qua mạng. Đổi công thức thì vệt ngắm, máy và đường bay thật cùng đổi theo.
+- Thêm loại đạn mới (`dan` trong `du-lieu/sung.js`) thì phải thêm kiểu nổ cùng tên trong `vu-no.js`, nếu không dải chân dung của tuyệt chiêu sẽ lỗi. Bài kiểm tra có soát việc này.

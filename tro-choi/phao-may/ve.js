@@ -222,7 +222,9 @@ window.PMVe = (() => {
     const hat = [],
       chu = [],
       vong = [],
+      hoa = [], // hình nổ riêng của từng loại đạn
       thoiTiet = Array.from({ length: 46 }, () => [Math.random(), Math.random(), 0.4 + Math.random()]);
+    let canh = null; // dải chân dung đang chiếu
     const doCo = () => {
       dpr = MucHinh.net();
       w = innerWidth;
@@ -236,6 +238,8 @@ window.PMVe = (() => {
 
     // ---------- Địa hình ----------
     function dungDat(map, m, hatSo) {
+      canh = null;
+      hoa.length = 0;
       ten = map;
       b = D.BAN_DO[map];
       const im = gd.createImageData(W, H),
@@ -622,17 +626,7 @@ window.PMVe = (() => {
     }
 
     // ---------- Hiệu ứng ----------
-    const MAU_DAN = {
-      pumpkin: "#ff8b2b",
-      hot_dog: "#ff8b2b",
-      rocket: "#ff6b3a",
-      ice_cream: "#7fd8ff",
-      taco: "#9be04a",
-      watermelon: "#ff6b86",
-      cupcake: "#ff9ad1",
-      carrot: "#ffa04a",
-      fish: "#6fc3ff",
-    };
+    const mauDan = (h) => PMNo.kieu(h)?.m[1] || "#ffd98a";
     const MAU_NO = {
       lua: ["#fff3b0", "#ff9d2e", "#e2401b"],
       doc: ["#eaffb0", "#8fdc3a", "#4a8f1f"],
@@ -667,8 +661,10 @@ window.PMVe = (() => {
     const them = (o) => {
       if (hat.length < 420 * MucHinh.hat && Math.random() < MucHinh.hat) hat.push(o);
     };
-    function no(x, y, r, loai = "") {
-      const m = MAU_NO[loai] || MAU_NO[""];
+    function no(x, y, r, loai = "", dan = "") {
+      const k = PMNo.kieu(dan),
+        m = (loai && MAU_NO[loai]) || k?.m || MAU_NO[""];
+      if (k) hoa.push({ x, y, r, t: 0, k });
       vong.push({ x, y, r, t: 0, m });
       rungMan = Math.min(16, rungMan + r * 0.11);
       for (let i = 0; i < Math.min(34, r * 0.32); i++) {
@@ -1041,6 +1037,70 @@ window.PMVe = (() => {
         g.stroke();
       }
     }
+    // Vệt màu sau viên đạn: lấy lại các điểm vừa bay qua trong đường đạn.
+    function veVet(d) {
+      const p = d.e.p,
+        j = d.j * 2,
+        dau = Math.max(0, j - 16);
+      g.lineCap = "round";
+      g.strokeStyle = mauDan(d.h);
+      for (let i = dau; i <= j; i += 2) {
+        const u = (i - dau + 2) / (j - dau + 2),
+          cuoi = i === j;
+        g.globalAlpha = u * 0.6;
+        g.lineWidth = Math.max(1, 15 * d.to * u * tl);
+        g.beginPath();
+        g.moveTo(sx(p[i]), sy(p[i + 1]));
+        g.lineTo(sx(cuoi ? d.x : p[i + 2]), sy(cuoi ? d.y : p[i + 3]));
+        g.stroke();
+      }
+      g.lineCap = "butt";
+      g.globalAlpha = 1;
+    }
+    // Dải chân dung lúc tung tuyệt chiêu: màn tối lại, người bên trái, súng bên phải, tên chiêu do #bang-ron viết ở giữa.
+    function veCanh(n) {
+      const c = canh;
+      c.t += n;
+      if (c.t > 62) return (canh = null);
+      const mo = Math.min(1, c.t / 7, (62 - c.t) / 10),
+        y = h * 0.27,
+        cao = Math.min(150, h * 0.3) * mo,
+        lech = cao * 0.28,
+        truot = (1 - (1 - Math.min(1, c.t / 14)) ** 3) * 1 + c.t * 0.0012,
+        kh = Math.min(cao * 1.75, w * 0.26);
+      g.fillStyle = `rgb(18 10 40 / ${0.5 * mo})`;
+      g.fillRect(0, 0, w, h);
+      g.save();
+      g.beginPath();
+      g.moveTo(0, y - cao / 2 + lech);
+      g.lineTo(w, y - cao / 2 - lech);
+      g.lineTo(w, y + cao / 2 - lech);
+      g.lineTo(0, y + cao / 2 + lech);
+      g.closePath();
+      const q = g.createLinearGradient(0, 0, w, 0);
+      q.addColorStop(0, c.m[1]);
+      q.addColorStop(0.5, c.m[2]);
+      q.addColorStop(1, c.m[1]);
+      g.fillStyle = q;
+      g.fill();
+      g.lineWidth = 5;
+      g.strokeStyle = "#fff";
+      g.stroke();
+      g.clip();
+      g.fillStyle = "rgb(255 255 255 / .22)";
+      for (let i = 0; i < 16; i++) {
+        const x = w - ((c.t * (16 + (i % 5) * 5) + i * 131) % (w + 260));
+        g.fillRect(x, y - cao / 2 - lech + ((i * 47) % 100) * 0.01 * (cao + lech * 2), 120 + (i % 4) * 40, 2 + (i % 3));
+      }
+      const a = lay(c.anh);
+      if (xong(a)) {
+        const s = a.naturalHeight,
+          [x0, y0, z] = c.quai ? [0.05, 0.1, 0.85] : [0.2, 0.04, 0.62];
+        g.drawImage(a, s * x0, s * y0, s * z, s * z, w * (c.quai ? 0.1 : 0.14) * truot - kh * 0.35, y - kh * 0.45 + lech * 0.5, kh, kh);
+      }
+      if (!c.quai) manh(g, c.sung, w - w * 0.13 * truot, y - lech * 0.5, kh * 0.95, -0.25, 1);
+      g.restore();
+    }
     // tt: { ng, V (id → hình đang hiện), dan (đạn đang bay), ngam, luot, toi, phe }
     function ve(tt, dt) {
       const n = (nhipVe = Math.min(3, dt * 60));
@@ -1231,7 +1291,8 @@ window.PMVe = (() => {
         }
       }
       for (const d of tt.dan) {
-        if (d.h !== "bay") quang(MAU_DAN[d.h] || "#ffd98a", sx(d.x), sy(d.y), 34 * d.to * tl, 0.55);
+        if (d.h !== "bay") veVet(d);
+        if (d.h !== "bay") quang(mauDan(d.h), sx(d.x), sy(d.y), 34 * d.to * tl, 0.55);
         if (d.h === "bay") {
           g.save();
           g.translate(sx(d.x), sy(d.y));
@@ -1268,7 +1329,7 @@ window.PMVe = (() => {
             d.h === "rocket" || d.h === "carrot" ? d.a + (d.h === "carrot" ? -Math.PI / 2 : 0) : t * 0.22,
           );
         if (t % 2 < n) them({ x: d.x, y: d.y, vx: 0, vy: 0, g: 0, s: 5 * d.to, c: "rgb(255 255 255)", t: 0, d: 20, khoi: 1 });
-        if (d.h !== "bay") them({ x: d.x, y: d.y, vx: 0, vy: 0, g: 0, s: 9 * d.to, c: MAU_DAN[d.h] || "#ffd98a", t: 0, d: 13, lua: 1 });
+        if (d.h !== "bay") them({ x: d.x, y: d.y, vx: 0, vy: 0, g: 0, s: 9 * d.to, c: mauDan(d.h), t: 0, d: 13, lua: 1 });
       }
       for (let i = vong.length - 1; i >= 0; i--) {
         const v = vong[i];
@@ -1334,6 +1395,21 @@ window.PMVe = (() => {
         }
       }
       g.globalAlpha = 1;
+      for (let i = hoa.length - 1; i >= 0; i--) {
+        const o = hoa[i],
+          u = (o.t += n) / 36;
+        if (u >= 1) {
+          hoa.splice(i, 1);
+          continue;
+        }
+        g.save();
+        g.translate(sx(o.x), sy(o.y));
+        g.scale(o.r * tl * 1.25, o.r * tl * 1.25); // to hơn vùng trúng đạn một chút cho dễ nhìn
+        g.globalAlpha = Math.min(1, (1 - u) * 2.6);
+        g.lineJoin = "round";
+        o.k.ve(g, u);
+        g.restore();
+      }
       for (let i = set.length - 1; i >= 0; i--) {
         const e = set[i];
         e.t += n;
@@ -1377,6 +1453,7 @@ window.PMVe = (() => {
         }
         g.globalAlpha = 1;
       }
+      if (canh) veCanh(n);
       if (tt.mu && ta) {
         const X = sx(ta.x),
           Y = sy(ta.y - 30),
@@ -1420,6 +1497,11 @@ window.PMVe = (() => {
       bay,
       tia,
       set: danhSet,
+      canh: (o) => {
+        const q = D.QUAI[o.quai],
+          v = D.SUNG[o.vk];
+        canh = { t: 0, m: PMNo.kieu(v.dan).m, quai: !!q, anh: q ? q.mo : o.nv || D.NHAN_VAT[0], sung: O_SUNG[v.sung] };
+      },
       doCo,
       rung: (v) => {
         rungMan = v;

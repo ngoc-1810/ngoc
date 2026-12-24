@@ -699,6 +699,7 @@
         r: Math.round(d.r),
         ho: Math.round(d.ho),
         l: vk.lua ? "lua" : vk.doc ? "doc" : vk.lanh ? "bang" : "",
+        h: vk.dan,
       });
       for (const x of s.ng) {
         if (x.hp <= 0) continue;
@@ -936,7 +937,7 @@
     }
     if (y >= H) return;
     khoet(s, dat, x0, y, vk.ho);
-    kb.push({ t, k: "no", x: Math.round(x0), y: Math.round(y), r: vk.r, ho: vk.ho, l: vk.lua ? "lua" : "" });
+    kb.push({ t, k: "no", x: Math.round(x0), y: Math.round(y), r: vk.r, ho: vk.ho, l: vk.lua ? "lua" : "", h: vk.dan });
     for (const x of song(s, 1 - o.phe)) {
       const xa = Math.hypot(x.x - x0, giua(x) - y) - x.R;
       if (xa < vk.r) mau(s, o, x, vk.st * he * (1 - (0.55 * Math.max(0, xa)) / vk.r), kb, t);
