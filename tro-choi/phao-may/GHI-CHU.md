@@ -68,3 +68,4 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - `THU_TAI`, `CHANG` chỉ nối thêm vào cuối, bản lưu ghi sao theo số thứ tự (`tai`, `sao`). Đổi sức súng, bản đồ hay luật bay thì chạy lại test: lời giải mẫu trong `phao-may.test.cjs` có thể hết đúng, phải tìm lời giải khác hoặc chỉnh bài.
 - Quái có `im` là bia: không có lượt, không được cho vào Phiêu lưu hay Sinh tồn. Thử tài không có trong phòng chơi chung.
 - Súng bắn nhiều viên mạnh hơn số `st` cho thấy, vì kỹ năng Liên tục nhân số viên lên. Chỉnh sức thì cho máy đánh nhau vài chục ván rồi mới chốt.
+- `MucHinh.hat` lên tới 3,4 ở mức Siêu cao. Lấy số hạt làm chỉ số mảng thì mảng phải đủ dài (`la` trong `ve.js` từng chỉ có 22 ô, gió mạnh là văng lỗi mỗi khung). Thử hình thì thử cả mức Siêu cao.

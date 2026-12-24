@@ -288,7 +288,7 @@ window.PMVe = (() => {
       hoa = [], // hình nổ riêng của từng loại đạn
       thoiTiet = Array.from({ length: 46 }, () => [Math.random(), Math.random(), 0.4 + Math.random()]);
     let goQuay = 0; // góc cánh cối xay
-    const la = Array.from({ length: 22 }, (_, i) => [Math.random(), Math.random(), 0.6 + Math.random() * 0.8, i % 3]); // vệt gió và lá bay
+    const la = Array.from({ length: 75 }, (_, i) => [Math.random(), Math.random(), 0.6 + Math.random() * 0.8, i % 3]); // vệt gió và lá bay: 22 × MucHinh.hat, cao nhất 3,4
     let canh = null; // dải chân dung đang chiếu
     const doCo = () => {
       dpr = MucHinh.net();
@@ -1055,7 +1055,7 @@ window.PMVe = (() => {
       const m = Math.min(8, Math.abs(v));
       if (m < 0.3) return;
       g.lineCap = "round";
-      const so = Math.ceil(la.length * MucHinh.hat * Math.min(1, 0.3 + m / 6)),
+      const so = Math.ceil(22 * MucHinh.hat * Math.min(1, 0.3 + m / 6)),
         h_ = Math.sign(v),
         roi = [];
       g.globalAlpha = 0.42;
