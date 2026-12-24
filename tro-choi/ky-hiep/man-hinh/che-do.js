@@ -59,7 +59,7 @@ async function voDai() {
     moi = KH.bacVoDai(G.vd.d);
   if (thang) {
     G.thang++;
-    KhoDo.cong(THUONG_VD + bac * 15 + qua);
+    KhoDo.cong(THUONG_VD + bac * 5 + qua);
     viecXong("ty");
   }
   if (moi > bac) Nhac.phat("len");

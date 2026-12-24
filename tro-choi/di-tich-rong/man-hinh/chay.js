@@ -199,7 +199,7 @@ const tap = TapChoi.tao({
       chi: () => $("n-lo"),
     },
     {
-      cham: "Shop bán trứng bằng vàng. Mua vài quả bậc 1 về ấp cho đủ đội năm con.",
+      cham: "Shop bán trứng bằng vàng. Bạn đủ tiền mua một quả bậc 1, thu vàng và đi viễn chinh để mua tiếp cho đủ đội năm con.",
       moc: () => performance.now(),
       xong: (m) => performance.now() - m > 12000 || $("nv-bang").dataset.ten === "Shop",
       chi: () => $("n-shop"),

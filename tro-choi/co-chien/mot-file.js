@@ -4795,7 +4795,8 @@ for (const [id, table] of [['map-kind', MAPS], ['mode', MODES], ['first-age', AG
   Sanh.nut($(id));
 }
 $('name').value = remember.name;
-$('civ').value = remember.civ in CIVS ? remember.civ : 'rome';
+KhoDo.giuCu([['civ', remember.civ]]);
+$('civ').value = remember.civ in CIVS && KhoDo.co('civ', remember.civ) ? remember.civ : 'rome';
 const self = () => ({ name: $('name').value, civ: $('civ').value });
 // Chiến dịch: 12 trận trong sử Việt, bảng màn ở ../chien-dich.js. Màn nào cũng cầm quân Đại Việt.
 const CD = ChienDich.tao({ game: 'co-chien', anh: m => `anh/chien-dich/${m.id}.webp`, doi: () => { if (!live && CD.man) veMan(); } });
@@ -4833,7 +4834,7 @@ const doiThe = Sanh.dau($('nhom-tab'), ma => {
   if (cd) { CD.man ??= CD.dangLam(); Sanh.the($('loai'), CD.the(), CD.man.id, id => { CD.chon(id); veMan(); }); veMan(); }
   else {
     CD.man = null;
-    Sanh.the($('loai'), Object.entries(CIVS).map(([k, c]) => ({ id: k, ten: c.name, anh: icon(QUAN[k], mauDan(k)) })), $('civ').value, k => { $('civ').value = k; dressed(); if (!live) dungQuan(); });
+    Sanh.the($('loai'), Object.entries(CIVS).map(([k, c]) => ({ id: k, ten: c.name, kho: 'civ', anh: icon(QUAN[k], mauDan(k)) })), $('civ').value, k => { $('civ').value = k; dressed(); if (!live) dungQuan(); });
     dressed(); $('create').hidden = !SERVER;
   }
   if (units.size) dungQuan();

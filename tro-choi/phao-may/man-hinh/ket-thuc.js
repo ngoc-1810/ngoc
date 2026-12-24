@@ -1,6 +1,6 @@
 // Pháo Mây: kết thúc.
 
-const THUONG_SAO = 60; // hồng ngọc cho mỗi sao mới ở Thử tài
+const THUONG_SAO = 20; // hồng ngọc cho mỗi sao mới ở Thử tài
 function ketThuc() {
   if (demo) {
     het = 2.5;

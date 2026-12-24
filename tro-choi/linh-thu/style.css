@@ -855,3 +855,44 @@
 .top-giai .ta {
   font-weight: 700;
 }
+.hai-the {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.the-doi {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 150px;
+  padding: 10px;
+  border: 1px solid var(--vien-the);
+  border-radius: 12px;
+  background: var(--the);
+  text-align: center;
+}
+.the-doi img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+@media (max-height: 480px) {
+  .the-doi {
+    grid-template-columns: 56px 1fr;
+    justify-items: start;
+    column-gap: 10px;
+    min-height: 0;
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .the-doi > * {
+    grid-column: 2;
+  }
+  .the-doi img {
+    grid-area: 1 / 1 / span 5;
+    align-self: center;
+    width: 56px;
+    height: 56px;
+  }
+}

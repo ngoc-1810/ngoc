@@ -5,14 +5,14 @@
 //   KhoDo.tra(n): trừ xu, thiếu thì báo và trả về false. KhoDo.tran(thắng, hệ số): thưởng sau một trận, trò không khai giá thì không có xu.
 //   KhoDo.kim(loại, mã): 1.04 nếu có bản Ánh Kim, không thì 1. Trò tự nhân vào chỉ số của người chơi, chơi mạng thì đừng nhân.
 (function (root) {
-  const KHOA = "ngoc.kho-do", THUA = 40, THANG = 120, THANG_DAU = 200; // thắng trận đầu mỗi ngày được thêm THANG_DAU
+  const KHOA = "ngoc.kho-do", THUA = 10, THANG = 40, THANG_DAU = 60, QUA = 50; // thắng trận đầu mỗi ngày được thêm THANG_DAU; QUA: vốn cho người mới ở từng trò
   const so = (n) => (Number.isFinite(n) && n > 0 ? Math.min(1e12, Math.floor(n)) : 0);
-  const TIEN = { solo: "sao", "ba-vo": "kim cương", "phao-may": "hồng ngọc", "dua-xe": "cúp", "loan-chien": "huân chương", "chien-si": "quân huy", "ky-hiep": "KNB", "linh-thu": "vàng", "dao-sinh-ton": "hổ phách", ban: "ngọc trai" }; // riêng web gọi là xu
+  const TIEN = { solo: "sao", "ba-vo": "kim cương", "phao-may": "hồng ngọc", "dua-xe": "cúp", "loan-chien": "huân chương", "chien-si": "quân huy", "ky-hiep": "KNB", "linh-thu": "vàng", "dao-sinh-ton": "hổ phách", ban: "ngọc trai", "co-chien": "đồng cổ" }; // riêng web gọi là xu
   const bang = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
   // xuCu: ví chung hồi trước. Trò nào chưa có ví riêng thì bắt đầu bằng số đó, để không ai mất xu đã kiếm.
   // du: tài khoản có sẵn mọi món, mọi bản Ánh Kim, mua gì cũng không trừ tiền. Cờ nằm trong bản lưu của tài khoản đó.
   const chuan = (o) => ({ ...(o?.du === 1 && { du: 1 }), vi: Object.fromEntries(Object.entries(bang(o?.vi)).map(([k, n]) => [k, so(n)])), xuCu: so(o?.xuCu ?? o?.xu), co: bang(o?.co), cu: bang(o?.cu), ngay: bang(o?.ngay), web: so(o?.web), kim: bang(o?.kim), dd: { ngay: String(o?.dd?.ngay || ""), chuoi: so(o?.dd?.chuoi) } });
-  const vi = (h, tro) => h.vi[tro] ?? h.xuCu;
+  const vi = (h, tro) => h.vi[tro] ?? (h.xuCu || QUA);
   const thuongTran = (h, thang, he, ngay, tro) => {
     let n = Math.round((thang ? THANG : THUA) * he);
     if (thang && h.ngay[tro] !== ngay) { h.ngay[tro] = ngay; n += THANG_DAU; }
@@ -26,7 +26,7 @@
   const diemDanh = (h, ngay) => { if (h.dd.ngay === ngay) return 0; h.dd = { chuoi: ngayThu(h, ngay), ngay }; const n = DIEM_DANH[(h.dd.chuoi - 1) % 7]; h.web += n; return n; };
   // [trò, tên trò, điều được thêm, [[loại, mã, tên, giá xu web]]]. Mua ở đây thì có luôn món đó trong trò.
   // Giá tính theo ngày điểm danh: tuần đầu được 300 xu web, nên món rẻ nhất cũng cần đủ một tuần.
-  const DOI_WEB = 20, DOI_XU = 250; // đổi xu web lấy xu của một trò
+  const DOI_WEB = 20, DOI_XU = 80; // đổi xu web lấy xu của một trò
   const KIM = 1.04, TIEM = [
     ["solo", "Solo", "máu và sát thương", [["vs", "lan", "Lân Đỏ", 300], ["vs", "ong", "Đá Ong", 600], ["vs", "anh", "Ảnh Đăng", 1000]]],
     ["ba-vo", "Bá Vô Chiến Xa", "máu và sức công", [["xe", "rua", "Rùa Mây", 300], ["xe", "nhong", "Kỳ Nhông", 600], ["xe", "sao", "Sao Chổi", 1000]]],
@@ -47,7 +47,7 @@
   };
   const doiXu = (h, tro) => { if (h.web < DOI_WEB || !TIEM.some((t) => t[0] === tro)) return 0; h.web -= DOI_WEB; h.vi[tro] = vi(h, tro) + DOI_XU; return DOI_XU; };
   const coKim = (h, tro, l, k) => !!h.kim[`${tro}/${l}/${k}`] || (h.du === 1 && !!TIEM.find((t) => t[0] === tro)?.[3].some((m) => m[0] === l && m[1] === k));
-  if (typeof module !== "undefined") { module.exports = { chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, TIEM, KIM }; return; }
+  if (typeof module !== "undefined") { module.exports = { QUA, chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, TIEM, KIM }; return; }
   const nay = () => new Date().toLocaleDateString("sv");
   let nho = null, tro = "", gia = {};
   const noi = location.pathname.match(/tro-choi\/([\w-]+)/)?.[1] || "";
@@ -67,7 +67,8 @@
 #kd-hop p{margin:0 0 14px}
 #kd-hop div{display:flex;gap:8px}
 #kd-hop button{flex:1;min-height:44px;border:0;border-radius:10px;background:#e4ebf4;color:#10233d;font-size:15px;font-weight:700;line-height:1.2;font-family:inherit;cursor:pointer}
-#kd-hop button.mua{background:#ffc93c}
+#kd-hop button.mua{background:#ffc93c;color:#10233d}
+@media (prefers-color-scheme:dark){#kd-hop{background:#12263b;color:#e6f1fb}#kd-hop button:not(.mua){background:#24405c;color:#e6f1fb}}
 #kd-hop button:disabled{opacity:.5;cursor:default}
 #kd-hop button:focus-visible{outline:3px solid #1478d8;outline-offset:2px}
 #kd-tin{position:fixed;z-index:99980;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:#1d2a3f;color:#ffe08a;font:700 15px/1.3 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 4px 16px rgb(0 0 0/.35);pointer-events:none;transition:opacity .3s}
@@ -102,7 +103,12 @@
     DOI_WEB, doiRa: (t) => chu(DOI_XU, t), viCua: (t) => chu(vi(doc(), t), t), get tien() { return TIEN[noi]; },
     doiXu(t) { const h = doc(), n = doiXu(h, t); if (n) ghi(h); return n; },
     muaKim(...x) { const h = doc(), n = muaKim(h, ...x); if (n) ghi(h); return n; },
-    khai(t, g) { tro = t; gia = g; },
+    khai(t, g) {
+      tro = t; gia = g;
+      const h = doc(); if (h.vi[t] !== undefined) return;
+      const moi = !h.xuCu && !h.du; h.vi[t] = vi(h, t); ghi(h);
+      if (moi) addEventListener("load", () => bao(`Quà người mới: ${chu(QUA, t)}`));
+    },
     giuCu(ds) { const h = doc(); if (h.cu[tro]) return; h.cu[tro] = 1; for (const [l, k] of ds) if (gia[l]?.[k]) h.co[ma(l, k)] = 1; ghi(h); },
     moHet() { const h = doc(); for (const l in gia) for (const k in gia[l]) h.co[ma(l, k)] = 1; ghi(h); },
     get coGia() { return !!tro; },

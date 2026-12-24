@@ -322,7 +322,7 @@ if (THE[kind]) {
   };
 }
 // Thế hôm nay: ai mở cũng gặp cùng một thế, đổi lúc 0 giờ. Mỗi ngày thưởng một lần.
-const THUONG_NGAY = 150, NGAY_KEY = "ban.the-ngay." + kind;
+const THUONG_NGAY = 50, NGAY_KEY = "ban.the-ngay." + kind;
 const theNgay = () => Math.floor(Thach.gieo("ban-" + kind, Thach.ngay())() * THE[kind].length);
 const ngayXong = () => { try { return localStorage.getItem(NGAY_KEY) === String(Thach.ngay()); } catch { return false; } };
 function thuongNgay() {

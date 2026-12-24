@@ -15,7 +15,8 @@ themGame({
     "Chiêu viền vàng là khắc hệ, đánh mạnh gấp đôi. Bảng khắc hệ nằm trong Sách.",
     "Bấm Đội để cho ăn Kẹo Cấp, tiến hoá, đổi chiêu, đổi tính nết, đặc tính và tố chất; loài đã gặp thì nhận nuôi được ở Viện. Bấm bản đồ nhỏ để dịch chuyển.",
     "Bấm Mỗi ngày để làm bốn việc hoặc vào Giải Thuê Thú, không cần linh thú của mình. Thời tiết xem trong Sách.",
-    "Chơi cùng bạn: tạo phòng, gửi link mời. Đứng cạnh bạn rồi bấm Tương tác để thách đấu.",
+    "Cưỡi linh thú hệ Nước để lướt trên hồ, biển: dưới đó có linh thú riêng.",
+    "Chơi cùng bạn: tạo phòng, gửi link mời. Đứng cạnh bạn rồi bấm Tương tác để thách đấu. Muốn đổi linh thú thì mở Đội, bấm vào một con rồi bấm Đổi với bạn.",
   ],
   link: {
     "Trình duyệt": "tro-choi/linh-thu/index.html",

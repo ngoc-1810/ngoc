@@ -31,7 +31,7 @@
       else if (t > 0.86 && t < 0.9) hoa.push([x + rn(), z + rn(), 0.7 + rn() * 0.5, rn() * 6.3, rn()]);
     }
     const loai = (x, z) => (trong(Math.floor(x), Math.floor(z)) ? o[i(Math.floor(x), Math.floor(z))] : 4);
-    const chan = (x, z, r = 0.28) => { for (const [a, b] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const c = loai(x + a, z + b); if (c === 4 || c === 3) return true; } return false; };
+    const chan = (x, z, r = 0.28, boi) => { for (const [a, b] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const c = loai(x + a, z + b); if (c === 4 || (c === 3 && !boi)) return true; } return false; }; // boi: lướt được trên nước
     // Từ một điểm có đi bộ tới điểm kia không (dùng trong bài kiểm tra).
     function toi(ax, az) { const da = new Uint8Array(W * H), hang = [[Math.floor(ax), Math.floor(az)]]; da[i(...hang[0])] = 1; while (hang.length) { const [x, z] = hang.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const m = x + a, n = z + b; if (trong(m, n) && !da[i(m, n)] && o[i(m, n)] !== 4 && o[i(m, n)] !== 3) { da[i(m, n)] = 1; hang.push([m, n]); } } } return (x, z) => !!(trong(Math.floor(x), Math.floor(z)) && da[i(Math.floor(x), Math.floor(z))]); }
     return { W, H, o, loai, chan, toi, cau, cayBia, cayTrong, da, hoa };
@@ -271,7 +271,7 @@
     tg.nhan = (e, chu, lop = e.lop || "") => { e.el ??= nhom.appendChild(document.createElement("div")); e.el.className = lop; e.el.textContent = chu; };
     tg.bo = (e) => { e.m?.bo(); e.el?.remove(); vat.delete(e); };
     // Đang tự đi thì lách qua người đứng giữa đường, khỏi kẹt.
-    const vuong = (e, x, z) => L.chan(x, z) || (!(tg.tuDi && e === tg.ta) && [...vat].some((o) => o !== e && o.chan && Math.hypot(o.x - x, o.z - z) < 0.62 && Math.hypot(o.x - x, o.z - z) < Math.hypot(o.x - e.x, o.z - e.z)));
+    const vuong = (e, x, z) => L.chan(x, z, 0.28, e.boi) || (!(tg.tuDi && e === tg.ta) && [...vat].some((o) => o !== e && o.chan && Math.hypot(o.x - x, o.z - z) < 0.62 && Math.hypot(o.x - x, o.z - z) < Math.hypot(o.x - e.x, o.z - e.z)));
     // Đi theo hướng (dx, dz), vướng thì trượt theo cạnh.
     tg.di = (e, dx, dz, toc, dt) => {
       const l = Math.hypot(dx, dz); if (l < 0.05) { e.dangDi = 0; return false; }
@@ -289,7 +289,7 @@
     const ten = new T.Mesh(new T.ConeGeometry(0.2, 0.5, 3).rotateX(Math.PI / 2).scale(1, 0.3, 1), new T.MeshBasicMaterial({ color: 0xffc928, fog: false })); ten.visible = false; canh.add(ten); let xaDich = null, noi = null;
     tg.dich = (o) => { // o: [x, z] hoặc null
       xaDich = null; noi = o; ganNhat = 1e9; if (!o || !L) return; const d = new Int16Array(L.W * L.H).fill(-1), hang = [[[Math.floor(o[0]), Math.floor(o[1])]]]; // hang[k]: các ô cách đích k
-      for (let k = 0; k < hang.length; k++) for (const [x, z] of hang[k] || []) { if (d[z * L.W + x] >= 0) continue; d[z * L.W + x] = k; for (const [a, b] of KE) { const m = x + a, n = z + b, l = L.loai(m, n); if (l !== 3 && l !== 4 && d[n * L.W + m] < 0) (hang[k + (l === 2 || l === 6 ? 4 : 1)] ??= []).push([m, n]); } } xaDich = d;
+      for (let k = 0; k < hang.length; k++) for (const [x, z] of hang[k] || []) { if (d[z * L.W + x] >= 0) continue; d[z * L.W + x] = k; for (const [a, b] of KE) { const m = x + a, n = z + b, l = L.loai(m, n); if ((l !== 3 || tg.ta?.boi) && l !== 4 && d[n * L.W + m] < 0) (hang[k + (l === 2 || l === 6 ? 4 : 1)] ??= []).push([m, n]); } } xaDich = d;
     };
     const KE = [[1, 0], [-1, 0], [0, 1], [0, -1]], xa = (x, z) => (!xaDich || x < 0 || z < 0 || x >= L.W || z >= L.H ? -1 : xaDich[z * L.W + x]);
     const oKe = (x, z) => { let t = null, k = xa(x, z); for (const [a, b] of KE) { const n = xa(x + a, z + b); if (n >= 0 && n < k) { k = n; t = [x + a, z + b]; } } return t; }; // ô kế tiếp trên lối tới đích

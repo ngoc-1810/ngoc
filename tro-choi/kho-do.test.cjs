@@ -1,16 +1,16 @@
-const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), { chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, TIEM, KIM } = require("./kho-do.js");
-test("mỗi trò một ví; thắng đầu ngày được thêm một lần ở từng trò; bản lưu hỏng thì về 0", () => {
+const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), { QUA, chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, TIEM, KIM } = require("./kho-do.js");
+test("mỗi trò một ví; thắng đầu ngày được thêm một lần ở từng trò; bản lưu hỏng thì như người mới", () => {
   const h = chuan({ xu: "hỏng", co: 5, vi: [1], ngay: "2026-12-24" });
-  assert.equal(vi(h, "solo"), 0);
-  assert.deepEqual([[false, "a"], [true, "a"], [true, "a"], [true, "b"]].map(([t, n]) => thuongTran(h, t, 1, n, "solo")), [40, 320, 120, 320]);
-  assert.equal(thuongTran(h, true, 1, "a", "ba-vo"), 320);
-  assert.deepEqual([vi(h, "solo"), vi(h, "ba-vo"), vi(h, "dua-xe"), h.web], [800, 320, 0, 0]);
+  assert.equal(vi(h, "solo"), QUA);
+  assert.deepEqual([[false, "a"], [true, "a"], [true, "a"], [true, "b"]].map(([t, n]) => thuongTran(h, t, 1, n, "solo")), [10, 100, 40, 100]);
+  assert.equal(thuongTran(h, true, 1, "a", "ba-vo"), 100);
+  assert.deepEqual([vi(h, "solo"), vi(h, "ba-vo"), vi(h, "dua-xe"), h.web], [QUA + 250, QUA + 100, QUA, 0]);
 });
 test("ví chung hồi trước: trò nào cũng bắt đầu bằng số đó, sau đó tách riêng", () => {
   const h = chuan({ xu: 500, ngay: "2026-12-24" });
   thuongTran(h, false, 1, "a", "solo");
   const sau = chuan(JSON.parse(JSON.stringify(h)));
-  assert.deepEqual([vi(sau, "solo"), vi(sau, "ba-vo")], [540, 500]);
+  assert.deepEqual([vi(sau, "solo"), vi(sau, "ba-vo")], [510, 500]);
 });
 test("điểm danh: mỗi ngày một lần, liền ngày thì tăng, bỏ ngày thì về đầu", () => {
   const h = chuan({});
@@ -23,7 +23,7 @@ test("tiệm: đủ xu web mới mua được, mỗi món một lần, chỉ hơ
   assert.equal(h.web, 50);
   assert.ok(h.co["solo/vs/lan"]);
   assert.equal(KIM, 1.04);
-  assert.deepEqual([doiXu(h, "solo"), doiXu(h, "la"), doiXu(h, "solo"), doiXu(h, "solo"), h.web, vi(h, "solo") - 9999], [250, 0, 250, 0, 10, 500]);
+  assert.deepEqual([doiXu(h, "solo"), doiXu(h, "la"), doiXu(h, "solo"), doiXu(h, "solo"), h.web, vi(h, "solo") - 9999], [80, 0, 80, 0, 10, 160]);
   const tuan = chuan({}); for (let i = 1; i <= 7; i++) diemDanh(tuan, "2027-01-0" + i);
   assert.ok(TIEM.every((t) => t[3].every((m) => m[3] >= tuan.web)), "món rẻ nhất cũng cần một tuần điểm danh");
   const NOI = { solo: "du-lieu/vo-si.js", "ba-vo": "du-lieu/chien-xa.js", "phao-may": "du-lieu/sung.js", "dua-xe": "xe.js", "loan-chien": "sim.js", "chien-si": "sim.js", "ky-hiep": "du-lieu/trang-bi.js", "linh-thu": "du-lieu/vat-giu.js", "dao-sinh-ton": "du-lieu/loai.js" };
@@ -36,4 +36,18 @@ test("tài khoản đủ đồ: có mọi bản Ánh Kim, cờ còn nguyên sau 
   const h = chuan(JSON.parse(JSON.stringify(chuan({ du: 1 }))));
   assert.ok(TIEM.every(([tro, , , ds]) => ds.every(([l, k]) => coKim(h, tro, l, k))));
   assert.ok(!coKim(h, "solo", "vs", "hac") && !coKim(chuan({ du: true }), "solo", "vs", "lan"));
+});
+test("trò nào khai giá cũng có tên tiền riêng; Cổ Chiến và Bàn chơi: món có giá đều có thật, vẫn còn món cho sẵn", () => {
+  const khai = {}, nguon = fs.readFileSync(__dirname + "/kho-do.js", "utf8"), dong = nguon.match(/const TIEN = (\{.*?\});/)[1], TIEN = new Function("return " + dong)();
+  for (const t of ["ban", "co-chien"]) new Function("KhoDo", fs.readFileSync(`${__dirname}/${t}/gia.js`, "utf8"))({ khai: (k, g) => (khai[k] = g) });
+  for (const t of fs.readdirSync(__dirname)) {
+    const tep = `${__dirname}/${t}/gia.js`, k = fs.existsSync(tep) && fs.readFileSync(tep, "utf8").match(/^\s*KhoDo\.khai\("([\w-]+)"/m)?.[1];
+    if (k) assert.ok(TIEN[k], k);
+  }
+  assert.equal(new Set(Object.values(TIEN)).size, Object.keys(TIEN).length, "tên tiền không trùng nhau");
+  const luat = fs.readFileSync(__dirname + "/co-chien/rules.js", "utf8"), civ = [...luat.matchAll(/^  (\w+): civ\(/gm)].map((m) => m[1]);
+  assert.deepEqual(civ.filter((k) => !khai["co-chien"].civ[k]).sort(), ["daiviet", "egypt", "rome"]);
+  assert.ok(Object.keys(khai["co-chien"].civ).every((k) => civ.includes(k)));
+  const mau = fs.readFileSync(__dirname + "/ban/tuy-chinh.mjs", "utf8");
+  for (const [l, ds] of Object.entries(khai.ban)) { const d = mau.split("\n").find((x) => x.includes(`["mau", "${l}"`)); for (const k in ds) assert.ok(d.includes(`${k}: [`), l + "/" + k); }
 });

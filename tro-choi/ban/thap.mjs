@@ -29,4 +29,4 @@ const THAP = {
   dat: DONG({ luot: "20" }),
 };
 // Tầng i (0–9): sức máy, số người, quân máy chấp, luật, và ai đi trước (tầng chẵn là bạn).
-export const tangThap = (kind, i) => ({ ...THAP[kind][i], me: i % 2 && THAP[kind][i].count === 2 ? 1 : 0, thuong: 100 + 40 * (i + 1) });
+export const tangThap = (kind, i) => ({ ...THAP[kind][i], me: i % 2 && THAP[kind][i].count === 2 ? 1 : 0, thuong: 35 + 15 * (i + 1) });
