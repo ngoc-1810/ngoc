@@ -58,7 +58,7 @@ window.Sanh = (() => {
       if (o.nhan) { const n = document.createElement("i"); n.textContent = o.nhan; b.append(n); }
       b.setAttribute("aria-pressed", String(o.id === dang));
       b.onclick = () => { for (const x of el.children) x.setAttribute("aria-pressed", String(x === b)); gan(b); chon(o.id); };
-      return b;
+      return o.kho ? window.KhoDo.gan(b, o.kho, o.id, o.ten) : b;
     }));
     const b = el.querySelector('[aria-pressed="true"]'); if (b) gan(b, "instant");
   }

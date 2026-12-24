@@ -127,7 +127,7 @@ async function veTram() {
   await sang(v, ...cho(v));
   await thoai(
     "Trạm Hồi Sức",
-    "Cả đội đã khoẻ lại rồi. Thử đổi con có hệ khắc, hoặc cho ăn Kẹo Cấp trong Túi (miễn phí, bao nhiêu cũng được).",
+    "Cả đội đã khoẻ lại rồi. Thử đổi con có hệ khắc, hoặc luyện thêm vài cấp ở vùng trước. Có xu thì cho ăn Kẹo Cấp.",
   );
 }
 const doiNguoi = (ds, sucBang) => {

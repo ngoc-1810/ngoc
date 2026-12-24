@@ -1,7 +1,7 @@
 const test = require("node:test"), assert = require("node:assert/strict"), C = require("./chien-dich.js"), H = require("./ho-so.js"), L = require("./loan-chien/sim.js"), S = require("./chien-si/sim.js");
 test("màn chơi: mã không trùng, bản đồ, nhiệm vụ, phương tiện đều có thật", () => {
   for (const [g, SIM, kho] of [["loan-chien", L, L.UNITS], ["chien-si", S, S.WEAPONS]]) {
-    assert.equal(new Set(C.MAN[g].map((m) => m.id)).size, 12);
+    assert.equal(new Set(C.MAN[g].map((m) => m.id)).size, 18);
     for (const m of C.MAN[g]) {
       assert.ok(SIM.MAPS[m.dat["ban-do"]], m.id); assert.equal(m.dk.length, 3); assert.ok([0, 1, 2].includes(m.dat.kho)); assert.ok(["ngay", "chieu", "dem"].includes(m.dat.gio)); assert.ok(["quang", "mua", "suong"].includes(m.dat.tt));
       assert.ok(g === "chien-si" ? ["pha", "am-sat", "cuu", "tai-lieu", "thu"].includes(m.dat.nv) : ["can-cu", "co"].includes(m.dat["che-do"]));

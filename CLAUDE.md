@@ -94,6 +94,11 @@ Sửa code
 - Trận hôm nay: `gieo(game, ngày)` trong `thach.js` cho dãy số cố định. Thêm bản đồ, chế độ hay đổi thứ tự ô chọn là trận của ngày đó đổi theo.
 - Nền đất của hai trò nhập vai nằm ở `NEN` trong `the-gioi.js`. Mô hình cảnh bề ngang rộng phải ghi chiều cao riêng (số thứ ba trong `cay`), nếu không nó che kín đường đi.
 
+- Đồ trong trò phải kiếm (24/12/2026, thay cho luật cũ "mọi thứ miễn phí"). Giá ở `tro-choi/<trò>/gia.js`, ví xu và khoá món ở `tro-choi/kho-do.js`. Thêm món mới thì ghi giá; không ghi là cho sẵn. Script thử cần đồ thì gọi `KhoDo.moHet()`.
+- Tài khoản (`giao-dien/tai-khoan.js`) chỉ nằm trên máy, không mật khẩu: đổi người là tráo cả `localStorage`. Tệp này phải nạp ngay sau `giao-dien/app.js`.
+- Trình duyệt không sinh `click` cho ngón thứ hai khi ngón đầu còn giữ. `tro-choi/da-cham.js` lo việc đó cho mọi nút `onclick`; trò mới phải nạp nó.
+- Phím số đọc `e.code`, đừng đọc `e.key`: giữ Shift thì `1` thành `!`, bộ gõ tiếng Việt cũng làm `e.key` sai.
+
 Thử bằng trình duyệt
 - Mở trình duyệt với `serviceWorkers: 'block'`, trừ khi đang thử phần mất mạng.
 - Giả lập cảm ứng mà cần đổi cỡ màn hình giữa chừng thì chặn `Element.prototype.requestFullscreen` trước, vì game tự bật toàn màn hình.

@@ -17,6 +17,8 @@ function ketThuc() {
     hs.sinh = s.dot;
     luu();
   }
+  if (minh)
+    KhoDo.tran(thang || kyLuc, phieu ? 1 + s.chang * 0.15 : sinh ? 1 + s.dot * 0.1 : { de: 0.6, vua: 1, kho: 1.4, acmong: 1.8 }[hs.may]);
   Nhac.nen("");
   Nhac.phat(thang || kyLuc ? "thang" : "thua");
   for (const o of s.ng) if (o.hp > 0) V.get(o.id).pose = "vui";

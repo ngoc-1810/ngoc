@@ -33,6 +33,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Xe mở bằng xu, giá theo mô-men xoắn (`gia.js`); màn sự nghiệp cho mượn xe | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Đua xe: đủ 55/55 xe có thân dựng theo số đo từ ảnh (ảnh ngang của hãng hoặc Wikimedia; ảnh chéo thì nắn phẳng bằng bốn điểm trên hai bánh). CB500F đo theo CB500 Hornet (đời kế nhiệm), Street Triple theo đời 675, PCX theo đời 2015, R1 theo đời 2011, GSX-R750 theo đời 2007. Satria và Raider đen chung thân với Raider. Đã xoá các nhánh thân cũ trong `mo-hinh.js` | commit có `raiderBlade: THAN_XE.raider` trong `tro-choi/dua-xe/than-xe.js` | `tro-choi/dua-xe/than-xe.test.cjs`; trình duyệt ở 390×844, 640×360, 1366×768; mọi món độ dựng không lỗi |
 | Đua xe: thách bạn bằng link, bạn chạy bên cạnh xe ma của mình (cùng đường, cùng trời) | commit có `goiMa` trong `tro-choi/dua-xe/xe-ma.js` | `tro-choi/thach.test.cjs`, `THACH` trong `tro-choi/dua-xe/su-nghiep.js` |
 | Đua xe online: bảng hạng trực tiếp, rớt mạng vào lại đúng chỗ | `0ea33f2` | `tro-choi/dua-xe/phong.js` |

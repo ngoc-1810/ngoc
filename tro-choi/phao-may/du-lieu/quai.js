@@ -123,11 +123,17 @@
       chieu: ["goi:maxac", "mua", "dap", "hoi"],
     },
   };
-  // Phiêu lưu: mỗi chặng ba đợt, đợt cuối có trùm. Chặng nào cũng mở sẵn.
+  // Phiêu lưu: mỗi chặng ba đợt, đợt cuối có trùm, ke là lời kể trước trận. Qua chặng trước mới mở chặng sau.
   const CHANG = [
-    { ten: "Đồng Cỏ Nhớt", map: "doi", dot: [["nhot", "nhot"], ["nhot", "nhotgai", "nhot"], ["vuanhot"]] },
+    {
+      ten: "Đồng Cỏ Nhớt",
+      ke: "Sao Mây, ngôi sao giữ cho các đảo lơ lửng, vỡ làm nhiều mảnh rơi khắp nơi. Mảnh đầu rơi trúng đầu Vua Nhớt, làm nó to gấp mười.",
+      map: "doi",
+      dot: [["nhot", "nhot"], ["nhot", "nhotgai", "nhot"], ["vuanhot"]],
+    },
     {
       ten: "Rừng Nấm Độc",
+      ke: "Rừng Nấm nở tím ngắt trong một đêm. Vua Nấm đang ấp một mảnh sao dưới mũ.",
       map: "keo",
       dot: [
         ["nhotgai", "ong"],
@@ -135,14 +141,45 @@
         ["vuanam", "ong"],
       ],
     },
-    { ten: "Vịnh Cướp Biển", map: "bien", dot: [["cua", "cua"], ["cua", "ong", "xuong"], ["cuopbien"]] },
-    { ten: "Núi Tuyết", map: "tuyet", dot: [["nguoituyet", "nguoituyet"], ["nguoituyet", "doi", "doi"], ["tuyetvuong"]] },
-    { ten: "Lăng Mộ Cổ", map: "samac", dot: [["xuong", "xuong"], ["xuong", "yeu", "doi"], ["khunglong"]] },
-    { ten: "Nhà Máy Bỏ Hoang", map: "dem", dot: [["robo", "ong"], ["robo", "robo", "ong"], ["robotrum"]] },
-    { ten: "Hang Quỷ", map: "lua", dot: [["quydo", "doi"], ["quydo", "quydo", "doi"], ["quyvuong"]] },
-    { ten: "Tổ Rồng", map: "dao", dot: [["ong", "doi", "ong"], ["quydo", "robo", "doi"], ["rong"]] },
+    {
+      ten: "Vịnh Cướp Biển",
+      ke: "Thuyền Trưởng khoe vừa vớt được viên ngọc biết hát. Nghe là biết mảnh sao thứ ba.",
+      map: "bien",
+      dot: [["cua", "cua"], ["cua", "ong", "xuong"], ["cuopbien"]],
+    },
+    {
+      ten: "Núi Tuyết",
+      ke: "Mảnh thứ tư lạnh tới mức Tuyết Vương phải mặc áo. Nó cáu lắm.",
+      map: "tuyet",
+      dot: [["nguoituyet", "nguoituyet"], ["nguoituyet", "doi", "doi"], ["tuyetvuong"]],
+    },
+    {
+      ten: "Lăng Mộ Cổ",
+      ke: "Trong lăng mộ, Bạo Chúa ngủ sáu mươi triệu năm vừa mở mắt. Mảnh sao nằm giữa hai hàm răng.",
+      map: "samac",
+      dot: [["xuong", "xuong"], ["xuong", "yeu", "doi"], ["khunglong"]],
+    },
+    {
+      ten: "Nhà Máy Bỏ Hoang",
+      ke: "Có người gom mảnh sao mang vào nhà máy cũ, lắp thành tim cho Cỗ Máy Chiến Tranh. Ai lại làm thế?",
+      map: "dem",
+      dot: [["robo", "ong"], ["robo", "robo", "ong"], ["robotrum"]],
+    },
+    {
+      ten: "Hang Quỷ",
+      ke: "Quỷ Vương nhận là chủ mưu. Nhưng nó đếm chưa quá ba, khó mà bày ra chuyện này.",
+      map: "lua",
+      dot: [["quydo", "doi"], ["quydo", "quydo", "doi"], ["quyvuong"]],
+    },
+    {
+      ten: "Tổ Rồng",
+      ke: "Rồng Lửa giữ bảy mảnh sao làm tổ. Nó bảo có một ông vua áo đen tặng, đổi lấy một cái vảy.",
+      map: "dao",
+      dot: [["ong", "doi", "ong"], ["quydo", "robo", "doi"], ["rong"]],
+    },
     {
       ten: "Vườn Ninja",
+      ke: "Nhẫn Vương được thuê canh vườn. Thắng thì hắn chỉ đường, thua thì hắn chỉ đường khác.",
       map: "anhdao",
       dot: [
         ["ninja", "ninja"],
@@ -152,6 +189,7 @@
     },
     {
       ten: "Thung Lũng Khủng Long",
+      ke: "Đường tắt qua thung lũng cổ. Tam Giác Long không thích người đi tắt.",
       map: "rung",
       dot: [
         ["toclong", "toclong"],
@@ -161,6 +199,7 @@
     },
     {
       ten: "Trạm Vũ Trụ",
+      ke: "Lên trạm vũ trụ để nhìn từ trên xuống: mọi vệt sao rơi đều bắt đầu từ một toà lâu đài.",
       map: "vutru",
       dot: [
         ["sao", "sua"],
@@ -170,11 +209,72 @@
     },
     {
       ten: "Lâu Đài Hắc Vương",
+      ke: "Hắc Vương đập vỡ Sao Mây để làm vương miện. Vương miện đã xong, chỉ còn thiếu một người dám nói không.",
       map: "ma",
       dot: [
         ["maxac", "phuthuy"],
         ["maxac", "phuthuy", "maxac"],
         ["hacvuong", "phuthuy"],
+      ],
+    },
+    {
+      ten: "Mây Đen Kéo Về",
+      ke: "Hắc Vương thua nhưng vương miện bay mất. Các đảo bắt đầu chìm. Trước hết phải giữ Đảo Mây khỏi Cỗ Máy được sửa lại.",
+      map: "dao",
+      dot: [
+        ["doi", "doi", "ong"],
+        ["phuthuy", "doi", "doi"],
+        ["robotrum", "robo"],
+      ],
+    },
+    {
+      ten: "Cầu Gãy Hoàng Hôn",
+      ke: "Thuyền Trưởng nhặt được vương miện, đội thử, và không gỡ ra được nữa. Mắt ông ta đỏ rực.",
+      map: "cau",
+      dot: [
+        ["cua", "xuong", "cua"],
+        ["xuong", "xuong", "ninja"],
+        ["cuopbien", "ninja"],
+      ],
+    },
+    {
+      ten: "Kẹo Đắng",
+      ke: "Vương miện nhảy từ đầu này sang đầu khác. Lần này là hai vị vua cùng lúc, tranh nhau đội.",
+      map: "keo",
+      dot: [
+        ["nhotgai", "yeu", "nhotgai"],
+        ["phuthuy", "yeu", "ong"],
+        ["vuanam", "vuanhot"],
+      ],
+    },
+    {
+      ten: "Bão Tuyết Rực Lửa",
+      ke: "Lửa và băng bắt tay nhau. Vương miện biết sợ rồi, nó gọi mọi kẻ từng thua bạn.",
+      map: "tuyet",
+      dot: [
+        ["nguoituyet", "quydo", "nguoituyet"],
+        ["quydo", "quydo", "nguoituyet"],
+        ["tuyetvuong", "quyvuong"],
+      ],
+    },
+    {
+      ten: "Đàn Rồng Cổ Đại",
+      ke: "Cả thung lũng rung lên. Rồng Lửa đứng về phía bạn, nhưng họ hàng xa của nó thì không.",
+      map: "rung",
+      dot: [
+        ["toclong", "toclong", "toclong"],
+        ["toclong", "robo", "toclong"],
+        ["khunglong", "tamgiac"],
+      ],
+    },
+    {
+      ten: "Sao Mây Sống Lại",
+      ke: "Vương miện quay về với Hắc Vương, cả Chúa Tể Ngân Hà cũng tới tranh. Thắng trận này, các mảnh sẽ tự bay về trời.",
+      map: "vutru",
+      dot: [
+        ["sao", "sao", "sua"],
+        ["maxac", "phuthuy", "sao"],
+        ["hacvuong", "chuasao"],
       ],
     },
   ];

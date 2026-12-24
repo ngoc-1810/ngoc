@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const giamDong = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const chonLua = { noi: Object.values(NOI).flat().find(n=>n.khu==="sai-gon"), xe: "v4", mau: 0, cuLy: 402, canh: "cao-toc", troi: "ngay", do: Object.fromEntries(Object.keys(DO).map(k => [k, 0])) };
+const chonLua = { noi: Object.values(NOI).flat().find(n=>n.khu==="sai-gon"), xe: "wave", mau: 0, cuLy: 402, canh: "cao-toc", troi: "ngay", do: Object.fromEntries(Object.keys(DO).map(k => [k, 0])) };
 const DO_ZIN = Object.fromEntries(Object.keys(DO).map(k => [k, 0]));
 const DO_CHOI = ["canh","vien","heo","tem","yen","gu","ao","non","kinh","mam", "phuoc", "guong", "den", "gam", "vo", "phanh", "boThang", "bi", "troSang", "acQuy", "dongHo", "binh"]; // món chỉ để đẹp, còn lại là đồ máy
 const phim = {}, kep = (v, a, b) => Math.max(a, Math.min(b, v)), goc = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -48,7 +48,15 @@ function oChon(cha, ten, ds, dang, doi) {
     l.append(o, chu || "");
     if (phu) l.append(taoThe("small", { textContent: phu }));
     if (mau) { l.style.setProperty("--m", mau); o.ariaLabel = `Màu ${i + 1}`; }
-    o.onchange = () => doi(giaTri);
+    if (ten === "xe") {
+      const g = taoThe("small", { className: "gia-xe" }), ve = () => { const co = KhoDo.co("xe", giaTri); g.hidden = co; g.textContent = co ? "" : "Khoá · " + KhoDo.chu(KhoDo.gia("xe", giaTri)); };
+      l.append(g); ve();
+      o.onchange = () => {
+        if (KhoDo.co("xe", giaTri)) return doi(giaTri);
+        const cu = document.querySelector(`[name=xe][value="${chonLua.xe}"]`); if (cu) cu.checked = true; // chưa mở thì về lại xe đang chọn
+        KhoDo.mua("xe", giaTri, chu, () => { ve(); o.checked = true; doi(giaTri); });
+      };
+    } else o.onchange = () => doi(giaTri);
     cha.append(l);
   });
 }
@@ -1125,7 +1133,7 @@ for (const n of document.querySelectorAll("#nut button")) {
   n.oncontextmenu = e => e.preventDefault();
 }
 $("nhac").onclick = () => { if (toi.lac > 26 && !globalThis.phongDua?.dangChoi()) veDuong(); };
-$("vao-dua").onclick = () => { if (doc.matches) batNgang.onclick(); vaoDua(); }; // điện thoại cầm dọc: tự xoay ngang nếu trình duyệt cho
+$("vao-dua").onclick = () => { if (!SN.man && !KhoDo.co("xe", chonLua.xe)) return KhoDo.mua("xe", chonLua.xe, XE[chonLua.xe].ten, $("vao-dua").onclick); if (doc.matches) batNgang.onclick(); vaoDua(); }; // điện thoại cầm dọc: tự xoay ngang nếu trình duyệt cho
 $("giao-hang").onclick = () => GIAO.bat ? hetCa() : batGiao(true);
 $("dua-lai").onclick = () => { if (pho.lo.length) return vaoDua(); $("ket-qua").close(); trangThai = "dua"; batGiao(true); }; // hết ca giao hàng thì đứng tại chỗ nhận ca mới
 $("ve-gara").onclick = $("kq-gara").onclick = () => globalThis.phongDua?.trongPhong() ? phongDua.mo() : veGaraLai();
@@ -1133,6 +1141,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
 
 (async () => {
   khoiPhuc();
+  KhoDo.giuCu([["xe", chonLua.xe]]);
   veGara();
   rap();
   THREE = Pho3D;

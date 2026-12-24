@@ -16,6 +16,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Chiến dịch 18 màn. Xe mở bằng xu (`gia.js`); màn chỉ định xe thì cho mượn | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Loạn chiến: chế độ Hỗn chiến, sảnh phòng hiện hai phe và nút Đổi phe | `d83e296` | `tro-choi/loan-chien/game.js`, `tro-choi/loan-chien/sim.test.cjs`, `tro-choi/mic.test.cjs` |
 
 ## Bẫy đã gặp

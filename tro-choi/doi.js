@@ -56,7 +56,7 @@
   }
   addEventListener("keydown", (e) => {
     if (!phong?.dang()) return;
-    const so = khung.hidden ? -1 : "123456".indexOf(e.key);
+    const so = khung.hidden ? -1 : /^(Digit|Numpad)[1-6]$/.test(e.code) ? +e.code.slice(-1) - 1 : -1;
     if (e.code !== "Tab" && so < 0) return;
     e.preventDefault(); e.stopPropagation(); // số lúc này là ra hiệu, không phải đổi súng
     if (e.repeat) return;

@@ -114,7 +114,10 @@ function khung(nay) {
     }
   }
   const k = khach || s.win !== null ? 1 : du / mot,
-    tra = [MucHinh.chenGiua(s.u, cuU, k, ["x", "y", "n", "h"], { xa: 1.6, goc: ["n", "h"] }), MucHinh.chenGiua(s.dan, cuDan, k, ["x", "y"])];
+    tra = [
+      MucHinh.chenGiua(s.u, cuU, k, ["x", "y", "n", "h"], { xa: 1.6, goc: ["n", "h"] }),
+      MucHinh.chenGiua(s.dan, cuDan, k, ["x", "y"]),
+    ];
   ve.ve(s, minh, dung ? 0 : dt, { ngam: ngam || (dungTay && lenh.keo ? { n: lenh.n, xa: 1, k: 0 } : null) });
   for (const f of tra) f();
   if (demo) {

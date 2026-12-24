@@ -339,3 +339,6 @@ test("luật khác nhau thì báo lệch, tin hỏng thì bỏ qua", () => {
   assert.equal(c.goi().f, 0);
   assert.ok(Number.isFinite(c.st.ng[0].x));
 });
+test("truyện leo lôi đài: võ sĩ nào cũng có lời trước và sau trận", () => {
+  for (const id of D.DS) assert.equal(D.TRUYEN[id]?.filter((c) => c.length > 10).length, 2, id);
+});

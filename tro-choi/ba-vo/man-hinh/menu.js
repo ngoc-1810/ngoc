@@ -19,7 +19,7 @@ function veToi() {
     $("che").append(b);
   }
 }
-const chon = (h, ten, ds, dang, f) => {
+const chon = (h, ten, ds, dang, f, kho) => {
   const d = document.createElement("div");
   d.className = "nhom";
   d.innerHTML = `<b>${ten}</b><div class="hang"></div>`;
@@ -33,7 +33,7 @@ const chon = (h, ten, ds, dang, f) => {
       Nhac.phat("bam");
       f(k);
     };
-    d.lastChild.append(b);
+    d.lastChild.append(kho ? KhoDo.gan(b, kho, k, t) : b);
   }
   h.append(d);
 };
@@ -71,7 +71,7 @@ function moGara() {
             veToi();
             lai();
           };
-          h.querySelector(".xe-ds").append(b);
+          h.querySelector(".xe-ds").append(KhoDo.gan(b, "xe", k, D.XE[k].ten));
         }
       } else if (the === "phu") {
         h.innerHTML = `<p class="ghi-chu">Gắn ba phụ kiện. Bấm món mới thì món gắn lâu nhất nhường chỗ.</p><div class="luoi" style="--o:140px"></div>`;
@@ -89,7 +89,7 @@ function moGara() {
               doi();
             }
           };
-          h.querySelector(".luoi").append(b);
+          h.querySelector(".luoi").append(KhoDo.gan(b, "phu", k, t));
         }
       } else if (the === "dao") {
         h.innerHTML = `<p class="ghi-chu">Mang một món vào trận. Bấm nút xanh ngọc (máy tính: phím 4 hoặc F), dùng lại được sau khi hồi.</p><div class="luoi" style="--o:150px"></div>`;
@@ -105,15 +105,22 @@ function moGara() {
             Nhac.phat("tien");
             doi();
           };
-          h.querySelector(".luoi").append(b);
+          h.querySelector(".luoi").append(KhoDo.gan(b, "dao", k, K.ten));
         }
       } else {
         h.innerHTML = `<div class="xe-to"><img src="${BVVe.anh(hs.xe, hs.son, 320, hs.do)}" alt=""><div class="hang son"></div></div>`;
         const nhom = (ten, ds, k) =>
-          chon(h, ten, ds, hs[k], (v) => {
-            hs[k] = v;
-            doi();
-          });
+          chon(
+            h,
+            ten,
+            ds,
+            hs[k],
+            (v) => {
+              hs[k] = v;
+              doi();
+            },
+            k,
+          );
         nhom("Đồ gắn xe", Object.entries(D.DO), "do");
         nhom(
           "Vệt chạy",
@@ -194,6 +201,30 @@ const moTuyChon = () =>
       lai(true);
     }),
   );
+const SAO = (n) => `<span class="sao-cd" role="img" aria-label="${n} trên 3 sao">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>`;
+const moCd = (i) => i === 0 || hs.cd[i - 1] > 0; // qua màn trước mới mở màn sau
+function moChienDich() {
+  bang("Chiến dịch: Trống Đồng Gọi Mưa", (h) => {
+    h.innerHTML = `<p class="ghi-chu">Đã có ${hs.cd.reduce((a, b) => a + b)}/${D.CHIEN_DICH.length * 3} sao. Sao 1: thắng. Sao 2: gục nhiều nhất 3 lần. Sao 3: không gục lần nào.</p><div class="luoi xe-ds"></div>`;
+    D.CHIEN_DICH.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "o";
+      b.disabled = !moCd(i);
+      b.innerHTML = `<b>${i + 1}. ${m.ten}</b><small>${D.CHE[m.che].ten} · ${D.BAN_DO[m.map].ten} · ${D.MUC[m.muc].ten}</small>${moCd(i) ? SAO(hs.cd[i]) : "<small>Chưa mở</small>"}`;
+      b.onclick = () => vaoChienDich(i);
+      h.lastChild.append(b);
+    });
+  });
+}
+async function vaoChienDich(i) {
+  const m = D.CHIEN_DICH[i];
+  dongBang();
+  Nhac.mo();
+  if (await NhapVai.thoai(`Màn ${i + 1}. ${m.ten}`, m.ke, { chon: ["Lên xe", "Để sau"] })) return moChienDich();
+  const ds = [{ ...toiMoi(), phe: 0, chu: 0 }, ...(m.dich || []).map((xe) => ({ ...doMay([], 1, "diem")[1], xe }))];
+  moVan({ map: m.map, che: m.che, muc: m.muc, hat: hatMoi(), ds: doMay(ds, m.ta, "trum"), cd: i });
+}
 const moCach = () =>
   bang("Cách chơi", (h) => {
     h.innerHTML = `<ul class="cach"><li><b>Điện thoại:</b> kéo ngón ở nửa trái để lái. Giữ nút cam để bắn, kéo nó để ngắm; chỉ giữ mà không kéo thì tự ngắm xe gần nhất.</li><li><b>Kỹ năng:</b> chạm là tự ngắm. Giữ rồi kéo để ngắm tay, thả ra là tung. Kéo về giữa nút là huỷ.</li><li><b>Máy tính:</b> WASD để lái, chuột để ngắm, giữ chuột trái để bắn, phím 1 2 3 hoặc Q E R ra kỹ năng, 4 hoặc F dùng đạo cụ.</li><li><b>Bụi cỏ</b> giấu được xe. Bắn hoặc đứng sát thì lộ.</li><li><b>Gạch</b> bắn thủng được, thép thì không. Nước chặn xe nhưng đạn bay qua. Bùn thì qua được nhưng chạy chậm.</li><li>Đứng gần nhà mình thì hồi máu nhanh. Viên ngọc giữa sân cho hồi máu, đau hơn hoặc chạy nhanh.</li>${Object.values(

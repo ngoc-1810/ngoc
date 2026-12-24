@@ -8,6 +8,8 @@ const oThu = (o, mo) => {
   b.onclick = mo;
   return b;
 };
+// Ô có ghi giá xu ở dưới.
+const coGia = (gia, b) => (b.insertAdjacentHTML("beforeend", `<small>${KhoDo.chu(gia)}</small>`), b);
 function moDoi(the = "doi") {
   let xem = null;
   bang(
@@ -29,7 +31,7 @@ function moDoi(the = "doi") {
               lai();
             }),
           );
-        if (!G.doi.length) h.innerHTML = `<p class="ghi-chu">Chưa có con nào. Tới gặp Giáo sư Trầm, hoặc mở thẻ Nhận miễn phí.</p>`;
+        if (!G.doi.length) h.innerHTML = `<p class="ghi-chu">Chưa có con nào. Tới gặp Giáo sư Trầm để chọn con đầu tiên.</p>`;
       } else if (t === "kho") {
         h.innerHTML = `<p class="ghi-chu">${G.kho.length ? "Những con đang nghỉ trong kho." : "Kho trống. Đội đủ 6 con thì con bắt thêm vào đây."}</p>`;
         for (const o of G.kho)
@@ -40,19 +42,24 @@ function moDoi(the = "doi") {
             }),
           );
       } else {
-        h.innerHTML = `<p class="ghi-chu">Lấy con nào cũng được, bao nhiêu cũng được, không cần cấp hay huy hiệu.</p>`;
-        for (const id of LT.DS)
+        h.innerHTML = `<p class="ghi-chu">Viện chỉ giao những loài bạn đã gặp. Loài càng khó bắt càng đắt. Bạn có ${KhoDo.chu(KhoDo.xu)}.</p>`;
+        for (const id of LT.DS.filter((x) => G.thay.includes(x)))
           l.append(
-            oThu({ l: id }, async () => {
-              const c = Math.max(5, ...G.doi.map((c) => c.c)),
-                dau = !G.doi.length,
-                noi = them(LT.sinh(LT.moi(id, c)));
-              Nhac.phat("batDuoc");
-              bao(`${LT.L(id).ten} cấp ${c} đã vào ${noi}`, "vui");
-              if (dau) await taoTheo();
-              veHud();
-              luu();
-            }),
+            coGia(
+              giaNuoi(id),
+              oThu({ l: id }, async () => {
+                if (!G.doi.length) return bao("Tới gặp Giáo sư Trầm chọn con đầu tiên đã.");
+                if (!KhoDo.tra(giaNuoi(id))) return;
+                const c = Math.max(5, ...G.doi.map((c) => c.c)),
+                  dau = !G.doi.length,
+                  noi = them(LT.sinh(LT.moi(id, c)));
+                Nhac.phat("batDuoc");
+                bao(`${LT.L(id).ten} cấp ${c} đã vào ${noi}`, "vui");
+                if (dau) await taoTheo();
+                veHud();
+                luu();
+              }),
+            ),
           );
       }
       h.append(l);
@@ -61,7 +68,7 @@ function moDoi(the = "doi") {
       the: [
         ["doi", `Đội (${G.doi.length})`],
         ["kho", `Kho (${G.kho.length})`],
-        ["free", "Nhận miễn phí"],
+        ["free", "Viện nhận nuôi"],
       ],
       dang: the,
       dong: () => {
@@ -116,7 +123,7 @@ function chiTiet(h, o, ve) {
     ch.append(b);
   }
   const nutVat = (g, chon) => {
-    const [t, m, bt] = LT.VAT[g] || ["Không mang gì", "Chọn một trong 12 món, miễn phí.", "tui"],
+    const [t, m, bt] = LT.VAT[g] || ["Không mang gì", "Chọn một trong 12 món.", "tui"],
       b = document.createElement("button");
     b.type = "button";
     b.className = "chieu";
@@ -125,6 +132,7 @@ function chiTiet(h, o, ve) {
     b.onclick = chon;
     return b;
   };
+  const khoaGiu = (g, chon) => (g ? KhoDo.gan(nutVat(g, chon), "giu", g, LT.VAT[g][0]) : nutVat(g, chon));
   h.querySelector(".vg").append(
     nutVat(o.g, () => {
       h.innerHTML =
@@ -132,7 +140,7 @@ function chiTiet(h, o, ve) {
       h.firstChild.onclick = lai;
       for (const g of ["", ...Object.keys(LT.VAT)])
         h.lastChild.append(
-          nutVat(g, () => {
+          khoaGiu(g, () => {
             if (g) o.g = g;
             else delete o.g;
             Nhac.phat("mo");
@@ -141,26 +149,24 @@ function chiTiet(h, o, ve) {
         );
     }),
   );
-  const keo = (n) => () => {
-    const cu = o.c,
-      d = Math.min(100, o.c + n);
-    if (d === cu) return;
-    o.c = d;
-    o.xp = LT.canXp(d);
-    o.hp = LT.toiDa(o);
-    Nhac.phat("len");
-    bao(`${l.ten} lên cấp ${d}!`, "vui");
-    lai();
-  };
   h.querySelector(".v").append(
-    nut("Kẹo +1 cấp", keo(1), "chinh", o.c >= 100),
-    nut("Kẹo +10", keo(10), "chinh", o.c >= 100),
-    nut("Tối đa", keo(100), "chinh", o.c >= 100),
+    nut(
+      o.c >= 100 ? "Đã đủ cấp 100" : `Kẹo +1 cấp · ${KhoDo.chu(giaKeo(o.c))}`,
+      () => {
+        if (!KhoDo.tra(giaKeo(o.c))) return;
+        LT.them(o, LT.canXp(o.c + 1) - o.xp);
+        Nhac.phat("len");
+        bao(`${l.ten} lên cấp ${o.c}!`, "vui");
+        lai();
+      },
+      "chinh",
+      o.c >= 100,
+    ),
   );
   if (l.tien)
     h.querySelector(".v").append(
       nut(
-        `Tiến hoá: ${LT.L(l.tien.l).ten}`,
+        o.c < l.tien.cap ? `Cấp ${l.tien.cap} tiến hoá: ${LT.L(l.tien.l).ten}` : `Tiến hoá: ${LT.L(l.tien.l).ten}`,
         () => {
           LT.tienHoa(o, l.tien.l);
           thayLoai(o.l);
@@ -170,6 +176,7 @@ function chiTiet(h, o, ve) {
           lai();
         },
         "chinh",
+        o.c < l.tien.cap,
       ),
     );
   const w = h.querySelector(".w"),
@@ -228,7 +235,7 @@ function chiTiet(h, o, ve) {
     );
 }
 function chonChieu(h, o, i, xongRoi) {
-  h.innerHTML = `<p class="ghi-chu">Chiêu nào cũng học được ngay. Chiêu trùng hệ với ${an(ten(o))} mạnh thêm một nửa.</p><div class="ch"></div>`;
+  h.innerHTML = `<p class="ghi-chu">Mỗi chiêu mới ${KhoDo.chu(GIA_CHIEU)}. Chiêu trùng hệ với ${an(ten(o))} mạnh thêm một nửa.</p><div class="ch"></div>`;
   const l = h.querySelector(".ch");
   const v = document.createElement("button");
   v.type = "button";
@@ -247,6 +254,7 @@ function chonChieu(h, o, i, xongRoi) {
     b.style.setProperty("--h", LTTran.mauHe(c.he));
     b.innerHTML = `${BT(c.he)}<span><b>${an(c.ten)}</b><small>${taChieu(c)}</small></span>`;
     b.onclick = () => {
+      if (!KhoDo.tra(GIA_CHIEU)) return;
       o.ch[Math.min(i, o.ch.length)] = id;
       Nhac.phat("mo");
       xongRoi();
@@ -288,7 +296,7 @@ function moTui(the = "do") {
         l.append(b);
       };
       if (t === "do") {
-        h.innerHTML = `<p class="ghi-chu">Tất cả miễn phí và dùng không bao giờ hết.</p>`;
+        h.innerHTML = `<p class="ghi-chu">Bạn có ${KhoDo.chu(KhoDo.xu)}. Thắng trận, bắt thú, làm nhiệm vụ đều được xu.</p>`;
         for (const k in LT.NGOC)
           o(`<i class="ngoc" style="--b:#${LTTran.MAUNGOC[k].toString(16)}"></i>`, LT.NGOC[k][0], "Dùng trong trận", () =>
             bao("Chạm vào linh thú trong cỏ cao, rồi chọn Bắt / Túi"),
@@ -296,8 +304,9 @@ function moTui(the = "do") {
         o(
           BT("thuoc"),
           "Thuốc Tiên",
-          "Đầy máu cả đội",
+          `Đầy máu cả đội · ${KhoDo.chu(GIA_THUOC)}`,
           () => {
+            if (!KhoDo.tra(GIA_THUOC)) return;
             hoiCa();
             Nhac.phat("hoi");
             bao("Cả đội đã đầy máu", "vui");
@@ -319,7 +328,7 @@ function moTui(the = "do") {
           "#2f8fe6",
         );
       } else if (t === "cuoi") {
-        h.innerHTML = `<p class="ghi-chu">Cưỡi thì đi nhanh gấp rưỡi. Bấm con nào là cưỡi con đó.</p>`;
+        h.innerHTML = `<p class="ghi-chu">Cưỡi thì đi nhanh gấp rưỡi. Phải bắt được loài nào mới cưỡi được loài đó.</p>`;
         o(
           BT("chay"),
           "Đi bộ",
@@ -330,7 +339,7 @@ function moTui(the = "do") {
           },
           !G.cuoi,
         );
-        for (const id of LT.DS.filter((x) => LT.L(x).cao >= 1.2))
+        for (const id of LT.DS.filter((x) => LT.L(x).cao >= 1.2 && (G.bat.includes(x) || G.cuoi === x)))
           o(
             `<img src="${anh(id)}" alt="" loading="lazy">`,
             LT.L(id).ten,
@@ -467,7 +476,7 @@ function moBanDo() {
 function moCaiDat() {
   bang("Cài đặt", (h) => {
     h.innerHTML = `<div class="hang"><label>Tiếng động <input id="cd-am" type="range" min="0" max="1" step="0.05" value="${Nhac.am}"></label><label>Nhạc <input id="cd-nhac" type="range" min="0" max="1" step="0.05" value="${Nhac.nhac}"></label></div><div class="hang"><button class="phu nho" id="cd-xoa" type="button">Chơi lại từ đầu</button><a class="phu nho" href="../../index.html#game">Về trang chủ</a></div>
-      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Kéo cần điều khiển là dừng. Lúc tự đi thì linh thú trong cỏ không chặn đường.</li><li>Một ngày trong game dài 24 phút. Đêm (18 giờ tới 6 giờ) có linh thú riêng. Mỗi ngày thật có một loài kéo đàn tới một vùng, xem trong Bản đồ.</li><li>Nút người lướt (phím F, phím cách) để nhảy qua nước và đá.</li><li>Tới gần linh thú hoang thì bấm Ném ngọc để bắt luôn, khỏi đánh. Vòng ra sau lưng nó thì dễ trúng gấp đôi. Trượt là nó nổi giận.</li><li>Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi chọn Bắt / Túi để ném ngọc.</li><li>Đứng cạnh nước thì có nút Câu cá: chờ phao chìm rồi bấm Giật ngay. Câu dễ gặp màu hiếm gấp ba.</li><li>Mỗi con mang được một vật giữ, đổi trong bảng của từng con.</li><li>Cùng loài nhưng mỗi con một khác: tố chất (1 tới 31) có từ lúc sinh, tính nết tăng một chỉ số và giảm một chỉ số, đặc tính tự có tác dụng trong trận. Hạ đối thủ thì cả đội được rèn luyện. Bảng của từng con đổi được hết, miễn phí.</li><li>Nút Mỗi ngày: làm đủ bốn việc thì được một linh thú màu hiếm tố chất tối đa. Bên cạnh là Giải Thuê Thú: thuê ba con, thắng liền bảy trận thì giữ luôn một con.</li><li>Thời tiết từng vùng cứ 8 phút đổi một lần: nắng, mưa, bão cát, tuyết. Nó đổi loài hay gặp và đổi cả sức chiêu trong trận. Xem trong Sách, thẻ Thời tiết.</li><li>Chiêu có viền sáng là khắc hệ, đánh mạnh gấp đôi. Chiêu trùng hệ của linh thú mạnh thêm một nửa.</li><li>Nút Khổng lồ: mỗi ngày một con trùm, đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu. Hạ lần đầu trong ngày được một con màu hiếm.</li><li>Phím tắt: Q đội, B túi, L sách, M bản đồ, K linh thú khổng lồ, R cưỡi. Trong trận: phím 1–4 ra chiêu.</li><li>Thủ lĩnh và linh thú huyền thoại luôn mạnh ít nhất bằng con mạnh nhất của bạn.</li></ul><p class="ghi-chu">Linh thú, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
+      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Kéo cần điều khiển là dừng. Lúc tự đi thì linh thú trong cỏ không chặn đường.</li><li>Một ngày trong game dài 24 phút. Đêm (18 giờ tới 6 giờ) có linh thú riêng. Mỗi ngày thật có một loài kéo đàn tới một vùng, xem trong Bản đồ.</li><li>Nút người lướt (phím F, phím cách) để nhảy qua nước và đá.</li><li>Tới gần linh thú hoang thì bấm Ném ngọc để bắt luôn, khỏi đánh. Vòng ra sau lưng nó thì dễ trúng gấp đôi. Trượt là nó nổi giận.</li><li>Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi chọn Bắt / Túi để ném ngọc.</li><li>Đứng cạnh nước thì có nút Câu cá: chờ phao chìm rồi bấm Giật ngay. Câu dễ gặp màu hiếm gấp ba.</li><li>Mỗi con mang được một vật giữ, đổi trong bảng của từng con.</li><li>Cùng loài nhưng mỗi con một khác: tố chất (1 tới 31) có từ lúc sinh, tính nết tăng một chỉ số và giảm một chỉ số, đặc tính tự có tác dụng trong trận. Hạ đối thủ thì cả đội được rèn luyện. Đổi tính nết, đặc tính, tố chất thì tốn xu.</li><li>Nút Mỗi ngày: làm đủ bốn việc thì được một linh thú màu hiếm tố chất tối đa. Bên cạnh là Giải Thuê Thú: thuê ba con, thắng liền bảy trận thì giữ luôn một con.</li><li>Thời tiết từng vùng cứ 8 phút đổi một lần: nắng, mưa, bão cát, tuyết. Nó đổi loài hay gặp và đổi cả sức chiêu trong trận. Xem trong Sách, thẻ Thời tiết.</li><li>Chiêu có viền sáng là khắc hệ, đánh mạnh gấp đôi. Chiêu trùng hệ của linh thú mạnh thêm một nửa.</li><li>Nút Khổng lồ: mỗi ngày một con trùm, đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu. Hạ lần đầu trong ngày được một con màu hiếm.</li><li>Phím tắt: Q đội, B túi, L sách, M bản đồ, K linh thú khổng lồ, R cưỡi. Trong trận: phím 1–4 ra chiêu.</li><li>Thủ lĩnh và linh thú huyền thoại luôn mạnh ít nhất bằng con mạnh nhất của bạn.</li></ul><p class="ghi-chu">Linh thú, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
     const am = () => {
       Nhac.dat(+$("cd-am").value, +$("cd-nhac").value);
     };

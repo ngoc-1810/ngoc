@@ -28,7 +28,7 @@ function moTrangBi(dang = "sung") {
         };
       }
       if (the === "sung") {
-        h.innerHTML = `<p class="ghi-chu">${trong ? "Đổi súng thoải mái trong lượt của bạn." : "Súng nào cũng mở sẵn. POW là tuyệt chiêu khi nộ đầy."}</p><div class="luoi rong"></div>`;
+        h.innerHTML = `<p class="ghi-chu">${trong ? "Đổi súng thoải mái trong lượt của bạn." : "Súng khoá thì mở bằng xu. POW là tuyệt chiêu khi nộ đầy."}</p><div class="luoi rong"></div>`;
         const l = h.querySelector(".luoi");
         for (const [k, x] of Object.entries(D.SUNG)) {
           const b = o("dan", k, x.ten, x.mo, (trong ? minh.vk : hs.vk) === k);
@@ -36,7 +36,7 @@ function moTrangBi(dang = "sung") {
             "beforeend",
             `<span class="chi-so"><i style="--v:${(x.st * (x.lien || x.n || x.phan || 1)) / 5.2}%">Sức</i><i style="--v:${x.r}%">Nổ</i><i style="--v:${x.ho * 1.1}%">Đào</i></span><small class="p">POW: ${an(x.pow.ten)}</small>`,
           );
-          l.append(b);
+          l.append(KhoDo.gan(b, "sung", k, x.ten));
         }
         l.onclick = (e) => {
           const k = e.target.closest(".o")?.dataset.k;
@@ -63,7 +63,7 @@ function moTrangBi(dang = "sung") {
         for (const [k, x] of Object.entries(D.BAN)) {
           const b = o("ban", k, x.ten, x.mo, hs.ban === k);
           b.insertAdjacentHTML("beforeend", `<small class="p">Kỹ năng: ${an(D.KY[x.kn].ten)}</small>`);
-          l.append(b);
+          l.append(KhoDo.gan(b, "ban", k, x.ten));
         }
         l.onclick = (e) => {
           const k = e.target.closest(".o")?.dataset.k;
@@ -75,13 +75,13 @@ function moTrangBi(dang = "sung") {
         };
       }
       if (the === "cuoi" || the === "mac") {
-        h.innerHTML = `<div class="thu-do"></div><p class="ghi-chu">${the === "cuoi" ? "Cưỡi thú ra trận, mỗi con giúp một kiểu." : "Mặc một món mỗi loại, công dụng cộng dồn."} Món nào cũng miễn phí. Bấm món đang mặc để cởi ra.</p>`;
+        h.innerHTML = `<div class="thu-do"></div><p class="ghi-chu">${the === "cuoi" ? "Cưỡi thú ra trận, mỗi con giúp một kiểu." : "Mặc một món mỗi loại, công dụng cộng dồn."} Bấm món đang mặc để cởi ra.</p>`;
         h.firstChild.append(PMVe.hinhNguoi(hs.nv, hs.mac, 120));
         for (const l of the === "cuoi" ? ["cuoi"] : ["canh", "kinh", "dau"]) {
           if (the === "mac") h.insertAdjacentHTML("beforeend", `<h3>${D.TEN_MAC[l]}</h3>`);
           const d = document.createElement("div");
           d.className = "luoi rong";
-          for (const [k, x] of Object.entries(D.MAC[l])) d.append(o(l, k, x.ten, x.mo, hs.mac[l] === k));
+          for (const [k, x] of Object.entries(D.MAC[l])) d.append(KhoDo.gan(o(l, k, x.ten, x.mo, hs.mac[l] === k), l, k, x.ten));
           d.onclick = (e) => {
             const k = e.target.closest(".o")?.dataset.k;
             if (!k) return;
@@ -107,7 +107,7 @@ function moTrangBi(dang = "sung") {
           b.dataset.k = k;
           b.setAttribute("aria-pressed", hs[k3].includes(k));
           b.innerHTML = `${BT(x.hinh)}<b>${an(x.ten)}</b><small>${an(x.mo)}</small><small class="p">Tốn ${x.gia} điểm, chờ ${x.cho}</small>`;
-          l.append(b);
+          l.append(KhoDo.gan(b, la ? "ky" : "dc", k, x.ten));
         }
         l.onclick = (e) => {
           const k = e.target.closest(".o")?.dataset.k;
@@ -247,6 +247,7 @@ const theChang = (h, chon) => {
       "beforeend",
       `<b>${i + 1}. ${an(c.ten)}</b><small>Trùm: ${an(D.QUAI[q].ten)}</small><span class="sao">${[1, 2, 3].map((n) => `<i class="${n <= (hs.sao[i] || 0) ? "co" : ""}">★</i>`).join("")}</span>`,
     );
+    b.disabled = i > 0 && !hs.sao[i - 1] && !hs.sao[i]; // qua chặng trước mới mở chặng sau
     b.onclick = () => chon(i);
     l.append(b);
   });

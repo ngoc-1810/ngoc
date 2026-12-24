@@ -4,6 +4,7 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Tài khoản riêng theo máy, ví xu chung, đồ phải mở bằng xu, cốt truyện dài hơn, bấm nhiều nút một lúc trên cảm ứng | commit có `tro-choi/da-cham.js` | `tai-khoan.test.cjs`, `kho-do.test.cjs`, `da-cham.test.cjs`; đo 12 trò: ngón thứ hai trước đây ăn 0 nút, nay ăn đủ |
 | Menu MIS (bảng quản trị) cho mọi trò, mức hình Siêu cao, FPS 30/60/120. Solo: hệ phím J U I O kèm S, W, biến hình J+K, võ sĩ ảo thuật Ảnh Đăng | commit có `tro-choi/mis.js` | `mis.test.cjs`, `muc-hinh.test.cjs`, `solo.test.cjs` |
 | Linh Thú và Bắc Nam: cảnh chân thật ở mức Trung, Cao (đất, cỏ, cây, đá, ngói, nước có sóng), nhà thường dựng lại, người có vạt áo xếp nếp, bàn tay có ngón, khuỷu và gối liền khối. Mức Thấp giữ hình khối như cũ | commit có `tro-choi/canh-that.js` | trình duyệt giả lập: 8 vùng, ban đêm, sàn đấu, màn dọc; không lỗi trang |
 | Vá máy chủ phòng: Cổ Chiến chỉ ghi lệnh thật vào nhật ký trận và giới hạn tin mỗi giây; mỗi máy tối đa 96 kết nối, cả máy chủ 400, tính cho mọi trò. Ảnh đường phố của Đua xe tách ra WebP, từ 6,4 MB còn 2 MB. Hết chữ `undefined` ở góc màn các trò cảm ứng. Link từng trò có ảnh xem trước | commit có `LENH` trong `tro-choi/co-chien/rooms.js` | `an-toan.test.mjs`, `may-chu-phong/test/room.test.mjs`; trình duyệt mở Đua xe, Loạn chiến, Chiến sĩ |

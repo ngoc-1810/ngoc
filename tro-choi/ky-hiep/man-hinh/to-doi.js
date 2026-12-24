@@ -260,18 +260,11 @@ function moDoi(i = 0) {
         s.lastChild.append(b);
       }
     } else {
-      s.innerHTML = `<div class="tt-lon">${BT("thuoc")}<div><b>Cả đội cấp ${G.c}</b><p class="ghi-chu">Đánh quái cũng lên cấp. Uống đan thì lên ngay, miễn phí, không giới hạn. Uống nhầm thì chọn hạ cấp.</p></div></div><div class="hang">${[
-        ["+1 cấp", 1],
-        ["+10 cấp", 10],
-        ["Lên thẳng cấp 100", 100],
-        ["−10 cấp", -10],
-        ["Về cấp 1", -100],
-      ]
-        .map(([t, n]) => `<button class="${n > 0 ? "chinh" : "phu"}" type="button" data-n="${n}">${t}</button>`)
-        .join("")}</div>`;
+      s.innerHTML = `<div class="tt-lon">${BT("thuoc")}<div><b>Cả đội cấp ${G.c}</b><p class="ghi-chu">Đánh quái, làm truyện là lên cấp. Muốn nhanh thì uống Đan Thăng Cấp, cấp càng cao đan càng đắt.</p></div></div>${G.c < 100 ? `<div class="hang"><button class="chinh" type="button" data-n>Uống đan lên cấp ${G.c + 1} · ${KhoDo.chu(giaCap(G.c))}</button></div>` : ""}`;
       for (const b of s.querySelectorAll("[data-n]"))
         b.onclick = () => {
-          G.c = so(G.c + Number(b.dataset.n), 1, 100);
+          if (!KhoDo.tra(giaCap(G.c))) return;
+          G.c++;
           G.xp = KH.canXp(G.c);
           Nhac.phat("len");
           doiXong();

@@ -39,7 +39,7 @@
           mo: "mini_female_c",
           ao: "tiem",
           ten: "Cô Chủ Tiệm Lan",
-          loi: ["Đồ trong thành này không ai bán cả, cứ lấy mà mặc.", "Vào Lò Rèn chọn một bộ, bấm Mặc cả bộ là đủ 18 món Vô Song +16."],
+          loi: ["Đồ tốt không ai cho không đâu. Hạ quái là có lúc nhặt được đá nâng đồ.", "Có xu thì vào Lò Rèn cường hoá. Trùm vùng lúc nào cũng rơi đồ."],
         },
         {
           x: 10.6,
@@ -480,7 +480,7 @@
   // Từng bước: noi gặp người kể chuyện, quai hạ số nhóm quái, trum hạ trùm vùng, pb qua phụ bản.
   const BUOC = CHUYEN.flatMap((c, i) => [
     { k: "noi", v: c.v, i },
-    { k: "quai", v: c.v, i, n: 3 },
+    { k: "quai", v: c.v, i, n: 5 },
     { k: "trum", v: c.v, i },
     ...c.pb.map((p) => ({ k: "pb", v: "thanh", p, i })),
   ]);

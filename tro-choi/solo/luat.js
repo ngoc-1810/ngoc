@@ -1,7 +1,12 @@
 // Solo: luật đấu. Chạy từng khung 1/60 giây, không ngẫu nhiên, không đụng màn hình, chạy được trong Node.
 ((root) => {
   const D =
-    globalThis.LDD || (require("./du-lieu/vo-si.js"), require("./du-lieu/chieu.js"), require("./du-lieu/trang-bi.js"), globalThis.LDD);
+    globalThis.LDD ||
+    (require("./du-lieu/vo-si.js"),
+    require("./du-lieu/chieu.js"),
+    require("./du-lieu/trang-bi.js"),
+    require("./du-lieu/truyen.js"),
+    globalThis.LDD);
   const N = { trai: 1, phai: 2, nhay: 4, thu: 8, danh: 16, c1: 32, c2: 64, tuyet: 128, tro: 256, luot: 512, hien: 1024, w: 2048 },
     BAM = ["nhay", "danh", "c1", "c2", "tuyet", "tro", "luot", "hien"], // nút tính lúc vừa bấm, nhớ lại vài khung cho dễ liền chiêu
     // giữ S (thu) hay W rồi bấm thì ra chiêu khác. W một mình không làm gì.

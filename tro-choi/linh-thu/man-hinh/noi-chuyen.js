@@ -66,7 +66,7 @@ async function giaoSu(a) {
       "Giáo sư Trầm",
       [
         "Khắc hệ là quan trọng nhất: Nước dập Lửa, Lửa đốt Cỏ, Cỏ hút Nước. Mở Sách để xem cả bảng.",
-        "Viện của tôi có mọi linh thú, thích con nào cứ lấy, không mất gì cả. Kẹo Cấp, Đá Tiến Hoá, ngọc, thuốc trong Túi cũng vậy.",
+        "Bạn gặp loài nào thì Viện của tôi giao được loài đó, chỉ xin chút xu nuôi lứa sau. Tự tay bắt vẫn là rẻ nhất!",
       ],
       { anh: a },
     );
@@ -74,7 +74,7 @@ async function giaoSu(a) {
     "Giáo sư Trầm",
     [
       "Chào bạn! Vùng đất này đầy linh thú, mỗi con một hệ, một tính nết.",
-      "Chọn một con để bắt đầu nhé. Hai con kia sau này vẫn lấy được miễn phí trong Viện.",
+      "Chọn một con để bắt đầu nhé. Hai con kia sau này vẫn nhận nuôi được trong Viện.",
     ],
     { anh: a },
   );

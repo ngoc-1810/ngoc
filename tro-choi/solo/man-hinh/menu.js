@@ -8,8 +8,18 @@ const kDo = () => (oChon === "dich" ? "doDich" : "do"),
 function moChon(che) {
   cheChon = che;
   oChon = "toi";
+  if (phaiMua(che)) {
+    for (const [k, md] of [
+      ["toi", "thach"],
+      ["toi2", "mai"],
+      ["toi3", "teu"],
+      ["tro", "mai"],
+    ])
+      if (!KhoDo.co("vs", luu[k])) luu[k] = md;
+    luu.do = luu.do.filter((m) => KhoDo.co("do", m));
+  }
   if ((che === "doi" || (che === "mang" && net.doi)) && new Set([luu.toi, luu.toi2, luu.toi3]).size < 3)
-    [luu.toi2, luu.toi3] = D.DS.filter((k) => k !== luu.toi);
+    [luu.toi2, luu.toi3] = D.DS.filter((k) => k !== luu.toi && KhoDo.co("vs", k));
   man("chon");
   veChon();
 }
@@ -42,7 +52,7 @@ function veChon() {
     }
     ${
       cheChon === "leo"
-        ? `<p class="leo">Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp <b>${D.VO_SI[THU_TU_LEO[luu.leo]].ten}</b>. Máy khó dần.</p>`
+        ? `<p class="leo">Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp <b>${D.VO_SI[THU_TU_LEO[luu.leo]].ten}</b>. Máy khó dần.</p><p class="leo">Đã ghép ${luu.leo}/${THU_TU_LEO.length} mảnh chuông.</p>`
         : cheChon === "mang" && !net.chu
           ? ""
           : hang(
@@ -52,6 +62,11 @@ function veChon() {
             )
     }
     ${cheChon === "doi" ? `<p class="leo">Đối thủ là ba võ sĩ bất kỳ.</p>` : ""}${["may", "doi"].includes(cheChon) ? hang("Máy", KHO, "kho") : ""}`;
+  if (phaiMua(cheChon, oChon)) {
+    for (const b of $("chon").querySelectorAll("[data-id]")) KhoDo.gan(b, "vs", b.dataset.id, D.VO_SI[b.dataset.id].ten);
+    for (const b of $("chon").querySelectorAll("[data-do]")) KhoDo.gan(b, "do", b.dataset.do, D.DO[b.dataset.do].ten);
+    $("chon").querySelector("h2").append(" ", KhoDo.vi());
+  }
   for (const c of $("chon").querySelectorAll("canvas")) {
     c.width = c.height = 128;
     const g = c.getContext("2d"),
@@ -70,7 +85,7 @@ $("chon").onclick = (e) => {
   if (cheChon === "mang" && b.matches(".ve, .vao")) return veLaiPhong();
   if (b.matches(".ve")) return man("menu");
   if (b.matches(".vao")) {
-    if (cheChon === "leo") return vaoLeo();
+    if (cheChon === "leo") return keLeo();
     return vaoTran(cheChon, { dich: luu.dich, san: luu.san, kho: KHO.find((k) => k[0] === luu.kho)[2] });
   }
   const { o, id, san, kho, ao: mauAo, do: mon } = b.dataset;

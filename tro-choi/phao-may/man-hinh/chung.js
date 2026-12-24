@@ -36,6 +36,7 @@ hs.hang = {
   so: [1, 2, 3].includes(cu.hang?.so) ? cu.hang.so : 1,
 };
 hs.muc = [0, 1, 2].includes(cu.muc) ? cu.muc : 1;
+KhoDo.giuCu([["sung", hs.vk], ["ban", hs.ban], ...Object.entries(hs.mac), ...hs.kn.map((k) => ["ky", k]), ...hs.dc.map((k) => ["dc", k])]);
 const luu = () => NhapVai.ghi(KHOA, hs),
   ngau = (a) => a[Math.floor(Math.random() * a.length)],
   hatMoi = () => 1 + Math.floor(Math.random() * 1e6);

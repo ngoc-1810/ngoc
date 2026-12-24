@@ -35,6 +35,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Chiến dịch 18 màn có lời kể và 3 sao (`du-lieu/chien-dich.js`, `moChienDich` trong `man-hinh/menu.js`). Đồ mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Đồ hoạ thật ở mức Trung, Cao: đất, gạch, gỗ, đá, lá, bùn, nước chảy; xe giáp thép có ốc, mối hàn, bụi bám; khói và tàn lửa. Mức Thấp giữ hình khối cũ | commit có `ve/that.js` | trình duyệt giả lập: 7 sân, 390×844, 844×390, 1000×560, khoảng 60 hình/giây; tải ảnh hỏng vẫn chơi được |
 | 16 xe mỗi xe một hình đạn và một màn tuyệt chiêu riêng, 9 kiểu nổ theo xe, bảng báo hạ liền tay. Sát thương không đổi | commit có `ve/chieu.js` | `ba-vo.test.cjs`; diễn đủ 16 tuyệt chiêu bằng trình duyệt; 390×844, 740×360, 1366×768; hai máy chung phòng |
 | Rùa Mây bớt 60 máu, Nhím Tuyết thêm 70 máu; sửa lời tả Sương Lành cho đúng 220 máu | commit có `solo/du-lieu/trang-bi.js` | `ba-vo.test.cjs` |

@@ -1,4 +1,4 @@
-// Chiến dịch 3 sao và trang bị (mở sẵn hết, miễn phí), dùng chung cho Loạn chiến và Chiến sĩ. Cổ Chiến dùng phần sảnh, không có trang bị. Đua xe chỉ dùng bảng màn và cách chấm (sảnh riêng ở dua-xe/su-nghiep.js). Sao và đồ đã lắp nằm trong hồ sơ (ho-so.js).
+// Chiến dịch 3 sao và trang bị (mở sẵn), dùng chung cho Loạn chiến và Chiến sĩ. Cổ Chiến dùng phần sảnh, không có trang bị. Đua xe chỉ dùng bảng màn và cách chấm (sảnh riêng ở dua-xe/su-nghiep.js). Sao và đồ đã lắp nằm trong hồ sơ (ho-so.js).
 // Mỗi màn: đặt sẵn bản đồ, chế độ, độ khó…; sao 1 = thắng, sao 2 và 3 = hai điều kiện phụ. Qua một màn thì mở màn kế.
 (function (root) {
   // Điều kiện phụ: [chữ, đạt chưa]. kq là kết quả trận: { thang, ha, chet, tg, trung, kk, dau, lo }, Đua xe: { thang, hang, tg, nga, boc, toc }, Cổ Chiến: { thang, ha, mat, tg }.
@@ -30,7 +30,13 @@
       ["lc9", "Giành đồi cao", "Địch đã mạnh hơn hẳn. Cướp cờ thật nhanh.", lc("doi", "co", 2, "ngay", "quang"), [["kk", 2], ["tg", 720]]],
       ["lc10", "Cánh quạt trong đêm", "Trực thăng bay luồn hẻm núi giữa đêm sương.", lc("hiem", "can-cu", 2, "dem", "suong"), [["ha", 15], ["chet", 4]], ["heli"]],
       ["lc11", "Bão cát thép", "Trận xe tăng lớn nhất trên sa mạc.", lc("cat", "can-cu", 2, "chieu", "quang"), [["ha", 12], ["chet", 4]], ["tank_nhe", "tank", "tank_nang", "tank_td"]],
-      ["lc12", "Trận cuối cùng", "Đêm, bão tuyết, địch dốc hết quân. Thắng là hết chiến dịch.", lc("tuyet", "co", 2, "dem", "mua"), [["ha", 10], ["chet", 4]]],
+      ["lc12", "Trận cuối cùng", "Đêm, bão tuyết, địch dốc hết quân. Thắng là qua nửa đầu chiến dịch.", lc("tuyet", "co", 2, "dem", "mua"), [["ha", 10], ["chet", 4]]],
+      ["lc13", "Bám đuôi", "Địch rút về đồng cỏ. Đuổi theo trước khi chúng kịp đào hào.", lc("dong", "co", 1, "ngay", "quang"), [["ha", 8], ["tg", 600]], ["tank_nhe", "tank", "heli"]],
+      ["lc14", "Mắt bão trên biển", "Bão ập vào đảo. Sóng to, máy bay vẫn phải cất cánh.", lc("dao", "can-cu", 2, "chieu", "mua"), [["ha", 12], ["chet", 4]], MAY_BAY],
+      ["lc15", "Hẻm núi không lối về", "Ba lá cờ trong hẻm sâu, bên nào cũng có xe diệt tăng nằm chờ.", lc("hiem", "co", 2, "chieu", "suong"), [["ha", 10], ["trung", 35]], ["tank_td", "tank_nang", "tank_tg"]],
+      ["lc16", "Ném bom ban ngày", "Phá Sở chỉ huy bằng máy bay ném bom, pháo phòng không dày đặc.", lc("doi", "can-cu", 2, "ngay", "quang"), [["ha", 12], ["chet", 5]], ["plane_ck", "plane_no"]],
+      ["lc17", "Sa mạc trắng đêm", "Đánh giành ốc đảo cuối cùng, không đèn, không tiếp viện.", lc("cat", "co", 2, "dem", "quang"), [["kk", 2], ["chet", 4]]],
+      ["lc18", "Hiệp ước", "Trận sau cùng trên tuyết. Phá Sở chỉ huy là địch phải ngồi vào bàn ký.", lc("tuyet", "can-cu", 2, "chieu", "mua"), [["ha", 15], ["chet", 3]]],
     ],
     "chien-si": [
       ["cs1", "Bóng trong rừng", "Lẻn vào rừng, lấy tập tài liệu rồi quay ra.", cs("rung", "tai-lieu", 0, "ngay", "quang"), [["lo", 1], ["lo", 0]]],
@@ -45,6 +51,12 @@
       ["cs10", "Săn trong bão tuyết", "Gió mạnh, đạn dạt. Tính kỹ rồi hãy bóp cò.", cs("tuyet", "am-sat", 1, "ngay", "mua"), [["dau", 3], ["lo", 1]], ["sniper", "dmr", "rifle"]],
       ["cs11", "Đêm mưa phá trại", "Tiếng mưa át tiếng chân. Phá ba mục tiêu mà không ai hay.", cs("rung", "pha", 2, "dem", "mua"), [["lo", 0], ["tg", 900]]],
       ["cs12", "Chốt chặn cuối", "Năm đợt, địch tinh nhuệ. Không lùi một bước.", cs("doi", "thu", 2, "chieu", "quang"), [["dau", 10], ["trung", 30]]],
+      ["cs13", "Kẻ chỉ điểm", "Có người bán tin cho địch. Lấy lại bản danh sách trước khi nó tới tay chỉ huy.", cs("cat", "tai-lieu", 1, "chieu", "suong"), [["lo", 0], ["tg", 720]]],
+      ["cs14", "Con tin trên tuyết", "Người bán tin hoá ra bị ép: gia đình đang bị giữ trên đỉnh tuyết.", cs("tuyet", "cuu", 2, "dem", "mua"), [["lo", 1], ["dau", 4]]],
+      ["cs15", "Cầu dao", "Phá ba trạm điện để cả vùng tối đèn trước đêm tổng tấn công.", cs("dong", "pha", 2, "chieu", "quang"), [["ha", 10], ["tg", 840]], ["rifle", "ak", "smg"]],
+      ["cs16", "Người thứ hai đội mũ đỏ", "Kẻ bị hạ hôm trước chỉ là người đóng thế. Đêm nay mới là hắn.", cs("cat", "am-sat", 2, "dem", "quang"), [["dau", 4], ["lo", 0]], ["sniper", "dmr"]],
+      ["cs17", "Trụ lại chờ sáng", "Cả tiểu đoàn địch đi tìm chỉ huy của chúng. Giữ rừng tới khi trực thăng tới.", cs("rung", "thu", 2, "dem", "suong"), [["dau", 10], ["trung", 30]]],
+      ["cs18", "Về nhà", "Tập hồ sơ cuối cùng ghi tên những người còn sống. Lấy nó, rồi cả đội cùng về.", cs("doi", "tai-lieu", 2, "chieu", "mua"), [["lo", 0], ["tg", 600]]],
     ],
     "co-chien": [
       ["cc1", "Dựng làng Văn Lang", "Bộ lạc bên kia rừng dòm ngó đất làng. Đánh lui họ.", cc("land", "outpost", 0, [["Bộ lạc Bắc", "shang", 1, 0]], "Tương truyền các vua Hùng dựng nước Văn Lang, đóng đô ở Phong Châu."), [["mat", 30], ["tg", 1800]]],
@@ -151,7 +163,7 @@
     veNut = () => { nut.innerHTML = root.Sanh.HINH.do; nut.append(E("span", "", o.ten)); };
     function veHop() {
       const tb = C.tb();
-      than.replaceChildren(E("p", "", "Tất cả đều miễn phí, thích món nào lắp món đó. Món nào cũng được này mất kia, chơi online cũng dùng được."), ...DO[game].flatMap((o2, i) => {
+      than.replaceChildren(E("p", "", "Món lắp thêm mở sẵn. Món nào cũng được này mất kia, chơi online cũng dùng được."), ...DO[game].flatMap((o2, i) => {
         const hang = E("div", "s-mon"); hang.setAttribute("role", "group"); hang.setAttribute("aria-label", o2.ten);
         hang.append(...o2.ds.map((m, k) => {
           const b = E("button"); b.type = "button"; b.setAttribute("aria-pressed", String(tb[i] === k));

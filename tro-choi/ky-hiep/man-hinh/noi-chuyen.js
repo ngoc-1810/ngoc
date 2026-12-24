@@ -46,7 +46,7 @@ async function lam() {
 }
 async function quanGia(a) {
   if (!G.moi) {
-    const c = await thoai("Quản Gia Trầm", "Hôm nay làm gì đây? Muốn đổi phái, mặc đồ hay lên cấp thì cứ nói, tất cả đều miễn phí.", {
+    const c = await thoai("Quản Gia Trầm", "Hôm nay làm gì đây? Đổi phái thì cứ nói, còn đồ tốt thì phải tự kiếm.", {
       chon: ["Tổ đội", "Trang bị", "Phụ bản", "Thôi"],
       anh: a,
     });
@@ -57,23 +57,12 @@ async function quanGia(a) {
     [
       "Chào mừng tới Thiên Phong Thành, nơi hiệp khách đất Bắc và cao thủ đất Nam ngồi chung một bàn.",
       "Bạn cầm một nhân vật và một thú cưng, bốn đồng đội trong tổ đội mặc đồ riêng và tự biết đánh. Đổi phái hay học chiêu của phái khác lúc nào cũng được.",
-      "Trong thành không có tiền. Trang bị, thú cưng, đan thăng cấp: lấy bao nhiêu tuỳ ý.",
+      "Hạ quái được xu và có lúc rơi đá nâng đồ, trùm thì lúc nào cũng rơi. Có xu thì vào Trang bị cường hoá, mở bộ mới, thú cưng, ngọc, phù ma.",
     ],
     { anh: a },
   );
-  const c = await thoai("Quản Gia Trầm", "Bạn muốn đi từ đầu cho vui, hay lấy luôn đồ xịn?", {
-    chon: ["Từ từ mạnh lên", "Cho tôi đồ xịn nhất"],
-    anh: a,
-  });
   G.moi = false;
-  if (c === 1) {
-    macBo("huyetlong", 5, D.CUONG);
-    G.c = 100;
-    G.xp = KH.canXp(100);
-    await macTa();
-    bao("Cả đội cấp 100, đủ 18 món Vô Song +16", "vui");
-    Nhac.phat("len");
-  }
+  KhoDo.cong(300, ", quà nhập môn");
   veHud();
   luu();
   await thoai(

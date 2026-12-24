@@ -1477,12 +1477,14 @@
   // ---------- Điều khiển ----------
   const keys = {}, nhayNhin = () => (cd.nhay / 100) * (P.aiming ? cd.nhayNgam / 100 / zoomNow() : 1);
   let lookY = 0, lookP = 0, fireHeld = false, aimHeld = false;
-  const toggleStance = (s) => { P.stance = P.stance === s ? "dung" : s; };
+  const toggleStance = (s) => { P.stance = P.stance === s ? "dung" : s; P.thoiChay = true; }; // thoiChay: đang giữ chạy mà bấm ngồi, nằm thì thôi chạy tới khi nhả phím chạy
   addEventListener("keydown", (e) => {
     if (e.target.tagName === "SELECT") return;
     keys[e.code] = true;
     if (!playing) return;
-    const slot = e.key.length === 1 ? "123456789".indexOf(e.key) : -1;
+    if (e.code === "Space") { e.preventDefault(); nhay(); }
+    if (e.repeat) return;
+    const slot = /^(Digit|Numpad)[1-9]$/.test(e.code) ? +e.code.slice(-1) - 1 : -1; // không dùng e.key: giữ Shift chạy thì phím 1 thành "!"
     if (slot >= 0) { if (tdm && P.hp <= 0) chonLuotSau(S.SUNG_CHINH[slot]); else setWeapon(SLOTS()[slot]); }
     if (e.code === "KeyC") toggleStance("ngoi");
     if (e.code === "KeyZ") toggleStance("nam");
@@ -1496,11 +1498,11 @@
     if (e.code === "KeyH") bangBo();
     if (e.code === "KeyT") doiQui();
     if (e.code === "KeyX") doiLenh();
-    if (e.code === "Space") { e.preventDefault(); nhay(); }
     if (e.code === "Escape") pause();
   });
   function toggleNvg() { if (!night) return say("Kính nhìn đêm chỉ dùng ban đêm"); nvg = !nvg; phat("tich"); }
   addEventListener("keyup", (e) => (keys[e.code] = false));
+  addEventListener("blur", () => { for (const k in keys) keys[k] = false; fireHeld = aimHeld = false; });
   canvas.addEventListener("mousedown", (e) => {
     if (!playing) return;
     if (!touch && document.pointerLockElement !== canvas) return canvas.requestPointerLock?.();
@@ -1530,7 +1532,7 @@
   cu.nut($("t-nap"), reload);
   // một nút cho ba tư thế: chạm để ngồi hoặc đứng dậy, giữ để nằm
   let giuNgoi = 0;
-  cu.nut($("t-ngoi"), () => { cu.dungChay(); P.stance = P.stance === "dung" ? "ngoi" : "dung"; if (P.stance === "ngoi") giuNgoi = setTimeout(() => (P.stance = "nam"), 330); }, () => clearTimeout(giuNgoi));
+  cu.nut($("t-ngoi"), () => { cu.dungChay(); toggleStance(P.stance === "dung" ? "ngoi" : P.stance); if (P.stance === "ngoi") giuNgoi = setTimeout(() => (P.stance = "nam"), 330); }, () => clearTimeout(giuNgoi));
   cu.nut($("t-no"), detonate);
   cu.nut($("t-dem"), toggleNvg);
   cu.nut($("goi-y"), lamViec);
@@ -1555,6 +1557,7 @@
 
   function chonLuotSau(w) { // bị hạ ở Đấu súng: chọn súng chính cho lượt sau
     if (!w || P.hp > 0) return;
+    if (!KhoDo.co("sung", w)) return say(`${W[w].ten} chưa mở, mở ở sảnh`);
     primary = w; phat("keoKhoa", { to: 0.35 }); veLuotSau();
   }
   function veLuotSau() {
@@ -1590,7 +1593,9 @@
     const w = W[P.weapon];
     const ax = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + cu.x, ay = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - cu.y, slow = P.slow || cu.nhe;
     const len = Math.min(1, Math.hypot(ax, ay));
-    const sprint = (keys.ShiftLeft || keys.ShiftRight || cu.chay) && ay > 0.3 && !P.st.winded && !P.aiming && !P.drag && !P.queChan && P.bangT <= 0;
+    const muonChay = keys.ShiftLeft || keys.ShiftRight || cu.chay;
+    if (!muonChay || P.stance === "dung") P.thoiChay = false;
+    const sprint = muonChay && !P.thoiChay && ay > 0.3 && !P.st.winded && !P.aiming && !P.drag && !P.queChan && P.bangT <= 0;
     if (sprint && P.stance !== "dung") P.stance = "dung";
     P.aiming = aimHeld && P.reloadT <= 0 && !P.leo && (w.loai === "sung" || w.loai === "nhom");
     // tốc độ
@@ -2030,8 +2035,9 @@
     const c = chonCfg(), camo = S.MAPS[c.m].camo, hop = Object.keys(camo).reduce((a, b) => (camo[b] < camo[a] ? b : a));
     const chon = (id) => (v) => { $(id).value = v; $(id).onchange(); veTin(); };
     if (tab === "nv" || tab === "ban-do") CD.man = null; // tự chọn nhiệm vụ, bản đồ là thôi chiến dịch
+    if ((net || !CD.man?.chi) && !KhoDo.co("sung", primary)) { primary = "rifle"; linhTrung(); }
     if (tab === "chien-dich") { if (!CD.man) vaoMan(CD.dangLam().id); Sanh.the($("loai"), CD.the(), CD.man.id, vaoMan); }
-    else if (tab === "sung") Sanh.the($("loai"), S.SUNG_CHINH.filter((id) => net || !CD.man?.chi || CD.man.chi.includes(id)).map((id) => ({ id, ten: W[id].ten, phu: W[id].mo.split(",")[0], anh: anhVK[id] })), primary, (v) => { primary = v; veTin(); linhTrung(); });
+    else if (tab === "sung") Sanh.the($("loai"), S.SUNG_CHINH.filter((id) => net || !CD.man?.chi || CD.man.chi.includes(id)).map((id) => ({ id, ten: W[id].ten, phu: W[id].mo.split(",")[0], anh: anhVK[id], kho: !net && CD.man?.chi ? "" : "sung" })), primary, (v) => { primary = v; veTin(); linhTrung(); });
     else if (tab === "ao") Sanh.the($("loai"), Object.entries(S.OUTFITS).map(([id, o]) => ({ id, ten: o.ten, hinh: hinhAo(o, id), nhan: id === hop ? "Hợp" : "" })), outfit, (v) => { outfit = v; veTin(); linhTrung(); });
     else if (tab === "nv") Sanh.the($("loai"), [...$("nv").options].map((o) => ({ id: o.value, ten: o.text, hinh: Sanh.HINH[o.value] })), c.nv, chon("nv"));
     else Sanh.the($("loai"), Object.entries(S.MAPS).map(([id, m]) => ({ id, ten: m.ten, nen: `anh/ban-do/cs-${id}.webp` })), c.m, chon("ban-do"));

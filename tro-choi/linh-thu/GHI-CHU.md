@@ -46,6 +46,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Kẹo, chiêu, tính nết, đặc tính, tố chất, nhận nuôi đều tốn xu (`gia.js`); chỉ nhận nuôi loài đã gặp, chỉ cưỡi loài đã bắt, tiến hoá phải đủ cấp | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Chiêu mạnh nhất của 12 hệ có màn diễn 3D riêng, kèm dải tên chiêu. Chỉ đổi phần vẽ, sát thương như cũ | commit có `dai-chieu.js` | `linh-thu.test.cjs`; diễn đủ 12 màn bằng trình duyệt, xong không còn vật thừa, đèn về như cũ |
 | Thời tiết theo vùng, 8 phút đổi một lần, có tác dụng trong trận; bốn chiêu gọi thời tiết. Giải Thuê Thú: thuê 3 trong 6 con, thắng liền 7 trận, thắng thì được đổi một con, vô địch thì giữ luôn một con | commit có `du-lieu/thoi-tiet.js` | `linh-thu.test.cjs`: đội lấy bừa, không đổi con, vô địch 6%; trình duyệt cảm ứng ở 360×640, 390×844, 740×360 và laptop; hai máy đấu nhau có gọi thời tiết vẫn khớp |
 | Mỗi con một khác như bản gốc: tố chất (IV 1–31), rèn luyện (EV, tổng 510), 7 tính nết, 15 đặc tính (mỗi hệ hai). Đổi được hết, miễn phí. Bốn việc mỗi ngày, quà là một con màu hiếm tố chất tối đa. Bản gốc không có nhân giống nên không làm | commit có `du-lieu/dac-tinh.js` | `linh-thu.test.cjs`. So một chọi một có và không có đặc tính: thắng 43–64% |

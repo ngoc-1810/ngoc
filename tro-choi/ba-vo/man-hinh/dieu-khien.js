@@ -95,7 +95,9 @@ for (let i = 1; i <= 4; i++) {
   };
 }
 $("c").addEventListener("pointermove", (e) => {
-  if (e.pointerType === "mouse") chuot = [e.clientX, e.clientY];
+  if (e.pointerType !== "mouse") return;
+  chuot = [e.clientX, e.clientY];
+  chuotGiu = !!(e.buttons & 1); // đang giữ chuột phải thì chuột trái chỉ báo qua pointermove
 });
 $("c").addEventListener("pointerdown", (e) => {
   if (e.pointerType === "mouse" && e.button === 0) {

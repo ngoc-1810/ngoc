@@ -176,5 +176,9 @@ const dauMay = () =>
       ...Array.from({ length: hs.so }, (_, i) => mayMoi(1, i, hs.may)),
     ],
   });
-const phieuLuu = (chang) =>
+const phieuLuu = async (chang) => {
+  dongBang();
+  const c = D.CHANG[chang];
+  if (await NhapVai.thoai(`Chặng ${chang + 1}. ${c.ten}`, c.ke, { chon: ["Lên đường", "Để sau"] })) return moPhieu();
   batDau({ che: "phieu", chang, muc: hs.muc, ds: [toiMoi(), ...Array.from({ length: hs.dong }, (_, i) => mayMoi(0, i, "kho"))] });
+};

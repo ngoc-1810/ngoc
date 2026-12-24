@@ -54,6 +54,13 @@ function docLuu() {
 }
 let G = docLuu(),
   daBao = false;
+KhoDo.giuCu(
+  Object.entries(G.do).flatMap(([o, m]) => [
+    [o === "pet" || o === "thu" ? o : "bo", m.b],
+    ...(m.n || []).filter(Boolean).map((k) => ["ngoc", k]),
+    ...(m.pm ? [["phu", m.pm]] : []),
+  ]),
+);
 const tg = TheGioi.tao($("c"), { nhe, khoa: { goc: Math.PI / 4, ngh: 0.72, xa: 17, fov: 28 } }),
   DAU = KHTran.tao(tg);
 let ban = true,

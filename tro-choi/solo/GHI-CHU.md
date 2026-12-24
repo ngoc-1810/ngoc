@@ -26,6 +26,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Leo lôi đài thành truyện 17 trận (`du-lieu/truyen.js`: lời trước và sau mỗi trận). Võ sĩ, trang bị mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Bốn ninja tự nghĩ, tự vẽ (Khói Lam, Mộc Dây, Đá Ong, Đom Đóm), mỗi người đổi hình khi hiện thân; nhát nối trên không `kh2` cho mọi võ sĩ | commit có `kh2` trong `luat.js` | `solo.test.cjs`: mười sáu võ sĩ cùng nằm trong 33–67%, hai máy vẫn khớp |
 | Đồ hoạ chân thật ở mức Trung, Cao: tay chân có bắp, mặt có mắt mũi môi, áo có khối; sàn gạch, đá, gỗ, đất theo phối cảnh; tán lá, mây; lửa, lốc, chớp trúng đòn | commit có `vat-lieu.js` | trình duyệt: 12 võ sĩ, 6 sàn, 1000×562 và 390×844, 53 hình/giây khi không có card đồ hoạ; hai máy chung phòng vẫn khớp |
 | Đấu với bạn ở hai máy: phòng 2 người, link mời, một đấu một hoặc 3 đấu 3, rớt mạng tự vào lại | commit có `dong-bo.js` | `solo.test.cjs` thử trễ 4–14 khung, chạy lệch nhịp, mất mạng 800 khung; hai trình duyệt chung phòng khớp từng điểm máu |

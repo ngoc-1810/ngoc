@@ -73,19 +73,23 @@ function dauMay() {
 function ketThuc() {
   const p = minh?.phe ?? 0,
     thang = s.win === p,
-    hoa = s.win === 2;
+    hoa = s.win === 2,
+    cd = cauHinh?.cd ?? -1;
+  let sao = 0;
   Nhac.nen("");
   Nhac.phat(thang ? "thang" : "thua");
   if (!khach || minh) {
     hs.tran++;
     if (thang) hs.thang++;
+    if (thang && cd >= 0) hs.cd[cd] = Math.max(hs.cd[cd], (sao = minh.guc ? (minh.guc <= 3 ? 2 : 1) : 3));
     luu();
+    KhoDo.tran(thang, { de: 0.6, vua: 1, kho: 1.4, acmong: 1.8 }[cauHinh?.muc] || 1);
   }
   const ds = s.u.filter((u) => u.loai === "xe").sort((a, b) => a.phe - b.phe || b.ha - a.ha || b.gay - a.gay);
   bang(
     hoa ? "Hoà!" : thang ? "Chiến thắng!" : s.che === "trum" ? `Trụ được ${Math.max(0, s.dot - 1)} đợt` : "Thua trận",
     (h) => {
-      h.innerHTML = `<table class="bang-diem"><thead><tr><th>Chiến xa</th><th>Hạ</th><th>Gục</th><th>Sát thương</th></tr></thead><tbody>${ds.map((u) => `<tr class="p${u.phe}${u === minh ? " toi" : ""}"><td>${an(u.ten)} · ${D.XE[u.xe].ten}</td><td>${u.ha}</td><td>${u.guc}</td><td>${Math.round(u.gay).toLocaleString("vi")}</td></tr>`).join("")}</tbody></table><div class="hang"></div>`;
+      h.innerHTML = `${sao ? `<p class="ke-cd">${SAO(sao)} ${D.CHIEN_DICH[cd].xong}</p>` : ""}<table class="bang-diem"><thead><tr><th>Chiến xa</th><th>Hạ</th><th>Gục</th><th>Sát thương</th></tr></thead><tbody>${ds.map((u) => `<tr class="p${u.phe}${u === minh ? " toi" : ""}"><td>${an(u.ten)} · ${D.XE[u.xe].ten}</td><td>${u.ha}</td><td>${u.guc}</td><td>${Math.round(u.gay).toLocaleString("vi")}</td></tr>`).join("")}</tbody></table><div class="hang"></div>`;
       const nut = (t, l, f) => {
         const b = document.createElement("button");
         b.type = "button";
@@ -94,7 +98,10 @@ function ketThuc() {
         b.onclick = f;
         h.querySelector(".hang").append(b);
       };
-      if (!phong.net) nut("Đấu lại", "chinh", dauMay);
+      if (cd >= 0) {
+        if (sao && D.CHIEN_DICH[cd + 1]) nut("Màn sau", "chinh", () => vaoChienDich(cd + 1));
+        nut("Đánh lại", sao ? "phu" : "chinh", () => vaoChienDich(cd));
+      } else if (!phong.net) nut("Đấu lại", "chinh", dauMay);
       else if (phong.net.host) nut("Trận mới", "chinh", batPhong);
       nut(phong.net ? "Về phòng" : "Về menu", "phu", veMenu);
     },

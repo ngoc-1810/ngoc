@@ -39,6 +39,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Phiêu lưu 18 chặng có lời kể (`ke` trong `du-lieu/quai.js`), qua chặng trước mới mở chặng sau. Đồ mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Mỗi loại đạn một kiểu nổ và màu vệt đạn riêng (24 súng, thêm dấu chân của bạn đồng hành); tuyệt chiêu và chiêu trùm có dải chân dung. Chỉ đổi phần vẽ, sát thương như cũ | commit có `vu-no.js` | `phao-may.test.cjs`; trình duyệt ở 740×360, 390×844, 1366×768 |
 | Thêm ba thứ bản gốc có: 9 thú cưỡi, 16 món thời trang (cánh, kính, đội đầu), Đấu hạng 7 bậc với máy. Tất cả miễn phí, bậc không khoá đồ | commit có `du-lieu/trang-phuc.js` | `phao-may.test.cjs`. Mặc đủ bộ thắng người không mặc 26/40 trận. Trình duyệt ở 360×640, 390×844, 740×360, 1366×768; hai máy chung phòng khớp ván |
 | Pháo Mây: đổi lối chơi theo Gunpow. Mỗi người một thanh hành động, mỗi lượt làm một việc (bắn, đạo cụ, bay, bỏ lượt), việc nặng thì lâu tới lượt sau. Hai kỹ năng có sẵn, chọn 3/10 kỹ năng, 3/9 đạo cụ, mỗi thú một kỹ năng riêng; hiệu ứng câm, trói, mù, vỡ giáp, tàng hình; Phiêu lưu ba độ khó; màn trận xếp lại | commit có `dungDo` trong `tro-choi/phao-may/luat.js` | `phao-may.test.cjs`. 10 kỹ năng thắng 44–54%; Khó thắng Vừa khoảng 15–5; Phiêu lưu mức Khó ở vài chặng đầu máy thắng 2–5/5. Hai trình duyệt chung phòng ra cùng ván; thử chạm ở 360×640, 390×844, 640×360, 844×390 và 1366×768 |

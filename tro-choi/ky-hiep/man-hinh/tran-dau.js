@@ -11,7 +11,8 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
   await new Promise((r) => setTimeout(r, 240));
   const minh = toiId(),
     t = (tran = { chu: true, s, ban_, thieu: new Set(), lenh: {}, du: null, thoat: false, mac, ten, nhac });
-  if (!ban_.length && MIS.bat("khoe")) for (const u of s.u) if (u.phe === 0) Object.assign(u, { max: u.max * 10, hp: u.hp * 10, cong: u.cong * 10 });
+  if (!ban_.length && MIS.bat("khoe"))
+    for (const u of s.u) if (u.phe === 0) Object.assign(u, { max: u.max * 10, hp: u.hp * 10, cong: u.cong * 10 });
   for (const u of s.u) if (u.p && u.phe === 0 && !mac[u.id]) mac[u.id] = macU(u, G.do);
   const cam = s.u.filter((u) => u.chu === minh).map((u) => u.id),
     phat = (kb) => {
@@ -164,7 +165,21 @@ const veBanDo = () =>
     veHud();
     luu();
   });
-const thuong = (s) => cong(KH.xpTran(s));
+const thuong = (s, trum) => {
+  cong(KH.xpTran(s));
+  KhoDo.cong(Math.round((trum ? 120 : 35) * (1 + G.c / 100)));
+  // Nhặt đồ: quái thường ba trận được một lần, trùm và phụ bản thì chắc chắn ba lần. Nâng món đang kém nhất trong ba món bất kỳ.
+  for (let i = 0; i < (trum ? 3 : Math.random() < 0.35 ? 1 : 0); i++) nhatDo();
+};
+function nhatDo() {
+  const ds = Object.keys(D.O).filter((o) => G.do[o].c < D.CUONG || G.do[o].p < 5);
+  if (!ds.length) return;
+  const o = [0, 1, 2].map(() => ds[ngauN(ds.length)]).sort((a, b) => KH.diemMon(G.do[a]) - KH.diemMon(G.do[b]))[0],
+    m = G.do[o];
+  if (m.p < 5 && (m.c >= D.CUONG || (m.c >= m.p * 3 && Math.random() < 0.3)))
+    bao(`Nhặt được Tinh Thạch: ${D.O[o][0]} lên phẩm ${D.PHAM[++m.p][0]}`, "vui");
+  else bao(`Nhặt được Đá Cường Hoá: ${D.O[o][0]} +${(m.c = Math.min(D.CUONG, m.c + 1))}`, "vui");
+}
 function cong(xp) {
   const len = KH.themXp(G, xp);
   bao(`+${xp.toLocaleString("vi")} kinh nghiệm`);
@@ -228,7 +243,7 @@ async function danhTrum() {
     s = KH.vanMoi({ phe0: doiTran(), phe1: dich, nen: v.nen });
   s.linh = dich.slice(1);
   const thang = await danh(s, { ten: t.ten, nhac: "trum" });
-  if (thang) thuong(s);
+  if (thang) thuong(s, true);
   await veBanDo();
   if (thang) {
     viecXong("trum");
@@ -240,9 +255,9 @@ const loiKhuyen = () => {
   return thoai(
     "Quản Gia Trầm",
     sucDo() < 0.9
-      ? "Đồ của đội còn yếu lắm. Mở Trang bị, chọn một bộ rồi bấm Mặc cả bộ là có ngay 18 món Vô Song +16, không mất gì cả."
+      ? "Đồ của đội còn yếu lắm. Hạ quái dễ ở vùng trước để nhặt đá nâng đồ, rồi dùng xu cường hoá vũ khí và áo giáp trước nhé."
       : G.c < 100
-        ? "Đồ đã tốt rồi, giờ mở Đội hình uống Đan Thăng Cấp cho cả đội, cũng miễn phí."
+        ? "Đồ đã tốt rồi, giờ luyện thêm vài cấp nữa. Có xu thì uống Đan Thăng Cấp trong Đội hình cho nhanh."
         : "Thử đổi phái có hành khắc với địch, hoặc thêm một Y Sư giữ máu cho cả đội nhé.",
     { anh: anhNv("mini_male_a") },
   );
@@ -271,7 +286,7 @@ async function xongPhuBan(s, thang) {
     sao = thang ? (chet ? (chet > 2 ? 1 : 2) : 3) : 0;
   if (thang) {
     G.sao[i][muc] = Math.max(G.sao[i][muc], sao);
-    thuong(s);
+    thuong(s, true);
     bao(`${D.PHUBAN[i].ten}: ${"★".repeat(sao)}${"☆".repeat(3 - sao)}`, "vui");
   }
   await veBanDo();

@@ -37,8 +37,8 @@ const luu = (() => {
   const chon = (x, ds, md) => (ds.includes(x) ? x : md);
   return {
     toi: chon(s.toi, D.DS, "thach"),
-    toi2: chon(s.toi2, D.DS, "hac"), // hai người vào sau ở chế độ đồng đội
-    toi3: chon(s.toi3, D.DS, "lan"),
+    toi2: chon(s.toi2, D.DS, "gom"), // hai người vào sau ở chế độ đồng đội
+    toi3: chon(s.toi3, D.DS, "teu"),
     tro: chon(s.tro, D.DS, "mai"),
     dich: chon(s.dich, D.DS, "nguyet"),
     san: chon(s.san, Object.keys(VeSan.SAN), "dinh"),
@@ -63,6 +63,9 @@ function ghi() {
   }
 }
 // Trận đang đánh. che: "may" | "doi" | "leo" | "hai" | "tap"
+KhoDo.giuCu([...["toi", "toi2", "toi3", "tro"].map((k) => ["vs", luu[k]]), ...luu.do.map((m) => ["do", m])]);
+// Võ sĩ, trang bị chưa mở thì chỉ dùng được ở Tập đánh, Hai người một máy và cho đối thủ.
+const phaiMua = (che, o) => !["tap", "hai"].includes(che) && o !== "dich";
 let tr = null;
 const batKy = (ds) => ds[Math.floor(Math.random() * ds.length)];
 function man(ten) {

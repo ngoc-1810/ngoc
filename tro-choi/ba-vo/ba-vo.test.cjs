@@ -215,3 +215,9 @@ test("hạ liền tay: báo lượt hạ đầu trận, đếm tiếp trong 8 gi
   ha(dich[2]);
   assert.deepEqual(bao, [1, 2, undefined]);
 });
+test("chiến dịch: bản đồ, chế độ, mức, xe địch đều có thật", () => {
+  for (const m of D.CHIEN_DICH) {
+    assert.ok(D.BAN_DO[m.map] && D.CHE[m.che] && D.MUC[m.muc] && m.ke && m.xong, m.ten);
+    assert.ok(m.che === "trum" ? !m.dich : m.dich.length > 1 && m.dich.length <= 4 && m.dich.every((x) => D.XE[x]), m.ten);
+  }
+});

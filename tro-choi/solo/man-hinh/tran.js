@@ -146,6 +146,8 @@ function hetTran() {
     choiLai = () => vaoTran(che, them);
   tr.dung = true;
   Nhac.phat(che === "hai" || thang ? "thang" : "thua");
+  if (che !== "tap" && che !== "hai")
+    KhoDo.tran(thang, che === "leo" ? 1 + luu.leo * 0.1 : che === "may" ? { de: 0.6, vua: 1, kho: 1.5 }[luu.kho] : 1.2);
   const tySo = `<p class="ty-so">${st.ng[0].thang} – ${st.ng[1].thang}</p>`,
     ve = ["Về menu", () => (raTran(), man("menu"))],
     chonLai = ["Chọn võ sĩ", () => (raTran(), moChon(che))];
@@ -155,7 +157,8 @@ function hetTran() {
       chonLai,
       ve,
     ]);
-  const cuoi = luu.leo === THU_TU_LEO.length - 1;
+  const cuoi = luu.leo === THU_TU_LEO.length - 1,
+    daHa = THU_TU_LEO[luu.leo];
   if (thang) {
     luu.leo = cuoi ? 0 : luu.leo + 1;
     if (cuoi) luu.voDich++;
@@ -164,9 +167,20 @@ function hetTran() {
   bang(
     thang ? (cuoi ? "Vô địch lôi đài!" : "Qua trận!") : "Thua trận",
     tySo +
+      (thang ? loiThoai(daHa, 1) + (cuoi ? `<p>${D.TRUYEN.KET}</p>` : "") : "") +
       `<p>${thang && cuoi ? `Bạn đã hạ cả mười bảy võ sĩ. Số lần vô địch: ${luu.voDich}.` : `Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp ${D.VO_SI[THU_TU_LEO[luu.leo]].ten}.`}</p>`,
-    [[thang ? (cuoi ? "Leo lại từ đầu" : "Trận tiếp") : "Đánh lại", vaoLeo], chonLai, ve],
+    [[thang ? (cuoi ? "Leo lại từ đầu" : "Trận tiếp") : "Đánh lại", thang ? keLeo : vaoLeo], chonLai, ve],
   );
+}
+const loiThoai = (id, sau) => `<blockquote class="loi"><b>${D.VO_SI[id].ten}</b>${D.TRUYEN[id][sau]}</blockquote>`;
+// Kể chuyện trước trận: trận đầu có thêm lời mở.
+function keLeo() {
+  if (tr) raTran();
+  const id = THU_TU_LEO[luu.leo];
+  bang(`Trận ${luu.leo + 1}: ${D.VO_SI[id].ten}`, (luu.leo ? "" : `<p>${D.TRUYEN.MO}</p>`) + loiThoai(id, 0), [
+    ["Vào trận", () => (($("bang").hidden = true), vaoLeo())],
+    ["Về menu", () => (($("bang").hidden = true), man("menu"))],
+  ]);
 }
 const vaoLeo = () =>
   vaoTran("leo", {

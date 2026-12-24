@@ -205,6 +205,7 @@ $("noi-mo").innerHTML = BT("chat");
 $("cai").onclick = $("nut-cai").onclick = moCaiDat;
 $("toi").onclick = moGara;
 $("nut-dau").onclick = dauMay;
+$("nut-cd").onclick = moChienDich;
 $("nut-chon").onclick = moTuyChon;
 $("nut-cach").onclick = moCach;
 $("thoat").onclick = () =>

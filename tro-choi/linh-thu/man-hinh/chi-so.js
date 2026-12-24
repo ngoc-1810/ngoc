@@ -28,7 +28,7 @@ function veDacTinh(h, o, lai) {
     };
   h.querySelector(".dtinh").append(
     nutTinh("noi", net[0], netTa(net), "#5a7bd8", () => {
-      const l = trang("Tính nết tăng một chỉ số và giảm một chỉ số khác.");
+      const l = trang("Tính nết tăng một chỉ số và giảm một chỉ số khác. Đổi một lần " + KhoDo.chu(GIA_NET) + ".");
       for (const [k, n] of Object.entries(LT.NET))
         l.append(
           nutTinh(
@@ -37,6 +37,7 @@ function veDacTinh(h, o, lai) {
             netTa(n),
             "#5a7bd8",
             () => {
+              if (k !== o.tn && !KhoDo.tra(GIA_NET)) return;
               giuMau(() => (o.tn = k));
               lai();
             },
@@ -45,7 +46,7 @@ function veDacTinh(h, o, lai) {
         );
     }),
     nutTinh(dac[2], dac[0], dac[1], "#8a4fc8", () => {
-      const l = trang(`Đặc tính mà ${an(ten(o))} có thể có. Mỗi con chỉ dùng một.`);
+      const l = trang(`Đặc tính mà ${an(ten(o))} có thể có. Mỗi con chỉ dùng một. Đổi một lần ${KhoDo.chu(GIA_NET)}.`);
       for (const k of LT.dacCua(o.l))
         l.append(
           nutTinh(
@@ -54,6 +55,7 @@ function veDacTinh(h, o, lai) {
             LT.DAC[k][1],
             "#8a4fc8",
             () => {
+              if (k !== o.dt && !KhoDo.tra(GIA_NET)) return;
               giuMau(() => (o.dt = k));
               lai();
             },
@@ -68,12 +70,13 @@ function veDacTinh(h, o, lai) {
           `Tố chất có từ lúc sinh, càng gần ${LT.IV_MAX} càng tốt. Rèn luyện tăng khi hạ đối thủ: hạ loài mạnh chỉ số nào thì rèn chỉ số đó. Cứ 4 điểm rèn luyện bằng 1 điểm tố chất. Còn <b>${con}</b> điểm rèn luyện.`,
         ).outerHTML = `<div class="ren">${TEN_CS.map(
           (t, i) =>
-            `<div><b>${t}</b><label>Tố chất <output>${o.iv[i]}</output><input type="range" min="1" max="${LT.IV_MAX}" value="${o.iv[i]}" data-iv="${i}" aria-label="Tố chất ${t}"></label><label>Rèn luyện <output>${o.ev[i]}</output><input type="range" min="0" max="${LT.EV_MAX}" step="2" value="${o.ev[i]}" data-ev="${i}" aria-label="Rèn luyện ${t}"></label></div>`,
+            `<div><b>${t}</b><label>Tố chất <output>${o.iv[i]}</output><input type="range" min="1" max="${LT.IV_MAX}" value="${o.iv[i]}" disabled aria-label="Tố chất ${t}"></label><label>Rèn luyện <output>${o.ev[i]}</output><input type="range" min="0" max="${LT.EV_MAX}" value="${o.ev[i]}" disabled aria-label="Rèn luyện ${t}"></label></div>`,
         ).join(
           "",
-        )}</div><div class="hang"><button type="button" class="chinh nho">Tố chất tối đa</button><button type="button" class="phu nho">Rèn lại từ đầu</button></div>`;
+        )}</div><div class="hang"><button type="button" class="chinh nho">Tố chất tối đa · ${KhoDo.chu(GIA_TO)}</button><button type="button" class="phu nho">Rèn lại từ đầu</button></div>`;
         const [a, b] = h.querySelectorAll(".hang button");
         a.onclick = () => {
+          if (o.iv.every((n) => n >= LT.IV_MAX) || !KhoDo.tra(GIA_TO)) return;
           giuMau(() => o.iv.fill(LT.IV_MAX));
           ve();
         };
@@ -81,20 +84,6 @@ function veDacTinh(h, o, lai) {
           giuMau(() => o.ev.fill(0));
           ve();
         };
-        for (const x of h.querySelectorAll("input")) {
-          const k = x.dataset.iv ? "iv" : "ev",
-            i = +x.dataset[k];
-          // Kéo quá số điểm còn lại thì thanh dừng ở mức tối đa cho phép.
-          x.oninput = () => {
-            const khac = o.ev.reduce((s, n, j) => s + (j === i ? 0 : n), 0);
-            if (k === "ev") x.value = Math.min(+x.value, LT.EV_TONG - khac);
-            x.previousElementSibling.textContent = x.value;
-          };
-          x.onchange = () => {
-            giuMau(() => (o[k][i] = +x.value));
-            h.querySelector("p b").textContent = LT.EV_TONG - o.ev.reduce((s, n) => s + n);
-          };
-        }
       };
       ve();
     }),

@@ -1,9 +1,9 @@
 // Bắc Nam Truyền Kỳ: trang bị.
 
-function macBo(b, p, c) {
-  for (const o in D.O) G.do[o] = { ...G.do[o], b: o === "pet" || o === "thu" ? G.do[o].b : b, p, c };
+function macBo(b) {
+  for (const o in D.O) if (o !== "pet" && o !== "thu") G.do[o].b = b;
 }
-let ngocChon = "hong",
+let ngocChon = Object.keys(D.NGOC)[0],
   anhThan = "";
 // Chữ của một dòng chỉ số riêng theo sức của món đang xem.
 const dongChu = (k, m) => {
@@ -12,7 +12,7 @@ const dongChu = (k, m) => {
     x = v * KH.diemMon(m) * (["chi", "ne", "khang"].includes(c) ? 1 : 100);
   return `${ten} +${x.toFixed(2).replace(/0$/, "").replace(".", ",")}%`;
 };
-let phuChon = "liethoa";
+let phuChon = Object.keys(D.PHU_MA)[0];
 function moDo(o = "") {
   bang(
     "Trang bị",
@@ -32,7 +32,7 @@ function moDo(o = "") {
               : KHVP.hinh(k, m, vk),
         tenMon = (k) => (k === "pet" ? D.PET[G.do[k].b][0] : k === "thu" ? D.THU[G.do[k].b][0] : D.BO[G.do[k].b].ten);
       if (the === "bo") {
-        h.innerHTML = `<p class="ghi-chu">Bấm một bộ là mặc đủ 18 món Vô Song +16. Đồng đội mặc bộ riêng của họ, xem ở Tổ đội. Muốn trộn hai bộ thì sang thẻ Từng món.</p><div class="luoi bo-ds"></div>`;
+        h.innerHTML = `<p class="ghi-chu">Mặc bộ nào thì phẩm chất và cường hoá của từng món vẫn giữ. Bộ mới mở bằng xu. Đồng đội mặc bộ riêng của họ, xem ở Tổ đội. Muốn trộn hai bộ thì sang thẻ Từng món.</p><div class="luoi bo-ds"></div>`;
         const dem = KH.congDo(G.do).dem;
         for (const [k, b] of Object.entries(D.BO)) {
           const e = document.createElement("button");
@@ -42,12 +42,12 @@ function moDo(o = "") {
           e.setAttribute("aria-pressed", (dem[k] || 0) >= 12);
           e.innerHTML = `<b>${b.ten}</b><div class="bay">${["vukhi", "mu", "ao", "canh", "ngoc"].map((o2) => hinhMon(o2, { b: k, p: 5, c: 16 })).join("")}</div><small>Đang mặc ${dem[k] || 0}/16</small><small>6 món: ${b.b1[0]}</small><small>12 món: ${b.b2[0]}</small>`;
           e.onclick = () => {
-            macBo(k, 5, D.CUONG);
+            macBo(k);
             bao(`Đã mặc cả bộ ${b.ten}`, "vui");
             Nhac.phat("tien");
             doi();
           };
-          h.lastChild.append(e);
+          h.lastChild.append(KhoDo.gan(e, "bo", k, "bộ " + b.ten));
         }
       } else if (the === "mon" && o) {
         const m = G.do[o],
@@ -76,15 +76,16 @@ function moDo(o = "") {
                 )
                 .join(
                   "",
-                )}<button class="chinh nho" type="button" data-tay>Tẩy luyện</button>${m.l ? '<button class="phu nho" type="button" data-goc>Như ban đầu</button>' : ""}</div>`
+                )}<button class="chinh nho" type="button" data-tay>Tẩy luyện · ${KhoDo.chu(TAY)}</button><small>Tự chọn một dòng: ${KhoDo.chu(CHON_DONG)}</small>${m.l ? '<button class="phu nho" type="button" data-goc>Như ban đầu</button>' : ""}</div>`
             : ""
-        }${o === "thoitrang" ? '<h3>Dáng y phục</h3><div class="luoi yphuc" style="--o:96px"></div><h3>Màu nhuộm</h3><div class="pham nhuom"></div>' : ""}<h3>${o === "pet" ? "Số sao" : "Phẩm chất"}</h3><div class="pham"></div><h3>Cường hoá +${m.c}, luôn thành công</h3><div class="hang"><button class="phu" data-c="-1" type="button">−1</button><button class="chinh" data-c="1" type="button">+1</button><button class="chinh" data-c="16" type="button">Lên +16</button></div>`;
+        }${o === "thoitrang" ? '<h3>Dáng y phục</h3><div class="luoi yphuc" style="--o:96px"></div><h3>Màu nhuộm</h3><div class="pham nhuom"></div>' : ""}<h3>${o === "pet" ? "Số sao" : "Phẩm chất"}</h3><div class="pham"></div><h3>Cường hoá +${m.c}, luôn thành công</h3><div class="hang">${m.c < D.CUONG ? `<button class="chinh" data-c type="button">Lên +${m.c + 1} · ${KhoDo.chu(giaCuong(m.c))}</button>` : ""}<span class="ghi-chu">Bạn có ${KhoDo.chu(KhoDo.xu)}. Hạ quái cũng có lúc nhặt được đá cường hoá.</span></div>`;
         h.querySelector("[data-lui]").onclick = () => {
           o = "";
           lai();
         };
         for (const e of h.querySelectorAll("[data-l]"))
           e.onchange = () => {
+            if (!KhoDo.tra(CHON_DONG)) return lai();
             m.l = [...KH.dongCua(o, m)];
             m.l[e.dataset.l] = e.value;
             Nhac.phat("mo");
@@ -94,6 +95,7 @@ function moDo(o = "") {
           goc = h.querySelector("[data-goc]");
         if (tay)
           tay.onclick = () => {
+            if (!KhoDo.tra(TAY)) return;
             m.l = Object.keys(D.DONG)
               .sort(() => Math.random() - 0.5)
               .slice(0, 3);
@@ -123,7 +125,7 @@ function moDo(o = "") {
             if (kho !== D.BO && !ban) taoNgua();
             doi();
           };
-          l.append(e);
+          l.append(KhoDo.gan(e, kho === D.BO ? "bo" : o, k, kho === D.BO ? "bộ " + b.ten : b[0]));
         }
         if (o === "thoitrang") {
           const toi = G.doi[0];
@@ -197,16 +199,20 @@ function moDo(o = "") {
           e.textContent = o === "pet" ? "★".repeat(i + 1) : t;
           e.setAttribute("aria-label", t);
           e.setAttribute("aria-pressed", i === m.p);
+          e.disabled = i < m.p || i > m.p + 1;
+          if (i === m.p + 1) e.textContent += " · " + KhoDo.chu(giaPham(m.p));
           e.onclick = () => {
+            if (i === m.p || !KhoDo.tra(giaPham(m.p))) return;
             m.p = i;
-            Nhac.phat("bam");
+            Nhac.phat("tien");
             doi();
           };
           h.querySelector(".pham:not(.nhuom)").append(e);
         });
         for (const e of h.querySelectorAll("[data-c]"))
           e.onclick = () => {
-            m.c = so(m.c + Number(e.dataset.c), 0, D.CUONG);
+            if (!KhoDo.tra(giaCuong(m.c))) return;
+            m.c++;
             Nhac.phat("tien");
             doi();
           };
@@ -228,7 +234,7 @@ function moDo(o = "") {
             Nhac.phat("bam");
             lai();
           };
-          h.querySelector(".loai").append(e);
+          h.querySelector(".loai").append(KhoDo.gan(e, "ngoc", k, ten));
         }
         for (const k of oN) {
           const m = G.do[k],
@@ -267,7 +273,7 @@ function moDo(o = "") {
             Nhac.phat("bam");
             lai();
           };
-          h.querySelector(".loai").append(e);
+          h.querySelector(".loai").append(KhoDo.gan(e, "phu", k, ten));
         }
         for (const k of oN) {
           const m = G.do[k],

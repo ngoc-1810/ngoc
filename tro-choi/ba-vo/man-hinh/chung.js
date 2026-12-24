@@ -28,8 +28,10 @@ const hs = {
     so: nguyen(cu.so, 1, 4, 3),
     thang: nguyen(cu.thang, 0, 1e6, 0),
     tran: nguyen(cu.tran, 0, 1e6, 0),
+    cd: D.CHIEN_DICH.map((_, i) => nguyen(cu.cd?.[i], 0, 3, 0)), // sao từng màn chiến dịch
   },
   luu = () => NhapVai.ghi(KHOA, hs);
+KhoDo.giuCu([["xe", hs.xe], ...hs.phu.map((k) => ["phu", k]), ["dao", hs.dao], ["do", hs.do], ["vet", hs.vet]]);
 const HINH = {
   dan: "phitieu",
   luot: "gio",

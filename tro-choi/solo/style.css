@@ -576,3 +576,5 @@ h2 {
 #chieu p {
   margin: 4px 0 0;
 }
+.loi{margin:.6em 0;padding:.6em .9em;border-left:3px solid #e0a43c;background:#00000012;border-radius:0 8px 8px 0;text-align:left;line-height:1.5}
+.loi b{display:block;color:#b3261e}

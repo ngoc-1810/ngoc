@@ -821,6 +821,7 @@
     if (e.code === "Escape" && playing) pause();
   });
   addEventListener("keyup", (e) => (keys[e.code] = false));
+  addEventListener("blur", () => { for (const k in keys) keys[k] = false; fireHeld = altHeld = false; });
   canvas.addEventListener("mousedown", (e) => {
     if (!playing) return;
     if (!touch && document.pointerLockElement !== canvas) canvas.requestPointerLock?.();
@@ -1504,8 +1505,8 @@
       const chi = !net && CD.man?.chi, hop = (t) => (t === "dat" ? S.TANKS : S.PLANES).filter((x) => !chi || chi.includes(x)); // có màn chỉ cho vài loại xe
       if (!hop(tab).length) return doiThe(tab === "dat" ? "bay" : "dat");
       const ds = hop(tab);
-      if (!ds.includes(pick)) pick = !chi && ds.includes("tank") ? "tank" : !chi && ds.includes("plane") ? "plane" : ds[0];
-      Sanh.the($("loai"), ds.map((id) => ({ id, ten: U[id].ten, anh: anhXe[id] })), pick, (id) => { pick = id; veTin(); bayTrung(); });
+      if (!ds.includes(pick) || (!chi && !KhoDo.co("xe", pick))) pick = !chi && ds.includes("tank") ? "tank" : !chi && ds.includes("plane") ? "plane" : ds[0];
+      Sanh.the($("loai"), ds.map((id) => ({ id, ten: U[id].ten, anh: anhXe[id], kho: chi ? "" : "xe" })), pick, (id) => { pick = id; veTin(); bayTrung(); });
     }
     $("loai").classList.toggle("rong", tab === "ban-do" || tab === "chien-dich"); $("tran").hidden = world || !!(net && !net.host) || !!CD.man;
     veTin(); bayTrung();
