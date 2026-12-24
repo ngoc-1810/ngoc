@@ -582,3 +582,47 @@ header h1 { white-space: nowrap; }
 #hop-tiem li .button { min-width: 6.5rem; }
 #hop-tiem .button:disabled { opacity: .5; cursor: default; }
 #hop-tiem em { padding-right: .75rem; font-style: normal; font-weight: 600; color: #0a6b3c; }
+
+/* Sảnh game */
+#bia:has(.noi-bat) {
+  background: radial-gradient(ellipse at 88% 0%,#1968bb,transparent 62%),
+    repeating-linear-gradient(125deg,transparent 0 46px,#ffffff05 47px 48px),#082451;
+  padding-bottom:clamp(2rem,5vw,4rem);
+}
+#bia:has(.noi-bat) .song {display:none}
+.mo-dau:has(.noi-bat) {gap:1.35rem;grid-template-columns:minmax(0,1fr);align-content:center}
+.ten-lon:has(strong) {font:700 clamp(2.35rem,5vw,4.5rem)/1.1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.055em}
+.ten-lon strong {color:#ffda56;font-weight:inherit}
+.ten-lon small,.ten-game small {display:block;font:700 .75rem/1.5 system-ui;letter-spacing:.12em;color:#a9e7ff;text-transform:uppercase;margin-bottom:.65rem}
+#trung-bay.noi-bat {display:flex;position:relative;isolation:isolate;overflow:hidden;align-items:end;rotate:none;grid-area:auto;min-height:15rem;border-radius:1.5rem;background:#163664;border:1px solid #ffffff45;box-shadow:0 16px 40px #00133250}
+#trung-bay.noi-bat img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;animation:none;z-index:-2}
+.noi-bat::before {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#041127fa,transparent 85%);z-index:-1}
+.ten-game {padding:1.3rem;width:100%}
+.ten-game small {color:#fff;margin-bottom:.25rem}
+.ten-game a:first-of-type {display:block;color:white;font-size:clamp(1.35rem,2.2vw,2rem);font-weight:700;line-height:1.25;margin-bottom:1rem}
+.ten-game a.vao-game {background:#ffda56;color:#102344;min-height:46px;padding-inline:1.4rem;border-radius:99px}
+.doi-game {position:absolute;right:1rem;bottom:1.3rem;display:flex;gap:.45rem}
+.doi-game button {width:46px;height:46px;background:#082451bf;color:white;font:2rem/1 system-ui;border:1px solid #ffffff80;border-radius:50%;cursor:pointer}
+.doi-game button:hover {background:#1261b3}
+#noi-dung {scroll-margin-top:5rem}
+@media(min-width: 850px){
+ .mo-dau:has(.noi-bat){grid-template-columns:1fr 1.15fr;column-gap:3rem;grid-template-rows:1fr auto auto 1fr;align-items:center}
+ .mo-dau:has(.noi-bat) .ten-lon {grid-area:2/1}
+ .mo-dau:has(.noi-bat) .search {grid-area:3/1}
+ .mo-dau:has(.noi-bat) #cai {grid-area:4/1;align-self:start}
+ #trung-bay.noi-bat {grid-area:1/2/5/3;min-height:21rem;align-self:stretch}
+}
+@media(max-width:849px){
+ .mo-dau:has(.noi-bat){padding-top:.75rem;gap:1rem}
+ .ten-lon:has(strong) br {display:none}
+ .ten-lon strong::before {content:" "}
+ .ten-lon:has(strong){font-size:clamp(1.5rem,7vw,2.7rem);max-width:none}
+ .search input {font-size:16px}
+}
+@media(max-width:400px){
+ header.wrap {flex-wrap:wrap}
+ header.wrap .button {font-size:.8rem;padding-inline:.55rem}
+ .ten-game {padding-inline:.8rem}
+ .doi-game {right:.65rem}
+ .ten-game a.vao-game {padding-inline:1rem}
+}
