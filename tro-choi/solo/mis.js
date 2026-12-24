@@ -9,8 +9,17 @@
       { k: "batTu", ten: "Không mất máu", moi: () => (ta().mau = ta().mau > 0 ? ta().max : 0) },
       { k: "khi", ten: "Khí luôn đầy", moi: () => (ta().khi = LD.KHI * 3) },
       { k: "hoi", ten: "Chiêu không phải chờ", moi: () => Object.assign(ta(), { cho: 0, cho2: 0, choTro: 0, choLuot: 0 }) },
+      { k: "tron", ten: "Đỡ lúc nào cũng trọn", moi: () => ta().tt === "thu" && (ta().cuaSo = 7) },
       { k: "dung", ten: "Địch đứng yên" },
       { k: "loan", ten: "Địch loạn hướng", moi: () => (dich().loan = 30) },
+      { ten: "Làm địch vướng lưới và cháy", lam: () => void Object.assign(dich(), { quan: 180, chay: 180 }) },
+      {
+        ten: "Trụ đài: nhảy lên năm tầng",
+        lam: () => {
+          if (tr.che !== "tru") return "Vào Trụ đài đã.";
+          nhayTang(5);
+        },
+      },
       { ten: "Biến hình ngay", lam: () => void (ta().hien = 540) },
       {
         ten: "Thắng nhanh",

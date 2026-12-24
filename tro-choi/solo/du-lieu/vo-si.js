@@ -1,8 +1,8 @@
-// Solo: mười bảy võ sĩ và chiêu của họ. Nhân vật tự nghĩ, lấy cảm hứng từ đời sống và trò chơi dân gian Việt.
+// Solo: mười chín võ sĩ và chiêu của họ. Nhân vật tự nghĩ, lấy cảm hứng từ đời sống và trò chơi dân gian Việt.
 ((D) => {
   // Thời gian tính bằng khung (60 khung một giây), khoảng cách bằng điểm, người cao khoảng 170 điểm.
   // Chiêu: { ten, ta, dung: dài bao nhiêu khung, dang: các tư thế [khung, tên], viec: việc xảy ra ở khung f }.
-  // Việc: don (vùng đánh h: [gần, xa, thấp, cao]), vat (thả vật bay hay cột), lao (lao tới), nhay, bien (hiện ra sau lưng địch), giap (không khựng khi trúng đòn), trao (trúng đòn thì tráo ra sau lưng địch). loan: trúng thì đi ngược hướng mấy khung.
+  // Việc: don (vùng đánh h: [gần, xa, thấp, cao]), vat (thả vật bay hay cột), lao (lao tới), nhay, bien (hiện ra sau lưng địch), giap (không khựng khi trúng đòn), trao (trúng đòn thì tráo ra sau lưng địch). loan: trúng thì đi ngược hướng mấy khung. quan: vướng lưới (đi chậm, không nhảy, không lướt) mấy khung. chay: cháy mấy khung.
   // day: [đẩy lùi, hất lên]. nhip: đánh lại sau mấy khung. Vật: v [ngang, dọc], g rơi, r nửa bề ngang và nửa bề cao, song: sống mấy khung, cho: báo trước mấy khung.
   const VO_SI = {
     thach: {
@@ -1097,6 +1097,146 @@
             loan: 170,
           },
           { f: 78, l: "vat", k: "ngua", v: [15, 0], x: -160, y: 70, r: [50, 40], song: 60, sat: 60, day: [9, 10], choang: 30, loan: 170 },
+        ],
+      },
+    },
+    chai: {
+      ten: "Lưới Bạc",
+      nghe: "Cô chài lưới",
+      ta: "Quăng lưới trói chân rồi kéo địch về tầm mái chèo. Địch vướng lưới thì đi chậm, không nhảy, không lướt được.",
+      mau: 990,
+      toc: 4.4,
+      sat: 1.02,
+      tam: 98,
+      c1: {
+        ten: "Quăng Chài",
+        dung: 40,
+        dang: [
+          [0, "giuong"],
+          [10, "vung"],
+          [26, "day"],
+          [40, "dung"],
+        ],
+        viec: [
+          {
+            f: 12,
+            l: "vat",
+            k: "chai",
+            v: [9.4, 3.2],
+            g: 0.24,
+            x: 44,
+            y: 88,
+            r: [34, 34],
+            song: 60,
+            sat: 48,
+            day: [2, 0],
+            choang: 24,
+            quan: 90,
+          },
+        ],
+      },
+      c2: {
+        ten: "Kéo Lưới",
+        dung: 44,
+        dang: [
+          [0, "gom"],
+          [10, "vuon"],
+          [20, "vuon"],
+          [28, "giuong"],
+          [44, "dung"],
+        ],
+        viec: [{ f: 12, den: 17, l: "don", h: [10, 236, 10, 140], sat: 60, day: [-9, 0], choang: 30, no: "nuoc", quan: 50 }],
+      },
+      tuyet: {
+        ten: "Mẻ Lưới Đêm Trăng",
+        dung: 88,
+        dang: [
+          [0, "gom"],
+          [12, "gio"],
+          [30, "vung"],
+          [46, "gio"],
+          [70, "bo"],
+          [88, "dung"],
+        ],
+        viec: [
+          { f: 13, den: 19, l: "don", h: [-20, 250, 0, 220], sat: 40, day: [-3, 0], choang: 58, quan: 160, no: "nuoc" },
+          ...[0, 1, 2, 3, 4].map((i) => ({
+            f: 26 + i * 7,
+            l: "vat",
+            k: "chep",
+            v: [0.4, -12],
+            theo: ((i * 2) % 5) * 22 - 44,
+            y: 420,
+            r: [30, 26],
+            song: 50,
+            sat: 22,
+            day: [0.4, 0],
+            choang: 34,
+          })),
+          { f: 68, den: 74, l: "don", h: [-120, 260, 0, 260], sat: 104, day: [10, 12], choang: 32, no: "nuoc" },
+        ],
+      },
+    },
+    ren: {
+      ten: "Than Hồng",
+      nghe: "Thợ rèn",
+      ta: "Búa tạ và than đỏ. Trúng chiêu là bén lửa, máu cháy dần. Bước chậm, đòn nặng.",
+      mau: 1030,
+      toc: 3.7,
+      sat: 0.99,
+      tam: 90,
+      c1: {
+        ten: "Búa Toé Lửa",
+        dung: 42,
+        dang: [
+          [0, "giuong"],
+          [11, "bo"],
+          [28, "bo"],
+          [42, "dung"],
+        ],
+        viec: [0, 1, 2].map((i) => ({
+          f: 12 + i,
+          l: "vat",
+          k: "than",
+          v: [4.6 + i * 2.6, 6.4 - i * 0.7],
+          g: 0.42,
+          x: 60,
+          y: 34,
+          r: [18, 18],
+          song: 60,
+          sat: 28,
+          day: [2.4, 0],
+          choang: 20,
+          chay: 70,
+        })),
+      },
+      c2: {
+        ten: "Nung Đỏ",
+        dung: 46,
+        dang: [
+          [0, "gio"],
+          [14, "vung"],
+          [30, "vuon"],
+          [46, "dung"],
+        ],
+        viec: [
+          { f: 1, l: "giap", dai: 18 },
+          { f: 14, den: 21, l: "don", h: [-10, 118, 0, 170], sat: 76, day: [6, 8], choang: 26, no: "tia", chay: 130 },
+        ],
+      },
+      tuyet: {
+        ten: "Đe Trời Giáng",
+        dung: 82,
+        dang: [
+          [0, "gom"],
+          [14, "bo"],
+          [24, "gio"],
+          [60, "gio"],
+          [82, "dung"],
+        ],
+        viec: [
+          { f: 13, den: 19, l: "don", h: [-30, 200, 0, 200], sat: 42, day: [0.5, 0], choang: 62, no: "tia", chay: 60 },
+          { f: 28, l: "vat", k: "de", v: [0, -17], theo: 0, y: 470, r: [74, 48], song: 60, sat: 176, day: [7, 12], choang: 32, chay: 170 },
         ],
       },
     },

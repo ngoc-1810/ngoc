@@ -61,6 +61,42 @@ function thaHet() {
   can.tha();
 }
 addEventListener("blur", thaHet);
+// Tay cầm (kiểu chuẩn của trình duyệt): số nút trên tay cầm thành nút của luật.
+const TAY = {
+    0: "nhay",
+    1: "luot",
+    2: "danh",
+    3: "c1",
+    4: "tro",
+    5: "tuyet",
+    6: "thu",
+    7: "hien",
+    12: "w",
+    13: "thu",
+    14: "trai",
+    15: "phai",
+  },
+  startCu = [];
+function nhapTay() {
+  const ra = [0, 0];
+  [...(navigator.getGamepads?.() || [])]
+    .filter((g) => g?.connected && g.mapping === "standard")
+    .slice(0, 2)
+    .forEach((g, i) => {
+      for (const k in TAY) if (g.buttons[k]?.pressed) ra[i] |= N[TAY[k]];
+      const [x, y] = g.axes;
+      if (x > 0.4) ra[i] |= N.phai;
+      else if (x < -0.4) ra[i] |= N.trai;
+      if (y < -0.6) ra[i] |= N.w;
+      else if (y > 0.6) ra[i] |= N.thu;
+      const start = !!g.buttons[9]?.pressed;
+      if (start && !startCu[i]) tamDung();
+      startCu[i] = start;
+    });
+  return ra;
+}
+// Rung nhẹ trên điện thoại, tắt được trong Cài đặt.
+const lac = (ms) => cam && luu.rung && navigator.vibrate?.(ms);
 function nhapCham() {
   let b = giuCham | vuaCham;
   vuaCham = 0;

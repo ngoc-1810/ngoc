@@ -1,4 +1,4 @@
-// Sáu sàn đấu, vẽ sẵn ra ảnh một lần rồi chỉ dán lại. Gốc toạ độ ở giữa sàn, sát mặt đất, trục y chỉ xuống.
+// Bảy sàn đấu, vẽ sẵn ra ảnh một lần rồi chỉ dán lại. Gốc toạ độ ở giữa sàn, sát mặt đất, trục y chỉ xuống.
 ((root) => {
   const { MUC, mang, da, tron, net } = VeNguoi;
   const gieo = (h) => () => (h = (h * 16807) % 2147483647) / 2147483647;
@@ -111,6 +111,7 @@
     lo: ["soi", 380, "#a8593c", 0.7, 0.12],
     pho: ["da", 330, "#6a6380", 0.6, 0.25],
     ben: ["van", 300, "#c0935a", 0.55, 0.08],
+    chai: ["cat", 420, "#8f8468", 0.6, 0.2],
   };
   function sanThat(c, k) {
     const [ten, co, mau, do_, toi] = SAN_THAT[k],
@@ -672,6 +673,131 @@
         }
       },
     },
+    chai: {
+      ten: "Bến Lưới Đêm",
+      troi: ["#101c3f", "#3f6f8f"],
+      dat: "#8f8468",
+      tron: [260, -330, 46, "#f4f0d2"],
+      hat: "dom",
+      xa(c, r) {
+        for (let i = 0; i < 46; i++) mang(c, tron(-1000 + r() * 2000, -376 + r() * 210, 0.8 + r() * 1.5), "#f4f0d2", 0);
+        doi(
+          c,
+          [
+            [-620, -130, 230],
+            [-120, -84, 210],
+            [380, -150, 240],
+            [1000, -90, 320],
+          ],
+          "#1f3a4f",
+        );
+        mang(c, da([-1000, -58], [1000, -58], [1000, 20], [-1000, 20]), "#2f5f7d", 3);
+        // vệt trăng trên sông
+        for (let i = 0; i < 9; i++) mang(c, tron(250 + (r() - 0.5) * 60, -52 + i * 7, 46 - i * 2, 2), "#cfe3d8", 0);
+        for (const x of [-700, -260, 520]) {
+          // xuồng chài có mui, đèn treo mũi
+          mang(
+            c,
+            (k) => {
+              k.moveTo(x - 86, -50);
+              k.quadraticCurveTo(x, -14, x + 92, -54);
+              k.quadraticCurveTo(x + 60, -12, x, -10);
+              k.quadraticCurveTo(x - 58, -12, x - 86, -50);
+            },
+            "#4a3426",
+            3,
+          );
+          mang(
+            c,
+            (k) => {
+              k.moveTo(x - 40, -34);
+              k.quadraticCurveTo(x - 4, -86, x + 34, -34);
+              k.closePath();
+            },
+            "#8a6a42",
+            3,
+          );
+          net(c, 3, [x + 76, -48], [x + 80, -92]);
+          mang(c, tron(x + 80, -84, 7, 9), "#ffcf5a", 2);
+        }
+      },
+      gan(c, r) {
+        // giàn phơi lưới: cọc tre, lưới võng, phao
+        for (const [x, w] of [
+          [-540, 380],
+          [270, 400],
+        ]) {
+          for (const h of [0, w]) {
+            mang(c, da([x + h - 8, 0], [x + h - 5, -232], [x + h + 6, -232], [x + h + 9, 0]), "#8f7a45", 3.5);
+            for (let i = 1; i < 5; i++) net(c, 2, [x + h - 7, -i * 46], [x + h + 8, -i * 46]);
+          }
+          const vong = (p, k) => -214 + Math.sin(p * Math.PI) * 26 * k;
+          for (let i = 0; i <= 22; i++) {
+            const p = i / 22;
+            net(c, 1.5, [x + p * w, vong(p, 1)], [x + Math.min(1, p + 0.1) * w, -72 + Math.sin(p * 9) * 9]);
+            net(c, 1.5, [x + p * w, vong(p, 1)], [x + Math.max(0, p - 0.1) * w, -72 + Math.sin(p * 9) * 9]);
+          }
+          for (let j = 0; j < 5; j++)
+            for (let i = 0; i < 12; i++)
+              net(c, 1.2, [x + (i / 12) * w, vong(i / 12, 1) + j * 28], [x + ((i + 1) / 12) * w, vong((i + 1) / 12, 1) + j * 28]);
+          net(c, 5, ...Array.from({ length: 13 }, (_, i) => [x + (i / 12) * w, vong(i / 12, 1)]));
+          for (let i = 0; i <= 12; i++)
+            mang(c, tron(x + (i / 12) * w, -70 + Math.sin((i / 12) * 9) * 9, 6, 5), i % 2 ? "#e5a823" : "#c8402f", 2);
+        }
+        // đèn bão treo trên cọc
+        for (const [x, y] of [
+          [-640, 150],
+          [-150, 172],
+          [420, 172],
+          [860, 150],
+        ]) {
+          net(c, 3, [x, -y - 60], [x, -y - 20]);
+          mang(c, da([x - 9, -y - 20], [x + 9, -y - 20], [x + 13, -y + 14], [x - 13, -y + 14]), "#ffcf5a", 3);
+          mang(c, da([x - 13, -y - 26], [x + 13, -y - 26], [x + 9, -y - 18], [x - 9, -y - 18]), "#3a3438", 2.5);
+          mang(c, da([x - 14, -y + 13], [x + 14, -y + 13], [x + 14, -y + 20], [x - 14, -y + 20]), "#3a3438", 2.5);
+        }
+        for (const x of [-640, 860]) {
+          mang(c, da([x - 9, 0], [x - 6, -222], [x + 5, -222], [x + 8, 0]), "#6b4a2e", 3.5);
+          net(c, 5, [x, -210], [x + 2, -212]);
+        }
+        // xuồng kéo lên bãi, giỏ cá
+        for (const [x, h] of [
+          [-860, 1],
+          [40, -1],
+        ]) {
+          mang(
+            c,
+            (k) => {
+              k.moveTo(x - 130 * h, -58);
+              k.quadraticCurveTo(x, -16, x + 136 * h, -66);
+              k.quadraticCurveTo(x + 96 * h, 4, x, 4);
+              k.quadraticCurveTo(x - 92 * h, 4, x - 130 * h, -58);
+            },
+            "#7a4a2c",
+            4,
+          );
+          net(c, 2.4, [x - 104 * h, -30], [x, -10], [x + 110 * h, -36]);
+          mang(c, tron(x + 104 * h, -46, 6), "#fbf3e0", 2);
+        }
+        for (const x of [-420, 700, 742]) {
+          mang(c, da([x - 20, -34], [x + 20, -34], [x + 15, 0], [x - 15, 0]), "#c9a66b", 3);
+          for (let i = -1; i < 2; i++) net(c, 1.8, [x + i * 11, -34], [x + i * 8, 0]);
+          mang(c, da([x - 14, -36], [x - 2, -52], [x + 6, -36]), "#8fb7c9", 2.5);
+          mang(c, da([x, -36], [x + 12, -48], [x + 17, -36]), "#5fa3b8", 2.5);
+        }
+        for (let i = 0; i < 34; i++) {
+          const x = -1080 + r() * 2160;
+          mang(c, da([x, 0], [x + 4, -14 - r() * 20], [x + 9, 0]), "#4f7a5a", 1.8);
+        }
+      },
+      nen(c, r) {
+        for (let i = 0; i < 70; i++) {
+          const x = -1100 + r() * 2200,
+            y = 8 + r() * 150;
+          mang(c, tron(x, y, 5 + r() * 16, 2 + r() * 2), r() < 0.25 ? "#d9cfae" : "#7b7158", 0);
+        }
+      },
+    },
   };
   const kho = {};
   // Vẽ sẵn ra hai ảnh: lớp xa trôi chậm, lớp gần dính với mặt đất. net: số điểm ảnh trên một đơn vị.
@@ -808,6 +934,16 @@
       den: [0, 1, 2, 3, 4].flatMap((j) => [1, 3, 5].map((i) => [-1040 + j * 420 + i * 70, 212, 120, "255 180 80"])),
     },
     ben: { tren: "rgb(255 250 210 / .22)", duoi: "rgb(40 90 110 / .2)", den: [] },
+    chai: {
+      tren: "rgb(180 220 255 / .22)",
+      duoi: "rgb(12 24 70 / .36)",
+      den: [
+        [-640, 150, 190, "255 180 80"],
+        [-150, 172, 150, "255 180 80"],
+        [420, 172, 150, "255 180 80"],
+        [860, 150, 190, "255 180 80"],
+      ],
+    },
   };
   const hat = [];
   // Lớp trước mặt: đèn và lửa bập bùng, lá rơi, bụi lúa, đom đóm, tàn lửa. Mức Thấp thì bỏ quầng sáng.

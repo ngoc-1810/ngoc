@@ -362,6 +362,8 @@ test("Tập đánh: võ sĩ nào cũng làm được cả chín bài, đứng y�
     [70, noi(N.tuyet)],
     [70, (t, f) => (f.tt === "trung" ? dap(N.tro)(t) : 0)],
     [70, (t) => (t < 3 ? N.danh | N.nhay : 0)],
+    [70, (t, f, d) => (d.tt === "don" && d.t > 0 && d.t < 6 ? N.thu : 0)],
+    [60, (t) => (t < 4 ? N.w | (t > 1 ? N.luot : 0) : 0)],
   ];
   assert.equal(CACH.length, BT.BAI.length);
   for (const id of D.DS) {
@@ -371,7 +373,7 @@ test("Tập đánh: võ sĩ nào cũng làm được cả chín bài, đứng y�
           bt = BT.tao(i);
         st.tap = true;
         st.ng[0].khi = LD.KHI_MAX;
-        for (let t = 0; t < 500 && bt.bai === i; t++) bt.xem(st, LD.buoc(st, bam(t, st.ng[0]), bt.dich(st)));
+        for (let t = 0; t < 500 && bt.bai === i; t++) bt.xem(st, LD.buoc(st, bam(t, st.ng[0], st.ng[1]), bt.dich(st)));
         return bt.bai;
       };
       assert.equal(thu(CACH[i][1]), i + 1, `${id} không làm được bài ${b.ten}`);
@@ -383,4 +385,137 @@ test("Tập đánh: võ sĩ nào cũng làm được cả chín bài, đứng y�
     });
   }
   assert.equal(BT.tao(BT.BAI.length).xem(san("thach"), []), false);
+});
+
+test("đỡ trọn: bấm đúng lúc thì không mất máu, được khí, kẻ đánh khựng; đỡ sớm, bấm loạn hay máy đỡ thường thì không", () => {
+  const thu = (id, bam) => {
+    const st = san(id, 70);
+    let tron = 0;
+    for (let i = 0; i < 26; i++) {
+      LD.buoc(st, i === 0 ? N.danh : 0, bam(i, st.ng[0]));
+      tron += st.sk.filter((e) => e.l === "tron").length;
+    }
+    return { tron, st };
+  };
+  for (const id of D.DS) {
+    const { tron, st } = thu(id, (i, f) => (f.don && f.t > 1 ? N.thu : 0));
+    assert.equal(tron, 1, id);
+    assert.deepEqual([st.ng[1].mau, st.ng[1].ky.tron], [st.ng[1].max, 1]);
+    assert.ok(st.ng[1].khi >= 20 && (st.ng[0].tt === "trung" || st.ng[0].choang <= 0));
+    assert.equal(thu(id, (i, f) => (f.don && f.t > 1 ? N.thu | N.vung : 0)).tron, 0, "máy đỡ thường");
+  }
+  const st = san("thach", 70);
+  for (let i = 0; i < 20; i++) LD.buoc(st, 0, N.thu);
+  for (let i = 0; i < 20; i++) (LD.buoc(st, i === 0 ? N.danh : 0, N.thu), assert.ok(!st.sk.some((e) => e.l === "tron"), "giữ sẵn từ lâu"));
+  const loan = san("thach", 700);
+  let mo = 0;
+  for (let i = 0; i < 32; i++) (LD.buoc(loan, 0, i % 2 ? N.thu : 0), (mo += loan.ng[1].cuaSo === LD.TRON));
+  assert.equal(mo, 1, "bấm loạn chỉ được mở nhịp một lần");
+});
+test("vật: quẳng được người đang đỡ, không túm được người đang khựng, đứng xa thì hụt; trên không thì W+L vẫn là lướt", () => {
+  const bam = (st, n, dich, k) => {
+    for (let i = 0; i < k; i++) LD.buoc(st, i === 0 ? N.w : i < 3 ? n : 0, dich);
+  };
+  for (const id of D.DS) {
+    let st = san(id, 60);
+    for (let i = 0; i < 20; i++) LD.buoc(st, 0, N.thu);
+    bam(st, N.w | N.luot, N.thu, 30);
+    assert.ok(st.ng[1].mau < st.ng[1].max * 0.96 && st.ng[0].ky.vat === 1, id);
+    st = san(id, 260);
+    bam(st, N.w | N.luot, 0, 40);
+    assert.equal(st.ng[1].mau, st.ng[1].max, id + " đứng xa");
+  }
+  const st = san("thach", 60);
+  Object.assign(st.ng[1], { tt: "trung", choang: 30, t: 0 });
+  bam(st, N.w | N.luot, 0, 14);
+  assert.equal(st.ng[1].mau, st.ng[1].max);
+  const bay = san("thach", 400);
+  for (let i = 0; i < 12; i++) LD.buoc(bay, i === 0 ? N.nhay : i > 8 ? N.w | N.luot : 0, 0);
+  assert.equal(bay.ng[0].tt, "luot");
+});
+test("Lưới Bạc làm vướng chân, Than Hồng làm cháy mà không hạ gục", () => {
+  let st = san("chai", 130);
+  for (let i = 0; i < 60 && !st.ng[1].quan; i++) LD.buoc(st, i === 0 ? N.c1 : 0, 0);
+  assert.ok(st.ng[1].quan > 0);
+  while (st.ng[1].tt !== "dung") LD.buoc(st, 0, 0);
+  for (let i = 0; i < 12; i++) LD.buoc(st, 0, i % 2 ? N.nhay | N.luot : 0);
+  assert.ok(st.ng[1].y === 0 && st.ng[1].tt !== "luot", "vướng lưới thì không nhảy, không lướt");
+  while (st.ng[1].quan > 0) LD.buoc(st, 0, 0);
+  for (let i = 0; i < 6; i++) LD.buoc(st, 0, i % 2 ? N.nhay : 0);
+  assert.ok(st.ng[1].y > 0, "gỡ xong thì nhảy được");
+  st = san("ren", 400);
+  Object.assign(st.ng[1], { chay: 400, mau: 20 });
+  for (let i = 0; i < 420; i++) LD.buoc(st, 0, 0);
+  assert.deepEqual([st.ng[1].mau, st.ng[1].chay, st.pha], [1, 0, "danh"]);
+});
+test("luật lạ đổi đúng con số, mã lạ thì bỏ qua", () => {
+  const nhay = (la) => {
+    const st = LD.tao({ id: "thach", tro: "mai" }, { id: "mai", tro: "mai" }, 0, { la });
+    while (st.pha !== "danh") LD.buoc(st, 0, 0);
+    let cao = 0;
+    for (let i = 0; i < 80; i++) (LD.buoc(st, i === 0 ? N.nhay : 0, 0), (cao = Math.max(cao, st.ng[0].y)));
+    return [cao, st.ng[1].khi, st.la];
+  };
+  const [cao, khi] = nhay("");
+  assert.ok(nhay("nhe")[0] > cao * 1.4);
+  assert.ok(khi === 0 && nhay("khi")[1] > 20);
+  assert.deepEqual(nhay("bịa"), [cao, khi, ""]);
+});
+test("Trụ đài: giữ máu, một hiệp là xong, phúc lộc cộng đúng, tầng càng cao càng khó, chơi được tới tầng sâu", () => {
+  const T = D.TRU,
+    rn = gieo(7);
+  const st = LD.tao({ id: "thach", tro: "mai", con: 0.5, phuc: T.gopPhuc(["gao", "gao", "nhip"]) }, { id: "mai", tro: "mai" }, 0, {
+    can: 1,
+  });
+  assert.deepEqual(
+    [st.ng[0].max, st.ng[0].mau, LD.cong(st.ng[0], "tron")],
+    [Math.round(D.VO_SI.thach.mau * 1.2), Math.round(st.ng[0].max * 0.5), 2],
+  );
+  let sau = 0,
+    truoc = 0;
+  for (let v = 0; v < 12; v++) {
+    let con = 1,
+      ds = [],
+      n = 1,
+      t = T.tang(1, rn);
+    for (; n < 40; n++) {
+      assert.equal(t.chu, n % 5 === 0);
+      const s = LD.tao(
+          { id: D.DS[v], tro: "mai", do: ["da", "toi"], phuc: T.gopPhuc(ds), con },
+          { id: t.dich, tro: t.tro, do: t.do, phuc: t.phuc },
+          0,
+          { la: t.la, can: 1 },
+        ),
+        m = [LD.taoMay(0, 0.95, rn), LD.taoMay(1, t.kho, rn)];
+      let k = 0;
+      while (s.pha !== "xong" && k++ < 30000) LD.buoc(s, m[0](s), m[1](s));
+      assert.equal(s.pha, "xong");
+      if (s.thang !== 0) break;
+      con = Math.min(1, s.ng[0].mau / s.ng[0].max + T.HOI);
+      const moi = T.moiPhuc(ds, rn);
+      assert.ok(moi.length === 3 && new Set(moi).size === 3);
+      ds.push(moi[0]);
+      assert.ok(ds.filter((x) => x === moi[0]).length <= T.PHUC_MAX);
+      const x = T.tang(n + 1, rn, t.dich);
+      assert.ok(x.kho >= t.kho && x.dich !== t.dich);
+      t = x;
+    }
+    sau = Math.max(sau, n);
+    truoc += n;
+  }
+  console.log(`# Trụ đài, máy chơi thay người: dừng trung bình ở tầng ${(truoc / 12).toFixed(1)}, sâu nhất ${sau}`);
+  assert.ok(truoc / 12 > 3 && truoc / 12 < 25);
+});
+test("võ sĩ, màu áo có giá đều có thật; võ sĩ nào cũng nằm trong thứ tự leo lôi đài", () => {
+  const fs = require("node:fs"),
+    gia = {};
+  new Function("KhoDo", fs.readFileSync(__dirname + "/gia.js", "utf8"))({ khai: (_, g) => Object.assign(gia, g) });
+  for (const k in gia.vs) assert.ok(D.VO_SI[k], k);
+  for (const k in gia.do) assert.ok(D.DO[k], k);
+  for (const k of ["chai", "ren"]) assert.ok(gia.vs[k] > 0);
+  const leo = fs
+    .readFileSync(__dirname + "/man-hinh/chung.js", "utf8")
+    .match(/THU_TU_LEO = \[([^\]]*)\]/)[1]
+    .match(/\w+/g);
+  assert.deepEqual([...leo].sort(), [...D.DS].sort());
 });

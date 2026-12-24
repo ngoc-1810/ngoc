@@ -29,7 +29,7 @@
     luot: [36, 14, -20, -30, -12, -52, -32, 62, 18, -55, -78, 60, 0],
   };
   // Màu áo: xoay sắc các mảng vải. Da người, mực và màu xám giữ nguyên.
-  const AO = [0, 130, 205, 285],
+  const AO = [0, 130, 205, 285, "muc", "vang"], // góc xoay sắc; "muc": áo mực tàu đen trắng, "vang": áo dát vàng
     GIU = new Set([
       "#edb98c",
       "#e3ad83",
@@ -60,7 +60,16 @@
         l = (max + min) / 2,
         s = d ? d / (1 - Math.abs(2 * l - 1)) : 0,
         h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-      khoMau.set(k, s < 0.16 ? m : `hsl(${(h * 60 + AO[ao]) % 360} ${s * 100}% ${l * 100}%)`);
+      khoMau.set(
+        k,
+        AO[ao] === "muc"
+          ? `hsl(26 9% ${12 + l * l * 82}%)`
+          : AO[ao] === "vang"
+            ? `hsl(${38 + l * 12} ${s < 0.16 ? 38 : 82}% ${18 + l * 62}%)`
+            : s < 0.16
+              ? m
+              : `hsl(${(h * 60 + AO[ao]) % 360} ${s * 100}% ${l * 100}%)`,
+      );
     }
     return khoMau.get(k);
   }
@@ -1437,6 +1446,167 @@
         );
       },
     },
+    chai: {
+      mau: "#3f9fb0",
+      tay: ["#f4c39b", "#f4c39b", 11],
+      chan: ["#2b3a4a", "#f4c39b", 12],
+      vai: 0.88,
+      sau(c, t) {
+        // tấm lưới vắt sau vai, phao tre lủng lẳng
+        const v = Math.sin(t / 13) * 5;
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-4, -56);
+            k.quadraticCurveTo(-34, -46, -36 - v, 8);
+            k.quadraticCurveTo(-24 - v, 18, -14, 4);
+            k.quadraticCurveTo(-8, -20, 2, -44);
+            k.closePath();
+          },
+          "#d3e4e4",
+          2.5,
+        );
+        for (let i = 0; i < 4; i++) {
+          net(c, 1.4, [-6 - i * 7, -46 + i * 12], [-14 - v - i * 4, 6]);
+          net(c, 1.4, [-10 - i * 6, -40 + i * 13], [0 - i * 2, -34 + i * 11]);
+        }
+        for (const [x, y] of [
+          [-36, 8],
+          [-25, 14],
+          [-14, 5],
+        ])
+          mang(c, tron(x - v, y, 5, 4), HOE, 2);
+      },
+      than(c) {
+        mang(c, da([-12, -12], [14, -12], [20, 18], [3, 14], [-18, 18]), "#2b3a4a");
+        mang(c, da([-12, -55], [13, -55], [14, -8], [-12, -8]), "#3f9fb0");
+        mang(c, da([-4, -55], [8, -55], [3, -34]), "#f4c39b", 2);
+        net(c, 2, [3, -34], [2, -10]);
+        for (const y of [-28, -20]) mang(c, tron(3, y, 1.8), TRANG, 1);
+        mang(c, da([-13, -13], [15, -13], [15, -5], [-13, -5]), HOE);
+        mang(c, da([-12, -6], [-4, -6], [-8, 14], [-17, 8]), HOE, 2);
+      },
+      dau(c) {
+        mang(c, tron(-3, 0, 20, 21), MUC, 0);
+        mang(c, da([-18, 2], [-6, 6], [-9, 32], [-20, 28]), MUC, 0);
+        mang(c, tron(-14, 31, 5, 4), SON, 2);
+        mang(c, tron(5, 3, 16, 17), "#f4c39b", 2);
+        mat(c, { may: 2.4, gian: -1 });
+        net(c, 2.6, [8, 11], [13, 10.5]);
+        // khăn rằn chít đầu, đuôi khăn thắt bên
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-22, -2);
+            k.quadraticCurveTo(-22, -27, 3, -27);
+            k.quadraticCurveTo(25, -25, 23, -8);
+            k.quadraticCurveTo(4, -15, -22, -2);
+          },
+          "#f3efe4",
+        );
+        for (let i = 0; i < 4; i++) {
+          net(c, 2, [-15 + i * 10, -8 - i * 0.6], [-10 + i * 8, -25]);
+          if (i < 2) net(c, 2, [-20 + i * 3, -9 - i * 8], [22 - i * 4, -14 - i * 7]);
+        }
+        mang(c, da([-20, -6], [-36, -14], [-32, -3], [-38, 6], [-19, 0]), "#f3efe4", 2.5);
+      },
+      vu(c) {
+        // mái chèo
+        chi(
+          c,
+          [
+            [0, -40],
+            [0, 48],
+          ],
+          6,
+          GO,
+        );
+        mang(c, da([-8, -42], [8, -42], [8, -35], [-8, -35]), GO, 2);
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-6, 44);
+            k.quadraticCurveTo(-14, 62, -11, 92);
+            k.quadraticCurveTo(0, 102, 11, 92);
+            k.quadraticCurveTo(14, 62, 6, 44);
+            k.closePath();
+          },
+          "#c98b4a",
+        );
+        net(c, 2, [0, 50], [0, 90]);
+        mang(c, da([-11, 82], [11, 82], [11, 91], [-11, 91]), SON, 2);
+      },
+    },
+    ren: {
+      mau: "#d8492a",
+      tay: ["#e3ad83", "#e3ad83", 17],
+      chan: ["#3a3438", "#3a3438", 17],
+      vai: 1.2,
+      sau(c, t, hien) {
+        // bễ thổi lửa đeo lưng, khói than bốc lên
+        const n = 1 + Math.sin(t / 10) * 0.12;
+        mang(c, da([-14, -58], [-40, -52 * n], [-44, -14 * n], [-14, -8]), "#6b4a2e");
+        for (let i = 0; i < 3; i++) net(c, 2, [-17, -48 + i * 16], [-40, -46 * n + i * 15 * n]);
+        mang(c, da([-36, -52], [-26, -55], [-28, -70], [-36, -70]), "#4a4650", 2.5);
+        for (let i = 0; i < 3; i++) {
+          const p = (t / 40 + i / 3) % 1;
+          mang(c, tron(-32 + Math.sin(p * 6 + i) * 5, -72 - p * 26, 4 * (1 - p) + 1), hien ? "#ffcf5a" : "#f2642b", 0);
+        }
+      },
+      than(c) {
+        mang(c, da([-19, -56], [21, -56], [17, -4], [-15, -4]), "#e3ad83");
+        // tạp dề da, dây chéo
+        mang(c, da([-10, -44], [14, -44], [19, -8], [22, 26], [-16, 26], [-14, -8]), "#8a5a34");
+        net(c, 3, [-10, -44], [-16, -56]);
+        net(c, 3, [14, -44], [17, -56]);
+        mang(c, da([-15, -12], [19, -12], [19, -4], [-15, -4]), "#4a3426");
+        mang(c, tron(3, -8, 5), HOE, 2);
+        for (const [x, y] of [
+          [-4, 8],
+          [8, 14],
+          [2, -28],
+        ])
+          mang(c, tron(x, y, 2.6), "#3a2420", 0);
+      },
+      dau(c, t) {
+        mang(c, tron(2, 0, 20, 21), "#e3ad83");
+        // râu quai nón, đầu trọc, khăn đỏ vắt trán, muội than trên má
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-15, 2);
+            k.quadraticCurveTo(-12, 26, 6, 29);
+            k.quadraticCurveTo(22, 26, 22, 8);
+            k.quadraticCurveTo(14, 15, 5, 9);
+            k.quadraticCurveTo(-4, 12, -15, 2);
+          },
+          "#7a2f1c",
+          2.5,
+        );
+        mat(c, { may: 4.6, gian: -3, rau: 1 });
+        net(c, 2.4, [7, 14], [15, 13]);
+        mang(c, da([-19, -12], [22, -14], [23, -7], [-19, -4]), SON, 2.5);
+        const v = Math.sin(t / 11) * 3;
+        mang(c, da([-18, -11], [-34, -18 + v], [-30, -8 + v], [-36, 0 + v], [-18, -4]), SON, 2.5);
+        mang(c, tron(16, 6, 3, 1.8), "#4a3426", 0);
+      },
+      vu(c, t) {
+        // búa tạ, đầu búa còn đỏ
+        chi(
+          c,
+          [
+            [0, -24],
+            [0, 52],
+          ],
+          7,
+          GO,
+        );
+        mang(c, da([-24, 46], [26, 46], [28, 74], [-24, 74]), "#5b5662", 3.5);
+        mang(c, da([14, 46], [28, 46], [30, 74], [14, 74]), Math.sin(t / 8) > 0 ? "#f2642b" : "#ff8a3a", 2.5);
+        mang(c, da([-24, 46], [-16, 46], [-16, 74], [-24, 74]), "#8fa3ad", 2);
+        net(c, 2, [-12, 54], [10, 54]);
+      },
+    },
   };
   function denVe(c, co, t = 0) {
     c.scale(co, co);
@@ -1622,7 +1792,9 @@
     veTruoc();
     c.restore();
     ao = 0;
-    return ban;
+    // đầu mũi vũ khí, để vẽ vệt chém theo tay. Người đánh tay không thì vệt ngắn.
+    const dai = H.vu ? 70 : 20;
+    return [ban[0] + Math.sin(vk * RAD) * dai, ban[1] + Math.cos(vk * RAD) * dai, ...ban];
   }
   // Chân dung trong ô chọn và trên thanh máu.
   const kho = new Map();

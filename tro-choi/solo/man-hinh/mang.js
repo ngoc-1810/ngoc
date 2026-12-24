@@ -13,7 +13,7 @@ function sachChon(c) {
     doi: [0, 1].map((i) => vs(c.doi?.[i], D.DS[i + 1])),
     tro: vs(c.tro, "mai"),
     do: (Array.isArray(c.do) ? c.do : []).filter((m) => D.DSDO.includes(m)).slice(0, 2),
-    mau: [0, 1, 2, 3].includes(c.mau) ? c.mau : 0,
+    mau: Number.isInteger(c.mau) && c.mau >= 0 && c.mau < SO_AO ? c.mau : 0,
   };
 }
 const sachTen = (t) => (typeof t === "string" && t.trim() ? t.trim().slice(0, 14) : "Bạn");
