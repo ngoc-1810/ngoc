@@ -619,7 +619,7 @@ header h1 { white-space: nowrap; }
  .search input {font-size:16px}
 }
 @media(max-width:400px){
- header.wrap {flex-wrap:wrap}
+
  header.wrap .button {font-size:.8rem;padding-inline:.55rem}
  .ten-game {padding-inline:.8rem}
  .doi-game {right:.65rem}
@@ -635,10 +635,12 @@ header h1 { white-space: nowrap; }
 .hn-ve {color:var(--brand);font-weight:600;padding-block:.5rem}
 .hn-ngay :is(button,div) {min-height:5rem;font-size:.85rem}
 @media(max-width:640px){
- header.wrap:has(#nut-diem-danh){display:grid;grid-template-columns:auto 1fr auto;gap:.5rem}
- header #lien-he{grid-area:1/3}
- header #tai-khoan{grid-area:2/1/3/3;justify-self:end;max-width:100%}
- header #nut-diem-danh{grid-area:2/3}
+ header.wrap {display:flex;flex-wrap:nowrap;gap:clamp(4px,1.5vw,10px);padding-inline:clamp(8px,3vw,20px)}
+ header.wrap img {width:clamp(28px,8.5vw,40px);height:auto;flex:none}
+ header.wrap #tai-khoan {max-width:25vw;min-width:0;flex:0 1 auto;margin-left:auto;display:block}
+ header.wrap #tai-khoan[hidden] {display:none}
+ header.wrap #nut-diem-danh {flex:none}
+ header.wrap h1 {flex:1 0 auto}
  .hn-ngay{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
@@ -648,8 +650,8 @@ button, input, select, textarea { font-family: inherit; }
 .detail .mo-ta-chi-tiet, .detail li, #hom-nay p { line-height: 1.75; }
 .hn-ngay b, #hop-tiem h2 b { font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
-  header.wrap h1 { font-size: clamp(1.125rem, 5vw, 1.5rem); }
-  header.wrap .button { font-size: .875rem; padding-inline: .75rem; }
+  header.wrap h1 { font-size: clamp(.875rem, 4.1vw, 1.4rem); }
+  header.wrap .button { font-size:clamp(.7rem,3.15vw,.9rem); padding-inline:clamp(5px,1.9vw,12px); min-height:44px; }
   .dau-muc h2, #hom-nay h2 { font-size: 1.55rem; }
   #hop-tk input { font-size: 1rem; }
   #cai { white-space: normal; padding-block: .5rem; }
