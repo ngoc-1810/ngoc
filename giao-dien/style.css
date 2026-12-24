@@ -40,6 +40,7 @@
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
 body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   font: 400 1rem/1.6 "Be Vietnam Pro", system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
@@ -122,7 +123,7 @@ h1 { flex: 1; min-width: 0; font-size: 1.75rem; letter-spacing: -.035em; }
 /* Phần nội dung & thanh menu kính mờ */
 #trang { min-height: 60svh; padding-bottom: 5rem; }
 nav {
-  position: sticky; top: 0; z-index: 3;
+  position: sticky; top: env(safe-area-inset-top); z-index: 3;
   background: var(--bg-glass);
   backdrop-filter: blur(12px) saturate(1.35);
   -webkit-backdrop-filter: blur(12px) saturate(1.35);
@@ -244,7 +245,7 @@ li::marker { color: var(--brand); font-weight: 700; }
 #chi-tiet-trang { min-height: 100dvh; background: var(--bg); }
 #chi-tiet-trang[hidden] { display: none; }
 .thanh-quay-lai {
-  position: sticky; top: 0; z-index: 4;
+  position: sticky; top: env(safe-area-inset-top); z-index: 4;
   background: var(--bg-glass);
   backdrop-filter: blur(12px) saturate(1.35);
   -webkit-backdrop-filter: blur(12px) saturate(1.35);

@@ -212,7 +212,7 @@
     const st = { phang: true, phoi: 1.02, sang: 1, dem: false, nang: new T.Vector3(-0.38, 0.84, 0.38), nguong: [0.9, 1.7], quang: 1.1 }, khoHk = { T, renderer: ren, muc: {}, khiDoi: new Set() }; let hk = null, quaHk = false;
     tg.chieu = (canh, cam) => (quaHk ? hk.ve(canh, cam) : ren.render(canh, cam));
     function apMuc() {
-      nhe = MucHinh.muc === "thap"; cao = MucHinh.cao; sieu = MucHinh.muc === "sieu"; ren.setPixelRatio(MucHinh.net());
+      nhe = MucHinh.muc === "thap"; cao = MucHinh.cao; sieu = MucHinh.cuc; ren.setPixelRatio(MucHinh.net());
       nang.castShadow = !nhe && MucHinh.tuy.bong !== 0; nang.shadow.mapSize.setScalar(Math.min(MucHinh.tuy.bong || (cao ? 4096 : 2048), ren.capabilities.maxTextureSize)); nang.shadow.map?.dispose(); nang.shadow.map = null;
       Object.assign(khoHk.muc, DoHoa.chonMuc(), { hau: cao }); quaHk = cao || !min; // khung vẽ mở ở mức Cao không tự khử răng cưa nên mức thấp hơn vẫn phải đi qua hậu kỳ
       if (hk) for (const f of khoHk.khiDoi) f(); else if (quaHk) { hk = DoHoa.hauKy(khoHk, st); hk.bat({ tia: false }); }

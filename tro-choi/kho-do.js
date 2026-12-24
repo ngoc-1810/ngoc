@@ -97,7 +97,6 @@
     get xu() { return vi(doc(), noi); },
     datXu(n) { const h = doc(); h.vi[noi] = so(n); ghi(h); },
     get web() { return doc().web; },
-    datWeb(n) { const h = doc(); h.web = so(n); ghi(h); },
     kim: (l, k) => (coKim(doc(), tro, l, k) ? KIM : 1),
     KIM, TIEM, coKim: (t, l, k) => coKim(doc(), t, l, k),
     DOI_WEB, doiRa: (t) => chu(DOI_XU, t), viCua: (t) => chu(vi(doc(), t), t), get tien() { return TIEN[noi]; },

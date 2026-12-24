@@ -4,6 +4,7 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Năm mức hình (Siêu cao chỉ máy tính, điện thoại cao nhất là Cực cao, có số riêng cho điện thoại), hỏi chơi ngang, ép xoay ngang cả trên iPhone, toàn màn hình khi chạm lần đầu | commit có `tro-choi/ngang.html` | Hòn Đảo ở 932×430 màn 3x: Siêu cao cũ 3,61 triệu điểm và 3,84 triệu tam giác mỗi khung, Cực cao 2,5 và 1,94. Chạm trong khung quay đúng chỗ ở Chromium và WebKitGTK. Chưa thử iPhone thật |
 | Đổi đồ hoạ ngay trong trận ở mọi trò, không tải lại trang | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập sáu trò 3D, đổi qua lại các mức giữa trận: không tải lại, không lỗi. Chưa thử điện thoại thật |
 | Đăng nhập giữ tới khi tự đăng xuất (500 phiên mỗi tài khoản, cookie dự phòng). Mật khẩu ít nhất 6 ký tự. Cờ `du` cho tài khoản có sẵn mọi món | commit có `/api/tk/-/nho` trong `may-chu-tai-khoan/index.mjs` | `tai-khoan.test.cjs`, `kho-do.test.cjs` |
 | Trang chủ mượt hơn: tải danh mục song song, ảnh bìa thu nhỏ WebP, phông nằm trên web, ảnh bìa bay từ thẻ lên trang chi tiết | commit có `giao-dien/anh-nho.py` | Giả lập điện thoại CPU chậm 6 lần, HTTP/2, trễ 100 ms: danh sách game hiện sau 0,67 giây (trước 1,40) |

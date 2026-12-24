@@ -55,3 +55,12 @@ test('Trò chia nhỏ: tệp nào trong du-lieu và man-hinh cũng được tran
     assert.deepEqual(nap.filter(f => f.startsWith('du-lieu')),[...node.matchAll(/"([\w-]+)"[,\]]/g)].map(m => `du-lieu/${m[1]}.js`),game);
   }
 });
+
+test('Trò nào cũng có toàn màn hình; khung chơi ngang chỉ nhận trò trong thư mục của mình', () => {
+  const read = file => readFileSync(new URL(file, import.meta.url),'utf8');
+  for (const t of readdirSync(new URL('./tro-choi/', import.meta.url))) if (existsSync(new URL(`./tro-choi/${t}/index.html`, import.meta.url)))
+    assert.match(read(`./tro-choi/${t}/index.html`), /tai-khoan\.js"><\/script>\s*<script src="\.\.\/xoay-ngang\.js"/, t);
+  const mau = new RegExp(/const noi = \/(.+?)\/\.exec/.exec(read('./tro-choi/ngang.html'))[1].replaceAll('\\/','/'));
+  for (const tot of ['#solo/','#ban/?game=bai','#ky-hiep/?phong=12#a']) assert.match(tot, mau);
+  for (const xau of ['','#//la.vn/','#https://la.vn/','#javascript:alert(1)/','#../','#solo']) assert.doesNotMatch(xau, mau);
+});

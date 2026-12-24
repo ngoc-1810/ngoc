@@ -22,3 +22,4 @@ test("trò nào trên trang chủ cũng nạp mis.js và có gọi MIS.menu", ()
     assert.match(fs.readFileSync(goi[0], "utf8"), /mang: \(\)/.test(fs.readFileSync(goi[0], "utf8")) ? /mang: \(\)/ : /di-tich-rong|vuon-may/, t); // hai trò nuôi trồng không đấu trực tiếp với ai
   }
 });
+test("bảng MIS không chỉnh được xu web", () => assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "mis.js"), "utf8"), /K\.web|datWeb/));

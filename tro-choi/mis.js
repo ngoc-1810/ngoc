@@ -1,18 +1,18 @@
-// Menu MIS: bảng lệnh gian lận nổi trên màn chơi. Bật bằng nút MIS ở trang chủ (khoá ngoc.mis), tắt thì mọi lệnh ở đây coi như không có.
+// Menu MIS: bảng lệnh gian lận nổi trên màn chơi. Bật bằng nút MIS ở trang chủ (khoá ngoc.mis), tắt thì mọi lệnh ở đây coi như không có. Nút "Đóng cheat" cuối bảng cũng tắt khoá này. Xu web không chỉnh được ở đây (người dùng dặn).
 // Trò gọi MIS.menu({ ten, mang, muc }) một lần. mang() trả về true khi đang chơi với người thật: lúc đó cả bảng bị khoá, để không ai bị chơi ăn gian.
 // Mỗi mục là một nút { ten, lam } (lam trả về lời báo nếu có) hoặc một công tắc { k, ten, moi }; moi chạy 20 lần mỗi giây khi công tắc đang bật.
 // Ô sửa số: { ten, so, dat }, so() là số đang có, dat(n) ghi số mới. Ô chọn: { ten, chon, nut }, chon() trả về [[mã, tên]…], nut là [[chữ, (mã) => …]…] để thêm, bớt.
 // Trong trò, hỏi MIS.bat("k") để biết công tắc k có đang bật không.
 window.MIS = (() => {
   const nho = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
-  const co = nho("ngoc.mis") === "1", dang = new Set();
+  let co = nho("ngoc.mis") === "1"; const dang = new Set();
   let mang = () => false;
   const khoa = () => { try { return !!mang(); } catch { return false; } };
-  const M = { co, bat: (k) => co && dang.has(k) && !khoa(), menu };
+  const M = { get co() { return co; }, bat: (k) => co && dang.has(k) && !khoa(), menu };
   function menu({ ten, mang: m = mang, muc }) {
     if (!co) return;
     const K = window.KhoDo;
-    if (K) muc = [...muc, ...(K.coGia ? [{ ten: K.tien[0].toUpperCase() + K.tien.slice(1), so: () => K.xu, dat: K.datXu }, { ten: "Xu web", so: () => K.web, dat: K.datWeb }, { ten: "Mở hết đồ của trò này", lam: () => { K.moHet(); return "Đã mở hết. Mở lại bảng chọn đồ để thấy."; } }] : [])];
+    if (K) muc = [...muc, ...(K.coGia ? [{ ten: K.tien[0].toUpperCase() + K.tien.slice(1), so: () => K.xu, dat: K.datXu }, { ten: "Mở hết đồ của trò này", lam: () => { K.moHet(); return "Đã mở hết. Mở lại bảng chọn đồ để thấy."; } }] : [])];
     mang = m;
     const KHOA = "ngoc.mis." + ten, cu = (() => { try { return JSON.parse(nho(KHOA)) || {}; } catch { return {}; } })();
     for (const x of muc) if (x.k && Array.isArray(cu.bat) && cu.bat.includes(x.k)) dang.add(x.k);
@@ -39,6 +39,7 @@ window.MIS = (() => {
 #mis input,#mis select{all:revert;box-sizing:border-box;width:96px;min-height:32px;padding:3px 6px;border:1px solid #3d5b86;border-radius:6px;background:#fff;color:#10233d;font:600 16px/1.2 "Be Vietnam Pro",system-ui,sans-serif;user-select:text;-webkit-user-select:text;touch-action:manipulation}
 #mis select{flex:1 1 100%;width:100%}
 #mis .mis-hang button{flex:1;justify-content:center;min-height:34px;text-align:center}
+#mis .mis-than .mis-dong{justify-content:center;background:#8f2230}
 #mis p{margin:0;font-weight:500;font-size:12px;color:#ffe08a}
 #mis p:empty{display:none}`;
     document.head.append(kieu);
@@ -86,6 +87,8 @@ window.MIS = (() => {
       than.append(b);
       return [b];
     });
+    // Không nằm trong nut: đang chơi với người khác vẫn đóng được.
+    than.append(tao("button", { type: "button", className: "mis-dong", textContent: "Đóng cheat", title: "Muốn mở lại thì bấm nút MIS ở trang chủ", onclick: () => { nho("ngoc.mis", "0"); co = false; clearInterval(nhip); goc.remove(); } }));
     const dat = () => {
       const w = goc.offsetWidth, h = goc.offsetHeight;
       goc.style.left = Math.max(4, Math.min(innerWidth - w - 4, cho[0] * innerWidth)) + "px";
@@ -107,12 +110,12 @@ window.MIS = (() => {
     // Trò không được nhận các cú bấm vào bảng này (bắn súng, quay máy…).
     for (const k of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click", "dblclick", "wheel", "contextmenu"]) goc.addEventListener(k, (e) => e.stopPropagation(), { passive: true });
     // Máy tính: phím ` mở bảng cả khi chuột đang bị trò giữ.
-    addEventListener("keydown", (e) => { if (e.code !== "Backquote" || e.repeat || e.target.matches?.("input,textarea")) return; document.exitPointerLock?.(); doiMo(); });
+    addEventListener("keydown", (e) => { if (!co || e.code !== "Backquote" || e.repeat || e.target.matches?.("input,textarea")) return; document.exitPointerLock?.(); doiMo(); });
     addEventListener("resize", dat);
     document.body.append(goc);
     ve();
     let cuKhoa = null;
-    setInterval(() => {
+    const nhip = setInterval(() => {
       const k = khoa();
       if (k !== cuKhoa) { cuKhoa = k; for (const b of nut) b.disabled = k; bao(k ? "Đang chơi với người khác nên MIS tạm khoá." : ""); dat(); }
       if (!goc.classList.contains("mo")) { /* đang thu nhỏ */ } else for (const x of muc) if (x.o && document.activeElement !== x.o) try { const n = String(Math.floor(x.so())); if (x.o.value !== n) x.o.value = n; } catch { x.o.value = ""; }

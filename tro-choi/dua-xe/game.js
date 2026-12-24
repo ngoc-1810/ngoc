@@ -12,7 +12,7 @@ let may2, nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen
 let trangThai = "gara", toi, doiThu = [], gio = 0, demNguoc = 0;
 // thap: khối trơn, auto: mức trung, tự hạ nét khi máy đuối, dep: mức cao. Chỉnh ở bảng cài đặt chung (../muc-hinh.js).
 let doHoa, sieu;
-const docMuc=()=>{doHoa={thap:"thap",trung:"auto",cao:"dep",sieu:"dep"}[MucHinh.muc];sieu=MucHinh.muc==="sieu";};
+const docMuc=()=>{doHoa={thap:"thap",trung:"auto",cao:"dep",cuc:"dep",sieu:"dep"}[MucHinh.muc];sieu=MucHinh.cuc;};
 docMuc();
 let coMau=true, tamMay="tb";
 try{
@@ -401,7 +401,7 @@ function vaoDua(opts={}) {
   document.body.classList.toggle("co-tro", !!toi.xe.mon.troSang.sang);
   document.body.classList.toggle("duong-uot",!!chonLua.uot);
   (kho.matUot??={value:0}).value=+!!chonLua.uot;
-  trangThai = pho.lo.length ? "dem" : "dua"; capNhatHuong(); demNguoc = 3.6; gio = 0;
+  trangThai = pho.lo.length ? "dem" : "dua"; demNguoc = 3.6; gio = 0;
   pho.nhom.visible = true; ve.compile(canh, may); // dịch sẵn mọi shader lúc đếm ngược, khỏi khựng giữa đường
   Object.assign(toi, { boc: 0, bocDai: 0, bocNhat: 0, tocNhat: 0, soNga: 0 });
   if (doiChieu) toi.canhBao = { chu: `Chặng này chỉ cho ${loaiXe(man)}, đã đổi sang ${XE[chonLua.xe].ten}`, den: performance.now() + 5000 };
@@ -433,7 +433,7 @@ function veGaraLai() {
   ketThucVa(toi);
   giaoThong?.bo?.();
   giaoThong=null;
-  trangThai = "gara"; boQuaXoay=false; capNhatHuong();
+  trangThai = "gara";
   updateDongHo(null,{},false);
   document.body.className = "gara";
   for (const k in phim) phim[k] = 0;
@@ -841,39 +841,15 @@ function bayChim(t) {
 }
 
 // Bảng đang che game thì game đứng lại; đang đua phòng thì không được dừng.
-const nhacXoay = $("xoay-ngang");
 const doc = matchMedia("(orientation: portrait) and (max-width: 650px) and (any-pointer: coarse)");
-const batNgang = $("bat-ngang"), thoatXoay = $("thoat-xoay"), giaiThichXoay = $("goi-y-xoay");
-let boQuaXoay=false, loiKhoaXoay=false;
 function nhanLaiPhim(){
   for(const k in phim)phim[k]=0;
   document.querySelectorAll('#nut .nhan').forEach(n=>n.classList.remove("nhan"));
 }
-function capNhatHuong(){
-  const canXoay=doc.matches&&trangThai!=="gara"&&!boQuaXoay;
-  if(!canXoay){if(nhacXoay.open)nhacXoay.close();return;}
-  nhanLaiPhim();
-  batNgang.hidden=loiKhoaXoay||!document.fullscreenEnabled||!screen.orientation?.lock;
-  if(!nhacXoay.open)nhacXoay.showModal();
-}
-function boQuaHuong(){boQuaXoay=true;capNhatHuong();}
-nhacXoay.oncancel=e=>{e.preventDefault();boQuaHuong();};
-thoatXoay.onclick=boQuaHuong;
-batNgang.onclick=async()=>{
-  try{
-    if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
-    await screen.orientation.lock("landscape");
-  }catch{
-    loiKhoaXoay=true;batNgang.hidden=true;
-    giaiThichXoay.textContent="Trình duyệt không tự xoay được. Hãy tắt Khóa hướng dọc rồi xoay điện thoại.";
-  }
-};
-const doiHuong=()=>{boQuaXoay=false;nhanLaiPhim();capNhatHuong();};
-if(doc.addEventListener)doc.addEventListener("change",doiHuong);else doc.addListener(doiHuong);
-document.addEventListener("fullscreenchange",capNhatHuong);
+if(doc.addEventListener)doc.addEventListener("change",nhanLaiPhim);else doc.addListener(nhanLaiPhim);
 
 const dangMoHop = () => $("the-gioi").open ||
-  (nhacXoay.open || $("huong-dan").open || $("dung").open) && !globalThis.phongDua?.dangChoi();
+  ($("xoay")?.open || $("huong-dan").open || $("dung").open) && !globalThis.phongDua?.dangChoi();
 let truoc = 0, net = 1; // net: hệ số độ nét, máy đuối thì MucHinh hạ dần
 function khung(t) {
   requestAnimationFrame(khung);
@@ -1181,7 +1157,7 @@ for (const n of document.querySelectorAll("#nut button")) {
   n.oncontextmenu = e => e.preventDefault();
 }
 $("nhac").onclick = () => { if (toi.lac > 26 && !globalThis.phongDua?.dangChoi()) veDuong(); };
-$("vao-dua").onclick = () => { if (!SN.man && !KhoDo.co("xe", chonLua.xe)) return KhoDo.mua("xe", chonLua.xe, XE[chonLua.xe].ten, $("vao-dua").onclick); if (doc.matches) batNgang.onclick(); vaoDua(); }; // điện thoại cầm dọc: tự xoay ngang nếu trình duyệt cho
+$("vao-dua").onclick = () => { if (!SN.man && !KhoDo.co("xe", chonLua.xe)) return KhoDo.mua("xe", chonLua.xe, XE[chonLua.xe].ten, $("vao-dua").onclick); vaoDua(); }; // điện thoại cầm dọc: tự xoay ngang nếu trình duyệt cho
 $("giao-hang").onclick = () => GIAO.bat ? hetCa() : batGiao(true);
 $("dua-lai").onclick = () => { if (pho.lo.length) return vaoDua(); $("ket-qua").close(); trangThai = "dua"; batGiao(true); }; // hết ca giao hàng thì đứng tại chỗ nhận ca mới
 $("ve-gara").onclick = $("kq-gara").onclick = () => globalThis.phongDua?.trongPhong() ? phongDua.mo() : veGaraLai();

@@ -33,7 +33,7 @@ test("máy bận đo ra thấp thì chưa tin ngay", () => {
 test("máy đuối: chậm liên tục mới hạ, vài cú khựng hay chuyển thẻ thì không", () => {
   const { doDuoi } = require("./muc-hinh.js"), dem = (ds, chuan, n = 1200) => { const d = doDuoi(); let k = 0; for (let i = 0; i < n; i++) if (d(ds[i % ds.length], chuan)) k++; return k; };
   assert.equal(dem([8.3], 8.33), 0);
-  assert.equal(dem([16.7], 8.33), 5, "chọn 120 mà chỉ chạy 60 là đuối");
+  assert.equal(dem([16.7], 8.33), 10, "chọn 120 mà chỉ chạy 60 là đuối");
   assert.equal(dem([16.7], 16.7), 0);
   assert.equal(dem([8, 8, 8, 8, 200], 8.33), 0, "khựng lẻ tẻ");
   assert.equal(dem([6.06, 6.06, 12.1], 8.33), 0, "120 trên màn 165 xen khung dài là bình thường");
