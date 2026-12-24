@@ -44,7 +44,7 @@ async function thuong(r, nguoi) {
     for (const d of r.dich) if (d.hp <= 0 || r.bat) LT.ren(c, d.l);
   });
   bao(`+${xp} kinh nghiệm`);
-  KhoDo.cong(Math.round((nguoi ? 110 : r.bat ? 35 : 20) * (1 + Math.max(...G.doi.map((c) => c.c)) / 100)));
+  KhoDo.cong(Math.round((nguoi ? 36 : r.bat ? 12 : 7) * (1 + Math.max(...G.doi.map((c) => c.c)) / 100)));
   for (const [c, l] of tien) await tienHoa(c, l);
 }
 async function tienHoa(c, l) {

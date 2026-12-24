@@ -27,6 +27,9 @@ const NHOM = [
   ["bat", "goi", "Hiện ô đi được", null, ["vua", "tuong", "up", "thu"]],
 ];
 
+KhoDo.giuCu(["nen", "ban", "ni", "lung"].map((k) => [k, cd[k]]));
+for (const k of ["nen", "ban", "ni", "lung"]) if (!KhoDo.co(k, cd[k])) cd[k] = { nen: "troi", ban: "go", ni: "xanh", lung: "do" }[k];
+
 function ap() {
   for (const k of ["nen", "ban", "lung", "ni"]) document.body.dataset[k] = cd[k];
 }
@@ -39,7 +42,7 @@ export function dungCaiDat(hop, kind, doi) {
   if (matchMedia("(pointer: coarse)").matches && navigator.vibrate) ds.push(["bat", "rung", "Rung máy khi ăn quân"]);
   const luu = (k, v) => { cd[k] = v; try { localStorage.setItem(KEY, JSON.stringify(cd)); } catch { /* không nhớ được thì thôi */ } ap(); doi(k); };
   for (const [loai, k, ten, them, chi] of ds) {
-    if (!k) { hop.append(the("h3", "", loai)); continue; }
+    if (!k) { const h = the("h3", "", loai); if (loai === "Hình ảnh") h.append(" · ", KhoDo.vi()); hop.append(h); continue; }
     if (chi && !chi.includes(kind)) continue;
     const l = the(loai === "mau" ? "div" : "label", "cd-hang"), chu = the("span", "", ten);
     l.append(chu);
@@ -67,7 +70,7 @@ export function dungCaiDat(hop, kind, doi) {
         b.style.setProperty("--m", m);
         b.setAttribute("aria-pressed", String(cd[k] === v));
         b.onclick = () => { luu(k, v); for (const x of h.children) x.setAttribute("aria-pressed", String(x === b)); };
-        h.append(b);
+        h.append(KhoDo.gan(b, k, v, `${ten}: ${t}`));
       }
       l.append(h);
     }

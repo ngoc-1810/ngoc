@@ -285,9 +285,9 @@ test("món phải mở bằng vàng: chưa mở thì không dùng được, khá
     for (const d of v.don)
       for (const [k] of d.c) for (const c of D.CAY[k] ? [k] : Object.keys(D.MON[k][1])) assert.ok(VM.coMo(v, "cay", c), k);
   }
-  v.vang = 4999;
+  v.vang = D.GIA.cay.xoai - 1;
   assert.equal(VM.moKhoa(v, "cay", "xoai"), null, "thiếu vàng");
-  v.vang = 5100;
+  v.vang = D.GIA.cay.xoai + 100;
   assert.ok(VM.moKhoa(v, "cay", "xoai"));
   assert.equal(v.vang, 100);
   assert.equal(VM.moKhoa(v, "cay", "xoai"), null, "không trừ lần hai");
@@ -354,7 +354,7 @@ test("gian hàng: bán được hơn 30%, chưa tới giờ thì rút về đư�
   assert.equal(VM.rutSap(s, 0, 9999), null);
   assert.equal(VM.thuSap(s, 0, 9999).vang, 65);
   assert.equal(VM.thuSap(s, 0, 9999), null);
-  v.vang = 6000;
+  v.vang = D.GIA_SAP.reduce((a, b) => a + b);
   for (const n of [4, 5, 6]) assert.ok(VM.themSap(v) && v.sap.length === n);
   assert.equal(VM.themSap(v), null);
   assert.equal(v.vang, 0);

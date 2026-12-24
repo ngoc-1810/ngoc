@@ -21,6 +21,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Có tiền riêng là đồng cổ: 17 dân tộc phải mở, La Mã, Đại Việt, Ai Cập cho sẵn, giá ở `gia.js`. Khoá chỉ nằm ở sảnh, máy chủ phòng không kiểm tra | commit có `tro-choi/co-chien/gia.js` | `kho-do.test.cjs`; trình duyệt mua thử ở 1366×768 |
 | Cổ Chiến: máy từ mức Khó biết Báo động; nhà có dân nấp bắn mạnh hơn (+2) và tính tầm từ mép nhà | commit có `giac` trong `tro-choi/co-chien/ai.js` | Bên bị ép trụ lâu hơn 3–18%, hạ nhiều hơn 10–80% (mỗi phép đo 4–9 cặp trận). Tỉ lệ thắng giữa hai máy không đổi |
 | Cổ Chiến: Báo động (dân nấp vào nhà chính, chòi canh và bắn ra), Luyện lặp, ruộng hết tự gieo lại, ngựa tự do thám | commit có `raNgoai` trong `tro-choi/co-chien/sim.js` | 5 bài cuối `may-chu-co-chien/tactics.test.mjs` |
 | Cổ Chiến: mức máy cách nhau rõ hơn. Khó thắng Dễ 17–3, Siêu khó thắng Khó 27–5, Ác mộng chỉ hơn Siêu khó một chút (23–17) | `90b4ba7` | `tro-choi/co-chien/ai.js` |

@@ -444,7 +444,7 @@ function danhHoi() {
 }
 
 // ---------- Lớn lên, chết, đời sau ----------
-const THUONG_DOAN = [0, 100, 180, 300]; // hổ phách mỗi lần lên giai đoạn
+const THUONG_DOAN = [0, 35, 60, 100]; // hổ phách mỗi lần lên giai đoạn
 function lenDoan(c) {
   const g = Luat.giaiDoan(c.lon);
   c.cho = (c.cho || 0) + 1; // số lần còn được chọn đột biến
@@ -458,7 +458,7 @@ function lenDoan(c) {
 }
 function thanhLao(c) {
   c.cho = (c.cho || 0) + 1;
-  KhoDo.cong(thuong(400));
+  KhoDo.cong(thuong(130));
   Tieng3.keu(c, 1);
   c.gamT = 1.4;
   bao("Thành Lão làng! To khoẻ nhất đời, được chọn thêm một đột biến.", 6);
@@ -508,7 +508,7 @@ function hienChet() {
   const c = tg.toi,
     g = Luat.giaiDoan(c.lon),
     con = tg.noiDoi,
-    tien = thuong(20 + c.tuoi / 12 + c.ha * 4 + g * 25 + c.gia * 60);
+    tien = thuong(7 + c.tuoi / 36 + c.ha * 1.3 + g * 8 + c.gia * 20);
   const vuot = ghiKyLuc(c);
   KhoDo.cong(tien);
   const ly = tg.keGiet

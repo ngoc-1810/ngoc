@@ -5,4 +5,4 @@ const giaKeo = (c) => 15 + 3 * c, // Kẹo Cấp: từ cấp c lên c+1
   GIA_CHIEU = 120,
   GIA_NET = 200, // đổi tính nết, đặc tính
   GIA_TO = 1500, // tố chất tối đa
-  GIA_THUOC = 40;
+  GIA_THUOC = 15;

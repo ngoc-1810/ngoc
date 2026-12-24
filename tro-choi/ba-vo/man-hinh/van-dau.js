@@ -106,7 +106,7 @@ function thanhThao(thang) {
   hs.tt[k] += them;
   const sau = bacCua(hs.tt[k]);
   let thuong = 0;
-  for (let b = truoc + 1; b <= sau; b++) thuong += b * 50;
+  for (let b = truoc + 1; b <= sau; b++) thuong += b * 20;
   if (thuong) KhoDo.cong(thuong, `: ${D.XE[k].ten} lên bậc ${BAC[sau][1]}`);
   const ke = BAC[sau + 1];
   return `<p class="ghi-chu">${D.XE[k].ten} +${them} điểm thành thạo · bậc <b>${BAC[sau][1]}</b>${ke ? ` · còn ${ke[0] - hs.tt[k]} điểm nữa lên ${ke[1]}` : ""}</p>`;

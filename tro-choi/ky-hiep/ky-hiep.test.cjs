@@ -733,8 +733,8 @@ test("Vạn Yêu Lục: đếm đúng, mốc chỉ thưởng một lần, tên l
       ],
     };
   assert.deepEqual(K.ghiYeu(yeu, s), [
-    ["vuanhot", 1, 100],
-    ["nhot", 10, 60],
+    ["vuanhot", 1, 35],
+    ["nhot", 10, 20],
   ]);
   assert.deepEqual(yeu, { vuanhot: 1, nhot: 10 });
   assert.deepEqual(K.ghiYeu(yeu, s), []);

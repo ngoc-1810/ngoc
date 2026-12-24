@@ -258,7 +258,7 @@ function buocChua(dt) {
   if (!thaChua(c)) tg.chuaT = 20;
 }
 function haChua(c) {
-  KhoDo.cong(thuong(200));
+  KhoDo.cong(thuong(65));
   bao(`Đã hạ thú chúa ${tenCon(c)}!`, 5);
   banNang("chua");
 }
@@ -271,7 +271,7 @@ function ghiKyLuc(c) {
     cu = Number(so[c.loai]?.g) || 0,
     vuot = Luat.ghiKyLuc(so, c);
   ghiO("dst-kyluc", so);
-  if (cu < 3 && so[c.loai].g >= 3) KhoDo.cong(200, ` vì lần đầu nuôi ${c.L.ten} thành Đầu đàn`);
+  if (cu < 3 && so[c.loai].g >= 3) KhoDo.cong(70, ` vì lần đầu nuôi ${c.L.ten} thành Đầu đàn`);
   return vuot;
 }
 function chuKyLuc(loai) {
