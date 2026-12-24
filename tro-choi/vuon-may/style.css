@@ -2142,3 +2142,90 @@ body {
     white-space: nowrap;
   }
 }
+
+/* Máy bật chế độ tối */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --giay: #2b2230;
+    --muc: #fbeedd;
+    --the: #41343f;
+    --the-chon: #3f5a2c;
+    --vien-bang: #a8794f;
+    --son: #ff9cc0;
+    --nav: #b04a70;
+    --kinh: rgb(43 34 48 / 0.94);
+    --vien: #a8794f;
+    --mo: rgb(255 255 255 / 0.13);
+    --vien-the: rgb(255 255 255 / 0.16);
+  }
+  .khach-di q,
+  .khach .don,
+  .xuong .xong,
+  #toi > b span,
+  #bong-gio,
+  .dong,
+  .moc-hang button,
+  .bang-hang > div,
+  .chu-de button {
+    background: #41343f;
+    color: var(--muc);
+  }
+  .dong,
+  .moc-hang button {
+    border-color: rgb(255 255 255 / 0.12);
+  }
+  #khay button {
+    background: #53434d;
+  }
+  #khay [aria-pressed="true"],
+  .khach .du .don,
+  .dong.xong,
+  .moc-hang .du,
+  .bang-hang .toi {
+    background: #35552d;
+  }
+  .hoi-mua {
+    background: #35552d !important;
+  }
+  .dong button:disabled {
+    background: #5a4b55;
+  }
+  .can span {
+    color: #9be08a;
+  }
+  .can .thieu {
+    color: #ff9a8c;
+  }
+  .cho-lam div {
+    border-color: #7a6355;
+  }
+  .duong-moc,
+  .thanh {
+    background: #5a4b55;
+  }
+  :is(.bang-hang > div, .ket-hoi) > b:not(.hang-1, .hang-2, .hang-3) {
+    background: #5a4b55;
+  }
+  :is(.bang-hang, .ket-hoi) :is(.hang-1, .hang-2, .hang-3) {
+    color: #4a2a1e;
+  }
+  .huy:not(.muc-1, .muc-2, .muc-3) {
+    background: #53434d;
+    color: #b9a4ad;
+  }
+  .nhom .phu[aria-pressed="true"] {
+    background: var(--nav);
+  }
+  .xuong small,
+  .o .sl,
+  .gia-mo {
+    background: #17111b;
+  }
+  #khay .khoa-hat {
+    background: #382c35;
+  }
+  .dong button:not(:disabled),
+  .gt-dem .phu {
+    color: var(--nut-chu);
+  }
+}

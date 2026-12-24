@@ -1,4 +1,4 @@
-const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), { QUA, chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, TIEM, KIM } = require("./kho-do.js");
+const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), { QUA, chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, conThieu, TIEM, KIM } = require("./kho-do.js");
 test("mỗi trò một ví; thắng đầu ngày được thêm một lần ở từng trò; bản lưu hỏng thì như người mới", () => {
   const h = chuan({ xu: "hỏng", co: 5, vi: [1], ngay: "2026-12-24" });
   assert.equal(vi(h, "solo"), QUA);
@@ -50,4 +50,12 @@ test("trò nào khai giá cũng có tên tiền riêng; Cổ Chiến và Bàn ch
   assert.ok(Object.keys(khai["co-chien"].civ).every((k) => civ.includes(k)));
   const mau = fs.readFileSync(__dirname + "/ban/tuy-chinh.mjs", "utf8");
   for (const [l, ds] of Object.entries(khai.ban)) { const d = mau.split("\n").find((x) => x.includes(`["mau", "${l}"`)); for (const k in ds) assert.ok(d.includes(`${k}: [`), l + "/" + k); }
+});
+test("còn thiếu bao nhiêu tới món kế: lấy món rẻ nhất chưa mở, đủ tiền là 0, mở hết hay đủ đồ là null", () => {
+  const gia = { a: { x: 300, y: 500, z: 0 } }, h = (o) => chuan({ vi: { solo: 90 }, ...o });
+  assert.equal(conThieu(h(), "solo", gia), 210);
+  assert.equal(conThieu(h({ co: { "solo/a/x": 1 } }), "solo", gia), 410);
+  assert.equal(conThieu(h({ vi: { solo: 300 } }), "solo", gia), 0);
+  assert.equal(conThieu(h({ co: { "solo/a/x": 1, "solo/a/y": 1 } }), "solo", gia), null);
+  assert.equal(conThieu(h({ du: 1 }), "solo", gia), null);
 });

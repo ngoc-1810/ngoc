@@ -896,3 +896,36 @@
     height: 56px;
   }
 }
+
+/* Máy bật chế độ tối */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --giay: #1a2b24;
+    --muc: #eef5ea;
+    --the: #263d33;
+    --the-chon: #3f5a2c;
+    --vien-bang: #6f9a7c;
+    --son: #ffb27a;
+    --nav: #c4511b;
+    --mo: rgb(255 255 255 / 0.13);
+    --vien-the: rgb(255 255 255 / 0.16);
+  }
+  .viec {
+    background: rgb(26 43 36 / 0.94);
+  }
+  .nhan-vat button[aria-pressed="true"] {
+    background: #55775f;
+  }
+  .dan-nay {
+    background: #4a4420;
+  }
+  :is(.ct-hinh, .viec-ngay) .vach,
+  .cs i,
+  .khac td,
+  .cong i {
+    background: rgb(255 255 255 / 0.15);
+  }
+  .khac :is(.hai, .nua) {
+    color: #2b2016;
+  }
+}

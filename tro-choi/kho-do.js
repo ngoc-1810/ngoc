@@ -47,7 +47,12 @@
   };
   const doiXu = (h, tro) => { if (h.web < DOI_WEB || !TIEM.some((t) => t[0] === tro)) return 0; h.web -= DOI_WEB; h.vi[tro] = vi(h, tro) + DOI_XU; return DOI_XU; };
   const coKim = (h, tro, l, k) => !!h.kim[`${tro}/${l}/${k}`] || (h.du === 1 && !!TIEM.find((t) => t[0] === tro)?.[3].some((m) => m[0] === l && m[1] === k));
-  if (typeof module !== "undefined") { module.exports = { QUA, chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, TIEM, KIM }; return; }
+  // Món rẻ nhất chưa mở: còn thiếu bao nhiêu (0 là đủ tiền), null nếu đã mở hết.
+  const conThieu = (h, tro, gia) => {
+    const ds = Object.entries(gia).flatMap(([l, o]) => Object.entries(o).filter(([k, g]) => g && !h.co[`${tro}/${l}/${k}`]).map(([, g]) => g));
+    return h.du || !ds.length ? null : Math.max(0, Math.min(...ds) - vi(h, tro));
+  };
+  if (typeof module !== "undefined") { module.exports = { QUA, chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, conThieu, TIEM, KIM }; return; }
   const nay = () => new Date().toLocaleDateString("sv");
   let nho = null, tro = "", gia = {};
   const noi = location.pathname.match(/tro-choi\/([\w-]+)/)?.[1] || "";
@@ -71,12 +76,13 @@
 @media (prefers-color-scheme:dark){#kd-hop{background:#12263b;color:#e6f1fb}#kd-hop button:not(.mua){background:#24405c;color:#e6f1fb}}
 #kd-hop button:disabled{opacity:.5;cursor:default}
 #kd-hop button:focus-visible{outline:3px solid #1478d8;outline-offset:2px}
-#kd-tin{position:fixed;z-index:99980;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:#1d2a3f;color:#ffe08a;font:700 15px/1.3 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 4px 16px rgb(0 0 0/.35);pointer-events:none;transition:opacity .3s}
+#kd-tin{position:fixed;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-sizing:border-box;z-index:99980;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:#1d2a3f;color:#ffe08a;font:700 15px/1.3 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 4px 16px rgb(0 0 0/.35);pointer-events:none;transition:opacity .3s}
 #kd-tin[hidden]{display:none}`));
   const hop = E("dialog"), tin = E("div"); hop.id = "kd-hop"; tin.id = "kd-tin"; tin.hidden = true; tin.setAttribute("role", "status");
   document.addEventListener("DOMContentLoaded", () => document.body.append(hop, tin));
   let hen;
   const bao = (t) => { tin.textContent = t; tin.hidden = false; (document.querySelector("dialog[open]:last-of-type") || document.body).append(tin); clearTimeout(hen); hen = setTimeout(() => { tin.hidden = true; }, 2600); };
+  const ke = () => { const n = conThieu(doc(), tro, gia); return n === null ? "" : n ? `. Còn ${n.toLocaleString("vi")} nữa là mở được món mới` : ". Đủ tiền mở món mới rồi"; };
   const co = (l, k) => !gia[l]?.[k] || !!doc().du || !!doc().co[ma(l, k)];
   const nhan = (l, k) => { const h = doc(); h.co[ma(l, k)] = 1; ghi(h); };
   const tra = (n) => {
@@ -124,7 +130,7 @@
       return nut;
     },
     vi() { return E("b", "vi-xu", chu(vi(doc(), noi))); },
-    cong(n, t = "") { const h = doc(); h.vi[noi] = vi(h, noi) + so(n); ghi(h); bao(`+${chu(so(n))}${t}`); },
+    cong(n, t = "") { const h = doc(); h.vi[noi] = vi(h, noi) + so(n); ghi(h); bao(`+${chu(so(n))}${t}${ke()}`); },
     DIEM_DANH,
     get hom() { const h = doc(), ngay = nay(); return { thu: ngayThu(h, ngay), xong: h.dd.ngay === ngay }; },
     async diemDanh() {
@@ -138,6 +144,6 @@
       }
       return true;
     },
-    tran(thang, he = 1) { if (!tro) return 0; const h = doc(), n = thuongTran(h, thang, he, nay(), noi); ghi(h); bao(`+${chu(n)}`); return n; },
+    tran(thang, he = 1) { if (!tro) return 0; const h = doc(), n = thuongTran(h, thang, he, nay(), noi); ghi(h); bao(`+${chu(n)}${ke()}`); return n; },
   };
 })(typeof window === "undefined" ? globalThis : window);

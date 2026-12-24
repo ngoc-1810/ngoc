@@ -231,3 +231,19 @@ h1, h2, h3, p { margin: 0; }
   #bb-ds.doi { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 2px 10px; } #bb-ds small { display: inline-block; width: 2em; color: var(--mo); }
   #match:has(.la-bai) #bien-ban { font-size: .8rem; padding: 8px 10px; } #bb-ds li:last-child { font-weight: 700; }
 }
+
+/* Máy bật chế độ tối */
+@media (prefers-color-scheme: dark) {
+  :is(#cai-dat, #ket-qua, #nha-dat, #cam-ds) { --the: #1b3247; --the2: #1b3247; --vien: #34536e; --nhan: #6cc4f5; --tren-nhan: #06263b; --mo: #a9c3d8; background: #10222f; color: #e6f1fb; }
+  .cd-dau, .nd-day { background: #10222f; }
+  #cd-dong, .cd-hang select, #cam-ds button, #nha-dat button:not(.chinh) { border-color: #34536e; background: #1b3247; color: #e6f1fb; }
+  #cd-ds h3, #cai-dat summary { color: #6cc4f5; }
+  .cd-hang { border-color: #21394d; }
+  .cd-hang input[type="checkbox"]:not(:checked) { background: #4a6379; }
+  .cd-mau button { border-color: #10222f; }
+  #cai-dat details p, .nd-than p, #ket-qua p, .nd-chu small, .nd-the small, .nd-chu-dat { color: #a9c3d8; }
+  #ket-qua[data-kq="thang"] h3 { color: #ffc95c; } #ket-qua[data-kq="thua"] h3 { color: #ff9a8c; }
+  .nd-dong-dat { border-color: #34536e; border-left-color: var(--band); } .nd-dong-dat.cam { background: #27333d; }
+  #nha-dat .nd-the { border-top-color: var(--band); } #nha-dat .nd-the.chon { background: #1d4a68; }
+  .nd-y.chiu { color: #7fe0a8; } .nd-y.che { color: #ff9a8c; }
+}

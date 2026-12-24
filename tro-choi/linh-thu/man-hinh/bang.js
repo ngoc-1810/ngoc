@@ -304,7 +304,7 @@ function moTui(the = "do") {
         l.append(b);
       };
       if (t === "do") {
-        h.innerHTML = `<p class="ghi-chu">Bạn có ${KhoDo.chu(KhoDo.xu)}. Thắng trận, bắt thú, làm nhiệm vụ đều được xu.</p>`;
+        h.innerHTML = `<p class="ghi-chu">Bạn có ${KhoDo.chu(KhoDo.xu)}. Thắng trận, bắt thú, làm nhiệm vụ đều được vàng.</p>`;
         for (const k in LT.NGOC)
           o(`<i class="ngoc" style="--b:#${LTTran.MAUNGOC[k].toString(16)}"></i>`, LT.NGOC[k][0], "Dùng trong trận", () =>
             bao("Chạm vào linh thú trong cỏ cao, rồi chọn Bắt / Túi"),
