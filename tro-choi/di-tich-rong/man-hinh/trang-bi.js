@@ -20,7 +20,7 @@ function veMac(h, r, cs, xong) {
     <div class="tu-mac">${Object.entries(D.BO)
       .map(
         ([k, b]) =>
-          `<div><button type="button" class="mon-mac" data-k="${k}" aria-pressed="${k === dang}"><img src="${DRMac.anh(oMac, k)}" alt=""><span><b>${b.ten}</b><small>${csMac(k, cap)}</small></span></button><button type="button" class="ca-bo" data-bo="${k}" ${bo === k ? "disabled" : ""}>${bo === k ? "Đang mặc" : "Mặc cả bộ"}</button><small>Đủ bộ: ${b.bo}</small></div>`,
+          `<div><button type="button" class="mon-mac" data-k="${k}" aria-pressed="${k === dang}"><img src="${DRMac.anh(oMac, k)}" alt=""><span><b>${b.ten}</b>${giaMon("bo", k)}<small>${csMac(k, cap)}</small></span></button><button type="button" class="ca-bo" data-bo="${k}" ${bo === k ? "disabled" : ""}>${bo === k ? "Đang mặc" : "Mặc cả bộ"}</button><small>Đủ bộ: ${b.bo}</small></div>`,
       )
       .join("")}</div></div>`;
   h.onclick = (e) => {
@@ -30,9 +30,11 @@ function veMac(h, r, cs, xong) {
       oMac = +b.dataset.o;
       Nhac.phat("bam");
     } else if (b.dataset.k) {
+      if (!moKhoa(b, "bo", b.dataset.k, "bộ " + D.BO[b.dataset.k].ten)) return;
       DR.mac(r, oMac, b.dataset.k);
       Nhac.phat("bang");
     } else if (b.dataset.bo) {
+      if (!moKhoa(b, "bo", b.dataset.bo, "bộ " + D.BO[b.dataset.bo].ten)) return;
       D.CHO_MAC.forEach((_, i) => DR.mac(r, i, b.dataset.bo));
       Nhac.phat("batDuoc");
       bao(`Mặc đủ bộ ${D.BO[b.dataset.bo].ten}!`, "vui");

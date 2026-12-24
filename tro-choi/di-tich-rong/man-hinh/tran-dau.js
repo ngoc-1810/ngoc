@@ -3,7 +3,7 @@
 const ct = $("ct"),
   g3 = ct.getContext("2d");
 let tran = null,
-  tocDo = 1;
+  tocDo = v.toc_;
 // ta, dich: hai đội. hat: hạt số. xong(kq): gọi khi trận hết. lat: mình là bên thứ hai trong danh sách (đấu với bạn).
 function dauTran({ ten, nen, ta, dich, hat = (Math.random() * 1e9) | 0, he = 1, lat = false, banBe = false, xong }) {
   if (!lat && !banBe && MIS.bat("yeu")) he *= 0.1;
@@ -11,7 +11,7 @@ function dauTran({ ten, nen, ta, dich, hat = (Math.random() * 1e9) | 0, he = 1, 
     doi2 = lat ? [dich, ta] : [ta, dich],
     ds = doi2.flatMap((d, p) => d.slice(0, 5).map((x, i) => ({ x, ben: lat ? 1 - p : p, cho: i })));
   ds.forEach((u, i) =>
-    Object.assign(u, { i, mau: kq.max[i], max: kq.max[i], hien: kq.max[i], ox: 0, oy: 0, rung: 0, chop: 0, bang: 0, mat: 1, no: 0 }),
+    Object.assign(u, { i, mau: kq.dau[i], max: kq.max[i], hien: kq.dau[i], ox: 0, oy: 0, rung: 0, chop: 0, bang: 0, mat: 1, no: 0 }),
   );
   dongBang();
   const T = (tran = {
@@ -45,7 +45,7 @@ function dauTran({ ten, nen, ta, dich, hat = (Math.random() * 1e9) | 0, he = 1, 
   $("tran-chieu").textContent = "";
   coTran();
   veLenh();
-  Nhac.nen(D.VUNG[nen] || nen === "toi" ? "trum" : "dau");
+  Nhac.nen(dich.some((x) => x.trum) || nen === "toi" ? "trum" : "dau");
   chieuTran(T).then(() => {
     if (tran !== T) return;
     T.xong = true;
@@ -83,7 +83,7 @@ function raLenh(k, b) {
 for (const [k, L] of Object.entries(D.LENH))
   if (L.gia) {
     const b = el(
-      `<button type="button" class="tron-vang" data-k="${k}" title="${L.ta}" aria-label="${L.ten}: ${L.ta}, tốn ${L.gia} long khí">${BI(L.bt)}<em>${L.gia}</em><small>${L.ten}</small></button>`,
+      `<button type="button" class="tron-vang" data-k="${k}" title="${L.ta}" aria-label="${L.ten}: ${L.ta}, tốn ${L.gia} long khí">${BI(L.bt)}<em>${L.gia}</em><kbd class="chi-may">${$("tran-lenh").lastChild.children.length + 1}</kbd><small>${L.ten}</small></button>`,
     );
     b.onclick = () => raLenh(k);
     $("tran-lenh").lastChild.append(b);
@@ -131,7 +131,8 @@ function coTran() {
       i = dau ? u.cho : u.cho - 2,
       f = n === 1 ? 0.5 : i / (n - 1),
       xa = dau ? (doc ? 0.17 : 0.14) : doc ? 0.37 : 0.35;
-    u.x0 = w * (0.5 + (u.ben ? 1 : -1) * (xa + (f - 0.5) * (doc ? 0.02 : 0.05)));
+    // màn ngang: xếp chéo để rồng và tên không đè lên nhau
+    u.x0 = w * (0.5 + (u.ben ? 1 : -1) * (xa + (f - 0.5) * (doc ? 0.02 : n > 1 ? (dau ? 0.13 : 0.12) : 0)));
     u.y0 = h * (tren + (duoi - tren) * (dau ? 0.22 + f * 0.56 : f));
   }
 }
@@ -300,6 +301,7 @@ function veTran(dt) {
   g3.setTransform(T.q, 0, 0, T.q, 0, 0);
   T.lac = Math.max(0, T.lac - dt * 3);
   g3.drawImage(nenTran, 0, 0, w, h);
+  DRKhi.ve(g3, T.nen, w, h, T.t, Math.max(0.7, T.k * 1.2));
   if (T.lac) g3.translate(Math.sin(T.t * 70) * 7 * T.lac * T.k, Math.cos(T.t * 60) * 5 * T.lac * T.k);
   if (T.tia) {
     T.tia.t += dt;
@@ -467,20 +469,37 @@ function veDai(T, w, h) {
   R.dan(g3, u.x.loai, u.x.doan, x, y + cao * 1.5, k * 1.35, T.t, s > 0, { mac: u.x.mac });
   g3.restore();
 }
-$("toc-do").textContent = "×1";
+$("toc-do").textContent = "×" + tocDo;
 $("toc-do").onclick = () => {
-  tocDo = (tocDo % 3) + 1;
+  tocDo = v.toc_ = (tocDo % 3) + 1;
+  luu();
   $("toc-do").textContent = "×" + tocDo;
   Nhac.phat("bam");
 };
 $("bo-qua").onclick = () => tran && (tran.boQua = true);
+// Mỗi rồng bên mình gây bao nhiêu sát thương trong trận vừa xem.
+function congTrang(T) {
+  const ds = T.ds.filter((u) => !u.ben).map((u) => ({ u, n: 0 }));
+  for (const e of T.kq.viec)
+    if (e.l === "trung" || e.l === "phan") {
+      const x = ds.find((y) => y.u.i === e.a);
+      if (x) x.n += e.n;
+    }
+  const max = Math.max(1, ...ds.map((x) => x.n));
+  return `<div class="cong-trang" role="group" aria-label="Sát thương đã gây">${ds
+    .map(
+      ({ u, n }) =>
+        `<span class="${n === max && ds.length > 1 ? "nhat" : ""} ${T.kq.con[u.i] > 0 ? "" : "guc"}"><img src="${R.anh(u.x.loai, u.x.doan, u.x.mac)}" alt="${an(u.x.ten || D.LOAI[u.x.loai].ten)}"><i class="thanh"><i style="width:${(n / max) * 100}%"></i></i><small>${soDep(n)}</small></span>`,
+    )
+    .join("")}</div>`;
+}
 // Bảng kết quả. lai: hàm đánh lại hoặc đánh tiếp.
 function baoKq(thang, sao, qua, { ten = "", tiep = null, chuTiep = "", ve = null } = {}) {
   let di = ve;
   bang(
     ten || (thang ? "Chiến thắng!" : "Thua mất rồi"),
     (h) => {
-      h.innerHTML = `<div class="ket-qua">${thang && sao ? `<div class="sao-to">${[1, 2, 3].map((i) => `<span class="${i <= sao ? "co" : ""}">★</span>`).join("")}</div>` : ""}<p>${thang ? (qua.length ? "Nhận được: " + qua.map((q) => `<b>${an(q)}</b>`).join(", ") : "Hay lắm!") : "Cho rồng ăn, đào tạo, khảm ngọc rồi thử lại. Để ý tộc khắc nhau nữa."}</p><div class="hang giua">${tiep ? `<button type="button" class="chinh">${chuTiep}</button>` : ""}<button type="button" class="phu">Xong</button></div></div>`;
+      h.innerHTML = `<div class="ket-qua">${thang && sao ? `<div class="sao-to">${[1, 2, 3].map((i) => `<span class="${i <= sao ? "co" : ""}">★</span>`).join("")}</div>` : ""}<p>${thang ? (qua.length ? "Nhận được: " + qua.map((q) => `<b>${an(q)}</b>`).join(", ") : "Hay lắm!") : "Cho rồng ăn, đào tạo, khảm ngọc rồi thử lại. Để ý tộc khắc nhau nữa."}</p>${tran ? congTrang(tran) : ""}<div class="hang giua">${tiep ? `<button type="button" class="chinh">${chuTiep}</button>` : ""}<button type="button" class="phu">Xong</button></div></div>`;
       if (tiep)
         h.querySelector(".chinh").onclick = () => {
           di = tiep;

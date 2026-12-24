@@ -77,13 +77,15 @@
     return null;
   }
   // Chỉ số lúc vào trận: máu, sức đánh, nhanh, hút máu, né, chí mạng (ba cái sau là phần trăm).
-  function chiSo(r) {
+  // phuc: phần cộng thêm của cả đội (cộng hưởng tộc, cổ vật trong hầm).
+  function chiSo(r, phuc = {}) {
     const L = D.LOAI[r.loai],
       k = (1 + (r.cap - 1) * 0.09) * D.DOAN[r.doan].he * (1 + (r.sao - 1) * 0.16) * (1 + r.ts * 0.2) * (r.tuong ? 1.15 : 1),
       c = { mau: 0, danh: 0, hut: 0, ne: 3, chi: 8 };
     for (const n of r.ngoc) if (n) c[n[0]] += D.NGOC[n[0]].v * n[1];
     for (const [k, cap] of r.mac || []) if (k) for (const s in D.BO[k].cs) c[s] += D.BO[k].cs[s] * (1 + cap / 10);
     if (boCua(r) === "da") c.mau += 8;
+    for (const s in c) c[s] += phuc[s] || 0;
     return {
       mau: Math.round(L.cs[0] * 2.4 * k * (1 + c.mau / 100)),
       danh: Math.round(L.cs[1] * k * (1 + c.danh / 100)),
@@ -92,6 +94,28 @@
       ne: Math.min(45, c.ne),
       chi: Math.min(80, c.chi),
     };
+  }
+  // Cộng hưởng tộc của một đội. Quái (quai: 1) không có, để ải không khó lên.
+  function congHuong(doi) {
+    const ta = doi.slice(0, 5),
+      n = {},
+      phuc = {},
+      ds = [],
+      cong = (o, he) => {
+        for (const s in o) phuc[s] = (phuc[s] || 0) + o[s] * he;
+      };
+    if (ta.some((x) => x.quai)) return { phuc, ds };
+    for (const x of ta) n[D.LOAI[x.loai].toc] = (n[D.LOAI[x.loai].toc] || 0) + 1;
+    for (const k in n)
+      if (n[k] > 1) {
+        cong(D.HUONG[k], n[k] > 2 ? 2 : 1);
+        ds.push([k, n[k]]);
+      }
+    if (Object.keys(n).length === 5) {
+      cong(D.NGU_TOC, 1);
+      ds.push(["ngu", 5]);
+    }
+    return { phuc, ds };
   }
   const lucChien = (r) => {
     const c = chiSo(r);
@@ -111,10 +135,14 @@
     return { thich, len: themKn(r, (thich ? 60 : 40) + r.cap * 6) };
   }
   // Vàng rồng nhả ra theo thời gian. Đói thì nhả chậm một nửa.
-  const vangCua = (r, t) =>
-    Math.floor(kep((t - r.thuT) / DAY_VANG, 0, 1) * (60 + r.cap * 12) * (1 + D.LOAI[r.loai].bac * 0.25) * (doNo(r, t) < 15 ? 0.5 : 1));
+  const vangCua = (r, t, he = 1) =>
+      Math.floor(
+        kep((t - r.thuT) / DAY_VANG, 0, 1) * (60 + r.cap * 12) * (1 + D.LOAI[r.loai].bac * 0.25) * (doNo(r, t) < 15 ? 0.5 : 1) * he,
+      ),
+    // Đảo đẹp thì rồng vui: mỗi món đang bày làm rồng trên đảo ấy nhả thêm 3% vàng.
+    heDep = (v, dao) => 1 + Object.keys(v.bay[dao] || {}).length * 0.03;
   function thu(v, r, t) {
-    const n = vangCua(r, t);
+    const n = vangCua(r, t, heDep(v, r.dao));
     if (n < 5) return 0;
     r.thuT = t;
     v.vang += n;
@@ -161,6 +189,7 @@
     v.rong = v.rong.filter((x) => x !== r);
     v.doi = v.doi.filter((id) => id !== r.id);
     if (v.thuyen) v.thuyen.ds = v.thuyen.ds.filter((id) => id !== r.id);
+    if (v.ham) v.ham.doi = v.ham.doi.filter((x) => x.id !== r.id);
     return null;
   }
 
@@ -282,10 +311,13 @@
   // Lệnh ở lượt n không đổi gì trước lượt n, nên đang xem mà ra lệnh thì tính lại cả trận, phần đã xem vẫn khớp.
   function danh(doiA, doiB, hat, heB = 1, lenh = []) {
     const r = gieo(hat),
-      ds = [doiA, doiB].flatMap((doi, phe) =>
-        doi.slice(0, 5).map((x, i) => {
-          const c = chiSo(x),
+      ds = [doiA, doiB].flatMap((doi, phe) => {
+        const huong = congHuong(doi).phuc;
+        return doi.slice(0, 5).map((x, i) => {
+          const phuc = { ...huong },
             he = phe ? heB : 1;
+          for (const s in x.phuc) phuc[s] = (phuc[s] || 0) + x.phuc[s];
+          const c = chiSo(x, phuc);
           return {
             ...c,
             mau: Math.round(c.mau * he * (x.than || 1)), // than: trùm nhiều máu gấp mấy lần
@@ -294,18 +326,21 @@
             phe,
             cho: i,
             bo: boCua(x),
-            no: (x.sach === "noitai" ? 50 : 0) + (boCua(x) === "sam" ? 35 : 0),
+            no: (x.sach === "noitai" ? 50 : 0) + (boCua(x) === "sam" ? 35 : 0) + (phuc.no || 0),
             chay: 0,
             dongBang: 0,
-            khien: 0,
+            khien: phuc.khien || 0, // đang là phần trăm, đổi ra số ở ngay dưới
             conMang: x.sach === "batkhuat",
           };
-        }),
-      );
+        });
+      });
     ds.forEach((u, i) => {
       u.i = i;
       u.max = u.mau;
-      if (u.bo === "bang") u.khien = Math.round(u.max * 0.18);
+      if (u.x.con !== undefined) u.mau = kep(Math.round(u.max * u.x.con), 1, u.max); // con: vào trận với mấy phần máu
+      u.dau = u.mau;
+      u.no = Math.min(100, u.no);
+      u.khien = Math.round(u.max * ((u.khien + (u.bo === "bang" ? 18 : 0)) / 100));
     });
     const viec = [],
       toc = (u) => D.LOAI[u.x.loai].toc,
@@ -478,6 +513,7 @@
       thang,
       luot,
       max: ds.map((u) => u.max),
+      dau: ds.map((u) => u.dau),
       con: ds.map((u) => u.mau),
       mat: ds.filter((u) => u.phe === 0 && u.mau <= 0).length,
     };
@@ -597,6 +633,7 @@
     tuong: 0,
     ngoc: [null, null, null],
     sach: null,
+    quai: 1,
     ...them,
   });
   function doiQuai(vung, ai) {
@@ -619,7 +656,7 @@
     const ra = [];
     if (q.vang) {
       v.vang += q.vang;
-      ra.push(`${q.vang} vàng`);
+      ra.push(`${q.vang.toLocaleString("vi")} vàng`);
     }
     if (q.kim) {
       v.kim += q.kim;
@@ -688,7 +725,7 @@
     return Array.from({ length: Math.min(5, 1 + Math.ceil(tang / 3)) }, () =>
       quai(
         chon(
-          LOAI.filter((k) => k !== "hac"),
+          LOAI.filter((k) => D.LOAI[k].bac < 5),
           r,
         ),
         Math.min(CAP_MAX, cap),
@@ -732,7 +769,7 @@
         const c = kep(cap - 3 + i * 2, 1, CAP_MAX);
         return quai(
           chon(
-            LOAI.filter((k) => k !== "hac"),
+            LOAI.filter((k) => D.LOAI[k].bac < 5),
             r,
           ),
           c,
@@ -752,6 +789,212 @@
     dem(v, "thang");
     themDiem(v, 20);
     return { sao: 3, qua: thuong(v, moi ? { vang: 300 + i * 150, kim: 5 + i * 3, kn: 150 } : { vang: 60, kn: 60 }) };
+  }
+
+  // ---------- Hầm Di Tích ----------
+  // v.ham: chuyến đang đi. doi: [{ id, con }] với con là phần máu còn lại, 0 là đã gục. vat: cổ vật đã nhặt.
+  // chon: ba cổ vật đang chờ chọn. suc: sức quái, chốt lúc vào hầm để nâng cấp giữa chừng vẫn có lợi. du: chuyến này có đủ quà.
+  const hatHam = (h, n) => gieo((h.hat + h.tang * 7919 + n * 104729) | 0);
+  function vaoHam(v, kho, r = Math.random) {
+    const ta = doiCua(v);
+    if (v.ham) return "Đang có một chuyến dở dang.";
+    if (!ta.length) return "Chọn ít nhất một rồng vào đội.";
+    if (!(kho >= 1 && kho <= Math.min(D.HAM.khoMax, v.hamCap + 1))) return "Phá độ khó trước đã.";
+    const cap = Math.max(1, Math.round(ta.reduce((s, x) => s + x.cap, 0) / ta.length)),
+      // rồng nuôi kỹ (sao, ngọc, trang bị) thì quái cũng khoẻ lên, nhưng chậm hơn, nên nuôi kỹ vẫn có lợi
+      ky = ta.reduce((s, x) => s + lucChien(x) / lucChien({ ...quai(x.loai, x.cap), doan: x.doan }), 0) / ta.length;
+    v.ham = {
+      hat: Math.floor(r() * 1e9),
+      kho,
+      cap,
+      suc: Math.round((0.56 + kho * 0.05 + kho * kho * 0.006) * Math.max(1, ky) ** 0.9 * 1000) / 1000,
+      so: ta.length,
+      tang: 1,
+      doi: ta.map((x) => ({ id: x.id, con: 1 })),
+      vat: [],
+      truoc: "",
+      chon: null,
+      du: v.ngay.luotHam < D.HAM.luot ? 1 : 0,
+    };
+    v.ngay.luotHam++;
+    return null;
+  }
+  // Ba cửa của tầng đang đứng: luôn có một cửa đánh, hai cửa kia khác nhau và không lặp lại loại vừa đi (trừ cửa đánh).
+  function cuaHam(h) {
+    if (h.tang === D.HAM.giua || h.tang === D.HAM.tang) return ["trum"];
+    const r = hatHam(h, 1),
+      kia = ["tinh", "suoi", "kho", "te"].filter((k) => k !== h.truoc);
+    return ["danh", ...Array.from({ length: 2 }, () => kia.splice(Math.floor(r() * kia.length), 1)[0])];
+  }
+  const phucHam = (h) => {
+    const p = {};
+    for (const k of h.vat) for (const s in D.COVAT[k].phuc) p[s] = (p[s] || 0) + D.COVAT[k].phuc[s];
+    return p;
+  };
+  const doiHam = (v) => {
+    const phuc = phucHam(v.ham);
+    return v.ham.doi.filter((x) => x.con > 0 && rongCua(v, x.id)).map((x) => ({ ...gonRong(rongCua(v, x.id)), con: x.con, phuc }));
+  };
+  function quaiHam(h, cua) {
+    const r = hatHam(h, 2),
+      cap = kep(h.cap - 1 + Math.floor(h.tang / 4), 1, CAP_MAX),
+      ngau = () =>
+        chon(
+          LOAI.filter((k) => D.LOAI[k].bac < 5),
+          r,
+        ),
+      linh = (them) => quai(ngau(), cap, them),
+      n = Math.max(1, Math.min(h.so, 2 + Math.floor(h.tang / 3)));
+    if (cua === "trum") {
+      const cuoi = h.tang === D.HAM.tang,
+        loai = cuoi ? "cothach" : "giap";
+      return [
+        quai(loai, cap + 1, { trum: 1, than: cuoi ? 1.5 : 1.2, sach: "dadao", ten: cuoi ? "Cổ Thạch Long" : "Hộ Vệ Sắt" }),
+        ...Array.from({ length: Math.min(cuoi ? 2 : 1, h.so - 1) }, () => linh()),
+      ];
+    }
+    return Array.from({ length: n }, () => linh(cua === "tinh" ? { sao: 2, sach: chon(Object.keys(D.SACH), r) } : {}));
+  }
+  const heHam = (h) => h.suc * (0.8 + h.tang * 0.03);
+  function chonVat(h, n = 3) {
+    const r = hatHam(h, 3),
+      con = Object.keys(D.COVAT).filter((k) => !h.vat.includes(k));
+    h.chon = Array.from({ length: Math.min(n, con.length) }, () => con.splice(Math.floor(r() * con.length), 1)[0]);
+    if (!h.chon.length) h.chon = null;
+  }
+  function nhatVat(v, k) {
+    const h = v.ham;
+    if (!h?.chon?.includes(k)) return "Không có cổ vật này.";
+    h.vat.push(k);
+    h.chon = null;
+    return null;
+  }
+  // Quà trong hầm: từ chuyến thứ ba trong ngày chỉ còn nửa vàng và kinh nghiệm.
+  function quaHam(v, q) {
+    const h = v.ham,
+      vang = Math.round((q.vang || 0) * (1 + h.kho * 0.1) * (1 + (phucHam(h).vang || 0) / 100) * (h.du ? 1 : 0.5));
+    return thuong(v, h.du ? { ...q, vang } : { vang, kn: Math.round((q.kn || 0) / 2) });
+  }
+  const hoiHam = (h, n, vucDay) => {
+    for (const x of h.doi) if (x.con > 0 || vucDay) x.con = Math.min(1, x.con + n);
+  };
+  function sangTang(v, cua) {
+    v.ham.truoc = cua;
+    v.ham.tang++;
+    dem(v, "ham");
+  }
+  // Cửa không phải đánh. Trả về quà nhận được.
+  function phongHam(v, cua) {
+    const h = v.ham;
+    if (!h || h.chon || !cuaHam(h).includes(cua) || !["suoi", "kho", "te"].includes(cua)) return { loi: "Cửa này không mở được." };
+    let qua = [];
+    if (cua === "suoi") hoiHam(h, D.HAM.conHoi, true);
+    else if (cua === "kho") qua = quaHam(v, { vang: 150 + h.cap * 18, ngoc: kep(1 + Math.floor(h.cap / 18), 1, 4) });
+    else {
+      for (const x of h.doi) if (x.con > 0) x.con = Math.max(0.05, x.con - 0.15);
+      chonVat(h);
+    }
+    sangTang(v, cua);
+    return { qua };
+  }
+  // Sau một trận trong hầm. kq là kết quả của danh() với đội doiHam(v).
+  function xongTranHam(v, cua, kq) {
+    const h = v.ham,
+      song = h.doi.filter((x) => x.con > 0 && rongCua(v, x.id));
+    song.forEach((x, i) => (x.con = Math.round((kq.con[i] / kq.max[i]) * 1000) / 1000));
+    if (kq.thang) return { sao: 0, qua: [], het: roiHam(v) };
+    const p = phucHam(h),
+      cuoi = h.tang === D.HAM.tang,
+      lanDau = cuoi && h.kho > v.hamCap;
+    if (p.day) {
+      const x = h.doi.find((y) => y.con <= 0);
+      if (x) x.con = p.day / 100;
+    }
+    if (p.hoi) hoiHam(h, p.hoi / 100);
+    dem(v, "thang");
+    themDiem(v, 15);
+    const he = cua === "danh" ? 1 : cua === "tinh" ? 2 : cuoi ? 6 : 3,
+      qua = quaHam(v, {
+        vang: (60 + h.cap * 8) * he,
+        kn: (40 + h.cap * 9) * Math.min(3, he),
+        kim: { danh: 0, tinh: 4, trum: cuoi ? 15 + h.kho * 3 : 8 }[cua],
+        ngoc: cua === "danh" ? 0 : kep(1 + Math.floor(h.cap / 16) + (cuoi ? 1 : 0), 1, 5),
+      });
+    if (cuoi) {
+      if (lanDau) v.hamCap = h.kho;
+      if ((lanDau && h.kho === 1) || (h.du && hatHam(h, 4)() < 0.2)) qua.push(...thuong(v, { loai: "cothach" }));
+      dem(v, "ham");
+      return { sao: 3, qua, lanDau, xong: true, het: roiHam(v) };
+    }
+    chonVat(h);
+    sangTang(v, cua);
+    return { sao: 0, qua };
+  }
+  // Kết thúc chuyến, trả lại sổ tổng kết.
+  function roiHam(v) {
+    const { tang, vat, kho } = v.ham;
+    v.ham = null;
+    return { tang, vat, kho };
+  }
+
+  // ---------- Mua bán, thành tựu ----------
+  // du: tài khoản được mọi món, không trừ tiền.
+  const TEN_TIEN = { vang: "vàng", kim: "kim cương" };
+  function tra(v, gia, du) {
+    if (!gia || du) return null;
+    if (v[gia[0]] < gia[1])
+      return `Cần ${gia[1].toLocaleString("vi")} ${TEN_TIEN[gia[0]]}, bạn có ${Math.floor(v[gia[0]]).toLocaleString("vi")}.`;
+    v[gia[0]] -= gia[1];
+    return null;
+  }
+  const giaTrung = (l) => D.GIA.trung[D.LOAI[l].bac],
+    coMon = (v, l, k, du) => !!du || !D.GIA[l][k] || v.co[l + "/" + k] === 1;
+  function moMon(v, l, k, du) {
+    if (coMon(v, l, k, du)) return null;
+    const loi = tra(v, D.GIA[l][k], du);
+    if (!loi) v.co[l + "/" + k] = 1;
+    return loi;
+  }
+  function muaTrung(v, l, du) {
+    if (!giaTrung(l) && !du) return "Trứng này không bán.";
+    const loi = tra(v, giaTrung(l), du);
+    if (!loi) v.trung[l] = (v.trung[l] || 0) + 1;
+    return loi;
+  }
+  function muaNgoc(v, k, c, du) {
+    const loi = tra(v, D.GIA.ngoc[c], du);
+    if (!loi) themNgoc(v, k, c);
+    return loi;
+  }
+  function muaVuon(v, k, du) {
+    const loi = tra(v, D.GIA.vuon[k], du);
+    if (loi) return loi;
+    if (k === "vang") v.vang += 2000;
+    else v.vuon[k] += 5;
+    return null;
+  }
+  const xongTT = (v) => D.THANH_TUU.filter((x) => !v.tt.includes(x.k) && x.so(v) >= x.n);
+  function nhanTT(v, k) {
+    const x = xongTT(v).find((y) => y.k === k);
+    if (!x) return null;
+    v.tt.push(k);
+    return thuong(v, x.qua);
+  }
+  // Loài này kiếm ở đâu, để ghi trong sổ rồng.
+  function nguon(l) {
+    const cap = Object.keys(D.LAI).find((k) => D.LAI[k].includes(l)),
+      trum = Object.values(D.VUNG).find((V) => V.trum === l);
+    if (l === "cothach") return "Trùm " + D.HAM.ten;
+    if (D.LOAI[l].bac === 5) return "Trùm " + trum.ten;
+    if (cap)
+      return (
+        "Lai " +
+        cap
+          .split("+")
+          .map((t) => D.TOC[t].ten)
+          .join(" + ")
+      );
+    return D.LOAI[l].bac === 4 ? "Vườn hoa, trứng hiếm" : "Lai cùng tộc, Shop";
   }
 
   // ---------- Thuyền thám hiểm, vòng quay, việc ngày, trang trí ----------
@@ -778,8 +1021,24 @@
     const o = Math.floor(r() * D.QUAY.length);
     return { o, qua: thuong(v, D.QUAY[o], r) };
   }
-  const dem = (v, k) => (v.ngay.d[k] = (v.ngay.d[k] || 0) + 1);
-  const ngayMoi = (so) => ({ so, d: {}, nhan: [], quay: 0, dau: [], qua: 0, luotHoa: 0, st: 0, moc: [], luotBay: 0, diemBay: 0 });
+  const dem = (v, k) => {
+    v.ngay.d[k] = (v.ngay.d[k] || 0) + 1;
+    v.tong[k] = (v.tong[k] || 0) + 1;
+  };
+  const ngayMoi = (so) => ({
+    so,
+    d: {},
+    nhan: [],
+    quay: 0,
+    dau: [],
+    qua: 0,
+    luotHoa: 0,
+    st: 0,
+    moc: [],
+    luotBay: 0,
+    diemBay: 0,
+    luotHam: 0,
+  });
   function sangNgay(v, so) {
     if (v.ngay.so === so) return;
     v.ngay = ngayMoi(so);
@@ -913,6 +1172,12 @@
     toc: "",
     vuon: vuonMoi(),
     ngay: ngayMoi(-1),
+    co: {}, // món đã mua: "sach/phan", "bo/lua", "tri/nam"
+    tong: {}, // đếm cả đời, cho thành tựu
+    tt: [],
+    ham: null,
+    hamCap: 0, // độ khó cao nhất đã phá
+    toc_: 1, // tốc độ xem trận
     t,
   });
   function batDau(v, toc, t) {
@@ -956,6 +1221,8 @@
   function doc(o, t) {
     const v = moi(t);
     if (!o || typeof o !== "object") return v;
+    v.hamCap = so(o.hamCap, 0, D.HAM.khoMax, 0);
+    v.toc_ = so(o.toc_, 1, 3, 1);
     for (const k of ["vang", "kim", "d", "thap", "cup", "klBay"]) v[k] = so(o[k], 0, 1e12, v[k]);
     if (co(D.TOC, o.toc)) v.toc = o.toc;
     if (co(D.DAO, o.dao)) v.dao = o.dao;
@@ -984,6 +1251,30 @@
         .slice(0, n);
     v.doi = doiId(o.doi, 5);
     if (o.thuyen && Number.isFinite(o.thuyen.xong)) v.thuyen = { ds: doiId(o.thuyen.ds, 3), xong: Math.min(o.thuyen.xong, t + GIO_THUYEN) };
+    const H = laObj(o.ham);
+    if (Array.isArray(H.doi)) {
+      const con = new Map(
+          H.doi.filter((x) => x && Number.isFinite(x.con)).map((x) => [v.rong.find((r) => r.idCu === x.id)?.id, kep(x.con, 0, 1)]),
+        ),
+        vat = (ds) => (Array.isArray(ds) ? [...new Set(ds)].filter((k) => co(D.COVAT, k)) : []);
+      con.delete(undefined);
+      v.ham = {
+        hat: so(H.hat, 0, 1e9, 1),
+        kho: so(H.kho, 1, D.HAM.khoMax, 1),
+        cap: so(H.cap, 1, CAP_MAX, 1),
+        suc: Number.isFinite(H.suc) ? kep(H.suc, 0.5, 50) : 1,
+        so: so(H.so, 1, 5, 1),
+        tang: so(H.tang, 1, D.HAM.tang, 1),
+        doi: [...con].slice(0, 5).map(([id, c]) => ({ id, con: c })),
+        vat: vat(H.vat),
+        truoc: co(D.CUA, H.truoc) ? H.truoc : "",
+        chon: null,
+        du: H.du ? 1 : 0,
+      };
+      const chon = vat(H.chon).filter((k) => !v.ham.vat.includes(k));
+      if (chon.length) v.ham.chon = chon.slice(0, 3);
+      if (!v.ham.doi.some((x) => x.con > 0)) v.ham = null;
+    }
     for (const r of v.rong) delete r.idCu;
     for (const x of Array.isArray(o.lo) ? o.lo.slice(0, SO_LO) : [])
       if (co(D.LOAI, x?.loai))
@@ -1005,6 +1296,19 @@
       for (const d in D.DAO)
         for (const [i, k] of Object.entries(laObj(laObj(o.bay)[d]))) if (D.CHO[i] && co(D.TRANG_TRI, k)) bay(v, d, i, k);
     }
+    // Bản lưu cũ chưa có giá: món nào đang dùng thì coi như đã mua.
+    for (const m in laObj(o.co)) {
+      const [l, k] = m.split("/");
+      if (["sach", "bo", "tri"].includes(l) && co(D.GIA[l], k)) v.co[m] = 1;
+    }
+    const giu = (l, k) => k && D.GIA[l][k] && (v.co[l + "/" + k] = 1);
+    for (const r of v.rong) {
+      giu("sach", r.sach);
+      for (const [k] of r.mac) giu("bo", k);
+    }
+    for (const d in v.bay) for (const k of Object.values(v.bay[d])) giu("tri", k);
+    v.tong = demDuoc(o.tong, () => true);
+    v.tt = Array.isArray(o.tt) ? D.THANH_TUU.map((x) => x.k).filter((k) => o.tt.includes(k)) : [];
     const n = laObj(o.ngay);
     if (Number.isInteger(n.so))
       v.ngay = {
@@ -1019,6 +1323,7 @@
         moc: Array.isArray(n.moc) ? n.moc.filter(Number.isInteger) : [],
         luotBay: so(n.luotBay, 0, 99, 0),
         diemBay: so(n.diemBay, 0, DIEM_BAY_MAX, 0),
+        luotHam: so(n.luotHam, 0, 999, 0),
       };
     const w = laObj(o.vuon),
       V = v.vuon,
@@ -1066,6 +1371,8 @@
     tenCua,
     doNo,
     chiSo,
+    congHuong,
+    heDep,
     lucChien,
     rongCua,
     choAn,
@@ -1109,6 +1416,26 @@
     xongThap,
     doiDau,
     xongDau,
+    vaoHam,
+    cuaHam,
+    phucHam,
+    doiHam,
+    quaiHam,
+    heHam,
+    nhatVat,
+    phongHam,
+    xongTranHam,
+    roiHam,
+    tra,
+    giaTrung,
+    coMon,
+    moMon,
+    muaTrung,
+    muaNgoc,
+    muaVuon,
+    xongTT,
+    nhanTT,
+    nguon,
     raKhoi,
     thuyenVe,
     quay,

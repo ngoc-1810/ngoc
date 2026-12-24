@@ -13,7 +13,7 @@ function moLo() {
           ? `<div class="o-lo ${gio() >= o.xong ? "chin" : ""}"><button type="button" data-go="${i}" aria-label="Gõ vỏ trứng ${an(D.LOAI[o.loai].ten)}"><img src="${R.anhTrung(o.loai, o.go)}" alt=""></button><b>${D.LOAI[o.loai].ten}</b><small data-xong="${o.xong}">${gio() >= o.xong ? `Gõ vỏ: ${o.go}/5` : lauChu(o.xong - gio())}</small>${gio() < o.xong ? `<button type="button" class="phu nho" data-nhanh="${i}">Nở ngay: ${Math.ceil((o.xong - gio()) / 30)} 💎</button>` : ""}</div>`
           : '<div class="o-lo trong"><span>Lò trống</span></div>';
       }).join("")}</div>
-      <h3>Trứng trong balo</h3><div class="luoi">${trung.map(([k, n]) => `<button type="button" class="o" data-dat="${k}"><img src="${R.anhTrung(k)}" alt="">${D.LOAI[k].ten}<small>Còn ${n} · bấm để ấp</small></button>`).join("") || '<p class="ghi-chu">Hết trứng rồi. Vào Shop lấy miễn phí, hoặc lai hai rồng.</p>'}</div>`;
+      <h3>Trứng trong balo</h3><div class="luoi">${trung.map(([k, n]) => `<button type="button" class="o" data-dat="${k}"><img src="${R.anhTrung(k)}" alt="">${D.LOAI[k].ten}<small>Còn ${n} · bấm để ấp</small></button>`).join("") || '<p class="ghi-chu">Hết trứng rồi. Mua ở Shop, nhận quà ngày, hoặc lai hai rồng.</p>'}</div>`;
       lamMoiLo = () => {
         if (v.lo.some((o) => gio() >= o.xong !== !!h.querySelectorAll(".o-lo")[v.lo.indexOf(o)]?.classList.contains("chin")))
           return lai(true);

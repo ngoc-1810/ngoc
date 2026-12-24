@@ -107,6 +107,7 @@ function veDao(t, dt) {
     t,
     buoiTroi(),
   );
+  DRKhi.ve(g2, "dao-" + daoDang(), 1600, 900, t);
   hatBay = hatBay.filter((h) => (h.t += dt) < 1.1);
   for (const h of hatBay) {
     g2.globalAlpha = Math.min(1, 2.2 - h.t * 2);
@@ -245,17 +246,17 @@ function hienTenDao(chu = D.DAO[v.dao].ten) {
 function moBayDo(i) {
   bang("Trang trí đảo", (h) => {
     const dang = doBay()[i];
-    h.innerHTML = `<p class="ghi-chu">Chọn món để bày vào chỗ này. Mọi món đều miễn phí.</p><div class="luoi">${dang ? '<button type="button" class="o" data-k="">Dọn chỗ này</button>' : ""}${Object.entries(
+    h.innerHTML = `<p class="ghi-chu">Mỗi món đang bày làm rồng trên đảo này nhả thêm 3% vàng. Mua một lần, bày bao nhiêu chỗ cũng được.</p>${viChu()}<div class="luoi">${dang ? '<button type="button" class="o" data-k="">Dọn chỗ này</button>' : ""}${Object.entries(
       D.TRANG_TRI,
     )
       .map(
         ([k, t]) =>
-          `<button type="button" class="o" data-k="${k}" aria-pressed="${k === dang}"><img src="${DRDao.anhDo(k)}" alt="">${t}</button>`,
+          `<button type="button" class="o" data-k="${k}" aria-pressed="${k === dang}"><img src="${DRDao.anhDo(k)}" alt="">${t}${giaMon("tri", k)}</button>`,
       )
       .join("")}</div>`;
     h.onclick = (e) => {
       const b = e.target.closest("[data-k]");
-      if (!b) return;
+      if (!b || (b.dataset.k && !moKhoa(b, "tri", b.dataset.k, D.TRANG_TRI[b.dataset.k]))) return;
       DR.bay(v, v.dao, i, b.dataset.k);
       Nhac.phat("batDuoc");
       dongBang();
