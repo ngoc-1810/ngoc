@@ -7,6 +7,30 @@ window.DRRong = (() => {
     CO = [250, 330, 400]; // cạnh khung vẽ theo dạng: con, trưởng thành, huyền thoại; chân ở giữa, cách đáy 30
   const S = Math.sin,
     C = Math.cos;
+  let mac = null; // trang bị của con đang vẽ, xem ve/trang-bi.js
+  // Giáp ôm một đoạn ống: i là phần trăm chiều dài ống. cho: chỗ mặc.
+  function omOng(g, o, cho, i) {
+    if (!mac?.[cho]?.[0]) return;
+    const n = Math.round((o.m.length - 1) * i),
+      [x, y, r] = o.m[n],
+      [a, b] = o.m[Math.max(0, n - 1)],
+      [c, d] = o.m[Math.min(o.m.length - 1, n + 1)];
+    g.save();
+    g.translate(x, y);
+    let q = Math.atan2(d - b, c - a) + Math.PI / 2;
+    if (Math.cos(q) < 0) q += Math.PI;
+    g.rotate(q);
+    DRMac.ve(g, mac, cho, r);
+    g.restore();
+  }
+  const yen = (g, x, y, b, n = 0) => {
+    if (!mac?.[2]?.[0]) return;
+    g.save();
+    g.translate(x, y);
+    g.rotate(n);
+    DRMac.ve(g, mac, 2, b);
+    g.restore();
+  };
 
   // Ống thuôn theo đường cong: ds là các điểm [x, y, bán kính].
   function ong(ds) {
@@ -654,6 +678,7 @@ window.DRRong = (() => {
         g.stroke();
       }
     }
+    DRMac.ve(g, mac, 0);
   }
   function chan(g, x, y, h, r, m, xa, lui = 0) {
     const c = xa ? toi(m[0], 0.3) : m[0],
@@ -821,6 +846,8 @@ window.DRRong = (() => {
       hang(g, co, "phai", L.lung, 12 + d * 4, m, con ? 2 : 4, { tu: 0.12, den: 0.8, nga: 0.3 });
       toOng(g, co, m[0]);
       bung(g, co, m[1], "trai", 0.85);
+      omOng(g, co, 1, 0.42);
+      yen(g, 10, yT - 21, 22 + d * 3, 0.08);
       chan(g, -26, -46, 46, 12.5, m, false);
       chan(g, 26, -48, 48, 15, m, false, 6);
       g.save();
@@ -855,6 +882,8 @@ window.DRRong = (() => {
       hang(g, o, "phai", L.lung, 14 + d * 4, m, 8 + d * 2, { tu: 0.1, den: 0.94, nga: 0.3 });
       toOng(g, o, m[0]);
       bung(g, o, m[1], "trai", 0.72);
+      omOng(g, o, 1, con ? 0.17 : 0.15);
+      yen(g, con ? 4 : 10, -H * 0.42, 18 + d * 3, 1.2);
       if (L.canh !== "khong") {
         g.save();
         g.translate(8, -H * 0.72);
@@ -958,6 +987,8 @@ window.DRRong = (() => {
       hang(g, co, "phai", L.lung, 13 + d * 4, m, con ? 2 : 4, { tu: 0.15, den: 0.85, nga: 0.4 });
       toOng(g, co, m[0]);
       bung(g, co, m[1], "trai", 0.9);
+      omOng(g, co, 1, 0.5);
+      yen(g, 8, y - 19, 20 + d * 3, 0.3);
       g.save();
       g.translate(0, y - 12);
       canh(g, L.canh, m, tay, n, false);
@@ -1039,6 +1070,7 @@ window.DRRong = (() => {
         ]);
       toOng(g, co, m[0]);
       bung(g, co, m[1], "trai", 0.85);
+      omOng(g, co, 1, 0.6);
       // mai: vòm có ô
       const R = 40 + d * 7,
         mai = toi(m[2], 0.12);
@@ -1090,6 +1122,7 @@ window.DRRong = (() => {
         const a = -2.62 + (i / (so - 1)) * 2.1;
         dat(g, L.lung, 6 + C(a) * R * 0.92, y - 4 + S(a) * R * 0.92, a + 1.57, (17 + d * 6) * (1 - Math.abs(i / (so - 1) - 0.5) * 0.5), m);
       }
+      yen(g, 8, y - R * 0.92, 22 + d * 3);
       chan(g, -28, -32, 32, 14.5, m, false);
       chan(g, 28, -32, 32, 16, m, false, 4);
       g.save();
@@ -1103,8 +1136,9 @@ window.DRRong = (() => {
   };
   const CO_LON = [0.74, 0.96, 1.12];
   // Vẽ một khung hình vào ngữ cảnh g, chân ở (0, 0).
-  function veKhung(g, loai, doan, p, chop) {
+  function veKhung(g, loai, doan, p, chop, doMac) {
     const L = D.LOAI[loai];
+    mac = doMac;
     g.save();
     g.scale(CO_LON[doan], CO_LON[doan]);
     if (L.dang === "bon") {
@@ -1120,8 +1154,10 @@ window.DRRong = (() => {
   // ---------- Dải khung hình cất sẵn ----------
   const kho = new Map();
   const TI = Math.min(1.25, devicePixelRatio || 1);
-  function dai(loai, doan) {
-    const k = loai + doan;
+  // Món nào, sáng mức nào: hai con trông giống hệt thì dùng chung hình.
+  const maMac = (mac) => (mac || []).map(([k, cap]) => (k ? k + (cap >= 10 ? 2 : cap >= 5 ? 1 : 0) : "")).join();
+  function dai(loai, doan, mac) {
+    const k = loai + doan + maMac(mac);
     let x = kho.get(k);
     if (!x) {
       kho.set(k, (x = { o: [] }));
@@ -1129,21 +1165,21 @@ window.DRRong = (() => {
     }
     return x;
   }
-  function lay(loai, doan, i) {
-    const x = dai(loai, doan);
+  function lay(loai, doan, i, mac) {
+    const x = dai(loai, doan, mac);
     if (!x.o[i]) {
       const q = CO[doan],
         c = khung(q * TI, q * TI),
         g = c.getContext("2d");
       g.scale(TI, TI);
       g.translate(q * 0.45, q - 30);
-      veKhung(g, loai, doan, (i % KHUNG) / KHUNG, i >= KHUNG);
+      veKhung(g, loai, doan, (i % KHUNG) / KHUNG, i >= KHUNG, mac);
       x.o[i] = c;
     }
     return x.o[i];
   }
   // Dán rồng lên màn. t: giây; k: phóng; phai: quay mặt sang phải.
-  function dan(g, loai, doan, x, y, k, t, phai, { lop = 1, nghieng = 0 } = {}) {
+  function dan(g, loai, doan, x, y, k, t, phai, { lop = 1, nghieng = 0, mac = null } = {}) {
     const i = Math.floor((((t * 0.62) % 1) + 1) * KHUNG) % KHUNG,
       chop = t % 4.3 < 0.13;
     g.save();
@@ -1152,20 +1188,20 @@ window.DRRong = (() => {
     g.scale(phai ? -k : k, k);
     if (lop !== 1) g.globalAlpha *= lop;
     const q = CO[doan];
-    g.drawImage(lay(loai, doan, chop ? KHUNG : i), -q * 0.45, 30 - q, q, q);
+    g.drawImage(lay(loai, doan, chop ? KHUNG : i, mac), -q * 0.45, 30 - q, q, q);
     g.restore();
   }
   // Ảnh đứng yên cho bảng và nút, cắt sát rồng.
   const anhKho = new Map();
-  function anh(loai, doan = 1) {
-    const k = loai + doan;
+  function anh(loai, doan = 1, mac = null) {
+    const k = loai + doan + maMac(mac);
     if (!anhKho.has(k)) {
       const c = khung(200, 200),
         g = c.getContext("2d");
       const co = [1.02, 0.78, 0.62][doan];
       g.translate(90, 186);
       g.scale(co, co);
-      veKhung(g, loai, doan, 0.1, false);
+      veKhung(g, loai, doan, 0.1, false, mac);
       anhKho.set(k, c.toDataURL());
     }
     return anhKho.get(k);

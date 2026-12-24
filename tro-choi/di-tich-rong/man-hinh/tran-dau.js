@@ -29,6 +29,8 @@ function dauTran({ ten, nen, ta, dich, hat = (Math.random() * 1e9) | 0, he = 1, 
     hat: [],
     chu: [],
     tia: null,
+    phep: null, // cảnh tuyệt chiêu đang diễn, xem ve/chieu.js
+    tho: [], // hơi thở đang bay
     toi: 0,
     luot: 0,
     cho: [],
@@ -201,14 +203,28 @@ async function chieuTran(T) {
       await nghiTran(T, 0.4);
       await truot(T, 0.12, (k) => (a.oy = -46 * tran.k * (1 - k)));
       a.vuaChieu = true;
+      const trung = [];
+      for (let j = i + 1; V[j] && !["luot", "no", "chieu"].includes(V[j].l); j++)
+        if (V[j].l === "trung" && V[j].a === e.a) trung.push(T.ds[V[j].b]);
+      T.phep = { toc: e.toc, t: 0, a, trung };
+      await nghiTran(T, DRChieu.TRUNG);
       T.lac = 1;
     } else if (e.l === "trung" || e.l === "ne") {
       const lien = V[i - 1]?.l === "trung" && V[i - 1].a === e.a && a.vuaChieu;
       if (!nhanh && !lien && !a.vuaChieu) {
-        // đánh thường: lao tới cắn một phát
-        const x = b.x0 - a.x0 - (a.ben ? -1 : 1) * 95 * tran.k,
-          y = b.y0 - a.y0;
-        await truot(T, 0.17, (k) => ((a.ox = x * k * k), (a.oy = y * k * k)));
+        if (a.cho > 1) {
+          // hàng sau phun hơi thở từ xa
+          const h = { a, b, toc: D.LOAI[a.x.loai].toc, p: 0 };
+          T.tho.push(h);
+          Nhac.phat("truot");
+          await truot(T, 0.26, (k) => (h.p = k));
+          T.tho.splice(T.tho.indexOf(h), 1);
+        } else {
+          // hàng trước lao tới cắn một phát
+          const x = b.x0 - a.x0 - (a.ben ? -1 : 1) * 95 * tran.k,
+            y = b.y0 - a.y0;
+          await truot(T, 0.17, (k) => ((a.ox = x * k * k), (a.oy = y * k * k)));
+        }
       }
       if (e.l === "ne") {
         if (!nhanh) {
@@ -316,6 +332,7 @@ function veTran(dt) {
     R.dan(g3, u.x.loai, u.x.doan, x, y, k, T.t + u.i * 0.7, !u.ben, {
       lop: u.mat * (1 - u.chop * 0.55),
       nghieng: u.mau <= 0 ? (1 - u.mat) * (u.ben ? 0.8 : -0.8) : 0,
+      mac: u.x.mac,
     });
     if (u.bang) {
       g3.fillStyle = "rgb(150 225 255 / .45)";
@@ -373,6 +390,19 @@ function veTran(dt) {
     g3.strokeText(chu, x, yy - 6);
     g3.fillText(chu, x, yy - 6);
   }
+  const oDau = (u) => [u.x0 + u.ox, u.y0 + u.oy, caoRong(u)];
+  if (T.phep) {
+    const p = T.phep,
+      song = T.ds.filter((u) => u.ben === p.a.ben && u.mau > 0);
+    p.t += dt;
+    if (!DRChieu.ve(g3, { toc: p.toc, t: p.t, k: T.k, w, h, a: oDau(p.a), dich: p.trung.map(oDau), ta: song.map(oDau) })) T.phep = null;
+  }
+  for (const { a, b, toc, p } of T.tho) {
+    const [x0, y0, c0] = oDau(a),
+      [x1, y1, c1] = oDau(b);
+    DRChieu.tho(g3, toc, D.TOC[toc].mau, x0 + (a.ben ? -40 : 40) * T.k, y0 - c0 * 0.8, x1, y1 - c1 * 0.45, p, T.k, T.t);
+  }
+  if (T.tia && T.tia.t < 0.9) veDai(T, w, h);
   if (T.tia?.t > 1.05) T.tia = null;
   T.hat = T.hat.filter((p) => (p.t += dt) < p.dai);
   for (const p of T.hat) {
@@ -400,6 +430,40 @@ function veTran(dt) {
     g3.fillText(c.chu, x, y);
   }
   g3.globalAlpha = 1;
+}
+// Dải chân dung lướt ngang màn lúc một con tung tuyệt chiêu
+function veDai(T, w, h) {
+  const { u, mau, t } = T.tia,
+    ra = Math.min(1, t * 7),
+    tan = Math.min(1, (0.9 - t) * 7),
+    cao = Math.min(h * 0.25, 210),
+    y = h * 0.13,
+    s = u.ben ? -1 : 1,
+    k = (cao / 150) * [1.5, 1, 0.8][u.x.doan],
+    x = w / 2 - s * (w * 0.5 + 120) + s * ra * (Math.min(w * 0.3, 330) + 120) + s * t * 26;
+  g3.save();
+  g3.globalAlpha = tan;
+  g3.beginPath();
+  g3.moveTo(0, y + 16);
+  g3.lineTo(w, y - 16);
+  g3.lineTo(w, y + cao - 16);
+  g3.lineTo(0, y + cao + 16);
+  g3.closePath();
+  const d = g3.createLinearGradient(s > 0 ? 0 : w, 0, s > 0 ? w : 0, 0);
+  d.addColorStop(0, DRNet.toi(mau, 0.35));
+  d.addColorStop(0.45, mau);
+  d.addColorStop(1, DRNet.mo(DRNet.toi(mau, 0.6), 0.25));
+  g3.fillStyle = d;
+  g3.fill();
+  g3.lineWidth = 4;
+  g3.strokeStyle = "#fff6d0";
+  g3.stroke();
+  g3.clip();
+  g3.fillStyle = "rgb(255 255 255 / .28)";
+  for (let i = 0; i < 12; i++)
+    g3.fillRect(((((i * 0.173 + t * 1.6 * s) % 1) + 1) % 1) * w, y - 16 + ((i * 53) % (cao + 20)), w * 0.13, 2 + (i % 3));
+  R.dan(g3, u.x.loai, u.x.doan, x, y + cao * 1.5, k * 1.35, T.t, s > 0, { mac: u.x.mac });
+  g3.restore();
 }
 $("toc-do").textContent = "×1";
 $("toc-do").onclick = () => {

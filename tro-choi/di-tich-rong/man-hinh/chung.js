@@ -51,7 +51,7 @@ const loi = (chu) => {
 };
 // Thẻ chọn rồng dùng ở nhiều bảng.
 const theRong = (r, them = "") =>
-  `<button type="button" class="o the-rong" data-id="${r.id}"><img src="${R.anh(r.loai, r.doan)}" alt=""><b>${an(DR.tenCua(r))}</b><small>Cấp ${r.cap} ${saoChu(r.sao)}</small>${them}</button>`;
+  `<button type="button" class="o the-rong" data-id="${r.id}"><img src="${R.anh(r.loai, r.doan, r.mac)}" alt=""><b>${an(DR.tenCua(r))}</b><small>Cấp ${r.cap} ${saoChu(r.sao)}</small>${them}</button>`;
 const xepManh = (ds) => [...ds].sort((a, b) => DR.lucChien(b) - DR.lucChien(a));
 const khoeQua = (ds) => ds?.length && bao("Nhận: " + ds.join(", "), "vui");
 MucHinh.khiDoi = () => dispatchEvent(new Event("resize")); // đổi mức đồ hoạ là vẽ lại ngay

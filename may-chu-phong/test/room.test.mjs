@@ -1,3 +1,4 @@
+import net from 'node:net';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -62,4 +63,17 @@ test('rớt mạng giữ chỗ, đúng khoá mới vào lại được, quá h�
   b2.send('state',{x:1,y:1,z:1,h:0,v:1,model:'wave',qd:88});assert.equal((await a.next('state')).qd,88);
   await later(500);b2.send('checkpoint',{index:1});await a.next('room',m=>m.players.length===2&&m.players[1].checkpoint===1);
   a.s.terminate();const con=await b2.next('room',m=>m.players.length===1);assert.equal(con.hostId,b.id);
+});
+
+test('một máy mở quá 96 kết nối thì bị chặn ở mọi trò, đóng bớt thì vào lại được',{timeout:12000},async t=>{
+  const mo=[],app=makeServer({origins:origin,gameUpgrade:(req,socket)=>{mo.push(socket);socket.write('HTTP/1.1 101 OK\r\n\r\n');}});
+  t.after(()=>{for(const s of mo)s.destroy();return app.stop();});
+  await new Promise(r=>app.httpServer.listen(0,'127.0.0.1',r));
+  const noi=ip=>new Promise((ok,hong)=>{const c=net.connect(app.httpServer.address().port,'127.0.0.1',()=>c.write(`GET /ban/ws HTTP/1.1\r\nHost: x\r\nOrigin: ${origin}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\ncf-connecting-ip: ${ip}\r\n\r\n`));c.on('error',hong);c.once('data',d=>ok({c,ma:d.toString().slice(9,12)}));t.after(()=>c.destroy());});
+  const ds=[];for(let i=0;i<96;i++)ds.push(await noi('1.1.1.1'));
+  assert.ok(ds.every(x=>x.ma==='101'));
+  assert.equal((await noi('1.1.1.1')).ma,'503');
+  assert.equal((await noi('2.2.2.2')).ma,'101');
+  mo[0].destroy();await new Promise(r=>setTimeout(r,50));
+  assert.equal((await noi('1.1.1.1')).ma,'101');
 });

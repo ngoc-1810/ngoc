@@ -9,17 +9,21 @@ Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm tro
 | `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
 | `bia/` | Ảnh bìa |
 | `du-lieu/rong.js` | Bảy tộc, 31 loài rồng, cặp lai ra loài hiếm, sách kỹ năng |
+| `du-lieu/trang-bi.js` | Ba chỗ mặc, sáu bộ: chỉ số, màu, sức mạnh khi đủ bộ |
 | `du-lieu/dao.js` | Năm hòn đảo, đồ trang trí, thức ăn, ngọc |
 | `du-lieu/vien-chinh.js` | Vùng, ải, việc mỗi ngày, vòng quay, đối thủ đấu trường |
 | `du-lieu/vuon-hoa.js` | Hai mươi ô đất, chậu hoa, Rồng Hoa và các mốc quà |
 | `du-lieu/lenh-bay.js` | Lệnh trong trận (giá long khí), số liệu đua bay: số vòng, tốc độ, mốc quà |
 | `luat.js` | Luật chơi: nuôi, lai, ấp, chỉ số, trận đấu. Không vẽ gì |
 | `ve/rong.js` | Vẽ rồng bằng mã, ba dạng tiến hoá |
+| `ve/trang-bi.js` | Vẽ mũ, giáp cổ, yên lên rồng và làm hình trong bảng |
+| `ve/chieu.js` | Cảnh tuyệt chiêu của bảy tộc, hơi thở của hàng sau |
 | `ve/dao.js`, `ve/tran.js` | Vẽ đảo, đồ trang trí, bản đồ viễn chinh; nền và hiệu ứng trận |
 | `ve/bieu-tuong.js`, `ve/net.js` | Biểu tượng nút; nét vẽ dùng chung |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/dao.js` | Màn đảo: rồng đi lại, thu vàng, bày đồ |
 | `man-hinh/rong.js` | Bảng rồng: chăm sóc, khảm ngọc, sách, tiến hoá |
+| `man-hinh/trang-bi.js` | Thẻ Trang bị trong bảng rồng |
 | `man-hinh/ap-lai.js` | Lò ấp, lai tạo, trứng nở |
 | `man-hinh/tui.js` | Shop, balo, sổ rồng, nhiệm vụ, quà ngày, vòng quay, thuyền, cài đặt |
 | `man-hinh/tran-dau.js` | Diễn trận đấu |
@@ -37,12 +41,17 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Trang bị rồng: mũ, giáp cổ, yên giáp hiện trên cả bốn dáng rồng, sáu bộ, cường hoá +10; bảy cảnh tuyệt chiêu riêng cho bảy tộc, dải chân dung, hàng sau phun hơi thở; đảo sáng tối theo giờ thật | commit có `du-lieu/trang-bi.js` | `di-tich-rong.test.cjs`: sáu bộ thắng nhau 30–54%; trình duyệt ở 360×640, 390×844, 640×360, 740×360, 1366×768; hai máy đấu nhau ra kết quả khớp |
 | Ra lệnh trong trận (nhắm địch, Gầm, Che chắn, Hồi sức, tốn long khí), thanh nộ và vòng khiên hiện trên rồng. Đua bay: giữ và thả để bay qua vòng gió, mỗi ngày một đường, cả phòng so điểm. Cả hai tự nghĩ, không lấy từ bản gốc | commit có `du-lieu/lenh-bay.js` | `di-tich-rong.test.cjs`: hai đội ngang sức để tự đánh thắng 52%, ra lệnh đều thắng 81%; 60 ngày đường bay đều qua được; trình duyệt cảm ứng ở 360×640, 390×844, 740×360, 1366×768; hai máy chung phòng |
 | Vườn hoa theo sự kiện của bản gốc: xới đất bằng xẻng, ô vàng miễn phí, hoa nở 0 giờ và 12 giờ, phân bón, chậu giấu món đặc biệt; Rồng Hoa đổi mỗi ngày, quà theo máu trừ được, cả phòng cộng sức; ba loài mới Mẫu Đơn, Lam Ngọc, Cốt Cổ | commit có `gatHoa` trong `tro-choi/di-tich-rong/luat.js` | `di-tich-rong.test.cjs` in sức đánh Rồng Hoa; trình duyệt ở 360×640, 390×844, 740×360, 1366×768; hai trình duyệt chung phòng thấy cùng một số máu |
 | Trò mới Di Tích Rồng: 28 loài, 5 đảo, lai, ấp, tiến hoá, khảm ngọc, sách, viễn chinh 7 vùng, tháp, đấu trường, thăm đảo và đấu với bạn | commit có `tro-choi/di-tich-rong/luat.js` | `di-tich-rong.test.cjs`; đi trọn mọi màn ở 390×844, 740×360, 1366×768; hai trình duyệt thăm đảo, cho ăn hộ, đấu rồng ra kết quả khớp nhau |
 
 ## Bẫy đã gặp
 
+- Vẽ rồng của người chơi hay của địch thì truyền `r.mac` vào `R.anh` và `R.dan`, thiếu là con đó hiện ra không mặc gì.
+- Đổi số trong `du-lieu/trang-bi.js` thì xem lại bảng tỷ lệ thắng của sáu bộ mà test in ra: mỗi bộ thắng các bộ khác 25–75%.
+- Cảnh tuyệt chiêu cần biết trước ai trúng, nên `chieuTran` đọc trước các việc `trung` đứng sau việc `chieu`. Thêm loại việc mới vào `danh` thì giữ thứ tự này.
+- Trời trên đảo theo giờ máy (`buoiTroi`). Thử ban đêm thì gán lại hàm này trong trình duyệt.
 - Ra lệnh giữa trận là gọi lại `DR.danh` với danh sách lệnh dài hơn, phần đã diễn phải giữ nguyên. Vì vậy lệnh chỉ có hiệu lực từ lượt kế tiếp, và không được gọi `r()` thêm trong `raLenh` của `luat.js`. Đấu với bạn (`banBe`) không ra lệnh, vì hai máy phải ra cùng một trận.
 - Đường đua bay sinh từ số ngày. Đổi `D.BAY` hay thứ tự gọi `r()` trong `DR.taoBay` là đường của ngày hôm đó đổi theo, điểm trong phòng không còn so được giữa hai máy chạy hai bản.
 - Nút trong trận: ba nút lệnh ở góc trên bên trái và nút tốc độ góc trên bên phải khi màn ngang, vì góc dưới có rồng địch cần chạm để nhắm.

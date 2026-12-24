@@ -110,7 +110,7 @@ function hieu(room, seat, m) {
   room.seats.forEach((s, i) => { if (room.game.players[i].team === team) send(s.ws, { k: 'hieu', from, i: m.i, x: m.x, y: m.y }); });
 }
 
-function play(room, seat, m) {
+function play(room, seat, m, bytes) {
   const { game } = room, p = room.seats.indexOf(seat);
   if (room.replay) { if (m.c === 'speed' && [0, 1, 2, 4, 8].includes(m.n)) room.speed = m.n; return; }
   if (m.c === 'pace' && [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5].includes(m.n)) { room.pace = m.n; return; }
@@ -124,18 +124,22 @@ function play(room, seat, m) {
       return tell(room, { k: 'say', from: -1, text: 'Đã lưu. Mở lại đúng link này để chơi tiếp.' });
     } catch (err) { console.error('save', err); return send(seat.ws, { k: 'say', from: -1, text: 'Không lưu được trận.' }); }
   }
-  if (!room.paused) input(room, p, m);
+  if (!room.paused) input(room, p, m, bytes);
 }
 
 // Every order is written down, so the match can be played again later.
-function input(room, p, m) {
-  if (room.log.length < 300_000) room.log.push([room.game.tick, p, m]);
+const LENH = new Set(['act', 'build', 'cancel', 'chuong', 'del', 'explore', 'gieo', 'gift', 'lap', 'move', 'rally', 'resign', 'stance', 'stop', 'trade', 'train']); // các lệnh Game.command hiểu
+const LOG_MAX = 8e6; // byte lệnh mỗi trận: nhật ký nằm trong bộ nhớ máy chủ
+function input(room, p, m, bytes = 0) {
+  if (!LENH.has(m.c)) return;
+  room.bytes = (room.bytes ?? 0) + bytes;
+  if (room.log.length < 300_000 && room.bytes < LOG_MAX) room.log.push([room.game.tick, p, m]);
   room.game.command(p, m);
 }
 
 // A new connection: anything with on('message' | 'close'), send, close and readyState.
 export function welcome(ws) {
-  let room, seat;
+  let room, seat, quota = 400, at = Date.now(); // 50 tin mỗi giây, dồn được 400: kéo một dãy tường dài là hàng trăm lệnh cùng lúc
   ws.on('close', () => {
     if (seat?.ws !== ws) return;
     seat.ws = null;
@@ -143,12 +147,17 @@ export function welcome(ws) {
     if (!room.game) lobby(room); // giữ ghế một lúc: mở Zalo gửi link mời là điện thoại hay ngắt mạng
   });
   ws.on('message', raw => {
+    const now = Date.now();
+    quota = Math.min(400, quota + (now - at) / 20);
+    at = now;
+    if (quota < 1) return;
+    quota--;
     let m;
     try { m = JSON.parse(raw); } catch { return ws.close(); }
     if (!m || typeof m !== 'object') return ws.close();
-    try { handle(m); } catch (err) { console.error('message', err); } // m comes from strangers: a broken one must not stop the server
+    try { handle(m, raw.length); } catch (err) { console.error('message', err); } // m comes from strangers: a broken one must not stop the server
   });
-  function handle(m) {
+  function handle(m, bytes) {
     if (seat) {
       if (seat.ws !== ws || !room.seats.includes(seat)) return;
       if (m.c === 'say') say(room, seat, m);
@@ -156,7 +165,7 @@ export function welcome(ws) {
       else if (m.c === 'hoi') send(ws, { k: 'con' });
       else if (m.c === 'hieu') hieu(room, seat, m);
       else if (m.c === 'leave' && !room.game) { room.seats.splice(room.seats.indexOf(seat), 1); ws.close(); lobby(room); }
-      else if (room.game) play(room, seat, m);
+      else if (room.game) play(room, seat, m, bytes);
       else arrange(room, seat, m);
       return;
     }

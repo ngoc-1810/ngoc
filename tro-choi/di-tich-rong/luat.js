@@ -37,6 +37,7 @@
       thuT: t,
       ngoc: [null, null, null],
       sach: null,
+      mac: macTrong(),
       met: 0,
       dao: daoTrong(v),
       ...them,
@@ -59,12 +60,30 @@
     if (r.cap >= CAP_MAX) r.kn = 0;
     return len;
   }
+  // Trang bị: ba chỗ theo thứ tự D.CHO_MAC, mỗi chỗ [bộ hoặc null, cấp cường hoá]. Cấp gắn với chỗ mặc, đổi món không mất.
+  const macTrong = () => D.CHO_MAC.map(() => [null, 0]),
+    boCua = (r) => (r.mac?.[0]?.[0] && r.mac.every((x) => x[0] === r.mac[0][0]) ? r.mac[0][0] : null), // mặc đủ bộ nào
+    giaCuong = (r, i) => 250 * (r.mac[i][1] + 1);
+  function mac(r, i, k) {
+    r.mac[i][0] = k;
+  }
+  function cuongHoa(v, r, i) {
+    const x = r.mac[i];
+    if (!x[0]) return "Mặc một món vào chỗ này trước đã.";
+    if (x[1] >= D.CUONG_MAX) return "Đã cường hoá tối đa.";
+    if (v.vang < giaCuong(r, i)) return `Cần ${giaCuong(r, i)} vàng.`;
+    v.vang -= giaCuong(r, i);
+    x[1]++;
+    return null;
+  }
   // Chỉ số lúc vào trận: máu, sức đánh, nhanh, hút máu, né, chí mạng (ba cái sau là phần trăm).
   function chiSo(r) {
     const L = D.LOAI[r.loai],
       k = (1 + (r.cap - 1) * 0.09) * D.DOAN[r.doan].he * (1 + (r.sao - 1) * 0.16) * (1 + r.ts * 0.2) * (r.tuong ? 1.15 : 1),
       c = { mau: 0, danh: 0, hut: 0, ne: 3, chi: 8 };
     for (const n of r.ngoc) if (n) c[n[0]] += D.NGOC[n[0]].v * n[1];
+    for (const [k, cap] of r.mac || []) if (k) for (const s in D.BO[k].cs) c[s] += D.BO[k].cs[s] * (1 + cap / 10);
+    if (boCua(r) === "da") c.mau += 8;
     return {
       mau: Math.round(L.cs[0] * 2.4 * k * (1 + c.mau / 100)),
       danh: Math.round(L.cs[1] * k * (1 + c.danh / 100)),
@@ -257,6 +276,7 @@
     tuong: r.tuong ? 1 : 0,
     ngoc: r.ngoc,
     sach: r.sach,
+    mac: r.mac,
   });
   // lenh: các lệnh của đội A, { n: có hiệu lực từ lượt nào, k: mã ở D.LENH, b: số thứ tự địch để nhắm }.
   // Lệnh ở lượt n không đổi gì trước lượt n, nên đang xem mà ra lệnh thì tính lại cả trận, phần đã xem vẫn khớp.
@@ -273,7 +293,8 @@
             x,
             phe,
             cho: i,
-            no: x.sach === "noitai" ? 50 : 0,
+            bo: boCua(x),
+            no: (x.sach === "noitai" ? 50 : 0) + (boCua(x) === "sam" ? 35 : 0),
             chay: 0,
             dongBang: 0,
             khien: 0,
@@ -284,6 +305,7 @@
     ds.forEach((u, i) => {
       u.i = i;
       u.max = u.mau;
+      if (u.bo === "bang") u.khien = Math.round(u.max * 0.18);
     });
     const viec = [],
       toc = (u) => D.LOAI[u.x.loai].toc,
@@ -291,6 +313,8 @@
       ghi = (o) => viec.push(o);
     let khi = D.KHI_DAU,
       dichNham = null;
+    for (const u of ds) if (u.no) ghi({ l: "no", a: u.i, no: u.no });
+    if (ds.some((u) => u.khien)) ghi({ l: "khien", bs: ds.filter((u) => u.khien).map((u) => u.i) });
     const giai = (bs) => {
       for (const u of bs) u.chay = u.dongBang = 0;
       ghi({ l: "giai", bs: bs.map((u) => u.i) });
@@ -348,6 +372,7 @@
       let n = a.danh * he * (0.9 + r() * 0.2) * (chieu ? 1 : voi(a, b));
       if (khac) n *= a.x.sach === "chuyen" ? 1.8 : 1.5;
       if (chi) n *= 1.75;
+      if (chieu && a.bo === "vang") n *= 1.15;
       if (a.x.sach === "cuong" && a.mau < a.max / 2) n *= 1.4;
       if (b.x.sach === "dadao") n *= 0.82;
       n = Math.max(1, Math.round(n));
@@ -357,6 +382,8 @@
       b.no = Math.min(100, b.no + 15);
       ghi({ l: "trung", a: a.i, b: b.i, n, con: b.mau, toc: toc(a), khac, chi, do: do_, e, kh: b.khien, no: b.no });
       if (a.hut) hoi(a, a, (n * a.hut) / 100);
+      if (a.bo === "huyet" && b.mau <= 0) hoi(a, a, a.max * 0.15);
+      if (a.bo === "lua" && !chieu && b.mau > 0 && !b.chay) Object.assign(b, { chay: 1, chayN: Math.round(a.danh * 0.2) });
       if (b.x.sach === "phan" && a.mau > 0) {
         const p = Math.max(1, Math.round(n * 0.2)),
           e2 = mat(a, p);
@@ -577,7 +604,8 @@
       cap = V.cap + ai * 2,
       n = Math.min(5, (V.cap < 5 ? 1 : 2) + Math.ceil(ai / 2)),
       ds = Array.from({ length: n }, (_, i) => quai(V.quai[(i + ai) % V.quai.length], cap));
-    if (ai === D.SO_AI - 1) ds[0] = quai(V.trum, cap + 2, { trum: 1, sao: 3, ten: "Trùm " + D.LOAI[V.trum].ten });
+    if (ai === D.SO_AI - 1)
+      ds[0] = quai(V.trum, cap + 2, { trum: 1, sao: 3, mac: V.bo && D.CHO_MAC.map(() => [V.bo, 0]), ten: "Trùm " + D.LOAI[V.trum].ten });
     return ds;
   }
   const soManh = (v) => Object.keys(D.VUNG).filter((k) => !D.VUNG[k].manh && (v.ai[k] || 0) >= D.SO_AI).length;
@@ -684,11 +712,20 @@
       }),
     };
   }
+  function macNgau(r, tiLe, cuong) {
+    if (!tiLe) return macTrong();
+    const k = chon(Object.keys(D.BO), r);
+    return D.CHO_MAC.map(() => [r() < tiLe ? k : null, cuong]);
+  }
   // Đấu trường: mỗi ngày năm đối thủ, mạnh dần quanh sức đội mình lúc mở bảng.
   function doiDau(v, i, ngay) {
     const r = gieo(ngay * 31 + i * 977),
       ta = doiCua(v),
-      cap = Math.max(1, Math.round(ta.reduce((s, x) => s + x.cap, 0) / Math.max(1, ta.length)));
+      cap = Math.max(1, Math.round(ta.reduce((s, x) => s + x.cap, 0) / Math.max(1, ta.length))),
+      // đối thủ mặc ngang mình: cùng tỉ lệ món, cùng mức cường hoá trung bình
+      mon = ta.flatMap((x) => x.mac.filter((m) => m[0])),
+      tiLe = mon.length / Math.max(1, ta.length * D.CHO_MAC.length),
+      cuong = Math.round(mon.reduce((s, m) => s + m[1], 0) / Math.max(1, mon.length));
     return {
       ten: D.DOI_THU[(ngay + i * 5) % D.DOI_THU.length],
       doi: Array.from({ length: Math.max(1, ta.length) }, () => {
@@ -699,7 +736,7 @@
             r,
           ),
           c,
-          { sao: kep(Math.round(ta.reduce((s, x) => s + x.sao, 0) / Math.max(1, ta.length)), 1, 5) },
+          { sao: kep(Math.round(ta.reduce((s, x) => s + x.sao, 0) / Math.max(1, ta.length)), 1, 5), mac: macNgau(r, tiLe, cuong) },
         );
       }),
     };
@@ -904,6 +941,9 @@
       tuong: x.tuong ? 1 : 0,
       ngoc: sachNgoc(x.ngoc),
       sach: co(D.SACH, x.sach) ? x.sach : null,
+      mac: macTrong().map((_, i) =>
+        co(D.BO, x.mac?.[i]?.[0]) ? [x.mac[i][0], so(x.mac[i][1], 0, D.CUONG_MAX, 0)] : [null, so(x.mac?.[i]?.[1], 0, D.CUONG_MAX, 0)],
+      ),
     };
   }
   const demDuoc = (o, dung) =>
@@ -1043,6 +1083,10 @@
     thaoNgoc,
     kham,
     ghepNgoc,
+    mac,
+    boCua,
+    giaCuong,
+    cuongHoa,
     gioAp,
     datTrung,
     go,

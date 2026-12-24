@@ -82,6 +82,7 @@ Sửa code
 - `NhapVai.dongBang()` gọi hàm `dong` của bảng ngay lập tức. Sự kiện `close` của trình duyệt tới trễ một nhịp, đừng dựa vào nó khi đóng bảng này rồi mở bảng khác.
 - `.nut` là kiểu nút cảm ứng ghim góc màn trong `cam-ung.css`. Đừng đặt tên lớp này cho thứ khác, sẽ bị bay khỏi chỗ.
 
+- `data-hinh` có hai nghĩa: trên `<html>` là mức đồ hoạ (`muc-hinh.js`), trên nút là tên hình (`cam-ung.js`). Quét `[data-hinh]` thì bỏ `<html>` ra.
 - Người (`mini_*`) do `nhan-vat.js` dựng bằng mã, không có tệp `.glb`. Hình người của Pháo Mây là ảnh chụp từ đó: 11 khung 192 điểm mỗi người. Sửa nhân vật thì phải chụp lại.
 - Máy quay của Bắc Nam và Linh Thú cố định, nhìn từ trên xuống (`khoa` trong `the-gioi.js`). Hướng cần điều khiển vẫn tính theo `tg.goc`. Vật che nhân vật tự khoét lỗ nhờ `CanhXa.xuyen`; vật liệu mới trong cảnh phải đi qua hàm này.
 - Góc máy trong trận: gọi `sd.nhinDu` với các điểm phải thấy và phần màn hình bị nút che, đừng chỉnh số tay cho từng cỡ màn.

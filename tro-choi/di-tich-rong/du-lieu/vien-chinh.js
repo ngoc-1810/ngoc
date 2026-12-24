@@ -1,6 +1,6 @@
 // Di Tích Rồng: bản đồ viễn chinh, việc mỗi ngày, vòng quay, đối thủ đấu trường.
 ((D) => {
-  // x, y: chỗ trên bản đồ 1600 × 900. nen: cảnh trận. quai: loài gặp ở các ải. trum: con giữ mảnh phong ấn ở ải cuối. cap: cấp quái ở ải đầu. he: sức quái so với bình thường.
+  // x, y: chỗ trên bản đồ 1600 × 900. nen: cảnh trận. quai: loài gặp ở các ải. trum: con giữ mảnh phong ấn ở ải cuối. cap: cấp quái ở ải đầu. bo: trùm mặc bộ nào. he: sức quái so với bình thường.
   const VUNG = {
     langco: { ten: "Đồng Cỏ Di Tích", x: 215, y: 700, nen: "co", quai: ["choi", "da"], trum: "reu", cap: 2, he: 0.7, hinh: "cong" },
     rungnam: {
@@ -14,12 +14,43 @@
       he: 0.85,
       hinh: "nam",
     },
-    hemdat: { ten: "Hẻm Đầu Lâu", x: 730, y: 455, nen: "dat", quai: ["da", "sung", "camap"], trum: "ho", cap: 15, hinh: "dau" },
-    thapset: { ten: "Tháp Sấm", x: 480, y: 235, nen: "giong", quai: ["tia", "may", "camap"], trum: "loi", cap: 23, hinh: "thap" },
-    honui: { ten: "Miệng Núi Lửa", x: 830, y: 170, nen: "lua", quai: ["than", "nham", "caychay"], trum: "phuong", cap: 32, hinh: "nui" },
-    vinhbang: { ten: "Vịnh Băng", x: 1440, y: 190, nen: "tuyet", quai: ["tuyet", "bien", "hoinuoc"], trum: "pha", cap: 42, hinh: "bang" },
+    hemdat: { ten: "Hẻm Đầu Lâu", bo: "da", x: 730, y: 455, nen: "dat", quai: ["da", "sung", "camap"], trum: "ho", cap: 15, hinh: "dau" },
+    thapset: {
+      ten: "Tháp Sấm",
+      bo: "sam",
+      x: 480,
+      y: 235,
+      nen: "giong",
+      quai: ["tia", "may", "camap"],
+      trum: "loi",
+      cap: 23,
+      hinh: "thap",
+    },
+    honui: {
+      ten: "Miệng Núi Lửa",
+      bo: "lua",
+      x: 830,
+      y: 170,
+      nen: "lua",
+      quai: ["than", "nham", "caychay"],
+      trum: "phuong",
+      cap: 32,
+      hinh: "nui",
+    },
+    vinhbang: {
+      ten: "Vịnh Băng",
+      bo: "bang",
+      x: 1440,
+      y: 190,
+      nen: "tuyet",
+      quai: ["tuyet", "bien", "hoinuoc"],
+      trum: "pha",
+      cap: 42,
+      hinh: "bang",
+    },
     vucden: {
       ten: "Vực Phong Ấn",
+      bo: "huyet",
       x: 1130,
       y: 330,
       nen: "toi",

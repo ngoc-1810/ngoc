@@ -551,6 +551,81 @@ body {
   left: 83%;
   top: 80%;
 }
+.o-ngoc > img {
+  width: 46px;
+  height: 46px;
+}
+.o-ngoc > small {
+  font-size: 0.62rem;
+  line-height: 1.1;
+}
+.o-ngoc > b {
+  position: absolute;
+  right: -4px;
+  bottom: -5px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #b97a1c;
+  color: #fff;
+  font-size: 0.7rem;
+}
+.du-bo {
+  color: #ffe14d;
+}
+.tu-mac {
+  display: grid;
+  gap: 8px;
+}
+.tu-mac > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 6px;
+  align-items: center;
+  padding: 6px;
+  border: 2px solid #0e3e43;
+  border-radius: 10px;
+  background: #15565c;
+}
+.tu-mac small {
+  font-size: 0.72rem;
+}
+.tu-mac > div > small {
+  grid-column: 1 / -1;
+  opacity: 0.85;
+}
+.mon-mac {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 3px 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #1f757a;
+  text-align: left;
+}
+.mon-mac[aria-pressed="true"] {
+  border-color: var(--nhan);
+}
+.mon-mac img {
+  width: 44px;
+  height: 44px;
+}
+.mon-mac b,
+.mon-mac small {
+  display: block;
+}
+.ca-bo {
+  min-height: 44px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: #b97a1c;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.ca-bo:disabled {
+  opacity: 0.55;
+}
 .cs {
   margin: 10px auto;
   padding: 0;
@@ -1645,4 +1720,15 @@ body {
 }
 .diem-bay {
   font: 700 2.4rem/1.1 var(--tieu);
+}
+#troi-sang {
+  -webkit-tap-highlight-color: transparent;
+}
+#troi-sang[aria-pressed="true"] {
+  background: #b97a1c;
+}
+@media (max-width: 720px) {
+  #nv-bang nav button {
+    padding: 0 8px;
+  }
 }

@@ -5,7 +5,7 @@ themGame({
   nhomGame: "chien-thuat",
   nhan: "Nuôi rồng trên đảo · Đấu với bạn",
   anh: "di-tich-rong.jpg",
-  moTa: "Nuôi rồng trên đảo bay: thu vàng, cho ăn, đào tạo, tiến hoá ba dạng, nâng sao, trùng sinh. 31 loài thuộc 7 tộc, lai hai rồng khác tộc để ra 11 loài hiếm. Khảm ba viên ngọc, học 8 cuốn sách kỹ năng, bày 16 món trang trí trên 5 hòn đảo. Đội năm con đi viễn chinh qua 7 vùng, gom sáu mảnh phong ấn để gặp Hắc Long, leo tháp, đấu trường mỗi ngày. Trong trận thì ra lệnh cho cả đội: nhắm một địch, gầm, che chắn, hồi sức. Đua bay qua 48 vòng gió, mỗi ngày một đường mới, so điểm với bạn cùng phòng. Vườn hoa 20 ô đất nở hai lần mỗi ngày, mở chậu tìm món quý, cùng cả phòng hạ Rồng Hoa. Trứng, ngọc, sách trong shop đều miễn phí. Vào phòng để thăm đảo bạn và đấu rồng.",
+  moTa: "Nuôi rồng trên đảo bay: thu vàng, cho ăn, đào tạo, tiến hoá ba dạng, nâng sao, trùng sinh. 31 loài thuộc 7 tộc, lai hai rồng khác tộc để ra 11 loài hiếm. Khảm ba viên ngọc, học 8 cuốn sách kỹ năng, mặc sáu bộ mũ, giáp, yên hiện ngay trên mình rồng, bày 16 món trang trí trên 5 hòn đảo. Đội năm con đi viễn chinh qua 7 vùng, gom sáu mảnh phong ấn để gặp Hắc Long, leo tháp, đấu trường mỗi ngày. Trong trận thì ra lệnh cho cả đội: nhắm một địch, gầm, che chắn, hồi sức. Đua bay qua 48 vòng gió, mỗi ngày một đường mới, so điểm với bạn cùng phòng. Vườn hoa 20 ô đất nở hai lần mỗi ngày, mở chậu tìm món quý, cùng cả phòng hạ Rồng Hoa. Trứng, ngọc, sách trong shop đều miễn phí. Vào phòng để thăm đảo bạn và đấu rồng.",
   cachLam: [
     "Chọn một tộc để nhận rồng đầu tiên. Chạm vào rồng để thu vàng, chạm lần nữa để cho ăn và đào tạo.",
     "Lấy trứng ở Shop, đặt vào lò ấp. Hết giờ thì gõ vỏ năm cái là nở.",
@@ -14,6 +14,7 @@ themGame({
     "Đang đánh thì chạm một địch để cả đội nhắm nó, bấm ba nút lệnh khi đủ long khí. Lệnh có hiệu lực từ lượt kế tiếp.",
     "Đua bay: giữ màn hình để bay lên, thả ra để lượn xuống. Chui qua vòng gió, tránh mây giông.",
     "Khảm ngọc và học sách để rồng mạnh hơn. Ba viên cùng loại thì ghép thành một viên cao hơn.",
+    "Trang bị: bấm vào rồng, mở thẻ Trang bị. Đủ ba món cùng bộ thì có sức mạnh riêng, cường hoá tới +10.",
     "Vườn hoa: xới đất lấy quà, bón phân, thu hoạch lúc 0 giờ và 12 giờ. Mỗi ngày đánh Rồng Hoa năm lượt, sức cả phòng cộng chung.",
     "Chơi cùng bạn: vào Bạn bè, gửi mã phòng, bấm Sang đảo để cho rồng bạn ăn hoặc mời đấu.",
   ],

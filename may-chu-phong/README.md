@@ -20,7 +20,7 @@ GitHub Pages chỉ chạy trang tĩnh. Phần hộp thư thời gian thực là 
 - Bản này không tự đăng ký hosting, mua gói hay đổi cài đặt GitHub. Chính sách thời gian ngủ, phí và giới hạn của hosting tùy nhà cung cấp.
 
 ## Luật và giới hạn
-- 2–8 tay đua; biệt danh + mã phòng, không cần mật khẩu hay đăng ký tài khoản. Chủ phòng chọn Bến Thành, Cầu Rồng hoặc Hồ Gươm. Đường tự do và hầm không phải đường đua online.
+- 2–10 tay đua; biệt danh + mã phòng, không cần mật khẩu hay đăng ký tài khoản. Chủ phòng chọn Bến Thành, Cầu Rồng hoặc Hồ Gươm. Đường tự do và hầm không phải đường đua online.
 - 3 lượt, mỗi lượt một vòng; qua 4 mốc theo thứ tự. Thứ nhất 10 điểm, thứ nhì 7, thứ ba 5, sau đó 3/2/1. Cộng điểm toàn giải, hòa ưu tiên số lượt thắng rồi tổng thời gian thấp hơn. Ai không về đích không nhận điểm. Chủ phòng bấm **Lượt tiếp theo** hoặc **Giải mới**. Máy chủ ghi thời gian về đích; kiểm tra tuyến và vật lý chạy ở trình duyệt nên đây là giải giao hữu, không chống gian lận thi đấu chính thức.
 - Các xe người chơi hiển thị và đồng bộ nhưng không đẩy/ngáng nhau; không có xe giao thông ngẫu nhiên trong chế độ online để hai máy thấy một đường đua giống nhau. Chơi đơn vẫn giữ AI và va chạm.
 - Phòng chờ/kết quả tự hết hạn sau khoảng 45 phút không hoạt động; mỗi lượt tối đa 15 phút. Mất kết nối giữa lượt tính là rời phòng. Máy chủ khởi động lại sẽ mất phòng đang mở; không có lưu hồ sơ hay tài khoản.

@@ -1,5 +1,4 @@
-// Chất liệu nhúng để vẫn tải được từ file://.
-const anhPho = [MAT_PHO,NHUA,KHAN_GIA,NHA_DAN,AO_DA,CO].map(src=>Object.assign(new Image(),{src}));
+const anhPho = ["mat-pho","nhua","khan-gia","nha-dan","ao-da","co"].map(t=>Object.assign(new Image(),{src:`anh/${t}.webp`}));
 const taiPho = Promise.all(anhPho.map(a=>a.decode()));
 // Đồ họa thấp: thay ảnh bằng một màu trung bình của ảnh, chỉ còn khối trơn.
 const hinhThap = globalThis.MucHinh?.muc === "thap";

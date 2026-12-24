@@ -36,7 +36,20 @@ function moBay() {
 }
 function batBay(r) {
   dongBang();
-  chuyen = { s: DR.taoBay(ngay()), loai: r.loai, doan: r.doan, giu: false, du: 0, t: 0, cho: 3, hat: [], chu: [], lac: 0, xong: 0 };
+  chuyen = {
+    s: DR.taoBay(ngay()),
+    loai: r.loai,
+    doan: r.doan,
+    mac: r.mac,
+    giu: false,
+    du: 0,
+    t: 0,
+    cho: 3,
+    hat: [],
+    chu: [],
+    lac: 0,
+    xong: 0,
+  };
   $("man-bay").hidden = false;
   document.body.classList.add("trong-tran");
   coBay();
@@ -259,6 +272,7 @@ function veBay(dt) {
   R.dan(g, C.loai, C.doan, xr, py(s.y) + H * 0.085, k, C.t * (C.giu ? 2.1 : 1.1), true, {
     lop: s.mien > 0 && C.t * 12 - Math.floor(C.t * 12) < 0.5 ? 0.35 : 1,
     nghieng: Math.max(-0.45, Math.min(0.5, s.vy * 0.5)),
+    mac: C.mac,
   });
   for (const o of thay) if (o.l === "vong") veVong(g, px(o.x), py(o.y), D.BAY.r * H, o.vang, o.qua, true);
   for (const o of thay)

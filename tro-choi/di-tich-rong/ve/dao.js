@@ -1209,6 +1209,57 @@ window.DRDao = (() => {
     g.fillRect(0, 0, 400, 400);
     return tg;
   };
+  // Trời tối trên đảo. n: 0 ngày, 1 đêm. bay: [x, y, món] ở các chỗ bày; món phát sáng thì toả quầng.
+  const DEN = {
+    denlong: "#ffb347",
+    thong: "#ffe08a",
+    phale: "#a9c8ff",
+    trungvang: "#ffd84d",
+    nam: "#8fe0ff",
+    hoalam: "#7fd6ff",
+    giot: "#8ff0ff",
+    maycuoi: "#ffd0f0",
+  };
+  function dem(g, bay, t, n) {
+    if (n <= 0) return;
+    g.save();
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = n < 1 ? tron(tron("#ffffff", "#ffb48a", Math.min(1, n * 2)), "#6a78c8", Math.max(0, n * 2 - 1)) : "#6a78c8";
+    g.fillRect(-3000, -3000, 8000, 8000);
+    if (n >= 0.5) {
+      g.globalCompositeOperation = "lighter";
+      const p = n * 2 - 1,
+        quangTo = (x, y, r, m, a) => {
+          g.globalAlpha = a * p;
+          g.fillStyle = quang(g, x, y, r, "rgb(255 255 240 / .8)", mo(m, 0.45), mo(m, 0));
+          g.fillRect(x - r, y - r, r * 2, r * 2);
+        };
+      for (const [x, y, k] of bay) if (DEN[k]) quangTo(x, y - 55, 135 + Math.sin(t * 2 + x) * 8, DEN[k], 0.6);
+      // trăng, sao, đom đóm
+      quangTo(1270, 62, 120, "#cfdcff", 0.7);
+      g.globalAlpha = p;
+      g.fillStyle = "#f4f6ff";
+      g.beginPath();
+      g.arc(1270, 62, 30, 0, 7);
+      for (let i = 0; i < 40; i++) {
+        const x = (i * 989) % 1600,
+          y = (i * i * 17 + i * 31) % 118,
+          q = 1.4 + Math.sin(t * 2 + i * 3) * 0.9;
+        g.moveTo(x + q, y);
+        g.arc(x, y, q, 0, 7);
+      }
+      g.fill();
+      for (let i = 0; i < 16; i++)
+        quangTo(
+          420 + ((i * 233) % 760) + Math.sin(t * 0.5 + i * 2) * 50,
+          360 + ((i * 97) % 280) + Math.cos(t * 0.7 + i) * 30,
+          15,
+          "#d8ff6a",
+          0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.9),
+        );
+    }
+    g.restore();
+  }
   function doTrang(g, k, x, y, t, q = 1) {
     g.save();
     g.translate(x, y);
@@ -1271,5 +1322,5 @@ window.DRDao = (() => {
     }
     return anhKho.get(k);
   }
-  return { W, H, nen, song, doTrang, bien: bien_, anhDo, may, tan, than, thong, da, nuiLua, sanho, buiCo, hoaNho, KIEU };
+  return { W, H, nen, song, doTrang, dem, bien: bien_, anhDo, may, tan, than, thong, da, nuiLua, sanho, buiCo, hoaNho, KIEU };
 })();

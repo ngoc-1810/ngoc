@@ -41,6 +41,14 @@ function choCua(r, i) {
   }
   return c;
 }
+// 0 là ban ngày, 1 là đêm; sáng sớm và chiều tối ở giữa. Cài đặt có nút giữ trời luôn sáng.
+const KHOA_TROI = "ngoc.di-tich-rong.troi-sang";
+function buoiTroi() {
+  if (NhapVai.doc(KHOA_TROI)) return 0;
+  const d = new Date(),
+    h = d.getHours() + d.getMinutes() / 60;
+  return h < 5 || h >= 19 ? 1 : h < 7 ? (7 - h) / 2 : h >= 17 ? (h - 17) / 2 : 0;
+}
 const CO_VE = 0.78;
 function veDao(t, dt) {
   const s = ti * dpr;
@@ -93,6 +101,12 @@ function veDao(t, dt) {
   });
   ds.sort((a, b) => a[0] - b[0]);
   for (const [, f] of ds) f();
+  DRDao.dem(
+    g2,
+    D.CHO.map((c, i) => [...c, doBay()[i]]),
+    t,
+    buoiTroi(),
+  );
   hatBay = hatBay.filter((h) => (h.t += dt) < 1.1);
   for (const h of hatBay) {
     g2.globalAlpha = Math.min(1, 2.2 - h.t * 2);
@@ -130,7 +144,7 @@ function veRong(r, c, t) {
   g2.ellipse(c.x, c.y, [44, 64, 78][r.doan], 11, 0, 0, 7);
   g2.fill();
   const buoc = c.nghi < 0 ? Math.abs(Math.sin((t + c.pha) * 7)) * 5 : 0;
-  R.dan(g2, r.loai, r.doan, c.x, c.y - buoc, CO_VE, t + c.pha, c.phai);
+  R.dan(g2, r.loai, r.doan, c.x, c.y - buoc, CO_VE, t + c.pha, c.phai, { mac: r.mac });
   const y = c.y - lon(r) - 16;
   if (r.tuong) {
     g2.font = "26px serif";

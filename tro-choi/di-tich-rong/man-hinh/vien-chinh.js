@@ -56,7 +56,7 @@ function veNutBanDo() {
   $("manh").innerHTML = `Mảnh phong ấn ${"◆".repeat(DR.soManh(v))}<i>${"◇".repeat(6 - DR.soManh(v))}</i>`;
 }
 const hangDoi = (ds, lon = "") =>
-  `<div class="hang-doi ${lon}">${ds.map((r) => `<span style="--m:${D.TOC[D.LOAI[r.loai].toc].mau}"><img src="${R.anh(r.loai, r.doan)}" alt="${an(r.ten || D.LOAI[r.loai].ten)}"><small>${r.cap}</small></span>`).join("")}</div>`;
+  `<div class="hang-doi ${lon}">${ds.map((r) => `<span style="--m:${D.TOC[D.LOAI[r.loai].toc].mau}"><img src="${R.anh(r.loai, r.doan, r.mac)}" alt="${an(r.ten || D.LOAI[r.loai].ten)}"><small>${r.cap}</small></span>`).join("")}</div>`;
 const sanSang = () => {
   if (DR.doiCua(v).length) return true;
   moDoi();
@@ -180,7 +180,7 @@ function moDoi(ve = null) {
   let quay = ve;
   bang("Đội hình", (h, _, lai) => {
     const doi2 = DR.doiCua(v);
-    h.innerHTML = `<div class="xep">${[2, 3, 4, 0, 1].map((i) => `<button type="button" class="${i < 2 ? "truoc" : ""}" data-o="${i}" ${doi2[i] ? "" : "disabled"}>${doi2[i] ? `<img src="${R.anh(doi2[i].loai, doi2[i].doan)}" alt="${an(DR.tenCua(doi2[i]))}">` : ""}<small>${i < 2 ? "Hàng trước" : "Hàng sau"}</small></button>`).join("")}</div>
+    h.innerHTML = `<div class="xep">${[2, 3, 4, 0, 1].map((i) => `<button type="button" class="${i < 2 ? "truoc" : ""}" data-o="${i}" ${doi2[i] ? "" : "disabled"}>${doi2[i] ? `<img src="${R.anh(doi2[i].loai, doi2[i].doan, doi2[i].mac)}" alt="${an(DR.tenCua(doi2[i]))}">` : ""}<small>${i < 2 ? "Hàng trước" : "Hàng sau"}</small></button>`).join("")}</div>
       <p class="ghi-chu">Tổng lực chiến <b>${soDep(doi2.reduce((s, r) => s + DR.lucChien(r), 0))}</b>. Hàng trước chịu đòn trước, nên để rồng trâu máu ở đó. Chạm ô đang có rồng để đẩy nó lên đầu.</p>
       <div class="hang"><button type="button" class="chinh nho" data-manh>Xếp năm con mạnh nhất</button>${quay ? '<button type="button" class="phu nho" data-xong>Xong</button>' : ""}</div>
       <div class="luoi">${xepManh(v.rong)

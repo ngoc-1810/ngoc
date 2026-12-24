@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { table } from "./tables.mjs";
 import { relay } from "./loan-chien.mjs";
-import { welcome } from "../tro-choi/co-chien/rooms.js";
+import { welcome, store } from "../tro-choi/co-chien/rooms.js";
 import { server } from "./server.js";
 
 class Socket extends EventEmitter {
@@ -32,6 +32,27 @@ test("tin rác từ người lạ không làm văng lỗi ra ngoài (văng là s
 test("Cổ Chiến: số ghế lạ không đuổi được ai", () => {
   const w = vao(welcome, [{ c: "create" }, { c: "ai", level: 1 }, { c: "kick", i: "at" }, { c: "side", i: "length", team: 1 }]);
   assert.equal(w.tin.at(-1).seats.length, 2);
+});
+
+test("Cổ Chiến: gửi dồn tin rác không làm nhật ký trận phình ra, lệnh thật vẫn ghi", () => {
+  const cu = store.write;
+  let luu;
+  store.write = (ma, loai, d) => { luu = d; };
+  try {
+    const gui = (w, m) => w.emit("message", JSON.stringify(m)), rac = "x".repeat(7000);
+    let w = vao(welcome, [{ c: "create" }, { c: "ai", level: 0 }, { c: "go" }]);
+    assert.ok(w.tin.length > 2);
+    for (let i = 0; i < 100; i++) gui(w, { c: "rac" + i, rac });
+    gui(w, { c: "stop", ids: [] });
+    gui(w, { c: "save" });
+    assert.equal(luu.log.length, 1);
+    for (let i = 0; i < 10000; i++) gui(w, { c: "stop", rac }); // quá 400 tin dồn thì bỏ
+    w = vao(welcome, [{ c: "join", room: luu.code, token: w.tin.find((t) => t.token).token }]);
+    mock.timers.enable({ apis: ["Date"], now: Date.now() + 6000 });
+    gui(w, { c: "save" });
+    mock.timers.reset();
+    assert.ok(luu.log.length > 200 && luu.log.length < 420, String(luu.log.length));
+  } finally { store.write = cu; }
 });
 
 test("máy chủ riêng phục vụ đủ trang chơi, không lộ tệp ngoài web", async () => {

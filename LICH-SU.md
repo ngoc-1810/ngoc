@@ -4,6 +4,7 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Vá máy chủ phòng: Cổ Chiến chỉ ghi lệnh thật vào nhật ký trận và giới hạn tin mỗi giây; mỗi máy tối đa 96 kết nối, cả máy chủ 400, tính cho mọi trò. Ảnh đường phố của Đua xe tách ra WebP, từ 6,4 MB còn 2 MB. Hết chữ `undefined` ở góc màn các trò cảm ứng. Link từng trò có ảnh xem trước | commit có `LENH` trong `tro-choi/co-chien/rooms.js` | `an-toan.test.mjs`, `may-chu-phong/test/room.test.mjs`; trình duyệt mở Đua xe, Loạn chiến, Chiến sĩ |
 | Trò mới Solo. Tệp chỉ một trò dùng thì chuyển vào thư mục trò đó, thư viện và phông chữ chung chuyển từ Đua xe ra `tro-choi/lib` | commit có `tro-choi/solo/luat.js` | `solo.test.cjs`; mở đủ 12 trang trò, không tệp nào báo thiếu |
 | Cài đặt đồ hoạ Thấp, Trung, Cao và khung hình (FPS) ở mọi trò: chỉ hiện các mức màn hình lên được (60, 90, 120, 144, 240…). Thấp là hình khối trơn nhưng vẫn nét, Cao thêm bóng khe, quầng sáng, bóng 4096 | commit có `tro-choi/muc-hinh.js` | `tro-choi/muc-hinh.test.cjs`; trình duyệt bấm thật ở 11 trang |
 | Trò mới Di Tích Rồng. Bắc Nam và Linh Thú khoá máy quay nhìn từ trên xuống như bản gốc | commit có `tro-choi/di-tich-rong/luat.js` | GHI-CHU.md của từng trò |

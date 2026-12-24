@@ -92,7 +92,7 @@ function veKhung() {
     moc = (c) => 25 * (c - 1) ** 2,
     t = $("toi"),
     r = DR.doiCua(v)[0] || v.rong[0];
-  if (r) t.querySelector("img").src = R.anh(r.loai, r.doan);
+  if (r) t.querySelector("img").src = R.anh(r.loai, r.doan, r.mac);
   t.querySelector(".sao").textContent = cap;
   t.querySelector(".thanh i").style.width = ((v.d - moc(cap)) / (moc(cap + 1) - moc(cap))) * 100 + "%";
   const ds = v.rong.filter((x) => x.dao === v.dao);

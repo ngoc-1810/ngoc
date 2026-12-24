@@ -25,7 +25,7 @@ themGioiThieu({
     },
     {
       ten: "Công nghệ thông tin",
-      moTa: "Web tĩnh chạy trên GitHub Pages: mở nhanh trên điện thoại, không tốn tiền máy chủ.",
+      moTa: "Web tĩnh chạy trên Cloudflare: mở nhanh trên điện thoại, không tốn tiền máy chủ.",
       congCu: ["VS Code", "NetBeans", "Docker", "XAMPP"],
     },
     {

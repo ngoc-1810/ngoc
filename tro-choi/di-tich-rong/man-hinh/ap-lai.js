@@ -84,7 +84,7 @@ function moLai() {
     const [a, b] = chon.map((id) => DR.rongCua(v, id)),
       q = a && b ? DR.loiLai(v, a, b) : "Chọn hai rồng từ cấp 4 trở lên.",
       o = (r) =>
-        `<div class="o-lai">${r ? `<img src="${R.anh(r.loai, r.doan)}" alt=""><b>${an(DR.tenCua(r))}</b>${saoChu(r.sao)}` : "<span>?</span>"}</div>`;
+        `<div class="o-lai">${r ? `<img src="${R.anh(r.loai, r.doan, r.mac)}" alt=""><b>${an(DR.tenCua(r))}</b>${saoChu(r.sao)}` : "<span>?</span>"}</div>`;
     h.innerHTML = `<div class="lai-tren">${o(a)}<i>♥</i>${o(b)}</div>
       <div class="hang giua"><button type="button" class="chinh" data-lai ${q ? "disabled" : ""}>Lai tạo</button></div>
       ${

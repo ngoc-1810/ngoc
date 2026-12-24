@@ -10,7 +10,7 @@ const nameOK=s=>s.length>=2&&s.length<=22&&/^[\p{L}\p{M}\p{N} _.-]+$/u.test(s);
 const number=(n,lo,hi)=>typeof n==='number'&&Number.isFinite(n)&&n>=lo&&n<=hi;
 export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEFAULT_ORIGINS,countdown=5000,raceTtl=900000,idleTtl=2700000,giu=60000}={}){
   const allow=new Set(origins.split(',').map(x=>x.trim()).filter(Boolean));
-  const rooms=new Map(),peers=new Map(),remotes=new Map();
+  const rooms=new Map(),peers=new Map(),remotes=new Map();let sockets=0;
   const httpServer=http.createServer((req,res)=>{
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
     if(req.method==='GET'&&['/','/healthz'].includes(req.url)){
@@ -23,11 +23,15 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
   httpServer.on('upgrade',(req,socket,head)=>{
     const origin=req.headers.origin;
     if(!allow.has(origin))return reject(socket,'403 Forbidden');
-    if(gameUpgrade && ['/', '/co-chien/ws', '/ban/ws', '/loan-chien/ws'].includes(req.url))return gameUpgrade(req,socket,head);
-    if(req.url!=='/ws')return reject(socket,'404 Not Found');
-    const ip=req.socket.remoteAddress||'?';
-    if(peers.size>=400||(remotes.get(ip)||0)>=96)return reject(socket,'503 Service Unavailable');
-    wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,ip));
+    const game=gameUpgrade&&['/', '/co-chien/ws', '/ban/ws', '/loan-chien/ws'].includes(req.url);
+    if(!game&&req.url!=='/ws')return reject(socket,'404 Not Found');
+    // Trên Render, remoteAddress là máy trung gian; địa chỉ người chơi nằm ở cf-connecting-ip.
+    const ip=req.headers['cf-connecting-ip']||req.socket.remoteAddress||'?';
+    if(sockets>=400||(remotes.get(ip)||0)>=96)return reject(socket,'503 Service Unavailable');
+    sockets++;remotes.set(ip,(remotes.get(ip)||0)+1);
+    socket.once('close',()=>{sockets--;const n=remotes.get(ip)-1;if(n)remotes.set(ip,n);else remotes.delete(ip);});
+    if(game)return gameUpgrade(req,socket,head);
+    wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws));
   });
   const send=(p,m)=>{
     if(p.ws.readyState!==WebSocket.OPEN)return;
@@ -157,10 +161,10 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
     }
     error(p,'unknown_type','Lệnh không được hỗ trợ.');
   }
-  wss.on('connection',(ws,ip)=>{
+  wss.on('connection',ws=>{
     const id=randomUUID(),now=Date.now();
-    const p={ws,ip,id,room:null,rate:38,rateAt:now,alive:true,lastAdmission:0};
-    peers.set(id,p);remotes.set(ip,(remotes.get(ip)||0)+1);
+    const p={ws,id,room:null,rate:38,rateAt:now,alive:true,lastAdmission:0};
+    peers.set(id,p);
     ws.on('pong',()=>{p.alive=true;});ws.on('error',()=>ws.terminate());
     ws.on('message',(data,binary)=>{
       if(binary)return ws.close(1003,'text only');
@@ -168,7 +172,7 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
       let m;try{m=JSON.parse(data.toString());}catch{return error(p,'json','Tin không đúng định dạng.');}
       handle(p,m,at);
     });
-    ws.on('close',()=>{mat(p);peers.delete(id);const n=(remotes.get(ip)||1)-1;if(n)remotes.set(ip,n);else remotes.delete(ip);});
+    ws.on('close',()=>{mat(p);peers.delete(id);});
     send(p,{type:'welcome',id});
   });
   const sweep=setInterval(()=>{

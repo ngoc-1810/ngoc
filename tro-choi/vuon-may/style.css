@@ -323,6 +323,7 @@ body {
   inset: 0;
   overflow: hidden auto;
   padding: calc(var(--hud) + 12px) 0 var(--khay);
+  scroll-padding-top: calc(var(--hud) + 12px);
   touch-action: pan-y;
   scrollbar-width: none;
 }

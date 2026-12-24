@@ -1,8 +1,8 @@
-// Di Tích Rồng: bảng của một rồng. Bốn thẻ: Chăm sóc, Khảm Ngọc, Sách, Tiến hoá.
+// Di Tích Rồng: bảng của một rồng. Năm thẻ: Chăm sóc, Khảm Ngọc, Trang bị (tệp trang-bi.js), Sách, Tiến hoá.
 
 let theCuoi = "cham";
 const chanDung = (r) =>
-  `<div class="chan-dung" style="--m:${D.TOC[D.LOAI[r.loai].toc].mau}"><img src="${R.anh(r.loai, r.doan)}" alt=""><div>${saoChu(r.sao)}</div><div>${tocChu(r.loai)}</div><small>${D.DOAN[r.doan].ten}${r.ts ? ` · Trùng sinh ${r.ts}` : ""}</small><b class="luc">Lực chiến ${soDep(DR.lucChien(r))}</b></div>`;
+  `<div class="chan-dung" style="--m:${D.TOC[D.LOAI[r.loai].toc].mau}"><img src="${R.anh(r.loai, r.doan, r.mac)}" alt=""><div>${saoChu(r.sao)}</div><div>${tocChu(r.loai)}</div><small>${D.DOAN[r.doan].ten}${r.ts ? ` · Trùng sinh ${r.ts}` : ""}</small><b class="luc">Lực chiến ${soDep(DR.lucChien(r))}</b></div>`;
 function moRong(id, the = theCuoi) {
   const r = DR.rongCua(v, id);
   if (!r) return;
@@ -10,12 +10,13 @@ function moRong(id, the = theCuoi) {
     0,
     r.ngoc.findIndex((n) => !n),
   );
+  oMac = 0;
   bang(
     DR.tenCua(r),
     (h, k, lai) => {
       theCuoi = k;
       const cs = DR.chiSo(r);
-      ({ cham: veCham, ngoc: veNgoc, sach: veSach, hoa: veHoa })[k](h, r, cs, () => {
+      ({ cham: veCham, ngoc: veNgoc, mac: veMac, sach: veSach, hoa: veHoa })[k](h, r, cs, () => {
         $("nv-bang-ten").textContent = DR.tenCua(r);
         doi();
         lai(true);
@@ -25,6 +26,7 @@ function moRong(id, the = theCuoi) {
       the: [
         ["cham", "Chăm sóc"],
         ["ngoc", "Khảm Ngọc"],
+        ["mac", "Trang bị"],
         ["sach", "Sách"],
         ["hoa", "Tiến hoá"],
       ],
@@ -120,7 +122,7 @@ function moRong(id, the = theCuoi) {
         .map(([m, n]) => [m.slice(0, -1), +m.slice(-1), n])
         .sort((a, b) => b[1] - a[1]),
       cong = (k) => r.ngoc.reduce((s, n) => s + (n && n[0] === k ? D.NGOC[k].v * n[1] : 0), 0);
-    h.innerHTML = `<div class="co-ngoc"><div class="kham"><div class="ban-kham"><svg viewBox="0 0 300 200" aria-hidden="true"><path d="M150 34L52 160H248Z"/><circle cx="150" cy="118" r="50"/></svg><img src="${R.anh(r.loai, r.doan)}" alt="">${r.ngoc.map((n, i) => `<button type="button" class="o-ngoc o${i}" data-o="${i}" aria-pressed="${i === oNgoc}" aria-label="Ổ ngọc ${i + 1}">${n ? ngocHinh(...n) : ""}</button>`).join("")}</div>
+    h.innerHTML = `<div class="co-ngoc"><div class="kham"><div class="ban-kham"><svg viewBox="0 0 300 200" aria-hidden="true"><path d="M150 34L52 160H248Z"/><circle cx="150" cy="118" r="50"/></svg><img src="${R.anh(r.loai, r.doan, r.mac)}" alt="">${r.ngoc.map((n, i) => `<button type="button" class="o-ngoc o${i}" data-o="${i}" aria-pressed="${i === oNgoc}" aria-label="Ổ ngọc ${i + 1}">${n ? ngocHinh(...n) : ""}</button>`).join("")}</div>
       <ul class="cs">${Object.entries(D.NGOC)
         .map(
           ([k, n]) =>
@@ -168,7 +170,7 @@ function moRong(id, the = theCuoi) {
     };
   }
   function veHoa(h, r, cs, xong) {
-    h.innerHTML = `<div class="day-hoa">${D.DOAN.map((d, i) => `<div class="${i === r.doan ? "nay" : i > r.doan ? "chua" : ""}"><img src="${R.anh(r.loai, i)}" alt=""><b>${d.ten}</b><small>${i ? "Từ cấp " + d.cap : "Mới nở"}</small></div>`).join("<i>➜</i>")}</div>
+    h.innerHTML = `<div class="day-hoa">${D.DOAN.map((d, i) => `<div class="${i === r.doan ? "nay" : i > r.doan ? "chua" : ""}"><img src="${R.anh(r.loai, i, r.mac)}" alt=""><b>${d.ten}</b><small>${i ? "Từ cấp " + d.cap : "Mới nở"}</small></div>`).join("<i>➜</i>")}</div>
       <div class="viec-hoa"><button type="button" class="chinh" data-v="hoa" ${D.DOAN[r.doan + 1] ? "" : "disabled"}>${D.DOAN[r.doan + 1] ? "Tiến hoá thành " + D.DOAN[r.doan + 1].ten : "Đã ở dạng cuối"}</button>
       <button type="button" class="chinh" data-v="sao" ${r.sao >= DR.SAO_MAX ? "disabled" : ""}>${r.sao >= DR.SAO_MAX ? "Đã đủ năm sao" : `Nâng ${r.sao + 1} sao: ${soDep(DR.giaSao(r))} vàng`}</button>
       <button type="button" class="phu" data-v="ts">Trùng sinh</button></div><p class="ghi-chu">Trùng sinh cần cấp 40: rồng về lại cấp 1 nhưng mạnh thêm 20% mãi mãi, tối đa năm lần. Đang có ${r.ts} lần.</p>`;

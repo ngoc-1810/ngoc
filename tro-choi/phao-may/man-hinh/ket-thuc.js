@@ -50,7 +50,7 @@ function ketThuc() {
             ? "Thắng rồi!"
             : "Thua mất rồi",
     (h) => {
-      h.innerHTML = `${hangMoi}${phieu ? `<p class="sao-to">${[1, 2, 3].map((i) => `<i class="${i <= sao ? "co" : ""}">★</i>`).join("")}</p>` : ""}<ol class="diem">${ds.map((o) => `<li class="${o === minh ? "toi" : ""} p${o.phe}"><b>${an(o.ten)}</b><span>${o.diem.toLocaleString("vi")} sát thương</span></li>`).join("")}</ol><div class="hang"></div>`;
+      h.innerHTML = `${hangMoi}${phieu ? `<p class="sao-to">${[1, 2, 3].map((i) => `<i class="${i <= sao ? "co" : ""}">★</i>`).join("")}</p>` : ""}<ol class="diem">${ds.map((o) => `<li class="${o === minh ? "toi" : ""} p${+o.phe}"><b>${an(o.ten)}</b><span>${(+o.diem || 0).toLocaleString("vi")} sát thương</span></li>`).join("")}</ol><div class="hang"></div>`;
       const hg = h.querySelector(".hang");
       const nut = (t, f, lop = "phu") => {
         const b = document.createElement("button");

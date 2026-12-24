@@ -358,3 +358,55 @@ test("đua bay: đường nào cũng bay được, cùng ngày thì cùng đư�
   assert.equal(DR.bayBan({ b: [1, 1e9] }, 1), 5000);
   assert.equal(DR.doc(JSON.parse(JSON.stringify(v)), 0).klBay, 600);
 });
+
+const mac = (k, cap = 0) => D.CHO_MAC.map(() => [k, cap]);
+test("trang bị: cộng đúng chỉ số, cường hoá tốn vàng và dừng ở +10, bản lưu cũ hay hỏng vẫn mở được", () => {
+  const v = dao(),
+    r = v.rong[0],
+    goc = DR.chiSo(r);
+  assert.equal(DR.boCua(r), null);
+  assert.ok(DR.cuongHoa(v, r, 0)); // chưa mặc thì không cường hoá được
+  for (const i of [0, 1, 2]) DR.mac(r, i, "sam");
+  assert.equal(DR.boCua(r), "sam");
+  assert.equal(DR.chiSo(r).chi, goc.chi + 24);
+  v.vang = 1e6;
+  for (let i = 0; i < D.CUONG_MAX; i++) assert.equal(DR.cuongHoa(v, r, 0), null);
+  assert.ok(DR.cuongHoa(v, r, 0));
+  assert.equal(v.vang, 1e6 - 250 * 55);
+  assert.equal(DR.chiSo(r).chi, goc.chi + 32);
+  DR.mac(r, 0, "da");
+  assert.equal(DR.boCua(r), null);
+  assert.equal(r.mac[0][1], 10); // đổi món vẫn giữ cấp
+  const l = DR.doc(JSON.parse(JSON.stringify(v)), 1);
+  assert.deepEqual(l.rong[0].mac, r.mac);
+  assert.deepEqual(DR.moAnh(JSON.parse(JSON.stringify(DR.chup(v)))).rong[0].mac, r.mac);
+  for (const m of [undefined, 5, [["__proto__", 3], ["lua", 99], null]]) {
+    const cu = JSON.parse(JSON.stringify(v));
+    cu.rong[0].mac = m;
+    const x = DR.doc(cu, 1).rong[0].mac;
+    assert.equal(x.length, 3);
+    assert.equal(x[0][0], null);
+    assert.ok(x[1][1] <= 10);
+  }
+});
+test("sáu bộ: đúng sức mạnh riêng, bộ nào cũng đáng mặc, không bộ nào áp đảo", () => {
+  const loai = ["da", "than", "tia", "tuyet", "choi"],
+    doi = (m) => loai.map((l) => ({ loai: l, cap: 30, sao: 2, doan: 2, ts: 0, ngoc: [], sach: null, mac: m })),
+    dau = Object.values(DR.danh(doi(mac("sam")), doi(mac("bang")), 1).viec);
+  assert.ok(dau.some((e) => e.l === "no" && e.no === 35));
+  assert.equal(dau.find((e) => e.l === "khien").bs.length, 5);
+  assert.ok(DR.danh(doi(mac("lua")), doi(null), 1).viec.some((e) => e.l === "chay"));
+  const bo = Object.keys(D.BO),
+    ti = (a, b) => {
+      let n = 0;
+      for (let i = 0; i < 100; i++) n += DR.danh(doi(a), doi(b), i).thang === 0;
+      return n;
+    };
+  for (const k of bo) {
+    const khong = ti(mac(k), null),
+      nhau = bo.filter((x) => x !== k).reduce((s, x) => s + ti(mac(k), mac(x)), 0) / (bo.length - 1);
+    console.log(k, "thắng đội không mặc", khong + "%", "thắng các bộ khác", Math.round(nhau) + "%");
+    assert.ok(khong > 60, k);
+    assert.ok(nhau > 25 && nhau < 75, k + " " + nhau);
+  }
+});

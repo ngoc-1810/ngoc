@@ -30,7 +30,7 @@
   // lop: khối chứa nút (#touch). can: cần đi, bên trong có <i> là núm. nhin(dx, dy): xoay góc nhìn, tính bằng điểm ảnh.
   function tao({ lop, can, nhin }) {
     const ngon = new Map(), nut = new Map(), num = can.querySelector("i"), c = { x: 0, y: 0, nhe: false, chay: false, khoa: false, ga: null };
-    for (const el of document.querySelectorAll("[data-hinh]")) el.insertAdjacentHTML("afterbegin", HINH[el.dataset.hinh]);
+    for (const el of document.querySelectorAll("[data-hinh]:not(html)")) el.insertAdjacentHTML("afterbegin", HINH[el.dataset.hinh]);
     const dungCan = () => { Object.assign(c, { x: 0, y: 0, nhe: false, chay: false, khoa: false }); can.style.translate = num.style.translate = ""; can.className = ""; };
     const veGa = () => { can.style.setProperty("--ga", c.ga); };
     function xuong(t) {
