@@ -124,6 +124,39 @@ window.VMVe = (() => {
       d("M0-12C8-10 11-2 9 5 6 12-6 12-9 5-11-2-8-10 0-12Z", m) +
       d("M-9 0-13-5-7-5ZM9 0 13-5 7-5ZM-5-9-7-15-1-11ZM5-9 7-15 1-11ZM0-1-3 4 3 4ZM-6 8-11 9-7 4ZM6 8 11 9 7 4Z", p) +
       bong(-4, -4, 2),
+    carot: (m, p) =>
+      d("M-2-6Q-8-15-3-17 0-13 0-7 1-15 6-17 8-12 2-6Z", p) +
+      d("M-7-5Q0-10 7-5 6 6 0 14-6 6-7-5Z", m) +
+      `<path d="M-6 0H-2M6 3H2M-3 7H0" stroke="${dam(m)}" stroke-width="1.500" stroke-linecap="round"/>`,
+    catim: (m, p) =>
+      d("M-2-6C-11 0-10 13 0 13 10 13 10 2 3-6Z", m) +
+      d("M-6-4Q-5-11 0-10L2-15 5-14 3-9Q8-8 6-2L2-5-1-1Z", "#5aa83f") +
+      `<ellipse cx="-4.500" cy="5" rx="1.800" ry="4" fill="${p}" opacity=".8"/>`,
+    nam: (m, p) =>
+      `<ellipse cx="0" cy="-2" rx="15" ry="13" fill="${m}" opacity=".22"/>` +
+      d("M-4 0Q-5 8-6 12H6Q5 8 4 0Z", "#fff6e6") +
+      d("M-13 1C-13-10-6-14 0-14 6-14 13-10 13 1 6 4-6 4-13 1Z", m) +
+      [
+        [-6, -5, 2.4],
+        [3, -9, 2],
+        [7, -3, 2.2],
+        [0, -3, 1.5],
+      ]
+        .map(([x, y, r]) => tron(x, y, r, p, 0))
+        .join(""),
+    xoai: (m, p) =>
+      d("M-3-9C7-12 13-1 8 7 3 14-9 12-10 3-11-4-8-7-3-9Z", m) +
+      `<path d="M8 6C4 12-5 11-8 6-3 9 3 9 8 6Z" fill="${p}" opacity=".75"/>` +
+      d("M-3-9C0-15 6-16 9-14 7-10 2-8-3-9Z", "#6cc04a") +
+      bong(-4, -1, 2.6),
+    dua: (m, p) =>
+      d("M0-5-7-13-2-12 0-19 2-12 7-13Z", p) +
+      tron(0, 4, 8, m, 1, 9.5) +
+      `<path d="M-6-1 5 10M-7.500 5 1 13M-1-5 7.500 4M6-1-5 10M7.500 5-1 13M1-5-7.500 4" stroke="${dam(m, 0.3)}" stroke-width="1.200"/>`,
+    tuyet: (m, p) =>
+      [0, 60, 120, 180, 240, 300].map((g) => xoay(d("M0 0C-6-5-4-12 0-15 4-12 6-5 0 0Z", m), g, 0, 0)).join("") +
+      [30, 90, 150, 210, 270, 330].map((g) => xoay(d("M0 0C-3-4-2-7 0-9 2-7 3-4 0 0Z", p), g, 0, 0)).join("") +
+      tron(0, 0, 3, "#ffe27a"),
     sao: (m, p) => d("M0-13 3.500-4 13-4 5.500 2 8 11 0 6-8 11-5.500 2-13-4-3.500-4Z", m) + `<circle r="3" fill="${p}"/>`,
   };
   // Hoa lai: dáng riêng, quanh có đốm phấn lấp lánh
@@ -184,7 +217,7 @@ window.VMVe = (() => {
       dat = (x, y, c, s = qua(k)) => `<g transform="translate(${x} ${y}) scale(${c})">${s}</g>`;
     if (g === 1) return than(9) + la(0, -8, -25, 0.55) + la(0, -8, -155, 0.55);
     const c = g === 4 ? 1 : g === 3 ? 0.55 : 0;
-    if (["cayqua", "nho", "tl"].includes(kieu)) {
+    if (["cayqua", "nho", "tl", "xoai"].includes(kieu)) {
       const s = g === 2 ? 0.66 : g === 3 ? 0.9 : 1,
         tan =
           `<g transform="translate(0 ${-14 * s}) scale(${s})">` +
@@ -199,7 +232,7 @@ window.VMVe = (() => {
         (c ? dat(-14, -26, 0.78 * c) + dat(13, -24, 0.78 * c) + dat(0, -43, 0.78 * c) + dat(1, -20, 0.7 * c) : "")
       );
     }
-    if (["bui", "la", "ot", "duahau", "bido"].includes(kieu)) {
+    if (["bui", "la", "ot", "duahau", "bido", "carot", "catim", "nam", "dua"].includes(kieu)) {
       const s = g === 2 ? 0.7 : 1;
       return (
         `<g transform="scale(${s})">` +
@@ -218,7 +251,7 @@ window.VMVe = (() => {
       );
     }
     const cao = g === 2 ? 22 : 34,
-      ba = kieu !== "to" && kieu !== "sao" && kieu !== "sen";
+      ba = kieu !== "to" && kieu !== "sao" && kieu !== "sen" && kieu !== "tuyet";
     return (
       (ba ? `<g transform="rotate(-24)">${than(cao - 6)}</g><g transform="rotate(24)">${than(cao - 6)}</g>` : "") +
       than(ba ? cao : cao + 4) +
@@ -245,8 +278,17 @@ window.VMVe = (() => {
       lan: `<circle cx="-6" cy="8" r="3.500" fill="#fff"/><circle cx="6" cy="8" r="3.500" fill="#fff"/><circle cx="-5.500" cy="8" r="1.600"/><circle cx="5.500" cy="8" r="1.600"/><path d="M-9 15Q0 21 9 15" fill="none" stroke="${v}" stroke-width="3" stroke-linecap="round"/><path d="M-12 3-3 5M12 3 3 5" stroke="${v}" stroke-width="2.500"/>`,
       ngoc: `<path d="M0 3 6 10 0 18-6 10Z" fill="${v}"/>`,
       meo: `<circle cx="-6" cy="9" r="1.900" fill="#4a2030"/><circle cx="6" cy="9" r="1.900" fill="#4a2030"/><path d="M-3 13Q-1.500 16 0 13 1.500 16 3 13" fill="none" stroke="#4a2030" stroke-width="1.800"/><circle cx="-10" cy="13" r="2.500" fill="${v}"/><circle cx="10" cy="13" r="2.500" fill="${v}"/>`,
+      vong: `<path d="M-15 17A15 15 0 0 1 15 17" fill="none" stroke="${v}" stroke-width="3"/><path d="M-11 18A11 11 0 0 1 11 18" fill="none" stroke="#ffe04a" stroke-width="3"/><path d="M-7 19A7 7 0 0 1 7 19" fill="none" stroke="#8ee68a" stroke-width="3"/>`,
+      sen: [-13, 0, 13]
+        .map(
+          (x) =>
+            `<path d="M${x} 21Q${x - 8} 10 ${x} 1 ${x + 8} 10 ${x} 21Z" fill="${x ? v : "#fff"}" stroke="${NET}" stroke-width="1.400"/>`,
+        )
+        .join(""),
+      rong: `<circle cx="-7" cy="7" r="3.200" fill="#fff"/><circle cx="7" cy="7" r="3.200" fill="#fff"/><circle cx="-6.500" cy="7" r="1.500"/><circle cx="6.500" cy="7" r="1.500"/><path d="M-7 14Q0 20 7 14" fill="none" stroke="#2f7a55" stroke-width="2.200" stroke-linecap="round"/><path d="M-3 11h.1M3 11h.1" stroke="#2f7a55" stroke-width="2.400" stroke-linecap="round"/><path d="M-4 23 0 17 4 23Z" fill="${v}"/>`,
     }[c];
     return (
+      (c === "rong" ? d("M-20-4-24-16-11-7ZM20-4 24-16 11-7Z", v) : "") +
       (c === "meo" ? d("M-20-4-18-17-8-6ZM20-4 18-17 8-6Z", m) : "") +
       than +
       rieng +
@@ -297,6 +339,21 @@ window.VMVe = (() => {
       tron(36, 31, 3, "#6cc04a") +
       tron(43, 28, 2.6, "#fff") +
       `<path d="M22 18q-4-5 0-10M34 16q-4-5 0-10M45 18q-4-5 0-10" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".85"/>`,
+    kem: (m) =>
+      d("M20 32H44L32 60Z", "#e9b070") +
+      `<path d="M25 34 36 51M39 34 28 51" stroke="#b5793f" stroke-width="1.800"/>` +
+      tron(23, 27, 9, sang(m, 0.45)) +
+      tron(41, 27, 9, m) +
+      tron(32, 17, 10.5, sang(m, 0.2)) +
+      tron(34, 6, 4, "#ff4b5c") +
+      bong(28, 13, 2.8) +
+      `<path d="M26 22l3-2M37 20l2 2M43 29l2-2" stroke="#ff6f91" stroke-width="2" stroke-linecap="round"/>`,
+    den: (m) =>
+      `<path d="M32 4V14" ${n}/><ellipse cx="32" cy="32" rx="25" ry="22" fill="${m}" opacity=".25"/>` +
+      tron(32, 32, 19, m, 1, 17) +
+      `<path d="M24 17Q14 32 24 47M40 17Q50 32 40 47M32 15V49" fill="none" stroke="${dam(m, 0.2)}" stroke-width="2"/>` +
+      tron(32, 32, 6, "#fff3a0", 0) +
+      `<rect x="23" y="12" width="18" height="5" rx="2" fill="#ffd35a" ${n}/><rect x="23" y="47" width="18" height="5" rx="2" fill="#ffd35a" ${n}/><path d="M27 53V61M32 53V63M37 53V61" stroke="#ff5a48" stroke-width="2.500" stroke-linecap="round"/>`,
     nen: (m) =>
       `<rect x="19" y="26" width="26" height="30" rx="5" fill="${m}" ${n}/><path d="M19 32q6 9 9 0t8 0 9 0V30q0-4-5-4H24q-5 0-5 4Z" fill="${sang(m, 0.5)}"/>` +
       d("M32 6C40 15 37 23 32 23 27 23 24 15 32 6Z", "#ffb52e") +
@@ -444,6 +501,38 @@ window.VMVe = (() => {
       d("M40 13 54 18 40 23Z", "#ff6f91") +
       tron(16, 100, 7, "#fff") +
       tron(64, 100, 7, "#fff"),
+    ong: () =>
+      `<path d="M18 100V20H50" fill="none" stroke="${NET}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 100V20H50" fill="none" stroke="#b5793f" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>` +
+      d("M46 20V28", "none") +
+      tron(46, 34, 9, "#ffd35a", 1, 6) +
+      tron(46, 43, 14, "#ffc23a", 1, 7) +
+      tron(46, 53, 15, "#ffb52e", 1, 7) +
+      tron(46, 62, 10, "#f5a324", 1, 6) +
+      tron(46, 53, 4.5, "#5a3426") +
+      `<g class="bay-nhe">${tron(66, 36, 5, "#ffd23f", 1, 4)}<path d="M64 33V39M68 33V39" stroke="#4a2a3a" stroke-width="1.800"/>${tron(66, 30, 3.5, "#fff", 1, 2.4)}</g>`,
+    trong: () =>
+      d("M18 100 30 82H50L62 100", "none") +
+      d("M18 46Q8 66 18 86H62Q72 66 62 46Z", "#d8322e") +
+      `<path d="M13 60H67M13 72H67" stroke="#ffd35a" stroke-width="2.500"/>` +
+      tron(40, 46, 23, "#fff3dc", 1, 7) +
+      tron(40, 46, 8, "#ffd35a", 0, 2.6) +
+      `<g class="dua" style="transform-origin:62px 24px"><path d="M66 18 48 42" stroke="${NET}" stroke-width="6" stroke-linecap="round"/><path d="M66 18 48 42" stroke="#e0a860" stroke-width="3" stroke-linecap="round"/>${tron(48, 42, 4, "#ff8a5a")}</g>`,
+    loc: () =>
+      d("M26 100 22 82H58L54 100Z", "#d8322e") +
+      `<path d="M30 91H50" stroke="#ffd35a" stroke-width="3"/><path d="M40 82V44M40 66 26 54M40 60 55 48" fill="none" stroke="${NET}" stroke-width="7" stroke-linecap="round"/><path d="M40 82V44M40 66 26 54M40 60 55 48" fill="none" stroke="#a87440" stroke-width="3.500" stroke-linecap="round"/>` +
+      tron(24, 46, 13, "#5aa83f") +
+      tron(56, 42, 14, "#5aa83f") +
+      tron(40, 30, 16, "#6cc04a") +
+      [
+        [24, 46],
+        [57, 38],
+        [40, 24],
+        [48, 52],
+        [32, 36],
+      ]
+        .map(([x, y]) => tron(x, y, 4.6, "#ffd23f") + `<rect x="${x - 1.4}" y="${y - 1.4}" width="2.800" height="2.800" fill="#c98a1e"/>`)
+        .join("") +
+      `<path d="M18 58V66M62 54V62" stroke="#e2453c" stroke-width="3.500"/>`,
     dan: () =>
       `<path d="M24 100V26Q24 16 40 16H48" fill="none" stroke="${NET}" stroke-width="8" stroke-linecap="round"/><path d="M24 100V26Q24 16 40 16H48" fill="none" stroke="#b5793f" stroke-width="4.500" stroke-linecap="round"/><g class="dua" style="transform-origin:48px 18px">${tron(48, 30, 14, "#ffcf4a", 1, 5)}<path d="M38 34V56M45 35V66M52 35V60M59 34V52" stroke="${NET}" stroke-width="5.500" stroke-linecap="round"/><path d="M38 34V56M45 35V66M52 35V60M59 34V52" stroke="#bfeaff" stroke-width="3" stroke-linecap="round"/>${tron(48, 76, 4.5, "#ff8fb0")}</g>`,
   };
@@ -547,5 +636,10 @@ window.VMVe = (() => {
         tron(56, 48, 7, "#fff", 1, 5),
     },
     troi = (k) => svg(TROI_VE[k]());
-  return { troi, cay, chau, mon, bo, may, thu, doBay, hopQua, tang, khi, tuoi, vang, svg, net: { NET, tron, d, la, dam } }; // người ở nguoi.js
+  // Sạp ở gian hàng
+  const sap = () =>
+    svg(
+      `<path d="M12 26V56M52 26V56" stroke="${NET}" stroke-width="6"/><path d="M12 26V56M52 26V56" stroke="#b5793f" stroke-width="3"/><rect x="8" y="40" width="48" height="17" rx="3" fill="#e0a860" ${n}/><path d="M8 47H56" stroke="#b5793f" stroke-width="2"/>${d("M6 24 14 8H50L58 24Z", "#fff")}${d("M14 8H23L20 24H6ZM32 8H41L45 24H32Z", "#ff6f91")}${[12, 25, 38, 51].map((x, i) => tron(x, 25, 6.5, i & 1 ? "#fff" : "#ff6f91", 1, 4.5)).join("")}`,
+    );
+  return { sap, troi, cay, chau, mon, bo, may, thu, doBay, hopQua, tang, khi, tuoi, vang, svg, net: { NET, tron, d, la, dam } }; // người ở nguoi.js
 })();

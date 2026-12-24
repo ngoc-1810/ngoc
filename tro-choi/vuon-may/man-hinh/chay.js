@@ -14,10 +14,21 @@ function datTroi() {
     k = c || (h >= 5 && h < 8 ? 1 : h >= 8 && h < 16 ? 2 : h >= 16 && h < 19 ? 3 : 4);
   document.body.classList.remove("troi-1", "troi-2", "troi-3", "troi-4");
   document.body.classList.add("troi-" + k);
+  // Mùa theo tháng: xuân cánh hoa, hè bông cỏ, thu lá vàng, đông tuyết rơi
+  document.body.dataset.mua = ["dong", "xuan", "xuan", "xuan", "ha", "ha", "ha", "thu", "thu", "thu", "dong", "dong"][
+    new Date().getMonth()
+  ];
+  if (!vanDem) Nhac.nen(k === 4 ? "tuyet" : "lang");
 }
 let nhip = 0;
 function chay() {
-  VM.sangNgay(v, NhapVai.homNay());
+  const ket = VM.sangNgay(v, NhapVai.homNay());
+  if (ket) {
+    doi();
+    Nhac.phat("thang");
+    if (document.querySelector("dialog[open]") || vanDem) bao(`Hội vườn tuần trước: hạng ${ket.hang}, +${soVang(ket.vang)} vàng`, "vui");
+    else moKetHoi(ket);
+  }
   VM.donMoi(v, gio());
   if (VM.mua(v, gio())) doi();
   if (!(nhip++ % 60)) datTroi();
@@ -34,7 +45,6 @@ veKhay();
 datTroi();
 chay();
 xuongDat();
-Nhac.nen("lang");
 const hangDau = () => {
   let keo = false;
   return () => {
@@ -47,7 +57,7 @@ const hangDau = () => {
 }; // chỉ kéo màn về đúng chỗ một lần
 TapChoi.tao({
   ten: "vuon-may",
-  dang: () => !xem && !document.querySelector("dialog[open]"),
+  dang: () => !xem && !vanDem && !document.querySelector("dialog[open]"),
   buoc: [
     {
       chuot: "Đây là khay hạt giống. Bấm vào hoa hồng, 20 giây là nở.",
@@ -75,6 +85,18 @@ TapChoi.tao({
       cham: "Khách ở mặt đất cần gì hiện trên đầu. Khung xanh là đủ đồ, chạm để giao. Bấm ngôi nhà trên tầng để chế biến.",
       ...TapChoi.doc(9),
     },
+    {
+      chuot: "Hạt có chấm xanh là khách đang cần. Lăn chuột trên khay, hoặc bấm Q và E, để tìm hạt khác.",
+      cham: "Hạt có chấm xanh là khách đang cần. Vuốt ngang khay để tìm hạt khác.",
+      ...TapChoi.doc(7),
+      chi: () => $("khay"),
+    },
+    {
+      chuot: "Đây là Hội vườn: thi điểm mỗi tuần, sang giúp hàng xóm, bắt bọ đêm và nhận huy hiệu.",
+      cham: "Đây là Hội vườn: thi điểm mỗi tuần, sang giúp hàng xóm, bắt bọ đêm và nhận huy hiệu.",
+      ...TapChoi.doc(7),
+      chi: () => $("m-hoi"),
+    },
   ],
 });
 $("khay").addEventListener("click", () => (dau.chonHat = true));
@@ -84,6 +106,10 @@ window.vuonMay = {
   phong,
   veHet,
   tham,
+  chay,
+  get dem() {
+    return vanDem;
+  },
   get xem() {
     return xem;
   },

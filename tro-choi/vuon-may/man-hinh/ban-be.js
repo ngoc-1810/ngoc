@@ -44,7 +44,7 @@ const phong = NhapVai.phong({
     bao(`${t}: ${c}`);
   },
   doi() {
-    if (!phong.net && xem) veNha();
+    if (!phong.net && xem && xem.id !== "xom") veNha();
     veBan();
   },
 });
@@ -68,8 +68,10 @@ function tham(id) {
   doiMan();
 }
 function veNha() {
+  const xom = xem?.id === "xom";
   xem = null;
   doiMan();
+  if (xom) moHoi("xom");
 }
 $("xem").lastChild.onclick = veNha;
 let banCu = "";

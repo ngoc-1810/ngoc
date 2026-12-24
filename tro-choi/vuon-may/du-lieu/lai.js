@@ -14,6 +14,9 @@
     laiTrang: ["Trăng Tím", "bido", "nho", "trang", "#8f5be0", "#ffd86a"],
     laiDuoi: ["Lốc Mây", "thanhlong", "lan", "xoay", "#5aa9ff", "#ff9ad0"],
     laiSao: ["Vườn Ngân Hà", "saobang", "cauvong", "trang", "#3f4fc0", "#9ff2ff"],
+    laiDom: ["Đèn Đom Đóm", "carot", "nam", "long", "#9be35a", "#fff3a0"],
+    laiHe: ["Nắng Hè", "xoai", "dua", "phao", "#ff9a2e", "#fff0a0"],
+    laiDem: ["Đêm Tuyết", "catim", "tuyet", "xoay", "#6a55c8", "#dff3ff"],
   };
   for (const k in LAI) LAI[k].push(4 * (D.CAY[LAI[k][1]][2] + D.CAY[LAI[k][2]][2])); // giá bán, ô thứ bảy
   // Thời tiết: [tên, tác dụng, tỉ lệ gặp]. Đổi mỗi LAU_TROI giây theo giờ thật nên ai cũng gặp giống nhau.
@@ -77,6 +80,16 @@
       "Mợ mang nước, cháu cho mợ xin ấm trà nóng. Vậy là huề.",
       "Giọt nào mợ cũng đặt tên. Giọt vừa rơi trúng mũi cháu tên là Tí.",
       "Mưa xong mợ hay ngồi lại ngắm cầu vồng ở vườn cháu. Chỗ này nhìn rõ nhất.",
+    ],
+    [
+      "Bác chở trăng qua sông mỗi đêm. Khách ít, mà trăng thì nặng.",
+      "Mái chèo này bác đẽo từ gốc xoài nhà cháu cho hồi trước đấy.",
+      "Hôm nào mệt cứ xuống bến, bác chở một vòng, không lấy tiền.",
+    ],
+    [
+      "Em rơi xuống đây lúc đang ngủ gật. Tới giờ vẫn chưa tìm được đường về.",
+      "Em thử trồng một mảnh sao. Nó mọc ra cây nấm biết sáng, lạ ghê.",
+      "Em biết đường về rồi. Nhưng em xin ở lại, vườn anh chị sáng hơn trời.",
     ],
   ];
   Object.assign(D, { LAI, TROI, LAU_TROI, THAN, CHUYEN });

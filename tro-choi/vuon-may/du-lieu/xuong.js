@@ -104,6 +104,27 @@
       xoi: ["Xôi nếp sen", { lua: 3, sen: 1 }, 380, 215, "to", "#fff0b0"],
     },
   ];
+  // Hai xưởng phải mở bằng vàng, giá ở gia.js
+  MAY.kem = [
+    "Tiệm Kem",
+    "#5ab8e8",
+    "#f4fcff",
+    {
+      kembap: ["Kem bắp", { bap: 2, dau: 1 }, 160, 100, "kem", "#ffe07a"],
+      kemxoai: ["Kem xoài", { xoai: 2, chanh: 1 }, 800, 330, "kem", "#ffb92e"],
+      kemtuyet: ["Kem tuyết liên", { tuyet: 1, dau: 2 }, 1400, 580, "kem", "#cfeaff"],
+    },
+  ];
+  MAY.long = [
+    "Xưởng Đèn Lồng",
+    "#d8452e",
+    "#fff0d0",
+    {
+      denca: ["Đèn cá chép", { carot: 3, lua: 1 }, 180, 122, "den", "#ff8a2e"],
+      dennam: ["Đèn nấm", { nam: 3 }, 240, 160, "den", "#46cfc0"],
+      densao: ["Đèn ông sao", { saobang: 1, nam: 2 }, 1100, 480, "den", "#ff5a48"],
+    },
+  ];
   const MON = {};
   for (const m in MAY) for (const k in MAY[m][3]) MON[k] = [...MAY[m][3][k], m];
   Object.assign(D, { MAY, MON });

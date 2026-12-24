@@ -19,6 +19,7 @@
         ["Mây ngọc", "#dcfff2", "#93dcc4"],
         ["Mây vàng", "#fff6cf", "#f2d06b"],
         ["Mây khói lam", "#dbe6f5", "#8fa8cc"],
+        ["Mây cực quang", "#d8fff0", "#a89af0"],
       ],
     },
     troi: { ten: "Bầu trời", ds: [["Theo giờ thật"], ["Bình minh"], ["Trưa xanh"], ["Hoàng hôn"], ["Đêm sao"]] },
@@ -51,6 +52,8 @@
         ["Áo dài Tết", "#d8322e", "#ffd23f", "dai"],
         ["Áo dài ngọc", "#e6fff4", "#35b58a", "dai"],
         ["Áo mưa vàng", "#ffd23f", "#fff", "mua"],
+        ["Áo bông tuyết", "#bfe3ff", "#ffffff", "bong"],
+        ["Áo tứ thân", "#7a4a2a", "#ff8fa0", "dai"],
       ],
     },
     toc: {
@@ -67,6 +70,7 @@
         ["Tóc xoăn đỏ", "xoan", "#c2452e"],
         ["Tóc xoăn đen", "xoan", "#3a3040"],
         ["Tóc dựng xanh", "dung", "#4fb3e8"],
+        ["Hai búi ngọc", "buoi", "#46b89a"],
       ],
     },
     non: {
@@ -81,6 +85,8 @@
         ["Mũ phù thuỷ", "phu"],
         ["Tai mèo", "meo"],
         ["Mấn đỏ", "man"],
+        ["Mũ nấm", "nam"],
+        ["Mũ len", "len"],
       ],
     },
     lung: {
@@ -91,6 +97,7 @@
         ["Cánh lông vũ", "long"],
         ["Ba lô mây", "balo"],
         ["Áo choàng", "choang"],
+        ["Cánh chuồn chuồn", "chuon"],
       ],
     },
     tay: {
@@ -102,6 +109,7 @@
         ["Ô lá sen", "o"],
         ["Đũa sao", "dua"],
         ["Bóng bay", "bay"],
+        ["Đèn ông sao", "den"],
       ],
     },
   };
@@ -117,8 +125,24 @@
     cong: ["Cổng hoa", "Vàng khi hái +10%, thêm 20% điểm", { vang: 0.1, diem: 0.2 }],
     leu: ["Lều mây", "Xưởng nhanh hơn 10%, cây nhanh hơn 4%", { xuong: 0.1, nhanh: 0.04 }],
     dan: ["Chuông gió", "Tưới bớt thêm 10% thời gian", { tuoi: 0.1 }],
+    ong: ["Tổ ong", "Dễ được hoa lai thêm 10%", { lai: 0.1 }],
+    trong: ["Trống hội", "Điểm Hội vườn +20%", { hoi: 0.2 }],
+    loc: ["Cây tài lộc", "Vàng khi hái +25%", { vang: 0.25 }],
   };
-  const KHACH = ["Tiên Mận", "Chú Cuội", "Bà Mây", "Bé Tễu", "Cô Tấm", "Ông Bụt", "Anh Gió", "Chị Hằng", "Cậu Sấm", "Mợ Mưa"];
+  const KHACH = [
+    "Tiên Mận",
+    "Chú Cuội",
+    "Bà Mây",
+    "Bé Tễu",
+    "Cô Tấm",
+    "Ông Bụt",
+    "Anh Gió",
+    "Chị Hằng",
+    "Cậu Sấm",
+    "Mợ Mưa",
+    "Bác Lái Đò",
+    "Bé Sao Rơi",
+  ];
   // Câu khách nói khi nhận hàng, thứ tự như KHACH
   const CAM_ON = [
     "Thơm quá, cảm ơn nhé!",
@@ -131,6 +155,8 @@
     "Đẹp như trăng rằm.",
     "Tuyệt! Đùng đùng!",
     "Mợ quý lắm, cảm ơn cháu.",
+    "Để bác chở về bến.",
+    "Lấp lánh quá đi!",
   ];
   const VIEC = {
     hai: ["Hái quả", 40],

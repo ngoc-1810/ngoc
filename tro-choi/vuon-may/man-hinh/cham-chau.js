@@ -1,6 +1,26 @@
 // Khu Vườn: chạm chậu.
 
 let quet = null;
+const lien = { n: 0, luc: 0 }; // đang hái liền tay bao nhiêu cây
+function demLien(e) {
+  const t = performance.now();
+  lien.n = t - lien.luc < 1600 ? lien.n + 1 : 1;
+  lien.luc = t;
+  const r = VM.lienTay(v, lien.n),
+    h = $("lien");
+  if (lien.n > 2) {
+    h.hidden = true;
+    h.getBoundingClientRect(); // để trình duyệt chạy lại chuyển động từ đầu
+    h.innerHTML = `Liền tay <b>x${lien.n}</b>`;
+    h.hidden = false;
+  }
+  if (r) {
+    Nhac.phat("len");
+    rac(e, ["#ffd23f", "#ff8fa8", "#7fd0ff", "#8edb5a"], 16);
+    bay(e, "+" + r.vang, V.vang, "vang-ra cham-hon");
+    mung(r);
+  }
+}
 // Người làm vườn làm một động tác: tuoi, gieo, hai hay bo.
 function dongTac(viec) {
   const n = $("nguoi-vuon");
@@ -33,12 +53,12 @@ function tachBay(e, l, chu = "") {
   s.onanimationend = (x) => x.target === s && s.remove();
 }
 // Tiếng và hình của một việc vừa làm trên phần tử e, r là kết quả từ luật
-function hieuUng(e, r) {
+function hieuUng(e, r, toc = 1) {
   if (r.viec === "bo") {
     Nhac.phat("co");
     bay(e, "+" + r.n, V.svg(`<g transform="translate(32 34) scale(2)">${V.bo(r.b)}</g>`));
   } else if (r.viec === "hai") {
-    Nhac.phat("tien");
+    Nhac.phat("tien", toc);
     rac(e, [D.CAY[r.k][4], D.CAY[r.k][5], "#8edb5a"], 9);
     bay(e, "+" + r.n, V.mon(r.k));
     if (r.vang) bay(e, "+" + r.vang, V.vang, "vang-ra");
@@ -99,6 +119,11 @@ function chamO(e, lan = true) {
       if (lan) bao(o.k ? "Cây này không cần giúp gì." : "Chậu này đang trống.");
       return;
     }
+    if (xem.id === "xom") {
+      giupXom(e, viec, i, j);
+      veVuon();
+      return;
+    }
     VM.giupHo(xem.v, viec, i, j, t);
     xem.giup.push({ viec, i, j, t });
     phong.gui(xem.id, { k: "g", viec, i, j });
@@ -119,7 +144,8 @@ function chamO(e, lan = true) {
   if (r.viec === "hai") dau.hai++;
   if (r.viec === "gieo") dau.gieo++;
   dongTac(r.viec);
-  hieuUng(e, r);
+  if (r.viec === "hai") demLien(e);
+  hieuUng(e, r, r.viec === "hai" ? 1 + Math.min(lien.n - 1, 24) * 0.03 : 1);
   mung(r);
   doi();
   veVuon();
@@ -221,11 +247,29 @@ $("qua-bay").onclick = () => {
 $("khay").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b) return;
+  if (!VM.coMo(v, "cay", b.dataset.k)) return moHat(b.dataset.k);
   hat = b.dataset.k;
   Nhac.phat("bam");
   for (const x of $("khay").children) x.setAttribute("aria-pressed", x === b);
   bay(b, `${D.CAY[hat][0]}: ${lauChu(D.CAY[hat][1])}`);
 };
+// Máy tính: lăn chuột trên khay để xem thêm hạt, phím Q và E để đổi hạt
+$("khay").addEventListener(
+  "wheel",
+  (e) => {
+    $("khay").scrollLeft += e.deltaY || e.deltaX;
+    e.preventDefault();
+  },
+  { passive: false },
+);
+addEventListener("keydown", (e) => {
+  if (!["KeyQ", "KeyE"].includes(e.code) || e.ctrlKey || e.metaKey || xem || vanDem) return;
+  if (e.target.matches?.("input,textarea,select") || document.querySelector("dialog[open]")) return;
+  const ds = [...$("khay").querySelectorAll("button:not(.khoa-hat)")],
+    b = ds[(ds.findIndex((x) => x.dataset.k === hat) + (e.code === "KeyE" ? 1 : -1) + ds.length) % ds.length];
+  b.click();
+  b.scrollIntoView({ inline: "center", block: "nearest" });
+});
 $("them-tang").onclick = () => {
   if (VM.themTang(v)) {
     Nhac.phat("len");
