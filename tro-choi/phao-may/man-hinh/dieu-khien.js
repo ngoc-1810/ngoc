@@ -6,12 +6,12 @@ function ron(c, lop = "") {
   if (demo) return;
   h.textContent = c;
   h.className = "hien " + lop;
-  tRon = 1.5;
+  tRon = lop.includes("lau") ? 4.5 : 1.5;
 }
 // Mỗi người một thanh hành động như trò gốc: thanh đầy là tới lượt.
 function veHang() {
   const h = $("hang-luot"),
-    ds = s.ng.filter((o) => o.hp > 0).sort((a, b) => a.phe - b.phe || a.id - b.id),
+    ds = s.ng.filter((o) => o.hp > 0 && !D.QUAI[o.quai]?.im).sort((a, b) => a.phe - b.phe || a.id - b.id),
     ma = ds.map((o) => o.id + o.nv + o.quai).join();
   if (h.dataset.ma !== ma) {
     h.dataset.ma = ma;
@@ -35,6 +35,7 @@ function veHang() {
   for (const d of h.querySelectorAll("div")) {
     const o = ds.find((x) => String(x.id) === d.dataset.id);
     d.className = `${o === minh ? "toi" : ""} ${o.id === s.luot ? "luot" : ""} ${o.bang > 0 ? "bang" : ""}`;
+    if (o.id !== s.luot && D.QUAI[o.quai]?.trum) d.className += " trum";
     d.querySelector("i").style.width = (o.id === s.luot ? 100 : Math.max(4, 96 * (1 - o.cho / 1000))) + "%";
   }
 }
@@ -145,11 +146,11 @@ $("phong").onclick = () => {
   ve.cam.phong = ve.cam.phong < 0.9 ? 1 : 0.6;
   ve.doCo();
 };
-$("doi-sung").onclick = () => moTrangBi("sung");
+$("doi-sung").onclick = () => s?.che !== "thu" && moTrangBi("sung"); // Thử tài cho sẵn súng
 $("cai").onclick = $("nut-cai").onclick = () => moCaiDat();
 $("thoat").onclick = () =>
   bang("Thoát trận?", (h) => {
-    h.innerHTML = `<p class="ghi-chu">${cauHinh?.hang && !phong.net && s.win === null ? "Thoát trận hạng giữa chừng là tính thua." : "Ván đang chơi sẽ mất."}</p><div class="hang"><button class="chinh" type="button">Thoát</button><button class="phu" type="button" data-dong>Chơi tiếp</button></div>`;
+    h.innerHTML = `<p class="ghi-chu">${cauHinh?.hang && !phong.net && s.win === null ? "Thoát trận hạng giữa chừng là tính thua." : s.che === "thu" ? "Bài này chưa xong, sao cũ vẫn giữ." : "Ván đang chơi sẽ mất."}</p><div class="hang"><button class="chinh" type="button">Thoát</button><button class="phu" type="button" data-dong>Chơi tiếp</button></div>`;
     h.querySelector(".chinh").onclick = () => {
       dongBang();
       if (cauHinh?.hang && !phong.net && s.win === null) ghiHang(false);

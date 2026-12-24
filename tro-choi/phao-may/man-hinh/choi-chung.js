@@ -118,6 +118,7 @@ const phong = NhapVai.phong({
 });
 const hopLe = (x) =>
   x &&
+  x.che !== "thu" &&
   Object.hasOwn(D.BAN_DO, x.map) &&
   Array.isArray(x.ng) &&
   Array.isArray(x.ho) &&
@@ -148,7 +149,7 @@ function nhanKich(d) {
     lucCu = minh?.lucTruoc;
   if (d.s.lan > s.lan + 40 || d.s.ho.length < cuHo) return phong.gui(chuPhong(), { k: "xin" });
   s = d.s;
-  for (const [x, y, r] of s.ho.slice(cuHo)) PM.dao(dat, x, y, r);
+  for (const [x, y, r, dap] of s.ho.slice(cuHo)) PM.dao(dat, x, y, r, dap ? 1 : 0);
   minh = s.ng.find((o_) => o_.chu === phong.net?.id) || null;
   if (minh) minh.lucTruoc = lucCu;
   daBan = 1;
@@ -318,7 +319,7 @@ $("mo-mang").onclick = () => $("choi-mang").showModal();
 Phong.sanSang();
 const tapLai = TapChoi.tao({
   ten: "phao-may",
-  dang: () => luotToi() && !phong.net && !$("nv-bang").open,
+  dang: () => luotToi() && !phong.net && s.che !== "thu" && !$("nv-bang").open,
   buoc: [
     {
       cham: "Đặt ngón tay lên nhân vật, kéo ngược hướng muốn bắn rồi thả. Kéo càng dài bay càng xa.",
@@ -404,6 +405,7 @@ window.phaoMay = {
   batPhong,
   dauMay,
   phieuLuu,
+  thuTai,
   luotToi,
   banNgay,
   datGoc,

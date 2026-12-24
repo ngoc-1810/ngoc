@@ -25,10 +25,20 @@
     yeu: { ten: "Phá giáp", hinh: "giap", gia: 4, cho: 9, he: 0.9, yeu: 7, mo: "Sức 90%, địch nhận thêm 30% sát thương." },
     mu: { ten: "Đạn khói", hinh: "mu", gia: 4, cho: 10, he: 0.7, mu: 7, mo: "Sức 70%, địch mù, chỉ thấy quanh mình." },
     duoi: { ten: "Truy đuổi", hinh: "tenlua", gia: 4, cho: 8, he: 0.85, duoi: 1.5, mo: "Sức 85%, đạn tự bẻ lái về phía địch khi rơi." },
+    doicho: {
+      ten: "Hoán đổi",
+      hinh: "doiCho",
+      gia: 4,
+      cho: 10,
+      he: 0.7,
+      ho: 0.4,
+      doicho: 1,
+      mo: "Sức 70%, trúng ai thì đổi chỗ với người đó. Trùm và kẻ biết bay thì không.",
+    },
     chi: { ten: "Chí mạng", hinh: "no", gia: 3, cho: 12, he: 1.7, mo: "Một phát 170%." },
     giamno: { ten: "Dập nộ", hinh: "amduong", gia: 3, cho: 12, he: 0.8, giamno: 50, mo: "Sức 80%, địch mất 50% nộ." },
   };
-  const KY_CHON = ["uyluc", "hut", "bang", "doc", "cam", "troi", "day", "yeu", "mu", "duoi"],
+  const KY_CHON = ["uyluc", "hut", "bang", "doc", "cam", "troi", "day", "yeu", "mu", "duoi", "doicho"],
     KY_MAC = ["uyluc", "hut", "bang"],
     CHO_THU = 11; // hai ô đầu của súng luôn là lien và toa; CHO_THU: thời gian chờ kỹ năng của thú
   const DO = {
@@ -40,6 +50,7 @@
     an: { ten: "Tàng hình", hinh: "ma", gia: 2, cho: 14, mo: "Địch không thấy bạn và chỉ gây 75% sát thương, kéo dài 7 điểm." },
     ando: { ten: "Tàng hình nhóm", hinh: "nhom", gia: 3, cho: 18, mo: "Cả đội tàng hình, kéo dài 5 điểm." },
     lang: { ten: "Định phong", hinh: "loc", gia: 1, cho: 10, mo: "Lặng gió, kéo dài 6 điểm." },
+    may: { ten: "Đắp mây", hinh: "co", gia: 1, cho: 8, mo: "Đắp một bệ đất ngay dưới chân, hết lo rơi vực." },
     soi: { ten: "Khai sáng", hinh: "mat", gia: 1, cho: 8, mo: "Xoá hiệu ứng xấu trên mình, làm địch hết tàng hình." },
   };
   const DO_MAC = ["khien", "hoi", "no"],

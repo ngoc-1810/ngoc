@@ -532,6 +532,63 @@
         }
       },
     },
+    baguette: {
+      m: ["#fff6dc", "#f0b45a", "#a8642a"],
+      ve(g, u) {
+        vang(g, 7, u, { xa: 1, xoay: 9 }, () => {
+          to(g, "#e8a94e", () => g.ellipse(0, 0, 0.24, 0.1, 0, 0, T));
+          to(
+            g,
+            "",
+            () => {
+              for (const x of [-0.1, 0, 0.1]) {
+                g.moveTo(x - 0.03, -0.06);
+                g.lineTo(x + 0.03, 0.05);
+              }
+            },
+            "#fff1cc",
+            0.035,
+          );
+        });
+        to(g, "", () => g.arc(0, 0, 0.35 + ra(u) * 0.5, u * 9, u * 9 + 4.4), "#fff1cc", 0.07 * (1 - u));
+      },
+    },
+    grape: {
+      m: ["#f6e6ff", "#a85ce0", "#5c2391"],
+      ve(g, u) {
+        vang(g, 9, u, { xa: 0.9, roi: 0.8, lech: 0.3 }, (i) => {
+          tron(g, 0, 0, 0.13 + (i % 3) * 0.02, i & 1 ? "#a85ce0" : "#7a35bd");
+          tron(g, -0.04, -0.05, 0.035, "#f0dcff", "");
+        });
+        vang(g, 3, u, { xa: 0.5, xoay: 3, lech: 1 }, () => to(g, "#6fce4a", () => g.ellipse(0, 0, 0.16, 0.09, 0, 0, T)));
+      },
+    },
+    durian: {
+      m: ["#fff8c4", "#c8d440", "#6d7a1c"],
+      ve(g, u) {
+        vang(g, 12, u, { xa: 1.05, roi: 0.2 }, () =>
+          nhieu(
+            g,
+            [
+              [-0.1, -0.1],
+              [0.2, 0],
+              [-0.1, 0.1],
+            ],
+            "#8fa02c",
+          ),
+        );
+        vang(g, 4, u, { xa: 0.5, xoay: 2, lech: 0.8 }, () => to(g, "#ffe88a", () => g.ellipse(0, 0, 0.2, 0.13, 0, 0, T)));
+      },
+    },
+    rice: {
+      m: ["#ffffff", "#f2ecd6", "#c9b98a"],
+      ve(g, u) {
+        vang(g, 18, u, { xa: 0.95, xoay: 5, roi: 0.7 }, (i) =>
+          to(g, i % 4 ? "#fffdf2" : "#e0b25a", () => g.ellipse(0, 0, 0.09, 0.045, 0, 0, T), VIEN, 0.025),
+        );
+        vang(g, 3, u, { xa: 0.45, xoay: 2, lech: 0.4 }, () => to(g, "#4f9d46", () => g.rect(-0.16, -0.07, 0.32, 0.14)));
+      },
+    },
     thu: {
       m: ["#fffbe8", "#ffc46a", "#c9743a"],
       ve(g, u) {

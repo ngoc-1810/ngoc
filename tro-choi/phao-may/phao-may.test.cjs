@@ -416,3 +416,169 @@ test("loại đạn nào cũng có kiểu nổ riêng, và kịch bản nói rõ
   assert.ok(no.length);
   assert.ok(no.every((e) => e.h === "apple"));
 });
+
+// ---------- Đợt nâng cấp lớn: súng, bản đồ, trùm mới, đắp đất, Thử tài ----------
+const GIAI_THU = [
+  [[30, 92, 1, "thuong"]],
+  [[35, 72, 1, "thuong"]],
+  [[65, 64, 1, "thuong"]],
+  [[20, 64, 1, "thuong"]],
+  [[30, 80, 1, "thuong"]],
+  [[23, 68, 1, "thuong"]],
+  [[27, 72, 1, "thuong"]],
+  [[10, 76, 1, "thuong"]],
+  [[35, 80, 1, "thuong"]],
+  [[50, 56, 1, "thuong"]],
+  [
+    [50, 72, 1, "thuong"],
+    [20, 92, 1, "thuong"],
+  ],
+  [[8, 16, 1, "thuong"]],
+  [
+    [12, 48, -1, "doicho"],
+    [12, 92, 1, "thuong"],
+  ],
+  [
+    [30, 84, 1, "thuong"],
+    [35, 52, 1, "thuong"],
+    [35, 64, 1, "thuong"],
+    [40, 52, 1, "thuong"],
+  ],
+  [
+    [12, 44, 1, "thuong"],
+    [17, 84, 1, "thuong"],
+    [17, 100, 1, "thuong"],
+    [37, 88, 1, "thuong"],
+  ],
+]; // lời giải mẫu từng bài: [góc, lực, hướng, ô bắn]
+const baiThu = (i) => {
+  const b = D.THU_TAI[i];
+  return PM.vanMoi({ che: "thu", chang: i, map: b.map, hat: b.hat, ds: [nguoi(0, "tao", { chu: "toi" })] });
+};
+test("thử tài: bài nào cũng giải được đủ ba sao, bia không bao giờ tới lượt, hết đạn là thua", () => {
+  assert.equal(GIAI_THU.length, D.THU_TAI.length);
+  D.THU_TAI.forEach((b, i) => {
+    const { s, dat } = baiThu(i);
+    assert.equal(s.dan, b.dan);
+    assert.equal(s.gio, b.gio);
+    for (const [goc, luc, huong, kn] of GIAI_THU[i]) {
+      assert.equal(s.luot, s.ng[0].id);
+      PM.ban(s, dat, { goc, luc, huong, kn, vk: "luudan" }); // đòi đổi súng cũng không được
+      assert.equal(s.ng[0].vk, b.vk);
+    }
+    assert.equal(s.win, 0, b.ten);
+    assert.ok(s.dan >= 2, `${b.ten} còn dư ${s.dan} phát`);
+    const lai = baiThu(i);
+    for (let k = 0; k < b.dan; k++) {
+      assert.equal(lai.s.win, null);
+      PM.boLuot(lai.s, lai.dat);
+    }
+    assert.equal(lai.s.win, 1);
+  });
+});
+test("món mới nào cũng có giá, trừ món có sẵn từ trước", () => {
+  let gia;
+  const m = fs.readFileSync(path.join(__dirname, "gia.js"), "utf8");
+  new Function("KhoDo", m)({ khai: (_, g) => (gia = g) });
+  const san = {
+    sung: ["tao", "chuoi"],
+    ban: ["longcon"],
+    cuoi: ["soixam"],
+    canh: ["thien"],
+    kinh: [],
+    dau: [],
+    ky: D.KY_MAC,
+    dc: D.DO_MAC,
+  };
+  const kho = { sung: D.SUNG, ban: D.BAN, ...D.MAC, ky: Object.fromEntries(D.KY_CHON.map((k) => [k, 1])), dc: D.DO };
+  for (const l in kho) for (const k in kho[l]) assert.ok(gia[l][k] > 0 || san[l].includes(k), `${l} ${k} chưa có giá`);
+});
+test("đắp đất: lấp được hố, người đứng trong khối được nâng lên mặt, máy khách dựng lại y hệt", () => {
+  const { s, dat, o } = chuan({ ds: [nguoi(0, "tao", { dc: ["may"] }), nguoi(1)] });
+  for (let y = o.y + 20; y < PM.H; y += 25) {
+    PM.dao(dat, o.x, y, 30);
+    s.ho.push([o.x, y, 30]);
+  }
+  const kb = PM.dungDo(s, dat, "may");
+  assert.ok(kb.some((e) => e.k === "dapdat"));
+  assert.ok(o.hp > 0 && PM.co(dat, o.x, o.y) && !PM.co(dat, o.x, o.y - 1));
+  const m = PM.dungDat(s.map, s.hat);
+  for (const h of s.ho) PM.dao(m, ...h);
+  assert.deepEqual(m, dat);
+  const x = chuan({ ds: [nguoi(0, "xoi"), nguoi(1)] }),
+    dem = (d) => d.reduce((a, b) => a + b, 0),
+    truoc = dem(x.dat);
+  PM.ban(x.s, x.dat, { goc: 45, luc: 50 });
+  assert.ok(dem(x.dat) > truoc + 500, "xôi phải làm đất nhiều thêm");
+});
+test("hoán đổi: trúng ai thì đổi chỗ với người đó, trùm và kẻ biết bay thì không", () => {
+  const ban = (them) => {
+    const v = chuan({ ds: [nguoi(0, "tao", { kn: ["doicho"] }), nguoi(1)] }),
+      k = PM.tinh(v.s, v.dat, v.o, D.SUNG.tao),
+      xa = [v.o.x, v.b.x];
+    Object.assign(v.b, them);
+    PM.ban(v.s, v.dat, { goc: k.g, luc: k.l, huong: k.h, kn: "doicho" });
+    return [xa, [v.o.x, v.b.x]];
+  };
+  const [a, b] = ban({});
+  assert.deepEqual(b, [a[1], a[0]]);
+  const [c, d] = ban({ quai: "vuanhot" });
+  assert.deepEqual(c, d);
+});
+test("bánh mì vòng về, sầu riêng lăn, nho rải, đất thạch làm đạn nảy; vệt ngắm khớp chỗ nổ thật", () => {
+  for (const [vk, map] of [
+    ["banhmi", "doi"],
+    ["saurieng", "tuyet"],
+    ["nho", "doi"],
+    ["tao", "thach"],
+    ["donut", "thach"],
+    ["xoi", "longden"],
+  ]) {
+    let khop = 0;
+    for (const luc of [30, 45, 60]) {
+      const { s, dat, o } = chuan({ map, ds: [nguoi(0, vk), nguoi(1)] }),
+        m = PM.thu(s, dat, o, D.SUNG[vk], 50, luc),
+        kb = PM.ban(s, dat, { goc: 50, luc }),
+        no = kb.filter((e) => e.k === "no");
+      if (vk === "nho" && luc === 45) assert.equal(dan(kb), 1 + D.SUNG.nho.rai);
+      khop += m.ra ? !no.length : no.some((e) => Math.hypot(e.x - m.x, e.y - m.y) < 30);
+    }
+    assert.ok(khop >= (vk === "nho" ? 1 : 3), `${vk} trên ${map}: khớp ${khop}/3`);
+  }
+  const { s, dat, o } = chuan({ map: "matbao" }),
+    ve = PM.thu(s, dat, o, { ...D.SUNG.tao, vong: 0.17 }, 60, 90),
+    thang = PM.thu(s, dat, o, D.SUNG.tao, 60, 90);
+  assert.ok(ve.x < thang.x - 200, "bánh mì phải rơi gần hơn nhiều");
+});
+test("phát đẹp: trúng thẳng từ xa thì được khen và thêm nộ, bắn gần thì không", () => {
+  const thu = (xa) => {
+    const { s, dat, o, b } = chuan({ map: "doi" });
+    dat.fill(0);
+    dat.fill(1, 700 * PM.W);
+    Object.assign(o, { x: 300, y: 700 });
+    Object.assign(b, { x: 300 + xa, y: 700 });
+    const k = PM.tinh(s, dat, o, D.SUNG.tenlua);
+    return PM.ban(s, dat, { goc: k.g, luc: k.l, huong: 1, vk: "tenlua" }).filter((e) => e.k === "dep");
+  };
+  assert.equal(thu(1100)[0]?.ten, "Xa tít!");
+  assert.equal(thu(300).length, 0);
+});
+test("Vua Bão: sấm sét và gió cuốn đánh trúng người, không làm hỏng ván", () => {
+  for (const c of ["set", "cuon"]) {
+    const { s, dat } = PM.vanMoi({ che: "phieu", chang: 21, map: "matbao", hat: 4, ds: [nguoi(0), nguoi(0)] }),
+      q = s.ng.find((o) => o.quai);
+    Object.assign(q, { quai: "vuabao", R: 72 });
+    s.luot = q.id;
+    const kb = PM.chieuTrum(s, dat, c);
+    assert.ok(kb.some((e) => e.k === (c === "set" ? "set" : "mau")));
+    for (const o of s.ng) assert.ok(Number.isFinite(o.x + o.y + o.hp));
+    const m = PM.dungDat(s.map, s.hat);
+    for (const h of s.ho) PM.dao(m, ...h);
+    assert.deepEqual(m, dat);
+  }
+});
+test("bia chỉ có ở Thử tài, không lẫn vào Sinh tồn hay Phiêu lưu", () => {
+  const rn = PM.rung(5);
+  for (let n = 0; n < 60; n++) for (const k of D.dotSinh(n, rn)) assert.ok(!D.QUAI[k].im, k);
+  for (const c of D.CHANG) for (const k of c.dot.flat()) assert.ok(!D.QUAI[k].im, k);
+});

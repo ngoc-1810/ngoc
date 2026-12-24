@@ -31,7 +31,7 @@ function vaoLuot() {
     const k = D.SUNG[o.vk].goc;
     goc = Math.max(k[0], Math.min(k[1], o.goc));
     Nhac.phat("len");
-    ron("Tới lượt bạn!");
+    if (s.che !== "thu") ron("Tới lượt bạn!");
     veDuoi();
   } else if (!khach && !(o.chu && o.chu !== "toi" && phong.nguoi.has(o.chu))) may = { t: 0, m: null, n: 0 };
   if (tuXa?.lan === s.lan) {
@@ -43,6 +43,16 @@ function vaoLuot() {
 const anKhuat = (o) => !!o && o.an > 0 && !!minh && o.phe !== minh.phe; // địch đang tàng hình: đừng để máy quay chỉ chỗ
 const nhin = (o) => {
   if (!o) return;
+  if (s.che === "thu") {
+    // Thử tài: đứng giữa mình và bia để thấy hết
+    const giua = (k) => {
+      const ds = s.ng.filter((x) => x.hp > 0).map((x) => x[k]);
+      return (Math.min(...ds) + Math.max(...ds)) / 2;
+    };
+    ve.cam.dx = giua("x");
+    ve.cam.dy = giua("y") - 30 - 44 / ve.tl; // chừa chỗ cho dòng gợi ý phía trên
+    return;
+  }
   ve.cam.dx = o.x;
   ve.cam.dy = PM.giua(o) - 40;
 };
@@ -50,6 +60,7 @@ function banNgay(luc) {
   dangGiu = false;
   thoiKeo();
   minh.lucTruoc = luc;
+  rungTay(12);
   daBan = 1;
   $("duoi").hidden = true;
   const lenh = { goc, luc: Math.round(luc * 10) / 10, vk: minh.vk, kn, huong: minh.huong, x: minh.x };
@@ -81,6 +92,13 @@ function boNgay() {
     daBan.gui();
   } else thucHien(PM.boLuot(s, dat));
 }
+const rungTay = (n) => {
+  try {
+    if (Nhac.am > 0) navigator.vibrate?.(n);
+  } catch {
+    /* máy không cho rung thì thôi */
+  }
+};
 const kbVet = (kb) => kb.some((e) => e.k === "ban" && e.i === minh?.id) && kb.find((e) => e.k === "dan" && e.h !== "bay")?.p;
 function thucHien(kb) {
   if (!kb) return;
@@ -97,6 +115,7 @@ function phat(kb) {
     i: 0,
     t: 0,
     du: 14,
+    soTrung: 0,
     toc: s.ng.find((o) => o.id === kb[0]?.i)?.may || kb[0]?.k === "pow" ? 1.35 : 1,
   };
 } // lượt máy chiếu nhanh hơn cho đỡ chờ

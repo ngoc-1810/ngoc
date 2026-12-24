@@ -280,6 +280,29 @@ function moPhieu() {
     theChang(h, phieuLuu);
   });
 }
+// Thử tài: qua bài trước mới mở bài sau, mỗi sao mới được thưởng một lần.
+function moThu() {
+  bang("Thử tài", (h) => {
+    const tong = hs.tai.reduce((a, b) => a + b, 0);
+    h.innerHTML = `<p class="ghi-chu">Bia đứng yên, súng cho sẵn, số phát có hạn. Càng ít phát càng nhiều sao, mỗi sao mới được <b>${KhoDo.chu(THUONG_SAO)}</b>. Đã có <b>${tong}/${D.THU_TAI.length * 3}</b> sao.</p><div class="luoi chang"></div>`;
+    const l = h.lastChild;
+    D.THU_TAI.forEach((c, i) => {
+      const b = document.createElement("button"),
+        m = D.BAN_DO[c.map];
+      b.type = "button";
+      b.className = "o";
+      b.style.cssText = `--a:${m.troi[0]};--b:${m.troi[1]}`;
+      b.append(PMVe.oHinh("dan", c.vk, 40));
+      b.insertAdjacentHTML(
+        "beforeend",
+        `<b>${i + 1}. ${an(c.ten)}</b><small>${an(D.SUNG[c.vk].ten)}, ${c.dan} phát</small><span class="sao">${[1, 2, 3].map((n) => `<i class="${n <= (hs.tai[i] || 0) ? "co" : ""}">★</i>`).join("")}</span>`,
+      );
+      b.disabled = i > 0 && !hs.tai[i - 1] && !hs.tai[i];
+      b.onclick = () => thuTai(i);
+      l.append(b);
+    });
+  });
+}
 function moCaiDat() {
   bang("Cài đặt", (h) => {
     h.innerHTML = `<label class="keo">Tiếng <input id="cd-am" type="range" min="0" max="1" step=".05" value="${Nhac.am}"></label><label class="keo">Nhạc <input id="cd-nhac" type="range" min="0" max="1" step=".05" value="${Nhac.nhac}"></label>`;
@@ -294,7 +317,7 @@ function moCaiDat() {
 }
 $("nut-cach").onclick = () =>
   bang("Cách chơi", (h) => {
-    h.innerHTML = `<ol class="cach"><li><b>Bắn.</b> <span class="chi-cham">Đặt ngón tay</span><span class="chi-may">Nhấn chuột</span> lên nhân vật, kéo ngược hướng muốn bắn như kéo ná, thả ra là bắn. Kéo càng dài đạn bay càng xa. Muốn thôi thì kéo về chỗ cũ rồi thả.</li><li><b>Xem gió.</b> Mũi tên giữa màn hình cho biết gió đẩy đạn về bên nào, số càng lớn đẩy càng mạnh.</li><li class="chi-may"><b>Bàn phím.</b> ↑ ↓ ngắm, giữ phím cách lấy lực, ← → đi, 1–9, 0 và - chọn ô, Q bật POW, E đổi súng, P bỏ lượt.</li><li><b>Thanh hành động.</b> Mỗi người một thanh ở góc trái. Ai đầy trước thì tới lượt. Mỗi lượt làm một việc: bắn, dùng đạo cụ, bay hoặc bỏ lượt. Việc nào tốn nhiều điểm thì lâu tới lượt sau, nên đòn nhẹ có khi đánh được hai lần liền.</li><li><b>Kỹ năng.</b> Súng nào cũng có Liên tục và Lan toả, cộng ba kỹ năng bạn chọn và một kỹ năng của thú. Dùng xong phải chờ mới dùng lại được.</li><li><b>Đạo cụ.</b> Mang ba món vào trận. Bấm một lần để xem, bấm lần nữa để dùng.</li><li><b>Hiệu ứng.</b> Câm lặng: chỉ bắn thường được. Trói: không đi, không bay. Mù: chỉ thấy quanh mình. Vỡ giáp: nhận thêm 30% sát thương. Tàng hình: địch không thấy bạn.</li><li><b>Đi.</b> Hai nút mũi tên, mỗi lượt đi được một quãng ngắn.</li><li><b>POW.</b> Nộ tăng khi bắn trúng, khi bị đau và mỗi lượt. Đầy 100% thì bật POW để tung tuyệt chiêu.</li><li><b>Đào hố.</b> Bắn thủng đất dưới chân, đối thủ rơi khỏi bản đồ là thua ngay. Trong Phiêu lưu, bạn rơi thì mây đưa lên và mất 1/4 máu.</li><li><b>Cột trời.</b> Thỉnh thoảng giữa bản đồ có một cột đứng ba lượt. Lốc xoáy hất đạn lên cao, bay xa hơn. Cột nắng làm đạn bay qua đau gấp rưỡi. Nổ trong cột sét thì sét đánh thêm kẻ đứng gần. Vệt ngắm và máy đều tính theo cột.</li><li><b>Thú cưỡi, thời trang.</b> Mở Trang bị để chọn thú cưỡi, cánh, kính và đồ đội đầu. Mỗi món thêm một chút sức, công dụng cộng dồn.</li><li><b>Đấu hạng.</b> Thắng thì thêm sao, đủ bốn sao lên bậc. Bậc càng cao máy càng giỏi. Bậc chỉ để khoe, không khoá món đồ nào.</li><li><b>Thùng tiếp tế.</b> Cứ 4 lượt có một thùng rơi xuống. Đi chạm vào hoặc bắn trúng để hồi 300 máu, đầy nộ, có khiên, hay phát sau đau gấp rưỡi.</li></ol><div class="hang"><button class="phu" type="button">Tập chơi từng bước ở trận sau</button></div>`;
+    h.innerHTML = `<ol class="cach"><li><b>Bắn.</b> <span class="chi-cham">Đặt ngón tay</span><span class="chi-may">Nhấn chuột</span> lên nhân vật, kéo ngược hướng muốn bắn như kéo ná, thả ra là bắn. Kéo càng dài đạn bay càng xa. Muốn thôi thì kéo về chỗ cũ rồi thả.</li><li><b>Xem gió.</b> Mũi tên giữa màn hình cho biết gió đẩy đạn về bên nào, số càng lớn đẩy càng mạnh.</li><li class="chi-may"><b>Bàn phím.</b> ↑ ↓ ngắm, giữ phím cách lấy lực, ← → đi, 1–9, 0 và - chọn ô, Q bật POW, E đổi súng, P bỏ lượt.</li><li><b>Thanh hành động.</b> Mỗi người một thanh ở góc trái. Ai đầy trước thì tới lượt. Mỗi lượt làm một việc: bắn, dùng đạo cụ, bay hoặc bỏ lượt. Việc nào tốn nhiều điểm thì lâu tới lượt sau, nên đòn nhẹ có khi đánh được hai lần liền.</li><li><b>Kỹ năng.</b> Súng nào cũng có Liên tục và Lan toả, cộng ba kỹ năng bạn chọn và một kỹ năng của thú. Dùng xong phải chờ mới dùng lại được.</li><li><b>Đạo cụ.</b> Mang ba món vào trận. Bấm một lần để xem, bấm lần nữa để dùng.</li><li><b>Hiệu ứng.</b> Câm lặng: chỉ bắn thường được. Trói: không đi, không bay. Mù: chỉ thấy quanh mình. Vỡ giáp: nhận thêm 30% sát thương. Tàng hình: địch không thấy bạn.</li><li><b>Đi.</b> Hai nút mũi tên, mỗi lượt đi được một quãng ngắn.</li><li><b>POW.</b> Nộ tăng khi bắn trúng, khi bị đau và mỗi lượt. Đầy 100% thì bật POW để tung tuyệt chiêu.</li><li><b>Đào hố.</b> Bắn thủng đất dưới chân, đối thủ rơi khỏi bản đồ là thua ngay. Trong Phiêu lưu, bạn rơi thì mây đưa lên và mất 1/4 máu.</li><li><b>Cột trời.</b> Thỉnh thoảng giữa bản đồ có một cột đứng ba lượt. Lốc xoáy hất đạn lên cao, bay xa hơn. Cột nắng làm đạn bay qua đau gấp rưỡi. Nổ trong cột sét thì sét đánh thêm kẻ đứng gần. Vệt ngắm và máy đều tính theo cột.</li><li><b>Thú cưỡi, thời trang.</b> Mở Trang bị để chọn thú cưỡi, cánh, kính và đồ đội đầu. Mỗi món thêm một chút sức, công dụng cộng dồn.</li><li><b>Đấu hạng.</b> Thắng thì thêm sao, đủ bốn sao lên bậc. Bậc càng cao máy càng giỏi. Bậc chỉ để khoe, không khoá món đồ nào.</li><li><b>Phát đẹp.</b> Trúng thẳng sau khi nảy, lăn, vòng về, từ rất xa hay từ trên cao rơi xuống thì được thêm 10% nộ.</li><li><b>Đất lạ.</b> Đồi Cối Xay và Mắt Bão gió mạnh hơn. Ở Vương Quốc Thạch, đạn nào cũng nảy thêm một lần. Trạm Vũ Trụ thì trọng lực nhẹ.</li><li><b>Đắp đất.</b> Súng Xôi và đạo cụ Đắp mây làm đất mọc thêm: lấp hố, dựng vách che, hay đứng cho khỏi rơi.</li><li><b>Thử tài.</b> Bắn hết bia bằng số phát cho sẵn, không tính giờ. Số trong vòng tròn cạnh gió là số phát còn lại. Mỗi sao mới được thưởng một lần.</li><li><b>Thùng tiếp tế.</b> Cứ 4 lượt có một thùng rơi xuống. Đi chạm vào hoặc bắn trúng để hồi 300 máu, đầy nộ, có khiên, hay phát sau đau gấp rưỡi.</li></ol><div class="hang"><button class="phu" type="button">Tập chơi từng bước ở trận sau</button></div>`;
     h.querySelector("button").onclick = () => {
       tapLai();
       dongBang();
@@ -310,3 +333,4 @@ $("toi").onclick = () => moTrangBi("nv");
 $("nut-dau").onclick = moDau;
 $("nut-phieu").onclick = moPhieu;
 $("nut-sinh").onclick = moSinh;
+$("nut-thu").onclick = moThu;

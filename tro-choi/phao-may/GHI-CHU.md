@@ -15,6 +15,8 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `du-lieu/hang.js` | Bậc của Đấu hạng, cách cộng trừ sao |
 | `du-lieu/ban-do.js` | Bản đồ |
 | `du-lieu/quai.js` | Quái, chặng phiêu lưu, đợt sinh tồn |
+| `du-lieu/thu-tai.js` | Các bài Thử tài: chỗ đứng, bia, gió, súng, số phát |
+| `ve-quai.cjs` | Mã vẽ 8 quái và bia tự nghĩ ra `anh/`. Sửa hình thì sửa ở đây rồi chạy `node ve-quai.cjs` (cần gói playwright) |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `ve.js` | Vẽ hình lên màn |
 | `vu-no.js` | Kiểu nổ và màu vệt đạn của từng loại đạn |
@@ -39,6 +41,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Nâng cấp lớn 25/12/2026. Chế độ **Thử tài** 15 bài. Bốn súng có cách bay mới: Bánh Mì Vòng (`vong`), Sầu Riêng Lăn (`lan`), Chùm Nho Rải (`rai`), Xôi Đắp Đất (`dap`). Kỹ năng Hoán đổi, đạo cụ Đắp mây, hai thú bạn, hai thú cưỡi. Bốn bản đồ: Đồi Cối Xay và Mắt Bão gió mạnh (`gio`), Vương Quốc Thạch đạn nảy thêm (`nay`), Phố Lồng Đèn. Phiêu lưu thêm chặng 19–22, trùm Thạch Vương và Vua Bão (chiêu `set`, `cuon`). Phát đẹp thêm 10% nộ, vệt gió bay trên màn, bong bóng chỉ địch ngoài màn hình, tổng sát thương cả loạt, chiếu chậm cú kết liễu, tiếng nổ riêng từng loại đạn, rung máy. Chỉnh sức 28 súng cho gần nhau hơn. Sửa lỗi: đứng sát mép bản đồ không đủ chỗ kéo ná | commit có `du-lieu/thu-tai.js` | `phao-may.test.cjs` (28 bài). Cho máy Khó đánh 64 ván mỗi súng với đối thủ xoay vòng: trước đây tỉ lệ thắng trải từ 15% tới 85% (20 ván), nay từ 37% tới 81%, sai số khoảng 10%. Kéo thả giải trọn 15 bài trên trình duyệt; 844×390, 640×360, 1366×768 không nút chồng hay tràn; hai trình duyệt chung phòng 12 lượt, đất và máu giống hệt |
 | Phiêu lưu 18 chặng có lời kể (`ke` trong `du-lieu/quai.js`), qua chặng trước mới mở chặng sau. Đồ mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Mỗi loại đạn một kiểu nổ và màu vệt đạn riêng (24 súng, thêm dấu chân của bạn đồng hành); tuyệt chiêu và chiêu trùm có dải chân dung. Chỉ đổi phần vẽ, sát thương như cũ | commit có `vu-no.js` | `phao-may.test.cjs`; trình duyệt ở 740×360, 390×844, 1366×768 |
 | Thêm ba thứ bản gốc có: 9 thú cưỡi, 16 món thời trang (cánh, kính, đội đầu), Đấu hạng 7 bậc với máy. Tất cả miễn phí, bậc không khoá đồ | commit có `du-lieu/trang-phuc.js` | `phao-may.test.cjs`. Mặc đủ bộ thắng người không mặc 26/40 trận. Trình duyệt ở 360×640, 390×844, 740×360, 1366×768; hai máy chung phòng khớp ván |
@@ -58,3 +61,10 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - `PHUBAN`, `CHUYEN` của Bắc Nam Truyền Kỳ và `CHANG` của Pháo Mây: chỉ nối thêm vào cuối, vì bản lưu ghi theo số thứ tự.
 - Pháo Mây: `PM.cot(s)` tính thẳng từ `s.hat` và `s.vong`, không gửi qua mạng. Đổi công thức thì vệt ngắm, máy và đường bay thật cùng đổi theo.
 - Thêm loại đạn mới (`dan` trong `du-lieu/sung.js`) thì phải thêm kiểu nổ cùng tên trong `vu-no.js`, nếu không dải chân dung của tuyệt chiêu sẽ lỗi. Bài kiểm tra có soát việc này.
+- Đường bay riêng của đạn (nảy `nayDat`, lăn `lanDat`, vòng về trong `buocDan`) dùng chung cho `thu` (vệt ngắm, máy) và `chay` (bắn thật). Sửa thì sửa trong các hàm đó, đừng chép ra hai nơi, nếu không vệt ngắm lệch chỗ nổ.
+- Hố trong `s.ho` là `[x, y, r]`, có số thứ tư bằng 1 là **đắp** đất. Chỗ nào dựng lại đất cũng phải đọc đủ bốn số.
+- Kịch bản: `dap` là trùm dậm đất, `dapdat` mới là đắp đất.
+- `D.SUNG`: 24 súng đầu có hình trong `anh/do.webp` theo đúng thứ tự khai. Súng mới chỉ nối vào cuối, đạn vẽ bằng mã trong `DAN_VE` của `ve.js`.
+- `THU_TAI`, `CHANG` chỉ nối thêm vào cuối, bản lưu ghi sao theo số thứ tự (`tai`, `sao`). Đổi sức súng, bản đồ hay luật bay thì chạy lại test: lời giải mẫu trong `phao-may.test.cjs` có thể hết đúng, phải tìm lời giải khác hoặc chỉnh bài.
+- Quái có `im` là bia: không có lượt, không được cho vào Phiêu lưu hay Sinh tồn. Thử tài không có trong phòng chơi chung.
+- Súng bắn nhiều viên mạnh hơn số `st` cho thấy, vì kỹ năng Liên tục nhân số viên lên. Chỉnh sức thì cho máy đánh nhau vài chục ván rồi mới chốt.

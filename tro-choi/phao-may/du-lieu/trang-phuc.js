@@ -13,6 +13,8 @@
       tamgiac: { ten: "Tam Giác Long", mo: "Giảm 7% sát thương nhận.", giap: 0.93, ngoi: 24, day: 0.84 },
       cuado: { ten: "Cua Đỏ", mo: "Giảm 4% sát thương nhận, đi xa thêm 30%.", giap: 0.96, di: 1.3, ngoi: 28, day: 0.83 },
       echcogiap: { ten: "Ếch Cơ Giáp", mo: "Sát thương +3%, máu +3%.", st: 1.03, mau: 1.03, ngoi: 30, day: 0.92 },
+      thanloc: { ten: "Thần Lộc", mo: "Tới lượt nhanh hơn 3%, nộ nhanh hơn 12%.", nhanh: 0.97, no: 1.12, ngoi: 24, day: 0.92 },
+      baochua: { ten: "Bạo Chúa Con", mo: "Sát thương +4%, máu +2%.", st: 1.04, mau: 1.02, ngoi: 26, day: 0.85 },
     },
     canh: {
       thien: { ten: "Cánh Thiên Thần", mo: "Máu tối đa +5%.", mau: 1.05 },

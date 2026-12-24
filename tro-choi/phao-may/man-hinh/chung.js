@@ -19,6 +19,7 @@ const hs = {
   map: cu.map === "" || Object.hasOwn(D.BAN_DO, cu.map) ? cu.map : "",
   dong: [0, 1, 2, 3].includes(cu.dong) ? cu.dong : 2,
   sao: Array.isArray(cu.sao) ? cu.sao.slice(0, D.CHANG.length).map((x) => Math.max(0, Math.min(3, x | 0))) : [],
+  tai: Array.isArray(cu.tai) ? cu.tai.slice(0, D.THU_TAI.length).map((x) => Math.max(0, Math.min(3, x | 0))) : [], // sao từng bài Thử tài
   thang: cu.thang | 0,
   sinh: Math.max(0, cu.sinh | 0),
 };

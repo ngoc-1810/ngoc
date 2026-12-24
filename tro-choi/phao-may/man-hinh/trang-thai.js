@@ -85,9 +85,9 @@ function moVan(st, m) {
   dat = m || PM.dungDat(s.map, s.hat);
   ve.dungDat(s.map, m ? m : dat, s.hat);
   if (!m)
-    for (const [x, y, r] of s.ho) {
-      PM.dao(dat, x, y, r);
-      ve.khoet(x, y, r);
+    for (const [x, y, r, dap] of s.ho) {
+      PM.dao(dat, x, y, r, dap ? 1 : 0);
+      (dap ? ve.dapDat : ve.khoet)(x, y, r);
     }
   V = new Map();
   dan = [];
@@ -102,6 +102,7 @@ function moVan(st, m) {
   document.body.classList.toggle("o-dau", demo);
   $("tran").hidden = demo;
   $("dau").hidden = !demo;
+  document.body.classList.toggle("thu-tai", s.che === "thu");
   $("noi-mo").hidden = !phong.net;
   Nhac.nen(D.BAN_DO[s.map].nhac);
   if (!demo) {
@@ -109,6 +110,24 @@ function moVan(st, m) {
     $("choi-mang").close();
   }
   vaoLuot();
+}
+let phongBai = false; // đang thu nhỏ bản đồ cho vừa bài Thử tài
+function vuaBai() {
+  // thu nhỏ vừa đủ để thấy cả mình lẫn bia, hết bài thì trả lại như cũ
+  if (s.che === "thu") {
+    const xs = s.ng.map((o) => o.x),
+      ys = s.ng.map((o) => o.y),
+      rong = Math.max(...xs) - Math.min(...xs) + 260,
+      cao = Math.max(...ys) - Math.min(...ys) + 190;
+    ve.cam.phong = 1;
+    ve.doCo();
+    ve.cam.phong = Math.max(0.5, Math.min(1, innerWidth / rong / ve.tl, (innerHeight - $("duoi").offsetHeight - 88) / cao / ve.tl));
+    phongBai = true;
+  } else if (phongBai) {
+    ve.cam.phong = 1;
+    phongBai = false;
+  } else return;
+  ve.doCo();
 }
 function batDau(ch) {
   // máy mình tính ván: chơi một mình, hoặc là chủ phòng
@@ -118,10 +137,11 @@ function batDau(ch) {
   demo = !!ch.demo;
   const { s: st, dat: m } = PM.vanMoi({
     ...ch,
-    hat: hatMoi(),
+    hat: ch.hat || hatMoi(),
     map: ch.map || (ch.che === "phieu" ? D.CHANG[ch.chang].map : ngau(Object.keys(D.BAN_DO))),
   });
   moVan(st, m);
+  vuaBai();
   if (phong.net?.host && !demo) for (const id of phong.nguoi.keys()) phong.gui(id, { k: "bd", s });
 }
 const ngauBa = (a) => {
@@ -177,6 +197,12 @@ const dauMay = () =>
       ...Array.from({ length: hs.so }, (_, i) => mayMoi(1, i, hs.may)),
     ],
   });
+const thuTai = (i) => {
+  const b = D.THU_TAI[i];
+  dongBang();
+  batDau({ che: "thu", chang: i, map: b.map, hat: b.hat, ds: [{ ...toiMoi(), ban: "", mac: null, kim: 1 }] });
+  ron(b.mo, "dai lau");
+};
 const phieuLuu = async (chang) => {
   dongBang();
   const c = D.CHANG[chang];

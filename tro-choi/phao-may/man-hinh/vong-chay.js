@@ -47,7 +47,7 @@ function khung(nay) {
       document.body.classList.toggle("giu-luc", dangGiu);
       $("luc").querySelector("i").style.width = lucNay + "%";
     }
-    if (phong.net || !$("nv-bang").open) dongHo -= dt;
+    if (s.che !== "thu" && (phong.net || !$("nv-bang").open)) dongHo -= dt;
     const o = PM.nguoiDi(s); // một mình thì mở bảng là dừng giờ
     if (dongHo <= 0 && luotToi()) {
       if (dangGiu || (keo?.ngam && lucNay)) banNgay(lucNay);
@@ -88,7 +88,7 @@ function khung(nay) {
     }
     v.nghieng = (v.nghieng || 0) + (Math.max(-0.5, Math.min(0.5, a)) - (v.nghieng || 0)) * 0.2;
   }
-  $("dong-ho").textContent = kich ? "" : Math.max(0, Math.ceil(dongHo));
+  $("dong-ho").textContent = s.che === "thu" ? Math.max(0, s.dan) : kich ? "" : Math.max(0, Math.ceil(dongHo)); // Thử tài: số phát còn lại
   $("dong-ho").classList.toggle("gap", !kich && dongHo < 6);
   for (const c of thung.values()) if (c.y < c.yd) c.y = Math.min(c.yd, c.y + 5 * n);
   let ngam = null;
@@ -116,6 +116,7 @@ function khung(nay) {
       phe: minh ? minh.phe : 0,
       keo: keo?.ngam && lucNay ? { luc: lucNay, truoc: minh.lucTruoc, dai: keoHet() } : null,
       gio: s.gio,
+      tam: luotToi() ? keoHet() : 0,
       le: demo ? 0 : $("duoi").hidden ? 0 : $("duoi").offsetHeight,
     },
     dt,
