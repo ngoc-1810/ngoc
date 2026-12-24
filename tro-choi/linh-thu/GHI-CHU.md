@@ -16,6 +16,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `vung.js` | Các vùng đất, người, chuỗi nhiệm vụ |
 | `troi-ve.js` | Vẽ mưa, tuyết, cát, nắng, dùng cho ngoài đồng và trong trận |
+| `dai-chieu.js` | Màn diễn riêng của chiêu mạnh nhất mỗi hệ. Đồ nghề dùng chung với Bắc Nam ở `tro-choi/man-dien.js` |
 | `tran-ve.js` | Diễn trận đấu, đồ mặc trên người, hiệu ứng |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/the-gioi.js` | Thế giới |
@@ -45,6 +46,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Chiêu mạnh nhất của 12 hệ có màn diễn 3D riêng, kèm dải tên chiêu. Chỉ đổi phần vẽ, sát thương như cũ | commit có `dai-chieu.js` | `linh-thu.test.cjs`; diễn đủ 12 màn bằng trình duyệt, xong không còn vật thừa, đèn về như cũ |
 | Thời tiết theo vùng, 8 phút đổi một lần, có tác dụng trong trận; bốn chiêu gọi thời tiết. Giải Thuê Thú: thuê 3 trong 6 con, thắng liền 7 trận, thắng thì được đổi một con, vô địch thì giữ luôn một con | commit có `du-lieu/thoi-tiet.js` | `linh-thu.test.cjs`: đội lấy bừa, không đổi con, vô địch 6%; trình duyệt cảm ứng ở 360×640, 390×844, 740×360 và laptop; hai máy đấu nhau có gọi thời tiết vẫn khớp |
 | Mỗi con một khác như bản gốc: tố chất (IV 1–31), rèn luyện (EV, tổng 510), 7 tính nết, 15 đặc tính (mỗi hệ hai). Đổi được hết, miễn phí. Bốn việc mỗi ngày, quà là một con màu hiếm tố chất tối đa. Bản gốc không có nhân giống nên không làm | commit có `du-lieu/dac-tinh.js` | `linh-thu.test.cjs`. So một chọi một có và không có đặc tính: thắng 43–64% |
 | Linh Thú: Linh thú khổng lồ, mỗi ngày một con (nút Khổng lồ). Đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu; hạ lần đầu trong ngày được một con màu hiếm. Sửa lỗi nặng: trên điện thoại mọi nút trong bảng bị cần điều khiển nuốt cú chạm (Bắc Nam, Linh Thú, Loạn chiến, Chiến sĩ). Đua xe: Street Triple có hai đèn tròn | commit có `khongLo` trong `tro-choi/linh-thu/loai.js` | `linh-thu.test.cjs`. Đội đúng hệ khắc thắng khoảng 78%, đội bừa 45%. Hai trình duyệt chung phòng ra cùng số máu; một bạn rời giữa trận vẫn hạ được |
@@ -63,3 +65,4 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Linh Thú: giờ trong game tính từ giờ thật (`gio` trong `vung.js`). Muốn thử ban đêm thì thay `Date.now` trong script.
 - Người dùng từng xin đưa Pokémon thật vào Linh Thú (nói là có giấy phép). Đã từ chối: chỉ dùng linh thú tự đặt.
 - Máy quay cố định: nhìn từ trên xuống theo hướng bắc, như bản gốc. Người chơi không xoay được, đây là yêu cầu của người dùng. Góc nằm ở `khoa` trong `man-hinh/the-gioi.js`.
+- `dai-chieu.js`: hệ nào có chiêu lực cao hơn chiêu đang mạnh nhất thì phải viết màn diễn cho chiêu mới (bài kiểm tra có soát). Màn nào dời con thú (`x.m.g`, `x.d.g`) thì phải trả về đúng chỗ khi xong.

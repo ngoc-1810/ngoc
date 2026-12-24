@@ -403,3 +403,13 @@ test("giải thuê thú: cùng ngày thì cùng đề, đội hợp lệ, chơi 
   );
   assert.ok(qua[1] / N > 0.6 && qua[7] / N > 0.03 && qua[7] / N < 0.5);
 });
+test("màn diễn chiêu lớn: hệ nào cũng có đúng một, là chiêu mạnh nhất của hệ", () => {
+  const ma = [...fs.readFileSync(path.join(__dirname, "dai-chieu.js"), "utf8").matchAll(/^ {4}async (\w+)\(/gm)].map((m) => m[1]);
+  const manh = Object.keys(LT.HE).map(
+    (h) =>
+      Object.entries(LTD.CHIEU)
+        .filter(([, c]) => c[1] === h)
+        .sort((a, b) => b[1][2] - a[1][2])[0][0],
+  );
+  assert.deepEqual(ma.sort(), manh.sort());
+});

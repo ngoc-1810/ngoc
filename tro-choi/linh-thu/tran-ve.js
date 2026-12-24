@@ -30,6 +30,7 @@ window.LTTran = (() => {
     `<span class="vach"><i class="${hp / max < 0.22 ? "it" : hp / max < 0.5 ? "vua" : ""}" style="width:${Math.max(0, (hp / max) * 100)}%"></i></span>`;
   function tao(tg) {
     const sd = SanDau.tao(tg),
+      dai = LTDai.tao(sd),
       troiSan = LTTroi.tao(sd.canh, 18, 8);
     let dang = null,
       nhanh = 1,
@@ -154,7 +155,20 @@ window.LTTran = (() => {
           const to = c.luc ? 0.6 + c.luc / 130 : 0.8;
           nhin(e.b);
           await cho(0.28);
-          if (minh) {
+          if (dai.co(e.ch)) {
+            const b = $("d-dai");
+            b.innerHTML = `<img src="${anh(o.l)}" alt=""><b>${an(c.ten)}</b>`;
+            b.style.setProperty("--h", mauHe(c.he));
+            b.classList.remove("chay");
+            void b.offsetWidth;
+            b.classList.add("chay");
+            dong(e.b, "vui");
+            await sd.sang(tam(e.b), c.he === "thuong" ? "sang" : c.he);
+            if (!dang) return;
+            sd.nhin({ x: 0, y: 1.1, z: 0, xa: 10.5 + to_() * 1.8, goc: 0.5 });
+            dong(e.b, "danh2");
+            await dai.dien(e.ch, { m, d: con[d] }, tam(e.b), [tam(d)]);
+          } else if (minh) {
             dong(e.b, "vui");
             Nhac.phat(c.hq.hoi ? "hoi" : "tang");
             await sd.sang(tam(e.b), c.he === "thuong" ? "sang" : c.he);
@@ -357,9 +371,9 @@ window.LTTran = (() => {
           await cho(0.7);
         }
       }
-      const to = () => Math.max(0, con[0]?.cao || 0, con[1]?.cao || 0) - 1.2; // con càng to, máy quay càng lùi
+      const to_ = () => Math.max(0, con[0]?.cao || 0, con[1]?.cao || 0) - 1.2; // con càng to, máy quay càng lùi
       function nhin(x) {
-        sd.nhin({ x: cx(x).x * 0.18, xa: 9.2 + to() * 1.8, goc: x === ta ? 0.42 : 0.62 });
+        sd.nhin({ x: cx(x).x * 0.18, xa: 9.2 + to_() * 1.8, goc: x === ta ? 0.42 : 0.62 });
       }
       const nghi = () => {
         const doc = innerWidth < innerHeight,
@@ -374,7 +388,7 @@ window.LTTran = (() => {
               [0, r * 2, 0],
             ].map(([a, y, b]) => ({ x: c.x + a, y, z: c.z + b }));
           });
-        sd.nhinDu({ x: 0, y: 0.75 + to() * 0.25, z: 0, xa: 9.4, cao: 2.7, goc: 0.56 }, ds, {
+        sd.nhinDu({ x: 0, y: 0.75 + to_() * 0.25, z: 0, xa: 9.4, cao: 2.7, goc: 0.56 }, ds, {
           tren: innerHeight < 440 ? 56 : 128,
           duoi: (doc ? 235 : innerHeight < 440 ? 135 : 200) + 6,
           ngang: doc ? 60 : innerWidth * 0.17,
@@ -685,6 +699,8 @@ window.LTTran = (() => {
     }
     function dong() {
       dang?.don?.();
+      dai.xoa();
+      $("d-dai").classList.remove("chay");
       troiSan.dat("");
       dang = null;
       $("dau-truong").hidden = true;

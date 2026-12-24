@@ -21,7 +21,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `vat-pham.js` | Hình từng món trang bị |
 | `vung.js` | Các vùng đất, người, chuỗi nhiệm vụ |
 | `canh-vat.js` | Đồ vật dựng thêm ở từng vùng: đèn đá, trúc, bia mộ, san hô… |
-| `tuyet-ky.js` | Màn diễn riêng của 10 tuyệt kỹ và đòn vận công của trùm |
+| `tuyet-ky.js` | Màn diễn riêng của 10 tuyệt kỹ và đòn vận công của trùm. Đồ nghề dùng chung với Linh Thú ở `tro-choi/man-dien.js`: sửa ở đó thì mở thử cả hai trò |
 | `tran-ve.js` | Diễn trận đấu, đồ mặc trên người, hiệu ứng |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/the-gioi.js` | Thế giới |
