@@ -173,6 +173,7 @@ const tap = TapChoi.tao({
     !!v.toc && !tran && !xem && !document.querySelector("dialog[open]") && $("man-ban-do").hidden && !chuyen && $("nv-thoai").hidden,
   buoc: [
     {
+      chuot: "Đây là đảo của bạn. Bấm vào rồng để thu vàng hay mở bảng chăm sóc.",
       cham: "Đây là đảo của bạn. Chạm vào rồng để thu vàng hay mở bảng chăm sóc.",
       moc: () => 0,
       xong: () => $("nv-bang").open || (v.ngay.d.thu || 0) > 0,

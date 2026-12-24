@@ -9,7 +9,8 @@ themGame({
   anhThem: ["linh-thu-di.jpg"],
   cachLam: [
     "Chọn nhân vật, bấm Bắt đầu, tới gặp Giáo sư Trầm nhận linh thú đầu tiên. Mũi tên vàng dưới chân chỉ đường tới mục tiêu.",
-    "Điện thoại: kéo ngón ở nửa trái màn hình để đi, nút vàng để nói chuyện và vào nhà. Máy tính: WASD hoặc mũi tên, phím E để nói chuyện, 1–4 ra chiêu.",
+    "Điện thoại: kéo ngón ở nửa trái màn hình để đi, nút vàng để nói chuyện và vào nhà.",
+    "Máy tính: WASD hoặc mũi tên, phím E để nói chuyện, 1–4 ra chiêu.",
     "Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi bấm Bắt / Túi để ném ngọc.",
     "Chiêu viền vàng là khắc hệ, đánh mạnh gấp đôi. Bảng khắc hệ nằm trong Sách.",
     "Bấm Đội để cho ăn Kẹo Cấp, tiến hoá, đổi chiêu, đổi tính nết, đặc tính và tố chất; loài đã gặp thì nhận nuôi được ở Viện. Bấm bản đồ nhỏ để dịch chuyển.",

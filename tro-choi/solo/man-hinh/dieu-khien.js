@@ -33,7 +33,8 @@ const PHIM_NUT = [
     },
   ],
   giuPhim = [0, 0];
-let giuCham = 0;
+let giuCham = 0,
+  vuaCham = 0; // chạm rồi nhả ngay trong một khung vẫn được tính một lần bấm
 const dangDanh = () => tr && !tr.dung && $("bang").hidden;
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || !tr) return;
@@ -51,17 +52,18 @@ for (const el of document.querySelectorAll("#touch [data-nut]")) {
   const n = N[el.dataset.nut];
   can.nut(
     el,
-    () => (giuCham |= n),
+    () => ((giuCham |= n), (vuaCham |= n)),
     () => (giuCham &= ~n),
   );
 }
 function thaHet() {
-  giuPhim[0] = giuPhim[1] = giuCham = 0;
+  giuPhim[0] = giuPhim[1] = giuCham = vuaCham = 0;
   can.tha();
 }
 addEventListener("blur", thaHet);
 function nhapCham() {
-  let b = giuCham;
+  let b = giuCham | vuaCham;
+  vuaCham = 0;
   if (can.x > 0.32) b |= N.phai;
   else if (can.x < -0.32) b |= N.trai;
   // đẩy cần lên là W, kéo xuống là S (đỡ): giữ rồi bấm nút thì ra chiêu khác

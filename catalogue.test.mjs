@@ -31,7 +31,7 @@ test('Cài như app và chơi khi mất mạng: file khai báo, biểu tượng,
   const app = JSON.parse(read('manifest.webmanifest'));
   for (const icon of app.icons) assert.ok(existsSync(new URL(icon.src,root)),icon.src);
   assert.ok(read('index.html').includes('manifest.webmanifest'));
-  for (const game of ['ban','co-chien','chien-si','loan-chien','dua-xe','linh-thu','phao-may','ky-hiep','ba-vo','vuon-may','di-tich-rong','solo']) {
+  for (const game of ['ban','co-chien','chien-si','loan-chien','dua-xe','linh-thu','phao-may','ky-hiep','ba-vo','vuon-may','di-tich-rong','solo','dao-sinh-ton']) {
     const page = read(`tro-choi/${game}/index.html`), tag = page.match(/giao-dien\/app\.js"(?: data-them="([^"]*)")?/);
     assert.ok(tag,game);
     for (const file of (tag[1] || '').split(' ').filter(Boolean)) assert.ok(existsSync(new URL(`tro-choi/${game}/${file}`,root)),file);
@@ -47,7 +47,7 @@ test('Cài như app và chơi khi mất mạng: file khai báo, biểu tượng,
 
 test('Trò chia nhỏ: tệp nào trong du-lieu và man-hinh cũng được trang nạp, đúng một lần', () => {
   const root = new URL('./tro-choi/', import.meta.url);
-  for (const game of ['ky-hiep','linh-thu','phao-may','ba-vo','vuon-may','di-tich-rong']) {
+  for (const game of ['ky-hiep','linh-thu','phao-may','ba-vo','vuon-may','di-tich-rong','dao-sinh-ton']) {
     const page = readFileSync(new URL(`${game}/index.html`,root),'utf8'), nap = [...page.matchAll(/<script src="((?:du-lieu|man-hinh)\/[\w-]+\.js)"/g)].map(m => m[1]);
     const co = ['du-lieu','man-hinh'].flatMap(d => readdirSync(new URL(`${game}/${d}/`,root)).map(f => d+'/'+f)).filter(f => f !== 'du-lieu/tat-ca.js');
     assert.deepEqual([...nap].sort(),co.sort(),game);

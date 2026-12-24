@@ -1,0 +1,1104 @@
+/* Màu: nền xanh đêm của rừng, chữ xương, hổ phách là màu nhấn duy nhất; đỏ, xanh lơ, cam chỉ dùng cho bốn thanh sống còn. */
+:root {
+  --nen: rgb(10 22 18 / 0.72);
+  --nen-dac: #10201a;
+  --chu: #f1f4ec;
+  --mo: #b3c2b5;
+  --vien: rgb(220 240 220 / 0.16);
+  --ho-phach: #f2a93b;
+  --mau: #d8453c;
+  --suc: #e6d85c;
+  --doi: #dd8a3c;
+  --khat: #4fb3e0;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--nen-dac);
+  color: var(--chu);
+  font:
+    400 15px/1.45 "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--tieu);
+  font-weight: 700;
+  line-height: 1.1;
+}
+p {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--ho-phach);
+  outline-offset: 2px;
+}
+#c {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#mat-do {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  --x: 50%;
+  --y: 50%;
+  background: radial-gradient(ellipse at calc(100% - var(--x)) calc(100% - var(--y)), transparent 45%, rgb(150 12 8 / 0.62) 100%);
+}
+#tai {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: var(--nen-dac);
+  text-align: center;
+}
+#tai h1 {
+  font-size: clamp(2.2rem, 8vw, 4rem);
+}
+#tai p {
+  color: var(--ho-phach);
+  font-variant-numeric: tabular-nums;
+}
+.chinh {
+  border: 0;
+  background: var(--ho-phach) !important;
+  color: #2a1a02 !important;
+  font-weight: 700;
+}
+
+/* ---------- Màn chơi ---------- */
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.75);
+}
+#the-toi {
+  position: absolute;
+  left: var(--trai);
+  top: var(--tren);
+  width: 236px;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--vien);
+  border-radius: 10px;
+  background: var(--nen);
+  text-align: left;
+  pointer-events: auto;
+}
+#the-toi .dong {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+#ten-con {
+  font: 700 1.25rem/1 var(--tieu);
+}
+#nang {
+  color: var(--mo);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.lon {
+  position: relative;
+  display: block;
+  height: 17px;
+  margin: 6px 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #a76a12 var(--n, 0%), rgb(255 255 255 / 0.12) 0);
+}
+.lon em {
+  position: absolute;
+  inset: 0;
+  font:
+    600 0.72rem/17px "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.o-thanh {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 6px;
+}
+.t {
+  --m: var(--mau);
+  padding: 0 6px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--m) 72%, #000) var(--n, 100%), rgb(255 255 255 / 0.12) 0);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 17px;
+}
+.t.suc {
+  --m: #9a8f1e;
+}
+.t.doi {
+  --m: var(--doi);
+}
+.t.khat {
+  --m: #2f8fc0;
+}
+.t.thap {
+  animation: nhay-do 1s infinite;
+}
+@keyframes nhay-do {
+  50% {
+    box-shadow: 0 0 0 2px #ff6b5e;
+  }
+}
+#mon {
+  position: absolute;
+  left: var(--trai);
+  top: calc(var(--tren) + 122px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 236px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#mon li {
+  position: relative;
+  padding: 1px 7px 4px;
+  border-radius: 5px;
+  background: var(--nen);
+  color: var(--mo);
+  font-size: 0.72rem;
+}
+#mon li.co {
+  color: #fff;
+}
+#mon i {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ho-phach) var(--n), rgb(255 255 255 / 0.2) 0);
+}
+#tinh-trang {
+  position: absolute;
+  left: calc(var(--trai) + 2px);
+  top: calc(var(--tren) + 152px);
+  width: 230px;
+  color: #ffcf7a;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+#goc-phai {
+  position: absolute;
+  right: var(--phai);
+  top: var(--tren);
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  pointer-events: auto;
+}
+#nho {
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  border: 2px solid rgb(241 244 236 / 0.55);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1f4f66;
+}
+#nho canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#goc-phai .hang {
+  display: flex;
+  gap: 6px;
+}
+#goc-phai .hang button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--vien);
+  border-radius: 8px;
+  background: var(--nen);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+#goc-phai p {
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+#dich {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--tren) + 6px);
+  width: min(230px, 30vw);
+  translate: -50% 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+#dich i {
+  display: block;
+  height: 7px;
+  margin-top: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--mau) var(--n, 100%), rgb(0 0 0 / 0.5) 0);
+}
+#mui div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: center;
+  font-size: 0.74rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  will-change: transform;
+}
+#mui div::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.35);
+}
+#mui span {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+#mui .nuoc {
+  color: #8fd8ff;
+}
+#mui .moi {
+  color: #ffb08a;
+}
+#mui .du {
+  color: #ff7b6b;
+}
+#mui .ban {
+  color: #fff3a8;
+}
+#mui .la {
+  color: #b8ee8a;
+}
+#bao {
+  position: fixed;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(var(--duoi) + 150px);
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgb(10 22 18 / 0.84);
+  font-weight: 600;
+  text-align: center;
+  translate: -50% 8px;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+  pointer-events: none;
+}
+#bao.hien {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* nút: cụm đánh bên phải, ba nút sinh hoạt bên trái cạnh cần đi */
+.nut {
+  --s: 54px;
+  border-color: rgb(241 244 236 / 0.42);
+  background: rgb(10 22 18 / 0.55);
+}
+.nut svg {
+  width: 50%;
+  height: 50%;
+}
+.nut small {
+  inset: auto -14px -14px;
+  font:
+    600 0.64rem/1.1 "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.nut kbd {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: var(--chu);
+  color: #14231c;
+  font: 700 0.64rem/17px system-ui;
+}
+#danh {
+  --s: 84px;
+  --x: 6px;
+  --y: 16px;
+  background: rgb(150 40 26 / 0.66);
+}
+#danh small {
+  inset: auto 0 9px;
+}
+#danh svg {
+  translate: 0 -7px;
+}
+#k1 {
+  --x: 104px;
+  --y: 14px;
+}
+#k2 {
+  --x: 92px;
+  --y: 88px;
+}
+#k3 {
+  --x: 22px;
+  --y: 122px;
+}
+#an {
+  --s: 58px;
+  --x: 176px;
+  --y: 24px;
+}
+#bay {
+  --x: 164px;
+  --y: 104px;
+}
+body:not(.co-canh) #bay {
+  display: none;
+}
+.nut.trai {
+  --s: 46px;
+  --y: 14px;
+}
+#hoi {
+  --x: 168px;
+}
+#nghi {
+  --x: 230px;
+}
+#nap {
+  --x: 292px;
+}
+.nut.sang {
+  border-color: var(--ho-phach);
+  background: rgb(242 169 59 / 0.82);
+  color: #1d1202;
+}
+.nut.sang small {
+  color: #ffdc9c;
+}
+.nut.khoa {
+  opacity: 0.38;
+}
+.nut.mo {
+  opacity: 0.62;
+}
+.nut[style*="--nap"] svg {
+  opacity: 0.4;
+}
+@media (pointer: coarse) {
+  .nut kbd {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .nut.trai {
+    --y: 176px;
+  }
+  #hoi {
+    --x: 2px;
+  }
+  #nghi {
+    --x: 62px;
+  }
+  #nap {
+    --x: 122px;
+  }
+  #an {
+    --x: 152px;
+    --y: 84px;
+  }
+  #k3 {
+    --y: 126px;
+  }
+  #bay {
+    --x: 92px;
+    --y: 214px;
+  }
+  #the-toi,
+  #mon {
+    width: 208px;
+  }
+  #bao {
+    bottom: calc(var(--duoi) + 270px);
+  }
+  #dich {
+    top: calc(var(--tren) + 176px);
+    width: 200px;
+  }
+  body #tap {
+    top: calc(var(--tren) + 212px);
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #nho {
+    width: 78px;
+    height: 78px;
+  }
+  #goc-phai {
+    grid-template-columns: auto auto;
+    align-items: start;
+  }
+  #goc-phai .hang {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #nho {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  #goc-phai p {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: right;
+  }
+  #the-toi,
+  #mon {
+    width: 204px;
+  }
+  #bao {
+    bottom: calc(var(--duoi) + 84px);
+    max-width: 300px;
+  }
+  body #tap {
+    left: calc(var(--trai) + 214px);
+    top: calc(var(--tren) + 48px);
+    translate: none;
+    max-width: calc(100vw - 330px);
+  }
+  #joy {
+    left: calc(var(--trai) + 10px);
+    bottom: calc(var(--duoi) + 6px);
+  }
+  .nut.trai {
+    --s: 42px;
+  }
+  #hoi {
+    --x: 142px;
+  }
+  #nghi {
+    --x: 196px;
+  }
+  #nap {
+    --x: 250px;
+  }
+}
+
+/* Máy tính: không có nút cảm ứng, thay bằng một thanh phím ở giữa cạnh dưới. */
+@media not (pointer: coarse) {
+  #joy {
+    display: none;
+  }
+  #touch {
+    position: fixed;
+    z-index: 5;
+    inset: auto auto calc(var(--duoi) + 4px) 50%;
+    display: flex;
+    gap: 6px;
+    translate: -50% 0;
+  }
+  #touch .nut {
+    position: relative;
+    inset: auto;
+    width: 78px;
+    height: 70px;
+    border-radius: 9px;
+  }
+  #touch .nut svg {
+    position: absolute;
+    left: 25px;
+    top: 18px;
+    width: 28px;
+    height: 28px;
+    translate: none;
+  }
+  #touch .nut small {
+    inset: auto 1px 4px;
+    font-size: 0.62rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  #touch .nut kbd {
+    left: 4px;
+    top: 4px;
+  }
+  #touch .nut[style*="--nap"]::before {
+    inset: 0;
+    border-radius: 8px;
+    mask: none;
+    background: linear-gradient(0deg, rgb(242 169 59 / 0.3) calc(var(--nap) * 100%), transparent 0);
+  }
+  #touch #an {
+    margin-left: 14px;
+  }
+  #bao {
+    bottom: calc(var(--duoi) + 96px);
+  }
+}
+
+/* ---------- Màn chọn loài ---------- */
+#dau {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template: "dau dau" auto "loai ." 1fr "chon chon" auto / minmax(0, 340px) 1fr;
+  padding: var(--tren) var(--phai) var(--duoi) var(--trai);
+}
+#dau::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgb(8 18 14 / 0.9), rgb(8 18 14 / 0.5) 30%, transparent 46%),
+    linear-gradient(90deg, rgb(8 18 14 / 0.72), transparent 46%), linear-gradient(180deg, rgb(8 18 14 / 0.6), transparent 18%);
+}
+#dau-canh {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+#dau > header {
+  grid-area: dau;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#dau h1 {
+  margin-right: auto;
+  font-size: clamp(1.4rem, 3.4vw, 2.3rem);
+  white-space: nowrap;
+}
+#vi {
+  color: var(--ho-phach);
+  font-weight: 700;
+  white-space: nowrap;
+}
+#dau > header button,
+#dau > header a,
+#loc button,
+#xem-lt,
+#vao,
+#tiep,
+#chet button,
+.bang .hang button,
+#cd-ve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--vien);
+  border-radius: 8px;
+  background: var(--nen);
+  color: var(--chu);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#the-loai {
+  grid-area: loai;
+  position: relative;
+  align-self: center;
+  pointer-events: none;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+}
+#the-loai button {
+  pointer-events: auto;
+}
+#l-ten {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+#l-an {
+  margin: 2px 0 8px;
+  color: var(--ho-phach);
+  font-weight: 600;
+}
+#l-so {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+#l-so li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 0.84rem;
+}
+#l-so i {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--chu) var(--n), rgb(255 255 255 / 0.2) 0);
+}
+#chon {
+  grid-area: chon;
+  position: relative;
+  min-width: 0;
+}
+#chon .tren {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+#loc {
+  display: flex;
+  gap: 4px;
+}
+#loc button[aria-pressed="true"] {
+  background: var(--chu);
+  color: #14231c;
+}
+.vao {
+  display: flex;
+  gap: 8px;
+}
+#vao,
+#tiep {
+  min-height: 50px;
+  padding: 0 24px;
+  font-size: 1.02rem;
+}
+#ds-loai {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+}
+#ds-loai button {
+  position: relative;
+  flex: none;
+  width: 104px;
+  padding: 4px 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: rgb(24 46 38 / 0.8);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+#ds-loai img {
+  display: block;
+  width: 100%;
+  height: 66px;
+  object-fit: contain;
+}
+#ds-loai button[aria-pressed="true"] {
+  border-color: var(--ho-phach);
+  background: rgb(52 78 60 / 0.92);
+}
+#ds-loai .chua img {
+  opacity: 0.55;
+  filter: grayscale(0.5);
+}
+#ds-loai .chua::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 15px;
+  height: 15px;
+  background: var(--ho-phach);
+  clip-path: path("M3 7V5a4.500 4.500 0 0 1 9 0v2h1v8H2V7zM5 7h5V5a2.500 2.500 0 0 0-5 0z");
+}
+#ds-loai .kim span {
+  color: var(--ho-phach);
+}
+@media (orientation: portrait) and (max-width: 700px) {
+  #dau {
+    grid-template: "dau" auto "." 1fr "loai" auto "chon" auto / minmax(0, 1fr);
+  }
+  #dau::before {
+    background:
+      linear-gradient(0deg, rgb(8 18 14 / 0.94) 38%, transparent 64%), linear-gradient(180deg, rgb(8 18 14 / 0.6), transparent 16%);
+  }
+  #dau > header {
+    flex-wrap: wrap;
+  }
+  #dau > header h1 {
+    flex: 1 1 100%;
+    font-size: 1.9rem;
+  }
+  #vi {
+    margin-right: auto;
+  }
+  #l-so {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 14px;
+    margin: 10px 0;
+  }
+  #the-loai {
+    margin-bottom: 10px;
+  }
+  #chon .tren {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #loc button {
+    flex: 1;
+    padding: 0 4px;
+  }
+  .vao {
+    order: 2;
+  }
+  .vao button {
+    flex: 1;
+    padding: 0 8px;
+  }
+  #chon {
+    display: grid;
+  }
+  #chon .tren {
+    display: contents;
+  }
+  #ds-loai {
+    order: 1;
+    margin: 8px 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #dau {
+    grid-template-columns: minmax(0, 270px) 1fr;
+  }
+  #l-ten {
+    font-size: 1.7rem;
+  }
+  #l-an {
+    margin: 0 0 2px;
+    font-size: 0.8rem;
+  }
+  #l-mo {
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+  #l-so {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    margin: 6px 0;
+  }
+  #l-so li {
+    font-size: 0.74rem;
+  }
+  #xem-lt {
+    min-height: 34px;
+    font-size: 0.8rem;
+  }
+  #ds-loai button {
+    width: 78px;
+    font-size: 0.68rem;
+    padding: 2px 2px 4px;
+  }
+  #ds-loai img {
+    height: 42px;
+  }
+  #loc button {
+    min-height: 38px;
+    padding: 0 9px;
+    font-size: 0.78rem;
+  }
+  #vao,
+  #tiep {
+    min-height: 42px;
+    padding: 0 14px;
+    font-size: 0.9rem;
+  }
+  #chon .tren {
+    margin-bottom: 4px;
+  }
+}
+
+/* ---------- Chết ---------- */
+#chet {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgb(8 16 13 / 0.66);
+}
+#chet > div {
+  width: min(400px, 100%);
+}
+#chet h2 {
+  font-size: 2.2rem;
+}
+#chet dl {
+  display: grid;
+  gap: 1px;
+  margin: 14px 0;
+}
+#chet dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--vien);
+}
+#chet dt {
+  color: var(--mo);
+}
+#chet dd {
+  margin: 0;
+  font-weight: 700;
+}
+#chet p {
+  margin-bottom: 14px;
+  color: var(--mo);
+  font-size: 0.9rem;
+}
+#chet button {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 8px;
+}
+@media (max-height: 430px) {
+  #chet > div {
+    width: min(560px, 100%);
+  }
+  #chet h2 {
+    font-size: 1.6rem;
+  }
+  #chet dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 24px;
+    margin: 6px 0;
+  }
+  #chet p {
+    margin-bottom: 8px;
+  }
+  #chet button {
+    width: calc(50% - 4px);
+    min-height: 42px;
+    margin: 0;
+  }
+}
+
+/* ---------- Bảng ---------- */
+.bang {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--vien);
+  border-radius: 12px;
+  background: #142620;
+  color: var(--chu);
+  overflow: hidden;
+}
+.bang[open] {
+  display: flex;
+  flex-direction: column;
+}
+.bang::backdrop {
+  background: rgb(4 10 8 / 0.6);
+}
+.bang header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px 8px 16px;
+}
+.bang h2 {
+  font-size: 1.5rem;
+}
+[data-dong] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+}
+[data-dong] svg {
+  width: 18px;
+}
+.than {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bang .hang {
+  display: flex;
+  gap: 8px;
+}
+.bang .hang:empty {
+  display: none;
+}
+.chang {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chang li {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding: 0 0 18px 26px;
+}
+.chang li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--mo);
+  background: #142620;
+  z-index: 1;
+}
+.chang li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 14px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--vien);
+}
+.chang .qua::before {
+  background: var(--mo);
+}
+.chang .nay::before {
+  border-color: var(--ho-phach);
+  background: var(--ho-phach);
+}
+.chang h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 1.2rem;
+}
+.chang .nay h3 {
+  color: var(--ho-phach);
+}
+.chang h3 span {
+  color: var(--mo);
+  font:
+    400 0.8rem "Be Vietnam Pro",
+    system-ui,
+    sans-serif;
+}
+.chang p {
+  font-size: 0.9rem;
+}
+.chang .so,
+.chang .dot,
+.chang small {
+  color: var(--mo);
+  font-size: 0.8rem;
+}
+.chang small {
+  display: block;
+}
+#db-ds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+#db-ds button {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 84px;
+  padding: 12px;
+  border: 1px solid var(--vien);
+  border-radius: 9px;
+  background: #1e3a30;
+  text-align: left;
+}
+#db-ds button:hover {
+  border-color: var(--ho-phach);
+}
+#db-ds b {
+  color: var(--ho-phach);
+  font: 700 1.15rem/1.1 var(--tieu);
+}
+#db-ds span {
+  font-size: 0.86rem;
+}
+#bd-ve {
+  width: min(100%, calc(100dvh - 160px));
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+#cai-dat label:not(.muc-hinh label) {
+  display: grid;
+  grid-template-columns: 1fr min(220px, 50%);
+  align-items: center;
+  gap: 12px;
+}
+#cai-dat input[type="range"] {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--ho-phach);
+}
+.phim {
+  color: var(--mo);
+  font-size: 0.84rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t.thap {
+    animation: none;
+  }
+}

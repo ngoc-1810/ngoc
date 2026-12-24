@@ -26,9 +26,9 @@ test("tiệm: đủ xu web mới mua được, mỗi món một lần, chỉ hơ
   assert.deepEqual([doiXu(h, "solo"), doiXu(h, "la"), doiXu(h, "solo"), doiXu(h, "solo"), h.web, vi(h, "solo") - 9999], [250, 0, 250, 0, 10, 500]);
   const tuan = chuan({}); for (let i = 1; i <= 7; i++) diemDanh(tuan, "2027-01-0" + i);
   assert.ok(TIEM.every((t) => t[3].every((m) => m[3] >= tuan.web)), "món rẻ nhất cũng cần một tuần điểm danh");
-  const NOI = { solo: "du-lieu/vo-si.js", "ba-vo": "du-lieu/chien-xa.js", "phao-may": "du-lieu/sung.js", "dua-xe": "xe.js", "loan-chien": "sim.js", "chien-si": "sim.js", "ky-hiep": "du-lieu/trang-bi.js", "linh-thu": "du-lieu/vat-giu.js" };
+  const NOI = { solo: "du-lieu/vo-si.js", "ba-vo": "du-lieu/chien-xa.js", "phao-may": "du-lieu/sung.js", "dua-xe": "xe.js", "loan-chien": "sim.js", "chien-si": "sim.js", "ky-hiep": "du-lieu/trang-bi.js", "linh-thu": "du-lieu/vat-giu.js", "dao-sinh-ton": "du-lieu/loai.js" };
   for (const [tro, , , ds] of TIEM) {
     const chu = fs.readFileSync(`${__dirname}/${tro}/${NOI[tro]}`, "utf8");
-    for (const [, k, ten] of ds) { const i = chu.search(new RegExp(`\\b${k}: `)); assert.ok(i >= 0 && chu.slice(i, i + 120).includes(ten.replace("Bộ ", "")), `${tro} ${k} ${ten}`); }
+    for (const [, k, ten] of ds) { const i = chu.search(new RegExp(`\\b${k}"?: `)); assert.ok(i >= 0 && chu.slice(i, i + 120).includes(ten.replace("Bộ ", "")), `${tro} ${k} ${ten}`); }
   }
 });

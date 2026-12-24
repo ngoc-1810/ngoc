@@ -52,6 +52,7 @@ const luu = (() => {
     mau: [0, 1, 2, 3].includes(s.mau) ? s.mau : 0,
     mauDich: [0, 1, 2, 3].includes(s.mauDich) ? s.mauDich : 0,
     leo: Number.isInteger(s.leo) && s.leo >= 0 && s.leo < THU_TU_LEO.length ? s.leo : 0,
+    tap: Number.isInteger(s.tap) && s.tap >= 0 ? Math.min(s.tap, BaiTap.BAI.length) : 0, // đã qua mấy bài ở Tập đánh
     voDich: Number.isInteger(s.voDich) && s.voDich > 0 ? s.voDich : 0,
   };
 })();
@@ -135,6 +136,8 @@ function cachChoi(ve) {
     <li>Nối chuỗi dài: J J J, S+J hất lên, K nhảy theo, J J trên không, U cắm xuống, rồi I.</li>
     <li>Đang <b>Lướt</b> mà bấm Đánh thì ra <b>đòn lướt</b>. Đang nhảy mà bấm chiêu thì ra <b>đòn bổ</b>.</li>
     <li>Đánh trúng thì đầy <b>khí</b>. Tuyệt kỹ tốn một vạch, đại tuyệt kỹ W+I tốn hai vạch.</li>
+    <li>Trên điện thoại, nút <b>Tuyệt</b> và <b>Biến hình</b> mờ là chưa đủ khí, vòng quanh nút <b>Gọi</b> đầy là gọi được.</li>
+    <li>Mục <b>Tập đánh</b> có chín bài, từ bốn nhát liền tới biến hình.</li>
     <li>Đang bị đánh mà còn một vạch khí thì bấm <b>O</b> để thoát thân.</li>
     <li>Đỡ nhiều quá sẽ vỡ thế. Chiêu <b>Quật Đất</b> của Trâu Đồng không đỡ được. Bị Ảnh Đăng làm <b>loạn hướng</b> thì bấm trái lại đi phải.</li>
     <li><b>Đồng đội 3 đấu 3</b>: ai gục thì người sau vào thay, người thắng giữ máu còn lại và hồi một phần năm.</li>

@@ -766,8 +766,18 @@
     for (const [l, he] of [
       [L.xa, 0.35],
       [L.gan, 1],
-    ])
-      c.drawImage(l.o, w / 2 - (l.rong + cam.x * he) * cam.tl, cam.dat - l.cao * cam.tl, l.rong * 2 * cam.tl, l.h * cam.tl);
+    ]) {
+      const x = w / 2 - (l.rong + cam.x * he) * cam.tl,
+        rong = l.rong * 2 * cam.tl;
+      c.drawImage(l.o, x, cam.dat - l.cao * cam.tl, rong, l.h * cam.tl);
+      if (x + rong > w) continue;
+      // máy quay lệch sang phải để tránh cụm nút: nối thêm một bản lật ngược cho hết màn
+      c.save();
+      c.translate(x + rong * 2 - 1, 0);
+      c.scale(-1, 1);
+      c.drawImage(l.o, 0, cam.dat - l.cao * cam.tl, rong, l.h * cam.tl);
+      c.restore();
+    }
     const day = cam.dat + 168 * cam.tl;
     if (day < h) {
       c.fillStyle = "#2a1f18";

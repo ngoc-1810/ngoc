@@ -50,19 +50,28 @@ TapChoi.tao({
   dang: () => !xem && !document.querySelector("dialog[open]"),
   buoc: [
     {
+      chuot: "Đây là khay hạt giống. Bấm vào hoa hồng, 20 giây là nở.",
       cham: "Đây là khay hạt giống. Chạm vào hoa hồng, 20 giây là nở.",
       moc: () => 0,
       xong: () => dau.chonHat,
       chi: () => $("khay").firstChild,
     },
-    { cham: "Vuốt ngang qua các chậu trống để gieo cả hàng.", moc: () => dau.gieo, xong: (m) => dau.gieo > m + 2, chi: hangDau() },
     {
+      chuot: "Giữ chuột kéo ngang qua các chậu trống để gieo cả hàng.",
+      cham: "Vuốt ngang qua các chậu trống để gieo cả hàng.",
+      moc: () => dau.gieo,
+      xong: (m) => dau.gieo > m + 2,
+      chi: hangDau(),
+    },
+    {
+      chuot: "Kéo chuột lần nữa để tưới, cây lớn nhanh hơn. Cây nhún nhảy là đã chín, bấm để hái.",
       cham: "Vuốt lần nữa để tưới, cây lớn nhanh hơn. Cây nhún nhảy là đã chín, chạm để hái.",
       moc: () => dau.hai,
       xong: (m) => dau.hai > m,
       chi: hangDau(),
     },
     {
+      chuot: "Khách ở mặt đất cần gì hiện trên đầu. Khung xanh là đủ đồ, bấm để giao. Bấm ngôi nhà trên tầng để chế biến.",
       cham: "Khách ở mặt đất cần gì hiện trên đầu. Khung xanh là đủ đồ, chạm để giao. Bấm ngôi nhà trên tầng để chế biến.",
       ...TapChoi.doc(9),
     },

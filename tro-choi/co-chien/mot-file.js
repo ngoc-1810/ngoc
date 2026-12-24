@@ -4213,7 +4213,7 @@ function aimAttack(value) {
   $('patrol').setAttribute('aria-pressed','false');
   cv.classList.toggle('aim', value);
   $('advance').setAttribute('aria-pressed', String(value));
-  if (value) { datNoiCham(false); placing = null; toast('Chọn đích tiến công · Esc để hủy'); }
+  if (value) { datNoiCham(false); placing = null; toast('Chọn đích tiến công' + (dtTouch.matches ? '' : ' · Esc để hủy')); }
 }
 $('advance').onclick = () => aimAttack(!advancing);
 function aimPatrol() {

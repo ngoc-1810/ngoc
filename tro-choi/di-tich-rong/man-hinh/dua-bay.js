@@ -22,7 +22,7 @@ function moBay() {
       <div class="hang"><button type="button" class="chinh" data-bay>Bay thôi</button></div>
       ${phong.nguoi.size && top.length ? `<h3>Cả phòng hôm nay</h3><ol class="top-bay">${top.map((x) => `<li class="${x.ta ? "ta" : ""}"><span>${an(x.ten)}</span><b>${x.d}</b></li>`).join("")}</ol>` : ""}
       <h3>Chọn rồng đem bay</h3><div class="luoi">${ds.map((x) => theRong(x).replace("<button", `<button aria-pressed="${x === r}"`)).join("")}</div>
-      <p class="ghi-chu"><b>Giữ</b> màn hình (hoặc phím cách) để bay lên, <b>thả</b> ra để lượn xuống. Qua vòng gió liên tiếp thì mỗi vòng thêm nhiều điểm hơn, vòng vàng gấp đôi. Tránh mây giông, chạm ba lần là phải về. Rồng nào cũng bay nhanh như nhau, cả ngày hôm nay ai cũng bay cùng một đường. Đạt ${D.BAY.qua.join(", ")} điểm thì thêm ngọc, kim cương, trứng.</p>`;
+      <p class="ghi-chu"><b>Giữ</b> <span class="chi-cham">màn hình</span><span class="chi-may">phím cách hoặc chuột</span> để bay lên, <b>thả</b> ra để lượn xuống. Qua vòng gió liên tiếp thì mỗi vòng thêm nhiều điểm hơn, vòng vàng gấp đôi. Tránh mây giông, chạm ba lần là phải về. Rồng nào cũng bay nhanh như nhau, cả ngày hôm nay ai cũng bay cùng một đường. Đạt ${D.BAY.qua.join(", ")} điểm thì thêm ngọc, kim cương, trứng.</p>`;
     h.onclick = (e) => {
       const b = e.target.closest("button");
       if (!b) return;

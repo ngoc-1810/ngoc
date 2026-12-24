@@ -6,7 +6,7 @@
 
 - Máy mới: `npm run build` rồi `npm test`. Thiếu bước đầu thì `loan-chien.test.mjs` hỏng vì thiếu gói `ws`.
 - Sửa JS của Cổ Chiến hoặc file dùng chung: `node tro-choi/co-chien/tao-ban-offline.mjs`, rồi `npm run check:offline`.
-- Dàn dòng sáu trò trong bảng dưới và Solo: `npx prettier --print-width 140 --write <tệp>`.
+- Dàn dòng các trò trong bảng dưới và Solo: `npx prettier --print-width 140 --write <tệp>`.
 
 # Cách làm việc
 
@@ -15,7 +15,7 @@
 - Không đụng tới `may-chu-co-chien`, `may-chu-phong`, `server.mjs`, `package.json`, `render.yaml` và `tro-choi/ban/*.mjs` thì ghi `[skip render]` trong lời commit cuối: máy chủ phòng không khởi động lại, các phòng đang chơi không mất.
 - Thấy lỗi ngoài yêu cầu: liệt kê ở cuối, không tự sửa.
 
-# Sáu trò người dùng đặt làm
+# Bảy trò người dùng đặt làm
 
 Người dùng muốn bám sát bản gốc, không tự làm khác: lối chơi, góc nhìn, bố cục nút, không khí phải giống trò gốc. Tên, nhân vật và hình thì tự đặt, tự vẽ.
 
@@ -27,8 +27,9 @@ Người dùng muốn bám sát bản gốc, không tự làm khác: lối chơi
 | Bá Vô Chiến Xa | Bang Bang | `tro-choi/ba-vo` |
 | Khu Vườn Thiên Đường | Khu Vườn Trên Mây | `tro-choi/vuon-may` |
 | Di Tích Rồng | Đảo Rồng | `tro-choi/di-tich-rong` |
+| Hòn Đảo Sinh Tồn | The Isle (máy quay xoay tự do) | `tro-choi/dao-sinh-ton` |
 
-Trò thứ bảy là **Solo** (`tro-choi/solo`), đấu võ tay đôi nhìn ngang. Võ sĩ và hình đều tự nghĩ, tự vẽ.
+Trò thứ tám là **Solo** (`tro-choi/solo`), đấu võ tay đôi nhìn ngang. Võ sĩ và hình đều tự nghĩ, tự vẽ.
 
 Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo độ như Gunny: đừng đưa số độ hay nút chỉnh góc lên màn hình.
 
@@ -39,8 +40,8 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 | Trong thư mục mỗi trò | Để làm gì |
 |---|---|
 | `gioi-thieu.js`, `bia/` | Thẻ và ảnh trên trang chủ. Thứ tự các trò ở `du-lieu/game.js` |
-| `du-lieu/` | Số liệu: đồ đạc, nhân vật, bản đồ (sáu trò trên) |
-| `man-hinh/` | Từng màn, từng bảng, nút bấm (sáu trò trên). Các tệp chung một vùng biến |
+| `du-lieu/` | Số liệu: đồ đạc, nhân vật, bản đồ (các trò trên) |
+| `man-hinh/` | Từng màn, từng bảng, nút bấm (các trò trên). Các tệp chung một vùng biến |
 | `luat.js` | Luật chơi, chạy được trong Node |
 
 Tệp `.js` nằm thẳng trong `tro-choi/` là đồ dùng chung cho nhiều trò: sửa một chỗ thì mọi trò đổi theo, nên không chép vào từng thư mục. Tệp chỉ một trò dùng thì để trong thư mục trò đó (`chien-si/anh/ban-do`, `co-chien/anh/chien-dich`…). Thư viện và phông chữ chung ở `tro-choi/lib`, mô hình 3D chung của Bắc Nam và Linh Thú ở `tro-choi/mo-hinh`.
@@ -67,6 +68,7 @@ Chưa kiểm tra:
 
 Sửa code
 - `sw.js` ở gốc lo việc mất mạng cho cả web (có mạng thì luôn tải bản mới, nên không phải đổi số phiên bản mỗi lần đẩy). File chỉ tải lúc vào trận phải khai ở `data-them` của thẻ `giao-dien/app.js`, nếu không lúc mất mạng sẽ thiếu. `tro-choi/ban/sw-coi.js` phải giữ lại cho máy đã đăng ký bản cũ.
+- Máy tính và điện thoại phải tách riêng (người dùng dặn 24/12/2026): điện thoại không hiện chữ phím, chuột; máy tính không hiện nút cảm ứng. Bọc chữ bằng lớp `chi-may` hoặc `chi-cham` (`sanh.css`). Bước Tập chơi thì ghi cả `chuot` lẫn `cham`. Trong `gioi-thieu.js`, dòng bắt đầu bằng `Máy tính: ` hoặc `Điện thoại: ` chỉ hiện trên máy đó.
 - Đổi luật hay nút của game thì soát lại các bước Tập chơi của game đó. Cách thử: script chỉ chạm vào giữa khung vàng `#tap-chi`, kẹt ở đâu là chỉ dẫn sai ở đó.
 - Đừng dùng `setTimeout` để kết thúc ván: người chơi bỏ ván rồi vào ván mới là nó nổ sang ván mới. Xét trong hàm chạy mỗi bước, theo giờ của ván.
 - `giao-dien/app.js` dựng kho tạm khi trình duyệt chặn lưu dữ liệu, nên phải nạp trước mọi file đọc `localStorage`.
@@ -97,7 +99,7 @@ Sửa code
 - Đồ trong trò phải kiếm (24/12/2026, thay cho luật cũ "mọi thứ miễn phí"). Giá ở `tro-choi/<trò>/gia.js`, ví tiền và khoá món ở `tro-choi/kho-do.js`. Thêm món mới thì ghi giá; không ghi là cho sẵn. Script thử cần đồ thì gọi `KhoDo.moHet()`.
 - Tiền: mỗi trò một ví và một tên tiền riêng (`TIEN` trong `tro-choi/kho-do.js`), kiếm ở trò nào tiêu ở trò đó. Chỉ tiền của web gọi là "xu": có từ điểm danh theo ngày ở trang chủ (`giao-dien/hom-nay.js`), dùng chung mọi trò, mua bản Ánh Kim (`TIEM`) hoặc đổi ra tiền trong trò. Người dùng không muốn việc trong ngày trên web, và không muốn ví chung giữa các trò.
 - Bản Ánh Kim hơn bản thường 4% (`KhoDo.kim`), món rẻ nhất phải cần ít nhất một tuần điểm danh. Đừng tăng 4%: người dùng muốn trận đấu vẫn cân. Chơi với người khác thì không nhân.
-- Tài khoản: `giao-dien/tai-khoan.js`, phải nạp ngay sau `giao-dien/app.js`; đổi người là tráo cả `localStorage`. Ai đăng nhập thì bản lưu tự đồng bộ qua `/api/tk` (`may-chu-tai-khoan/index.mjs`, chạy ở Cloudflare, mỗi tên một Durable Object). Hai máy lệch bản thì hỏi người chơi giữ bản nào. Người dùng muốn hộp này gọn: chỉ đăng nhập, tạo, đăng xuất; đừng thêm lại danh sách người chơi hay tệp lưu. Khoá lưu nào chỉ thuộc một máy (mức hình, ghế phòng) thì thêm vào `CUA_MAY`.
+- Tài khoản: `giao-dien/tai-khoan.js`, phải nạp ngay sau `giao-dien/app.js`; đổi người là tráo cả `localStorage`. Ai đăng nhập thì bản lưu tự đồng bộ qua `/api/tk` (`may-chu-tai-khoan/index.mjs`, chạy ở Cloudflare, mỗi tên một Durable Object). Hai máy lệch bản thì hỏi người chơi giữ bản nào. Người dùng muốn hộp này gọn: chỉ đăng nhập, tạo, đăng xuất; đừng thêm lại danh sách người chơi hay tệp lưu. Trang chủ: người dùng không thích thứ tự chạy (đã bỏ khung game tự chuyển), không muốn nút "Cài vào máy", thích nền sáng. Khoá lưu nào chỉ thuộc một máy (mức hình, ghế phòng) thì thêm vào `CUA_MAY`.
 - `wrangler.jsonc` điều khiển việc đưa web lên Cloudflare. Đừng sửa hay xoá mục `migrations` đã đẩy, đừng đổi tên lớp `TaiKhoan`: mất dữ liệu người chơi. Đổi cách băm mật khẩu ở trình duyệt là mọi người hết đăng nhập được. Thử tại chỗ: `npx wrangler dev`, xong xoá thư mục `.wrangler`.
 - Trình duyệt không sinh `click` cho ngón thứ hai khi ngón đầu còn giữ. `tro-choi/da-cham.js` lo việc đó cho mọi nút `onclick`; trò mới phải nạp nó.
 - Phím số đọc `e.code`, đừng đọc `e.key`: giữ Shift thì `1` thành `!`, bộ gõ tiếng Việt cũng làm `e.key` sai.

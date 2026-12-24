@@ -103,7 +103,10 @@ const cacNut = item => cacMay(item).length
   : item.link ? [nutLink("Mở link", item.link)] : [];
 const nhanNho = ds => ds.length ? [el("ul", { className: "may" }, ...ds.map(chu => el("li", {}, chu)))] : [];
 const nhanMay = item => nhanNho(cacMay(item));
+// Trò chơi: dòng "Điện thoại: …" chỉ hiện trên điện thoại, dòng "Máy tính: …" chỉ hiện trên máy tính.
+const mayKhac = matchMedia("(pointer: coarse)").matches ? "Máy tính: " : "Điện thoại: ";
 const cacBuoc = item => el("ol", { className: "cac-buoc" }, ...item.cachLam.map((buoc, i) => {
+  if (item.nhomGame && buoc.startsWith(mayKhac)) return "";
   const li = el("li", {}, el("p", {}, buoc));
   const src = item.anhBuoc?.[i];
   if (src) {
@@ -242,96 +245,6 @@ function chuyenCanh(doi, item) {
 }
 
 let mayDangLoc = "";
-// Dùng lại ảnh và đường dẫn trong danh mục. Chỉ lưu trò gần nhất trên máy.
-function hienDauTrang() {
-  const ds = cacMuc.find(m => m.id === "game")?.danhSach.filter(i => i.anh && i.link?.["Trình duyệt"]) || [];
-  if (!ds.length) { $("trung-bay").className = ""; return; }
-  const key = "ngoc.gameGanNhat";
-  const url = i => i.link["Trình duyệt"];
-  let gan;
-  try { gan = localStorage.getItem(key); } catch {}
-  const uuTien = [ds.find(i => url(i) === gan), ...["dua-xe","solo","co-chien","vuon-may"].map(n => ds.find(i => i.noiAnh === "tro-choi/"+n+"/bia"))];
-  const games = [...new Set([...uuTien,...ds].filter(Boolean))];
-  const box = $("trung-bay");
-  box.removeAttribute("aria-hidden");
-  box.setAttribute("role","group");
-  box.setAttribute("aria-label","Game nổi bật");
-  box.className = "noi-bat";
-  let anh = el("img",{alt:"",fetchPriority:"high"});
-  const info = el("div",{className:"ten-game",ariaLive:"off"});
-  const nut = (label,icon,d) => {
-    const b = el("button",{type:"button",ariaLabel:label},icon);
-    b.onclick = () => { doi(d); hen(); };
-    return b;
-  };
-  let index = 0, luot = 0, dangTai = 0, dem, truoc, chu;
-  // Chỉ giữ sẵn một ảnh. Không thay tên game khi ảnh còn đang tải.
-  function tai(item) {
-    const img = el("img",{alt:"",decoding:"async",src:item.anh});
-    const san = img.decode ? img.decode().then(()=>true,()=>img.naturalWidth>0) : Promise.resolve(true);
-    return {item,img,san};
-  }
-  async function doi(d) {
-    const id = ++luot;
-    index = (index+d+games.length)%games.length;
-    const item = games[index];
-    if (!d) anh.src = item.anh;
-    else {
-      const moi = dem?.item === item ? dem : tai(item);
-      dangTai = id;
-      const ok = await moi.san;
-      if (dangTai === id) dangTai = 0;
-      if (!ok || id !== luot) return;
-      truoc?.remove();
-      const cu = anh;
-      truoc = cu;
-      anh = moi.img;
-      cu.after(anh);
-      chu?.cancel();
-      if (!giam.matches && anh.animate) {
-        const huong = Math.sign(d);
-        const easing = "cubic-bezier(.22,.61,.36,1)";
-        const chay = anh.animate([
-          {opacity:0,transform:"translate3d("+huong*5+"%,0,0) scale(1.1)"},
-          {opacity:1,transform:"translate3d(0,0,0) scale(1)"}
-        ],{duration:540,easing});
-        chay.onfinish = () => cu.remove();
-        chu = info.animate([{opacity:0,transform:"translate3d("+huong*12+"px,0,0)"},{opacity:1,transform:"none"}],{duration:370,easing});
-      } else cu.remove();
-    }
-    dem = !dung && hien && games.length > 1 ? tai(games[(index+1)%games.length]) : null;
-    info.replaceChildren(el("small",{},url(item)===gan?"Vừa chơi":tenNhomGame.get(item.nhomGame)||"Nổi bật"),
-      el("a",{href:diaChi(item)},item.ten),linkChoi(item));
-  }
-  let dung = giam.matches, timer, hien = true;
-  const tam = el("button",{type:"button",className:"tam-dung"});
-  function hen() {
-    clearTimeout(timer);
-    tam.textContent = dung ? "▶" : "Ⅱ";
-    tam.ariaLabel = dung ? "Tiếp tục chuyển game" : "Tạm dừng chuyển game";
-    if (dung || document.hidden || !hien || games.length < 2) return;
-    timer = setTimeout(() => {
-      if (!dangTai && !info.contains(document.activeElement) && !box.matches(":active") && box.getClientRects().length) doi(1);
-      hen();
-    }, 2000);
-  }
-  tam.onclick = () => { dung = !dung; luot++; hen(); };
-  document.addEventListener("visibilitychange",hen);
-  new IntersectionObserver(([entry]) => { hien = entry.isIntersecting; $("bia").classList.toggle("nghi",!hien); hen(); }).observe(box);
-  box.replaceChildren(anh,info,tam,el("div",{className:"doi-game"},nut("Game trước","‹",-1),nut("Game tiếp theo","›",1)));
-  doi(0);
-  hen();
-  document.addEventListener("click",e=>{
-    const href = e.target.closest("a")?.getAttribute("href");
-    if (href && games.some(i=>url(i)===href)) {
-      try { localStorage.setItem(key,href); } catch {}
-      gan=href;
-      index=games.findIndex(i=>url(i)===gan);
-    }
-  });
-  addEventListener("pageshow",e=>{ if(e.persisted) doi(0); });
-  $("tim").placeholder="Tìm game, ứng dụng, mẹo điện thoại";
-}
 function hienBoLoc() {
   const tatCa = cacMuc.flatMap(muc => muc.danhSach);
   const may = [...new Set(tatCa.flatMap(cacMay))].map(ten => [ten, tatCa.filter(item => cacMay(item).includes(ten))]);
@@ -499,7 +412,6 @@ if (typeof WEB === "undefined") {
   napDuLieu().then(() => {
     $("menu").append(...cacMuc.map(muc => el("a", { href: `#${muc.id}` }, muc.ten)));
     hienBoLoc();
-    hienDauTrang();
     hienGioiThieu();
     hienThi();
     if (matchMedia("(hover: hover)").matches) theoChuot();
