@@ -46,6 +46,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đổi đồ hoạ giữa ván, cả trong trận đánh (`MucHinh.khiDoi` trong `tro-choi/the-gioi.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |
 | Kẹo, chiêu, tính nết, đặc tính, tố chất, nhận nuôi đều tốn xu (`gia.js`); chỉ nhận nuôi loài đã gặp, chỉ cưỡi loài đã bắt, tiến hoá phải đủ cấp | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Chiêu mạnh nhất của 12 hệ có màn diễn 3D riêng, kèm dải tên chiêu. Chỉ đổi phần vẽ, sát thương như cũ | commit có `dai-chieu.js` | `linh-thu.test.cjs`; diễn đủ 12 màn bằng trình duyệt, xong không còn vật thừa, đèn về như cũ |
 | Thời tiết theo vùng, 8 phút đổi một lần, có tác dụng trong trận; bốn chiêu gọi thời tiết. Giải Thuê Thú: thuê 3 trong 6 con, thắng liền 7 trận, thắng thì được đổi một con, vô địch thì giữ luôn một con | commit có `du-lieu/thoi-tiet.js` | `linh-thu.test.cjs`: đội lấy bừa, không đổi con, vô địch 6%; trình duyệt cảm ứng ở 360×640, 390×844, 740×360 và laptop; hai máy đấu nhau có gọi thời tiết vẫn khớp |

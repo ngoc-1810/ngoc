@@ -102,3 +102,21 @@ test("máy chủ tài khoản: chặn dò mật khẩu, tên trùng, trang lạ,
   for (let i = 0; i < 18; i++) await goi("t" + i + "_x", "tao", { khoa: K });
   assert.equal((await goi("thua", "tao", { khoa: K })).ma, 429);
 });
+test("đăng nhập nhiều máy không máy nào bị đẩy ra; trình duyệt xoá sạch bản lưu thì cookie đưa vào lại, đăng xuất rồi thì thôi", async () => {
+  const { gui, goi } = await mayChu();
+  // Một trình duyệt: giữ cookie như thật, kho localStorage thay được.
+  const may = () => { let banh = ""; return async (ten, viec, o) => { const r = await gui(`/api/tk/${ten}/${viec}`, o, { Cookie: "a=1; " + banh }), c = r.headers.get("Set-Cookie"); if (c) { assert.match(c, /HttpOnly; Secure; SameSite=Strict/); banh = c.split(";")[0]; } return { ...(await r.json()), ma: r.status }; }; };
+  const g = may(), k = kho(), a = tao(k, g);
+  k.setItem("solo-luu", "của An");
+  await a.taoMang("anh", K);
+  for (let i = 0; i < 40; i++) await goi("anh", "vao", { khoa: K });
+  assert.equal(await a.dongBo(true), "moi");
+  const k2 = kho(), b = tao(k2, g);
+  assert.equal(await b.nhoLai(() => true), true);
+  assert.equal(b.mang().ten, "anh");
+  assert.equal(k2.getItem("solo-luu"), "của An");
+  assert.equal(await b.dongBo(true), "moi");
+  await b.raMang();
+  assert.equal(await tao(kho(), g).nhoLai(() => true), false);
+  assert.equal(await tao(kho(), may()).nhoLai(() => true), false, "máy lạ không có cookie");
+});

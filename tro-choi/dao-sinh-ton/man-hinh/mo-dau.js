@@ -7,7 +7,7 @@
     await new Promise((ok) => setTimeout(ok, 30));
     st = DD.troi(kho, scene);
     hk = DD.hauKy(kho, st);
-    fx = DD.khoi(kho, scene, hi ? 260 : 140);
+    fx = DD.khoi(kho, scene, 260);
     fx.nen = (x, z) => Math.max(0, caoDat(x, z));
     hat = DD.hatBay(kho, scene);
     dungDao();
@@ -23,7 +23,7 @@
     }
     veDau();
     buocMau(0.01);
-    await Thu.nap(chonLoai, { bong: hi, long: 0 }).catch(() => {});
+    await Thu.nap(chonLoai, { bong: true, long: 0 }).catch(() => {});
     hk.dung(scene, camera);
   } catch (e) {
     console.error(e);

@@ -17,6 +17,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đổi đồ hoạ giữa trận (`MucHinh.khiDoi` trong `game.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |
 | Chiến dịch 18 màn. Súng mở bằng xu (`gia.js`). Đang giữ Shift vẫn đổi súng được (đọc `e.code`), đang chạy bấm Ngồi thì ngồi thật (`P.thoiChay`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Chiến sĩ: phá xong mục tiêu rồi bỏ ván thì ván mới không còn tự thắng | `4d1e5cb` | `stepMission` trong `tro-choi/chien-si/game.js` |
 | Chiến sĩ online: trúng đạn lúc rớt mạng ở Đấu súng vẫn tính bị hạ; hết trận lúc đang rớt mạng thì vào lại vẫn nhận kết quả | `2e716ec` | `hostReceive` trong `tro-choi/chien-si/game.js` |

@@ -197,31 +197,42 @@
 
   // ---------- Cả thế giới ----------
   function tao(canvas, { nhe = false, nhanVao = document.body, khoa = null } = {}) {
-    const ren = new T.WebGLRenderer({ canvas, antialias: !MucHinh.cao, powerPreference: "high-performance" }), cao = MucHinh.cao, sieu = MucHinh.muc === "sieu"; ren.setPixelRatio(MucHinh.net());
-    ren.shadowMap.enabled = !nhe; ren.shadowMap.type = T.PCFSoftShadowMap;
+    const ren = new T.WebGLRenderer({ canvas, antialias: !MucHinh.cao, powerPreference: "high-performance" }), min = ren.getContext().getContextAttributes().antialias; let cao, sieu;
+    ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.3, 330), troi = new T.HemisphereLight(0xffffff, 0x9a8f7a, 2.1), nang = new T.DirectionalLight(0xffffff, 2.3);
-    nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(Math.min(sieu ? 8192 : cao ? 4096 : 2048, ren.capabilities.maxTextureSize)); Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
+    Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
     canh.add(troi, nang, nang.target);
     const nhom = document.createElement("div"); nhom.className = "tg-nhan"; nhanVao.append(nhom);
     let L = null, v = null, dat = null, lan = 0, thu = 1, sang = null, toi_ = 0, xaCanh = null, goc = khoa?.goc ?? 0, ngh = khoa?.ngh ?? 0.27, tuTay = 0; const vat = new Set(), p3 = new T.Vector3(), tam = new T.Vector3(), mat = { x: 0, z: 0 };
     const tg = { ren, canh, cam, vat, ta: null, get L() { return L; }, get vung() { return v; }, thu: (k) => { thu = Math.max(0.65, Math.min(1.6, thu * k)); }, gan: null, khiCong: null, dung: false, tocDo: 1, tuDi: false, get goc() { return goc; } };
     // khoa: { goc, ngh, xa, fov } là máy quay đứng yên một hướng, nhìn từ trên xuống như trò gốc; không có thì xoay được.
     // Vuốt để xoay máy quay quanh nhân vật (điểm ảnh).
-    tg.xoayCam = (dx, dy) => { if (khoa) return; goc -= dx * 0.0062; ngh = Math.max(0.1, Math.min(1.2, ngh + dy * 0.0045)); tuTay = 2.5; }; NhanVat.nhe = nhe;
+    tg.xoayCam = (dx, dy) => { if (khoa) return; goc -= dx * 0.0062; ngh = Math.max(0.1, Math.min(1.2, ngh + dy * 0.0045)); tuTay = 2.5; }; NhanVat.nhe = nhe; // người và thú giữ nét vẽ lúc mở trang
     // Mức Cao: quầng sáng, bóng khe và khử răng cưa bằng bộ hậu kỳ chung (do-hoa.js).
-    const st = { phang: true, phoi: 1.02, sang: 1, dem: false, nang: new T.Vector3(-0.38, 0.84, 0.38), nguong: [0.9, 1.7], quang: 1.1 }, hk = cao ? DoHoa.hauKy({ T, renderer: ren, muc: DoHoa.chonMuc() }, st) : null;
-    if (hk) hk.bat({ tia: false });
-    tg.chieu = (canh, cam) => (hk ? hk.ve(canh, cam) : ren.render(canh, cam));
+    const st = { phang: true, phoi: 1.02, sang: 1, dem: false, nang: new T.Vector3(-0.38, 0.84, 0.38), nguong: [0.9, 1.7], quang: 1.1 }, khoHk = { T, renderer: ren, muc: {}, khiDoi: new Set() }; let hk = null, quaHk = false;
+    tg.chieu = (canh, cam) => (quaHk ? hk.ve(canh, cam) : ren.render(canh, cam));
+    function apMuc() {
+      nhe = MucHinh.muc === "thap"; cao = MucHinh.cao; sieu = MucHinh.muc === "sieu"; ren.setPixelRatio(MucHinh.net());
+      nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(Math.min(sieu ? 8192 : cao ? 4096 : 2048, ren.capabilities.maxTextureSize)); nang.shadow.map?.dispose(); nang.shadow.map = null;
+      Object.assign(khoHk.muc, DoHoa.chonMuc(), { hau: cao }); quaHk = cao || !min; // khung vẽ mở ở mức Cao không tự khử răng cưa nên mức thấp hơn vẫn phải đi qua hậu kỳ
+      if (hk) for (const f of khoHk.khiDoi) f(); else if (quaHk) { hk = DoHoa.hauKy(khoHk, st); hk.bat({ tia: false }); }
+      if (!quaHk) ren.toneMapping = T.NoToneMapping;
+    }
+    apMuc();
     function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); hk?.co(); cam.aspect = w / h; cam.fov = khoa ? khoa.fov : w < h ? 58 : 45; cam.updateProjectionMatrix(); }
     addEventListener("resize", co); co();
     tg.co = co;
+    // Đổi đồ hoạ giữa ván: dựng lại cảnh của vùng, còn người, quái, nhiệm vụ, trận đang đánh thì giữ nguyên. tg.khiDoi: sàn đấu (san-dau.js) dựng lại phần của nó.
+    tg.khiDoi = new Set();
+    MucHinh.khiDoi = async () => { apMuc(); co(); CanhThat.doi(); VL.clear(); NGOI.clear(); for (const e of vat) if (e.lot) e.lot.visible = nhe; for (const f of tg.khiDoi) f(nhe); if (v) await tg.vao(v, true); };
 
-    tg.vao = async (vung) => {
-      const so = ++lan; for (const e of [...vat]) if (e !== tg.ta) tg.bo(e);
-      const cu = dat; v = vung; L = luoi(v); const n = NEN[v.nen] || NEN.co, g = new T.Group(), rn = ngau(9);
+    let lanDung = 0, nheVung = nhe; // nheVung: mức lúc mới vào vùng. Đồ vật chặn lối phải giữ nguyên chỗ, không thì người chơi kẹt trong đó
+    tg.vao = async (vung, giu = false) => { // giu: vẫn vùng này, chỉ dựng lại cảnh
+      const so = giu ? lan : ++lan, ld = ++lanDung; const o = luoi(vung); if (!giu) { for (const e of [...vat]) if (e !== tg.ta) tg.bo(e); v = vung; L = o; nheVung = nhe; }
+      const n = NEN[v.nen] || NEN.co, g = new T.Group(), rn = ngau(9);
       const nen = new T.Mesh(new T.PlaneGeometry(L.W, L.H).rotateX(-Math.PI / 2).translate(L.W / 2, 0, L.H / 2), (await vatNen(v, L, n)) || new T.MeshLambertMaterial({ map: veNen(v, L, n) })); nen.receiveShadow = true; g.add(nen);
       const xa = new T.Mesh(new T.PlaneGeometry(L.W + 300, L.H + 300).rotateX(-Math.PI / 2).translate(L.W / 2, -0.03, L.H / 2), (await CanhThat.datNen(n.gach ? { ...n, dat: n.ngoai } : n, n.gach ? "co" : v.nen)) || new T.MeshLambertMaterial({ color: n.ngoai || n.dat2 })); xa.receiveShadow = true; g.add(xa);
-      if (v.canhVat) g.add(v.canhVat(v, L, nhe)); // đồ vật riêng của từng trò
+      if (v.canhVat) g.add(v.canhVat(v, o, nheVung)); // đồ vật riêng của từng trò
       if (v.nuoc?.length) g.add(veNuoc(v, L, n));
       for (const h of v.nha || []) g.add(dungNha(h));
       if (L.cau.length) for (const [x, z, ngang] of L.cau) for (let i = 0; i < 3; i++) khoi(g, hop(ngang ? 0.29 : 1.02, 0.09, ngang ? 1.02 : 0.29), i & 1 ? 0xa9764a : 0xb98556, x + (ngang ? 0.18 + i * 0.32 : 0.5), 0.07, z + (ngang ? 0.5 : 0.18 + i * 0.32));
@@ -238,7 +249,8 @@
         ...n.hoa.map((m, i) => MoHinh.rai(m, L.hoa.filter((c) => (c[4] < 0.5) === !i), { cao: /flower|mush/.test(m) ? 0.42 : 0.34, bong: false }).then((x) => g.add(x))),
       ]);
       if (so !== lan) return false;
-      if (cu) { canh.remove(cu); cu.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map?.isCanvasTexture) o.material.map.dispose(); }); }
+      if (ld !== lanDung) return true; // đổi mức trong lúc nạp: lượt dựng sau sẽ thay cảnh
+      const cu = dat; if (cu) { canh.remove(cu); cu.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map?.isCanvasTexture) o.material.map.dispose(); }); }
       dat = g; canh.add(g); canh.background = new T.Color(); canh.fog = new T.Fog(n.troi, 26, 92); sang = n; xaCanh?.bo(); xaCanh = CanhXa.tao(n, v.nen, { nhe }); canh.add(xaCanh.g); tg.dem(toi_);
       return true;
     };
@@ -253,7 +265,7 @@
     tg.them = async (o) => {
       const so = lan, m = await MoHinh.tao(o.mo, { cao: o.cao || 1.15, mau: o.mau, ao: o.ao });
       if (so !== lan && !o.giu) { m.bo(); return null; }
-      const e = { h: 0, vx: 0, vz: 0, toc: 0, ...o, m }; e.m.g.position.set(e.x, 0, e.z); e.m.g.rotation.y = e.h; if (nhe) { const b = new T.Mesh(BONG, VL_BONG); b.scale.setScalar(e.cao || 1.15); b.position.y = 0.03; m.g.add(b); } canh.add(m.g); vat.add(e); if (e.ten || e.nhan) tg.nhan(e, e.nhan || e.ten); return e;
+      const e = { h: 0, vx: 0, vz: 0, toc: 0, ...o, m }; e.m.g.position.set(e.x, 0, e.z); e.m.g.rotation.y = e.h; { const b = (e.lot = new T.Mesh(BONG, VL_BONG)); b.visible = nhe; b.scale.setScalar(e.cao || 1.15); b.position.y = 0.03; m.g.add(b); } canh.add(m.g); vat.add(e); if (e.ten || e.nhan) tg.nhan(e, e.nhan || e.ten); return e;
     };
     tg.nhan = (e, chu, lop = e.lop || "") => { e.el ??= nhom.appendChild(document.createElement("div")); e.el.className = lop; e.el.textContent = chu; };
     tg.bo = (e) => { e.m?.bo(); e.el?.remove(); vat.delete(e); };

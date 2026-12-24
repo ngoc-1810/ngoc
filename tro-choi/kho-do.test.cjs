@@ -1,4 +1,4 @@
-const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), { chuan, thuongTran, diemDanh, muaKim, doiXu, vi, TIEM, KIM } = require("./kho-do.js");
+const test = require("node:test"), assert = require("node:assert"), fs = require("node:fs"), { chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, TIEM, KIM } = require("./kho-do.js");
 test("mỗi trò một ví; thắng đầu ngày được thêm một lần ở từng trò; bản lưu hỏng thì về 0", () => {
   const h = chuan({ xu: "hỏng", co: 5, vi: [1], ngay: "2026-12-24" });
   assert.equal(vi(h, "solo"), 0);
@@ -31,4 +31,9 @@ test("tiệm: đủ xu web mới mua được, mỗi món một lần, chỉ hơ
     const chu = fs.readFileSync(`${__dirname}/${tro}/${NOI[tro]}`, "utf8");
     for (const [, k, ten] of ds) { const i = chu.search(new RegExp(`\\b${k}"?: `)); assert.ok(i >= 0 && chu.slice(i, i + 120).includes(ten.replace("Bộ ", "")), `${tro} ${k} ${ten}`); }
   }
+});
+test("tài khoản đủ đồ: có mọi bản Ánh Kim, cờ còn nguyên sau khi lưu; người thường thì không", () => {
+  const h = chuan(JSON.parse(JSON.stringify(chuan({ du: 1 }))));
+  assert.ok(TIEM.every(([tro, , , ds]) => ds.every(([l, k]) => coKim(h, tro, l, k))));
+  assert.ok(!coKim(h, "solo", "vs", "hac") && !coKim(chuan({ du: true }), "solo", "vs", "lan"));
 });

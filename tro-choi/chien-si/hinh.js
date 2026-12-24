@@ -1,6 +1,6 @@
 // Chiến sĩ: mô hình súng, lính, tay người chơi và nhà cửa căn cứ. Chỉ dựng hình, luật chơi nằm ở game.js và sim.js.
 window.ChienSiHinh = (T, D, kho, gltf) => {
-  const { muc } = kho, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), bong = !!muc.bong;
+  const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), bong = true; // mức Thấp thì đèn không đổ bóng, bật sẵn ở đây không tốn gì
   const N = window.NhaCua(T, D, kho), { vat, hop, tru, ong, tam } = N;
 
   // ---------- Súng và đồ nghề: gốc ở tay cầm, nòng về −Z, đơn vị mét thật ----------

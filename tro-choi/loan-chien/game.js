@@ -9,18 +9,17 @@
   const TYPES = Object.keys(U);
 
   // ---------- Cảnh 3D ----------
-  const muc = D.chonMuc(), hi = !!muc.bong;
+  const muc = D.chonMuc(); let hi = !!muc.bong;
   const cd = window.CaiDat($("cai-dat"), { muc, doi: () => apGiam(), dangChoi: () => !!world && over === null, them: [["diem", "Chấm báo điểm rơi", "Cho biết đạn, bom sẽ rơi đâu khi có gió. Độ khó Khó thì không có", true], ...(touch ? [["hoTro", "Hỗ trợ ngắm", "Tâm ngắm chậm lại khi lướt qua địch", true]] : [])] });
   const canvas = $("c");
   const renderer = new T.WebGLRenderer({ canvas, antialias: !muc.hau, stencil: false, powerPreference: "high-performance" });
-  if (hi) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(62, 1, 0.5, 4200);
   // Kho ảnh, trời, hậu kỳ, mô hình, rừng, cỏ, biển, khói: có sau khi tải xong (cuối tệp).
   let kho = null, st = null, hk = null, hinh = null, rung = null, coXanh = null, bien = null, fx = null, hat = null, vet = null, giam = 1;
   const lop2 = $("hud2"), hx = lop2.getContext("2d"); // dấu báo địch, điểm rơi, gió: vẽ đè lên cảnh
   const chop = new T.PointLight(0xffb468, 0, 100, 1.5); // ánh loé của vụ nổ và nòng pháo
-  if (hi) scene.add(chop);
+  scene.add(chop); chop.visible = hi;
   let chopT = 0, chopM = 0, chopDai = 1;
   const loe = (p, manh, t) => { chop.position.copy(p); chopM = manh; chopT = chopDai = t; };
   function resize() {
@@ -157,7 +156,7 @@
       const [ma, bo] = info.fields ? ruong(x, z) : [0, 0], cay = info.fields && ma > 0.55 && h > 2.2 ? D.smooth(1.5, 4, bo) * (ma > 0.8 ? 1 : 0.55) : 0;
       return [Math.max(cay, Math.min(1, tan[i] * (info.fields ? 0.6 : 1.4))) * D.smooth(2, 4, h), Math.max(1 - D.smooth(1.5, 2.9, h), (1 - D.smooth(2.4, 4.6, duong(x, z))) * 0.95, (1 - D.smooth(58, 88, canCu(x, z))) * Math.max(0.25, Math.min(1, 0.72 + cum(x * 3.1, z * 3.1) * 0.7))), D.smooth(46, 84, h) * 0.45];
     }, bongCay, -14);
-    const dat = new T.Mesh(land.g, vatDat); dat.receiveShadow = hi;
+    const dat = new T.Mesh(land.g, vatDat); dat.receiveShadow = true;
     bien = D.nuoc(kho, land);
     mapGroup.add(dat, bien, D.nuiXa(kho, vatDat, 1180, { dao: 170, dong: 110, doi: 140, hiem: 210, cat: 120, tuyet: 260 }[id], 2.6, true));
     rung = D.rung(kho, mapGroup, [...loai.values(), ...da, ...daNho]);
@@ -200,8 +199,8 @@
     return { g, turret: g.getObjectByName("thap"), gun: g.getObjectByName("nong"), rotor: g.getObjectByName("quat"), props: g.children.filter((o) => o.name === "chong"), luoi, gunP: NONG0[type] || 0, gunA: NONG0[type] || 0, giat: 0 };
   }
   // Gần thì vẽ bản chi tiết, xa vẽ bản gọn.
-  const XA_GAN = { cao: 110, vua: 65, nhe: 0 }[muc.ten];
-  function chonBan(luoi, p) { const gan = p.distanceTo(camera.position) * (camera.fov / 62) < XA_GAN; for (const o of luoi) o.visible = (o.name === "gan") === gan; }
+  const XA_GAN = { cao: 110, vua: 65, nhe: 0 };
+  function chonBan(luoi, p) { const gan = p.distanceTo(camera.position) * (camera.fov / 62) < XA_GAN[muc.ten]; for (const o of luoi) o.visible = (o.name === "gan") === gan; }
 
   // ---------- Thực thể ----------
   const BODY = { tank_nhe: [3.4, 1.4, 2.25, 5.5], tank: [3.9, 1.6, 2.5, 6.5], tank_nang: [4.6, 1.9, 2.9, 7.8], tank_td: [4.3, 1.5, 2.5, 8.2], tank_pk: [3.8, 1.6, 3.4, 3.6], tank_tg: [3.6, 1.4, 2.45, 4.2], arty_tl: [3.8, 1.5, 3.7, 0.4], heli: [5.5, 0, 0], plane_tk: [5, 0, 0], plane: [5, 0, 0], plane_ck: [5.5, 0, 0], plane_no: [8.5, 0, 0], tower: [5, 4, 7.95, 5.4], hq: [14, 5, 0] }; // [bán kính trúng, tâm cao, nòng cao, nòng dài]
@@ -327,7 +326,7 @@
     phat(r >= 12 ? "noTo" : r >= 5.5 ? "no" : "noNho", { p });
   }
   // Tia lửa bắn toé: vệt sáng rơi theo trọng lực.
-  const TIA = hi ? 160 : 70, tiaMesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1).translate(0, 0, -0.5), new T.MeshBasicMaterial({ color: new T.Color(8, 3.6, 0.9), fog: false }), TIA);
+  const TIA = 160, tiaMesh = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1).translate(0, 0, -0.5), new T.MeshBasicMaterial({ color: new T.Color(8, 3.6, 0.9), fog: false }), TIA);
   tiaMesh.count = 0; tiaMesh.frustumCulled = false; scene.add(tiaMesh);
   let tias = [], rungMan = 0; // rungMan: màn hình rung
   const mt = new T.Matrix4(), qt = new T.Quaternion(), vt = V(), dt3 = V(), Z1 = V(0, 0, 1);
@@ -344,11 +343,11 @@
   }
   // Dấu xích in trên đất: mỗi quãng 1 m một cặp ô, cũ nhất bị thay trước.
   const vetXich = (() => {
-    const max = hi ? 1400 : muc.gan ? 700 : 260, c = document.createElement("canvas"), x = c.getContext("2d"); c.width = 32; c.height = 64;
+    const max = 1400, c = document.createElement("canvas"), x = c.getContext("2d"); c.width = 32; c.height = 64;
     for (let i = 0; i < 6; i++) { x.fillStyle = "rgba(38,30,20,.75)"; x.fillRect(2, i * 10.67 + 1, 28, 6); } x.fillStyle = "rgba(48,38,26,.4)"; x.fillRect(1, 0, 30, 64);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
     const m = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), max), X = V(), Y = V(), F3 = V(), to = V();
-    m.count = 0; m.frustumCulled = false; m.receiveShadow = hi; scene.add(m);
+    m.count = 0; m.frustumCulled = false; m.receiveShadow = true; scene.add(m);
     let i = 0;
     return {
       them(px, pz, yaw, rong) {
@@ -1114,6 +1113,8 @@
     resize();
   }
   const tune = NM.tuChinh(3, (l) => { nac = l; apGiam(); if (l === 3 && muc.ten !== "nhe") say("Máy đang đuối: tạm dừng, vào Cài đặt chọn đồ hoạ Thấp cho mượt"); });
+  // Đổi đồ hoạ giữa trận: bộ hình chung tự thay cây, cỏ, đất, bóng, hậu kỳ; ở đây chỉ đặt lại phần của trò.
+  MucHinh.khiDoi = async () => { if (!kho) return location.reload(); await D.doiMuc(kho); hi = !!muc.bong; chop.visible = hi; nac = 0; tune.lai(); apGiam(); };
   NM.chayNgam((dt) => { if (world && net?.host) step(dt); });
   function frame(t) {
     requestAnimationFrame(frame);
@@ -1681,7 +1682,7 @@
   try {
     const bao = (v) => { nut.textContent = `Đang tải đồ hoạ… ${Math.round(v * 100)}%`; };
     bao(0);
-    kho = await D.nap(T, renderer, muc, bao); st = D.troi(kho, scene); hk = D.hauKy(kho, st); fx = D.khoi(kho, scene, { cao: 520, vua: 340, nhe: 200 }[muc.ten]); fx.nen = ground; hat = D.hatBay(kho, scene); vet = D.vetDan(kho, scene, hi ? 60 : 24, true); hinh = window.LoanChienHinh(T, D, kho);
+    kho = await D.nap(T, renderer, muc, bao); st = D.troi(kho, scene); hk = D.hauKy(kho, st); fx = D.khoi(kho, scene, 520); fx.nen = ground; hat = D.hatBay(kho, scene); vet = D.vetDan(kho, scene, hi ? 60 : 24, true); hinh = window.LoanChienHinh(T, D, kho);
     nut.textContent = "Đang dựng bản đồ…";
     await D.napDat(kho, CANH[$("ban-do").value].lop).xong;
     showMapInfo(); bayTrung(); resize();

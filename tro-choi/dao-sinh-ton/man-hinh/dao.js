@@ -169,7 +169,7 @@ function dungDao() {
     -15.9,
   );
   const luoi = new T.Mesh(dat.g, vat);
-  luoi.receiveShadow = hi;
+  luoi.receiveShadow = true;
   nhom.add(luoi);
   bien = DD.nuoc(kho, dat, { nong: 0x3a8f84, tham: 0x0c3a4e });
   nhom.add(bien);

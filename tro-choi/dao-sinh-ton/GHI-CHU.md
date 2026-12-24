@@ -36,6 +36,7 @@ Mô hình trong `thu/` do `cong-cu/` dựng bằng Blender (gói `bpy` của Pyt
 
 | Việc | Đã thử |
 |---|---|
+| Đổi đồ hoạ giữa ván (`MucHinh.khiDoi` trong `man-hinh/chung.js`): cảnh thay ngay, con vật dựng lại dáng | trình duyệt giả lập: Cao, Thấp, Trung trong lúc chơi, không tải lại trang |
 | Làm mới cả trò | `dao-sinh-ton.test.cjs`; trình duyệt chạm thật theo Tập chơi, lên giai đoạn, chọn đột biến, lưu, tải lại, chết ở 390×844 và 640×360; bấm phím ở 1366×768; đảo tự chạy 10 phút; cả 22 loài đánh trúng bằng mọi đòn |
 
 Chưa thử: điện thoại thật, Safari, card đồ hoạ thật (tốc độ khung hình chưa biết).

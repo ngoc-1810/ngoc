@@ -49,6 +49,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đổi đồ hoạ giữa ván, cả trong trận đánh (`MucHinh.khiDoi` trong `tro-choi/the-gioi.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |
 | Đồ phải tự kiếm: hạ quái có lúc rơi đá nâng món kém nhất, trùm chắc chắn rơi (`nhatDo`); giá xu ở `gia.js`. Mô phỏng: hết truyện chính khoảng 144 trận | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Mười tuyệt kỹ mỗi chiêu một màn diễn 3D, sàn tối lại, dải chân dung; chín bộ đồ mỗi bộ một dáng vũ khí, vòng hoa văn dưới chân và ba ấn bay quanh người khi mặc đủ 12 món. Chỉ đổi hình, không đổi luật | commit có `tro-choi/ky-hiep/tuyet-ky.js` | `ky-hiep.test.cjs`; trình duyệt diễn đủ 11 màn, diễn xong không còn vật thừa, đèn về như cũ; 390×844, 740×360, 900×500 |
 | Kỳ ngộ: 20 chuyện tự nghĩ ở mười vùng, mỗi chuyện ba cách giải quyết (một cách phải đánh), cộng Nghĩa, Trí, Dũng, 9 danh hiệu hiện trên đầu và máy khác thấy. Trùm vận công ở hiệp 3, 7, 11… phải phá thế hoặc Phòng thủ. Liên kích theo tương sinh, hai bên đều dùng được | commit có `phaThe` trong `tro-choi/ky-hiep/luat.js` | `ky-hiep.test.cjs`. Máy đánh máy 30 trận mỗi phụ bản: Thường và Khó 97–100%, Ác mộng 47–100% (trước đó 57–100%), 10 phái thắng 46–57%. Trình duyệt ở 360×640, 390×844, 740×360, 1366×768 và hai máy chung phòng |

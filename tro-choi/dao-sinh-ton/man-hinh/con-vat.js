@@ -36,9 +36,12 @@ function themCon(loai, lon, x, z, them = {}) {
   tg.con.push(c);
   return c;
 }
-function boCon(c) {
+function boHinh(c) {
   c.hinhNua?.than?.bo();
   c.hinhNua = null;
+}
+function boCon(c) {
+  boHinh(c);
   const i = tg.con.indexOf(c);
   if (i >= 0) tg.con.splice(i, 1);
 }
@@ -451,23 +454,24 @@ const toe = (x, z, n) => {
 
 // ---------- Hình ----------
 // Chỉ con ở gần mới có hình; mô hình tải khi cần, đi xa quá thì bỏ để nhẹ máy.
-const TAM_VE = { thap: 130, trung: 170, cao: 230, sieu: 320 }[MucHinh.muc];
+const TAM_VE = { thap: 130, trung: 170, cao: 230, sieu: 320 };
 const vM = new T.Vector3(),
   cauM = new T.Sphere(),
   khungM = new T.Frustum(),
   maM = new T.Matrix4();
 let dangTai = 0;
 async function taoHinh(c) {
-  c.hinhNua = { cho: true };
+  const cho = (c.hinhNua = { cho: true });
   dangTai++;
   try {
-    const k = await Thu.nap(c.loai, { bong: hi, long: { cao: 5, sieu: 9 }[MucHinh.muc] || 0 });
-    if (!c.hinhNua) return;
+    const k = await Thu.nap(c.loai, { bong: true, long: { cao: 5, sieu: 9 }[MucHinh.muc] || 0 });
+    if (c.hinhNua !== cho) return; // đã bỏ, hoặc đang dựng lại theo mức đồ hoạ mới
     const than = k.tao();
     scene.add(than.nhom);
     c.hinhNua = { than, dt: DongTac.tao(k, than, c.L.hinh), no: 0 };
   } catch (e) {
     console.error(e);
+    if (c.hinhNua !== cho) return;
     c.hinhNua = null;
     c.hinhCho = 6; // mạng hỏng: lát nữa thử lại
   } finally {
@@ -479,7 +483,7 @@ function veCacCon(dt) {
   for (const c of tg.con) {
     if (!c.cs) continue;
     const d = camera.position.distanceTo(vM.set(c.x, c.y, c.z)),
-      tam = TAM_VE * kep(0.35 + c.L.kt[4] * c.cs.co * 0.35, 0.4, 1.25),
+      tam = TAM_VE[MucHinh.muc] * kep(0.35 + c.L.kt[4] * c.cs.co * 0.35, 0.4, 1.25),
       h = c.hinhNua,
       la = c === tg.toi || c === mau;
     if (c.hinhCho > 0) {
@@ -506,7 +510,7 @@ function veCacCon(dt) {
       h.no = 0;
       continue;
     }
-    than.dat(d < dai * 2.4 + 5 ? (thap ? 1 : 0) : d < dai * 8 + 14 ? 1 : 2);
+    than.dat(d < dai * 2.4 + 5 ? (muc.khoi ? 1 : 0) : d < dai * 8 + 14 ? 1 : 2);
     // con ở xa tính động tác thưa hơn
     h.no += dt;
     if (!la && d > 60 && h.no < (d > 120 ? 1 / 15 : 1 / 30)) continue;

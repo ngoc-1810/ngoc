@@ -10,7 +10,8 @@
   const TIEN = { solo: "sao", "ba-vo": "kim cương", "phao-may": "hồng ngọc", "dua-xe": "cúp", "loan-chien": "huân chương", "chien-si": "quân huy", "ky-hiep": "KNB", "linh-thu": "vàng", "dao-sinh-ton": "hổ phách" }; // riêng web gọi là xu
   const bang = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
   // xuCu: ví chung hồi trước. Trò nào chưa có ví riêng thì bắt đầu bằng số đó, để không ai mất xu đã kiếm.
-  const chuan = (o) => ({ vi: Object.fromEntries(Object.entries(bang(o?.vi)).map(([k, n]) => [k, so(n)])), xuCu: so(o?.xuCu ?? o?.xu), co: bang(o?.co), cu: bang(o?.cu), ngay: bang(o?.ngay), web: so(o?.web), kim: bang(o?.kim), dd: { ngay: String(o?.dd?.ngay || ""), chuoi: so(o?.dd?.chuoi) } });
+  // du: tài khoản có sẵn mọi món, mọi bản Ánh Kim, mua gì cũng không trừ tiền. Cờ nằm trong bản lưu của tài khoản đó.
+  const chuan = (o) => ({ ...(o?.du === 1 && { du: 1 }), vi: Object.fromEntries(Object.entries(bang(o?.vi)).map(([k, n]) => [k, so(n)])), xuCu: so(o?.xuCu ?? o?.xu), co: bang(o?.co), cu: bang(o?.cu), ngay: bang(o?.ngay), web: so(o?.web), kim: bang(o?.kim), dd: { ngay: String(o?.dd?.ngay || ""), chuoi: so(o?.dd?.chuoi) } });
   const vi = (h, tro) => h.vi[tro] ?? h.xuCu;
   const thuongTran = (h, thang, he, ngay, tro) => {
     let n = Math.round((thang ? THANG : THUA) * he);
@@ -45,7 +46,8 @@
     return gia;
   };
   const doiXu = (h, tro) => { if (h.web < DOI_WEB || !TIEM.some((t) => t[0] === tro)) return 0; h.web -= DOI_WEB; h.vi[tro] = vi(h, tro) + DOI_XU; return DOI_XU; };
-  if (typeof module !== "undefined") { module.exports = { chuan, thuongTran, diemDanh, muaKim, doiXu, vi, TIEM, KIM }; return; }
+  const coKim = (h, tro, l, k) => !!h.kim[`${tro}/${l}/${k}`] || (h.du === 1 && !!TIEM.find((t) => t[0] === tro)?.[3].some((m) => m[0] === l && m[1] === k));
+  if (typeof module !== "undefined") { module.exports = { chuan, thuongTran, diemDanh, muaKim, doiXu, vi, coKim, TIEM, KIM }; return; }
   const nay = () => new Date().toLocaleDateString("sv");
   let nho = null, tro = "", gia = {};
   const noi = location.pathname.match(/tro-choi\/([\w-]+)/)?.[1] || "";
@@ -74,10 +76,11 @@
   document.addEventListener("DOMContentLoaded", () => document.body.append(hop, tin));
   let hen;
   const bao = (t) => { tin.textContent = t; tin.hidden = false; (document.querySelector("dialog[open]:last-of-type") || document.body).append(tin); clearTimeout(hen); hen = setTimeout(() => { tin.hidden = true; }, 2600); };
-  const co = (l, k) => !gia[l]?.[k] || !!doc().co[ma(l, k)];
+  const co = (l, k) => !gia[l]?.[k] || !!doc().du || !!doc().co[ma(l, k)];
   const nhan = (l, k) => { const h = doc(); h.co[ma(l, k)] = 1; ghi(h); };
   const tra = (n) => {
     const h = doc();
+    if (h.du) return true;
     if (vi(h, noi) < n) { bao(`Cần ${chu(n)}, bạn có ${chu(vi(h, noi))}`); return false; }
     h.vi[noi] = vi(h, noi) - n; ghi(h); return true;
   };
@@ -95,8 +98,8 @@
     datXu(n) { const h = doc(); h.vi[noi] = so(n); ghi(h); },
     get web() { return doc().web; },
     datWeb(n) { const h = doc(); h.web = so(n); ghi(h); },
-    kim: (l, k) => (doc().kim[ma(l, k)] ? KIM : 1),
-    KIM, TIEM, coKim: (t, l, k) => !!doc().kim[`${t}/${l}/${k}`],
+    kim: (l, k) => (coKim(doc(), tro, l, k) ? KIM : 1),
+    KIM, TIEM, coKim: (t, l, k) => coKim(doc(), t, l, k),
     DOI_WEB, doiRa: (t) => chu(DOI_XU, t), viCua: (t) => chu(vi(doc(), t), t), get tien() { return TIEN[noi]; },
     doiXu(t) { const h = doc(), n = doiXu(h, t); if (n) ghi(h); return n; },
     muaKim(...x) { const h = doc(), n = muaKim(h, ...x); if (n) ghi(h); return n; },
@@ -105,7 +108,7 @@
     moHet() { const h = doc(); for (const l in gia) for (const k in gia[l]) h.co[ma(l, k)] = 1; ghi(h); },
     get coGia() { return !!tro; },
     gan(nut, l, k, ten) {
-      if (doc().kim[ma(l, k)]) { if (getComputedStyle(nut).position === "static") nut.style.position = "relative"; nut.append(E("span", "kd-kim", "Ánh Kim")); return nut; }
+      if (coKim(doc(), tro, l, k)) { if (getComputedStyle(nut).position === "static") nut.style.position = "relative"; nut.append(E("span", "kd-kim", "Ánh Kim")); return nut; }
       if (co(l, k)) return nut;
       const g = E("span", "kd-gia", gia[l][k].toLocaleString("vi")), chan = (e) => {
         if (co(l, k)) return;

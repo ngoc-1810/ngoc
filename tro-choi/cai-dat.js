@@ -1,4 +1,4 @@
-// Bảng cài đặt chung cho game 3D: đồ hoạ, độ nhạy, nút bấm. Nhớ trên máy, đổi là thấy ngay; riêng mức đồ hoạ phải tải lại trang.
+// Bảng cài đặt chung cho game 3D: đồ hoạ, độ nhạy, nút bấm. Nhớ trên máy, đổi là thấy ngay, kể cả đang trong trận.
 // Cần Sanh (sanh.js) và MucHinh (muc-hinh.js) nạp trước. Cần muc (mức đồ hoạ đang chạy), doi() gọi sau mỗi lần đổi, dangChoi() cho biết đang giữa trận.
 // them: công tắc riêng của từng game, dạng [khoá, tên, giải thích, mặc định].
 window.CaiDat = (el, { muc, doi, dangChoi, them = [] }) => {
@@ -35,9 +35,9 @@ window.CaiDat = (el, { muc, doi, dangChoi, them = [] }) => {
   MucHinh.hang(hop, { dangChoi });
   keo("net", "Độ nét", 50, 100, "Giảm xuống thì mượt hơn");
   keo("sang", "Độ sáng", 60, 200, "Tăng lên nếu ban đêm khó nhìn");
-  if (muc.bong) bat("bong", "Bóng đổ");
+  bat("bong", "Bóng đổ", "Mức Thấp không có");
   bat("co", "Cỏ");
-  if (muc.ao || muc.tia) bat("tia", "Tia nắng, bóng khe");
+  bat("tia", "Tia nắng, bóng khe", "Chỉ có ở mức Cao trở lên");
   bat("hat", "Hạt mưa, tuyết, bụi bay");
   nhom("Âm thanh");
   keo("am", "Âm lượng", 0, 100);

@@ -81,7 +81,7 @@
   // Đo tốc độ khung hình, máy đuối (dưới ~40 khung/giây) thì hạ dần một nấc. dt: giây thật giữa hai khung.
   function tuChinh(maxLevel, apply) {
     let level = 0, sum = 0, n = 0;
-    return (dt, active) => {
+    return Object.assign((dt, active) => {
       if (!active || dt > 0.25) { sum = n = 0; return level; } // vừa đổi tab hoặc đang nạp: không tính
       sum += dt;
       if (++n < 90) return level;
@@ -89,7 +89,7 @@
       sum = n = 0;
       if (slow && level < maxLevel) apply(++level);
       return level;
-    };
+    }, { lai() { level = sum = n = 0; } }); // đổi mức đồ hoạ thì đo lại từ đầu
   }
 
   // Chủ phòng online chuyển tab: trình duyệt ngừng vẽ, Worker vẫn đếm nhịp để trận không đứng với người khác.

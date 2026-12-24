@@ -1,6 +1,5 @@
 // Thú máy: mỗi con tự đói, khát, đi đàn, trốn, săn, uống nước, ngủ đêm. Hết con thì con khác tới thay, luôn thả ngoài tầm mắt.
 // c.may = { viec: { k: "di" | "chay" | "san" | "an" | "uong" | "nghi", … }, nghi: giây tới lần nghĩ kế tiếp, cha: con đầu đàn }
-const NHE = thap ? 0.7 : 1;
 let soDan = 0;
 const vungCo = { rung: ["rung"], dong: ["dong"], nui: ["nui"], bai: ["bai"], dam: ["dam"], song: ["song"] };
 function choTha(L, xa) {
@@ -32,7 +31,7 @@ function thaDan(loai, n, xa) {
     cha ||= c;
   }
 }
-const canCo = (loai) => Math.max(1, Math.round(LOAI[loai].so * NHE));
+const canCo = (loai) => Math.max(1, Math.round(LOAI[loai].so * (muc.khoi ? 0.7 : 1)));
 function thaHet() {
   for (const loai in LOAI) for (let n = canCo(loai); n > 0; n -= LOAI[loai].dan) thaDan(loai, Math.min(n, LOAI[loai].dan), 55);
 }

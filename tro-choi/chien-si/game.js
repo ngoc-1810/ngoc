@@ -11,11 +11,10 @@
   const yawOf = (dx, dz) => Math.atan2(-dx, -dz);
 
   // ---------- Cảnh ----------
-  const D = window.DoHoa, muc = D.chonMuc(), hi = !!muc.bong;
+  const D = window.DoHoa, muc = D.chonMuc(); let hi = !!muc.bong;
   const cd = window.CaiDat($("cai-dat"), { muc, doi: () => apGiam(), dangChoi: () => started && over === null, them: [["theoDan", "Máy quay bay theo đạn", "Bắn tỉa trúng đầu từ 60 m trở lên thì quay chậm theo viên đạn. Chơi cùng bạn thì không có", true], ["diem", "Chấm báo điểm rơi", "Khi ngắm, chấm đỏ cho biết đạn sẽ trúng đâu. Độ khó Khó thì không có", true], ...(touch ? [["hoTro", "Hỗ trợ ngắm", "Tâm ngắm chậm lại khi lướt qua địch", true]] : [])] });
   const canvas = $("c");
   const renderer = new T.WebGLRenderer({ canvas, antialias: !muc.hau, stencil: false, powerPreference: "high-performance" });
-  if (hi) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; }
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(70, 1, 0.05, 2500);
   camera.rotation.order = "YXZ";
@@ -23,7 +22,7 @@
   // Kho ảnh và mô hình, trời, hậu kỳ, mô hình lính/súng/nhà, rừng, cỏ, khói: có sau khi tải xong (cuối tệp).
   let kho = null, st = null, hk = null, hinh = null, rung = null, coXanh = null, fx = null, hat = null, vet = null, tay = null, giam = 1;
   const chop = new T.PointLight(0xffb468, 0, 70, 1.5); // ánh loé của nòng súng và vụ nổ
-  if (hi) scene.add(chop);
+  scene.add(chop); chop.visible = hi;
   let chopT = 0, chopM = 0;
   const loe = (p, manh, t) => { chop.position.copy(p); chopM = manh; chopT = t; chop.userData.t = t; };
   const hud2 = $("hud2"), hx = hud2.getContext("2d");
@@ -119,7 +118,7 @@
       const bd = Math.max(Math.abs(x - S.BASE.x) - 78, Math.abs(z - S.BASE.z) - 68), duong = x > S.START.x && x < S.BASE.x - 60 ? 1 - D.smooth(1.6, 4.2, Math.abs(z - roadZ(x))) : 0;
       return [nguoc ? clamp(0.75 - tan[i] * 1.3, 0, 1) : clamp(tan[i] * 1.35 + (mapId === "dong" ? 0.45 + cum(x * 2, z * 2) * 0.6 : 0), 0, 1), Math.max(duong, (1 - D.smooth(-14, 3, bd)) * clamp(0.62 + cum(x * 3.1, z * 3.1) * 0.75, 0.12, 1), 1 - D.smooth(3, 9, Math.hypot(x - S.START.x, z - S.START.z))), 0];
     }, bongCay);
-    const dat = new T.Mesh(land.g, vatDat); dat.receiveShadow = hi; group.add(dat, nui);
+    const dat = new T.Mesh(land.g, vatDat); dat.receiveShadow = true; group.add(dat, nui);
     rung = D.rung(kho, group, [...loai.values(), ...da, ...daNho], { ngoai });
     coXanh = D.co(kho, group, land, (i) => C.co.day * clamp(1 - land.W[i * 4 + 1] * 1.6, 0, 1) * (nguoc ? 0.35 + land.W[i * 4] : 1 - land.W[i * 4] * 0.55), { ...C.co, to: 0.72 });
     apGiam();
@@ -405,8 +404,8 @@
       };
       cone.rotation.order = "YXZ";
       group.add(cone);
-      const light = hi ? new T.SpotLight(0xfff2c8, 420, L * 1.3, S.BEAM.half, 0.35, 1.3) : null; // máy yếu: chỉ vẽ chùm sáng, không tính đèn thật
-      if (light) group.add(light, light.target);
+      const light = new T.SpotLight(0xfff2c8, 420, L * 1.3, S.BEAM.half, 0.35, 1.3); light.visible = hi; // máy yếu: chỉ vẽ chùm sáng, không tính đèn thật
+      group.add(light, light.target);
       beams.push({ g, cone, light });
     }
   }
@@ -1794,6 +1793,8 @@
     resize();
   }
   const tune = NM.tuChinh(3, (l) => { nac = l; apGiam(); if (l === 3 && muc.ten !== "nhe") say("Máy đang đuối: tạm dừng, vào Cài đặt chọn đồ hoạ Thấp cho mượt"); });
+  // Đổi đồ hoạ giữa trận: bộ hình chung tự thay cây, cỏ, đất, bóng, hậu kỳ; ở đây chỉ đặt lại phần của trò.
+  MucHinh.khiDoi = async () => { if (!kho) return location.reload(); await D.doiMuc(kho); hi = !!muc.bong; chop.visible = hi; for (const b of beams) b.light.visible = hi; nac = 0; tune.lai(); apGiam(); };
   NM.chayNgam((dt) => { if (net?.host && started && over === null) step(dt); });
   function frame(t) {
     requestAnimationFrame(frame);
@@ -2180,7 +2181,7 @@
     const bao = () => { nut.textContent = `Đang tải đồ hoạ… ${Math.round(a * 75 + b * 25)}%`; };
     bao();
     const [k, linh] = await Promise.all([D.nap(T, renderer, muc, (v) => { a = v; bao(); }), fetch("linh.glb").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("linh.glb " + r.status)))).then((d) => new NapGLTF.GLTFLoader().parseAsync(d, "")).then((g) => { b = 1; bao(); return g; })]);
-    kho = k; st = D.troi(kho, scene); hk = D.hauKy(kho, st); fx = D.khoi(kho, scene, hi ? 300 : 150); fx.nen = S.height; hat = D.hatBay(kho, scene); vet = D.vetDan(kho, scene, hi ? 60 : 24); hinh = window.ChienSiHinh(T, D, kho, linh);
+    kho = k; st = D.troi(kho, scene); hk = D.hauKy(kho, st); fx = D.khoi(kho, scene, 300); fx.nen = S.height; hat = D.hatBay(kho, scene); vet = D.vetDan(kho, scene, hi ? 60 : 24); hinh = window.ChienSiHinh(T, D, kho, linh);
     tay = window.ChienSiTay({ T, hinh, camera, scene, lua: kho.khoi, tieng: (k, to = 0.7) => phat(k, { to }) });
     nut.textContent = "Đang dựng bản đồ…";
     await D.napDat(kho, D.CANH[$("ban-do").value].lop).xong;

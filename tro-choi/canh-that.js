@@ -2,12 +2,21 @@
 // Ảnh và hình cây lấy chung trong thư mục do-hoa/ với Chiến sĩ. Mức Thấp không nạp tệp nào ở đây, vẫn dùng cây khối cho nhẹ máy.
 // MoHinh.rai hỏi CanhThat.thay trước: tên cây, đá nào có bản thật thì dùng bản thật.
 window.CanhThat = (() => {
-  const T = window.Pho3D,
-    bat = MucHinh.muc !== "thap",
-    cao = MucHinh.cao;
-  let kho = null,
+  const T = window.Pho3D;
+  let bat,
+    cao,
+    kho = null,
     song = null,
-    dangNap = null;
+    dangNap = null,
+    sau = null;
+
+  // Đọc lại mức đồ hoạ và quên ảnh của mức cũ. the-gioi.js gọi khi đổi mức giữa ván, rồi dựng lại vùng.
+  function doi() {
+    bat = MucHinh.muc !== "thap";
+    cao = MucHinh.cao;
+    kho = dangNap = sau = null;
+    U.uCo.value = 0;
+  }
 
   // ---------- Nạp ----------
   const trungBinh = (d) => {
@@ -90,7 +99,6 @@ window.CanhThat = (() => {
     m.customProgramCacheKey = () => "cay-that";
     return m;
   }
-  let sau = null;
   function sauCay() { // bóng đổ có đục lỗ theo lá
     if (sau) return sau;
     sau = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide });
@@ -209,5 +217,6 @@ window.CanhThat = (() => {
     return g;
   }
 
-  return { bat, nap, thay, van, datNen, hinhCo, anh, anhSong: () => song, get co() { return !!kho; } };
+  doi();
+  return { get bat() { return bat; }, doi, nap, thay, van, datNen, hinhCo, anh, anhSong: () => song, get co() { return !!kho; } };
 })();

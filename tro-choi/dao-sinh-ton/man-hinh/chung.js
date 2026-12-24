@@ -5,19 +5,13 @@ const T = window.Pho3D,
   $ = (id) => document.getElementById(id),
   { kep, muot, tron } = DH;
 const cham = matchMedia("(pointer: coarse)").matches,
-  muc = DD.chonMuc(),
-  hi = !!muc.bong,
-  thap = MucHinh.muc === "thap";
+  muc = DD.chonMuc();
 const goc_ = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // góc về khoảng -π..π
 const xa2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const rd = (a, b) => a + Math.random() * (b - a);
 const lay1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
 
 const renderer = new T.WebGLRenderer({ canvas: $("c"), antialias: !muc.hau, stencil: false, powerPreference: "high-performance" });
-if (hi) {
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-}
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(58, 1, 0.08, 2600);
 scene.add(camera);
@@ -35,6 +29,14 @@ function doiCo() {
   hk?.co();
 }
 addEventListener("resize", doiCo);
+// Đổi đồ hoạ giữa ván: cảnh thay ngay, con vật dựng lại dáng theo mức mới ở khung sau (con-vat.js).
+MucHinh.khiDoi = async () => {
+  if (!kho) return location.reload();
+  await DD.doiMuc(kho);
+  Thu.quen();
+  for (const c of tg.con) boHinh(c);
+  doiCo();
+};
 doiCo();
 
 // che: "dau" (chọn loài), "choi", "chet". con: mọi con vật trên đảo. toi: con của người chơi. gio: giờ trên đảo 0..24. luc: số giây đã trôi.

@@ -11,7 +11,9 @@ const yXe = t => t.y ?? caoPho(t.x,t.z,t.huong);
 let may2, nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen, chumDen, am;
 let trangThai = "gara", toi, doiThu = [], gio = 0, demNguoc = 0;
 // thap: khối trơn, auto: mức trung, tự hạ nét khi máy đuối, dep: mức cao. Chỉnh ở bảng cài đặt chung (../muc-hinh.js).
-const doHoa={thap:"thap",trung:"auto",cao:"dep",sieu:"dep"}[MucHinh.muc], sieu=MucHinh.muc==="sieu";
+let doHoa, sieu;
+const docMuc=()=>{doHoa={thap:"thap",trung:"auto",cao:"dep",sieu:"dep"}[MucHinh.muc];sieu=MucHinh.muc==="sieu";};
+docMuc();
 let coMau=true, tamMay="tb";
 try{
   tamMay=localStorage.getItem("phoviet.tam-may")||"tb";
@@ -940,6 +942,49 @@ function taoHau() {
   stHau.nang = new THREE.Vector3(); G.uTroi.value = new THREE.Color(); G.uHuong.value = new THREE.Vector2(2.2, 1.1);
   hau = DoHoa.hauKy(kho, stHau); mua = DoHoa.hatBay(kho, canh); datTroi();
 }
+// Chạy lúc mở trang và mỗi lần đổi đồ hoạ, kể cả đang đua.
+let troiSoi = null;
+function apMuc() {
+  const dep = doHoa !== "thap";
+  if (dep && !troiSoi) {
+    const g = new THREE.SphereGeometry(50, 32, 16), mau = [], c = new THREE.Color();
+    for (let i = 0; i < g.attributes.position.count; i++) {
+      const y = g.attributes.position.getY(i) / 50;
+      c.set(y > 0 ? 0x9cc4ef : 0x5a5348).lerp(new THREE.Color(0xeef3f8), Math.max(0, 1 - Math.abs(y) * 3)).toArray(mau, i * 3);
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(mau, 3));
+    const vom = new THREE.Scene(), pm = new THREE.PMREMGenerator(ve);
+    vom.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true })));
+    troiSoi = pm.fromScene(vom, .04).texture;
+    pm.dispose(); g.dispose();
+  }
+  canh.environment = dep ? troiSoi : null; canh.environmentIntensity = .7;
+  ve.toneMapping = dep ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; ve.toneMappingExposure = PHOI;
+  canh.fog.density = {dep:.0011,auto:cham.matches?.0019:.0015}[doHoa]||.0026; // ngoài đời trời trong nhìn xa cả cây số
+  may.far = dep ? 2400 : 1000; may.updateProjectionMatrix();
+  nang.shadow.mapSize.setScalar(cham.matches?(sieu?2048:doHoa==="dep"?1024:768):(sieu?Math.min(8192,ve.capabilities.maxTextureSize):doHoa==="dep"?4096:1536));
+  nang.shadow.map?.dispose(); nang.shadow.map = null;
+  // Mây: một tấm trên đầu, vẽ sau trời trước mọi thứ khác, xoay chậm.
+  if (dep && !may2) {
+    const tex = veTranh(THREE, 512, 512, g => {
+      for (let i = 0; i < 26; i++) {
+        const cx = 40 + Math.random() * 432, cy = 40 + Math.random() * 432;
+        for (let k = 0; k < 6; k++) {
+          const x = cx + (Math.random() - .5) * 70, y = cy + (Math.random() - .5) * 26, r = 14 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, "rgba(255,255,255,.4)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+      }
+      // mờ dần ra mép để không thấy cạnh tấm
+      g.globalCompositeOperation = "destination-in";
+      const m = g.createRadialGradient(256, 256, 50, 256, 256, 220); m.addColorStop(0, "#fff"); m.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = m; g.fillRect(0, 0, 512, 512);
+    }, false);
+    may2 = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(Math.PI / 2).translate(0, 160, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })); // vật trong suốt vẽ sau cùng nên phải xét chiều sâu, không thì mây đè lên tán cây
+    may2.renderOrder = -99; may2.frustumCulled = false; troi.add(may2);
+  }
+  if (may2) may2.visible = dep;
+  if (dep && !hau) taoHau(); else datTroi();
+}
+MucHinh.khiDoi = () => { if (!muiTen) return location.reload(); docMuc(); doiHinhThap(doHoa === "thap"); net = 1; giat = 0; apMuc(); coMan(); };
 function ketThuc() {
   toi.xong = gio;
   veHud(0);
@@ -1014,7 +1059,7 @@ function datTroi() {
   canh.fog.color.copy(chan).lerp(cam, chonLua.troi==="chieu"?.13:.035);
   if (may2) { may2.material.color.copy(chan).lerp(new THREE.Color(chonLua.troi === "ngay" ? "#fff" : cam), .85); may2.material.opacity = chonLua.troi === "dem" ? .35 : 1; }
   (kho.matUot??={value:0}).value=+!!chonLua.uot;
-  if(hau){ const khuya=chonLua.troi==="dem"; stHau.nang.set(sx,sy,sz).divideScalar(L); [stHau.nguong,stHau.quang,stHau.phoi]=khuya?[[.35,1],7,1.55]:chonLua.troi==="chieu"?[[.6,1.4],4,1.3]:[[1.1,2.4],1.5,PHOI]; stHau.guong=chonLua.uot?new THREE.Color().copy(chan).lerp(cao,.38):null; DoHoa.G.uTroi.value.copy(chan).multiplyScalar(khuya?1.6:.5); mua.dat(chonLua.uot?"mua":""); }
+  if(hau){ const khuya=chonLua.troi==="dem"; stHau.nang.set(sx,sy,sz).divideScalar(L); [stHau.nguong,stHau.quang,stHau.phoi]=khuya?[[.35,1],7,1.55]:chonLua.troi==="chieu"?[[.6,1.4],4,1.3]:[[1.1,2.4],1.5,PHOI]; stHau.guong=chonLua.uot?new THREE.Color().copy(chan).lerp(cao,.38):null; DoHoa.G.uTroi.value.copy(chan).multiplyScalar(khuya?1.6:.5); mua.dat(chonLua.uot&&doHoa!=="thap"?"mua":""); }
   (kho.anhTroi??={value:new THREE.Color()}).value.copy(chan).lerp(cao,.38);
   nang.color.set(t.nang[0]); nang.intensity = t.nang[1]; nang.position.set(...t.nang.slice(2));
   nangG.color.set(t.vom[0]); nangG.groundColor.set(t.vom[1]); nangG.intensity = t.vom[2];
@@ -1151,52 +1196,21 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   await Promise.allSettled([taiPho,document.fonts.load("700 22px 'Be Vietnam Pro'", "Ở"), document.fonts.load("700 74px 'Saira Condensed'")]);
   canh = new THREE.Scene();
   // Ánh sáng kiểu phim (ACES) và bầu trời phản chiếu lên sơn xe, kính, kim loại cho giống thật hơn.
-  if (doHoa !== "thap") {
-  ve.toneMapping = THREE.ACESFilmicToneMapping; ve.toneMappingExposure = PHOI;
-    const g = new THREE.SphereGeometry(50, 32, 16), mau = [], c = new THREE.Color();
-    for (let i = 0; i < g.attributes.position.count; i++) {
-      const y = g.attributes.position.getY(i) / 50;
-      c.set(y > 0 ? 0x9cc4ef : 0x5a5348).lerp(new THREE.Color(0xeef3f8), Math.max(0, 1 - Math.abs(y) * 3)).toArray(mau, i * 3);
-    }
-    g.setAttribute("color", new THREE.Float32BufferAttribute(mau, 3));
-    const troi = new THREE.Scene(), pm = new THREE.PMREMGenerator(ve);
-    troi.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true })));
-    canh.environment = pm.fromScene(troi, .04).texture; canh.environmentIntensity = .7;
-    pm.dispose(); g.dispose();
-  }
-  canh.fog = new THREE.FogExp2(0x8d9bb5, ({dep:.0011,auto:matchMedia("(pointer:coarse)").matches?.0019:.0015}[doHoa]||.0026)); // ngoài đời trời trong nhìn xa cả cây số
-  may = new THREE.PerspectiveCamera(60, 1, .065, doHoa==="thap"?1000:2400);
+  canh.fog = new THREE.FogExp2(0x8d9bb5);
+  may = new THREE.PerspectiveCamera(60, 1, .065, 2400);
   canh.add(nangG = new THREE.HemisphereLight(0xa9c6f0, 0x6a5240, 1.7), nang = new THREE.DirectionalLight(0xffb27a, 2.1));
   ve.shadowMap.enabled=true;
   ve.shadowMap.type=THREE.PCFSoftShadowMap;
-  nang.shadow.mapSize.setScalar(cham.matches?(sieu?2048:doHoa==="dep"?1024:768):(sieu?Math.min(8192,ve.capabilities.maxTextureSize):doHoa==="dep"?4096:1536));
   Object.assign(nang.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:.5,far:170});
   nang.shadow.camera.updateProjectionMatrix();
   nang.shadow.bias=-.00022;
   bongNang=new THREE.Mesh(new THREE.PlaneGeometry(140,140).rotateX(-Math.PI/2),new THREE.ShadowMaterial({color:0x131e31,transparent:true,depthWrite:false}));
   bongNang.receiveShadow=true;bongNang.visible=false;bongNang.renderOrder=-2;
   canh.add(nang.target,bongNang);
-  const gT = new THREE.SphereGeometry(400, doHoa==="thap"?32:64, doHoa==="thap"?24:36);
+  const gT = new THREE.SphereGeometry(400, 64, 36);
   gT.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(gT.attributes.position.count * 3), 3));
   troi = new THREE.Mesh(gT, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }));
   troi.renderOrder = -100; troi.frustumCulled = false;
-  // Mây: một tấm trên đầu, vẽ sau trời trước mọi thứ khác, xoay chậm.
-  if (doHoa !== "thap") {
-    const tex = veTranh(THREE, 512, 512, g => {
-      for (let i = 0; i < 26; i++) {
-        const cx = 40 + Math.random() * 432, cy = 40 + Math.random() * 432;
-        for (let k = 0; k < 6; k++) {
-          const x = cx + (Math.random() - .5) * 70, y = cy + (Math.random() - .5) * 26, r = 14 + Math.random() * 30, gr = g.createRadialGradient(x, y, 0, x, y, r);
-          gr.addColorStop(0, "rgba(255,255,255,.4)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-        }
-      }
-      // mờ dần ra mép để không thấy cạnh tấm
-      g.globalCompositeOperation = "destination-in";
-      const m = g.createRadialGradient(256, 256, 50, 256, 256, 220); m.addColorStop(0, "#fff"); m.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = m; g.fillRect(0, 0, 512, 512);
-    }, false);
-    may2 = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600).rotateX(Math.PI / 2).translate(0, 160, 0), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })); // vật trong suốt vẽ sau cùng nên phải xét chiều sâu, không thì mây đè lên tán cây
-    may2.renderOrder = -99; may2.frustumCulled = false; troi.add(may2);
-  }
   const toa = (a, b) => veTranh(THREE, 128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, a); r.addColorStop(1, b); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }, false);
   bongMo = toa("rgba(0,0,0,.9)", "rgba(0,0,0,0)");
   quangDen = toa("rgba(255,240,205,.55)", "rgba(255,240,205,0)");
@@ -1205,7 +1219,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   muiTen = new THREE.InstancedMesh(new THREE.ShapeGeometry(mt).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7cc7f7, transparent: true, depthWrite: false, side: THREE.DoubleSide }), 9);
   muiTen.frustumCulled = false;
   canh.add(troi, muiTen);
-  if (doHoa !== "thap") taoHau(); else datTroi();
+  apMuc();
   addEventListener("resize", coMan);
   // Không dùng mép của viewport đã phóng to hoặc cuộn: chỉ bù thanh trình duyệt.
   const vu=window.visualViewport;

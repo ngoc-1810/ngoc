@@ -184,5 +184,5 @@ if (vMapUv.y < 0.09) discard;
       );
     return kho.get(ten);
   }
-  return { nap, gio };
+  return { nap, gio, quen: () => kho.clear() }; // quen: đổi mức đồ hoạ thì nạp lại da và lông theo mức mới
 })();

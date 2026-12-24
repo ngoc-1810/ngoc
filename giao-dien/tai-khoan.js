@@ -98,6 +98,16 @@
     async function vaoMang(ten, khoa) {
       const r = await goi(ten, "vao", { khoa });
       if (r.ma !== 200) throw Error(r.loi);
+      nhan(ten, r);
+    }
+    // Trình duyệt đã xoá sạch bản lưu của trang: hỏi máy chủ xem máy này đang đăng nhập ai (cookie), có thì vào lại luôn.
+    async function nhoLai(duocLay) {
+      const r = await goi("-", "nho", {});
+      if (r.ma !== 200 || !r.the || mang() || !duocLay()) return false;
+      nhan(r.ten, r);
+      return true;
+    }
+    function nhan(ten, r) {
       const co = doc().ds.find((x) => mang(x.id)?.ten === ten);
       if (co) { ghiMang(co.id, { ...mang(co.id), the: r.the }); doi(co.id); return; }
       const id = themNguoi(ten, tuMang(r.luu));
@@ -130,7 +140,7 @@
       kho.removeItem(MANG(id));
     }
     return {
-      doc, doi, mang, dongBo, chon, vaoMang, taoMang, raMang, doiMk, xoaMang,
+      doc, doi, mang, dongBo, chon, nhoLai, vaoMang, taoMang, raMang, doiMk, xoaMang,
       noi: () => { const id = kho.getItem(DICH); if (id) lay(id); }, // làm nốt lần đổi dở dang
       them: (ten) => themNguoi(ten),
     };
@@ -146,7 +156,9 @@
     return { loi: KHONG_NOI, ...r, ma: res.status };
   }
   const tk = tao(localStorage, goi);
+  const trong = localStorage.getItem(DS) === null; // chưa từng mở web, hoặc trình duyệt đã xoá
   tk.noi();
+  navigator.storage?.persist?.().catch(() => {}); // xin trình duyệt đừng tự xoá
   // Trò đang mở ở thẻ khác khi đổi người: khoá việc lưu rồi nạp lại, kẻo nó ghi bản của người cũ đè lên người mới.
   addEventListener("storage", (e) => { if (e.key !== DICH || !e.newValue) return; Storage.prototype.setItem = () => {}; setTimeout(() => location.reload(), 600); });
   const luc = tk.doc().dang;
@@ -158,6 +170,7 @@
   const ngam = (hoi) => { if (tt !== "lech" && tt !== "cho") dong(hoi).catch(() => {}); }; // mất mạng thì lần sau gửi bù
   // Phải chạy ngay lúc nạp trang, trước các tệp của trò: trò mở lên là ghi cài đặt, để sau thì tưởng máy này có bản mới.
   const dau1 = dong(true).catch(() => {});
+  if (trong) tk.nhoLai(() => nut || performance.now() < 6000).then((co) => { if (co) khoaLuu(); }).catch(() => {});
   setInterval(ngam, 60000);
   addEventListener("visibilitychange", () => { if (document.hidden) ngam(); });
   if (!nut) return;
@@ -212,7 +225,7 @@
     }
     return E("div", { className: "tk-nhan" }, E("b", { textContent: nhan }), trong, ...(ghi ? [E("small", { textContent: ghi })] : []));
   }
-  const canMk = (mk) => { if (mk.value.length < 8) { mk.focus(); throw Error("Mật khẩu cần ít nhất 8 ký tự."); } };
+  const canMk = (mk) => { if (mk.value.length < 6) { mk.focus(); throw Error("Mật khẩu cần ít nhất 6 ký tự."); } };
   function phanMang() {
     const l = tk.mang();
     if (l?.the && tt === "lech") return [E("p", {}, "Bạn đã chơi ở hai máy nên có hai bản lưu khác nhau. Chọn bản để chơi tiếp, bản kia sẽ bị xoá."), E("div", { className: "tk-hang" },
@@ -221,7 +234,7 @@
       const cu = oNhap("password", "Mật khẩu đang dùng", "current-password"), moiMk = oNhap("password", "Mật khẩu mới", "new-password");
       return [E("div", { className: "tk-nguoi" }, E("span", { textContent: l.ten[0].toUpperCase(), ariaHidden: "true" }), E("div", {}, E("b", { textContent: l.ten }), E("small", { textContent: l.luc ? "Lưu lên mạng lúc " + new Date(l.luc).toLocaleString("vi", { dateStyle: "short", timeStyle: "short" }) : "Chưa lưu lên mạng" }))),
         E("div", { className: "tk-hang tk-doi" }, n("Lưu ngay", cho(async () => { const x = await dong(true); ve(); return { moi: "Đã lưu lên mạng.", het: "Cần đăng nhập lại." }[x]; })), n("Đăng xuất", cho(async () => { await tk.raMang(); location.reload(); }), "light")),
-        E("details", {}, E("summary", { textContent: "Đổi mật khẩu hoặc xoá tài khoản" }), E("form", { className: "tk-mau", onsubmit: cho(async () => { canMk(cu); canMk(moiMk); await tk.doiMk(await khoaTu(l.ten, cu.value), await khoaTu(l.ten, moiMk.value)); ve(); return "Đã đổi mật khẩu. Các máy khác phải đăng nhập lại."; }) }, oNhan(cu), oNhan(moiMk, "Ít nhất 8 ký tự."), E("button", { className: "button", textContent: "Đổi mật khẩu" }),
+        E("details", {}, E("summary", { textContent: "Đổi mật khẩu hoặc xoá tài khoản" }), E("form", { className: "tk-mau", onsubmit: cho(async () => { canMk(cu); canMk(moiMk); await tk.doiMk(await khoaTu(l.ten, cu.value), await khoaTu(l.ten, moiMk.value)); ve(); return "Đã đổi mật khẩu. Các máy khác phải đăng nhập lại."; }) }, oNhan(cu), oNhan(moiMk, "Ít nhất 6 ký tự."), E("button", { className: "button", textContent: "Đổi mật khẩu" }),
           n("Xoá tài khoản trên mạng", (e) => {
             if (!e.target.dataset.chac) { e.target.dataset.chac = 1; e.target.textContent = "Xoá hẳn trên mạng?"; return; }
             cho(async () => { canMk(cu); await tk.xoaMang(await khoaTu(l.ten, cu.value)); ve(); return "Đã xoá trên mạng. Bản lưu trên máy này vẫn còn."; })();
@@ -243,7 +256,7 @@
       E("form", { className: "tk-mau", onsubmit: cho(dangTao
         ? async () => { tt = await tk.taoMang(...(await lay())); tao1 = false; ve(); return "Đã tạo. Sang máy khác thì đăng nhập bằng tên và mật khẩu này."; }
         : async () => { await tk.vaoMang(...(await lay())); location.reload(); }) },
-      oNhan(ten, dangTao && "3 đến 20 chữ không dấu, số hoặc dấu _."), oNhan(mk, dangTao && "Ít nhất 8 ký tự."), tin, E("button", { className: "button tk-chinh", textContent: dangTao ? "Tạo tài khoản" : "Đăng nhập" }))];
+      oNhan(ten, dangTao && "3 đến 20 chữ không dấu, số hoặc dấu _."), oNhan(mk, dangTao && "Ít nhất 6 ký tự."), tin, E("button", { className: "button tk-chinh", textContent: dangTao ? "Tạo tài khoản" : "Đăng nhập" }))];
   }
   function ve() {
     const o = tk.doc(), khac = tk.mang() ? [] : o.ds.filter((x) => x.id !== o.dang); // bản lưu tạo từ hồi một máy có nhiều người chơi

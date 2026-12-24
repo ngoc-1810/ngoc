@@ -1,7 +1,15 @@
 const anhPho = ["mat-pho","nhua","khan-gia","nha-dan","ao-da","co"].map(t=>Object.assign(new Image(),{src:`anh/${t}.webp`}));
 const taiPho = Promise.all(anhPho.map(a=>a.decode()));
 // Đồ họa thấp: thay ảnh bằng một màu trung bình của ảnh, chỉ còn khối trơn.
-const hinhThap = globalThis.MucHinh?.muc === "thap";
+let hinhThap = globalThis.MucHinh?.muc === "thap";
+// Đổi đồ họa giữa cuộc đua: mặt đường, cỏ, vỉa hè đang có đổi ảnh tại chỗ. Xe, mái nhà, cây khối thì theo mức mới từ lần dựng sau.
+const theoHinh = [];
+function doiHinhThap(thap){ if(thap===hinhThap)return; hinhThap=thap; for(const f of theoHinh)f(); }
+function anhTheoMuc(T,map,anh,that){
+  const dat=()=>{map.image=hinhThap?mauTrungBinh(T,anh).image:that();map.dispose();map.needsUpdate=true;};
+  dat();theoHinh.push(dat);return map;
+}
+const vetTheoMuc=(m,ten)=>{m.customProgramCacheKey=()=>ten+hinhThap;theoHinh.push(()=>{m.needsUpdate=true;});return m;};
 const mauTrungBinh = (T,anh) => veTranh(T,1,1,g=>{
   const c=Object.assign(document.createElement("canvas"),{width:32,height:32}).getContext("2d");
   c.drawImage(anh,0,0,32,32);
@@ -10,20 +18,19 @@ const mauTrungBinh = (T,anh) => veTranh(T,1,1,g=>{
   g.fillStyle=`rgb(${m.map(Math.round)})`;g.fillRect(0,0,1,1);
 });
 function nhuaDuong(T){
-  if(hinhThap) return mauTrungBinh(T,anhPho[1]);
-  const map = new T.Texture(anhPho[1]);
+  const map = new T.Texture();
   map.colorSpace=T.SRGBColorSpace;
   map.wrapS=map.wrapT=T.MirroredRepeatWrapping;
   map.anisotropy=8;
-  map.needsUpdate=true;
-  return map;
+  return anhTheoMuc(T,map,anhPho[1],()=>anhPho[1]);
 }
 // Nhựa vá không lặp đúng theo tấm ảnh 5.8 m; dùng tọa độ mặt đường chung
 // cho các ô bản đồ. Không thêm texture, lớp vẽ hay đối tượng trên đường.
 function vetNhua(m){
-  if(!m||hinhThap||m.userData.vet)return m;
+  if(!m||m.userData.vet)return m;
   m.userData.vet=true;
   m.onBeforeCompile=s=>{
+    if(hinhThap)return;
     s.vertexShader="varying vec3 vNhua;\n"+s.vertexShader.replace("#include <begin_vertex>",
       "#include <begin_vertex>\nvNhua=(modelMatrix*vec4(transformed,1.0)).xyz;");
     s.uniforms.matUot=kho.matUot??={value:0};
@@ -44,7 +51,7 @@ function vetNhua(m){
         }
       `);
   };
-  return m;
+  return vetTheoMuc(m,"nhua");
 }
 // Sơn đường đã mòn: giữ nguyên hình dạng, chỉ làm màu đứt hạt theo mặt vật liệu.
 function sonDuong(T){
@@ -62,30 +69,29 @@ function sonDuong(T){
 }
 // Cỏ ảnh chụp thật (ghép liền 4 phía).
 function coThat(T){
-  if(hinhThap) return mauTrungBinh(T,anhPho[5]);
-  const map = new T.Texture(anhPho[5]);
+  const map = new T.Texture();
   map.colorSpace=T.SRGBColorSpace;
   map.wrapS=map.wrapT=T.RepeatWrapping;
   map.anisotropy=8;
-  map.needsUpdate=true;
-  return map;
+  return anhTheoMuc(T,map,anhPho[5],()=>anhPho[5]);
 }
 // Vệt đậm nhạt cỡ chục mét để cỏ nhìn xa không thành mảng phẳng do ảnh lặp,
 // thêm mù riêng cho cỏ để chân trời mềm mà xe, cây vẫn rõ.
 function vetLon(m){
-  if(!m||hinhThap||m.userData.vet)return m;
+  if(!m||m.userData.vet)return m;
   m.userData.vet=true;
   m.onBeforeCompile=s=>{
+    if(hinhThap)return;
     s.vertexShader="varying vec2 vXZ;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvXZ=transformed.xz;");
     s.fragmentShader="varying vec2 vXZ;\n"
       +s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\nvec2 q=vXZ;float vn=.5+.3*sin(q.x/37.+2.*sin(q.y/29.))*sin(q.y/23.+2.*sin(q.x/53.))+.2*sin(q.x/11.+q.y/13.+3.*sin(q.y/7.));diffuseColor.rgb*=mix(vec3(.72,.76,.66),vec3(1.16,1.1,.88),vn);")
       .replace("#include <fog_fragment>","#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,1.-exp(-pow(vFogDepth*.0045,2.)));\n#endif\n#include <fog_fragment>");
   };
-  return m;
+  return vetTheoMuc(m,"lon");
 }
 function gachHe(T){
-  if(hinhThap) return mauTrungBinh(T,anhPho[1]);
-  return veTranh(T,512,512,g=>{
+  let that;
+  const map=mauTrungBinh(T,anhPho[1]), gach=()=>that??=veTranh(T,512,512,g=>{
     let hat=0x51ca2;
     const r=()=>((hat=Math.imul(hat,1664525)+1013904223|0)>>>0)/4294967296;
     const gach=["#b8b1a5","#bdb2a2","#aeada5","#b7afa4","#bab4a8"];
@@ -112,7 +118,8 @@ function gachHe(T){
       }
     }
     g.globalAlpha=.12;g.drawImage(anhPho[1],0,0,512,512);
-  });
+  }).image;
+  return anhTheoMuc(T,map,anhPho[1],gach);
 }
 function phoViet(T){
   const tang=(tren,nha=false)=>{

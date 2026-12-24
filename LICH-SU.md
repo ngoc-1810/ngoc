@@ -4,6 +4,8 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đổi đồ hoạ ngay trong trận ở mọi trò, không tải lại trang | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập sáu trò 3D, đổi qua lại các mức giữa trận: không tải lại, không lỗi. Chưa thử điện thoại thật |
+| Đăng nhập giữ tới khi tự đăng xuất (500 phiên mỗi tài khoản, cookie dự phòng). Mật khẩu ít nhất 6 ký tự. Cờ `du` cho tài khoản có sẵn mọi món | commit có `/api/tk/-/nho` trong `may-chu-tai-khoan/index.mjs` | `tai-khoan.test.cjs`, `kho-do.test.cjs` |
 | Trang chủ mượt hơn: tải danh mục song song, ảnh bìa thu nhỏ WebP, phông nằm trên web, ảnh bìa bay từ thẻ lên trang chi tiết | commit có `giao-dien/anh-nho.py` | Giả lập điện thoại CPU chậm 6 lần, HTTP/2, trễ 100 ms: danh sách game hiện sau 0,67 giây (trước 1,40) |
 | Tách hướng dẫn máy tính và điện thoại ở mọi trò và thẻ trên trang chủ | commit có `mayKhac` trong `giao-dien/web.js` | trình duyệt giả lập 844×390 và 1366×768, quét chữ cả 12 trò: điện thoại không còn chữ phím, chuột |
 | Trang chủ sáng hơn (nền trời nhạt, chữ đậm, cuối trang cũng sáng), bỏ khung game tự chuyển và nút "Cài vào máy" theo ý người dùng. Hộp đăng nhập làm lại: tranh game, thẻ Đăng nhập / Tạo tài khoản, nhãn ô nhập, nút xem mật khẩu, kín màn trên điện thoại. Cờ úp vào chung thẻ Cờ tướng | commit có `veTranh` trong `giao-dien/tai-khoan.js` | trình duyệt với mã máy chủ tài khoản thật: tạo, đăng xuất, sai mật khẩu, đăng nhập ở 320, 390, 640, 768, 844, 1366 px; đổi Cờ tướng, Cờ úp ở 5 cỡ màn |
