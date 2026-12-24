@@ -253,6 +253,13 @@ window.DongTac = (() => {
       gz += lac * (hai ? 0.045 : 0.025) * di * (1 - phi * 0.8);
       gy += lac * (bo ? 0.16 : hai ? 0.05 : 0.035) * di * (1 - phi);
       gx += (hai ? 0.07 * chay * di : 0) - nhun * 0.012 * di;
+      if (s.que) {
+        // gãy chân: mỗi lần tới chân đau thì sụp xuống
+        const p = Math.max(0, lac) * di;
+        y -= p * cao * 0.1;
+        gz += p * 0.12;
+        coX += p * 0.1;
+      }
       if (phi) {
         const p = n.pha * PI2;
         gx += Math.sin(p + 0.5) * 0.12 * phi;
@@ -378,7 +385,7 @@ window.DongTac = (() => {
       }
       if (n.vo > 0.01) {
         gx += n.vo * kep(-(s.vy || 0) / 14, -0.4, 0.4);
-        mieng += n.vo * 0.45;
+        if (don) mieng += n.vo * 0.45;
         coX -= n.vo * 0.1;
       }
       if (n.boi > 0.01) {

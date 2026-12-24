@@ -228,3 +228,35 @@ test("Chơi cùng bạn: tin hỏng không làm văng lỗi, khách không đán
   noi.nhan({ t: "left", id: 2 });
   assert.equal(b.Mang.bong.has("p2"), false);
 });
+
+test("Nhảy, ngã, gãy chân, lặn, chết đuối", () => {
+  for (const k of Object.keys(LOAI))
+    for (const lon of [0, 0.5, 1]) {
+      const c = L.taoCon(k, lon);
+      assert.ok(L.nhay(c) > 2, k);
+      assert.equal(L.nga(c, L.nhay(c) + 1), 0, k + " nhảy tại chỗ mà đau");
+    }
+  const c = L.taoCon("bao-chua", 1),
+    chay = L.chiSo(c).chay;
+  assert.ok(L.nga(c, 14) > 0 && c.gay > 0 && c.mau > 0);
+  assert.ok(L.chiSo(c).chay < chay * 0.6);
+  const nam = { ...c };
+  L.song(c, 5);
+  L.song(nam, 5, { nghi: true });
+  assert.ok(nam.gay < c.gay);
+  assert.equal(L.docLuu(JSON.parse(JSON.stringify({ ...c, gay: 1e9 }))).gay, 60);
+  assert.ok(L.nga(L.taoCon("compy", 1), 14) < L.nga(L.taoCon("compy", 1), 30));
+  const s = L.taoCon("ca-sau", 1);
+  let t = 0;
+  while (s.tho > 0) ((t += 0.5), L.song(s, 0.5, { boi: true, lan: true }));
+  assert.ok(Math.abs(t - LOAI["ca-sau"].lan) < 1);
+  L.song(s, 4, { boi: true });
+  assert.equal(s.tho, 100);
+  const chim = (k) => {
+    const h = L.taoCon(k, 1);
+    for (let i = 0; i < 240; i++) L.song(h, 0.5, { boi: true, chay: 0.9 });
+    return h.mau;
+  };
+  assert.equal(chim("huou"), 0);
+  assert.ok(chim("ho") > 0);
+});

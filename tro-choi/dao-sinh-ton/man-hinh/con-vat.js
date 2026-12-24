@@ -20,6 +20,7 @@ function themCon(loai, lon, x, z, them = {}) {
       nghi: false,
       ngoi: false,
       boi: false,
+      lan: false,
       bay: false,
       trungT: 0,
       dayX: 0,
@@ -147,24 +148,44 @@ function buocCon(c, dt, lenh) {
     c.vy -= 16 * dt;
     c.y += c.vy * dt;
     if (c.vy < 0 && c.y <= Math.max(h, sau > cao * noi ? -cao * noi : h)) {
+      const doc = (caoDat(c.x + s * 0.6, c.z + k * 0.6) - caoDat(c.x - s * 0.6, c.z - k * 0.6)) / 1.2,
+        va = (doc * c.v - c.vy) / Math.hypot(1, doc); // lao xuống theo sườn dốc thì cú chạm nhẹ hơn rơi thẳng
       c.nhayV = 0;
       c.vy = 0;
       bui(c, 3);
+      if (sau <= 0.3 && !(c === tg.toi && MIS.bat("batTu"))) ngaDau(c, va);
+      if (c.chet) return;
     }
   } else {
     const cuBoi = c.boi;
     c.boi = sau > cao * (ran(c) ? 1.2 : noi) * (c.boi ? 0.9 : 1);
     if (c.boi && !cuBoi) toe(c.x, c.z, 4 + co * 4);
-    const y = c.boi ? -cao * noi + Math.sin(tg.luc * 1.7 + c.id) * 0.04 * cao : h;
-    c.y = Math.abs(c.y - y) > 3 ? y : c.y + (y - c.y) * Math.min(1, dt * 14);
+    const lanY = -L.kt[4] * co - 0.25; // đủ sâu để không còn gì nhô lên
+    c.lan = !!lenh.lan && c.boi && h < lanY && c.tho > 0;
+    const y = c.lan ? lanY : c.boi ? -cao * noi + Math.sin(tg.luc * 1.7 + c.id) * 0.04 * cao : h;
+    c.y = Math.abs(c.y - y) > 7 ? y : c.y + (y - c.y) * Math.min(1, dt * (c.boi ? 4 : 14));
+    if (c.lan && Math.random() < dt * 0.8) toe(c.x, c.z, 1); // bọt khí nổi lên
   }
-  if (c.boi && c.v > 1 && Math.random() < dt * 5) toe(c.x + s * L.kt[1] * co * 0.4, c.z + k * L.kt[1] * co * 0.4, 1);
+  if (c.boi && !c.lan && c.v > 1 && Math.random() < dt * 5) toe(c.x + s * L.kt[1] * co * 0.4, c.z + k * L.kt[1] * co * 0.4, 1);
   else if (!c.bay && c.v > c.cs.chay * 0.7 && L.nang > 60 && sau < 0 && Math.random() < dt * 5) bui(c, 1);
   // đòn đang ra
   c.gamT = Math.max(0, c.gamT - dt);
   c.trungT = Math.max(0, c.trungT - dt * 2.5);
   if (c.biQuan > 0) c.biQuan -= dt;
   if (c.don) buocDon(c, dt);
+}
+function ngaDau(c, v) {
+  const m = Luat.nga(c, v);
+  if (!m) return;
+  bui(c, 5);
+  Tieng3.phat("trung", c);
+  if (c === tg.toi) {
+    rungMay(0.6);
+    matDo(kep((m / c.cs.mau) * 2, 0.3, 1), c);
+    bao(c.gay > 0 ? "Gãy chân! Nằm nghỉ cho mau lành" : "Ngã đau", 4);
+    tg.vuaNga = tg.luc;
+  }
+  if (c.mau <= 0) chetDi(c, null);
 }
 const haCanh = (c) => {
   c.bay = false;
@@ -203,7 +224,7 @@ function raDon(c, i, dich) {
     k = bong ? c.L.ky[i] : Luat.dung(c, i);
   }
   Mang.don(c, i);
-  const rinh = c.ngoi || c.bu?.an;
+  const rinh = c.ngoi || c.lan || c.bu?.an;
   c.nghi = false;
   c.an = 0;
   if (k.kieu === "the") {
@@ -416,6 +437,7 @@ function trungDon(a, b, k, d) {
     rungMay(kep((mat / b.cs.mau) * 2, 0.15, 0.7));
     tg.keDanh = a;
   }
+  if (b.sau <= 0 && !b.bay) vungMau(b);
   if (xa) return;
   b.keDanh = a;
   b.keDanhT = 12;
@@ -437,6 +459,7 @@ function chetDi(c, ai) {
     thit: c.cs.nang * 0.55 + 0.3,
     ngaTrai: Math.random() < 0.5,
   });
+  if (ai) vungMau(c, 2.6);
   if (c.sau > 0) c.y = Math.max(-c.sau, -caoCua(c) * 0.5);
   Tieng3.keu(c, 0.6);
   if (ai === tg.toi && ai) {
@@ -561,6 +584,7 @@ function veCacCon(dt) {
       bay: c.bay,
       dap: c.bay && c.vy > 1 ? 0.4 : 0,
       vo: !!c.nhayV,
+      que: c.gay > 0,
       met: 1 - c.suc / c.cs.suc,
       trung: c.trungT,
       chet: c.chet,

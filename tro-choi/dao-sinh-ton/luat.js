@@ -1,4 +1,4 @@
-// Luật của Hòn Đảo Sinh Tồn, chạy được trong Node. Một con vật là { loai, lon: 0..1, mau, suc, doi, khat, chay (máu mất mỗi giây), doc, choang, cham, dot: [mã đột biến], bu: { … } }.
+// Luật của Hòn Đảo Sinh Tồn, chạy được trong Node. Một con vật là { loai, lon: 0..1, mau, suc, doi, khat, chay (máu mất mỗi giây), doc, choang, cham, gay (giây chân gãy còn lại), tho: 0..100 hơi thở khi lặn, dot: [mã đột biến], bu: { … } }.
 (function (root, tao) {
   if (typeof module !== "undefined") module.exports = tao(require("./du-lieu/loai.js"));
   else root.Luat = tao({ LOAI, DOT_BIEN, MON });
@@ -41,7 +41,7 @@
         (0.68 + 0.32 * Math.min(1, con.lon * 1.6)) *
         he(con, "toc") *
         (bu.toc || 1) *
-        (con.cham > 0 ? 0.6 : 1) *
+        (con.gay > 0 ? 0.5 : con.cham > 0 ? 0.6 : 1) *
         (con.doc > 0 ? 0.85 : 1),
       di: L.di * (0.62 + 0.38 * con.lon),
       suc: 100 * he(con, "suc"),
@@ -55,14 +55,29 @@
     return Math.sqrt(c.mau * c.can);
   }; // sức mạnh, để thú máy so đánh hay chạy
   const taoCon = (loai, lon, dot = []) => {
-    const con = { loai, lon, dot, doi: 80, khat: 80, chay: 0, doc: 0, choang: 0, cham: 0, bu: null, mon: {}, hoi: [0, 0, 0] };
+    const con = {
+      loai,
+      lon,
+      dot,
+      doi: 80,
+      khat: 80,
+      chay: 0,
+      doc: 0,
+      choang: 0,
+      cham: 0,
+      gay: 0,
+      tho: 100,
+      bu: null,
+      mon: {},
+      hoi: [0, 0, 0],
+    };
     con.mau = chiSo(con).mau;
     con.suc = chiSo(con).suc;
     return con;
   };
   const soMon = (con) => LOAI[con.loai].mon.filter((m) => con.mon[m] > 0).length;
 
-  // Một nhịp sống. o: { chay: 0..1 gắng sức, nghi, boi, bay }. Trả về danh sách việc vừa xảy ra: "doan" (lên giai đoạn), "chet".
+  // Một nhịp sống. o: { chay: 0..1 gắng sức, nghi, boi, lan, bay }. Trả về danh sách việc vừa xảy ra: "doan" (lên giai đoạn), "chet".
   function song(con, dt, o = {}) {
     const viec = [],
       c = chiSo(con),
@@ -77,6 +92,7 @@
     // mất máu: đói lả, khát khô, chảy máu (chạy thì ra nhiều hơn), độc
     let mat =
       (con.doi <= 0 ? c.mau * 0.006 : 0) + (con.khat <= 0 ? c.mau * 0.009 : 0) + con.chay * (1 + (o.chay || 0)) + con.doc * he(con, "doc");
+    if (o.boi && !L.boi && con.suc <= 0) mat += c.mau * 0.02; // kiệt sức giữa dòng thì chết đuối
     const lanh = he(con, "hoi") * (o.nghi ? 3 : 1);
     con.chay = Math.max(0, con.chay - (con.chay * 0.1 + c.mau * 0.0006) * lanh * dt);
     con.doc = Math.max(0, con.doc - (con.doc * 0.08 + c.mau * 0.0005) * dt);
@@ -85,6 +101,8 @@
     if (!mat && con.doi > 15 && con.khat > 15) con.mau = Math.min(c.mau, con.mau + c.mau * 0.004 * lanh * dt);
     con.mau = Math.min(c.mau, con.mau - mat * dt);
     for (const k of ["choang", "cham"]) con[k] = Math.max(0, con[k] - dt);
+    con.gay = Math.max(0, con.gay - lanh * dt);
+    con.tho = kep(con.tho + (o.lan ? -100 / L.lan : 30) * dt, 0, 100);
     con.hoi = con.hoi.map((t) => Math.max(0, t - dt));
     if (con.bu && (con.bu.con -= dt) <= 0) con.bu = null;
     if (con.lon < 1 && con.doi > 0 && con.khat > 0) {
@@ -135,9 +153,23 @@
     if (k.mau) b.chay = Math.min(cb.mau * 0.04, b.chay + k.mau * 0.35 * lonA);
     if (k.doc) b.doc = Math.min(cb.mau * 0.04, b.doc + (k.doc * 0.6 + (k.docPhan || 0) * cb.mau) * lonA);
     if (k.choang && lon > 0.12) b.choang = Math.max(b.choang, k.choang * Math.min(1, 0.4 + lon * 0.5)); // con quá to thì không choáng
+    if (k.choang && lon > 2 && !LOAI[b.loai].bay) b.gay = Math.max(b.gay, 40); // bị con to gấp đôi quật ngã thì gãy chân
     if (k.cham) b.cham = Math.max(b.cham, k.cham);
     return m;
   }
+
+  // Chạm đất ở tốc độ v (m/s, đo vuông góc với mặt đất). Con nhẹ chịu được cú ngã cao hơn. Trả về máu mất.
+  function nga(con, v) {
+    const c = chiSo(con),
+      qua = v - (12 - 1.3 * Math.log10(c.nang + 1));
+    if (qua <= 0) return 0;
+    const m = c.mau * Math.min(1, qua * 0.07);
+    con.mau = Math.max(0, con.mau - m);
+    if (qua > 1.5) con.gay = Math.max(con.gay, 60);
+    return m;
+  }
+  // Tốc độ bật lên khi nhảy: con càng nặng nhảy càng thấp.
+  const nhay = (con) => 6.6 - 0.8 * Math.log10(chiSo(con).nang + 1);
 
   // ---------- Ăn uống ----------
   // Món này con vật có ăn được không: thịt thì loài ăn thịt nào cũng ăn, cây thì loài ăn cỏ nào cũng ăn, ăn đúng ba món mới lớn nhanh.
@@ -179,7 +211,13 @@
       ),
       c = chiSo(con),
       so = (v, a, b, m) => (Number.isFinite(v) ? kep(v, a, b) : m);
-    Object.assign(con, { mau: so(o.mau, 1, c.mau, c.mau), doi: so(o.doi, 0, 100, 60), khat: so(o.khat, 0, 100, 60), suc: c.suc });
+    Object.assign(con, {
+      mau: so(o.mau, 1, c.mau, c.mau),
+      doi: so(o.doi, 0, 100, 60),
+      khat: so(o.khat, 0, 100, 60),
+      suc: c.suc,
+      gay: so(o.gay, 0, 60, 0),
+    });
     for (const m of LOAI[o.loai].mon) con.mon[m] = so(o.mon?.[m], 0, NHO_MON, 0);
     return Object.assign(con, {
       x: so(o.x, -600, 600, null),
@@ -208,6 +246,8 @@
     dung,
     doiThe,
     trung,
+    nga,
+    nhay,
     anDuoc,
     daDay,
     anMon,

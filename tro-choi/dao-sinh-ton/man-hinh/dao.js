@@ -296,7 +296,8 @@ const MOC_TROI = [
   [19.3, { dinh: 0x1c2a48, chan: 0x6a5560, am: 0x9a86a0, nang: 1.1, phoi: 1.5, xa: 480 }],
 ];
 const laDem = () => tg.gio < 4.8 || tg.gio >= 19.3;
-let troiCu = "";
+let troiCu = "",
+  phoiGoc = 1;
 function troiLuc() {
   const g = tg.gio,
     mua = tg.mua > 0,
@@ -332,7 +333,50 @@ function troiLuc() {
       });
   }
   st.dat(cfg);
+  phoiGoc = st.phoi;
   hat.dat(mua ? "mua" : "bui");
+}
+// Giông: trời mưa thì thỉnh thoảng chớp loé, tia sét đánh ở xa, sấm tới sau. Ai chọn giảm chuyển động thì chỉ nghe sấm.
+const set = { sau: 6, t: 9, luoi: null, giam: matchMedia("(prefers-reduced-motion: reduce)").matches };
+function danhSet() {
+  const a = mq.ngang + Math.PI + rd(-0.5, 0.5), // phía trước máy quay
+    xa = rd(260, 420),
+    X = camera.position.x + Math.sin(a) * xa,
+    Z = camera.position.z + Math.cos(a) * xa,
+    P = [],
+    nga = [Math.cos(a), -Math.sin(a)];
+  const tia = (x, y, lech, rong, doan) => {
+    for (let i = 0; i < doan; i++) {
+      const x2 = x + rd(-9, 9) + lech,
+        y2 = y - rd(9, 15);
+      const o = (u, v) => P.push(X + nga[0] * u, v, Z + nga[1] * u);
+      (o(x - rong, y), o(x + rong, y), o(x2 - rong, y2), o(x2 - rong, y2), o(x + rong, y), o(x2 + rong, y2));
+      if (rong > 0.5 && Math.random() < 0.22) tia(x2, y2, rd(-7, 7), rong * 0.4, 5);
+      x = x2;
+      y = y2;
+    }
+  };
+  tia(0, 175, rd(-2, 2), 0.9, 17);
+  if (!set.luoi) {
+    set.luoi = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xdfe8ff, side: T.DoubleSide, fog: false }));
+    scene.add(set.luoi);
+  }
+  set.luoi.geometry.dispose();
+  set.luoi.geometry = new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(P, 3));
+  set.luoi.frustumCulled = false;
+  set.t = 0;
+  Tieng3.sam(xa / 340, 1.2 - xa / 700);
+}
+function buocSet(dt) {
+  if (tg.mua > 4 && (set.sau -= dt) < 0) {
+    set.sau = rd(9, 24);
+    danhSet();
+  }
+  if (set.t > 1) return;
+  set.t += dt;
+  const k = set.t > 0.5 ? 0 : Math.max(0, 1 - set.t / 0.12, 0.7 * (1 - Math.abs(set.t - 0.24) / 0.16)); // loé hai nhịp
+  st.phoi = phoiGoc * (1 + (set.giam ? 0 : k * (laDem() ? 1.6 : 0.8)));
+  set.luoi.visible = !set.giam && k > 0;
 }
 function buocTroi(dt) {
   tg.gio = (tg.gio + dt * GIO_MOI_GIAY) % 24;
@@ -340,6 +384,7 @@ function buocTroi(dt) {
     if ((tg.mua -= dt) <= 0) tg.muaSau = rd(240, 480);
   } else if ((tg.muaSau -= dt) <= 0) tg.mua = rd(60, 110);
   troiLuc();
+  buocSet(dt);
   DD.G.uGio.value += dt * (tg.mua > 0 ? 1.5 : 1);
   hat.step(dt);
 }

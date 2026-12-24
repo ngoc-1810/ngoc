@@ -1,5 +1,6 @@
 // Số liệu 22 loài. mau: máu, can: sức cắn, nang: cân nặng (kg), di/chay: tốc độ (m/s) lúc trưởng thành, quay: tốc độ xoay người (rad/s), giap: phần sát thương đỡ được.
 // an: thit | co | tap. mon: ba món cần ăn đủ để lớn nhanh. so: số con thả trên đảo, dan: cỡ đàn, vung: nơi hay ở. hinh: khuôn động tác (dong-tac.js).
+// boi: tốc độ bơi. lan: số giây lặn được.
 // kt: cỡ của mô hình lúc trưởng thành (m): cao hông, từ giữa thân tới mũi, tới chót đuôi, nửa bề ngang, cao tới đỉnh.
 // ky: ba kỹ năng, mở ở giai đoạn 0, 1, 2. Kiểu: don (đánh), lao (xông tới), gam (gầm), phun (bắn xa), quan (quấn), the (đổi thế). Ý nghĩa từng số xem luat.js.
 const MON = {
@@ -158,6 +159,7 @@ const LOAI = {
     chay: 9.5,
     quay: 1.3,
     boi: 8.5,
+    lan: 40,
     so: 1,
     dan: 1,
     vung: ["dam", "song"],
@@ -542,6 +544,7 @@ const LOAI = {
     chay: 5.8,
     quay: 1.8,
     boi: 8,
+    lan: 90,
     giap: 0.18,
     so: 4,
     dan: 2,
@@ -591,6 +594,7 @@ const LOAI = {
     chay: 3.6,
     quay: 2.6,
     boi: 3.6,
+    lan: 45,
     so: 2,
     dan: 1,
     vung: ["rung", "dam"],

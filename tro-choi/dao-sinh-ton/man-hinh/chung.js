@@ -45,8 +45,8 @@ MucHinh.khiDoi = async () => {
 };
 doiCo();
 
-// che: "dau" (chọn loài), "choi", "chet". con: mọi con vật trên đảo. toi: con của người chơi. gio: giờ trên đảo 0..24. luc: số giây đã trôi.
-const tg = { che: "dau", con: [], toi: null, gio: 8, luc: 0, mua: 0, muaSau: 260, dung: false };
+// che: "dau" (chọn loài), "choi", "chet". con: mọi con vật trên đảo. toi: con của người chơi. gio: giờ trên đảo 0..24. luc: số giây đã trôi. diCu: vùng di cư { x, z, con }.
+const tg = { che: "dau", con: [], toi: null, gio: 8, luc: 0, mua: 0, muaSau: 260, dung: false, diCu: null };
 
 const KHOA_LUU = "dst-luu";
 function docLuu() {
@@ -59,9 +59,12 @@ function docLuu() {
 function ghiLuu() {
   const c = tg.toi;
   if (tg.che !== "choi" || !c || c.mau <= 0) return;
-  const { loai, lon, dot, mau, doi, khat, mon, x, z, tuoi, ha, doi_, cho, to } = c;
+  const { loai, lon, dot, mau, doi, khat, mon, x, z, tuoi, ha, doi_, cho, to, gay } = c;
   try {
-    localStorage.setItem(KHOA_LUU, JSON.stringify({ loai, lon, dot, mau, doi, khat, mon, x, z, tuoi, ha, doi_, cho, to, gio: tg.gio }));
+    localStorage.setItem(
+      KHOA_LUU,
+      JSON.stringify({ loai, lon, dot, mau, doi, khat, mon, x, z, tuoi, ha, doi_, cho, to, gay, gio: tg.gio }),
+    );
   } catch {
     /* máy cấm lưu thì chơi tới khi đóng trang */
   }

@@ -399,7 +399,7 @@ button {
   --x: 164px;
   --y: 104px;
 }
-body:not(.co-canh) #bay {
+.ran #bay {
   display: none;
 }
 .nut.trai {

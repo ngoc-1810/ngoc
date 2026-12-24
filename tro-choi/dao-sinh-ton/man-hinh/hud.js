@@ -5,6 +5,8 @@ const HINH_NUT = {
   hoi: '<path d="M4 8c3-3 6 3 9 0s4-2 7-1M4 13c3-3 6 3 9 0s4-2 7-1M4 18c3-3 6 3 9 0s4-2 7-1"/>',
   nghi: '<path d="M4 7h6l-6 7h6M13 11h7l-7 8h7"/>',
   nap: '<path d="M3 20c1-7 4-11 9-16 1 5-1 7-1 7s4-3 9-2c-2 5-6 5-6 5s3 1 4 6z"/>',
+  nhay: '<path d="M12 14V3M7 8l5-5 5 5M4 20c3-3 13-3 16 0"/>',
+  lan: '<path d="M12 3v11M7 10l5 5 5-5M3 19c3-2 6 2 9 0s6 2 9 0"/>',
   bay: '<path d="M2 9c5-1 8 1 10 5 2-4 5-6 10-5-4 2-6 4-7 8l-3-2-3 2C8 13 6 11 2 9z"/>',
   don: '<path d="M4 5c5-1 11-1 16 0l-2 6-2-3-2 4-2-4-2 4-2-4-2 3zM5 19c4 1.600 10 1.600 14 0l-2-4-2 2-1.500-3L12 17l-1.500-3L9 17l-2-2z"/>',
   lao: '<path d="M3 12h11M10 6l8 6-8 6M3 7h4M3 17h4"/>',
@@ -43,6 +45,10 @@ function capNhatNut() {
     nutKy[i].innerHTML = svg(k.vong ? "vong" : k.kieu) + `<small>${k.ten}</small><kbd>${i + 1}</kbd>`;
     nutKy[i].setAttribute("aria-label", k.ten);
   });
+  const b = $("bay"),
+    t = c.L.bay ? "Bay" : "Nhảy";
+  b.innerHTML = svg(c.L.bay ? "bay" : "nhay") + `<small>${t}</small><kbd>Cách</kbd>`;
+  b.setAttribute("aria-label", t);
   $("ten-con").textContent = c.L.ten;
 }
 const dai = (id, v) => {
@@ -90,7 +96,9 @@ function veHud(dt) {
   const ts = [
     c.chay > 0 && "Chảy máu",
     c.doc > 0 && "Trúng độc",
-    c.cham > 0 && "Què chân",
+    c.gay > 0 ? `Gãy chân ${Math.ceil(c.gay)} giây` : c.cham > 0 && "Què chân",
+    (c.lan || c.tho < 99) && `Hơi thở ${Math.ceil(c.tho)}%`,
+    trongDiCu(c) && "Vùng di cư: lớn nhanh gấp rưỡi",
     c.choang > 0 && "Choáng",
     c.bu?.an && "Tàng hình",
     c.trongLa && "Nấp trong lá",
@@ -124,7 +132,14 @@ function veHud(dt) {
     else n.style.removeProperty("--nap");
   });
   $("nghi").classList.toggle("bat", c.nghi);
-  $("nap").classList.toggle("bat", c.ngoi);
+  $("nap").classList.toggle("bat", c.ngoi || c.lan);
+  const lan = c.boi && !!c.L.lan,
+    nap = $("nap");
+  if (nap._lan !== lan) {
+    nap._lan = lan;
+    nap.innerHTML = svg(lan ? "lan" : "nap") + `<small>${lan ? "Lặn" : "Rình"}</small><kbd>C</kbd>`;
+    nap.setAttribute("aria-label", lan ? "Lặn" : "Rình");
+  }
   $("hoi").classList.toggle("bat", hoiT > 0);
   $("bay").classList.toggle("bat", c.bay);
   const d = tg.dich;
@@ -159,7 +174,8 @@ const vNhan = new T.Vector3();
 function veMui() {
   const W = innerWidth,
     H = innerHeight,
-    c = tg.toi;
+    c = tg.toi,
+    daCo = [];
   nhanMui.forEach((e, i) => {
     const m = hoiT > 0 && !tg.dung ? muiDs[i] : null;
     e.hidden = !m;
@@ -187,7 +203,10 @@ function veMui() {
     e.className = m.loai;
     const px = kep(((x + 1) / 2) * W, 40, W - 40),
       tran = px < 290 || px > W - 170 ? (W > H ? Math.min(210, H * 0.5) : 230) : 60; // chừa thẻ máu và bản đồ nhỏ ở hai góc trên
-    e.style.transform = `translate(${px}px, ${kep(((1 - y) / 2) * H, tran, H * 0.72)}px) translate(-50%, -100%)`;
+    let py = kep(((1 - y) / 2) * H, tran, H * 0.72);
+    for (const [a, b] of daCo) if (Math.abs(a - px) < 76 && Math.abs(b - py) < 38) py = b + 38; // hai nhãn chồng nhau thì xếp xuống dưới
+    daCo.push([px, py]);
+    e.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
     e.style.opacity = Math.min(1, hoiT);
     chuCon(e, m.chu, Math.round(xa) + " m");
   });
@@ -266,6 +285,15 @@ function veBanDo(cv, tam) {
     x.strokeStyle = "rgb(0 0 0 / .5)";
     x.stroke();
   };
+  if (tg.diCu) {
+    x.beginPath();
+    x.arc(X(tg.diCu.x), Z(tg.diCu.z), DI_CU.r * k, 0, 7);
+    x.fillStyle = "rgb(242 169 59 / .16)";
+    x.fill();
+    x.lineWidth = 2 * p;
+    x.strokeStyle = "#f2a93b";
+    x.stroke();
+  }
   if (hoiT > 0) for (const m of muiDs) cham_(m.o.x, m.o.z, MAU_MUI[m.loai], 3.5);
   for (const b of tg.con) if (b.theo === c && !b.chet) cham_(b.x, b.z, "#fff3a8", 2.5);
   x.font = `600 ${11 * p}px "Be Vietnam Pro", sans-serif`;

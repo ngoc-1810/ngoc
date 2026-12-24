@@ -11,6 +11,7 @@
     fx.nen = (x, z) => Math.max(0, caoDat(x, z));
     hat = DD.hatBay(kho, scene);
     dungDao();
+    dungDau();
     tg.gio = 9;
     troiLuc();
     doiCo();

@@ -6,6 +6,7 @@ function nhip_(dt) {
   Mang.buoc(dt);
   buocTroi(dt);
   buocDao(dt);
+  buocDiCu(dt);
   buThem(dt);
   for (let i = tg.con.length - 1; i >= 0; i--) {
     const c = tg.con[i];
@@ -16,6 +17,7 @@ function nhip_(dt) {
     else if (c.may) maySong(c, dt);
   }
   tachNhau();
+  buocDau(dt);
   fx.step(dt);
 }
 function khung(nay) {

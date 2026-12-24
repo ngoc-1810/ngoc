@@ -4,7 +4,7 @@
 // Tin: hi, ok (chào), p (con của khách), b (mọi người chơi), n (thú gần một khách), d (ra đòn), h (trúng đòn), k (hạ được), a (ăn xác), to (làm tổ).
 const Mang = (() => {
   const G = "dst",
-    CO = { an: 1, nghi: 2, ngoi: 4, boi: 8, bay: 16, chet: 32, gam: 64, nhay: 128, non: 256, trai: 512 };
+    CO = { an: 1, nghi: 2, ngoi: 4, boi: 8, bay: 16, chet: 32, gam: 64, nhay: 128, non: 256, trai: 512, gay: 1024, lan: 2048, mau: 4096 };
   let kenh = null,
     net = null, // { id, host, ma, ok }
     nhipN = 0,
@@ -34,7 +34,10 @@ const Mang = (() => {
       (c.gamT > 0 ? CO.gam : 0) |
       (c.nhayV ? CO.nhay : 0) |
       (conNon(c) ? CO.non : 0) |
-      (c.ngaTrai ? CO.trai : 0);
+      (c.ngaTrai ? CO.trai : 0) |
+      (c.gay > 0 ? CO.gay : 0) |
+      (c.lan ? CO.lan : 0) |
+      (c.chay > 0 ? CO.mau : 0);
     const ra = [maCua(c), c.loai, Math.round(c.lon * 1000) / 1000, tron2(c.x), tron2(c.y), tron2(c.z), tron2(c.goc), tron2(c.v)];
     ra.push(c.chet ? tron2(c.thit) : Math.round((c.mau / c.cs.mau) * 1000) / 1000, f);
     if (c.dot?.length) ra.push(c.dot);
@@ -56,14 +59,16 @@ const Mang = (() => {
       c = themCon(loai, lon, x, z, { ma, xa, y, goc: so(s[6], -4, 4) });
       bong.set(ma, c);
     }
-    const f = so(s[9], 0, 1023) | 0;
+    const f = so(s[9], 0, 8191) | 0;
     c.lon = lon;
     c.dot = Array.isArray(s[10]) ? s[10].filter((d) => Object.hasOwn(DOT_BIEN, d)).slice(0, 4) : [];
     c.cs = Luat.chiSo(c);
     c.tin = { x, y, z, goc: so(s[6], -4, 4, c.goc), v: so(s[7], 0, 60), tuoi: 0 };
     c.an = f & CO.an ? 1 : 0;
-    for (const k of ["nghi", "ngoi", "boi", "bay", "non"]) c[k] = !!(f & CO[k]);
+    for (const k of ["nghi", "ngoi", "boi", "bay", "non", "lan"]) c[k] = !!(f & CO[k]);
     c.nhayV = f & CO.nhay ? 1 : 0;
+    c.gay = f & CO.gay ? 1 : 0;
+    c.chay = f & CO.mau ? 1 : 0;
     if (f & CO.gam) c.gamT = Math.max(c.gamT, 0.25);
     if (f & CO.chet) {
       if (!c.chet) {
@@ -228,6 +233,12 @@ const Mang = (() => {
       tg.gio = so(m.gio, 0, 24, tg.gio);
       tg.mua = so(m.mua, 0, 200);
       tg.muaSau = 999;
+      if (Array.isArray(m.dc)) {
+        const [x, z] = m.dc.map((v) => so(v, -500, 500)),
+          con = so(m.dc[2], 0, DI_CU.lau);
+        if (tg.diCu?.x === x && tg.diCu.z === z) tg.diCu.con = con;
+        else doiDiCu(x, z, con);
+      }
     } else if (m.t === "n" && Array.isArray(m.ds)) {
       const co = new Set();
       for (const s of m.ds) if (Number.isInteger(s?.[0]) && mo(s, 0)) co.add(s[0]);
@@ -319,7 +330,7 @@ const Mang = (() => {
             const c = bong.get("p" + id);
             return [id, t, id === net.id ? toi : c ? goi(c) : null];
           });
-          phat({ t: "b", ds, gio: tron2(tg.gio), mua: tron2(tg.mua) });
+          phat({ t: "b", ds, gio: tron2(tg.gio), mua: tron2(tg.mua), dc: tg.diCu && [tg.diCu.x, tg.diCu.z, Math.round(tg.diCu.con)] });
         }
       } else phat({ t: "p", s: toi });
       for (const [ma, kg] of anDo) {
@@ -351,7 +362,7 @@ const Mang = (() => {
       const c = bong.get("p" + id),
         xa = c && tg.toi ? xa2(c, tg.toi) : 1e9;
       if (c) vTen.set(c.x, c.y + c.L.kt[4] * c.cs.co + 0.5, c.z).project(camera);
-      e.hidden = !c || c.chet || xa > 160 || vTen.z > 1 || tg.che !== "choi" || !!c.bu?.an;
+      e.hidden = !c || c.chet || xa > 160 || vTen.z > 1 || tg.che !== "choi" || !!c.bu?.an || c.lan;
       if (e.hidden) continue;
       const chu = xa > 25 ? `${t} · ${Math.round(xa)} m` : t;
       if (e.textContent !== chu) e.textContent = chu;
