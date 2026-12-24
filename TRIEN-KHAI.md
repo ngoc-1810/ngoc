@@ -9,3 +9,7 @@ Website vẫn phục vụ index.html, anh, giao-dien, du-lieu và tro-choi từ 
 Phòng nằm trong RAM, dùng một tiến trình. Máy chủ khởi động lại sẽ mất phòng. Khi dịch vụ ngủ, kết nối phòng có thể phải thử lại.
 
 Chạy thử từ gốc kho bằng npm run build, npm test và npm start (cổng 3000). Ở terminal khác chạy python3 -m http.server 8000 --bind 127.0.0.1 rồi mở http://127.0.0.1:8000/.
+
+# Tài khoản người chơi
+
+Chạy ở Cloudflare cùng website, không ở Render. `wrangler.jsonc` khai máy chủ `/api/tk` và kho dữ liệu; đẩy `main` là Cloudflare tự tạo, không phải bấm gì.

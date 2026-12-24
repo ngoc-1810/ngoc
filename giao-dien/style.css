@@ -555,4 +555,6 @@ header h1 { white-space: nowrap; }
 #hop-tk small { color: #4c6178; }
 #hop-tk em { font-style: normal; font-weight: 600; color: #0a6b3c; }
 #hop-tk input:not([hidden]) { flex: 1; min-width: 9rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #b7c7d8; border-radius: var(--radius-md); background: #fff; color: #10233d; font-size: 1rem; }
+#hop-tk h3 { margin: 0; font-size: 1rem; }
+#hop-tk summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; color: #0057b8; }
 .tk-tin:empty { display: none; }

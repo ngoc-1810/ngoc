@@ -49,3 +49,69 @@ test("tệp lưu mang sang máy khác thành tài khoản mới, tệp lạ thì
   assert.equal(b.vaoTep('{"web":"khac"}'), null);
   assert.equal(b.vaoTep("hỏng"), null);
 });
+// Tài khoản mạng: hai máy thật sự nói chuyện với mã máy chủ, chỉ kho và đường truyền là giả.
+async function mayChu() {
+  const { default: cua, TaiKhoan } = await import("../may-chu-tai-khoan/index.mjs"), ds = new Map();
+  const ngan = () => { const m = new Map(); return { m, get: async (k) => structuredClone(m.get(k)), put: async (k, v) => { for (const [a, b] of typeof k === "string" ? [[k, v]] : Object.entries(k)) m.set(a, structuredClone(b)); }, deleteAll: async () => m.clear(), setAlarm: async () => {} }; };
+  const env = { TEP: { fetch: async () => new Response("tệp") }, TK: { idFromName: (t) => t, get: (t) => { if (!ds.has(t)) { const s = ngan(); ds.set(t, { s, o: new TaiKhoan({ storage: s }) }); } return { fetch: (a, b) => ds.get(t).o.fetch(new Request(a, b)) }; } } };
+  const gui = (duong, o, h = {}) => { const body = typeof o === "string" ? o : JSON.stringify(o); return cua.fetch(new Request("https://w" + duong, { method: "POST", body, headers: { "Content-Length": Buffer.byteLength(body), "CF-Connecting-IP": "1.1.1.1", ...h } }), env); };
+  return { ds, gui, goi: async (ten, viec, o) => { const r = await gui(`/api/tk/${ten}/${viec}`, o); return { ...(await r.json()), ma: r.status }; } };
+}
+const K = "a".repeat(64), K2 = "b".repeat(64);
+test("hai máy chung một tài khoản: tự đồng bộ, lệch bản thì hỏi và không mất bản nào", async () => {
+  const { goi, ds } = await mayChu(), k1 = kho(), k2 = kho(), a = tao(k1, goi), b = tao(k2, goi);
+  k1.setItem("solo-luu", "của An ✦"); k1.setItem("ngoc.hinh", "sieu");
+  k2.setItem("solo-luu", "người khác"); k2.setItem("ngoc.hinh", "thap");
+  const cu = b.doc().dang;
+  assert.equal(await a.taoMang("anh", K), "moi");
+  assert.ok(![...ds.get("anh").s.m.values()].some((v) => JSON.stringify(v).includes(K)), "kho không giữ khoá gốc");
+  await b.vaoMang("anh", K);
+  assert.equal(k2.getItem("solo-luu"), "của An ✦");
+  assert.equal(k2.getItem("ngoc.hinh"), "thap", "mức hình là của từng máy");
+  assert.equal(await b.dongBo(true), "moi");
+  k2.setItem("solo-luu", "chơi tiếp ở máy hai");
+  assert.equal(await b.dongBo(), "moi");
+  assert.equal(await a.dongBo(true), "ve");
+  assert.equal(k1.getItem("solo-luu"), "chơi tiếp ở máy hai");
+  assert.equal(k1.getItem("ngoc.hinh"), "sieu");
+  k1.setItem("solo-luu", "A"); k2.setItem("solo-luu", "B");
+  assert.equal(await a.dongBo(true), "moi");
+  assert.equal(await b.dongBo(true), "lech");
+  assert.equal(await b.dongBo(), "lech");
+  assert.equal(await b.chon(false), "moi");
+  assert.equal(await a.dongBo(true), "ve");
+  assert.equal(k1.getItem("solo-luu"), "B");
+  // Đóng trang trước khi nghe trả lời: lần sau vẫn nhận ra bản của chính mình.
+  let dut = true;
+  const c = tao(k1, async (...x) => { const r = await goi(...x); if (dut && x[1] === "luu") throw Error("đứt"); return r; });
+  k1.setItem("solo-luu", "B1");
+  await assert.rejects(c.dongBo());
+  k1.setItem("solo-luu", "B2"); dut = false;
+  assert.equal(await c.dongBo(), "moi");
+  assert.equal(await b.dongBo(true), "ve");
+  assert.equal(k2.getItem("solo-luu"), "B2");
+  const giu = b.doc().ds.find((x) => x.ten === "anh trên mạng");
+  assert.equal(JSON.parse(k2.getItem("ngoc.tk." + giu.id))["solo-luu"], "A");
+  await b.raMang();
+  assert.ok(!b.doc().ds.some((x) => b.mang(x.id)), "đăng xuất là gỡ khỏi máy");
+  b.doi(cu);
+  assert.equal(k2.getItem("solo-luu"), "người khác");
+  await a.doiMk(K, K2);
+  assert.equal(await a.dongBo(true), "moi");
+  await assert.rejects(b.vaoMang("anh", K), /Sai tên/);
+});
+test("máy chủ tài khoản: chặn dò mật khẩu, tên trùng, trang lạ, bản quá lớn; tên lạ không để lại rác", async () => {
+  const { gui, goi, ds } = await mayChu();
+  assert.equal((await goi("anh", "tao", { khoa: K })).ma, 200);
+  assert.equal((await goi("anh", "tao", { khoa: K2 })).ma, 409);
+  assert.equal((await goi("anh", "xem", { the: "bịa", v: 0 })).ma, 401);
+  assert.equal((await goi("anh", "luu", { the: "bịa", v: 0, luu: "[]" })).ma, 401);
+  assert.equal((await goi("khongco", "vao", { khoa: K })).ma, 401);
+  assert.equal(ds.get("khongco").s.m.size, 0);
+  for (const [d, o, h, ma] of [["/api/tk/anh/dem", {}, {}, 404], ["/api/tk/ip:1/vao", {}, {}, 404], ["/api/tk/anh/vao", "hỏng", {}, 400], ["/api/tk/anh/vao", "null", {}, 400], ["/api/tk/anh/vao", { khoa: K }, { Origin: "https://la" }, 403], ["/api/tk/anh/luu", {}, { "Content-Length": "9999999" }, 413]]) assert.equal((await gui(d, o, h)).status, ma, d);
+  for (let i = 0; i < 10; i++) assert.equal((await goi("anh", "vao", { khoa: K2 })).ma, 401);
+  assert.equal((await goi("anh", "vao", { khoa: K })).ma, 429);
+  assert.equal((await gui("/api/tk/anh/vao", { khoa: K }, { "CF-Connecting-IP": "2.2.2.2" })).status, 200, "máy khác vẫn vào được");
+  for (let i = 0; i < 18; i++) await goi("t" + i + "_x", "tao", { khoa: K });
+  assert.equal((await goi("thua", "tao", { khoa: K })).ma, 429);
+});

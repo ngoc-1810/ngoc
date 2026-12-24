@@ -95,7 +95,8 @@ Sửa code
 - Nền đất của hai trò nhập vai nằm ở `NEN` trong `the-gioi.js`. Mô hình cảnh bề ngang rộng phải ghi chiều cao riêng (số thứ ba trong `cay`), nếu không nó che kín đường đi.
 
 - Đồ trong trò phải kiếm (24/12/2026, thay cho luật cũ "mọi thứ miễn phí"). Giá ở `tro-choi/<trò>/gia.js`, ví xu và khoá món ở `tro-choi/kho-do.js`. Thêm món mới thì ghi giá; không ghi là cho sẵn. Script thử cần đồ thì gọi `KhoDo.moHet()`.
-- Tài khoản (`giao-dien/tai-khoan.js`) chỉ nằm trên máy, không mật khẩu: đổi người là tráo cả `localStorage`. Tệp này phải nạp ngay sau `giao-dien/app.js`.
+- Tài khoản: `giao-dien/tai-khoan.js`, phải nạp ngay sau `giao-dien/app.js`; đổi người là tráo cả `localStorage`. Ai đăng nhập thì bản lưu tự đồng bộ qua `/api/tk` (`may-chu-tai-khoan/index.mjs`, chạy ở Cloudflare, mỗi tên một Durable Object). Hai máy lệch bản thì hỏi, bản kia giữ thành người riêng. Khoá lưu nào chỉ thuộc một máy (mức hình, ghế phòng) thì thêm vào `CUA_MAY`.
+- `wrangler.jsonc` điều khiển việc đưa web lên Cloudflare. Đừng sửa hay xoá mục `migrations` đã đẩy, đừng đổi tên lớp `TaiKhoan`: mất dữ liệu người chơi. Đổi cách băm mật khẩu ở trình duyệt là mọi người hết đăng nhập được. Thử tại chỗ: `npx wrangler dev`, xong xoá thư mục `.wrangler`.
 - Trình duyệt không sinh `click` cho ngón thứ hai khi ngón đầu còn giữ. `tro-choi/da-cham.js` lo việc đó cho mọi nút `onclick`; trò mới phải nạp nó.
 - Phím số đọc `e.code`, đừng đọc `e.key`: giữ Shift thì `1` thành `!`, bộ gõ tiếng Việt cũng làm `e.key` sai.
 

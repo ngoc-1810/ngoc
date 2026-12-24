@@ -1,0 +1,11 @@
+{
+  // Cloudflare đọc tệp này mỗi lần đẩy main: tệp tĩnh như cũ, thêm máy chủ tài khoản ở /api/tk và kho dữ liệu của nó.
+  "name": "ngoc",
+  "main": "may-chu-tai-khoan/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "assets": { "directory": ".", "binding": "TEP", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "TK", "class_name": "TaiKhoan" }] },
+  // Đừng sửa hay xoá dòng migrations đã đẩy: nó giữ dữ liệu của người chơi.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TaiKhoan"] }]
+}
