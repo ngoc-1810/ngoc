@@ -2,7 +2,8 @@
 ((D) => {
   // Ngũ hành: đánh hành mình khắc thì đau thêm 30%, đánh ngược lại thì giảm 20%.
   const HANH = { kim: "Kim", moc: "Mộc", thuy: "Thuỷ", hoa: "Hoả", tho: "Thổ" },
-    KHAC = { kim: "moc", moc: "tho", tho: "thuy", thuy: "hoa", hoa: "kim" };
+    KHAC = { kim: "moc", moc: "tho", tho: "thuy", thuy: "hoa", hoa: "kim" },
+    SINH = { moc: "hoa", hoa: "tho", tho: "kim", kim: "thuy", thuy: "moc" }; // tương sinh: Mộc sinh Hoả, Hoả sinh Thổ…
   // Trạng thái. xau: có hại, hoá giải được. ket: mất lượt.
   const TT = {
     choang: { ten: "Choáng", xau: 1, ket: 1, bt: "choang" },
@@ -186,8 +187,9 @@
       ],
     }),
     diet: c("Huỷ Diệt", "ma", "boss", "het", 1.5, 0, 6, { tt: [["phagiap", 60, 2]] }),
+    vanCong: c("Thiên Địa Chấn", "rong", "boss", "het", 1.3, 0, 0, { don: 1 }), // trùm vận công xong thì bung ra. don: đang Phòng thủ thì chịu nửa
     goiLinh: c("Gọi Lính", "ma", "doi", "minh", 0, 0, 7, { goi: 2 }),
   };
   const CHIEU_THU = { danh: ["thuVo"], hoi: ["thuVo", "thuHoi"], khien: ["thuVo", "thuChe"], no: ["thuVo", "thuCo"] };
-  Object.assign(D, { HANH, KHAC, TT, CHIEU, CHIEU_THU });
+  Object.assign(D, { HANH, KHAC, SINH, TT, CHIEU, CHIEU_THU });
 })((globalThis.KHD ??= {}));

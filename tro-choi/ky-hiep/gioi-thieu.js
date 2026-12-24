@@ -15,6 +15,8 @@ themGame({
     "Nộ đầy 100% thì ra được tuyệt chiêu. Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim: khắc thì đau thêm 30%.",
     "Nút Đội đổi phái, cộng tiềm năng, luyện chiêu, lên cấp. Nút Đồ mặc cả bộ, chỉnh từng món, tẩy luyện chỉ số, khảm ngọc, vẽ phù ma, ép chiêu, dạy chiêu cho thú cưng. Bấm bản đồ nhỏ để dịch chuyển.",
     "Nút Bang: chọn ba tâm pháp, công thành, giữ thành và làm ba việc mỗi ngày.",
+    "Trùm vận công ở hiệp 3, 7, 11…: dồn đòn làm cạn thanh tím để phá thế, không kịp thì Phòng thủ. Đánh nối nhau theo tương sinh (Mộc, Hoả, Thổ, Kim, Thuỷ) là Liên kích, đau thêm tới 40%.",
+    "Kỳ ngộ: tìm người có dấu ? màu xanh ở mỗi vùng, chọn cách giúp để nhận danh hiệu. Sổ nằm trong Thử thách.",
     "Quốc chiến (trong Thử thách): chọn Bắc hay Nam, mỗi lượt đánh một cứ điểm, giữ nơi địch nhắm tới hoặc dưỡng quân.",
     "Chơi cùng bạn: tạo phòng, gửi link mời, vào Thử thách chọn phụ bản hoặc vào Bang chọn thành rồi bấm Rủ cả phòng.",
   ],

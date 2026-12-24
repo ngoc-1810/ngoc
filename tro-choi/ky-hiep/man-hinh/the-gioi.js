@@ -12,6 +12,7 @@ async function taoTa() {
     m.cuoi = cu.cuoi;
     m.y = cu.y;
   }
+  veHieu();
   await macTa();
 }
 const macTa = () => {
@@ -117,6 +118,7 @@ async function vaoVung(ma, x, z) {
           }),
         ]
       : []),
+    thaKyNgo(),
     ...Array.from({ length: nhe ? 5 : 8 }, () => thaQuai(true)),
   ]);
   for (const [id, o] of phong?.nguoi || []) nguoiMoi(id, o);

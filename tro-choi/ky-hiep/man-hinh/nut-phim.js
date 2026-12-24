@@ -51,7 +51,7 @@ function tuDi() {
   if ($("muc").classList.contains("vao-pb")) return moThuThach("pb");
   if (!nho.tuDi()) moBanDo();
 }
-const sanQuai = () => !G.moi && BUOC[G.b]?.k === "quai" && BUOC[G.b].v === G.vung; // bước hạ quái: tới bãi rồi thì tự đi săn tiếp
+const sanQuai = () => !G.moi && theoKn === null && BUOC[G.b]?.k === "quai" && BUOC[G.b].v === G.vung; // bước hạ quái: tới bãi rồi thì tự đi săn tiếp
 // Auto treo máy: tự tìm quái trong vùng, tự đánh, đánh xong đi tìm tiếp. Kéo cần điều khiển, thua trận hay bấm lại là dừng.
 function tatTreo() {
   if (!treo) return;

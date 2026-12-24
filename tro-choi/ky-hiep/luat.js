@@ -339,6 +339,10 @@
       ra = [];
     for (const u of ds) {
       const t = toc(u);
+      if (u.van) {
+        ra.push([u.id, -1]); // đang vận công: đi cuối cùng, một lần
+        continue;
+      }
       ra.push([u.id, t * (0.9 + rn() * 0.2) + (["thu", "hochu"].includes(lenh[u.id]?.ch) ? 1e6 : 0)]);
       if (rn() < kep((t / tb - 1) * 1.5, 0, 0.75)) ra.push([u.id, t * 0.4]);
     }
@@ -369,8 +373,14 @@
     x.hp -= that;
     noThem(x, (that / x.max) * 70);
     if (tu && tu.phe !== x.phe) tu.diem = (tu.diem || 0) + that + do_;
-    kb.push({ k: "mat", i: x.id, v, hp: x.hp, khien: x.khien, do: do_, ...e });
-    if (x.hp > 0) return that;
+    const van = x.van;
+    if (van) x.van = Math.max(0, van - that - do_);
+    kb.push({ k: "mat", i: x.id, v, hp: x.hp, khien: x.khien, do: do_, ...(van ? { van: x.van } : {}), ...e });
+    if (x.hp > 0) {
+      if (van && !x.van) phaThe(s, x, kb);
+      return that;
+    }
+    x.van = 0;
     if (x.hoisinh) {
       x.hp = Math.round(x.max * x.hoisinh);
       x.hoisinh = 0;
@@ -384,6 +394,7 @@
     kb.push({ k: "chet", i: x.id });
     return that;
   }
+  const LIEN = 0.1; // mỗi nhịp liên kích đau thêm 10%, tối đa bốn nhịp
   const khac = (a, b) => (D.KHAC[a] === b ? 1.3 : D.KHAC[b] === a ? 0.8 : 1);
   const giaTri = (u, x, he, xuyen = 0) => {
     const c = u.cong * (u.tt.cong ? 1.35 : 1) * (u.tt.yeu ? 0.7 : 1),
@@ -405,12 +416,27 @@
       chi = 1;
     }
     if (hq.ket && x.hp < x.max * 0.35) v *= 1 + hq.ket;
-    const that = tru(s, u, x, v, kb, { chi, he: khac(u.hanh, x.hanh), ...e }),
+    if (hq.don && x.tt.thu) v *= 0.5;
+    // Liên kích: trong một hiệp, người sau đánh cùng một địch mà hành người trước sinh ra hành mình thì đau thêm, cộng dồn.
+    const tr = x.noi?.lan === s.lan ? x.noi : null,
+      n = !tr ? 0 : tr.i === u.id ? tr.n : u.hanh && D.SINH[tr.h] === u.hanh ? Math.min(4, tr.n + 1) : 0;
+    x.noi = { lan: s.lan, i: u.id, h: u.hanh, n };
+    v *= 1 + LIEN * n;
+    const that = tru(s, u, x, v, kb, { chi, he: khac(u.hanh, x.hanh), ...(n && tr.i !== u.id ? { lien: n } : {}), ...e }),
       hut = (hq.hut || 0) + (u.hut || 0);
     if (hut && that) hoi(u, that * hut, kb);
     const p = (x.phan || 0) + (x.tt.phan ? 0.3 : 0);
     if (p && that && x.hp > 0) tru(s, x, u, Math.min(that * p, u.max * 0.12), kb, { phan: 1 });
     return that;
+  }
+  // Trùm vận công: đầu hiệp 3, 7, 11… trùm gồng tới cuối hiệp rồi bung Thiên Địa Chấn. u.van là phần thế còn lại,
+  // đánh hết phần đó hoặc làm trùm choáng, đóng băng thì phá được: trùm mất lượt và vỡ giáp.
+  const VAN = 0.12;
+  function phaThe(s, x, kb) {
+    x.van = 0;
+    x.vo = 1;
+    kb.push({ k: "pha", i: x.id });
+    dat(s, x, "phagiap", 2, kb);
   }
   function dat(s, x, t, n, kb) {
     // gắn trạng thái
@@ -418,6 +444,7 @@
     if (TT[t].ket) {
       if (x.mien > 0) return kb.push({ k: "mien", i: x.id });
       x.mien = 3;
+      if (x.van) phaThe(s, x, kb);
     }
     x.tt[t] = Math.max(x.tt[t] || 0, n);
     x.vua = [...(x.vua || []), t];
@@ -448,7 +475,7 @@
     const u = nguoiDi(s),
       kb = [];
     if (!u || s.win !== null) return kb;
-    const k = typeof lenh?.ch === "string" && co(CHIEU, lenh.ch) && dungDuoc(u, lenh.ch) ? lenh.ch : "thuong",
+    const k = u.van ? "vanCong" : typeof lenh?.ch === "string" && co(CHIEU, lenh.ch) && dungDuoc(u, lenh.ch) ? lenh.ch : "thuong",
       C = CHIEU[k],
       hq = C.hq,
       chon = nham(s, u, k);
@@ -458,6 +485,7 @@
       u.daTd = s.lan;
       phep(s, u, u.td[s.lan - 1], u, kb, rn);
     } // chiêu tự động của ba hiệp đầu, không tốn gì
+    u.van = 0;
     if (k === u.x) u.no = 0;
     else {
       u.nl -= C.nl;
@@ -595,7 +623,15 @@
         s.lan++;
         s.hiep++;
         s.cho = true;
-        if (!xetHet(s, kb)) kb.push({ k: "hiep", v: s.hiep });
+        if (!xetHet(s, kb)) {
+          kb.push({ k: "hiep", v: s.hiep });
+          const tr = s.hiep % 4 === 3 && song(s).find((x) => x.trum);
+          if (tr) {
+            tr.van = Math.round(tr.max * VAN);
+            tr.the = tr.van;
+            kb.push({ k: "van", i: tr.id, v: tr.van });
+          }
+        }
         return kb;
       }
       s.luot = u.id;
@@ -607,10 +643,13 @@
       if (u.hp <= 0) continue;
       if (u.tt.hoidan) hoi(u, u.max * 0.08, kb);
       if (u.hoiLuot) hoi(u, u.max * u.hoiLuot, kb, u.hoiHe);
+      const vo = u.vo;
+      u.vo = 0;
       if (u.tt.choang || u.tt.bang) {
         kb.push({ k: "ket", i: u.id, t: u.tt.choang ? "choang" : "bang" });
         continue;
       }
+      if (vo) continue; // vừa bị phá thế
       kb.push({ k: "luot", i: u.id, nl: u.nl, no: u.no });
       return kb;
     }
@@ -680,6 +719,7 @@
                 (1 - oNe(u, x)) *
                 (hq.ket && x.hp < x.max * 0.35 ? 1 + hq.ket : 1),
               con = x.hp + x.khien;
+            if (x.van) v += Math.min(dm, x.van) * 0.6;
             v += Math.min(dm, con) + (dm >= con ? Math.min(tb, x.max) * 0.35 + x.cong * 0.6 : (1 - con / x.max) * dm * 0.25);
             for (const [t, pt, n2] of hq.tt || []) {
               const p = trung(x, pt, t);
@@ -997,7 +1037,26 @@
     return ra;
   }
 
+  // Kỳ ngộ: kn[i] là lựa chọn thứ mấy (1–3) ở chuyện thứ i, 0 là chưa gặp.
+  const demDuc = (kn) => {
+    const n = { nghia: 0, tri: 0, dung: 0, tong: 0 };
+    D.KY_NGO.forEach((k, i) => {
+      const c = k[5][kn[i] - 1];
+      if (c) {
+        n[c[1]]++;
+        n.tong++;
+      }
+    });
+    return n;
+  };
+  const coHieu = (k, kn) => {
+    const n = demDuc(kn);
+    return co(D.DANH_HIEU, k) && Object.entries(D.DANH_HIEU[k][1]).every(([d, x]) => n[d] >= x);
+  };
+
   const PM = {
+    demDuc,
+    coHieu,
     dongCua,
     doBan,
     chuanBang,

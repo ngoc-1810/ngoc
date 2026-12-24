@@ -480,3 +480,94 @@ test("quốc chiến: đường nối hai chiều, chiến dịch luôn kết th
     assert.ok(q.cong >= 0);
   }
 });
+
+test("trùm vận công: phá được thì mất lượt, để yên thì bung đòn, Phòng thủ chịu một nửa", () => {
+  const rn = K.ngau(3),
+    van = (sucTa) => {
+      const s = K.vanMoi({
+        phe0: doi(DOI, 100, boDo("huyetlong", 5, 16)),
+        phe1: [
+          K.taoQuai(
+            Object.keys(D.QUAI).find((q) => D.QUAI[q].mau > 5),
+            100,
+            1,
+            50,
+            1,
+          ),
+        ],
+      });
+      for (const u of s.u) if (!u.phe) Object.assign(u, { cong: sucTa, max: 1e7, hp: 1e7, td: [], ne: 0, hut: 0 });
+      return s;
+    },
+    danhThuong = (s) => Object.fromEntries(s.u.filter((u) => !u.phe).map((u) => [u.id, { ch: "thuong", m: s.u.find((x) => x.trum).id }]));
+  const yeu = van(1),
+    hai = [K.hiep(yeu, danhThuong(yeu), rn), K.hiep(yeu, danhThuong(yeu), rn)];
+  assert.ok(!hai[0].some((e) => e.k === "van") && hai[1].some((e) => e.k === "van"));
+  const trung = (lenh) => {
+    const s = structuredClone(yeu),
+      kb = K.hiep(s, { ...danhThuong(s), ...lenh }, K.ngau(9));
+    return kb.slice(kb.findIndex((e) => e.ch === "vanCong")).find((e) => e.k === "mat" && e.i === 0 && !e.tt).v;
+  };
+  assert.ok(trung({ 0: { ch: "thu" } }) < trung({}) * 0.6);
+  const s3 = K.hiep(yeu, { ...danhThuong(yeu), 0: { ch: "thu" } }, rn),
+    no = s3.findIndex((e) => e.k === "chieu" && e.ch === "vanCong"),
+    mat = (i) => s3.slice(no).find((e) => e.k === "mat" && e.i === i && !e.tt);
+  assert.ok(no > 0 && mat(0).v + mat(0).do > 0);
+  assert.ok(yeu.u.every((u) => !u.van));
+  const manh = van(1);
+  K.hiep(manh, danhThuong(manh), rn);
+  K.hiep(manh, danhThuong(manh), rn);
+  manh.u.find((u) => u.trum).van = 1;
+  const kb = K.hiep(manh, danhThuong(manh), rn);
+  assert.ok(kb.some((e) => e.k === "pha"));
+  assert.ok(!kb.some((e) => e.k === "chieu" && manh.u[e.i].trum));
+});
+test("liên kích: đánh nối theo tương sinh thì đau thêm, sai thứ tự thì không", () => {
+  const lien = (a, b) => {
+    const s = K.vanMoi({ phe0: doi(["kiem", "tang"], 50, null), phe1: doi(["y"], 50, null) }),
+      dich = s.u.find((u) => u.phe && u.p),
+      ta = s.u.filter((u) => !u.phe && u.p);
+    for (const u of s.u) Object.assign(u, { td: [], ne: 0, max: 1e7, hp: 1e7, hanh: null });
+    ta[0].hanh = a;
+    ta[1].hanh = b;
+    ta[0].nhanh = 9999;
+    ta[1].nhanh = 5000;
+    for (const u of s.u) if (!ta.includes(u)) u.tt.choang = 9;
+    return K.hiep(s, Object.fromEntries(ta.map((u) => [u.id, { ch: "thuong", m: dich.id }])), K.ngau(2)).filter((e) => e.lien).length;
+  };
+  for (const [a, b] of Object.entries(D.SINH)) {
+    assert.ok(lien(a, b) > 0, a + b);
+    assert.equal(lien(a, a), 0);
+  }
+});
+test("kỳ ngộ: đủ người, quái, chỗ đứng; danh hiệu nào cũng lấy được", () => {
+  const nguoi = fs.readFileSync(tep("../nhan-vat.js"), "utf8");
+  assert.equal(
+    Object.keys(V)
+      .filter((m) => m !== "thanh")
+      .every((m) => D.KY_NGO.filter((k) => k[0] === m).length === 2),
+    true,
+  );
+  D.KY_NGO.forEach(([ma, ten, mo, ao, loi, chon], i) => {
+    assert.ok(D.NV.includes(mo) && nguoi.includes(`${ao}: [`), ten);
+    assert.ok(loi.length && chon.length === 3 && require("./vung.js").choKyNgo(ma, luoi(V[ma]), i), ten);
+    assert.deepEqual(
+      chon.map((c) => c[1]),
+      ["nghia", "tri", "dung"],
+    );
+    for (const c of chon) for (const q of c[3] || []) assert.ok(D.QUAI[q], ten + q);
+  });
+  for (const k in D.DANH_HIEU) {
+    const het = [1, 2, 3].map((c) => D.KY_NGO.map(() => c)).concat([D.KY_NGO.map((_, i) => (i % 3) + 1)]);
+    assert.ok(
+      het.some((kn) => K.coHieu(k, kn)),
+      k,
+    );
+  }
+  assert.ok(
+    !K.coHieu(
+      "nghia1",
+      D.KY_NGO.map(() => 0),
+    ) && !K.coHieu("__proto__", []),
+  );
+});

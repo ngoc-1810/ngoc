@@ -10,6 +10,7 @@ const CHU = {
   ham: "Xuống mộ",
   trum: "Thách đấu",
   ban: "Tương tác",
+  kyngo: "Kỳ ngộ",
 };
 async function lam() {
   if (NhapVai.dangThoai()) return NhapVai.tiep();
@@ -19,6 +20,7 @@ async function lam() {
   const a = n.mo?.startsWith("mini") ? anhNv(n.mo, n.ao || (co(D.PHAI, n.p) && n.p) || "lao") : "";
   if (n.noi === "trum") return danhTrum();
   if (n.noi === "ban") return voiBan(n.id);
+  if (n.noi === "kyngo") return gapKyNgo(n);
   if (n.noi === "doi") return moDoi();
   if (n.noi === "ren") return moDo();
   if (n.noi === "phuban") return moThuThach("pb");

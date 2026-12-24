@@ -48,6 +48,8 @@ function docLuu() {
     moi: o.moi !== false,
     bang: KH.chuanBang(o.bang),
     qc: KH.chuanQc(o.qc),
+    kn: D.KY_NGO.map((_, i) => so(o.kn?.[i], 0, 3)),
+    hieu: co(D.DANH_HIEU, o.hieu) ? o.hieu : "khach",
   };
 }
 let G = docLuu(),

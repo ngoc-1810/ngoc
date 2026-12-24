@@ -159,12 +159,14 @@ function nguoiMoi(id, o) {
   const e = [...tg.vat].find((e) => e.id === id),
     nv = D.NV.includes(o.nv) ? o.nv : D.NV[0],
     p = co(D.PHAI, o.p) ? o.p : "kiem",
-    cung = o.vg === G.vung;
+    cung = o.vg === G.vung,
+    nhan = tenHieu(o.hieu) ? `${o.ten} · ${tenHieu(o.hieu)}` : o.ten;
   if (e && (!cung || e.mo !== nv)) tg.bo(e);
   if (!cung || !tg.ta) return;
   const mac = JSON.stringify([p, o.m]);
   if (e && e.mo === nv) {
     e.toi = [o.x, o.z];
+    if (e.nhan !== nhan) tg.nhan(e, (e.nhan = nhan));
     if (e.mac !== mac) {
       e.mac = mac;
       e.p = p;
@@ -174,7 +176,7 @@ function nguoiMoi(id, o) {
   }
   if (dangTao.has(id)) return;
   dangTao.add(id);
-  tg.them({ mo: nv, ao: p, p, cao: 1.25, x: o.x, z: o.z, id, noi: "ban", ten: o.ten, lop: "ban" }).then((x) => {
+  tg.them({ mo: nv, ao: p, p, cao: 1.25, x: o.x, z: o.z, id, noi: "ban", ten: o.ten, nhan, lop: "ban" }).then((x) => {
     dangTao.delete(id);
     if (x) {
       x.mac = mac;
@@ -206,6 +208,7 @@ phong = NhapVai.phong({
     z: +(tg.ta?.z || 0).toFixed(2),
     nv: G.doi[0].nv,
     p: G.doi[0].p,
+    hieu: hieuTa(),
     m: [G.do.vukhi.b, G.do.ao.b, G.do.canh.b, Object.values(G.do).every((x) => x.c >= 10) ? 1 : 0, G.do.thoitrang.y, G.do.thoitrang.nh],
   }),
 });

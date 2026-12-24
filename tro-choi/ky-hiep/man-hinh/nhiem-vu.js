@@ -6,6 +6,11 @@ const quaiGan = () => {
 };
 function mucTieu() {
   if (G.moi) return { chu: "Nói chuyện với <b>Quản Gia Trầm</b>", v: "thanh", x: 21.4, z: 23.6 };
+  if (theoKn !== null) {
+    const [ma, ten] = D.KY_NGO[theoKn],
+      e = [...tg.vat].find((e) => e.kn === theoKn);
+    return { chu: `Kỳ ngộ: tới <b>${V[ma].ten}</b> gặp <b>${ten}</b>`, v: ma, x: e?.x, z: e && e.z + 0.8 };
+  }
   const b = BUOC[G.b];
   if (!b) return { chu: `Truyện chính đã xong. <b>Tháp</b> tầng ${G.thap}, <b>Hầm Mộ</b> tầng ${G.ham}, tỷ thí thắng ${G.thang}` };
   const v = V[b.v],
@@ -81,9 +86,9 @@ function veHud() {
   $("the-toi").innerHTML =
     `<img src="${anhNv(G.doi[0].nv, G.doi[0].p, G.do)}" alt="">${coTa()}<span><b>${D.PHAI[G.doi[0].p].ten}</b><span class="vach"><i style="width:${G.c >= 100 ? 100 : Math.max(0, Math.min(100, ((G.xp - xp) / (sau - xp)) * 100))}%"></i></span><small>Cấp ${G.c} · Lực chiến <b>${lucChien().toLocaleString("vi")}</b></small></span>`;
   $("muc").innerHTML = m.chu;
-  $("muc").classList.toggle("vao-pb", !G.moi && BUOC[G.b]?.k === "pb");
+  $("muc").classList.toggle("vao-pb", !G.moi && theoKn === null && BUOC[G.b]?.k === "pb");
   let d = null;
-  if (m.v === G.vung) d = [m.x, m.z];
+  if (m.v === G.vung) d = Number.isFinite(m.x) ? [m.x, m.z] : null;
   else if (m.v) {
     const k = keTiep(G.vung, m.v),
       c = V[G.vung].cong.find((c) => c.den === k);

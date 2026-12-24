@@ -354,7 +354,7 @@ window.KHTran = (() => {
       const nut = document.createElement("button");
       nut.type = "button";
       nut.className = `k-nguoi ${u.phe === dang.phe ? "ta" : "dich"}${u.trum ? " trum" : ""}${dang.minh.includes(u.id) ? " minh" : ""}`;
-      nut.innerHTML = `<b></b><span class="vach"><i></i><u></u></span><em></em>`;
+      nut.innerHTML = `<b></b><span class="vach"><i></i><u></u></span><s hidden></s><em></em>`;
       nut.querySelector("b").textContent = u.ten;
       nut.style.setProperty("--h", MAUHE[u.hanh] || "#888");
       nut.onclick = () => dang?.bam?.(u.id);
@@ -378,6 +378,9 @@ window.KHTran = (() => {
       i.style.width = k * 100 + "%";
       i.className = k < 0.25 ? "it" : k < 0.55 ? "vua" : "";
       nut.querySelector("u").style.width = Math.min(100, (u.khien / u.max) * 100) + "%";
+      const van = nut.querySelector("s"); // trùm đang vận công: phần thế còn phải phá
+      van.hidden = !u.van;
+      if (u.van) van.style.setProperty("--k", (u.van / u.the) * 100 + "%");
       nut.classList.toggle("nga", u.hp <= 0);
       const tt = Object.keys(u.tt)
         .filter((t) => co(D.TT, t))
@@ -540,7 +543,7 @@ window.KHTran = (() => {
       const x = e.i === undefined ? null : dang.con.get(e.i);
       if (e.i !== undefined && !x) return;
       const conDon = sau && (sau.k === "mat" || sau.k === "ne") && sau.l !== undefined;
-      if (laoRa && !["mat", "ne", "hoi", "chet", "song", "tt", "mien"].includes(e.k)) {
+      if (laoRa && !["mat", "ne", "hoi", "chet", "song", "tt", "mien", "pha"].includes(e.k)) {
         VE(laoRa);
         laoRa = null;
         nghi();
@@ -554,7 +557,11 @@ window.KHTran = (() => {
         const C = D.CHIEU[e.ch];
         if (!C) return;
         const ds = e.ds.map((id) => dang.con.get(id)).filter(Boolean),
-          lon = e.ch === x.u.x;
+          lon = e.ch === x.u.x || e.ch === "vanCong";
+        if (x.u.van) {
+          x.u.van = 0;
+          the(x);
+        }
         x.u.no = e.no;
         x.u.nl = e.nl;
         if (dang.minh.includes(e.i)) veToi();
@@ -597,7 +604,9 @@ window.KHTran = (() => {
       } else if (e.k === "mat") {
         x.u.hp = e.hp;
         x.u.khien = e.khien;
+        if (e.van !== undefined) x.u.van = e.van;
         the(x);
+        if (e.lien) so(e.i, `Liên kích ×${e.lien}`, "lien");
         const tru = e.v + (e.do || 0);
         if (e.l > 0) {
           sd.no(tamNguoi(e.i), { mau: [0xffffff, 0xffd23f], n: 7, toc: 2.6, co: 0.34, song: 0.32 });
@@ -638,6 +647,23 @@ window.KHTran = (() => {
       else if (e.k === "het") {
         delete x.u.tt[e.t];
         the(x);
+      } else if (e.k === "van") {
+        x.u.van = x.u.the = e.v;
+        the(x);
+        chu("Đang vận công!", x.u.ten);
+        Nhac.phat("tang");
+        dong(x, "vui", 1);
+        sd.rung(0.3);
+        await sd.sang(tamNguoi(e.i), "rong");
+        await cho(0.5);
+      } else if (e.k === "pha") {
+        x.u.van = 0;
+        the(x);
+        so(e.i, "Phá thế!", "lien");
+        Nhac.phat("manh");
+        sd.vongNo(tamNguoi(e.i), 0xc79aff, 2.4, 0.5);
+        sd.rung(0.35);
+        await cho(0.45);
       } else if (e.k === "no") x.u.no = e.no;
       else if (e.k === "ket") {
         x.u.tt[e.t] = 1;
@@ -647,7 +673,7 @@ window.KHTran = (() => {
       } else if (e.k === "chet") {
         x.u.hp = 0;
         x.u.tt = {};
-        x.u.khien = 0;
+        x.u.khien = x.u.van = 0;
         the(x);
         Nhac.phat("nga");
         x.m.choi("chet", { lap: false, toc: 1.5 });
@@ -738,7 +764,8 @@ window.KHTran = (() => {
         let ch = "thuong",
           hen = 0,
           dem = 0;
-        chu("");
+        const van = s.u.find((x) => x.van && x.hp > 0 && x.phe !== u.phe);
+        chu(van ? "Phá thế hoặc Phòng thủ!" : "", van ? `${van.ten} đang vận công` : "");
         const het = (l) => {
           clearInterval(dem);
           clearTimeout(hen);

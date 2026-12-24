@@ -484,7 +484,22 @@
     { k: "trum", v: c.v, i },
     ...c.pb.map((p) => ({ k: "pb", v: "thanh", p, i })),
   ]);
-  const api = { V, toi, cho, keTiep, THU_TU, CHUYEN, BUOC };
+  // Chỗ đứng của người kỳ ngộ thứ i: đất trống, đi tới được, rộng rãi quanh người, xa người khác. Cùng i thì cùng chỗ.
+  function choKyNgo(ma, L, i) {
+    const v = V[ma],
+      di = L.toi(...cho(ma)),
+      ne = [...(v.npc || []), ...(v.trum ? [v.trum] : [])].map((n) => [n.x, n.z]).concat([cho(ma)]);
+    let h = i * 7919 + 13;
+    const rn = () => (h = (h * 48271) % 2147483647) / 2147483647;
+    for (let k = 0; k < 2000; k++) {
+      const x = Math.floor(4 + rn() * (v.rong - 8)) + 0.5,
+        z = Math.floor(4 + rn() * (v.dai - 8)) + 0.5;
+      if (L.loai(x, z) < 2 && !L.chan(x, z, 0.5) && !L.chan(x, z, 1) && di(x, z) && ne.every(([a, b]) => Math.hypot(a - x, b - z) > 4))
+        return [x, z];
+    }
+    return null;
+  }
+  const api = { choKyNgo, V, toi, cho, keTiep, THU_TU, CHUYEN, BUOC };
   if (typeof module === "object") module.exports = api;
   else root.KHV = api;
 })(globalThis);

@@ -163,9 +163,9 @@ const veBanDo = () =>
     veHud();
     luu();
   });
-function thuong(s) {
-  const xp = KH.xpTran(s),
-    len = KH.themXp(G, xp);
+const thuong = (s) => cong(KH.xpTran(s));
+function cong(xp) {
+  const len = KH.themXp(G, xp);
   bao(`+${xp.toLocaleString("vi")} kinh nghiệm`);
   if (len) {
     bao(`Cả đội lên cấp ${G.c}!`, "vui");

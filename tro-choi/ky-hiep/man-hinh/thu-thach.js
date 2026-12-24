@@ -3,7 +3,7 @@
 function moThuThach(dang = "pb") {
   bang(
     "Thử thách",
-    (h, the) => {
+    (h, the, lai) => {
       const dong = !!phong.nguoi.size,
         vao = (f) => () => {
           dongBang();
@@ -30,7 +30,8 @@ function moThuThach(dang = "pb") {
           });
           h.lastChild.append(e);
         });
-      } else if (the === "qc") veQc(h);
+      } else if (the === "kn") veSoKyNgo(h, lai);
+      else if (the === "qc") veQc(h);
       else if (the === "ngay") {
         const t = KH.trumNgay(homNay()),
           q = D.QUAI[t.q],
@@ -89,6 +90,7 @@ function moThuThach(dang = "pb") {
     {
       the: [
         ["pb", "Phụ bản"],
+        ["kn", "Kỳ ngộ"],
         ["qc", "Quốc chiến"],
         ["thap", "Tháp"],
         ["ham", "Hầm Mộ"],
@@ -121,7 +123,7 @@ function moBanDo() {
 function moCaiDat() {
   bang("Cài đặt", (h) => {
     h.innerHTML = `<div class="hang"><label>Tiếng động <input id="cd-am" type="range" min="0" max="1" step="0.05" value="${Nhac.am}"></label><label>Nhạc <input id="cd-nhac" type="range" min="0" max="1" step="0.05" value="${Nhac.nhac}"></label></div><div class="hang"><button class="phu nho" id="cd-xoa" type="button">Chơi lại từ đầu</button><a class="phu nho" href="../../index.html#game">Về trang chủ</a></div>
-      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà. Chạm vào quái là vào trận.</li><li>Lăn chuột để nhìn gần, nhìn xa.</li><li>Khinh công: nút người lướt, phím F hoặc phím cách. Bay qua được nước, cây, mái nhà. Đáp trúng quái là tập kích, địch vào trận mất sẵn một phần tư máu.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Bước hạ quái thì tự đi săn tới khi đủ. Kéo cần điều khiển là dừng.</li><li>Auto (nút đồng hồ, phím Z): tự tìm quái trong vùng, tự đánh liên tục. Kéo cần là dừng.</li><li>Trận đấu theo hiệp, tối đa 30 hiệp. Đầu hiệp chọn chiêu cho nhân vật rồi cho thú cưng, bấm vào địch để nhắm. Xong thì cả hai bên cùng ra đòn, ai nhanh đi trước, nhanh hơn hẳn thì có thể đánh hai lần.</li><li>Thú cưng đứng trước mặt bạn, thỉnh thoảng tự đỡ đòn. Lệnh Hộ Chủ thì cả hiệp đó đỡ thay.</li><li>Tiềm năng, kỹ năng, chiêu bị động và chiêu tự động nằm trong bảng Đội hình.</li><li>Bang hội (phím H): lập cờ, chọn ba tâm pháp, công mười thành. Trong phòng thì rủ cả phòng cùng đánh.</li><li>Trong trận: Auto là máy đánh thay, Bỏ qua là lướt nhanh tới hết hiệp.</li><li>Số nhỏ ở góc chiêu là nội lực phải tốn. Đánh và bị đánh đều tăng nộ, đủ 100% thì ra được tuyệt chiêu.</li><li>Ngũ hành: Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim. Khắc thì đau thêm 30%.</li><li>Hồi Đan miễn phí, dùng xong chờ 4 hiệp. Hồi 45% máu cho một người còn đứng.</li><li>Phím tắt: Q đội hình, B trang bị, T thử thách, M bản đồ, R cưỡi thú. Trong trận: phím 1–9 chọn chiêu, bấm lần nữa để ra đòn.</li></ul><p class="ghi-chu">Nhân vật, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
+      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà. Chạm vào quái là vào trận.</li><li>Lăn chuột để nhìn gần, nhìn xa.</li><li>Khinh công: nút người lướt, phím F hoặc phím cách. Bay qua được nước, cây, mái nhà. Đáp trúng quái là tập kích, địch vào trận mất sẵn một phần tư máu.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Bước hạ quái thì tự đi săn tới khi đủ. Kéo cần điều khiển là dừng.</li><li>Auto (nút đồng hồ, phím Z): tự tìm quái trong vùng, tự đánh liên tục. Kéo cần là dừng.</li><li>Trận đấu theo hiệp, tối đa 30 hiệp. Đầu hiệp chọn chiêu cho nhân vật rồi cho thú cưng, bấm vào địch để nhắm. Xong thì cả hai bên cùng ra đòn, ai nhanh đi trước, nhanh hơn hẳn thì có thể đánh hai lần.</li><li>Thú cưng đứng trước mặt bạn, thỉnh thoảng tự đỡ đòn. Lệnh Hộ Chủ thì cả hiệp đó đỡ thay.</li><li>Tiềm năng, kỹ năng, chiêu bị động và chiêu tự động nằm trong bảng Đội hình.</li><li>Bang hội (phím H): lập cờ, chọn ba tâm pháp, công mười thành. Trong phòng thì rủ cả phòng cùng đánh.</li><li>Trong trận: Auto là máy đánh thay, Bỏ qua là lướt nhanh tới hết hiệp.</li><li>Số nhỏ ở góc chiêu là nội lực phải tốn. Đánh và bị đánh đều tăng nộ, đủ 100% thì ra được tuyệt chiêu.</li><li>Ngũ hành: Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thuỷ, Thuỷ khắc Hoả, Hoả khắc Kim. Khắc thì đau thêm 30%.</li><li>Tương sinh: Mộc sinh Hoả, Hoả sinh Thổ, Thổ sinh Kim, Kim sinh Thuỷ, Thuỷ sinh Mộc. Trong một hiệp, người sau đánh cùng một địch theo đúng thứ tự đó là Liên kích: đau thêm 10%, nối tiếp thì cộng dồn tới 40%. Địch cũng làm được.</li><li>Trùm vận công ở hiệp 3, 7, 11…: thanh tím hiện dưới tên. Dồn đòn làm cạn thanh, làm nó choáng hay đóng băng là phá được thế, nó mất lượt và vỡ giáp. Không kịp thì bấm Phòng thủ, chịu một nửa.</li><li>Kỳ ngộ: tìm người có dấu ? màu xanh ở mỗi vùng, chọn cách giúp để nhận danh hiệu. Xem sổ trong Thử thách.</li><li>Hồi Đan miễn phí, dùng xong chờ 4 hiệp. Hồi 45% máu cho một người còn đứng.</li><li>Phím tắt: Q đội hình, B trang bị, T thử thách, M bản đồ, R cưỡi thú. Trong trận: phím 1–9 chọn chiêu, bấm lần nữa để ra đòn.</li></ul><p class="ghi-chu">Nhân vật, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
     const am = () => {
       Nhac.dat(+$("cd-am").value, +$("cd-nhac").value);
     };

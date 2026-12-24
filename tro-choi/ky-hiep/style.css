@@ -23,6 +23,14 @@
 .tg-nhan > .ban {
   background: #2a6fd8;
 }
+.tg-nhan > .kyngo::before {
+  content: "? ";
+  color: #7ff0c0;
+  font-weight: 700;
+}
+.tg-nhan > .hieu {
+  font-weight: 700;
+}
 .tg-nhan > .chuyen::before {
   content: "! ";
   color: #ffcf5a;
@@ -117,6 +125,17 @@
 .k-nguoi.dich .vach i {
   background: linear-gradient(180deg, #ff9a6b, #e2402c);
 }
+.k-nguoi s {
+  width: 128px;
+  height: 7px;
+  margin-top: 1px;
+  border: 1px solid #f0dcff;
+  background: linear-gradient(90deg, #b06aff, #ff7af0) 0 / var(--k) 100% no-repeat rgb(20 10 16 / 0.75);
+  box-shadow: 0 0 9px #b06aff;
+}
+.k-nguoi s[hidden] {
+  display: none;
+}
 .k-nguoi em {
   display: flex;
   gap: 1px;
@@ -208,6 +227,11 @@
 .k-so.ttx {
   font-size: 1.05rem;
   color: #ff9bd0;
+}
+.k-so.lien {
+  color: #e6c8ff;
+  font-size: 1rem;
+  margin-top: -26px;
 }
 .k-so.ttt {
   font-size: 1.05rem;
@@ -1649,4 +1673,58 @@
   .qc-ban {
     max-height: calc(100dvh - 90px);
   }
+}
+
+/* Sổ kỳ ngộ */
+.kn-duc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0;
+}
+.kn-duc b {
+  padding: 3px 12px;
+  border-radius: 12px;
+  background: var(--m);
+  color: #1c0f16;
+}
+.kn-hieu {
+  --o: 130px;
+}
+.kn-hieu .o:disabled {
+  opacity: 0.5;
+}
+.kn-ds {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+.kn-ds > div {
+  display: grid;
+  grid-template-columns: 50px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
+  border: 2px solid var(--vien-the);
+  border-radius: 14px;
+  background: var(--the);
+}
+.kn-ds img {
+  width: 50px;
+  height: 50px;
+  border-radius: 11px;
+  background: var(--mo);
+  object-fit: cover;
+}
+.kn-ds small {
+  display: block;
+  opacity: 0.75;
+}
+.kn-ds p {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+}
+.kn-ds .kin img {
+  filter: brightness(0) opacity(0.4);
 }
