@@ -2,18 +2,35 @@
 // Trò khai giá bằng KhoDo.khai(trò, { loại: { mã: giá } }); món không có giá là cho sẵn. Lần đầu mở, món đang dùng trong bản lưu cũ được giữ (giuCu).
 //   KhoDo.gan(nút, loại, mã, tên): món chưa có thì nút hiện giá, bấm vào là hỏi mua, mua xong tự bấm tiếp.
 //   KhoDo.tra(n): trừ xu, thiếu thì báo và trả về false. KhoDo.tran(thắng, hệ số): thưởng sau một trận.
+//   Điểm danh và việc trong ngày (diemDanh, VIEC): bảng ở trang chủ (giao-dien/hom-nay.js). Trò không gọi tran() thì gọi KhoDo.dem(thắng) để trận đó được tính.
 (function (root) {
   const KHOA = "ngoc.kho-do", THUA = 30, THANG = 90, THANG_DAU = 150; // thắng trận đầu mỗi ngày được thêm THANG_DAU
   const so = (n) => (Number.isFinite(n) && n > 0 ? Math.min(1e12, Math.floor(n)) : 0);
-  const chuan = (o) => ({ xu: so(o?.xu), co: o?.co && typeof o.co === "object" ? o.co : {}, cu: o?.cu && typeof o.cu === "object" ? o.cu : {}, ngay: String(o?.ngay || "") });
+  const chuan = (o) => ({ xu: so(o?.xu), co: o?.co && typeof o.co === "object" ? o.co : {}, cu: o?.cu && typeof o.cu === "object" ? o.cu : {}, ngay: String(o?.ngay || ""), hom: { ngay: String(o?.hom?.ngay || ""), tran: so(o?.hom?.tran), thang: so(o?.hom?.thang), tro: Array.isArray(o?.hom?.tro) ? o.hom.tro.map(String).slice(0, 30) : [], nhan: Array.isArray(o?.hom?.nhan) ? o.hom.nhan.map(String).slice(0, 9) : [] }, dd: { ngay: String(o?.dd?.ngay || ""), chuoi: so(o?.dd?.chuoi) } });
   const thuongTran = (h, thang, he, ngay) => {
     let n = Math.round((thang ? THANG : THUA) * he);
     if (thang && h.ngay !== ngay) { h.ngay = ngay; n += THANG_DAU; }
     h.xu += n;
     return n;
   };
-  if (typeof module !== "undefined") { module.exports = { chuan, thuongTran }; return; }
+  // Bảy ngày liền thì thưởng tăng dần rồi quay lại từ đầu; bỏ một ngày là về ngày thứ nhất.
+  const DIEM_DANH = [60, 80, 100, 130, 160, 200, 400];
+  const homQua = (ngay) => { const d = new Date(ngay + "T12:00:00"); d.setDate(d.getDate() - 1); return d.toLocaleDateString("sv"); };
+  const ngayThu = (h, ngay) => (h.dd.ngay === ngay ? h.dd.chuoi : h.dd.ngay === homQua(ngay) ? h.dd.chuoi + 1 : 1); // hôm nay là ngày thứ mấy của chuỗi
+  const diemDanh = (h, ngay) => { if (h.dd.ngay === ngay) return 0; h.dd = { chuoi: ngayThu(h, ngay), ngay }; const n = DIEM_DANH[(h.dd.chuoi - 1) % 7]; h.xu += n; return n; };
+  const VIEC = {
+    choi: { ten: "Chơi 3 trận", can: 3, dem: (m) => m.tran, xu: 120 },
+    thang: { ten: "Thắng 2 trận", can: 2, dem: (m) => m.thang, xu: 150 },
+    tro: { ten: "Chơi 2 trò khác nhau", can: 2, dem: (m) => m.tro.length, xu: 150 },
+    het: { ten: "Xong cả ba việc", can: 3, dem: (m) => m.nhan.filter((k) => k !== "het").length, xu: 300 },
+  };
+  const homNay = (h, ngay) => { if (h.hom.ngay !== ngay) h.hom = { ngay, tran: 0, thang: 0, tro: [], nhan: [] }; return h.hom; };
+  const demTran = (h, thang, tro, ngay) => { const m = homNay(h, ngay); m.tran++; if (thang) m.thang++; if (tro && !m.tro.includes(tro)) m.tro.push(tro); };
+  const nhanViec = (h, k, ngay) => { const m = homNay(h, ngay), v = VIEC[k]; if (m.nhan.includes(k) || v.dem(m) < v.can) return 0; m.nhan.push(k); h.xu += v.xu; return v.xu; };
+  if (typeof module !== "undefined") { module.exports = { chuan, thuongTran, diemDanh, ngayThu, demTran, nhanViec }; return; }
+  const nay = () => new Date().toLocaleDateString("sv");
   let nho = null, tro = "", gia = {};
+  const noi = location.pathname.match(/tro-choi\/([\w-]+)/)?.[1] || "";
   const doc = () => { try { return chuan(JSON.parse(localStorage.getItem(KHOA)) || nho); } catch { return chuan(nho); } };
   const ghi = (h) => { nho = h; try { localStorage.setItem(KHOA, JSON.stringify(h)); } catch { /* giữ tạm trong trang */ } for (const e of document.querySelectorAll(".vi-xu")) e.textContent = chu(h.xu); };
   const chu = (n) => n.toLocaleString("vi") + " xu", ma = (l, k) => `${tro}/${l}/${k}`;
@@ -73,6 +90,11 @@
     },
     vi() { return E("b", "vi-xu", chu(doc().xu)); },
     cong(n, t = "") { const h = doc(); h.xu += so(n); ghi(h); bao(`+${chu(so(n))}${t}`); },
-    tran(thang, he = 1) { const h = doc(), n = thuongTran(h, thang, he, new Date().toLocaleDateString("sv")); ghi(h); bao(`+${chu(n)}`); return n; },
+    dem(thang) { const h = doc(); demTran(h, thang, noi, nay()); ghi(h); },
+    DIEM_DANH, VIEC,
+    get hom() { const h = doc(), ngay = nay(), m = homNay(h, ngay); return { thu: ngayThu(h, ngay), xong: h.dd.ngay === ngay, viec: Object.entries(VIEC).map(([k, v]) => ({ k, ...v, co: Math.min(v.can, v.dem(m)), nhan: m.nhan.includes(k) })) }; },
+    diemDanh() { const h = doc(), n = diemDanh(h, nay()); if (n) { ghi(h); bao(`+${chu(n)}`); } },
+    nhanViec(k) { const h = doc(), n = nhanViec(h, k, nay()); if (n) { ghi(h); bao(`+${chu(n)}`); } },
+    tran(thang, he = 1) { const h = doc(), n = thuongTran(h, thang, he, nay()); demTran(h, thang, noi, nay()); ghi(h); bao(`+${chu(n)}`); return n; },
   };
 })(typeof window === "undefined" ? globalThis : window);
