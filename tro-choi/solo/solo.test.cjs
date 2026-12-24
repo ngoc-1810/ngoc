@@ -62,7 +62,7 @@ test("chiêu nào cũng trúng được địch, đỡ thì đau ít, tuyệt k�
     for (const k of ["danh", "c1", "c2", "tuyet"]) assert.ok(mat[k] > 20, `${id} ${k} không trúng`);
     // rìu của Thạch quay về, đàn trâu chạy từ sau tới, Tễu và Khói Lam hiện ra sau lưng: các chiêu này có thể trúng lưng nên không so
     for (const k of ["danh", "c1", "tuyet"])
-      if (!["thach c1", "trau tuyet", "teu c1", "khoi c1", "khoi tuyet"].includes(`${id} ${k}`))
+      if (!["thach c1", "trau tuyet", "teu c1", "khoi c1", "khoi tuyet", "anh tuyet"].includes(`${id} ${k}`))
         assert.ok(mat[k + "thu"] < mat[k] * 0.5, `${id} ${k} đỡ mất ${mat[k + "thu"]}/${mat[k]}`);
     assert.ok(mat.tuyet > mat.c1 * 1.5 && mat.tuyet > mat.c2 * 1.3 && mat.tuyet < 420, `${id} ${JSON.stringify(mat)}`);
     if (process.env.IN) console.log(id, Object.values(mat).map(Math.round).join(" "));
@@ -105,7 +105,7 @@ test("nối đòn, thoát thân, trợ chiến, hiện thân, vỡ thủ", () =>
   }
   assert.ok(vo, "đỡ mãi phải vỡ thủ");
 });
-test("mười sáu võ sĩ ngang sức, máy khó thắng máy dễ", () => {
+test("mười bảy võ sĩ ngang sức, máy khó thắng máy dễ", () => {
   const mon = (k) => [D.DSDO[k % 12], D.DSDO[(k * 5 + 1) % 12]];
   const thang = Object.fromEntries(D.DS.map((k) => [k, 0]));
   let kho = 0,
@@ -194,6 +194,65 @@ test("nối đòn trên không: đòn không trúng thì bấm đánh tiếp ra 
       }
       assert.equal(co, mong, `${id} ${xa}`);
     }
+});
+
+test("giữ S hay W rồi bấm: ra đúng chiêu, trúng được, W một mình không làm gì", () => {
+  const KEM = { sj: N.thu | N.danh, wj: N.w | N.danh, c2: N.thu | N.c1, wu: N.w | N.c1, si: N.thu | N.tuyet, wi: N.w | N.tuyet };
+  for (const id of D.DS) {
+    const mat = {};
+    for (const [k, nut] of Object.entries(KEM))
+      for (const xa of [60, 90, 150, 240]) {
+        const st = san(id, xa);
+        st.ng[0].khi = 200;
+        let ra = null;
+        for (let t = 0; t < 190; t++) {
+          const giu = nut & (N.thu | N.w);
+          LD.buoc(st, t < 6 ? giu : t < 12 ? nut : 0, 0);
+          ra ??= st.ng[0].don;
+        }
+        assert.equal(ra, k, id);
+        mat[k] = Math.max(mat[k] || 0, st.ng[1].max - st.ng[1].mau);
+      }
+    for (const k in KEM) assert.ok(mat[k] > 20, `${id} ${k} không trúng`);
+    assert.ok(mat.wi > mat.si * 1.1 && mat.wi < 460 && mat.si > mat.wj * 1.5, `${id} ${JSON.stringify(mat)}`);
+    if (process.env.IN) console.log(id, JSON.stringify(mat));
+  }
+  const st = san("thach", 300),
+    x = st.ng[0].x;
+  for (let i = 0; i < 60; i++) LD.buoc(st, N.w, 0);
+  assert.deepEqual([st.ng[0].x, st.ng[0].tt, st.ng[0].y], [x, "dung", 0]);
+});
+test("J cùng K thì biến hình khi đủ ba vạch, chưa đủ thì vẫn nhảy; W+O ra sau lưng; S+O gọi chiêu hai", () => {
+  for (const [a, b] of [
+    [N.danh, N.nhay],
+    [N.nhay, N.danh],
+  ])
+    for (const khi of [300, 120]) {
+      const st = san("dom", 400);
+      st.ng[0].khi = khi;
+      LD.buoc(st, a, 0);
+      LD.buoc(st, a, 0);
+      for (let i = 0; i < 20; i++) LD.buoc(st, a | b, 0);
+      assert.equal(st.ng[0].hien > 0, khi === 300);
+    }
+  let st = san("mai", 300);
+  st.ng[0].khi = 60;
+  for (let i = 0; i < 24; i++) LD.buoc(st, i > 1 ? N.w | N.tro : N.w, 0);
+  assert.ok(st.ng[0].x > st.ng[1].x && st.ng[0].h === -1 && st.ng[0].khi < 20);
+  st = san("mai", 300);
+  for (let i = 0; i < 5; i++) LD.buoc(st, i > 1 ? N.thu | N.tro : N.thu, 0);
+  assert.equal(st.tro[0].don, "c2");
+});
+test("Ảnh Đăng: trúng chiêu thì địch đi ngược hướng, đánh vào lúc tráo bóng thì bị ra sau lưng", () => {
+  let st = san("anh", 160);
+  for (let i = 0; i < 60; i++) LD.buoc(st, i === 0 ? N.c1 : 0, 0);
+  assert.ok(st.ng[1].loan > 0);
+  const x = st.ng[1].x;
+  for (let i = 0; i < 12; i++) LD.buoc(st, 0, N.phai);
+  assert.ok(st.ng[1].x < x, "bấm phải mà đi trái");
+  st = san("anh", 70);
+  for (let i = 0; i < 16; i++) LD.buoc(st, i === 3 ? N.c2 : 0, i === 5 ? N.danh : 0);
+  assert.ok(st.ng[0].x > st.ng[1].x && st.ng[1].loan > 0 && st.ng[0].mau === st.ng[0].max);
 });
 
 test("đồng đội 3 đấu 3: gục thì thay người, người thắng giữ máu, hết người là thua", () => {

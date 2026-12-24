@@ -604,7 +604,7 @@
     const e = eye(g);
     let best = 0;
     for (const a of pow?.leader ? [...actors(), pow] : actors()) {
-      if (tdm && a.phe === g.phe) continue;
+      if ((tdm && a.phe === g.phe) || (a === P && MIS.bat("tang"))) continue;
       const pp = actorPoint(a), d = e.distanceTo(pp), kin = a.may && !alarm && !dot && !tdm ? 0.5 : 1; // chưa lộ thì đồng đội máy khó bị thấy hơn, kẻo bạn bị lộ oan
       let range = S.seeRange(a.stance, a.move, a.outfit || outfit, a.up ? 0.8 : coverAt(a.pos.x, a.pos.z, a.stance), g.careful || alarm) * LEVEL_VIS[level] * (g.tower ? 1.15 : 1) * S.THOI_TIET[thoiTiet].nhin * kin;
       if (d >= Math.max(range, 3)) continue;
@@ -847,7 +847,7 @@
 
   // ---------- Người chơi ----------
   function hurt(n, cho, tu) {
-    if (over !== null || P.hp <= 0 || (tdm && now < P.baoVe)) return;
+    if (over !== null || P.hp <= 0 || (tdm && now < P.baoVe) || MIS.bat("batTu")) return;
     P.hp -= n; P.hurtT = now; P.rungMan = Math.max(P.rungMan, 0.02); cd.lac(60);
     phat("trungNguoi", { to: 0.8 });
     if (tu) P.huong.push({ x: tu.x, z: tu.z, t: 1.4 });
@@ -2185,6 +2185,14 @@
   }
   for (const b of khoa) b.disabled = false;
   if (!kenh) window.Phong.sanSang();
+  MIS.menu({ ten: "chien-si", mang: () => !!net, muc: [
+    { k: "batTu", ten: "Không mất máu" },
+    { k: "dan", ten: "Đạn, lựu đạn không hết", moi: () => { for (const k in P.ammo) Object.assign(P.ammo[k], { mag: W[k].ammo, res: Math.max(P.ammo[k].res, W[k].ammo) }); for (const k in P.counts) P.counts[k] = Math.max(P.counts[k], 2); } },
+    { k: "nhin", ten: "Nhìn địch xuyên tường", moi: () => { for (const g of guards) if (g.alive && !(tdm && g.phe === P.phe)) g.marked = now + 1; } },
+    { k: "tang", ten: "Địch không thấy bạn" },
+    { ten: "Hạ hết địch", lam: () => { const ds = playing ? guards.filter((g) => g.alive && !(tdm && g.phe === P.phe)) : []; for (const g of ds) killGuard(g, "Hạ gục lính địch"); return `Đã hạ ${ds.length} lính.`; } },
+    { ten: "Thắng nhanh", lam: () => { if (!playing || over !== null) return "Vào trận rồi bấm lại."; end(true); } },
+  ] });
   window.chienSi = { get tdm() { return tdm; }, choVao, get phim() { return phim; }, P, cu, get shots() { return shots; }, trungDan, doiLenh, hurt, get doiHa() { return doiHa; }, get guards() { return guards; }, get targets() { return targets; }, get over() { return over; }, get alarm() { return alarm; }, camera, get kho() { return kho; }, step, fire, end, placeC4, detonate, setWeapon, use, toggleNvg, get mates() { return mates; }, get net() { return net; }, get pow() { return pow; }, get docs() { return docs; }, get boss() { return boss; }, get towers() { return towers; }, nhay, bangBo, doiQui, throwNade, reload, get gio() { return gioNow; }, set gioTran(g) { gioTran = g; }, get dot() { return dot; }, get mans() { return mans; }, get nades() { return nades; }, get ngam() { return ngam; }, get hinh() { return hinh; }, los };
   TapChoi.tao({ ten: "chien-si", dang: () => playing && !net && over === null && P.hp > 0 && !phim, buoc: [
     { cham: "Đặt ngón trái vào vòng tròn rồi kéo để đi.", chuot: "Bấm W A S D để đi, giữ Shift để chạy.", moc: () => P.pos.clone(), xong: (m) => P.pos.distanceTo(m) > 4, chi: () => $("joy") },

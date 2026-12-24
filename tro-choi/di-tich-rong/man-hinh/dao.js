@@ -122,6 +122,7 @@ function veDao(t, dt) {
     } else xu(g2, h.x + h.vx * h.t, h.y + h.vy * h.t + 320 * h.t * h.t, 9);
     g2.globalAlpha = 1;
   }
+  MucHinh.hau(g2);
 }
 function xu(g, x, y, q) {
   g.fillStyle = "#a8620c";

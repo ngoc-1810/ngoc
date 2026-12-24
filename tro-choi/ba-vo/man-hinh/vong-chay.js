@@ -90,6 +90,8 @@ function buocKhach(dt) {
   }
 }
 let truoc = performance.now(),
+  cuU = new Map(), // chỗ đứng của xe và đạn ở nhịp trước, để vẽ mượt giữa hai nhịp
+  cuDan = new Map(),
   nhoT = 0;
 function khung(nay) {
   requestAnimationFrame(khung);
@@ -105,11 +107,16 @@ function khung(nay) {
       du = Math.min(0.2, du + dt);
       while (du >= mot) {
         du -= mot;
+        cuU = MucHinh.nhoCho(s.u, ["x", "y", "n", "h"]);
+        cuDan = MucHinh.nhoCho(s.dan, ["x", "y"]);
         buocChu();
       }
     }
   }
+  const k = khach || s.win !== null ? 1 : du / mot,
+    tra = [MucHinh.chenGiua(s.u, cuU, k, ["x", "y", "n", "h"], { xa: 1.6, goc: ["n", "h"] }), MucHinh.chenGiua(s.dan, cuDan, k, ["x", "y"])];
   ve.ve(s, minh, dung ? 0 : dt, { ngam: ngam || (dungTay && lenh.keo ? { n: lenh.n, xa: 1, k: 0 } : null) });
+  for (const f of tra) f();
   if (demo) {
     if (s.win !== null) xemThu();
     return;

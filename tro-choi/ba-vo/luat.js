@@ -1132,6 +1132,7 @@
     NHA,
     CHO,
     o,
+    guc,
     chanXe,
     batTu,
     thong,

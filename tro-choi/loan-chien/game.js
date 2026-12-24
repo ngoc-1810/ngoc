@@ -428,7 +428,9 @@
 
   let hinted = false;
   function damage(e, n, by) {
-    if (e.dead || over !== null || (hon && isBuilding(e.type))) return; // Hỗn chiến: công trình chỉ để giữ chỗ hồi sinh, không phá được
+    if (e.dead || over !== null || (hon && isBuilding(e.type)) || (e === me && MIS.bat("batTu"))) return;
+    if (by && by === me && MIS.bat("mot")) n = Math.max(n, 1) * 50;
+    // Hỗn chiến: công trình chỉ để giữ chỗ hồi sinh, không phá được
     if (e.type === "hq" && by) {
       const towers = ents.filter((o) => o.type === "tower" && o.team === e.team && !o.dead).length;
       n *= S.hqMult(towers, wave);
@@ -1700,6 +1702,14 @@
     { cham: "Bấm nút đỏ để bắn, chờ nạp đạn rồi bắn tiếp.", chuot: "Bấm chuột trái để bắn, chờ nạp đạn rồi bắn tiếp.", moc: () => bans, xong: (m) => bans > m, chi: () => $("ban") },
     { cham: "Bấm nút này để nhìn qua ống ngắm. Địch ở xa thì nhắm cao hơn một chút.", chuot: "Giữ chuột phải để nhìn qua ống ngắm. Địch ở xa thì nhắm cao hơn một chút.", xong: () => zoomed, chi: () => $("phu") },
     { cham: "Chấm đỏ trên bản đồ nhỏ là địch. Xe hỏng nặng thì đứng yên rồi bấm nút sửa xe.", chuot: "Chấm đỏ trên bản đồ nhỏ là địch. Xe hỏng nặng thì đứng yên rồi bấm R để sửa.", ...TapChoi.doc(10) },
+  ] });
+  MIS.menu({ ten: "loan-chien", mang: () => !!net, muc: [
+    { k: "batTu", ten: "Xe không mất máu" },
+    { k: "nap", ten: "Không phải nạp đạn", moi: () => { me.cd = Math.min(me.cd, 0.12); me.cd2 = Math.min(me.cd2, 0.12); } },
+    { k: "mot", ten: "Một phát là hạ" },
+    { ten: "Sửa xe ngay", lam: () => { suaXong(me); me.hp = me.max; } },
+    { ten: "Hạ hết xe địch", lam: () => { const ds = playing ? ents.filter((e) => e.team !== myTeam && !e.dead && !isBuilding(e.type)) : []; for (const e of ds) kill(e, me); return `Đã hạ ${ds.length} xe.`; } },
+    { ten: "Thắng nhanh", lam: () => { if (!playing || over !== null) return "Vào trận rồi bấm lại."; end(myTeam); } },
   ] });
   // Cho kiểm thử tự động đọc trạng thái.
   window.loanChien = { get hon() { return hon; }, get phe() { return myTeam; }, cu, S, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, batSua, batKhoi, goiKK, get kk() { return kk; }, get kks() { return kks; }, kill, damage, tieu, get mans() { return mans; }, get rois() { return rois; }, get wrecks() { return wrecks; }, get gio() { return gioNow; }, set gioTran(v) { gioTran = v; }, get trungs() { return trungs; }, get shots() { return shots; }, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };

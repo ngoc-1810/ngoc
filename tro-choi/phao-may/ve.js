@@ -1487,6 +1487,7 @@ window.PMVe = (() => {
       g.globalAlpha = 1;
       cam.x = cx;
       cam.y = cy;
+      MucHinh.hau(g);
     }
     return {
       cam,

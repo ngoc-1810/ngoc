@@ -24,7 +24,8 @@ import { quanCoVua } from "./quan-co-vua.mjs";
 import { cardFace, cardName, laNho } from "./bai-mat-la.mjs";
 import { honSam } from "./sam.mjs";
 import { xaoUp, biChieu, TEN_UP } from "./co-up.mjs";
-import { xep, laAn, LUOT } from "./phom.mjs";
+import { xep, laAn, LUOT, nut } from "./phom.mjs";
+import { SQUARES } from "./ti-phu.mjs";
 import { sound, confetti, shake, bao, bayChu, nhacNen } from "./hieu-ung.mjs";
 import { cd, nhip, dungCaiDat } from "./tuy-chinh.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
@@ -1187,7 +1188,7 @@ function cards() {
     const p = (me + 1 + j) % count, n = s.hands[p].length ?? s.hands[p], hang = s.done?.indexOf(p) ?? -1;
     const seat = the("seat " + [["tren"], ["phai", "trai"], ["phai", "tren", "trai"]][count - 2][j] + (s.turn === p && s.win === null ? " active-turn" : "") + (ws && ghe[p]?.vang ? " vang" : ""), "", "div");
     seat.dataset.ghe = p;
-    if (s.win !== null && Array.isArray(s.hands[p]) && n) { // hết ván: lật bài còn lại trên tay
+    if ((s.win !== null || MIS.bat("coi")) && Array.isArray(s.hands[p]) && n) { // hết ván hoặc bật Coi bài: lật bài còn lại trên tay
       seat.classList.add("lat");
       const con = the("khay"), h = the("k-con");
       h.append(...s.hands[p].map(laNho)); con.append(h);
@@ -1363,4 +1364,57 @@ $("ten-toi").onchange = (e) => localStorage.setItem("name", e.target.value.trim(
     try { sessionStorage.setItem(KHOA_PHONG, JSON.stringify({ code: moi, key, kind })); } catch {} // trang có thể tự tải lại một lần khi mới mở, nhớ khoá trước để không ngồi hai ghế
     connect(moi, key);
   }
+}
+
+// ---------- Menu MIS (../mis.js) ----------
+{
+  const van = () => { if (!s || s.win !== null || $("match").hidden || the) throw Error("chưa vào ván"); return s; };
+  const veLai = () => { if (s && !$("match").hidden) render(maPhong); };
+  const dich = () => range(s.count || 2).filter((p) => p !== me);
+  // Chia lại những lá còn trên tay mọi người (phỏm: cả nọc). dep: mình lấy bài mạnh nhất. Lá đã ăn ở phỏm thì giữ nguyên.
+  const chiaLai = (dep) => {
+    van();
+    const giu = s.hands.map((h, p) => (s.an?.[p] || []).filter((c) => h.includes(c))), so = s.hands.map((h, p) => h.length - giu[p].length);
+    const kho = [...s.hands.flatMap((h, p) => h.filter((c) => !giu[p].includes(c))), ...(s.noc || [])];
+    for (let i = kho.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [kho[i], kho[j]] = [kho[j], kho[i]]; }
+    if (dep) {
+      // Bài lá: nhiều bộ cùng số và lá to. Phỏm: bộ ba cùng số, còn lại lấy lá ít nút.
+      const dem = (c) => kho.filter((x) => x >> 2 === c >> 2).length, diem = new Map(kho.map((c) => [c, kind === "phom" ? (dem(c) > 2 ? 100 : 0) - (c >> 2) : (c >> 2) + (dem(c) > 3 ? 6 : 0)]));
+      kho.sort((a, b) => diem.get(b) - diem.get(a) || b - a);
+    }
+    for (const p of [me, ...dich()]) s.hands[p] = [...giu[p], ...kho.splice(0, so[p])].sort((a, b) => (kind === "phom" ? nut(a) - nut(b) : 0) || a - b);
+    if (s.noc) s.noc = kho;
+    veLai();
+  };
+  const bai = [
+    { k: "coi", ten: "Coi bài người khác", lam: veLai },
+    { ten: "Xáo lại bài mọi người", lam: () => chiaLai(false) },
+    { ten: "Đổi lấy bài đẹp nhất", lam: () => chiaLai(true) },
+  ];
+  const co = [
+    { ten: "Máy giỏi nhất đi thay một nước", lam: () => {
+      van();
+      if (!mine() || !list.length) return "Chờ tới lượt bạn.";
+      const state = s, ply = s.ply;
+      (deepKinds.has(kind) ? engineMove(JSON.parse(JSON.stringify(s)), list, 1200).catch(() => think(list, 1200)) : Promise.resolve(null)).then((r) => { if (s === state && s.ply === ply && mine()) send(r ? r.index : list.indexOf(bot(list, "hard"))); });
+      return "Đang tìm nước đi…";
+    } },
+  ];
+  // Các bàn cờ giữ quân trong s.board, số dương là bên đi trước. Vua, tướng (5) và hang không đụng tới.
+  if (["tuong", "up", "thu"].includes(kind)) co.push({ ten: "Bỏ quân mạnh nhất của máy", lam: () => {
+    van();
+    const gia = (v) => (kind === "thu" ? v : { 1: 1, 2: 4, 3: 2, 4: 1, 6: 9 }[v % 10] || 3), ben = me ? 1 : -1;
+    const ds = [...s.board.keys()].filter((i) => s.board[i] * ben > 0 && (kind === "thu" || Math.abs(s.board[i]) !== 5)).sort((a, b) => gia(Math.abs(s.board[b])) - gia(Math.abs(s.board[a])));
+    if (ds.length < 2) return "Máy không còn quân để bỏ.";
+    s.board[ds[0]] = 0; if (s.that) s.that[ds[0]] = 0;
+    veLai();
+  } });
+  const them = kind === "dat" ? [
+    { ten: "Tiền của bạn", so: () => s.money[me], dat: (n) => { van(); s.money[me] = n; veLai(); } },
+    { ten: "Đất đai", chon: () => s.owner.flatMap((o, i) => (SQUARES[i].t === "land" ? [[i, SQUARES[i].n + (o === me ? " (của bạn)" : "")]] : [])), nut: [["Lấy", (i) => { van(); s.owner[i] = me; veLai(); }], ["Bỏ", (i) => { van(); s.owner[i] = -1; s.houses[i] = 0; veLai(); }]] },
+  ] : kind === "ngua" ? [{ ten: "Tung ra 6", lam: () => { van(); if (!mine() || !s.die) return "Tung xúc xắc trước rồi bấm nút này."; s.die = 6; s.note = "Xúc xắc 6"; veLai(); } }] : [];
+  MIS.menu({ ten: "ban-" + kind, mang: () => !!ws, muc: [
+    ...(["bai", "sam", "phom"].includes(kind) ? bai : [...co, ...them]),
+    { ten: "Thắng nhanh", lam: () => { van(); s.win = me; s.note = "Thắng nhanh bằng menu MIS"; render(maPhong); } },
+  ] });
 }

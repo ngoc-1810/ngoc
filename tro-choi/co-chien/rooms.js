@@ -10,7 +10,7 @@ const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.to
 
 // code -> { code, seats, opts, game, log, over, paused, loaded, seen, replay, speed }
 // seats: [{ token, ws, left, name, civ, team, ai }], computers have ai and no token. A seat's place is its player number.
-const rooms = new Map();
+export const rooms = new Map();
 const send = (ws, m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
 const tell = (room, m) => room.seats.forEach(s => send(s.ws, m));
 function newCode() {

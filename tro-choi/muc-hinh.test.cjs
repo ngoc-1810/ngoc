@@ -1,4 +1,4 @@
-const test = require("node:test"), assert = require("node:assert/strict"), { doHz, nhanHz, mucFps, cong } = require("./muc-hinh.js");
+const test = require("node:test"), assert = require("node:assert/strict"), { doHz, nhanHz, mucFps, cong, nhoCho, chenGiua } = require("./muc-hinh.js");
 
 test("đo đúng tần số quét, kể cả khi máy bận làm rớt khung hay đồng hồ chỉ tới mili giây", () => {
   for (const hz of [60, 90, 120, 144, 165, 240]) {
@@ -8,11 +8,15 @@ test("đo đúng tần số quét, kể cả khi máy bận làm rớt khung hay
   }
   assert.equal(doHz([16, 17]), 0);
 });
-test("chỉ cho chọn mức khung hình mà màn hình lên được", () => {
-  assert.deepEqual(mucFps(60), [30, 0]);
-  assert.deepEqual(mucFps(120), [30, 60, 90, 0]);
-  assert.deepEqual(mucFps(144), [30, 60, 90, 120, 0]);
-  assert.deepEqual(mucFps(240), [30, 60, 90, 120, 144, 165, 0]);
+test("lựa chọn khung hình cũ được đưa về 30, 60 hay 120", () => {
+  assert.deepEqual([30, 60, 90, 120, 144, 165, 240, 0].map(mucFps), [30, 60, 60, 120, 120, 120, 120, 120]);
+});
+test("vẽ giữa hai nhịp: đúng chỗ giữa, góc quay theo chiều ngắn, dịch chuyển xa thì không chèn, vẽ xong trả số thật", () => {
+  const a = { x: 0, y: 0, n: 3.1 }, b = { x: 0, y: 0, n: 0 }, k = ["x", "y", "n"], cu = nhoCho([a, b], k);
+  Object.assign(a, { x: 1, y: 2, n: -3.1 }); b.x = 50;
+  const moi = { x: 7, y: 7, n: 1 }, tra = chenGiua([a, b, moi], cu, 0.5, k, { xa: 5, goc: ["n"] });
+  assert.deepEqual([a.x, a.y, b.x, moi.x], [0.5, 1, 50, 7]); assert.ok(Math.abs(Math.abs(a.n) - Math.PI) < 0.01);
+  tra(); assert.deepEqual(a, { x: 1, y: 2, n: -3.1 });
 });
 test("giới hạn khung hình ra đúng trung bình đã chọn", () => {
   for (const [hz, fps] of [[60, 30], [144, 60], [120, 90], [240, 144], [165, 120]]) {

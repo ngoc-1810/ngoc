@@ -530,6 +530,7 @@ window.BVVe = (() => {
         }
         g.globalAlpha = 1;
       }
+      MucHinh.hau(g);
     }
     function veU(s, u, toi, dt) {
       const x = X(u.x),

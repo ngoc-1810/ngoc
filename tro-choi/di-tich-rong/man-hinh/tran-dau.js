@@ -6,6 +6,7 @@ let tran = null,
   tocDo = 1;
 // ta, dich: hai đội. hat: hạt số. xong(kq): gọi khi trận hết. lat: mình là bên thứ hai trong danh sách (đấu với bạn).
 function dauTran({ ten, nen, ta, dich, hat = (Math.random() * 1e9) | 0, he = 1, lat = false, banBe = false, xong }) {
+  if (!lat && !banBe && MIS.bat("yeu")) he *= 0.1;
   const kq = lat ? DR.danh(dich, ta, hat) : DR.danh(ta, dich, hat, he),
     doi2 = lat ? [dich, ta] : [ta, dich],
     ds = doi2.flatMap((d, p) => d.slice(0, 5).map((x, i) => ({ x, ben: lat ? 1 - p : p, cho: i })));
@@ -430,6 +431,7 @@ function veTran(dt) {
     g3.fillText(c.chu, x, y);
   }
   g3.globalAlpha = 1;
+  MucHinh.hau(g3);
 }
 // Dải chân dung lướt ngang màn lúc một con tung tuyệt chiêu
 function veDai(T, w, h) {

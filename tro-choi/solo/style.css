@@ -157,7 +157,7 @@ h2 {
 }
 .luoi {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(9, 1fr);
   gap: 8px;
   margin-top: 10px;
 }
@@ -366,25 +366,20 @@ h2 {
   --y: 2px;
   --s: 62px;
 }
-[data-nut="c2"] {
-  --x: 92px;
-  --y: 70px;
-  --s: 62px;
-}
 [data-nut="nhay"] {
   --x: 14px;
   --y: 97px;
   --s: 64px;
 }
 [data-nut="tuyet"] {
-  --x: 84px;
-  --y: 139px;
+  --x: 92px;
+  --y: 70px;
   --s: 62px;
 }
 [data-nut="hien"] {
-  --x: 20px;
-  --y: 168px;
-  --s: 54px;
+  --x: 84px;
+  --y: 139px;
+  --s: 60px;
 }
 [data-nut="luot"] {
   --x: 168px;
@@ -443,7 +438,7 @@ h2 {
     font-size: 0.78rem;
   }
 }
-@media (max-height: 420px) {
+@media (max-height: 560px) and (orientation: landscape) {
   #menu {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -550,4 +545,34 @@ h2 {
   .hai-ben canvas {
     width: 44px;
   }
+}
+.bang-chieu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 0.84rem;
+  text-align: left;
+}
+.bang-chieu kbd {
+  display: inline-block;
+  min-width: 40px;
+  margin-right: 6px;
+  padding: 1px 5px;
+  background: var(--muc);
+  color: #fff;
+  font:
+    700 0.76rem/1.5 "Be Vietnam Pro",
+    sans-serif;
+  text-align: center;
+}
+.bang-chieu i {
+  opacity: 0.7;
+  font-size: 0.74rem;
+}
+#chieu:has(.bang-chieu) {
+  width: min(860px, calc(100vw - 130px));
+}
+#chieu p {
+  margin: 4px 0 0;
 }

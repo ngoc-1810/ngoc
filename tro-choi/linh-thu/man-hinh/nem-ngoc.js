@@ -27,7 +27,7 @@ async function nemNgoc(e) {
     dx = e.x - x0,
     dz = e.z - z0,
     cao = e.cao * 0.6,
-    tyLe = Math.min(1, (LT.L(l).de * 4 * (sau ? 2 : 1)) / 3 / 255) ** 0.25;
+    tyLe = MIS.bat("bat") ? 1 : Math.min(1, (LT.L(l).de * 4 * (sau ? 2 : 1)) / 3 / 255) ** 0.25;
   e.lang = null;
   e.dangDi = 0;
   ta.hd = Math.atan2(dx, dz);

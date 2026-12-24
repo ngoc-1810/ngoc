@@ -16,7 +16,9 @@
     // khoi: hình khối màu trơn (cây khối, đất một màu, không cỏ), đổi lại giữ đủ nét.
     nhe: { ten: "nhe", khoi: true, net: 1.5, px: 2.6, bong: 0, hau: false, msaa: 0, ao: false, tia: false, gan: 0, giua: 70, co: 0, coR: 12, la: 0, laR: 16, laN: 6, anhCay: 96, phap: false, dat: 1, troi: false },
   };
-  const doNet = (muc, giam = 1) => Math.min(devicePixelRatio, muc.net, Math.sqrt((muc.px * 1e6) / (innerWidth * innerHeight))) * giam; // màn 4K không vẽ đủ mọi điểm ảnh
+  // Siêu cao: bóng đổ mịn gấp đôi, cỏ và cây chi tiết xa gần gấp đôi. Vẫn mang tên "cao" vì mọi chỗ khác xử lý như mức Cao.
+  MUC.sieu = { ...MUC.cao, net: 4, px: 11, bong: 8192, tia: true, gan: 75, giua: 190, co: 11000, coR: 38, la: 38000, laR: 58, anhCay: 384, du: 1.5 };
+  const doNet = (muc, giam = 1) => Math.min(Math.max(devicePixelRatio, muc.du || 0), muc.net, Math.sqrt((muc.px * 1e6) / (innerWidth * innerHeight))) * giam; // màn 4K không vẽ đủ mọi điểm ảnh
   // Vùng cảnh. lop: 4 lớp đất, mau: màu nhuộm từng lớp, dinh/chan: màu trời ở đỉnh và chân trời, xa: tầm sương (m), cay/bui: loài mọc ở đó.
   const CANH = {
     doi: { lop: ["co", "la", "dat", "da"], mau: [0xcfe6a0, 0xa3b08e, 0xe0d2bc, 0xb9b4a8], dinh: 0x3d7cc6, chan: 0xbfd6e8, dat: 0x5c6b38, xa: 1000, cay: ["soi1", "soi2", "tan1", "bach1", "tan2", "bach2", "thong1", "thong3", "thong2"], bui: ["bui1", "bui2", "bui3"], co: { mau: 0xf2ffd8, day: 0.95, la: [0x7da52c, 0xa8ab4a], hoa: 0.05 } },
@@ -34,7 +36,7 @@
     if (tt === "suong") Object.assign(o, { gan: 3, xa: gio === "dem" ? 170 : 200 }, gio === "ngay" ? { dinh: 0x9db0bd, chan: 0xc9d2d4, am: 0xfff0da, nang: 2.5 } : {});
     return o;
   }
-  const chonMuc = () => MUC[{ thap: "nhe", trung: "vua", cao: "cao" }[MucHinh.muc]]; // người chơi chọn ở bảng cài đặt chung
+  const chonMuc = () => MUC[{ thap: "nhe", trung: "vua", cao: "cao", sieu: "sieu" }[MucHinh.muc]]; // người chơi chọn ở bảng cài đặt chung
 
   // ---------- Nạp ảnh và mô hình ----------
   async function lay(url, kieu) {
@@ -66,7 +68,7 @@
   }
   // Nạp phần dùng chung. bao(phần trăm) để hiện tiến độ. Trả về kho dùng cho các hàm dưới.
   async function nap(T, renderer, muc, bao = () => {}) {
-    const aniso = Math.min(muc === MUC.cao ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
+    const aniso = Math.min(muc.gan >= 40 ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
     let xong = 0;
     const viec = (p) => p.then((v) => { bao(++xong / 9); return v; }), cs = muc.khoi ? 1 : 512;
     const [rgb, al, bin, ds, xay, xayN, may1, may2, khoi] = await Promise.all([
@@ -151,7 +153,7 @@
     vom.frustumCulled = false; vom.renderOrder = -10; scene.add(vom);
     const den = new T.DirectionalLight(0xffffff, 1);
     if (muc.bong) {
-      den.castShadow = true; den.shadow.mapSize.set(muc.bong, muc.bong); den.shadow.bias = -0.0004; den.shadow.normalBias = 0.05; den.shadow.radius = 2.2;
+      den.castShadow = true; den.shadow.mapSize.setScalar(Math.min(muc.bong, renderer.capabilities.maxTextureSize)); den.shadow.bias = -0.0004; den.shadow.normalBias = 0.05; den.shadow.radius = 2.2;
     }
     scene.add(den, den.target);
     scene.fog = new T.Fog(0, 0, 1000);

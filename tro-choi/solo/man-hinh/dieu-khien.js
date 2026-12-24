@@ -1,30 +1,35 @@
 // Bàn phím và nút cảm ứng, đổi thành các nút của luật (N).
+// Chơi một mình thì hai bộ phím cộng lại: A D S W đi với J K L U I O. Hai người chung máy: trái dùng F G H R T Y, phải dùng mũi tên với J K L U I O.
 const PHIM_NUT = [
     {
       KeyA: "trai",
       KeyD: "phai",
-      KeyW: "nhay",
+      KeyW: "w",
       KeyS: "thu",
       KeyF: "danh",
-      KeyG: "c1",
-      KeyH: "c2",
-      KeyR: "luot",
+      KeyG: "nhay",
+      KeyH: "luot",
+      KeyR: "c1",
       KeyT: "tuyet",
-      KeyE: "tro",
-      KeyY: "hien",
+      KeyY: "tro",
     },
     {
       ArrowLeft: "trai",
       ArrowRight: "phai",
-      ArrowUp: "nhay",
+      ArrowUp: "w",
       ArrowDown: "thu",
       KeyJ: "danh",
-      KeyK: "c1",
-      KeyL: "c2",
-      KeyU: "luot",
+      KeyK: "nhay",
+      KeyL: "luot",
+      KeyU: "c1",
       KeyI: "tuyet",
       KeyO: "tro",
-      KeyP: "hien",
+      Numpad1: "danh",
+      Numpad2: "nhay",
+      Numpad3: "luot",
+      Numpad4: "c1",
+      Numpad5: "tuyet",
+      Numpad6: "tro",
     },
   ],
   giuPhim = [0, 0];
@@ -59,7 +64,8 @@ function nhapCham() {
   let b = giuCham;
   if (can.x > 0.32) b |= N.phai;
   else if (can.x < -0.32) b |= N.trai;
-  if (can.y < -0.72) b |= N.nhay;
-  else if (can.y > 0.72 && Math.abs(can.x) < 0.55) b |= N.thu;
+  // đẩy cần lên là W, kéo xuống là S (đỡ): giữ rồi bấm nút thì ra chiêu khác
+  if (can.y < -0.55) b |= N.w;
+  else if (can.y > 0.55 && Math.abs(can.x) < 0.6) b |= N.thu;
   return b;
 }

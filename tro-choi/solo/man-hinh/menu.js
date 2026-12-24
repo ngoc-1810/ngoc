@@ -33,7 +33,7 @@ function veChon() {
     `<header><button type="button" class="ve">Quay lại</button><h2>${TEN_CHE[cheChon]}</h2><button type="button" class="chinh vao">${cheChon === "mang" ? "Xong" : "Vào trận"}</button></header>
     <div class="o-chon">${o.map(([k, t]) => `<button type="button" data-o="${k}" aria-pressed="${k === oChon}"><canvas data-mat="${luu[k]}"></canvas><span>${t}<b>${D.VO_SI[luu[k]].ten}</b></span></button>`).join("")}</div>
     <div class="luoi">${D.DS.map((id) => `<button type="button" data-id="${id}" aria-pressed="${luu[oChon] === id}"><canvas data-mat="${id}"></canvas><span>${D.VO_SI[id].ten}</span></button>`).join("")}</div>
-    <div class="ta"><p><b>${v.ten}</b>, ${v.nghe.toLowerCase()}. ${v.ta}</p><p>${oChon === "tro" ? `Gọi ra thì đánh <b>${v.c1.ten}</b> một lần, mười giây sau gọi lại được.` : `Chiêu: <b>${v.c1.ten}</b>, <b>${v.c2.ten}</b>. Tuyệt kỹ: <b>${v.tuyet.ten}</b>.`}</p></div>
+    <div class="ta"><p><b>${v.ten}</b>, ${v.nghe.toLowerCase()}. ${v.ta}</p><p>${oChon === "tro" ? `Gọi ra thì đánh <b>${v.c1.ten}</b> một lần, mười giây sau gọi lại được.` : ""}</p>${oChon === "tro" ? "" : bangChieu(luu[oChon])}</div>
     ${
       oChon === "tro"
         ? ""

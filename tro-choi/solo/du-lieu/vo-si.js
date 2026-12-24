@@ -1,8 +1,8 @@
-// Solo: mười sáu võ sĩ và chiêu của họ. Nhân vật tự nghĩ, lấy cảm hứng từ đời sống và trò chơi dân gian Việt.
+// Solo: mười bảy võ sĩ và chiêu của họ. Nhân vật tự nghĩ, lấy cảm hứng từ đời sống và trò chơi dân gian Việt.
 ((D) => {
   // Thời gian tính bằng khung (60 khung một giây), khoảng cách bằng điểm, người cao khoảng 170 điểm.
   // Chiêu: { ten, ta, dung: dài bao nhiêu khung, dang: các tư thế [khung, tên], viec: việc xảy ra ở khung f }.
-  // Việc: don (vùng đánh h: [gần, xa, thấp, cao]), vat (thả vật bay hay cột), lao (lao tới), nhay, bien (hiện ra sau lưng địch), giap (không khựng khi trúng đòn).
+  // Việc: don (vùng đánh h: [gần, xa, thấp, cao]), vat (thả vật bay hay cột), lao (lao tới), nhay, bien (hiện ra sau lưng địch), giap (không khựng khi trúng đòn), trao (trúng đòn thì tráo ra sau lưng địch). loan: trúng thì đi ngược hướng mấy khung.
   // day: [đẩy lùi, hất lên]. nhip: đánh lại sau mấy khung. Vật: v [ngang, dọc], g rơi, r nửa bề ngang và nửa bề cao, song: sống mấy khung, cho: báo trước mấy khung.
   const VO_SI = {
     thach: {
@@ -11,7 +11,7 @@
       ta: "Khoẻ, chậm, đòn nào cũng đau. Rìu ném đi rồi quay về tay.",
       mau: 1060,
       toc: 3.9,
-      sat: 0.98,
+      sat: 0.96,
       tam: 96,
       c1: {
         ten: "Rìu Lượn",
@@ -65,7 +65,7 @@
       mau: 870,
       xa: 1,
       toc: 4.4,
-      sat: 0.84,
+      sat: 0.91,
       tam: 82,
       c1: {
         ten: "Thả Đèn",
@@ -136,7 +136,7 @@
       mau: 930,
       xa: 1,
       toc: 3.8,
-      sat: 0.82,
+      sat: 0.85,
       tam: 84,
       c1: {
         ten: "Sóng Đồng",
@@ -188,7 +188,7 @@
       ta: "Trâu thần giữ ruộng. Húc xuyên đòn nhẹ, áp sát là đáng sợ.",
       mau: 1080,
       toc: 3.7,
-      sat: 0.88,
+      sat: 1.01,
       tam: 80,
       c1: {
         ten: "Húc Thẳng",
@@ -251,7 +251,7 @@
       ta: "Lặn một chỗ, trồi lên một nẻo. Đánh vào chỗ địch không ngờ.",
       mau: 950,
       toc: 4.7,
-      sat: 0.97,
+      sat: 0.99,
       tam: 78,
       c1: {
         ten: "Lặn Ao",
@@ -314,7 +314,7 @@
       ta: "Nhanh nhất lôi đài, ở trên trời nhiều hơn dưới đất. Tầm đánh ngắn.",
       mau: 1080,
       toc: 5.1,
-      sat: 1.33,
+      sat: 1.07,
       tam: 74,
       c1: {
         ten: "Gió Cắt",
@@ -376,7 +376,7 @@
       ta: "Đao dài hình trăng khuyết, tầm đánh xa, liền chiêu đẹp.",
       mau: 1050,
       toc: 4.3,
-      sat: 1.08,
+      sat: 0.95,
       tam: 108,
       c1: {
         ten: "Trăng Khuyết",
@@ -433,7 +433,7 @@
       ta: "Mình bằng sành, thủ chắc. Mảnh vỡ của nó cũng là vũ khí.",
       mau: 1230,
       toc: 3.6,
-      sat: 1.23,
+      sat: 1.11,
       tam: 82,
       c1: {
         ten: "Ném Chum",
@@ -508,7 +508,7 @@
       ta: "Nhảy vồ liên tục, lúc nào cũng áp sát. Tràng pháo giữ chân địch.",
       mau: 1060,
       toc: 4.6,
-      sat: 1,
+      sat: 1.06,
       tam: 84,
       c1: {
         ten: "Lân Vồ",
@@ -651,7 +651,7 @@
       mau: 850,
       xa: 1,
       toc: 5,
-      sat: 0.77,
+      sat: 0.85,
       tam: 86,
       c1: {
         ten: "Lông Vũ",
@@ -722,7 +722,7 @@
       mau: 920,
       xa: 1,
       toc: 3.9,
-      sat: 0.82,
+      sat: 0.86,
       tam: 94,
       c1: {
         ten: "Vẩy Mực",
@@ -783,7 +783,7 @@
       ta: "Tan thành khói rồi hiện ra sau lưng địch. Nhanh, liền đòn dài, máu mỏng.",
       mau: 920,
       toc: 5,
-      sat: 0.86,
+      sat: 0.92,
       tam: 80,
       c1: {
         ten: "Tan Khói",
@@ -855,7 +855,7 @@
       mau: 850,
       xa: 1,
       toc: 4.1,
-      sat: 0.76,
+      sat: 0.85,
       tam: 82,
       c1: {
         ten: "Rối Xông",
@@ -911,7 +911,7 @@
       ta: "Chậm mà lì. Dựng cột đá chặn đường, gọi nghê đá từ trên trời giáng xuống.",
       mau: 1220,
       toc: 3.6,
-      sat: 1.1,
+      sat: 1.05,
       tam: 84,
       c1: {
         ten: "Cột Đá Trồi",
@@ -975,7 +975,7 @@
       ta: "Ở trên không nhiều hơn dưới đất. Thả đốm sáng làm bẫy, ai chạm là nổ.",
       mau: 1000,
       toc: 4.9,
-      sat: 1.15,
+      sat: 1.12,
       tam: 78,
       c1: {
         ten: "Bẫy Sáng",
@@ -1028,6 +1028,76 @@
           day: [i < 7 ? 0.6 : 9, i < 7 ? 3 : 11],
           choang: 32,
         })),
+      },
+    },
+    // Võ sĩ ảo thuật: đòn nào trúng cũng làm địch loạn hướng (bấm trái thì đi phải). Dựng theo đèn kéo quân.
+    anh: {
+      ten: "Ảnh Đăng",
+      nghe: "Nghệ nhân đèn kéo quân",
+      ta: "Ảo thuật bằng đèn và bóng giấy. Trúng chiêu là loạn hướng, bấm trái lại đi phải, nhìn đâu cũng thấy bóng giả.",
+      mau: 930,
+      xa: 1,
+      toc: 4.4,
+      sat: 0.73,
+      tam: 84,
+      c1: {
+        ten: "Bóng Cưỡi Ngựa",
+        dung: 38,
+        dang: [
+          [0, "gom"],
+          [11, "day"],
+          [26, "day"],
+          [38, "dung"],
+        ],
+        viec: [
+          { f: 12, l: "vat", k: "ngua", v: [9.5, 0], x: 44, y: 70, r: [44, 32], song: 60, sat: 58, day: [4, 0], choang: 24, loan: 90 },
+        ],
+      },
+      c2: {
+        ten: "Tráo Bóng",
+        dung: 40,
+        dang: [
+          [0, "thu"],
+          [18, "giuong"],
+          [23, "vung"],
+          [30, "vung"],
+          [40, "dung"],
+        ],
+        viec: [
+          { f: 2, l: "trao", dai: 18 },
+          { f: 22, den: 28, l: "don", h: [-20, 100, 0, 170], sat: 62, day: [5, 6], choang: 25, no: "bong", loan: 60 },
+        ],
+      },
+      tuyet: {
+        ten: "Đèn Kéo Quân",
+        dung: 90,
+        toi: 1,
+        dang: [
+          [0, "gom"],
+          [14, "gio"],
+          [72, "gio"],
+          [90, "dung"],
+        ],
+        viec: [
+          {
+            f: 14,
+            l: "vat",
+            k: "dkq",
+            v: [0, 0],
+            theo: 0,
+            y: 116,
+            r: [84, 116],
+            cho: 14,
+            song: 56,
+            sat: 25,
+            day: [0, 0],
+            choang: 30,
+            nhip: 9,
+            xuyen: 1,
+            loan: 170,
+          },
+          { f: 78, l: "vat", k: "ngua", v: [15, 0], x: -160, y: 70, r: [50, 40], song: 60, sat: 60, day: [9, 10], choang: 30, loan: 170 },
+        ],
       },
     },
   };

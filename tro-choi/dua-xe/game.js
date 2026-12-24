@@ -11,7 +11,7 @@ const yXe = t => t.y ?? caoPho(t.x,t.z,t.huong);
 let may2, nang, nangG, THREE, ve, canh, may, pho, troi, muiTen, bongMo, quangDen, chumDen, am;
 let trangThai = "gara", toi, doiThu = [], gio = 0, demNguoc = 0;
 // thap: khối trơn, auto: mức trung, tự hạ nét khi máy đuối, dep: mức cao. Chỉnh ở bảng cài đặt chung (../muc-hinh.js).
-const doHoa={thap:"thap",trung:"auto",cao:"dep"}[MucHinh.muc];
+const doHoa={thap:"thap",trung:"auto",cao:"dep",sieu:"dep"}[MucHinh.muc], sieu=MucHinh.muc==="sieu";
 let coMau=true, tamMay="tb";
 try{
   tamMay=localStorage.getItem("phoviet.tam-may")||"tb";
@@ -488,6 +488,7 @@ function ketThucVa(t) {
 }
 function nga(chu) {
   if (toi.nga) return;
+  if (MIS.bat("vung")) { toi.s.v *= .3; return; }
   const t=toi, doManh=t.s.v>9 || t.s.goc>1;
   const mh=khoiHinhVa(), h=t.huong, c=Math.cos(h), n=Math.sin(h), v=Math.min(24,t.s.v);
   t.va={mh,h,banDau:[t.x,t.z],y:yXe(t),x:t.x+c*1.2,z:t.z+n*1.2,doc:0,t:0,manh:doManh,
@@ -570,7 +571,7 @@ function buocToi(dt) {
   const bo=t.thang=t.laiPhanh.buoc({dt,toc:s.v,ga,phanhTruoc:f,phanhSau:r,lai:t.lai,nghieng:t.nghieng,
     mua:chonLua.uot?1:0,doDoc:Math.atan(doDoc),heSoPhanh:t.xe.phanh,chongKhoa:!!(phim.phanh||phim.phanhTruoc)});
   bo.ham*=2.3*t.xe.phanh*(1+s.v/70); // càng nhanh càng ăn; gắt hơn đời thật cho dễ chơi; nhân lại đồ phanh vì lốp đã chặn mất phần lực thêm
-  if (bo.nga&&di) return nga(bo.khoaSau?"Trượt bánh sau!":"Trượt bánh trước!");
+  if (bo.nga&&di&&!MIS.bat("vung")) return nga(bo.khoaSau?"Trượt bánh sau!":"Trượt bánh trước!");
   const cho=!!phim.clutch&&t.xe.con&&mode!=="auto", conDich=cho?1:0;
   const conCu=s.clutch;
   s.clutch+=(conDich-s.clutch)*Math.min(1,dt*(cho?19:5.6)*Math.min(1.45,1/t.xe.doi));
@@ -604,7 +605,8 @@ function buocToi(dt) {
   const pinCu=t.pin;
   t.pin=buocDien(pinCu,t.xe,{pha:tinHieuPho.batDen(),tro:tinHieuPho.batTro(),no:!s.tat,tua:s.tua},dt);
   if(pinCu>=.2&&t.pin<.2)baoLai("Ắc quy yếu · tắt pha hoặc trợ sáng");
-  if (loi) return nga("Lật xe!");
+  if (loi&&!MIS.bat("vung")) return nga("Lật xe!");
+  if(MIS.bat("nhanh")&&di&&ga&&s.so) s.v+=ga*10*Math.max(0,1-s.v/90)*dt;
   // Xe khác vượt sát mà nhanh hơn nhiều: nghe vút qua, xe mình bị luồng gió đẩy lắc (nhẹ thì lắc, cận quá thì té).
   for(const b of doiThu){
     const dx=b.x-t.x,dz=b.z-t.z,kc=Math.hypot(dx,dz),hon=b.s.v-s.v;
@@ -681,7 +683,7 @@ function dapNgang() {
 function buocDoiThu(t, dt) {
   const n = pho.lo.length, o = Math.floor(t.qd / 4), i = o + pho.dau, u = t.qd / 4 - o, p = diem(i), q = diem(i + 1), s = t.s;
   if (trangThai === "dem" || gio < t.tre) return; // máy cũng cần thời gian phản xạ khi đèn xanh
-  const muon = pho.toc[pho.vong ? (i + 1 + n) % n : kep(i + 1, 0, n - 1)] * t.gioi;
+  const muon = pho.toc[pho.vong ? (i + 1 + n) % n : kep(i + 1, 0, n - 1)] * t.gioi * (MIS.bat("cham") ? .5 : 1);
   tuSo(s, t.xe);
   const choang = (t.choang = Math.max(0, (t.choang || 0) - dt)) > 0;
   tienXe(s, t.xe, { nup: s.v > 20, ga: !choang && !t.xong && s.v < muon ? t.gioi : 0, phanh: choang ? .5 : t.xong || s.v > muon + 1 ? .75 : 0 }, dt);
@@ -947,7 +949,7 @@ function ketThuc() {
 }
 function coMan() {
   xem.daVe=null;
-  const ratio=doHoa==="thap"?MucHinh.net():doHoa==="dep"?Math.min(devicePixelRatio,2.5)*net:Math.min(devicePixelRatio,1.7)*net;
+  const ratio=doHoa==="thap"?MucHinh.net():doHoa==="dep"?(sieu?MucHinh.net():Math.min(devicePixelRatio,2.5))*net:Math.min(devicePixelRatio,1.7)*net;
   ve.setPixelRatio(ratio);
   ve.setSize(innerWidth, innerHeight, false); hau?.co();
   may.aspect = innerWidth / innerHeight;
@@ -1157,7 +1159,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
   canh.add(nangG = new THREE.HemisphereLight(0xa9c6f0, 0x6a5240, 1.7), nang = new THREE.DirectionalLight(0xffb27a, 2.1));
   ve.shadowMap.enabled=true;
   ve.shadowMap.type=THREE.PCFSoftShadowMap;
-  nang.shadow.mapSize.setScalar(cham.matches?(doHoa==="dep"?1024:768):(doHoa==="dep"?4096:1536));
+  nang.shadow.mapSize.setScalar(cham.matches?(sieu?2048:doHoa==="dep"?1024:768):(sieu?Math.min(8192,ve.capabilities.maxTextureSize):doHoa==="dep"?4096:1536));
   Object.assign(nang.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:.5,far:170});
   nang.shadow.camera.updateProjectionMatrix();
   nang.shadow.bias=-.00022;

@@ -1474,10 +1474,13 @@ body {
   }
 }
 
-/* Mức đồ hoạ (../muc-hinh.js): Thấp thì cảnh nền đứng yên cho mát máy, Cao thì cây và đồ có bóng đổ. */
+/* Mức đồ hoạ (../muc-hinh.js): Thấp thì cảnh nền đứng yên cho mát máy, Cao thì cây và đồ có bóng đổ, Siêu cao thêm viền sáng và màu sâu. */
 [data-hinh="thap"] :is(#troi .m, #troi .tt, .tang, .do-bay *, .o-chau:not(.chin) .than-cay, .khoi, .canh-vay, .xa *, #khi) {
   animation: none !important;
 }
-[data-hinh="cao"] :is(.than-cay, .nguoi-vuon svg, .do-hang svg) {
+:is([data-hinh="cao"], [data-hinh="sieu"]) :is(.than-cay, .nguoi-vuon svg, .do-hang svg) {
   filter: drop-shadow(0 4px 3px rgb(20 40 70 / 0.32));
+}
+[data-hinh="sieu"] :is(.than-cay, .nguoi-vuon svg) {
+  filter: drop-shadow(0 -1px 1px rgb(255 250 220 / 0.75)) drop-shadow(0 6px 5px rgb(20 40 70 / 0.4)) saturate(1.12) contrast(1.06);
 }

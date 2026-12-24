@@ -250,7 +250,7 @@ function fail(text) {
 function apply(s) {
   const now = performance.now(), old = stock;
   vis.fill(0);
-  if (watching) vis.fill(1);
+  if (watching || MIS.bat('sang')) vis.fill(1);
   for (const e of [...s.u, ...s.b]) if (ally(e.o)) reveal(vis, e);
   vis.forEach((v, i) => { if (v) seen[i] = 1; });
 
@@ -828,6 +828,7 @@ function draw(now) {
     g.lineWidth = khoanh ? 2 : 1.2;
     g.strokeRect(x, y, end.x - x, end.y - y);
   }
+  MucHinh.hau(g, { quang: .22, vien: .22 });
 }
 
 let resourceMap = false;
@@ -1891,4 +1892,24 @@ if (location.hash.length > 1) {
   const code = location.hash.slice(local ? 5 : 1);
   if (!local && !SERVER) fail('Chưa có máy chủ để chơi cùng bạn bè.');
   else connect(code.startsWith('xem-') ? { c: 'watch', room: code.slice(4) } : vao(code));
+}
+
+// ---------- menu MIS (../mis.js): chỉ dùng được khi đấu với máy, vì ván chạy ngay trong trang ----------
+{
+  const van = () => { const v = window.CoChienVan?.(); if (!v) throw Error('chưa vào trận'); return v; }, toi = () => van().players[me];
+  const quan = o => { const v = van(); return [...v.units.values(), ...v.blds.values()].filter(e => (o ? e.o === me : v.players[e.o] && !v.allied(e.o, me))); };
+  const so = (ten, k) => ({ ten, so: () => toi()[k], dat: n => { toi()[k] = n; } });
+  MIS.menu({ ten: 'co-chien', mang: () => live && !local, muc: [
+    { k: 'nhanh', ten: 'Xây, luyện, nghiên cứu tức thì', moi: () => { for (const b of van().blds.values()) if (b.o === me) { if (b.p < 1) b.p = Math.max(b.p, 0.97); if (b.queue.length) b.qt = 1e6; } } },
+    { k: 'batTu', ten: 'Quân và nhà không mất máu', moi: () => { const v = van(); for (const e of quan(true)) if (!(e.p < 1)) e.hp = v.st(e.o, e.t).hp; } },
+    { k: 'sang', ten: 'Mở cả bản đồ', moi: () => { const v = van(); if (!Object.hasOwn(v, 'sees')) Object.defineProperty(v, 'sees', { value: (p, e) => (p === me && MIS.bat('sang')) || Object.getPrototypeOf(v).sees.call(v, p, e) }); } },
+    so('Thức ăn', 'f'), so('Gỗ', 'w'), so('Vàng', 'g'), so('Đá', 's'),
+    { ten: 'Thêm quân', chon: () => Object.entries(UNITS).filter(([, u]) => u.from && u.from !== 'dock').map(([k, u]) => [k, u.name]), nut: [['Thêm 5', t => {
+      const v = van(), nha = quan(true).find(b => b.w && b.p === 1); if (!nha) return 'Cần có một căn nhà đã xây xong.';
+      for (let i = 0; i < 5; i++) v.spawn(me, t, nha);
+    }]] },
+    { ten: 'Lên đời tiếp theo', lam: () => { if (toi().age >= AGES.length - 1) return 'Đã ở đời cao nhất.'; toi().age++; } },
+    { ten: 'Xoá hết quân địch', lam: () => { const v = van(); for (const e of quan(false)) if (!e.w) v.remove(e); } },
+    { ten: 'Thắng nhanh', lam: () => { const v = van(); v.wave = v.dot; v.players.forEach((p, i) => { if (!v.allied(i, me)) v.quit(i); }); } },
+  ] });
 }

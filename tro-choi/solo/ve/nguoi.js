@@ -298,6 +298,53 @@
     GO = "#8a5a34",
     TRANG = "#fbf3e0";
   // Mỗi người: màu tay chân, độ dày, rồi các hàm vẽ sau lưng, thân, đầu, vũ khí. Thân: gốc ở hông, vai ở (0, -52).
+  // Bóng giấy người cưỡi ngựa của đèn kéo quân, một màu, tâm ở bụng ngựa.
+  function VAT_NGUA(c, mau) {
+    c.fillStyle = mau;
+    c.beginPath();
+    for (const [x, y] of [
+      [-46, 34],
+      [-40, 6],
+      [-54, 2],
+      [-62, 16],
+      [-60, -6],
+      [-42, -14],
+      [-12, -14],
+      [-14, -40],
+      [-6, -46],
+      [-10, -58],
+      [0, -66],
+      [10, -58],
+      [6, -46],
+      [14, -36],
+      [34, -44],
+      [14, -26],
+      [14, -14],
+      [26, -18],
+      [40, -40],
+      [46, -34],
+      [62, -22],
+      [58, -14],
+      [46, -18],
+      [40, 2],
+      [56, 18],
+      [50, 34],
+      [44, 32],
+      [46, 20],
+      [28, 10],
+      [30, 34],
+      [22, 34],
+      [18, 10],
+      [-20, 10],
+      [-26, 36],
+      [-34, 34],
+      [-30, 12],
+      [-38, 34],
+    ])
+      c.lineTo(x, y);
+    c.closePath();
+    c.fill();
+  }
   const HINH = {
     thach: {
       mau: "#d9702c",
@@ -952,6 +999,90 @@
         mang(c, da([-12, -10], [-34, -20], [-26, -8], [-36, 0], [-13, 2]), "#3f5d5a", 2.5);
       },
     },
+    anh: {
+      mau: "#7a5ab8",
+      tay: ["#4b3b7a", DA, 12],
+      chan: ["#2e2550", "#e9d8b0", 12],
+      vai: 0.94,
+      sau(c, t, hien) {
+        // tà áo khoác; hiện thân thì cả vòng bóng giấy quay quanh lưng như trong lồng đèn
+        const v = Math.sin(t / 12) * 6;
+        mang(c, da([-6, -54], [-22, -46], [-40 - v, 22], [-24, 34], [-4, 0]), "#4b3b7a");
+        net(c, 2, [-20, -38], [-30 - v, 24]);
+        if (hien)
+          for (let i = 0; i < 6; i++) {
+            const a = t / 16 + (i * Math.PI) / 3;
+            c.save();
+            c.translate(Math.cos(a) * 74, -40 + Math.sin(a) * 26);
+            c.scale(0.34, 0.34);
+            VAT_NGUA(c, "#ffd98a");
+            c.restore();
+          }
+      },
+      than(c) {
+        mang(c, da([-14, -55], [16, -55], [15, -8], [24, 34], [2, 28], [-22, 34], [-13, -8]), "#4b3b7a");
+        mang(c, da([4, -55], [14, -55], [2, -10], [-6, -10]), "#f1e8d2", 2);
+        mang(c, da([-14, -14], [16, -14], [16, -6], [-14, -6]), "#e5a823");
+        for (const x of [-12, 0, 12]) mang(c, da([x - 4, 18], [x, 10], [x + 4, 18], [x, 26]), "#e9d8b0", 1.4);
+      },
+      dau(c, t) {
+        const v = Math.sin(t / 11) * 4;
+        // tóc buộc cao, dải lụa vàng
+        mang(c, da([-12, -18], [-30, -28 + v], [-44, 4 + v], [-32, 0 + v], [-14, -6]), "#2a2238");
+        mang(c, tron(2, 0, 19, 20), DA);
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-18, 6);
+            k.quadraticCurveTo(-24, -24, 2, -26);
+            k.quadraticCurveTo(24, -24, 22, -8);
+            k.quadraticCurveTo(8, -16, -4, -8);
+            k.closePath();
+          },
+          "#2a2238",
+        );
+        mang(c, da([-18, -20], [-10, -24], [-8, -14], [-16, -11]), "#e5a823", 2);
+        mat(c, { may: 1.2, cuoi: 1 });
+        // nửa mặt nạ giấy bồi, má son tròn
+        mang(
+          c,
+          (k) => {
+            k.moveTo(9, -14);
+            k.quadraticCurveTo(23, -13, 22, 2);
+            k.quadraticCurveTo(21, 16, 10, 19);
+            k.quadraticCurveTo(13, 2, 9, -14);
+          },
+          "#fff6e4",
+          2.2,
+        );
+        mang(c, tron(17, 7, 3.4), "#d8557a", 0);
+        net(c, 2.6, [13, -2], [17, -4], [20, -2]);
+      },
+      vu(c, t) {
+        // đèn kéo quân sáu cạnh treo đầu gậy
+        chi(
+          c,
+          [
+            [0, -34],
+            [0, 46],
+          ],
+          5,
+          "#6b4a2e",
+        );
+        c.save();
+        c.translate(0, 60);
+        mang(c, da([-15, -14], [15, -14], [18, 14], [-18, 14]), "#ffd98a");
+        for (const x of [-7, 7]) net(c, 1.8, [x * 0.8, -14], [x, 14]);
+        c.save();
+        c.translate(Math.sin(t / 14) * 8, 2);
+        c.scale(0.13, 0.13);
+        VAT_NGUA(c, "#5a3d8a");
+        c.restore();
+        mang(c, da([-19, -14], [0, -26], [19, -14]), "#c8402f", 2.5);
+        mang(c, da([-18, 14], [18, 14], [12, 20], [-12, 20]), "#c8402f", 2.5);
+        c.restore();
+      },
+    },
     khoi: {
       mau: "#5f8fa8",
       tay: ["#39434f", DA, 12],
@@ -1525,6 +1656,7 @@
     return kho.get(k);
   }
   root.VeNguoi = {
+    VAT_NGUA,
     MUC,
     HINH,
     TU_THE,

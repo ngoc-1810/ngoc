@@ -173,8 +173,22 @@ function hienGioiThieu() {
       el("img", { src: gt.anh, alt: "", width: 112, height: 112 }),
       el("h2", {}, gt.ten), el("p", {}, gt.vaiTro || ""),
       el("div", { className: "actions" }, ...lienKet.map((nut, i) => nutLink(nut.ten, nut.link, i)))),
-    el("div", { className: "mang" }, el("h3", {}, gt.tieuDeMang || ""),
+    el("div", { className: "mang" }, nutMis(), el("h3", {}, gt.tieuDeMang || ""),
       el("dl", {}, ...(gt.mang || []).map(m => el("div", {}, el("dt", {}, m.ten), el("dd", {}, m.moTa, ...nhanNho(m.congCu || []))))))));
+}
+
+// Nút MIS: bật thì vào trò nào cũng có bảng lệnh gian lận của trò đó (tro-choi/mis.js đọc khoá này).
+function nutMis() {
+  const chu = el("p", { role: "status" }), nut = el("button", { type: "button", className: "button" }, "MIS");
+  const ve = () => {
+    const bat = localStorage.getItem("ngoc.mis") === "1";
+    nut.setAttribute("aria-pressed", String(bat));
+    nut.textContent = bat ? "MIS: đang bật" : "MIS";
+    chu.textContent = bat ? "Vào trò bất kỳ sẽ thấy bảng MIS. Chơi với người khác thì bảng tự khoá." : "Bấm để bật bảng lệnh gian lận trong mọi trò.";
+  };
+  nut.onclick = () => { localStorage.setItem("ngoc.mis", localStorage.getItem("ngoc.mis") === "1" ? "0" : "1"); ve(); };
+  ve();
+  return el("div", { className: "nut-mis" }, nut, chu);
 }
 
 function noiDungMuc(muc, danhSach) {

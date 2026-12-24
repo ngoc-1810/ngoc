@@ -7,7 +7,9 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Tệp | Để làm gì |
 |---|---|
-| `du-lieu/vo-si.js` | Mười sáu võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
+| `du-lieu/chieu.js` | Năm chiêu kèm phím của từng võ sĩ: S+J, W+J, W+U, S+I, W+I. Ghép từ các khuôn ở đầu tệp |
+| `mis.js` | Lệnh trong menu MIS |
+| `du-lieu/vo-si.js` | Mười bảy võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
 | `du-lieu/trang-bi.js` | Mười hai món trang bị |
 | `luat.js` | Luật đấu 60 khung một giây, máy đánh (`taoMay`). Chạy được trong Node |
 | `dong-bo.js` | Đấu hai máy: gửi nút bấm, đoán trước rồi tính lại. Chạy được trong Node |
@@ -30,6 +32,11 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 | Bốn võ sĩ mới (Lân Đỏ, Tơ Vàng, Hạc Đồng, Đồ Mực), đồng đội 3 đấu 3, hai sàn mới (Phố Đèn, Bến Đua Ghe), cảnh riêng lúc ra tuyệt kỹ, trang bị hiện ở thắt lưng, quay chậm lúc hạ gục | commit có `veCanh` | `solo.test.cjs`: tỷ lệ thắng 42–58%, mười hai trận đồng đội; trình duyệt năm cỡ màn |
 | 12 món trang bị, 4 màu áo, đòn lướt, đòn bổ; ánh sáng theo sàn, bóng mờ, lá, đom đóm, tàn lửa | commit có `du-lieu/trang-bi.js` | `solo.test.cjs`: đeo một món gặp địch tay không thắng 45–63%; trình duyệt ở 360×640, 740×360, 1366×768 |
 | Trò mới: 8 võ sĩ, 4 sàn, 4 chế độ | commit có `solo/luat.js` | `solo.test.cjs`; trình duyệt ở 360×640, 740×360, 1366×768 |
+
+## Hệ phím
+
+J đánh, K nhảy, L lướt, U bắn, I tuyệt kỹ, O gọi trợ thủ, S đỡ. S hoặc W giữ cùng J, U, I, O thì ra chiêu khác. W đứng một mình không làm gì. J+K cùng lúc là biến hình. Người dùng yêu cầu đúng hệ này.
+Võ sĩ Ảnh Đăng (nghệ nhân đèn kéo quân) là người dùng ảo thuật: `loan` làm địch loạn hướng, `trao` tráo bóng ra sau lưng địch.
 
 ## Bẫy đã gặp
 

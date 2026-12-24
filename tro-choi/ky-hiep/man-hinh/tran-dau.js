@@ -11,6 +11,7 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
   await new Promise((r) => setTimeout(r, 240));
   const minh = toiId(),
     t = (tran = { chu: true, s, ban_, thieu: new Set(), lenh: {}, du: null, thoat: false, mac, ten, nhac });
+  if (!ban_.length && MIS.bat("khoe")) for (const u of s.u) if (u.phe === 0) Object.assign(u, { max: u.max * 10, hp: u.hp * 10, cong: u.cong * 10 });
   for (const u of s.u) if (u.p && u.phe === 0 && !mac[u.id]) mac[u.id] = macU(u, G.do);
   const cam = s.u.filter((u) => u.chu === minh).map((u) => u.id),
     phat = (kb) => {

@@ -56,6 +56,7 @@ window.LTTran = (() => {
       chung = null,
       troi = "",
     }) {
+      LTTran.mang = !!(mang || chung); // đang đấu cùng người thật thì menu MIS khoá lại
       const st = LT.taoTran(...(toi ? [b, a] : [a, b]), kieu, troi),
         rn = hat === null ? Math.random : TheGioi.ngau(hat),
         ta = toi,
@@ -698,6 +699,7 @@ window.LTTran = (() => {
       m2.bo();
     }
     function dong() {
+      LTTran.mang = false;
       dang?.don?.();
       dai.xoa();
       $("d-dai").classList.remove("chay");

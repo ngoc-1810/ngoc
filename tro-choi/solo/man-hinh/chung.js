@@ -7,7 +7,25 @@ const $ = (id) => document.getElementById(id),
     ["vua", "Vừa", 0.6],
     ["kho", "Khó", 0.95],
   ],
-  THU_TU_LEO = ["teu", "mai", "gom", "dieu", "dom", "to", "moc", "trong", "hac", "nguyet", "khoi", "muc", "thach", "ong", "lan", "trau"];
+  THU_TU_LEO = [
+    "teu",
+    "mai",
+    "gom",
+    "dieu",
+    "dom",
+    "to",
+    "moc",
+    "trong",
+    "hac",
+    "nguyet",
+    "anh",
+    "khoi",
+    "muc",
+    "thach",
+    "ong",
+    "lan",
+    "trau",
+  ];
 const luu = (() => {
   let s = {};
   try {
@@ -82,28 +100,44 @@ function caiDat(ve) {
   );
 }
 const PHIM = [
-  ["Đi, nhảy, đỡ", "A D, W, S", "mũi tên"],
-  ["Đánh thường", "F", "J"],
-  ["Chiêu một, hai", "G, H", "K, L"],
-  ["Lướt", "R", "U"],
+  ["Đi, đỡ", "A D, S", "← →, ↓"],
+  ["Phím kèm (không làm gì một mình)", "W", "↑"],
+  ["Đánh", "F", "J"],
+  ["Nhảy", "G", "K"],
+  ["Lướt", "H", "L"],
+  ["Chiêu", "R", "U"],
   ["Tuyệt kỹ", "T", "I"],
-  ["Gọi trợ chiến", "E", "O"],
-  ["Hiện thân", "Y", "P"],
+  ["Gọi trợ chiến", "Y", "O"],
 ];
+// Bảng chiêu của một võ sĩ, dùng ở màn chọn, lúc tạm dừng và khi tập đánh.
+const CHIEU = [
+  ["U", "c1"],
+  ["S + U", "c2"],
+  ["W + U", "wu"],
+  ["S + J", "sj"],
+  ["W + J", "wj"],
+  ["I", "tuyet"],
+  ["S + I", "si"],
+  ["W + I", "wi"],
+];
+const bangChieu = (id) =>
+  `<div class="bang-chieu">${CHIEU.map(([p, k]) => `<span><kbd>${p}</kbd>${D.VO_SI[id][k].ten}${LD.TON[k] ? ` <i>${LD.TON[k] / 100} vạch</i>` : ""}</span>`).join("")}<span><kbd>W + O</kbd>Vòng ra sau lưng <i>nửa vạch</i></span><span><kbd>S + O</kbd>Trợ chiến ra chiêu hai</span><span><kbd>J + K</kbd>Biến hình <i>3 vạch</i></span></div>`;
 function cachChoi(ve) {
   bang(
     "Cách chơi",
     `<ul><li>Hạ hết máu địch là thắng hiệp. Thắng <b>hai hiệp</b> là thắng trận.</li>
-    <li>Bấm <b>Đánh</b> liên tục ra bốn nhát. Đang trúng thì bấm chiêu, rồi tuyệt kỹ, để nối thành chuỗi dài.</li>
-    <li>Đang <b>Lướt</b> mà bấm Đánh thì ra <b>đòn lướt</b>, hất địch lên. Đang nhảy mà bấm một chiêu thì ra <b>đòn bổ</b>, cắm chéo xuống.</li>
-    <li>Nối trên không: nhát thứ tư hất địch lên thì bấm <b>Nhảy</b>, <b>Đánh</b>, <b>Đánh</b>, rồi một chiêu để cắm xuống.</li>
-    <li><b>Đồng đội 3 đấu 3</b>: ai gục thì người sau vào thay, người thắng giữ máu còn lại và hồi một phần năm. Hạ cả ba là thắng.</li>
-    <li>Mỗi võ sĩ đeo <b>hai món trang bị</b>, đổi lúc nào cũng được ở màn chọn võ sĩ.</li>
-    <li>Đánh trúng thì đầy <b>khí</b>. Một vạch khí ra <b>tuyệt kỹ</b>. Đủ ba vạch thì <b>Hiện thân</b>: chín giây khoẻ và nhanh hơn.</li>
-    <li>Đang bị đánh mà còn một vạch khí thì bấm <b>Gọi</b> để thoát thân.</li>
-    <li>Đỡ nhiều quá sẽ vỡ thế, đứng choáng. Chiêu <b>Quật Đất</b> của Trâu Đồng không đỡ được.</li></ul>
+    <li><b>J</b> đánh, <b>K</b> nhảy, <b>L</b> lướt, <b>S</b> đỡ, <b>U</b> chiêu, <b>I</b> tuyệt kỹ, <b>O</b> gọi trợ chiến. Giữ <b>S</b> hay <b>W</b> rồi bấm J, U, I, O thì ra chiêu khác. W một mình không làm gì.</li>
+    <li>Điện thoại: kéo cần <b>xuống</b> là S, đẩy cần <b>lên</b> là W, rồi bấm nút.</li>
+    <li>Bấm <b>J và K cùng lúc</b> khi đủ ba vạch khí thì <b>biến hình</b>: chín giây khoẻ và nhanh hơn.</li>
+    <li>Nối chuỗi dài: J J J, S+J hất lên, K nhảy theo, J J trên không, U cắm xuống, rồi I.</li>
+    <li>Đang <b>Lướt</b> mà bấm Đánh thì ra <b>đòn lướt</b>. Đang nhảy mà bấm chiêu thì ra <b>đòn bổ</b>.</li>
+    <li>Đánh trúng thì đầy <b>khí</b>. Tuyệt kỹ tốn một vạch, đại tuyệt kỹ W+I tốn hai vạch.</li>
+    <li>Đang bị đánh mà còn một vạch khí thì bấm <b>O</b> để thoát thân.</li>
+    <li>Đỡ nhiều quá sẽ vỡ thế. Chiêu <b>Quật Đất</b> của Trâu Đồng không đỡ được. Bị Ảnh Đăng làm <b>loạn hướng</b> thì bấm trái lại đi phải.</li>
+    <li><b>Đồng đội 3 đấu 3</b>: ai gục thì người sau vào thay, người thắng giữ máu còn lại và hồi một phần năm.</li>
+    <li>Mỗi võ sĩ đeo <b>hai món trang bị</b>, đổi lúc nào cũng được ở màn chọn võ sĩ.</li></ul>
     <table><tr><th></th><th>Phím bên trái</th><th>Phím bên phải</th></tr>${PHIM.map((p) => `<tr><td>${p.join("</td><td>")}</td></tr>`).join("")}</table>
-    <p>Chơi một mình dùng bên nào cũng được. Hai người chung máy: người một bên trái, người hai bên phải.</p>`,
+    <p>Chơi một mình: tay trái A D S W, tay phải J K L U I O. Hai người chung máy: người một dùng cột trái, người hai dùng cột phải (hoặc số 1 tới 6 bên bàn phím số).</p>`,
     [["Đã hiểu", ve]],
   );
 }

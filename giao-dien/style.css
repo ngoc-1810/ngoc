@@ -331,6 +331,9 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 .toi h2 { font-size: 3rem; line-height: 1; }
 .toi p { color: #bcd9ef; }
 .toi .actions { margin-top: .5rem; }
+.nut-mis { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem 1rem; margin-bottom: 2rem; }
+.nut-mis .button[aria-pressed="true"] { background: var(--sun); color: var(--on-sun); }
+.nut-mis p { color: #bcd9ef; font-size: .9375rem; }
 .mang > h3 { margin-bottom: 1.125rem; color: #bcd9ef; font-size: 1rem; font-weight: 600; }
 .mang dl > div { display: grid; gap: .25rem; padding-block: 1.125rem; border-top: 1px solid rgb(188 217 239 / .2); transition: border-color .25s; }
 .mang dt { font: 700 1.625rem/1.2 "Saira Condensed", "Arial Narrow", system-ui, sans-serif; }

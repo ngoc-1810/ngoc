@@ -4,7 +4,7 @@
 window.CanhThat = (() => {
   const T = window.Pho3D,
     bat = MucHinh.muc !== "thap",
-    cao = MucHinh.muc === "cao";
+    cao = MucHinh.cao;
   let kho = null,
     song = null,
     dangNap = null;

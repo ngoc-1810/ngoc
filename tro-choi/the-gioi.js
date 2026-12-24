@@ -197,10 +197,10 @@
 
   // ---------- Cả thế giới ----------
   function tao(canvas, { nhe = false, nhanVao = document.body, khoa = null } = {}) {
-    const ren = new T.WebGLRenderer({ canvas, antialias: MucHinh.muc !== "cao", powerPreference: "high-performance" }), cao = MucHinh.muc === "cao"; ren.setPixelRatio(MucHinh.net());
+    const ren = new T.WebGLRenderer({ canvas, antialias: !MucHinh.cao, powerPreference: "high-performance" }), cao = MucHinh.cao, sieu = MucHinh.muc === "sieu"; ren.setPixelRatio(MucHinh.net());
     ren.shadowMap.enabled = !nhe; ren.shadowMap.type = T.PCFSoftShadowMap;
     const canh = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, 0.3, 330), troi = new T.HemisphereLight(0xffffff, 0x9a8f7a, 2.1), nang = new T.DirectionalLight(0xffffff, 2.3);
-    nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(cao ? 4096 : 2048); Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
+    nang.castShadow = !nhe; nang.shadow.mapSize.setScalar(Math.min(sieu ? 8192 : cao ? 4096 : 2048, ren.capabilities.maxTextureSize)); Object.assign(nang.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); nang.shadow.bias = -0.0006; nang.shadow.normalBias = 0.03;
     canh.add(troi, nang, nang.target);
     const nhom = document.createElement("div"); nhom.className = "tg-nhan"; nhanVao.append(nhom);
     let L = null, v = null, dat = null, lan = 0, thu = 1, sang = null, toi_ = 0, xaCanh = null, goc = khoa?.goc ?? 0, ngh = khoa?.ngh ?? 0.27, tuTay = 0; const vat = new Set(), p3 = new T.Vector3(), tam = new T.Vector3(), mat = { x: 0, z: 0 };
@@ -209,7 +209,7 @@
     // Vuốt để xoay máy quay quanh nhân vật (điểm ảnh).
     tg.xoayCam = (dx, dy) => { if (khoa) return; goc -= dx * 0.0062; ngh = Math.max(0.1, Math.min(1.2, ngh + dy * 0.0045)); tuTay = 2.5; }; NhanVat.nhe = nhe;
     // Mức Cao: quầng sáng, bóng khe và khử răng cưa bằng bộ hậu kỳ chung (do-hoa.js).
-    const st = { phang: true, phoi: 1.02, sang: 1, dem: false, nang: new T.Vector3(-0.38, 0.84, 0.38), nguong: [0.9, 1.7], quang: 1.1 }, hk = cao ? DoHoa.hauKy({ T, renderer: ren, muc: DoHoa.MUC.cao }, st) : null;
+    const st = { phang: true, phoi: 1.02, sang: 1, dem: false, nang: new T.Vector3(-0.38, 0.84, 0.38), nguong: [0.9, 1.7], quang: 1.1 }, hk = cao ? DoHoa.hauKy({ T, renderer: ren, muc: DoHoa.chonMuc() }, st) : null;
     if (hk) hk.bat({ tia: false });
     tg.chieu = (canh, cam) => (hk ? hk.ve(canh, cam) : ren.render(canh, cam));
     function co() { const w = innerWidth, h = innerHeight; ren.setSize(w, h, false); hk?.co(); cam.aspect = w / h; cam.fov = khoa ? khoa.fov : w < h ? 58 : 45; cam.updateProjectionMatrix(); }
@@ -229,7 +229,7 @@
       const bo = [];
       for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) if (L.loai(x, z) === 2) for (let i = 0; i < (nhe ? 2 : 4); i++) bo.push([x + rn(), z + rn(), 0.8 + rn() * 0.5, rn() * 6.3]);
       if (bo.length) g.add(bui(n, bo));
-      const thap = []; if (!/tuyet|keo|tinh|cat|thanh/.test(v.nen)) for (let i = 0; i < L.W * L.H * (nhe ? 0.4 : cao ? 3 : 1.7); i++) { const x = rn() * L.W, z = rn() * L.H; if (L.loai(x, z) === 0) thap.push([x, z, 0.24 + rn() * 0.2, rn() * 6.3]); } if (thap.length) g.add(bui(n, thap)); // cỏ thấp rải khắp nơi
+      const thap = []; if (!/tuyet|keo|tinh|cat|thanh/.test(v.nen)) for (let i = 0; i < L.W * L.H * (nhe ? 0.4 : sieu ? 5 : cao ? 3 : 1.7); i++) { const x = rn() * L.W, z = rn() * L.H; if (L.loai(x, z) === 0) thap.push([x, z, 0.24 + rn() * 0.2, rn() * 6.3]); } if (thap.length) g.add(bui(n, thap)); // cỏ thấp rải khắp nơi
       const ngoai = []; for (let i = 0; i < (nhe ? 130 : CanhThat.co && !cao ? 170 : 340); i++) { const a = rn() * 6.3, d = 1.5 + rn() ** 1.4 * (CanhThat.co ? 13 : 20), x = Math.cos(a) > 0 ? L.W + d : -d, z = -16 + rn() * (L.H + 32); ngoai.push(i & 1 ? [x, z, 0.9 + rn() * 0.5, rn() * 6, rn()] : [-16 + rn() * (L.W + 32), rn() < 0.5 ? -d : L.H + d, 0.9 + rn() * 0.5, rn() * 6, rn()]); }
       const tat = [...L.cayBia, ...L.cayTrong, ...ngoai], k = n.cay.length;
       await Promise.all([

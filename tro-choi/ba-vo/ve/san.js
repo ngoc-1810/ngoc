@@ -499,7 +499,7 @@ window.BVSan = (() => {
       TH = BVThat.co,
       w = W * K,
       h = H * K,
-      net_ = TH && MucHinh.muc === "cao" ? 1.5 : 1, // mức Cao vẽ sẵn nhiều điểm hơn
+      net_ = TH && MucHinh.muc === "sieu" ? 2 : MucHinh.cao ? 1.5 : 1, // mức Cao vẽ sẵn nhiều điểm hơn
       cw = (W + LE * 2) * K,
       ch = (H + LE * 2) * K,
       [c, a] = giay(cw * net_, ch * net_),

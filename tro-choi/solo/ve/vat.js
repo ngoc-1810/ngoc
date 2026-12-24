@@ -381,6 +381,82 @@
       ])
         mang(c, tron(x, y, 4), MUC, 0);
     },
+    ngua(c, o) {
+      // bóng giấy cưỡi ngựa hắt ra từ lồng đèn
+      if (that()) {
+        c.save();
+        c.globalCompositeOperation = "lighter";
+        dat(c, "quang", "#ffb84a", 0, 0, 74, 0.5);
+        c.restore();
+      }
+      c.rotate(Math.sin(o.t / 4) * 0.12);
+      for (const [d, a] of [
+        [26, 0.22],
+        [13, 0.4],
+      ]) {
+        c.save();
+        c.globalAlpha *= a;
+        c.translate(-d, 0);
+        VeNguoi.VAT_NGUA(c, "#b58cf0");
+        c.restore();
+      }
+      c.save();
+      c.scale(1.08, 1.08);
+      VeNguoi.VAT_NGUA(c, "#ffe2a0");
+      c.restore();
+      VeNguoi.VAT_NGUA(c, "#3a2766");
+    },
+    dkq(c, o) {
+      // đèn kéo quân khổng lồ úp xuống, bóng giấy chạy vòng bên trong
+      const k = o.cho ? Math.min(1, o.t / o.cho) : 1,
+        w = 92,
+        h = 112;
+      c.globalAlpha *= 0.35 + 0.65 * k;
+      c.translate(0, -(1 - k) * 220);
+      c.save();
+      c.globalAlpha *= 0.5;
+      c.fillStyle = "#ffcf6a";
+      c.fillRect(-w, -h, w * 2, h * 2);
+      c.restore();
+      if (that()) {
+        c.save();
+        c.globalCompositeOperation = "lighter";
+        dat(c, "quang", "#ffb84a", 0, 0, 190, 0.55);
+        c.restore();
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = o.t / 9 + (i * Math.PI) / 3;
+        c.save();
+        c.globalAlpha *= Math.sin(a) > 0 ? 0.92 : 0.35;
+        c.translate(Math.cos(a) * w * 0.86, (i % 2) * 74 - 34);
+        c.scale(0.62 * Math.max(0.2, Math.abs(Math.sin(a))) * -1, 0.62);
+        VeNguoi.VAT_NGUA(c, "#3a2766");
+        c.restore();
+      }
+      for (const x of [-w, -w / 3, w / 3, w])
+        chi(
+          c,
+          [
+            [x, -h],
+            [x, h],
+          ],
+          6,
+          "#8a3a2a",
+        );
+      mang(c, da([-w - 16, -h], [0, -h - 58], [w + 16, -h]), "#c8402f", 4);
+      mang(c, da([-w - 12, h - 8], [w + 12, h - 8], [w, h + 8], [-w, h + 8]), "#c8402f", 4);
+    },
+    tang(c, o) {
+      c.rotate(o.t * 0.14);
+      mang(c, da([-32, -8], [-20, -28], [6, -33], [28, -18], [33, 8], [16, 30], [-12, 31], [-30, 14]), "#b8683c", 4);
+      for (const [x, y] of [
+        [-12, -10],
+        [10, -14],
+        [2, 12],
+        [18, 8],
+      ])
+        mang(c, tron(x, y, 4.5, 3.6), "#5e2c18", 1.4);
+    },
     luoi(c, o) {
       // lưỡi khói cong
       if (that()) for (let i = 0; i < 4; i++) dat(c, "khoi", "#8fb7c9", -14 - i * 13, Math.sin(o.t / 3 + i) * 6, 26 - i * 3, 0.5 - i * 0.1);
@@ -560,6 +636,10 @@
         });
       them({ l: "trang", x: e.x, y: e.y, r: 80, song: 12, h: e.h, mau: "#bfe0ea" });
     },
+    bong: (e) => {
+      vang(12, e.x, e.y, ["#b58cf0", "#ffe2a0", "#f1e8d2"], 8, 7);
+      them({ l: "trang", x: e.x, y: e.y, r: 84, song: 13, h: e.h, mau: "#c9a8ff" });
+    },
     day: (e) => {
       for (const y of [-14, 0, 14]) them({ l: "vach", x: e.x + e.h * e.r, y: e.y + y, r: e.r * 1.6, h: e.h, song: 14, mau: GIAY });
       them({ l: "vong", x: e.x + e.h * e.r, y: e.y, r: 30, song: 12, mau: HOE });
@@ -598,7 +678,7 @@
       if (e.k === "trang") (them({ l: "toe", x: e.x, y: e.y, r: 74, song: 14, mau: SON }), vang(14, e.x, e.y, [SON, HOE], 11, 7));
       else if (e.vo) NO.manh(e);
       else if (e.k === "dom") vang(10, e.x, e.y, ["#e8ff7a", "#b6e04a"], 7, 5);
-      else if (e.k === "nghe" || e.k === "cot") NO.da(e);
+      else if (e.k === "nghe" || e.k === "cot" || e.k === "tang") NO.da(e);
       else if (e.k === "roi") vang(8, e.x, e.y, ["#d9a55e", "#b5783c", SON], 7, 8);
       else if (["den", "chum", "chep", "giot", "long"].includes(e.k))
         vang(7, e.x, e.y, { chep: ["#5fb6cc", SON], giot: MUC, long: GIAY }[e.k] || [HOE, "#f2642b"], 6, 6);
@@ -777,11 +857,12 @@
     }
     for (let i = ds.length; i--;) if (ds[i].t >= ds[i].song) ds.splice(i, 1);
   }
-  function veHat(c) {
+  // giua: đang ở đâu giữa hai nhịp luật (0 tới 1), để hạt cũng trôi mượt trên màn 120 hình
+  function veHat(c, giua = 1) {
     for (const p of ds) {
       const k = p.t / p.song;
       c.save();
-      c.translate(p.x, -p.y);
+      c.translate(p.x - (p.vx || 0) * (1 - giua), (p.vy || 0) * (1 - giua) - p.y);
       if (p.l === "manh") {
         c.rotate(p.xoay + p.t * 0.2);
         const r = p.r * (1 - k * 0.6);

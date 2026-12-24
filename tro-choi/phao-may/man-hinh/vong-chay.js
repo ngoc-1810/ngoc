@@ -96,8 +96,8 @@ function khung(nay) {
     const vk = D.SUNG[minh.vk],
       r = PM.thu(s, dat, minh, vk, goc, lucNay ? Math.max(8, lucNay) : minh.lucTruoc || 60, {
         diem: true,
-        gio: false,
-        max: lucNay ? 80 : 40,
+        gio: MIS.bat("ngam"),
+        max: MIS.bat("ngam") ? 420 : lucNay ? 80 : 40,
       });
     ngam = r.ds;
   }

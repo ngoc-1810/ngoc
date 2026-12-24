@@ -1,5 +1,5 @@
 // A match against computers without a server: the rooms run in this page and saves go to the browser's database.
-import { welcome, store } from './rooms.js';
+import { welcome, store, rooms } from './rooms.js';
 
 const db = await new Promise(done => {
   const open = indexedDB.open('co-chien', 1);
@@ -17,6 +17,9 @@ store.write = (code, kind, data) => {
   all.delete(IDBKeyRange.bound(kind, kind + '/~'));
   all.put(data, `${kind}/${code}`);
 };
+
+// Ván đang chạy trong trang này, cho menu MIS. client.js không nạp thẳng tệp này được khi chưa vào trận nên lấy qua window.
+window.CoChienVan = () => [...rooms.values()].findLast(r => r.game && !r.over)?.game;
 
 // Looks like a WebSocket to client.js.
 export async function localSocket(code) {

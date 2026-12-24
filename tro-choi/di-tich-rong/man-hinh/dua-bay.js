@@ -219,9 +219,11 @@ function veBay(dt) {
     C.du = Math.min(0.2, C.du + dt);
     while (C.du >= 1 / 60 && !s.xong) {
       C.du -= 1 / 60;
+      C.cu = MucHinh.nhoCho([s], ["x", "y"]);
       for (const e of DR.buocBay(s, C.giu)) suKienBay(C, e);
     }
   } else if ((C.xong += dt) > 1.1) return hetBay();
+  const tra = C.cu && !s.xong ? MucHinh.chenGiua([s], C.cu, C.du * 60, ["x", "y"]) : () => {};
   const px = (x) => xr + (x - s.x) * H,
     py = (y) => y0 + y * H,
     toi = Math.min(1, s.x / s.dai);
@@ -309,6 +311,8 @@ function veBay(dt) {
     chu(String(Math.ceil(C.cho)), w / 2, y0 + H * 0.42, H * 0.3, "#ffe14d");
     chu("Giữ để bay lên, thả để lượn xuống", w / 2, y0 + H * 0.62, Math.min(26, w / 15), "#ffffff");
   } else if (s.xong) chu(s.tim ? "Về đích!" : "Rồng mệt rồi!", w / 2, y0 + H * 0.5, H * 0.16, s.tim ? "#8df0a8" : "#ffb52e");
+  MucHinh.hau(g);
+  tra();
   const tin = `${s.diem}|${s.tim}|${s.lien}`;
   if (C.tin !== tin) {
     C.tin = tin;
