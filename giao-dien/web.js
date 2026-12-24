@@ -179,16 +179,15 @@ function hienGioiThieu() {
 
 // Nút MIS: bật thì vào trò nào cũng có bảng lệnh gian lận của trò đó (tro-choi/mis.js đọc khoá này).
 function nutMis() {
-  const chu = el("p", { role: "status" }), nut = el("button", { type: "button", className: "button" }, "MIS");
+  const nut = el("button", { type: "button", className: "button" }, "MIS");
   const ve = () => {
     const bat = localStorage.getItem("ngoc.mis") === "1";
     nut.setAttribute("aria-pressed", String(bat));
     nut.textContent = bat ? "MIS: đang bật" : "MIS";
-    chu.textContent = bat ? "Vào trò bất kỳ sẽ thấy bảng MIS. Chơi với người khác thì bảng tự khoá." : "Bấm để bật bảng lệnh gian lận trong mọi trò.";
   };
   nut.onclick = () => { localStorage.setItem("ngoc.mis", localStorage.getItem("ngoc.mis") === "1" ? "0" : "1"); ve(); };
   ve();
-  return el("div", { className: "nut-mis" }, nut, chu);
+  return el("div", { className: "nut-mis" }, nut);
 }
 
 function noiDungMuc(muc, danhSach) {
