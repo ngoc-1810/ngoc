@@ -356,6 +356,22 @@ h2 {
   background: rgb(240 180 41 / 0.75);
   color: var(--muc);
 }
+/* chưa đủ khí hay còn chờ thì nút lặn xuống, đủ rồi thì sáng lên */
+#touch .chua {
+  opacity: 0.5;
+}
+#touch.ho > * {
+  opacity: 0.22;
+}
+#touch .tuyet:not(.chua) {
+  box-shadow: 0 0 12px rgb(255 211 74 / 0.75);
+}
+#touch .nut.bat {
+  border-color: #ffe48a;
+  background: rgb(200 64 47 / 0.8);
+  color: #fff;
+  box-shadow: 0 0 14px rgb(255 196 40 / 0.9);
+}
 [data-nut="danh"] {
   --x: 4px;
   --y: 4px;
@@ -575,6 +591,33 @@ h2 {
 }
 #chieu p {
   margin: 4px 0 0;
+}
+#chieu.hoc {
+  font-size: 0.86rem;
+}
+#chieu.hoc b {
+  color: #ffcf5a;
+}
+#chieu.hoc span {
+  white-space: nowrap;
+}
+#chieu.hoc p {
+  margin-top: 2px;
+  font-size: 0.78rem;
+}
+#chieu.hoc kbd {
+  display: inline-block;
+  padding: 0 7px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 4px;
+  font:
+    700 0.82rem/1.6 "Be Vietnam Pro",
+    sans-serif;
+}
+#chieu.hoc kbd.qua {
+  border-color: #ffcf5a;
+  background: #ffcf5a;
+  color: var(--muc);
 }
 .loi{margin:.6em 0;padding:.6em .9em;border-left:3px solid #e0a43c;background:#00000012;border-radius:0 8px 8px 0;text-align:left;line-height:1.5}
 .loi b{display:block;color:#b3261e}

@@ -38,6 +38,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cờ úp vào chung thẻ Cờ tướng, đổi kiểu bằng hàng nút `#kieu-bai` như Đánh bài. Mã trò vẫn là `tuong`, `up` | commit có `CO_TUONG` trong `ui.mjs` | trình duyệt ở 390×844, 640×360, 740×360, 844×390, 1366×768 |
 | Cờ tướng: đuổi dai thì thua (theo luật châu Á của Fairy-Stockfish), lặp lần hai có lời nhắc | commit có `duoiDai` trong `tro-choi/ban/rules.mjs` | `tro-choi/ban/co-up.test.mjs`; đối chiếu 1.111 vòng lặp ngẫu nhiên với bộ não, lệch 1 |
 | Cờ úp: bộ não mới (bảng nhớ, bỏ lượt thử, rút độ sâu), nhìn sâu hơn khoảng 1,5 nước; Siêu khó nghĩ 2,5 giây | commit có `tro-choi/ban/co-up-may.mjs` | `tro-choi/ban/co-up.test.mjs`. Máy mới thắng cũ 59–25, hoà 1 (cùng thời gian nghĩ); Khó thắng Vừa 60–9, Siêu khó thắng Khó 15–3 |
 | Caro: bộ não mới (bảng thế, bảng nhớ, chuỗi tứ), Cờ thú: tìm nước nhanh hơn, nhìn sâu gần gấp đôi; Caro, Cờ thú, Ô ăn quan có thêm mức Vô đối | `41b7f2d` | `tro-choi/ban/ai-tro.test.mjs`. Caro mới thắng cũ 14–2, Cờ thú 16–2 (cùng thời gian nghĩ) |

@@ -13,6 +13,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 | `du-lieu/trang-bi.js` | Mười hai món trang bị |
 | `luat.js` | Luật đấu 60 khung một giây, máy đánh (`taoMay`). Chạy được trong Node |
 | `dong-bo.js` | Đấu hai máy: gửi nút bấm, đoán trước rồi tính lại. Chạy được trong Node |
+| `bai-tap.js` | Chín bài của Tập đánh: đòn phải ra, cách xét qua bài, địch bước tới đánh. Chạy được trong Node |
 | `ve/nguoi.js` | Tư thế (`TU_THE`), hình từng võ sĩ (`HINH`), chân dung |
 | `ve/san.js` | Sáu sàn đấu, ánh sáng từng sàn (`SANG`) |
 | `ve/vat.js` | Vật bay, vụ nổ, mảnh văng |
@@ -26,6 +27,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Nâng cấp đêm 24/12/2026. Điện thoại nằm ngang: máy quay đặt hai võ sĩ vào phần không bị nút che (`trong`, `mayQuay`), nút cho biết dùng được chưa (`datNut`), đang bị đánh thì Gọi thành Thoát, chạm thật nhanh không còn mất. Tập đánh thành chín bài. Cảnh hô tuyệt kỹ mới: mảng chéo, hình nửa người lớn (`veCatCanh`) | commit "Nâng cấp đêm (solo)" | `solo.test.cjs`: 17 võ sĩ đều làm được chín bài; trình duyệt chạm thật ở 640×360, 740×360, 844×390, 390×844; cảnh tuyệt kỹ đủ 17 võ sĩ, hai phía |
 | Leo lôi đài thành truyện 17 trận (`du-lieu/truyen.js`: lời trước và sau mỗi trận). Võ sĩ, trang bị mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Bốn ninja tự nghĩ, tự vẽ (Khói Lam, Mộc Dây, Đá Ong, Đom Đóm), mỗi người đổi hình khi hiện thân; nhát nối trên không `kh2` cho mọi võ sĩ | commit có `kh2` trong `luat.js` | `solo.test.cjs`: mười sáu võ sĩ cùng nằm trong 33–67%, hai máy vẫn khớp |
 | Đồ hoạ chân thật ở mức Trung, Cao: tay chân có bắp, mặt có mắt mũi môi, áo có khối; sàn gạch, đá, gỗ, đất theo phối cảnh; tán lá, mây; lửa, lốc, chớp trúng đòn | commit có `vat-lieu.js` | trình duyệt: 12 võ sĩ, 6 sàn, 1000×562 và 390×844, 53 hình/giây khi không có card đồ hoạ; hai máy chung phòng vẫn khớp |
@@ -41,6 +43,8 @@ Võ sĩ Ảnh Đăng (nghệ nhân đèn kéo quân) là người dùng ảo thu
 
 ## Bẫy đã gặp
 
+- Thêm hay dời nút cảm ứng thì sửa số 238 (bề ngang cụm nút) trong `trong()`. Máy quay lệch phải nên `VeSan.ve` nối thêm bản lật ngược ở mép phải sàn: đừng đặt chữ sát mép đó.
+- Bài tập xét theo sự kiện của luật (`ra`, `tuyet`, `trung`…). Đổi tên đòn hay chuỗi J J J thì sửa `bai-tap.js`. `luu.tap` là số bài đã qua.
 - Kiểu chân thật bật khi `VeNguoi.that()` đúng (mức Trung, Cao và ảnh vân đã tải xong). Mức Thấp hoặc ảnh tải hỏng thì về kiểu khắc gỗ, nên sửa hình phải xem cả hai kiểu.
 - `da()` và `tron()` gắn sẵn hộp bao `h` để `mang` phủ khối bằng một dải màu. Hình vẽ bằng hàm tự viết thì tô viền trong, chậm hơn nhiều: đừng dùng cho thứ có hàng chục cái mỗi khung.
 - Đổi sát thương hay chiêu thì chạy lại `solo.test.cjs`: tỷ lệ thắng của mỗi võ sĩ phải nằm trong 33–67%.

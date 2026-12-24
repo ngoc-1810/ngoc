@@ -9,7 +9,7 @@ test('Danh mục và các đường dẫn trò chơi hiện có khớp nhau', ()
   let ten; const list = [];
   runInNewContext(read('du-lieu/game.js'), { themMuc: (_,games) => {ten = games;} });
   for (const t of ten) runInNewContext(read(`tro-choi/${t}/gioi-thieu.js`), { themGame: (...the) => { for (const x of the) { assert.ok(x.link['Trình duyệt'].startsWith(`tro-choi/${t}/`),x.ten); list.push({...x,noi:`tro-choi/${t}/bia/`}); } } });
-  assert.equal(list.length,20);
+  assert.equal(list.length,19);
   for (const item of list) {
     assert.ok(item.nhomGame,item.ten);
     const link = new URL(item.link['Trình duyệt'],root);

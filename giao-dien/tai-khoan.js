@@ -175,15 +175,22 @@
   dau1.then(() => { if (tt === "lech") nut.click(); });
   const E = (the, t = {}, ...con) => { const e = Object.assign(document.createElement(the), t); e.append(...con); return e; };
   const hop = E("dialog", { id: "hop-tk" }), tin = E("p", { className: "tk-tin" });
+  const GOC = new URL("../", document.currentScript.src).href, SVG = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const MAT = SVG('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>'), MAT_DONG = SVG('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>');
+  let tao1 = false, tranh = null; // tao1: đang ở thẻ Tạo tài khoản
+  // Tranh bên cạnh: bìa của ba trò trong web. Chỉ tải khi mở hộp, dựng một lần.
+  const veTranh = () => tranh ||= E("div", { className: "tk-tranh" }, ...["solo/bia/solo", "di-tich-rong/bia/di-tich-rong", "linh-thu/bia/linh-thu"].map((a) => E("img", { src: GOC + "tro-choi/" + a + ".jpg", alt: "", decoding: "async" })),
+    E("div", {}, E("img", { src: GOC + "anh/logo/logo.svg", alt: "", width: 44, height: 44 }), E("strong", { textContent: "Chơi tiếp ở mọi máy" })));
   hop.setAttribute("aria-labelledby", "tk-ten"); tin.setAttribute("role", "status");
   hop.onclick = (e) => { if (e.target === hop) hop.close(); };
   const veNut = () => { nut.textContent = root.PhienDiemDanh.ten() || "Đăng nhập"; nut.hidden = false; };
-  const sang = (id) => { try { tk.doi(id); location.reload(); } catch { tin.textContent = "Máy hết chỗ lưu nên chưa đổi được."; } };
+  const sang = (id) => { try { tk.doi(id); location.reload(); } catch { bao("Máy hết chỗ lưu nên chưa đổi được.", "loi"); } };
   const n = (chu, lam, lop = "") => E("button", { type: "button", className: "button " + lop, textContent: chu, onclick: lam });
+  const bao = (chu, kieu) => { tin.textContent = chu; tin.dataset.kieu = kieu; };
   const cho = (lam) => async (e) => {
     e?.preventDefault?.();
-    const nutBam = [...hop.querySelectorAll("button")]; nutBam.forEach((b) => { b.disabled = true; }); tin.textContent = "Đang nối máy chủ…";
-    try { tin.textContent = (await lam()) || ""; } catch (x) { tin.textContent = x.message; }
+    const nutBam = [...hop.querySelectorAll("button:not(.tk-dong)")]; nutBam.forEach((b) => { b.disabled = true; }); bao("Đang nối máy chủ…", "cho");
+    try { bao((await lam()) || "", "xong"); } catch (x) { bao(x.message, "loi"); }
     nutBam.forEach((b) => { b.disabled = false; });
   };
   // Băm chậm ngay trên máy: mật khẩu thật không rời khỏi trình duyệt, kho có lộ cũng rất khó dò ngược.
@@ -192,6 +199,19 @@
     return [...new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", iterations: 600000, salt: new TextEncoder().encode("ngoc:" + ten) }, goc, 256))].map((x) => x.toString(16).padStart(2, "0")).join("");
   }
   const oNhap = (type, nhan, autocomplete) => { const i = E("input", { type, placeholder: nhan, autocomplete, maxLength: type === "password" ? 100 : 20, autocapitalize: "none", spellcheck: false }); i.setAttribute("aria-label", nhan); return i; };
+  // Ô nhập có nhãn nằm trên. Ô mật khẩu có thêm nút xem chữ đang gõ.
+  function oNhan(i, ghi) {
+    const nhan = i.placeholder, trong = E("span", { className: "tk-o" }, i);
+    i.placeholder = "";
+    if (i.type === "password") {
+      const mat = E("button", { type: "button", className: "tk-mat", innerHTML: MAT });
+      const dat = (hien) => { i.type = hien ? "text" : "password"; mat.innerHTML = hien ? MAT_DONG : MAT; mat.setAttribute("aria-label", hien ? "Ẩn mật khẩu" : "Hiện mật khẩu"); };
+      dat(false);
+      mat.onclick = () => dat(i.type === "password");
+      trong.append(mat);
+    }
+    return E("div", { className: "tk-nhan" }, E("b", { textContent: nhan }), trong, ...(ghi ? [E("small", { textContent: ghi })] : []));
+  }
   const canMk = (mk) => { if (mk.value.length < 8) { mk.focus(); throw Error("Mật khẩu cần ít nhất 8 ký tự."); } };
   function phanMang() {
     const l = tk.mang();
@@ -199,35 +219,43 @@
       n("Dùng bản trên mạng", cho(async () => { if (await tk.chon(true) === "ve") khoaLuu(); })), n("Dùng bản máy này", cho(async () => { tt = await tk.chon(false); ve(); return tt === "moi" ? "Đã lưu bản máy này lên mạng." : "Chưa lưu được, thử lại."; }), "light"))];
     if (l?.the) {
       const cu = oNhap("password", "Mật khẩu đang dùng", "current-password"), moiMk = oNhap("password", "Mật khẩu mới", "new-password");
-      return [E("p", {}, "Đang đăng nhập ", E("b", { textContent: l.ten }), l.luc ? ". Lưu lên mạng lúc " + new Date(l.luc).toLocaleString("vi") + "." : "."),
-        E("div", { className: "tk-hang" }, n("Lưu ngay", cho(async () => { const x = await dong(true); ve(); return { moi: "Đã lưu lên mạng.", het: "Cần đăng nhập lại." }[x]; }), "light"), n("Đăng xuất", cho(async () => { await tk.raMang(); location.reload(); }), "light")),
-        E("details", {}, E("summary", { textContent: "Đổi mật khẩu hoặc xoá tài khoản" }), E("form", { className: "tk-hang", onsubmit: cho(async () => { canMk(cu); canMk(moiMk); await tk.doiMk(await khoaTu(l.ten, cu.value), await khoaTu(l.ten, moiMk.value)); ve(); return "Đã đổi mật khẩu. Các máy khác phải đăng nhập lại."; }) }, cu, moiMk, E("button", { className: "button", textContent: "Đổi mật khẩu" }),
+      return [E("div", { className: "tk-nguoi" }, E("span", { textContent: l.ten[0].toUpperCase(), ariaHidden: "true" }), E("div", {}, E("b", { textContent: l.ten }), E("small", { textContent: l.luc ? "Lưu lên mạng lúc " + new Date(l.luc).toLocaleString("vi", { dateStyle: "short", timeStyle: "short" }) : "Chưa lưu lên mạng" }))),
+        E("div", { className: "tk-hang tk-doi" }, n("Lưu ngay", cho(async () => { const x = await dong(true); ve(); return { moi: "Đã lưu lên mạng.", het: "Cần đăng nhập lại." }[x]; })), n("Đăng xuất", cho(async () => { await tk.raMang(); location.reload(); }), "light")),
+        E("details", {}, E("summary", { textContent: "Đổi mật khẩu hoặc xoá tài khoản" }), E("form", { className: "tk-mau", onsubmit: cho(async () => { canMk(cu); canMk(moiMk); await tk.doiMk(await khoaTu(l.ten, cu.value), await khoaTu(l.ten, moiMk.value)); ve(); return "Đã đổi mật khẩu. Các máy khác phải đăng nhập lại."; }) }, oNhan(cu), oNhan(moiMk, "Ít nhất 8 ký tự."), E("button", { className: "button", textContent: "Đổi mật khẩu" }),
           n("Xoá tài khoản trên mạng", (e) => {
             if (!e.target.dataset.chac) { e.target.dataset.chac = 1; e.target.textContent = "Xoá hẳn trên mạng?"; return; }
             cho(async () => { canMk(cu); await tk.xoaMang(await khoaTu(l.ten, cu.value)); ve(); return "Đã xoá trên mạng. Bản lưu trên máy này vẫn còn."; })();
           }, "light")))];
     }
-    const ten = oNhap("text", "Tên đăng nhập", "username"), mk = oNhap("password", "Mật khẩu", "current-password");
-    if (l) ten.value = l.ten;
+    const dangTao = tao1 && !l;
+    const ten = oNhap("text", "Tên đăng nhập", "username"), mk = oNhap("password", "Mật khẩu", dangTao ? "new-password" : "current-password");
+    ten.value = l?.ten || hop.querySelector("input[autocomplete=username]")?.value || ""; // đổi thẻ thì giữ tên đã gõ
+    if (matchMedia("(pointer: fine)").matches) (ten.value ? mk : ten).autofocus = true; // điện thoại: đừng tự bật bàn phím
     const lay = async () => {
       ten.value = ten.value.trim().toLowerCase();
       if (!/^[a-z0-9_]{3,20}$/.test(ten.value)) { ten.focus(); throw Error("Tên đăng nhập gồm 3 đến 20 chữ không dấu, số hoặc dấu _."); }
       canMk(mk);
       return [ten.value, await khoaTu(ten.value, mk.value)];
     };
-    return [E("p", {}, l ? "Cần đăng nhập lại để lưu tiếp lên mạng." : "Có tài khoản thì xu, đồ, tiến độ mọi trò tự lưu, máy nào đăng nhập cũng chơi tiếp được. Đừng dùng lại mật khẩu của nơi khác. Quên mật khẩu thì không lấy lại được."),
-      E("form", { className: "tk-hang", onsubmit: cho(async () => { await tk.vaoMang(...(await lay())); location.reload(); }) }, ten, mk, E("button", { className: "button", textContent: "Đăng nhập" }),
-        ...(l ? [] : [n("Tạo tài khoản", cho(async () => { tt = await tk.taoMang(...(await lay())); ve(); return "Đã tạo. Sang máy khác thì đăng nhập bằng tên và mật khẩu này."; }), "light")]))];
+    const the = (chu, la) => { const b = E("button", { type: "button", textContent: chu, onclick: () => { if (tao1 === la) return; tao1 = la; bao("", ""); ve(); hop.querySelector('.tk-the [aria-pressed="true"]').focus(); } }); b.setAttribute("aria-pressed", dangTao === la); return b; };
+    return [l ? E("p", {}, "Cần đăng nhập lại để lưu tiếp lên mạng.") : E("div", { className: "tk-the", role: "group" }, the("Đăng nhập", false), the("Tạo tài khoản", true)),
+      E("p", {}, dangTao ? "Quên mật khẩu thì không lấy lại được, bạn nhớ ghi lại. Đừng dùng mật khẩu của nơi khác." : "Xu, đồ và tiến độ mọi trò tự lưu, máy nào đăng nhập cũng chơi tiếp được."),
+      E("form", { className: "tk-mau", onsubmit: cho(dangTao
+        ? async () => { tt = await tk.taoMang(...(await lay())); tao1 = false; ve(); return "Đã tạo. Sang máy khác thì đăng nhập bằng tên và mật khẩu này."; }
+        : async () => { await tk.vaoMang(...(await lay())); location.reload(); }) },
+      oNhan(ten, dangTao && "3 đến 20 chữ không dấu, số hoặc dấu _."), oNhan(mk, dangTao && "Ít nhất 8 ký tự."), tin, E("button", { className: "button tk-chinh", textContent: dangTao ? "Tạo tài khoản" : "Đăng nhập" }))];
   }
   function ve() {
     const o = tk.doc(), khac = tk.mang() ? [] : o.ds.filter((x) => x.id !== o.dang); // bản lưu tạo từ hồi một máy có nhiều người chơi
     veNut();
-    hop.replaceChildren(
-      E("h2", { id: "tk-ten", textContent: "Tài khoản" }), ...phanMang(), tin,
-      ...(khac.length ? [E("h3", { textContent: "Bản lưu khác trên máy này" }), E("ul", {}, ...khac.map((x) => E("li", {}, E("span", {}, E("b", { textContent: x.ten })), n("Chơi bản này", () => sang(x.id)))))] : []),
-      n("Đóng", () => hop.close(), "light"));
+    const than = phanMang(), dong = E("button", { type: "button", className: "tk-dong", innerHTML: SVG('<path d="M6 6l12 12M18 6 6 18"/>'), onclick: () => hop.close() });
+    dong.setAttribute("aria-label", "Đóng");
+    const khung = E("div", { className: "tk-than" }, E("h2", { id: "tk-ten", textContent: tk.mang()?.the ? "Tài khoản" : tao1 && !tk.mang() ? "Tạo tài khoản" : "Đăng nhập" }), ...than);
+    if (!khung.contains(tin)) khung.append(tin); // lúc nhập thì lời báo nằm ngay trên nút
+    if (khac.length) khung.append(E("h3", { textContent: "Bản lưu khác trên máy này" }), E("ul", {}, ...khac.map((x) => E("li", {}, E("span", {}, E("b", { textContent: x.ten })), n("Chơi bản này", () => sang(x.id))))));
+    hop.replaceChildren(veTranh(), khung, dong);
   }
-  nut.onclick = () => { tin.textContent = ""; ve(); hop.showModal(); };
+  nut.onclick = () => { bao("", ""); tao1 = false; ve(); hop.showModal(); };
   document.body.append(hop);
   veNut();
 })(typeof window === "undefined" ? globalThis : window);

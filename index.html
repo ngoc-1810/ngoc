@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0057b8">
+<meta name="theme-color" content="#d3eefd">
+<meta name="color-scheme" content="only light">
 <title>Ngọc Trần</title>
 <meta name="description" content="Game chơi ngay trên trình duyệt và mẹo vặt cho iPhone, Android.">
 <!-- Ảnh và mô tả khi gửi link qua Zalo, Facebook, Messenger (cần đường dẫn đầy đủ) -->
@@ -22,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Phông tải song song, không chặn trang hiện ra -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="giao-dien/style.css?v=2412-07">
+<link rel="stylesheet" href="giao-dien/style.css?v=2412-09">
 <script src="du-lieu/cau-hinh.js"></script>
 <script>
 // Chạy ngay khi thanh thông báo vừa có trong trang, để trang không bị đẩy xuống sau khi hiện.
@@ -54,10 +55,8 @@ function hienThongBao() {
     <p hidden id="cau-gioi-thieu"></p>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20"/></svg>
-      <input id="tim" type="search" placeholder="Tìm game, mẹo" aria-label="Tìm game, mẹo">
+      <input id="tim" type="search" placeholder="Tìm game, ứng dụng, mẹo" aria-label="Tìm game, mẹo">
     </label>
-    <button id="cai" class="button" type="button" hidden>Cài vào máy, mất mạng vẫn chơi</button>
-    <div id="trung-bay" aria-hidden="true"></div>
   </div>
   <svg class="song" viewBox="0 0 2880 160" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 70C240 10 480 10 720 70S1200 130 1440 70 1920 10 2160 70 2640 130 2880 70V160H0Z"/>
@@ -88,22 +87,11 @@ function hienThongBao() {
   <main id="chi-tiet-noi-dung" class="wrap chi-tiet-than"></main>
 </div>
 
-<dialog id="cai-iphone" aria-labelledby="cai-ten">
-  <h2 id="cai-ten">Cài vào iPhone, iPad</h2>
-  <ol>
-    <li>Mở trang này bằng <b>Safari</b>. Đang ở trong Zalo, Facebook thì chọn mở bằng trình duyệt trước.</li>
-    <li>Bấm nút <b>Chia sẻ</b> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></li>
-    <li>Chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b>.</li>
-  </ol>
-  <p>Mở từ biểu tượng mới thì game chạy toàn màn hình. Trò nào từng mở thì mất mạng vẫn chơi được.</p>
-  <form method="dialog"><button class="button">Đã hiểu</button></form>
-</dialog>
-
 <script src="tro-choi/may-chu-phong.js"></script>
-<script src="giao-dien/app.js?v=2412-04"></script>
-<script src="giao-dien/tai-khoan.js?v=2412-04"></script>
+<script src="giao-dien/app.js?v=2412-05"></script>
+<script src="giao-dien/tai-khoan.js?v=2412-05"></script>
 <script src="tro-choi/kho-do.js?v=2412-04"></script>
 <script src="giao-dien/hom-nay.js?v=2412-04"></script>
-<script src="giao-dien/web.js?v=2412-06"></script>
+<script src="giao-dien/web.js?v=2412-08"></script>
 </body>
 </html>

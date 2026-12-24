@@ -342,3 +342,45 @@ test("luật khác nhau thì báo lệch, tin hỏng thì bỏ qua", () => {
 test("truyện leo lôi đài: võ sĩ nào cũng có lời trước và sau trận", () => {
   for (const id of D.DS) assert.equal(D.TRUYEN[id]?.filter((c) => c.length > 10).length, 2, id);
 });
+test("Tập đánh: võ sĩ nào cũng làm được cả chín bài, đứng yên thì không qua bài nào", () => {
+  const BT = require("./bai-tap.js");
+  // cách bấm của từng bài: [khoảng cách, hàm trả nút theo trạng thái và khung]
+  const dap = (n) => (t) => (t % 4 < 2 ? n : 0),
+    J = dap(N.danh),
+    noi = (cuoi) => (t, f) => (f.don === "a3" && f.cham && f.t > 8 ? dap(cuoi)(t) : f.don && f.don !== "a1" && f.don !== "a2" ? 0 : J(t));
+  const CACH = [
+    [70, J],
+    [70, () => N.thu],
+    [150, (t) => (t < 3 ? N.luot | N.phai : t > 5 && t < 9 ? N.danh : 0)],
+    [70, noi(N.c1)],
+    [150, (t, f) => (t < 20 ? N.phai | (t < 3 ? N.nhay : 0) : f.vy < 4 && f.y > 40 && t % 4 < 2 ? N.c1 : 0)],
+    [
+      60,
+      (t, f) =>
+        t < 4 ? N.thu | (t > 1 ? N.danh : 0) : f.y > 0 ? N.phai | (f.t > 5 ? J(t) : 0) : f.cham && t % 4 < 2 ? N.phai | N.nhay : 0,
+    ],
+    [70, noi(N.tuyet)],
+    [70, (t, f) => (f.tt === "trung" ? dap(N.tro)(t) : 0)],
+    [70, (t) => (t < 3 ? N.danh | N.nhay : 0)],
+  ];
+  assert.equal(CACH.length, BT.BAI.length);
+  for (const id of D.DS) {
+    BT.BAI.forEach((b, i) => {
+      const thu = (bam) => {
+        const st = san(id, CACH[i][0]),
+          bt = BT.tao(i);
+        st.tap = true;
+        st.ng[0].khi = LD.KHI_MAX;
+        for (let t = 0; t < 500 && bt.bai === i; t++) bt.xem(st, LD.buoc(st, bam(t, st.ng[0]), bt.dich(st)));
+        return bt.bai;
+      };
+      assert.equal(thu(CACH[i][1]), i + 1, `${id} không làm được bài ${b.ten}`);
+      assert.equal(
+        thu(() => 0),
+        i,
+        `${id} đứng yên mà qua bài ${b.ten}`,
+      );
+    });
+  }
+  assert.equal(BT.tao(BT.BAI.length).xem(san("thach"), []), false);
+});

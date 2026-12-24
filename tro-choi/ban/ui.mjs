@@ -43,13 +43,16 @@ if (!Object.hasOwn(names, kind)) {
 const { Sanh } = window;
 // Ba kiểu đánh bài nằm chung một thẻ, đổi kiểu bằng hàng nút dưới tên trò
 const BAI = { bai: "Tiến lên", sam: "Sâm lốc", phom: "Phỏm" };
-Sanh.the($("games"), Object.entries(names).filter(([id]) => id !== "sam" && id !== "phom").map(([id, ten]) => ({ id, ten: BAI[id] ? "Đánh bài" : ten, nen: `bia/ban-${id}.svg` })), BAI[kind] ? "bai" : kind, (k) => (location.search = "?game=" + k));
+// Cờ úp cũng nằm chung thẻ Cờ tướng. Mã trò vẫn là tuong, up nên link mời, ván lưu cũ vẫn dùng được.
+const CO_TUONG = { tuong: "Cờ tướng", up: "Cờ úp" };
+Sanh.the($("games"), Object.entries(names).filter(([id]) => !["sam", "phom", "up"].includes(id)).map(([id, ten]) => ({ id, ten: BAI[id] ? "Đánh bài" : ten, nen: `bia/ban-${id}.svg` })), BAI[kind] ? "bai" : CO_TUONG[kind] ? "tuong" : kind, (k) => (location.search = "?game=" + k));
 document.title = names[kind];
 document.body.dataset.tro = kind;
 const canMulti = multiKinds.has(kind);
-const laBai = !!BAI[kind];
-$("kieu-bai").hidden = !laBai;
-if (laBai) for (const [k, ten] of Object.entries(BAI)) {
+const laBai = !!BAI[kind], cacKieu = laBai ? BAI : CO_TUONG[kind] && CO_TUONG;
+$("kieu-bai").hidden = !cacKieu;
+if (cacKieu) $("kieu-bai").setAttribute("aria-label", laBai ? "Kiểu đánh bài" : "Kiểu cờ tướng");
+for (const [k, ten] of Object.entries(cacKieu || {})) {
   const nut = document.createElement("button");
   nut.type = "button";
   nut.textContent = ten;
@@ -263,7 +266,7 @@ function refreshResume() {
   const v = readSave(), resume = $("resume");
   resume.hidden = !v;
   const [thang, thua, hoa] = thanhTich(), tong = thang + thua + hoa;
-  Sanh.tin({ nhan: canMulti ? "2–4 người · Chơi theo lượt" : "Hai người · Chơi theo lượt", ten: laBai ? "Đánh bài" : names[kind], mo: MO_TA[kind],
+  Sanh.tin({ nhan: canMulti ? "2–4 người · Chơi theo lượt" : "Hai người · Chơi theo lượt", ten: laBai ? "Đánh bài" : CO_TUONG[kind] ? "Cờ tướng" : names[kind], mo: MO_TA[kind],
     so: tong ? [["Thắng máy", thang / tong, thang + "/" + tong + " ván"]] : [], ky: hoa ? "Hoà " + hoa + " ván" : "" });
   if (v) resume.textContent = "Tiếp tục ván · lượt " + (v.state.ply + 1);
 }

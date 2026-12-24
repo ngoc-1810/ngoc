@@ -15,17 +15,8 @@ themGame(
     nhomGame: "ban",
     nhan: "Đấu máy · Phòng 2 người",
     anh: "ban-tuong.svg",
-    moTa: "Điều xe, pháo, mã vượt sông. Hết ván máy chấm từng nước, chỉ chỗ sai. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
+    moTa: "Hai kiểu trong một trò: Cờ tướng, và Cờ úp (quân nào cũng úp mặt, đi một nước mới lật ra). Máy cờ úp không nhìn trộm quân. Hết ván cờ tướng máy chấm từng nước, chỉ chỗ sai. Chơi với máy hoặc mời bạn bằng mã phòng 8 số khi có máy chủ.",
     link: { "Trình duyệt": "tro-choi/ban/index.html?game=tuong" },
-  },
-  {
-    ten: "Cờ úp",
-    moi: "2026-12-23",
-    nhomGame: "ban",
-    nhan: "Đấu máy · Phòng 2 người",
-    anh: "ban-up.svg",
-    moTa: "Cờ tướng mà quân nào cũng úp mặt, đi một nước mới lật ra biết là quân gì. Sĩ, tượng lật rồi được qua sông. Máy 4 mức, không nhìn trộm quân úp. Chơi với máy hoặc mời bạn bằng mã phòng 8 số.",
-    link: { "Trình duyệt": "tro-choi/ban/index.html?game=up" },
   },
   {
     ten: "Cờ caro",
