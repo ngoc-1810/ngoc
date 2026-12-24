@@ -16,6 +16,9 @@
   const kep = (x, a, b) => Math.max(a, Math.min(b, x));
 
   // Đòn thường của mỗi người: ba nhát liền, nhát thứ tư hất bay; và một đòn trên không.
+  // càng bị đánh liền càng ít đau. Nhân dần chứ không dùng luỹ thừa: trình duyệt khác nhau làm tròn luỹ thừa khác nhau, đấu hai máy sẽ lệch.
+  const GIAM = [1];
+  while (GIAM.length < 13) GIAM.push(Math.max(0.3, GIAM.at(-1) * 0.9));
   const DON = {};
   for (const id of D.DS) {
     const t = D.VO_SI[id].tam,
@@ -179,7 +182,7 @@
       }
       return true;
     }
-    const sat = goc * Math.max(0.3, 0.9 ** f.lien) * (f.giap > 0 ? 0.6 : 1);
+    const sat = goc * GIAM[Math.min(f.lien, 12)] * (f.giap > 0 ? 0.6 : 1);
     f.mau = st.tap ? Math.max(1, f.mau - sat) : Math.max(0, f.mau - sat);
     cua.khi = Math.min(KHI_MAX, cua.khi + sat * (cua.hien > 0 ? 0 : 0.3 * nhanKhi));
     if (cua.mau > 0) cua.mau = Math.min(cua.max, cua.mau + sat * cong(cua, "hut"));

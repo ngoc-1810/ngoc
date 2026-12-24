@@ -38,6 +38,7 @@
   <button type="button" class="chinh" data-che="may">Đấu với máy</button>
   <button type="button" data-che="doi">Đồng đội 3 đấu 3</button>
   <button type="button" data-che="leo">Leo lôi đài</button>
+  <button type="button" id="mo-mang">Đấu với bạn ở xa</button>
   <button type="button" data-che="hai">Hai người một máy</button>
   <button type="button" data-che="tap">Tập đánh</button>
   <div><button type="button" data-lam="cach">Cách chơi</button><button type="button" data-lam="cai">Cài đặt</button></div>
@@ -46,6 +47,19 @@
 <section id="chon" class="lop" hidden></section>
 <section id="bang" class="lop" role="dialog" aria-modal="true" aria-labelledby="bang-ten" hidden><div><h2 id="bang-ten"></h2><div id="bang-than"></div><div id="bang-nut"></div></div></section>
 
+<dialog id="choi-mang" class="s-hop" aria-labelledby="cm-ten">
+  <header><h2 id="cm-ten">Chơi cùng bạn</h2><button class="s-nut s-dong" type="button" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="s-than">
+    <p id="nv-phong" aria-live="polite"></p>
+    <div class="online">
+      <label class="ten-toi">Tên của bạn<input id="ten-toi" maxlength="14" placeholder="Để trống cũng được" autocomplete="nickname"></label>
+      <button id="tao" class="chinh" type="button">Tạo phòng</button>
+      <div class="hang"><input id="ma" inputmode="numeric" maxlength="6" placeholder="Mã phòng 6 số" aria-label="Mã phòng"><button id="vao-phong" type="button">Vào phòng</button></div>
+      <div id="trong-phong" hidden></div>
+    </div>
+  </div>
+</dialog>
+
 <script src="../../giao-dien/app.js"></script>
 <script src="../muc-hinh.js"></script>
 <script src="../nhac.js"></script>
@@ -53,6 +67,9 @@
 <script src="du-lieu/vo-si.js"></script>
 <script src="du-lieu/trang-bi.js"></script>
 <script src="luat.js"></script>
+<script src="dong-bo.js"></script>
+<script src="../may-chu-phong.js"></script>
+<script src="../phong.js"></script>
 <script src="ve/nguoi.js"></script>
 <script src="ve/san.js"></script>
 <script src="ve/vat.js"></script>
@@ -60,5 +77,6 @@
 <script src="man-hinh/dieu-khien.js"></script>
 <script src="man-hinh/tran.js"></script>
 <script src="man-hinh/menu.js"></script>
+<script src="man-hinh/mang.js"></script>
 </body>
 </html>

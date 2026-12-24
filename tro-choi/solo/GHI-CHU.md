@@ -10,18 +10,21 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 | `du-lieu/vo-si.js` | Mười hai võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
 | `du-lieu/trang-bi.js` | Mười hai món trang bị |
 | `luat.js` | Luật đấu 60 khung một giây, máy đánh (`taoMay`). Chạy được trong Node |
+| `dong-bo.js` | Đấu hai máy: gửi nút bấm, đoán trước rồi tính lại. Chạy được trong Node |
 | `ve/nguoi.js` | Tư thế (`TU_THE`), hình từng võ sĩ (`HINH`), chân dung |
 | `ve/san.js` | Sáu sàn đấu, ánh sáng từng sàn (`SANG`) |
 | `ve/vat.js` | Vật bay, vụ nổ, mảnh văng |
 | `man-hinh/chung.js` | Bản lưu `solo-luu`, bảng, cài đặt, cách chơi |
 | `man-hinh/dieu-khien.js` | Phím và nút cảm ứng |
 | `man-hinh/tran.js` | Vòng chơi, máy quay, thanh máu, kết quả |
+| `man-hinh/mang.js` | Phòng, link mời, vào trận với bạn |
 | `man-hinh/menu.js` | Menu, chọn võ sĩ |
 
 ## Đã làm
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đấu với bạn ở hai máy: phòng 2 người, link mời, một đấu một hoặc 3 đấu 3, rớt mạng tự vào lại | commit có `dong-bo.js` | `solo.test.cjs` thử trễ 4–14 khung, chạy lệch nhịp, mất mạng 800 khung; hai trình duyệt chung phòng khớp từng điểm máu |
 | Bốn võ sĩ mới (Lân Đỏ, Tơ Vàng, Hạc Đồng, Đồ Mực), đồng đội 3 đấu 3, hai sàn mới (Phố Đèn, Bến Đua Ghe), cảnh riêng lúc ra tuyệt kỹ, trang bị hiện ở thắt lưng, quay chậm lúc hạ gục | commit có `veCanh` | `solo.test.cjs`: tỷ lệ thắng 42–58%, mười hai trận đồng đội; trình duyệt năm cỡ màn |
 | 12 món trang bị, 4 màu áo, đòn lướt, đòn bổ; ánh sáng theo sàn, bóng mờ, lá, đom đóm, tàn lửa | commit có `du-lieu/trang-bi.js` | `solo.test.cjs`: đeo một món gặp địch tay không thắng 45–63%; trình duyệt ở 360×640, 740×360, 1366×768 |
 | Trò mới: 8 võ sĩ, 4 sàn, 4 chế độ | commit có `solo/luat.js` | `solo.test.cjs`; trình duyệt ở 360×640, 740×360, 1366×768 |
@@ -35,4 +38,6 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 - Đừng đặt lớp CSS tên `do`: nút cảm ứng đỏ đã dùng tên đó.
 - Đồng đội: `LD.tao` nhận `doi` (những người vào sau). Ai gục thì `thayNguoi` thay **đối tượng** trong `st.ng`, nên đừng giữ `st.ng[i]` qua hiệp.
 - Thêm võ sĩ thì thêm vào `HINH`, `VAT` (hình vật bay) và `THU_TU_LEO`.
-- Chưa có chơi online.
+- Đấu hai máy dựa vào việc hai máy tính ra **y hệt** nhau. Trong `luat.js` đừng dùng `Math.random`, `Math.sin`, `**`, `Math.pow`: mỗi trình duyệt làm tròn một kiểu. Ngẫu nhiên phải chọn xong trước khi vào trận rồi gửi trong tin `bd`.
+- `tr.st` khi đấu hai máy là bản đoán, mỗi khung là một đối tượng mới. Đừng giữ lại, đừng ghi vào.
+- Dùng chung đường `/loan-chien/ws` của máy chủ phòng, không cần sửa máy chủ. Kết quả trận tin vào hai máy, không chống gian lận.

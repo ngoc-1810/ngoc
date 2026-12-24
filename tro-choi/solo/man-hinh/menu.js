@@ -1,34 +1,36 @@
 // Menu đầu và màn chọn võ sĩ.
 let cheChon = "may",
   oChon = "toi";
-const TEN_CHE = { may: "Đấu với máy", doi: "Đồng đội", leo: "Leo lôi đài", hai: "Hai người một máy", tap: "Tập đánh" };
+const TEN_CHE = { may: "Đấu với máy", doi: "Đồng đội", leo: "Leo lôi đài", hai: "Hai người một máy", mang: "Đổi võ sĩ", tap: "Tập đánh" };
 // đang chọn cho bạn hay cho đối thủ
 const kDo = () => (oChon === "dich" ? "doDich" : "do"),
   kMau = () => (oChon === "dich" ? "mauDich" : "mau");
 function moChon(che) {
   cheChon = che;
   oChon = "toi";
-  if (che === "doi" && new Set([luu.toi, luu.toi2, luu.toi3]).size < 3) [luu.toi2, luu.toi3] = D.DS.filter((k) => k !== luu.toi);
+  if ((che === "doi" || (che === "mang" && net.doi)) && new Set([luu.toi, luu.toi2, luu.toi3]).size < 3)
+    [luu.toi2, luu.toi3] = D.DS.filter((k) => k !== luu.toi);
   man("chon");
   veChon();
 }
 function veChon() {
-  const o = [
-    ["toi", cheChon === "hai" ? "Người 1" : cheChon === "doi" ? "Vào đầu" : "Bạn"],
-    ...(cheChon === "doi"
-      ? [
-          ["toi2", "Thứ hai"],
-          ["toi3", "Thứ ba"],
-        ]
-      : []),
-    ["tro", "Trợ chiến"],
-  ];
-  if (cheChon !== "leo" && cheChon !== "doi") o.push(["dich", cheChon === "hai" ? "Người 2" : "Đối thủ"]);
+  const doi = cheChon === "doi" || (cheChon === "mang" && net.doi), // đội ba người
+    o = [
+      ["toi", cheChon === "hai" ? "Người 1" : doi ? "Vào đầu" : "Bạn"],
+      ...(doi
+        ? [
+            ["toi2", "Thứ hai"],
+            ["toi3", "Thứ ba"],
+          ]
+        : []),
+      ["tro", "Trợ chiến"],
+    ];
+  if (!["leo", "doi", "mang"].includes(cheChon)) o.push(["dich", cheChon === "hai" ? "Người 2" : "Đối thủ"]);
   const v = D.VO_SI[luu[oChon]],
     hang = (ten, ds, k) =>
       `<div class="hang" role="group" aria-label="${ten}"><b>${ten}</b>${ds.map(([m, t]) => `<button type="button" data-${k}="${m}" aria-pressed="${luu[k] === m}">${t}</button>`).join("")}</div>`;
   $("chon").innerHTML =
-    `<header><button type="button" class="ve">Quay lại</button><h2>${TEN_CHE[cheChon]}</h2><button type="button" class="chinh vao">Vào trận</button></header>
+    `<header><button type="button" class="ve">Quay lại</button><h2>${TEN_CHE[cheChon]}</h2><button type="button" class="chinh vao">${cheChon === "mang" ? "Xong" : "Vào trận"}</button></header>
     <div class="o-chon">${o.map(([k, t]) => `<button type="button" data-o="${k}" aria-pressed="${k === oChon}"><canvas data-mat="${luu[k]}"></canvas><span>${t}<b>${D.VO_SI[luu[k]].ten}</b></span></button>`).join("")}</div>
     <div class="luoi">${D.DS.map((id) => `<button type="button" data-id="${id}" aria-pressed="${luu[oChon] === id}"><canvas data-mat="${id}"></canvas><span>${D.VO_SI[id].ten}</span></button>`).join("")}</div>
     <div class="ta"><p><b>${v.ten}</b>, ${v.nghe.toLowerCase()}. ${v.ta}</p><p>${oChon === "tro" ? `Gọi ra thì đánh <b>${v.c1.ten}</b> một lần, mười giây sau gọi lại được.` : `Chiêu: <b>${v.c1.ten}</b>, <b>${v.c2.ten}</b>. Tuyệt kỹ: <b>${v.tuyet.ten}</b>.`}</p></div>
@@ -41,11 +43,13 @@ function veChon() {
     ${
       cheChon === "leo"
         ? `<p class="leo">Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp <b>${D.VO_SI[THU_TU_LEO[luu.leo]].ten}</b>. Máy khó dần.</p>`
-        : hang(
-            "Sàn",
-            Object.entries(VeSan.SAN).map(([k, s]) => [k, s.ten]),
-            "san",
-          )
+        : cheChon === "mang" && !net.chu
+          ? ""
+          : hang(
+              "Sàn",
+              Object.entries(VeSan.SAN).map(([k, s]) => [k, s.ten]),
+              "san",
+            )
     }
     ${cheChon === "doi" ? `<p class="leo">Đối thủ là ba võ sĩ bất kỳ.</p>` : ""}${["may", "doi"].includes(cheChon) ? hang("Máy", KHO, "kho") : ""}`;
   for (const c of $("chon").querySelectorAll("canvas")) {
@@ -63,6 +67,7 @@ $("chon").onclick = (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   Nhac.phat("bam");
+  if (cheChon === "mang" && b.matches(".ve, .vao")) return veLaiPhong();
   if (b.matches(".ve")) return man("menu");
   if (b.matches(".vao")) {
     if (cheChon === "leo") return vaoLeo();
@@ -72,7 +77,10 @@ $("chon").onclick = (e) => {
   if (o) oChon = o;
   if (id) {
     // đội ba người không trùng nhau: chọn người đã có thì đổi chỗ
-    const trung = cheChon === "doi" && oChon !== "tro" && ["toi", "toi2", "toi3"].find((k) => k !== oChon && luu[k] === id);
+    const trung =
+      (cheChon === "doi" || (cheChon === "mang" && net.doi)) &&
+      oChon !== "tro" &&
+      ["toi", "toi2", "toi3"].find((k) => k !== oChon && luu[k] === id);
     if (trung) luu[trung] = luu[oChon];
     luu[oChon] = id;
   }
@@ -108,7 +116,7 @@ $("menu").onclick = (e) => {
   if (!b) return;
   Nhac.phat("bam");
   if (b.dataset.che) moChon(b.dataset.che);
-  else (b.dataset.lam === "cach" ? cachChoi : caiDat)(() => ($("bang").hidden = true));
+  else if (b.dataset.lam) (b.dataset.lam === "cach" ? cachChoi : caiDat)(() => ($("bang").hidden = true));
 };
 if (cam) document.querySelector('[data-che="hai"]').hidden = true; // hai người phải có bàn phím
 doCo();

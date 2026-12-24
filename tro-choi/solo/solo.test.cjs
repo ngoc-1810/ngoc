@@ -204,3 +204,63 @@ test("đồng đội 3 đấu 3: gục thì thay người, người thắng gi�
     if (st.thang >= 0) assert.equal(st.doi[1 - st.thang].length, 0);
   }
 });
+
+// ---------- Đấu hai máy (dong-bo.js) ----------
+const DB = require("./dong-bo.js");
+const sanMang = () =>
+  LD.tao(
+    { id: "lan", tro: "mai", do: ["phao"], doi: [{ id: "muc", tro: "to" }] },
+    { id: "hac", tro: "to", doi: [{ id: "teu", tro: "mai" }] },
+  );
+// Hai máy, tin tới trễ từ 4 tới 14 khung và đúng thứ tự như WebSocket. mat: khoảng khung tin mất hết. leo: máy hai chạy chậm hơn.
+function dauMang({ mat = [0, 0], leo = 0, hat = 5 } = {}) {
+  const r = gieo(hat),
+    may = [DB.tao(sanMang(), 0), DB.tao(sanMang(), 1)],
+    tri = [LD.taoMay(0, 0.8, gieo(hat + 1)), LD.taoMay(1, 0.8, gieo(hat + 2))],
+    duong = [[], []],
+    ke = [[], []],
+    cho = [0, 0];
+  let n = 0;
+  while (!(may[0].xong && may[1].xong) && n++ < 60000) {
+    for (const i of [0, 1]) {
+      while (duong[i].length && duong[i][0][0] <= n) may[i].nhan(JSON.parse(duong[i].shift()[1]));
+      if (!(i && leo && n % leo === 0)) may[i].buoc(tri[i](may[i].st), (e) => ke[i].push(e.l + (e.i ?? "")));
+      cho[i] = Math.max(cho[i], may[i].cho);
+      if (n % 3 === 0 && !(n >= mat[0] && n < mat[1])) {
+        const luc = Math.max(duong[1 - i].at(-1)?.[0] || 0, n + 4 + Math.floor(r() * 10));
+        duong[1 - i].push([luc, JSON.stringify(may[i].goi())]);
+      }
+    }
+  }
+  return { may, ke, cho, n };
+}
+test("hai máy trễ mạng vẫn ra cùng một trận", () => {
+  for (const o of [{ hat: 5 }, { hat: 9, leo: 20 }, { hat: 12, mat: [600, 1400] }]) {
+    const { may, ke, cho } = dauMang(o);
+    assert.ok(may[0].xong && may[1].xong, "trận phải xong");
+    assert.ok(!may[0].lech && !may[1].lech, "hai máy lệch nhau");
+    const [a, b] = may.map((m) => m.st);
+    assert.deepEqual([a.thang, a.ng.map((f) => [f.id, f.mau, f.x])], [b.thang, b.ng.map((f) => [f.id, f.mau, f.x])]);
+    const het = (k) => k.filter((x) => x.startsWith("het"));
+    assert.deepEqual(het(ke[0]), het(ke[1]), "báo hạ gục đúng một lần mỗi hiệp");
+    if (o.mat) assert.ok(cho[0] > 100, "mất mạng thì phải đứng chờ");
+    else assert.ok(Math.max(...cho) < 5, "mạng bình thường không được khựng: " + cho);
+  }
+});
+test("luật khác nhau thì báo lệch, tin hỏng thì bỏ qua", () => {
+  const a = DB.tao(sanMang(), 0),
+    b = DB.tao(LD.tao({ id: "lan", tro: "mai" }, { id: "gom", tro: "to" }), 1);
+  for (let i = 0; i < 300; i++) {
+    a.buoc(0);
+    b.buoc(0);
+    a.nhan(b.goi());
+    b.nhan(a.goi());
+  }
+  assert.ok(a.lech && b.lech);
+  const c = DB.tao(sanMang(), 0);
+  for (const m of [{}, { f: -1, b: [] }, { f: 0, b: "x" }, { f: 3, b: ["a", null, 1e9], k: 1e9, a: "z", h: 5 }, { f: 1e6, b: [1] }])
+    c.nhan(m);
+  for (let i = 0; i < 10; i++) c.buoc(1e9);
+  assert.equal(c.goi().f, 0);
+  assert.ok(Number.isFinite(c.st.ng[0].x));
+});

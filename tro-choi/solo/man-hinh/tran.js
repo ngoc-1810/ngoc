@@ -56,21 +56,29 @@ function vaoTran(che, them = {}) {
       },
     );
   st.tap = che === "tap";
-  tr = {
+  const mau = [luu.mau, che === "leo" ? 0 : luu.mauDich];
+  if ((ba || dich === luu.toi) && mau[0] === mau[1]) mau[1] = (mau[0] + 1) % 4; // cùng võ sĩ thì phải khác màu áo
+  dungTran({
     che,
     st,
     san,
     them,
+    mau,
     may: ["may", "leo", "doi"].includes(che) ? LD.taoMay(1, them.kho, Math.random) : null,
+  });
+}
+// t: { che, st, san, them, may, mau } và khi đấu hai máy thêm { db, toi }
+function dungTran(t) {
+  const { che, st } = t;
+  tr = {
+    ...t,
     dung: false,
     tre: st.ng.map((f) => f.max),
     nho: [{}, {}],
-    mau: [luu.mau, che === "leo" ? 0 : luu.mauDich],
     bang: null,
     lien: [0, 0],
     lienT: [0, 0],
   };
-  if ((ba || dich === luu.toi) && tr.mau[0] === tr.mau[1]) tr.mau[1] = (tr.mau[0] + 1) % 4; // cùng võ sĩ thì phải khác màu áo
   VeVat.xoa();
   thaHet();
   camX = 0;
@@ -96,23 +104,27 @@ function raTran() {
 }
 function tamDung() {
   if (!tr || tr.dung) return;
-  tr.dung = true;
+  tr.dung = !tr.db; // đấu với bạn thì trận vẫn chạy
   thaHet();
   const lai = () => {
     $("bang").hidden = true;
-    tr.dung = false;
+    if (tr) tr.dung = false;
   };
   const hien = () =>
-    bang("Tạm dừng", `<p>${D.VO_SI[tr.st.ng[0].id].ten} gặp ${D.VO_SI[tr.st.ng[1].id].ten}, ${VeSan.SAN[tr.san].ten}.</p>`, [
-      ["Đánh tiếp", lai],
-      ["Cách chơi", () => cachChoi(hien)],
-      ["Cài đặt", () => caiDat(hien)],
-      ["Bỏ trận", () => (raTran(), man("menu"))],
-    ]);
+    bang(
+      tr.db ? "Trận vẫn đang chạy" : "Tạm dừng",
+      `<p>${D.VO_SI[tr.st.ng[0].id].ten} gặp ${D.VO_SI[tr.st.ng[1].id].ten}, ${VeSan.SAN[tr.san].ten}.</p>`,
+      [
+        ["Đánh tiếp", lai],
+        ["Cách chơi", () => cachChoi(hien)],
+        ["Cài đặt", () => caiDat(hien)],
+        ["Bỏ trận", () => (tr.db ? thoiPhong("Bạn đã rời phòng.") : (raTran(), man("menu")))],
+      ],
+    );
   hien();
 }
 $("dung").onclick = tamDung;
-document.addEventListener("visibilitychange", () => document.hidden && tr && $("bang").hidden && tamDung());
+document.addEventListener("visibilitychange", () => document.hidden && tr && !tr.db && $("bang").hidden && tamDung());
 
 function hetTran() {
   const { st, che, them } = tr,
@@ -173,32 +185,38 @@ function suKienTran(e) {
     const f = tr.st.ng[e.i];
     baoTo(e.i < 0 ? "Hoà" : f.mau === f.max ? "Trọn vẹn!" : e.hetGio ? "Hết giờ" : "Hạ gục!", 140);
     Nhac.phat("noTo");
-    if (!e.hetGio) tr.cham = 40; // hạ gục thì quay chậm một nửa
+    if (!e.hetGio && !tr.db) tr.cham = 40; // hạ gục thì quay chậm một nửa
   }
 }
 function buocTran() {
+  const cham = nhapCham();
+  if (tr.db) buocMang(giuPhim[0] | giuPhim[1] | cham);
+  else buocThuong(cham);
+  VeVat.buoc();
+  tr.st.ng.forEach((f, i) => {
+    tr.tre[i] = f.lien ? Math.max(tr.tre[i], f.mau) : Math.max(f.mau, tr.tre[i] - f.max * 0.012);
+    if (tr.lienT[i] > 0) tr.lienT[i]--;
+  });
+  if (tr.bang && ++tr.bang.t > tr.bang.song) tr.bang = null;
+  rung *= 0.86;
+  if (!tr.db && tr.st.pha === "xong") hetTran();
+}
+function sangHiep() {
+  const { st } = tr;
+  VeVat.xoa();
+  tr.tre = st.ng.map((f) => f.mau);
+  baoTo(!st.doi && st.ng[0].thang + st.ng[1].thang === 2 ? "Hiệp cuối" : `Hiệp ${st.hiep}`, 80);
+}
+function buocThuong(cham) {
   const { st, che } = tr,
-    hiep = st.hiep,
-    cham = nhapCham();
+    hiep = st.hiep;
   let b0 = giuPhim[0] | cham,
     b1 = 0;
   if (che === "hai") b1 = giuPhim[1];
   else b0 |= giuPhim[1];
   if (tr.may) b1 = tr.may(st);
   for (const e of LD.buoc(st, b0, b1)) suKienTran(e);
-  VeVat.buoc();
-  st.ng.forEach((f, i) => {
-    tr.tre[i] = f.lien ? Math.max(tr.tre[i], f.mau) : Math.max(f.mau, tr.tre[i] - f.max * 0.012);
-    if (tr.lienT[i] > 0) tr.lienT[i]--;
-  });
-  if (tr.bang && ++tr.bang.t > tr.bang.song) tr.bang = null;
-  if (st.hiep !== hiep) {
-    VeVat.xoa();
-    tr.tre = st.ng.map((f) => f.mau);
-    baoTo(!st.doi && st.ng[0].thang + st.ng[1].thang === 2 ? "Hiệp cuối" : `Hiệp ${st.hiep}`, 80);
-  }
-  rung *= 0.86;
-  if (st.pha === "xong") hetTran();
+  if (st.hiep !== hiep) sangHiep();
 }
 const doc = () => caoMan > rongMan;
 function mayQuay(k) {
@@ -283,7 +301,7 @@ function veNguoiTran(f, i) {
   }
   if (f.vo > 0 && f.tt !== "luot" && f.vo % 6 < 3) ct.globalAlpha = 0.55;
   nguoiSang(f, i, q);
-  if (!i && tr.che !== "hai") VeNguoi.mang(ct, VeNguoi.da([-9, -204], [9, -204], [0, -190]), "#4d9a4a", 3);
+  if (i === (tr.toi ?? 0) && tr.che !== "hai") VeNguoi.mang(ct, VeNguoi.da([-9, -204], [9, -204], [0, -190]), "#4d9a4a", 3);
   if (f.tt === "choang")
     for (let j = 0; j < 3; j++)
       VeNguoi.mang(ct, VeNguoi.tron(Math.cos(f.t / 6 + j * 2.1) * 30 + 14, -176 + Math.sin(f.t / 6 + j * 2.1) * 8, 6), "#e5a823", 2);
@@ -474,6 +492,7 @@ function veTran() {
     );
   }
   veThanh();
+  if (tr.db?.cho > 25 && !tr.dung) chu("Đang chờ bạn…", rongMan / 2, caoMan * 0.4, 30, "#fff", "center", 6);
   if (tr.bang) {
     const { t, song } = tr.bang,
       k = Math.min(1, t / 6);

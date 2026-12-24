@@ -463,3 +463,90 @@ h2 {
     margin-inline: auto;
   }
 }
+
+/* Phòng đấu hai máy: hộp dùng chung ở ../sanh.css, sơn lại màu giấy cho hợp trò này */
+#choi-mang {
+  --vien: var(--muc);
+  --nut1: var(--son);
+  --nut2: var(--son);
+  --nut-chu: #fff;
+  width: min(460px, calc(100vw - 20px));
+  border: 3px solid var(--muc);
+  border-radius: 8px;
+  background: var(--giay);
+  color: var(--muc);
+}
+#choi-mang :is(p, label) {
+  color: var(--muc);
+}
+#choi-mang :is(button, input) {
+  min-height: 46px;
+  border: 3px solid var(--muc);
+  border-radius: 6px;
+  background: #fffaf0;
+  color: var(--muc);
+  box-shadow: none;
+}
+#choi-mang input::placeholder {
+  color: #6d5a45;
+}
+#choi-mang :is(.chinh, .nut-moi, .duoc-moi #vao-phong) {
+  background: var(--son);
+  color: #fff !important;
+}
+#choi-mang button[aria-pressed="true"] {
+  background: var(--hoe);
+}
+#choi-mang button:disabled {
+  opacity: 0.55;
+}
+#choi-mang :focus-visible {
+  outline: 3px solid var(--hoe);
+}
+#trong-phong {
+  display: grid;
+  gap: 10px;
+}
+#trong-phong .hang {
+  grid-template-columns: 1fr 1fr;
+}
+#trong-phong .phong-tin {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#trong-phong .phong-tin b {
+  color: var(--muc);
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+}
+.hai-ben {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.hai-ben canvas {
+  display: block;
+  width: 72px;
+  margin: 0 auto 4px;
+  border: 3px solid var(--muc);
+  background: #d8c59c;
+}
+.hai-ben :is(b, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.hai-ben strong {
+  font:
+    700 2rem/1 "Saira Condensed",
+    sans-serif;
+  white-space: nowrap;
+}
+@media (max-height: 420px) {
+  .hai-ben canvas {
+    width: 44px;
+  }
+}
