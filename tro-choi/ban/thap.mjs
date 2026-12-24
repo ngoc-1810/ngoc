@@ -14,8 +14,8 @@ export const DOI_THU = [
 ];
 const ELO = [600, 600, 1000, 1000, 1400, 1400, 1800, 1800, 2200, 3000];
 const co = (muc, them = {}) => ({ muc, count: 2, chap: "", opt: {}, ...them });
-// Đông người thì khó về nhất hơn, nên cùng mức máy thì tầng sau thêm người.
-const DONG = (opt) => [["easy", 2], ["easy", 3], ["easy", 4], ["medium", 2], ["medium", 3], ["medium", 4], ["hard", 2], ["hard", 4], ["super", 2], ["super", 4]].map(([m, count]) => co(m, { count, opt }));
+// Số người quyết định độ khó nhiều hơn mức máy (đã đo), nên xếp theo số người trước, mức máy sau.
+const DONG = (opt) => [["easy", 2], ["medium", 2], ["hard", 2], ["easy", 3], ["medium", 3], ["super", 3], ["easy", 4], ["medium", 4], ["hard", 4], ["super", 4]].map(([m, count]) => co(m, { count, opt }));
 const MUC = (vodoi) => ["easy", "easy", "easy", "medium", "medium", "medium", "hard", "hard", "super", vodoi ? "vodoi" : "super"];
 const THAP = {
   vua: ELO.map((e, i) => co(e, { chap: ["hau", "", "xe", "", "ma", "", "ma", "", "", ""][i] })),

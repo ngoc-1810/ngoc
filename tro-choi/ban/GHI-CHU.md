@@ -55,6 +55,9 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 ## Bẫy đã gặp
 
+- Leo tháp, trò đông người: số người quyết định độ khó nhiều hơn mức máy. Người chơi mức Vừa thắng khoảng 50% khi 2 người, 33% khi 3 người, 25% khi 4 người (máy tự đấu, 24/12/2026). Đừng xếp tầng 2 người lên trên tầng 4 người.
+- Ván xong ngay lúc chia (tới trắng, ù khan) có `ply` bằng 0 nên `feedback` không tính thắng thua. Tháp thì chia lại.
+- Hàm kết ván ghi đè `s.note` bằng kết quả: cất nước cuối vào `s.cuoi` trước, biên bản đọc ở đó.
 - Cờ thế: người chơi nhớ thế đã giải theo số thứ tự trong `THE`. Thêm thế thì viết xuống cuối, đừng chèn giữa hay xoá.
 - `chung` (hai bên một máy): `me` chạy theo lượt, nên chỗ nào cần biết bàn nhìn từ phía ai thì hỏi `nhin()`, đừng hỏi `me`. Bài và cờ úp không có kiểu này vì lộ bài.
 - Giá trị trong `OPTIONS` đừng trùng tên hình ở `sanh.js` (`dem`, `mua`, `do`…), nút sẽ hiện hình thay vì chữ.

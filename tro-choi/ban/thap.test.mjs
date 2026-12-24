@@ -16,6 +16,17 @@ test("Leo tháp: trò nào cũng đủ mười tầng, luật hợp lệ, vào v
     assert.ok(s.win !== null || moves(s).length);
   }
 });
+test("Leo tháp: trò đông người thì tầng trên không ít người hơn tầng dưới", () => {
+  for (const kind of multiKinds) for (let i = 1; i < 10; i++) assert.ok(tangThap(kind, i).count >= tangThap(kind, i - 1).count, kind);
+});
+test("biên bản: nước cuối ván bài vẫn ghi lá vừa đánh", () => {
+  for (const [kind, opt] of [["bai", { trang: "0", kieu: "la" }], ["bai", { trang: "0", kieu: "hang" }], ["phom", {}]]) {
+    let s = start(kind, 2, null, opt), cu;
+    while (s.win === null) { cu = JSON.parse(JSON.stringify(s)); const l = moves(s); play(s, l[bot(l, "hard")]); }
+    if (s.cuoi) assert.equal(ghiNuoc(cu, s), s.cuoi);
+    assert.doesNotMatch(ghiNuoc(cu, s), /Xếp hạng|còn \d+ lá|điểm lẻ/);
+  }
+});
 test("cờ 960: đủ quân, tượng khác màu, vua giữa hai xe, chơi được và chấp quân được", () => {
   for (let g = 0; g < 200; g++) {
     const h = xep960((n) => Math.floor(Math.random() * n));

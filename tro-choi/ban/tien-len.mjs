@@ -88,6 +88,7 @@ function demLa(s, nhat) {
     ke.push(`Người ${k + 1} ${cong ? "cóng" : `còn ${h.length} lá`}${heo ? ", thối heo" : ""} (−${tra})`);
   });
   s.win = nhat;
+  s.cuoi = s.note; // nước cuối, cho biên bản
   s.note = ke.join(" · ");
   return s.turn;
 }
@@ -103,6 +104,7 @@ function finish(s, last) {
     s.tally[s.done[0]] += thoi;
   }
   s.win = s.done[0];
+  s.cuoi = s.note;
   s.note = "Xếp hạng: " + s.done.map((k, i) => ["Nhất", "Nhì", "Ba", "Bét"][i === count - 1 ? 3 : i] + " " + (k + 1)).join(", ") + (thoi ? " · Thối " + thoi + " điểm heo" : "");
   return s.turn;
 }

@@ -24,7 +24,7 @@ export function ghiNuoc(cu, moi) {
     }
     case "thu": { const o = (i) => "abcdefg"[i % 7] + (9 - Math.floor(i / 7)); return m ? `${THU[Math.abs(cu.board[m[0]])]} ${o(m[0])}→${o(m[1])}${cu.board[m[1]] ? " ăn " + THU[Math.abs(cu.board[m[1]])].toLowerCase() : ""}` : moi.note; }
     case "caro": { const n = moi.n || 15; return m ? "abcdefghijklmno"[m[0] % n] + (n - Math.floor(m[0] / n)) : moi.note; }
-    default: return moi.note;
+    default: return (moi.win !== null && moi.cuoi) || moi.note;
   }
 }
 // Khai cuộc: dãy nước đầu, dài hơn thì gọi tên đó.
