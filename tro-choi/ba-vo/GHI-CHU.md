@@ -13,6 +13,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `du-lieu/tran.js` | Bản đồ, chế độ, mức máy |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `ve/net.js` | Nét vẽ căn bản, nạp trước ba tệp dưới |
+| `ve/that.js` | Vật liệu thật cho mức Trung, Cao: mặt đất, tường, tán lá, sơn xe. Nạp ngay sau `ve/net.js` |
 | `ve/xe.js` | Hình xe, trụ, bọ và đồ gắn nóc |
 | `ve/san.js` | Hình sân: mỗi bản đồ một kiểu đất, tường, gạch, bụi |
 | `ve/chieu.js` | Hình riêng của từng xe: đạn, vật rơi, vụ nổ, tuyệt chiêu. Nạp trước `ve/tran.js` |
@@ -34,6 +35,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đồ hoạ thật ở mức Trung, Cao: đất, gạch, gỗ, đá, lá, bùn, nước chảy; xe giáp thép có ốc, mối hàn, bụi bám; khói và tàn lửa. Mức Thấp giữ hình khối cũ | commit có `ve/that.js` | trình duyệt giả lập: 7 sân, 390×844, 844×390, 1000×560, khoảng 60 hình/giây; tải ảnh hỏng vẫn chơi được |
 | 16 xe mỗi xe một hình đạn và một màn tuyệt chiêu riêng, 9 kiểu nổ theo xe, bảng báo hạ liền tay. Sát thương không đổi | commit có `ve/chieu.js` | `ba-vo.test.cjs`; diễn đủ 16 tuyệt chiêu bằng trình duyệt; 390×844, 740×360, 1366×768; hai máy chung phòng |
 | Rùa Mây bớt 60 máu, Nhím Tuyết thêm 70 máu; sửa lời tả Sương Lành cho đúng 220 máu | commit có `solo/du-lieu/trang-bi.js` | `ba-vo.test.cjs` |
 | Thêm nội dung tự nghĩ: 4 chiến xa (Nhện Tơ, Chuồn Chuồn, Tê Tê, Đom Đóm), sân Ruộng Bậc Thang và Làng Gốm có ô bùn, chế độ Rước Trống | commit có `buocTrong` trong `tro-choi/ba-vo/luat.js` | `ba-vo.test.cjs`. 282 trận máy đấu máy: xe thắng 37–60%, bốn xe mới 43–59%. Trình duyệt ở 360×640, 740×360, 1366×768; hai máy chung phòng chơi Rước Trống ra cùng kết quả |
@@ -42,6 +44,8 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 ## Bẫy đã gặp
 
+- Hỏi `BVThat.co` để biết đang vẽ thật hay hình khối. Ảnh tải xong hoặc đổi mức thì sân và hình xe dựng lại (`khoaSan` trong `ve/tran.js`). Thêm sân mới phải viết mặt đất ở cả `ve/san.js` lẫn `DAT` của `ve/that.js`.
+- Phép hoà màu `color` của canvas tô cả chỗ trong suốt: nhuộm xong phải cắt lại theo hình gốc, nếu không lá ra khối vuông.
 - Bá Vô: chủ phòng tính cả trận trong `luat.js`, khách chỉ gửi lệnh và nhận ảnh chụp trận 12 lần mỗi giây (`nhip` của `NhapVai.phong`). Hình xe vẽ bằng mã trong `ve/xe.js`, không có tệp ảnh.
 - Đạo cụ là kỹ năng thứ tư: `cd[3]`, lệnh `ky: 4`, lấy bằng `kyCua(u, 3)`. Thêm kiểu mới thì dạy cả máy dùng nó.
 - Trạng thái mới của xe (`u.tt.…`) phải ghi vào mảng `TT` trong `luat.js`, chỉ nối vào cuối, nếu không khách trong phòng không thấy.

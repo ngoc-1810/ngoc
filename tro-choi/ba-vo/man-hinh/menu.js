@@ -210,3 +210,9 @@ function moCaiDat() {
     MucHinh.hang(h);
   });
 }
+// Vật liệu thật tải xong sau khi bảng đã hiện: vẽ lại ảnh xe
+if (BVThat.bat())
+  BVThat.nap().then(() => {
+    BVXe.xoaKho();
+    veToi();
+  });

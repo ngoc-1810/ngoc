@@ -488,19 +488,43 @@ window.BVSan = (() => {
     },
   };
 
+  const ve1 = (co, f) => {
+    const [c, a] = giay(co, co);
+    a.translate(co / 2, co / 2);
+    f(a);
+    return c;
+  };
   function dungNen(ma, Q) {
     const B = D.BAN_DO[ma],
+      TH = BVThat.co,
       w = W * K,
       h = H * K,
-      [c, a] = giay((W + LE * 2) * K, (H + LE * 2) * K),
-      bien = Q.ria === "nuoc";
+      net_ = TH && MucHinh.muc === "cao" ? 1.5 : 1, // mức Cao vẽ sẵn nhiều điểm hơn
+      cw = (W + LE * 2) * K,
+      ch = (H + LE * 2) * K,
+      [c, a] = giay(cw * net_, ch * net_),
+      bien = Q.ria === "nuoc",
+      cay =
+        TH && !bien
+          ? [0, 1, 2].map((i) =>
+              ve1(K * 2.2, (g) => BVThat.tan(g, K * 0.86, i, { mau: B.co, thong: Q.ria === "thong", tuyet: Q.ria === "thong" })),
+            )
+          : null;
+    a.scale(net_, net_);
     a.fillStyle = bien ? "#2f86b5" : dam(Q.ria === "thong" ? "#9fc0cf" : B.co, Q.ria === "thong" ? 0.12 : 0.55);
-    a.fillRect(0, 0, c.width, c.height);
+    a.fillRect(0, 0, cw, ch);
+    if (TH) BVThat.phu(a, bien ? "song" : Q.ria === "thong" ? "tuyet" : "la", 0, 0, cw, ch, { co: bien ? 220 : 300, toi: bien ? 0 : 0.35 });
     for (let i = 0; i < 420; i++) {
-      const x = ngau(i) * c.width,
-        y = ngau(i + 900) * c.height,
+      const x = ngau(i) * cw,
+        y = ngau(i + 900) * ch,
         m = LE * K - K * 0.55;
-      if (x > m && y > m && x < c.width - m && y < c.height - m) continue;
+      if (x > m && y > m && x < cw - m && y < ch - m) continue;
+      if (cay) {
+        const r = K * (1.7 + ngau(i) * 0.9);
+        a.drawImage(cay[i % 3], x - r / 2, y - r / 2, r, r);
+        continue;
+      }
+      if (TH) continue;
       if (bien) net(a, i & 1 ? "#8fd3ee99" : "#1f6a9699", 4, [x - 14, y], [x, y - 5], [x + 14, y]);
       else RIA[Q.ria](a, x, y, B, i);
     }
@@ -519,12 +543,14 @@ window.BVSan = (() => {
                 ? [-15, d - 2 * w, 13, K]
                 : [w + 2, d - 2 * w - h, 13, K];
       hop(a, x + 1, y, r - 2, l, 4, pha(sang(Q.t[1], 0.12), "#4a4458", ngau(i) * 0.3), 0);
+      if (TH) BVThat.phu(a, "da", x + 1, y, r - 2, l, { co: 130, lx: i * 37, mau: Q.t[1], do_: 0.3, toi: ngau(i) * 0.3 });
     }
     a.save();
     a.beginPath();
     a.rect(0, 0, w, h);
     a.clip();
-    DAT[Q.dat](a, B, w, h);
+    if (TH) BVThat.DAT[Q.dat](a, w, h, K);
+    else DAT[Q.dat](a, B, w, h);
     // vạch giữa sân và sân nhà hai đội
     a.lineWidth = 6;
     a.strokeStyle = "#ffffff55";
@@ -584,17 +610,24 @@ window.BVSan = (() => {
   function tao(ma) {
     const Q = KIEU[ma],
       B = D.BAN_DO[ma],
+      TH = BVThat.co,
+      DO = TH ? 2 : 1, // độ nét của khối và bụi
       ve = (n, w, h, f) =>
         Array.from({ length: n }, (_, i) => {
-          const [c, a] = giay(w, h);
+          const [c, a] = giay(w * DO, h * DO);
+          a.scale(DO, DO);
           f(a, i);
           return c;
         }),
-      khoi = (k) => ve(3, K, K + CAO, (a, i) => KHOI[Q[k][0]](a, Q[k][1], i, Q[k][2])),
+      khoi = (k) =>
+        ve(3, K, K + CAO, (a, i) =>
+          TH && Q[k][0] !== "chum" ? BVThat.khoi(a, Q[k][0], Q[k][1], i, K, CAO, Q[k][2]) : KHOI[Q[k][0]](a, Q[k][1], i, Q[k][2]),
+        ),
       nut = (c) => {
         // gạch sắp thủng
-        const [r, a] = giay(K, K + CAO);
+        const [r, a] = giay(c.width, c.height);
         a.drawImage(c, 0, 0);
+        a.scale(DO, DO);
         for (const [m, d] of [
           ["#2a1218", 5],
           ["#5a2a20", 2],
@@ -633,7 +666,14 @@ window.BVSan = (() => {
       anhT = khoi("t"),
       anhG = khoi("g"),
       anhN = anhG.map(nut),
-      anhB = ve(3, K * 1.56, K * 1.7, (a, i) => bui(a, B.co, i, ma === "tuyet"));
+      anhB = ve(3, K * 1.56, K * 1.7, (a, i) => {
+        if (!TH) return bui(a, B.co, i, ma === "tuyet");
+        a.translate(K * 0.78, K * 0.84);
+        a.scale(1 / DO, 0.92 / DO);
+        BVThat.tan(a, K * 0.66 * DO, i, { mau: B.co, tuyet: ma === "tuyet", thong: ma === "tuyet" });
+      }),
+      bunDat = TH ? document.createElement("canvas").getContext("2d").createPattern(BVThat.kho.dat, "repeat") : null,
+      song = TH ? document.createElement("canvas").getContext("2d").createPattern(BVThat.kho.song, "repeat") : null;
     return {
       nen: dungNen(ma, Q),
       vun: [Q.g[1], sang(Q.g[1], 0.3), dam(Q.g[1], 0.4)],
@@ -669,6 +709,23 @@ window.BVSan = (() => {
         g.beginPath();
         g.roundRect(x - 0.3, y - 0.3, T + 1, T + 1, goc);
         g.fill();
+        if (song) {
+          // bùn ướt: vân đất sẫm, mặt loáng nước trôi chậm
+          bunDat.setTransform(new DOMMatrix().translate(x - i * T, y - j * T).scale((T * 5) / BVThat.kho.dat.width));
+          g.fillStyle = bunDat;
+          g.fill();
+          g.fillStyle = ma === "ruong" ? "rgba(104,84,52,.55)" : "rgba(120,62,36,.5)";
+          g.fill();
+          song.setTransform(new DOMMatrix().translate(x - i * T + ((t * 0.05) % 2.6) * T, y - j * T).scale((2.6 * T) / 256));
+          g.globalAlpha = 0.24;
+          g.fillStyle = song;
+          g.fill();
+          g.globalAlpha = 1;
+          if (ten) return;
+          g.fillStyle = "rgba(10,6,4,.35)";
+          g.fillRect(x + (tr ? 0 : r), y, T + 0.6 - (tr ? 0 : r) - (ph ? 0 : r), T * 0.09);
+          return;
+        }
         g.fillStyle = lo[1];
         g.beginPath();
         g.ellipse(x + T * 0.5, y + T * 0.5, T * 0.4, T * 0.27, ngau(j * W + i) * 3, 0, HET);
@@ -682,6 +739,38 @@ window.BVSan = (() => {
       nuoc(g, x, y, T, i, j, o, t) {
         const k = (a, b) => a < 0 || b < 0 || a >= W || b >= H || o[b * W + a] === "n",
           t1 = Math.sin(t * 1.5 + i * 2 + j) * T * 0.1;
+        if (song) {
+          // hai lớp sóng trôi ngược nhau, gần bờ nông nên sáng hơn
+          const sau = ma === "dem" ? "#14304f" : ma === "tuyet" ? "#3d7391" : "#1f5f78";
+          g.fillStyle = sau;
+          g.fillRect(x, y, T + 0.6, T + 0.6);
+          for (const [vx, vy, to, mo] of [
+            [0.22, 0.1, 3.2, 0.55],
+            [-0.16, 0.19, 1.9, 0.4],
+          ]) {
+            song.setTransform(
+              new DOMMatrix().translate(x - i * T + ((t * vx) % to) * T, y - j * T + ((t * vy) % to) * T).scale((to * T) / 256),
+            );
+            g.globalAlpha = mo;
+            g.fillStyle = song;
+            g.fillRect(x, y, T + 0.6, T + 0.6);
+          }
+          g.globalAlpha = 1;
+          const bo = (a, b, x1, y1, x2, y2, m) => {
+            if (k(a, b)) return;
+            const q = g.createLinearGradient(x1, y1, x2, y2);
+            q.addColorStop(0, m);
+            q.addColorStop(1, m.replace(/[\d.]+\)$/, "0)"));
+            g.fillStyle = q;
+            g.fillRect(x, y, T + 0.6, T + 0.6);
+          };
+          bo(i, j - 1, x, y, x, y + T * 0.55, "rgba(6,14,20,0.75)");
+          const nong = `rgba(190,226,224,${0.42 + Math.sin(t * 1.6 + i + j) * 0.1})`;
+          bo(i - 1, j, x, y, x + T * 0.3, y, nong);
+          bo(i + 1, j, x + T, y, x + T * 0.7, y, nong);
+          bo(i, j + 1, x, y + T, x, y + T * 0.7, nong);
+          return;
+        }
         g.fillStyle = ma === "dem" ? "#2c5f9a" : "#3aa0d2";
         g.fillRect(x, y, T + 0.6, T + 0.6);
         g.fillStyle = ma === "dem" ? "#3b77b8" : "#62c0e6";

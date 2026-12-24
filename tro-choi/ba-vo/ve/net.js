@@ -15,14 +15,19 @@ window.BVNet = (() => {
     dam = (a, t) => pha(a, "#1a0f1c", t),
     sang = (a, t) => pha(a, "#ffffff", t);
   const NET = "#2a1a24";
+  // vật liệu thật: viền mảnh và trong hơn nét hoạt hình
+  const vienNet = (g, net) => {
+    const that = window.BVThat?.co;
+    g.lineWidth = that ? net * 0.42 : net;
+    g.strokeStyle = that ? "rgba(18,12,18,.7)" : NET;
+  };
   function hop(g, x, y, w, h, r, mau, net = 3) {
     g.beginPath();
     g.roundRect(x, y, w, h, r);
     g.fillStyle = mau;
     g.fill();
     if (net) {
-      g.lineWidth = net;
-      g.strokeStyle = NET;
+      vienNet(g, net);
       g.stroke();
     }
   }
@@ -33,9 +38,8 @@ window.BVNet = (() => {
     g.fillStyle = mau;
     g.fill();
     if (net) {
-      g.lineWidth = net;
       g.lineJoin = "round";
-      g.strokeStyle = NET;
+      vienNet(g, net);
       g.stroke();
     }
   }
@@ -45,8 +49,7 @@ window.BVNet = (() => {
     g.fillStyle = mau;
     g.fill();
     if (net) {
-      g.lineWidth = net;
-      g.strokeStyle = NET;
+      vienNet(g, net);
       g.stroke();
     }
   };

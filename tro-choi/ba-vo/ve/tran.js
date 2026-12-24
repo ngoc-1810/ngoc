@@ -8,9 +8,19 @@ window.BVVe = (() => {
     cua_ = (bang, xe) => (Object.hasOwn(bang, xe) ? bang[xe] : null), // tên xe có thể đến từ mạng
     C = Math.cos,
     S = Math.sin;
+  const nhuomKhoi = (mau) => {
+    const [c, g] = BVThat.giay(128);
+    g.drawImage(BVThat.kho.khoi, 0, 0, 128, 128);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = mau;
+    g.fillRect(0, 0, 128, 128);
+    return c;
+  };
   function tao(cv) {
     const g = cv.getContext("2d");
-    let san = null,
+    let khoiDen = null,
+      khoiLua = null,
+      san = null,
       dat = "",
       w = 0,
       h = 0,
@@ -183,9 +193,13 @@ window.BVVe = (() => {
     // toi: xe của mình (null là xem). ngam: { n, xa, k } đang kéo ngắm kỹ năng nào
     function ve(s, toi, dt, { ngam = null, lechX = 0 } = {}) {
       t += dt;
-      if (dat !== s.map) {
+      const khoaSan = s.map + MucHinh.muc + BVThat.co;
+      if (BVThat.bat()) BVThat.nap();
+      if (dat !== khoaSan) {
+        BVXe.xoaKho();
+        if (BVThat.co) [khoiDen, khoiLua] = ["#4a433e", "#ff8a30"].map(nhuomKhoi);
         san = BVSan.tao(s.map);
-        dat = s.map;
+        dat = khoaSan;
         vet.length = xich.length = 0;
       }
       const B = D.BAN_DO[s.map],
@@ -417,6 +431,22 @@ window.BVVe = (() => {
           a = X(p.x),
           b = Y(p.y);
         if (p.k === "k") {
+          if (BVThat.co) {
+            const r = p.r * T * (2.5 - k) * 1.25;
+            g.save();
+            g.translate(a, b - (1 - k) * T * 0.9);
+            g.rotate(p.r * 40 + (1 - k) * 0.6);
+            g.globalAlpha = Math.min(1, k * 1.6) * 0.55;
+            g.drawImage(khoiDen, -r, -r, r * 2, r * 2);
+            if (k > 0.72) {
+              g.globalCompositeOperation = "lighter";
+              g.globalAlpha = (k - 0.72) * 3.2;
+              g.drawImage(khoiLua, -r * 0.8, -r * 0.8, r * 1.6, r * 1.6);
+            }
+            g.restore();
+            g.globalAlpha = 1;
+            continue;
+          }
           g.globalAlpha = Math.min(1, k * 1.6) * 0.42;
           g.fillStyle = k > 0.6 ? "#5a4038" : "#3a333c";
           g.beginPath();
@@ -428,6 +458,26 @@ window.BVVe = (() => {
           p.vx *= 1 - dt * 3;
           p.vy *= 1 - dt * 3;
           g.globalAlpha = Math.min(1, k * 2);
+          if (BVThat.co) {
+            // tàn lửa, tia: vệt sáng kéo theo hướng bay thay cho chấm tròn
+            const v = Math.hypot(p.vx, p.vy) || 1,
+              d = Math.min(p.r * 2.4, v * 0.07) * T;
+            g.strokeStyle = p.mau;
+            g.lineCap = "round";
+            for (const [r, mo] of [
+              [1.5, 0.28],
+              [0.6, 1],
+            ]) {
+              g.globalAlpha = Math.min(1, k * 2) * mo;
+              g.lineWidth = Math.max(1, p.r * T * r * (0.4 + k * 0.6));
+              g.beginPath();
+              g.moveTo(a, b);
+              g.lineTo(a - (p.vx / v) * d, b - (p.vy / v) * d);
+              g.stroke();
+            }
+            g.globalAlpha = 1;
+            continue;
+          }
           g.fillStyle = p.mau;
           g.beginPath();
           g.arc(a, b, p.r * T * (0.4 + k * 0.6), 0, HET);

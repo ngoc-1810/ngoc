@@ -33,6 +33,21 @@ window.BVXe = (() => {
       ],
       bong(g, 20, 0, 44, 0, m2, dam(m2, 0.25)),
     );
+    if (BVThat.co) {
+      g.lineWidth = 1.2;
+      g.strokeStyle = "rgba(14,8,14,.6)";
+      g.beginPath();
+      for (const x of [-10, 21]) {
+        g.moveTo(x, -25);
+        g.lineTo(x, 25);
+      }
+      g.stroke();
+      doi(g, () => {
+        for (let x = -5; x < 19; x += 6) tron(g, x, 23, 1.1, dam(m, 0.5), 0);
+        hop(g, -8, 15, 24, 5, 1.5, "#4a443c", 1); // thùng đồ bên hông
+        hop(g, -36, 12, 6, 9, 2, "#2f2b2e", 1.4); // ống xả
+      });
+    }
     doi(g, () => tron(g, 37, 13, 5, "#fff6c2", 2));
     const h = X.hinh;
     if (h === "duoi")
@@ -138,6 +153,34 @@ window.BVXe = (() => {
         "#ffb84a",
       );
   }
+  // Mức Trung, Cao: tháp là khối giáp vát cạnh, có nắp, ốc và mối hàn.
+  function thapGiap(g, m) {
+    const v = (k) =>
+      [
+        [20, -9],
+        [10, -20],
+        [-14, -19],
+        [-23, -10],
+        [-23, 10],
+        [-14, 19],
+        [10, 20],
+        [20, 9],
+      ].map(([x, y]) => [x * k - (1 - k) * 4, y * k]);
+    const n = v(1),
+      t = v(0.68);
+    // từng mặt vát sáng tối khác nhau
+    n.forEach((p, i) => {
+      const j = (i + 1) % 8,
+        a = Math.atan2((p[1] + n[j][1]) / 2, (p[0] + n[j][0]) / 2),
+        k = Math.sin(-a) * 0.7 - C(a) * 0.2;
+      hinh(g, [p, n[j], t[j], t[i]], k > 0 ? sang(m, k * 0.4) : dam(m, -k * 0.5), 1.4);
+    });
+    hinh(g, t, bong(g, -12, -12, 10, 12, sang(m, 0.12), dam(m, 0.12)), 1.4);
+    tron(g, -8, 0, 7, dam(m, 0.28), 2);
+    tron(g, -8, -0.8, 5.4, dam(m, 0.08), 1);
+    hop(g, -9.5, -3, 3, 5, 1, dam(m, 0.5), 0);
+    for (const [x, y] of n) tron(g, x * 0.86, y * 0.86, 1.1, dam(m, 0.55), 0);
+  }
   // Tháp pháo. Mặt mũi và nét riêng từng xe nằm ở đây.
   function thap(g, X, m, m2) {
     const h = X.hinh,
@@ -236,7 +279,8 @@ window.BVXe = (() => {
       hop(g, -44, -5, 40, 10, 3, m2);
       tron(g, -44, 0, 7, "#ffcf4a");
     }
-    tron(g, 0, 0, 23, bong(g, -16, -20, 14, 20, sang(m, 0.45), m), 3.5);
+    if (BVThat.co) thapGiap(g, m);
+    else tron(g, 0, 0, 23, bong(g, -16, -20, 14, 20, sang(m, 0.45), m), 3.5);
     if (h === "mai") {
       hinh(
         g,
@@ -299,10 +343,17 @@ window.BVXe = (() => {
       });
     if (h === "cau") hop(g, -9, -14, 20, 28, 9, "#ffdf5a");
     doi(g, () => {
+      if (BVThat.co) {
+        // kính ngắm thay cho mắt
+        hop(g, 5, 4.5, 11, 8, 2.5, "#2b2a30", 2);
+        hop(g, 7, 6, 7, 5, 1.5, bong(g, 7, 6, 14, 11, "#9fd4e6", "#21485c"), 0);
+        return;
+      }
       tron(g, 10, 8.5, 7, "#fff", 2.5);
       tron(g, 12.5, 8, 3.6, h === "tai" ? "#c98a00" : "#201520", 0);
       tron(g, 13.8, 6.8, 1.3, "#fff", 0);
     });
+    if (BVThat.co) return;
     g.fillStyle = "rgba(255,255,255,.5)";
     g.beginPath();
     g.ellipse(-7, -12, 7, 3.5, -0.6, 0, HET);
@@ -475,22 +526,24 @@ window.BVXe = (() => {
   function hinhXe(khoa, f) {
     let h = KHO.get(khoa);
     if (h) return h;
+    const CO = BVThat.co ? 320 : 192;
     const moi = () => {
         const c = document.createElement("canvas");
-        c.width = c.height = 192;
+        c.width = c.height = CO;
         const g = c.getContext("2d");
-        g.translate(96, 96);
-        g.scale(1.35, 1.35);
+        g.translate(CO / 2, CO / 2);
+        g.scale((1.35 * CO) / 192, (1.35 * CO) / 192);
         return [c, g];
       },
       [a, ga] = moi(),
       [b, gb] = moi();
     f(ga);
+    if (BVThat.co) BVThat.son(a);
     gb.setTransform(1, 0, 0, 1, 0, 0);
     gb.drawImage(a, 0, 0);
     gb.globalCompositeOperation = "source-atop";
     gb.fillStyle = "rgba(32,16,34,.62)";
-    gb.fillRect(0, 0, 192, 192);
+    gb.fillRect(0, 0, CO, CO);
     h = [a, b];
     KHO.set(khoa, h);
     return h;
@@ -508,7 +561,8 @@ window.BVXe = (() => {
   };
   // Vẽ một xe tại (x, y) điểm ảnh, T là số điểm ảnh một ô.
   function xe(g, X, son, x, y, h, n, T, giat = 0, doGan = "", t = 0) {
-    const m = D.SON[son]?.[1] || X.mau,
+    const goc = D.SON[son]?.[1] || X.mau,
+      m = BVThat.co ? pha(goc, "#6a6256", 0.26) : goc, // sơn ngoài trời xỉn hơn
       k = X.hinh + m,
       co = T * 1.72,
       d = T * 0.13;
@@ -550,5 +604,18 @@ window.BVXe = (() => {
     }
     return ANH.get(k);
   }
-  return { xe, anh, hinhXe, chong, cua, boSat, truPhao };
+  return {
+    xe,
+    anh,
+    hinhXe,
+    chong,
+    cua,
+    boSat,
+    truPhao,
+    // đổi mức đồ hoạ: chụp lại mọi hình
+    xoaKho() {
+      KHO.clear();
+      ANH.clear();
+    },
+  };
 })();
