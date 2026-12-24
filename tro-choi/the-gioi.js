@@ -52,6 +52,8 @@
   // ---------- Phần vẽ ----------
   const T = root.Pho3D, O = 20; // O: điểm ảnh mỗi ô trên tấm nền
   const NEN = {
+    // gach: lát đá cả vùng, trồng cây trong bồn. ngoai: màu đất ngoài thành.
+    thanh: { gach: 1, dat: "#c3bcae", dat2: "#b2aa9b", duong: "#e4dac4", vien: "#8c8272", ngoai: "#7cae58", co: 0x5f9a3c, troi: 0xcfe6f2, nang: 0xffeecb, cay: [["tree_oak", { leafsGreen: 0xf59bbb }], ["tree_fat", { leafsGreen: 0xf27fa8 }], ["tree_pine", {}]], hoa: ["flower_red", "bush"] },
     co: { dat: "#7cc152", dat2: "#6db246", duong: "#e2c691", vien: "#c9a86c", co: 0x4f9a35, troi: 0xbfe4f5, nang: 0xfff0d0, cay: [["tree_oak", {}], ["tree_fat", {}]], hoa: ["flower_red", "bush"] },
     rung: { dat: "#5a9a4a", dat2: "#4b8840", duong: "#b89a6a", vien: "#8f7447", co: 0x357a35, troi: 0x9cc4b0, nang: 0xe6f2d0, cay: [["tree_dark", { leafsDark: 0x2f7a3f }], ["tree_pine", {}], ["tree_oak", { leafsGreen: 0x478f38 }]], hoa: ["mushroom_red", "bush"] },
     cat: { dat: "#ecd08f", dat2: "#e2c17a", duong: "#f6e4b8", vien: "#d3ad68", co: 0xb5a13c, troi: 0xfbe3b8, nang: 0xffe2a8, cay: [["cactus", { leafsGreen: 0x4f9a4a }], ["tree_palm", {}]], hoa: ["rock_small", "cactus"] },
@@ -67,17 +69,22 @@
     tinh: { toi: 1, dat: "#3d3f78", dat2: "#34366a", duong: "#8f92d8", vien: "#5f62ad", co: 0x3f7fc9, troi: 0x23214f, nang: 0xc9ccff, cay: [["tree_dark", { leafsDark: 0x5a4fc9, woodBarkDark: 0x2f2a55 }], ["crystal_rock", { rock: 0x5557a0, rockTrack: 0x6d70bd, crystal: 0x9ff0ff }, 0.9], ["crystal", {}, 1.2]], hoa: ["crystal", "rock_small"] },
   };
 
+  // Lát phiến đá so le từ ô (x0, z0), mỗi phiến rộng `co` ô.
+  function latDa(g, x0, z0, w, h, co, mau, mach, rn) { for (let j = 0; j < h / co; j++) for (let i = j & 1 ? -0.5 : 0; i < w / co; i++) { const x = Math.max(x0, x0 + i * co), x1 = Math.min(x0 + w, x0 + (i + 1) * co), z = z0 + j * co; g.globalAlpha = 1; g.fillStyle = mach; g.fillRect(x * O, z * O, (x1 - x) * O, co * O); g.fillStyle = mau[Math.floor(rn() * mau.length)]; g.fillRect(x * O + 1, z * O + 1, (x1 - x) * O - 1, co * O - 1); } }
   function veNen(v, L, n) {
     const c = document.createElement("canvas"), g = c.getContext("2d"), rn = ngau(5); c.width = L.W * O; c.height = L.H * O;
     g.fillStyle = n.dat; g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = n.dat2; g.globalAlpha = 0.35;
     for (let i = 0; i < L.W * L.H * 0.7; i++) { g.beginPath(); g.ellipse(rn() * c.width, rn() * c.height, (0.3 + rn()) * O, (0.2 + rn() * 0.6) * O, rn() * 3, 0, 7); g.fill(); }
+    if (n.gach) latDa(g, 0, 0, L.W, L.H, 1, [n.dat, n.dat2, "#cbc5b8", "#bab3a4"], n.vien, rn);
     g.globalAlpha = 0.55; for (const [x, z, rx, rz = rx] of v.co || []) { g.beginPath(); g.ellipse(x * O, z * O, (rx + 0.3) * O, (rz + 0.3) * O, 0, 0, 7); g.fill(); }
     g.globalAlpha = 1; g.fillStyle = "#ecd9a2"; for (const [x, z, rx, rz = rx] of v.nuoc || []) { g.beginPath(); g.ellipse(x * O, z * O, (rx + 0.75) * O, (rz + 0.75) * O, 0, 0, 7); g.fill(); }
     g.lineCap = g.lineJoin = "round";
     for (const [k, mau] of [[0.55, n.vien], [0.2, n.duong]]) for (const [r, ...d] of v.duong || []) { g.strokeStyle = mau; g.lineWidth = (r + k) * O; g.beginPath(); for (let i = 0; i < d.length; i += 2) g.lineTo(d[i] * O, d[i + 1] * O); g.stroke(); }
+    if (n.gach) for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) if (L.loai(x, z) === 1) latDa(g, x, z, 1, 1, 0.5, [n.duong, "#efe6d2", "#d8cdb5"], "#a4977f", rn);
     for (const h of v.nha || []) { g.fillStyle = n.duong; g.beginPath(); g.ellipse((h.x + h.r / 2) * O, (h.z + h.s + 0.3) * O, h.r * 0.5 * O, 1.1 * O, 0, 0, 7); g.fill(); }
     for (let i = 0; i < L.W * L.H * 2; i++) { const x = rn() * L.W, z = rn() * L.H, l = L.loai(x, z); if (l === 3 || l === 4) continue; g.fillStyle = l === 1 ? n.vien : n.dat2; g.globalAlpha = 0.5; g.fillRect(x * O, z * O, 2 + rn() * 2, 1 + rn() * 2); }
+    if (n.gach) { g.globalAlpha = 1; for (const [x, z] of L.cayTrong) { g.fillStyle = "#8a8073"; g.beginPath(); g.arc(x * O, z * O, 0.72 * O, 0, 7); g.fill(); g.fillStyle = "#7fae52"; g.beginPath(); g.arc(x * O, z * O, 0.56 * O, 0, 7); g.fill(); } }
     g.globalAlpha = 1; for (const [x, z, s] of [...L.cayBia, ...L.cayTrong, ...L.da]) { const r = g.createRadialGradient(x * O, z * O, 0, x * O, z * O, s * O * 0.9); r.addColorStop(0, "rgba(20,40,20,.42)"); r.addColorStop(1, "rgba(20,40,20,0)"); g.fillStyle = r; g.fillRect((x - s) * O, (z - s) * O, s * 2 * O, s * 2 * O); }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   }
@@ -108,12 +115,24 @@
   function maiDoc(r, s, h) { const a = r / 2, b = s / 2, p = [-a, 0, b, a, 0, b, a, h, 0, -a, 0, b, a, h, 0, -a, h, 0, a, 0, -b, -a, 0, -b, -a, h, 0, a, 0, -b, -a, h, 0, a, h, 0, -a, 0, -b, -a, 0, b, -a, h, 0, a, 0, b, a, 0, -b, a, h, 0, -a, 0, -b, a, 0, -b, a, 0, b, -a, 0, -b, a, 0, b, -a, 0, b], g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
   // Mái đình: bốn góc cong vút lên.
   function maiCong(r, s, h, tren = 0.35) {
-    const N = 6, p = [], d = (u, k) => { const [cx, cz] = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [a, b])[k], [ex, ez] = [[1, 1], [1, -1], [-1, -1], [-1, 1]][k], x = cx + (ex - cx) * u, z = cz + (ez - cz) * u, g = Math.abs(u * 2 - 1) ** 3; return [x, z, g]; };
+    const N = 6, p = [], uv = [], d = (u, k) => { const [cx, cz] = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [a, b])[k], [ex, ez] = [[1, 1], [1, -1], [-1, -1], [-1, 1]][k], x = cx + (ex - cx) * u, z = cz + (ez - cz) * u, g = Math.abs(u * 2 - 1) ** 3; return [x, z, g]; };
     for (let k = 0; k < 4; k++) for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) {
       const f = (u, t) => { const [x, z, g] = d(u, k), co = 1 - t * (1 - tren), y = h * (t ** 0.62) + g * h * 0.42 * (1 - t) ** 2; return [x * (r / 2) * co * (1 + g * 0.07 * (1 - t)), y, z * (s / 2) * co * (1 + g * 0.07 * (1 - t))]; };
-      const a = f(i / N, j / 4), b = f((i + 1) / N, j / 4), c = f((i + 1) / N, (j + 1) / 4), e = f(i / N, (j + 1) / 4); p.push(...a, ...b, ...c, ...a, ...c, ...e);
+      const a = f(i / N, j / 4), b = f((i + 1) / N, j / 4), c = f((i + 1) / N, (j + 1) / 4), e = f(i / N, (j + 1) / 4); p.push(...a, ...b, ...c, ...a, ...c, ...e); const w = Math.round((k & 1 ? s : r) * 3) / N, u0 = i * w, u1 = u0 + w, v0 = j, v1 = j + 1; uv.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1);
     }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+  }
+  // Ngói ống: vân sống ngói chạy dọc mái, tô theo màu mái.
+  const NGOI = new Map(); let vanNgoi = null; function ngoi(mau) {
+    if (!vanNgoi) { const c = document.createElement("canvas"), v = c.getContext("2d"); c.width = c.height = 32; const q = v.createLinearGradient(0, 0, 32, 0); q.addColorStop(0, "#6a6a6a"); q.addColorStop(0.5, "#fff"); q.addColorStop(1, "#6a6a6a"); v.fillStyle = q; v.fillRect(0, 0, 32, 32); v.fillStyle = "rgba(0,0,0,.3)"; v.fillRect(0, 27, 32, 5); vanNgoi = new T.CanvasTexture(c); vanNgoi.wrapS = vanNgoi.wrapT = T.RepeatWrapping; vanNgoi.colorSpace = T.SRGBColorSpace; vanNgoi.anisotropy = 8; }
+    if (!NGOI.has(mau)) NGOI.set(mau, CanhXa.xuyen(new T.MeshLambertMaterial({ color: mau, map: vanNgoi, side: T.DoubleSide }))); return NGOI.get(mau);
+  }
+  const lopMai = (g, r, s, h, tren, mau, y) => { const m = khoi(g, maiCong(r, s, h, tren), mau, 0, y, 0); m.material = ngoi(mau); return m; };
+  // Cổng tam quan ở lối sang vùng khác. ngang: đường đi theo trục x. chu: tên vùng bên kia.
+  function tamQuan(c, chu) {
+    const g = new T.Group(), k = new T.Group(); g.add(k); for (const x of [-1.95, 1.95]) { khoi(k, hop(0.62, 0.4, 0.62), 0xb9b2a4, x, 0.2, 0); khoi(k, tru(0.17, 0.2, 3.1, 10), 0xb3352a, x, 1.75, 0); khoi(k, new T.SphereGeometry(0.2, 8, 6).scale(1, 1.25, 1), 0xff5a3c, x * 0.72, 2.12, 0, 0, { emissive: 0xa02a10 }); }
+    khoi(k, hop(4.7, 0.2, 0.3), 0x8c2f22, 0, 2.62, 0); khoi(k, hop(4.3, 0.16, 0.26), 0xe2b04a, 0, 3.24, 0); lopMai(k, 5.6, 1.7, 0.85, 0.3, 0x2f7a72, 3.3); khoi(k, hop(1.9, 0.14, 0.2), 0xe2b04a, 0, 4.14, 0);
+    bien(k, chu, 2.94, 0.18); const m = k.children.at(-1).clone(); m.rotation.y = Math.PI; m.position.z = -0.18; k.add(m); if (c.s > c.r) k.rotation.y = Math.PI / 2; g.position.set(c.x + c.r / 2, 0, c.z + c.s / 2); return g;
   }
   function bien(g, chu, y, z) { // tấm hoành phi ghi tên nhà
     const c = document.createElement("canvas"), v = c.getContext("2d"); c.width = 512; c.height = 96; v.fillStyle = "#5e1a14"; v.fillRect(0, 0, 512, 96); v.strokeStyle = "#f2c14e"; v.lineWidth = 8; v.strokeRect(6, 6, 500, 84); v.fillStyle = "#ffe08a"; v.textAlign = "center"; v.textBaseline = "middle"; v.font = '700 46px "Be Vietnam Pro", system-ui, sans-serif'; v.fillText(chu, 256, 51, 470);
@@ -128,7 +147,7 @@
     const cuaSo = (x, y) => { khoi(g, hop(0.72, 0.72, 0.08), 0xffffff, x, y, z1 - 0.14); khoi(g, hop(0.56, 0.56, 0.1), 0x8fd0ee, x, y, z1 - 0.13, 0, { emissive: 0x1d3a4a }); };
     if (n.kieu === "dinh") { // nhà mái cong phương Đông
       const tang = n.tang || 1; khoi(g, hop(r, 0.3, s), 0xb9b2a4, 0, 0.15, 0); let y = 0.3, a = r - 0.8, b = s - 0.8;
-      for (let t = 0; t < tang; t++) { const h = t ? 1.1 : 1.9; khoi(g, hop(a - 0.5, h, b - 0.5), n.tuong ?? 0xf3e3c3, 0, y + h / 2, 0, 0, { emissive: 0x2e2618 }); for (const i of [-1, -0.36, 0.36, 1]) for (const k of [-1, 1]) khoi(g, tru(0.11, 0.13, h, 8), 0xb3352a, (i * (a - 0.2)) / 2, y + h / 2, (k * (b - 0.2)) / 2); y += h; khoi(g, maiCong(a + 1.3, b + 1.3, 1.05, t === tang - 1 ? 0.12 : 0.62), mai, 0, y - 0.05, 0, 0, { side: T.DoubleSide }); y += t === tang - 1 ? 1 : 0.62; a *= 0.72; b *= 0.72; }
+      for (let t = 0; t < tang; t++) { const h = t ? 1.1 : 1.9; khoi(g, hop(a - 0.5, h, b - 0.5), n.tuong ?? 0xf3e3c3, 0, y + h / 2, 0, 0, { emissive: 0x2e2618 }); for (const i of [-1, -0.36, 0.36, 1]) for (const k of [-1, 1]) khoi(g, tru(0.11, 0.13, h, 8), 0xb3352a, (i * (a - 0.2)) / 2, y + h / 2, (k * (b - 0.2)) / 2); y += h; lopMai(g, a + 1.3, b + 1.3, 1.05, t === tang - 1 ? 0.12 : 0.62, mai, y - 0.05); y += t === tang - 1 ? 1 : 0.62; a *= 0.72; b *= 0.72; }
       khoi(g, new T.SphereGeometry(0.2, 8, 6), 0xf2c14e, 0, y + 0.05, 0); khoi(g, hop(1.2, 1.5, 0.12), 0x8c2f22, 0, 1.05, z1 - 0.62);
       for (const x of [-1, 1]) { khoi(g, new T.SphereGeometry(0.2, 8, 6).scale(1, 1.2, 1), 0xff5a3c, (x * (r - 1.2)) / 2, 1.75, z1 - 0.1, 0, { emissive: 0xa02a10 }); khoi(g, tru(0.03, 0.05, 0.22, 6), 0xf2c14e, (x * (r - 1.2)) / 2, 1.42, z1 - 0.1); for (const i of [0, 1]) khoi(g, hop(0.9, 0.9, 0.06), i ? 0xffe2a0 : 0x7a2f22, (x * (r - 0.8)) / 4 + x * 0.18, 1.25, z1 - 0.63 + i * 0.012, 0, i ? { emissive: 0x6a4410 } : {}).scale.setScalar(i ? 0.82 : 1); for (const i of [-1, 0, 1]) { khoi(g, hop(0.05, 0.76, 0.05), 0x7a2f22, (x * (r - 0.8)) / 4 + x * 0.18 + i * 0.2, 1.25, z1 - 0.6); khoi(g, hop(0.76, 0.05, 0.05), 0x7a2f22, (x * (r - 0.8)) / 4 + x * 0.18, 1.25 + i * 0.2, z1 - 0.6); } }
       khoi(g, hop(1.7, 0.16, 0.5), 0xcfc8b8, 0, 0.08, z1 + 0.2); if (n.ten) bien(g, n.ten, 2.02, z1 - 0.54);
@@ -167,15 +186,15 @@
       const so = ++lan; for (const e of [...vat]) if (e !== tg.ta) tg.bo(e);
       const cu = dat; v = vung; L = luoi(v); const n = NEN[v.nen] || NEN.co, g = new T.Group(), rn = ngau(9);
       const nen = new T.Mesh(new T.PlaneGeometry(L.W, L.H).rotateX(-Math.PI / 2).translate(L.W / 2, 0, L.H / 2), new T.MeshLambertMaterial({ map: veNen(v, L, n) })); nen.receiveShadow = true; g.add(nen);
-      const xa = new T.Mesh(new T.PlaneGeometry(L.W + 300, L.H + 300).rotateX(-Math.PI / 2).translate(L.W / 2, -0.03, L.H / 2), new T.MeshLambertMaterial({ color: n.dat2 })); xa.receiveShadow = true; g.add(xa);
+      const xa = new T.Mesh(new T.PlaneGeometry(L.W + 300, L.H + 300).rotateX(-Math.PI / 2).translate(L.W / 2, -0.03, L.H / 2), new T.MeshLambertMaterial({ color: n.ngoai || n.dat2 })); xa.receiveShadow = true; g.add(xa);
       if (v.nuoc?.length) g.add(veNuoc(v, L, n));
       for (const h of v.nha || []) g.add(dungNha(h));
       if (L.cau.length) for (const [x, z, ngang] of L.cau) for (let i = 0; i < 3; i++) khoi(g, hop(ngang ? 0.29 : 1.02, 0.09, ngang ? 1.02 : 0.29), i & 1 ? 0xa9764a : 0xb98556, x + (ngang ? 0.18 + i * 0.32 : 0.5), 0.07, z + (ngang ? 0.5 : 0.18 + i * 0.32));
-      for (const c of v.cong || []) for (const [a, b] of c.r > c.s ? [[c.x - 0.1, c.z + c.s / 2], [c.x + c.r + 0.1, c.z + c.s / 2]] : [[c.x + c.r / 2, c.z - 0.1], [c.x + c.r / 2, c.z + c.s + 0.1]]) { khoi(g, tru(0.14, 0.17, 1.9, 8), 0xe9dfc8, a, 0.95, b); khoi(g, new T.SphereGeometry(0.24, 10, 8), 0xffd35a, a, 2.05, b, 0, { emissive: 0x9a6a10 }); }
+      if (v.tamQuan) for (const c of v.cong || []) g.add(tamQuan(c, v.tamQuan[c.den])); else for (const c of v.cong || []) for (const [a, b] of c.r > c.s ? [[c.x - 0.1, c.z + c.s / 2], [c.x + c.r + 0.1, c.z + c.s / 2]] : [[c.x + c.r / 2, c.z - 0.1], [c.x + c.r / 2, c.z + c.s + 0.1]]) { khoi(g, tru(0.14, 0.17, 1.9, 8), 0xe9dfc8, a, 0.95, b); khoi(g, new T.SphereGeometry(0.24, 10, 8), 0xffd35a, a, 2.05, b, 0, { emissive: 0x9a6a10 }); }
       const bo = [];
       for (let z = 0; z < L.H; z++) for (let x = 0; x < L.W; x++) if (L.loai(x, z) === 2) for (let i = 0; i < (nhe ? 2 : 4); i++) bo.push([x + rn(), z + rn(), 0.8 + rn() * 0.5, rn() * 6.3]);
       if (bo.length) g.add(bui(n, bo));
-      const thap = []; if (!/tuyet|keo|tinh|cat/.test(v.nen)) for (let i = 0; i < L.W * L.H * (nhe ? 0.4 : 1.7); i++) { const x = rn() * L.W, z = rn() * L.H; if (L.loai(x, z) === 0) thap.push([x, z, 0.24 + rn() * 0.2, rn() * 6.3]); } if (thap.length) g.add(bui(n, thap)); // cỏ thấp rải khắp nơi
+      const thap = []; if (!/tuyet|keo|tinh|cat|thanh/.test(v.nen)) for (let i = 0; i < L.W * L.H * (nhe ? 0.4 : 1.7); i++) { const x = rn() * L.W, z = rn() * L.H; if (L.loai(x, z) === 0) thap.push([x, z, 0.24 + rn() * 0.2, rn() * 6.3]); } if (thap.length) g.add(bui(n, thap)); // cỏ thấp rải khắp nơi
       const ngoai = []; for (let i = 0; i < (nhe ? 130 : 340); i++) { const a = rn() * 6.3, d = 1.5 + rn() ** 1.4 * 20, x = Math.cos(a) > 0 ? L.W + d : -d, z = -16 + rn() * (L.H + 32); ngoai.push(i & 1 ? [x, z, 0.9 + rn() * 0.5, rn() * 6, rn()] : [-16 + rn() * (L.W + 32), rn() < 0.5 ? -d : L.H + d, 0.9 + rn() * 0.5, rn() * 6, rn()]); }
       const tat = [...L.cayBia, ...L.cayTrong, ...ngoai], k = n.cay.length;
       await Promise.all([

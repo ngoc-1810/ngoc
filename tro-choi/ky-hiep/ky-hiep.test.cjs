@@ -73,3 +73,8 @@ test("bang hội: mười thành đánh được, thành bị vây và việc m�
   for (let n = 20000; n < 20030; n++) { const v = K.viecBang(n); assert.equal(new Set(v).size, 3); assert.deepEqual(v, K.viecBang(n)); assert.ok(["sa", "ma"].includes(K.vayThanh(n, ["ma", "sa"]))); assert.equal(K.vayThanh(n, ["ma", "sa"]), K.vayThanh(n, ["sa", "ma"])); } assert.equal(K.vayThanh(1, []), null);
   for (const x of [null, 5, [], { ten: {}, mau: -3, hinh: 99, cong: "x", tp: ["__proto__", {}, "luc"], giu: ["thanh", "ma", "ma", 4], ngay: { v: 3 } }]) { const b = K.chuanBang(x); assert.ok(b.ten.length && D.CO_BANG.mau[b.mau] && D.CO_BANG.hinh[b.hinh] && b.tp.every((k) => Object.hasOwn(D.TAM_PHAP, k)) && b.giu.every((k) => Object.hasOwn(D.THANH, k))); assert.deepEqual(K.chuanBang(b), b); } assert.deepEqual(K.chuanBang({ tp: [] }).tp, []);
 });
+
+test("món đồ nào, bộ nào, phẩm nào, vũ khí nào cũng có hình riêng", () => {
+  const P = require("./vat-pham.js"), sach = (s) => s.replace(/vp\d+/g, ""); const o = Object.keys(D.O).filter((k) => k !== "pet" && k !== "thu"); for (const k of o) { const co_ = new Set(); for (const b in D.BO) for (let p = 0; p < 6; p++) { const h = P.hinh(k, { b, p, c: 0 }); assert.ok(!/undefined|NaN/.test(h), k); co_.add(sach(h)); } assert.equal(co_.size, 54, k); }
+  for (const p in D.PHAI) assert.ok(P.VK[D.PHAI[p].vk], p); assert.ok(!/undefined/.test(P.ten("vukhi", { b: "kimo" }, "cung")));
+});

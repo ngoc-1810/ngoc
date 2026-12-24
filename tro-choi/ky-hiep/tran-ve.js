@@ -20,7 +20,16 @@ window.KHTran = (() => {
     else if (kieu === "cung") { const c = new T.Mesh(new T.TorusGeometry(0.44, 0.028, 6, 18, 2.5).rotateZ(-1.25), vl(0x8a5a34)); c.position.x = -0.26; g.add(c); const d = new T.Mesh(tru(0.006, 0.006, 0.84), vl(0xf5f0e0)); d.position.x = -0.125; g.add(d); vien(new T.SphereGeometry(0.045, 8, 6), 0.18, 0, 0); g.rotation.y = -Math.PI / 2; }
     const n = new T.Group(); n.add(g); return n;
   }
-  const hinhCanh = (() => { const s = new T.Shape(); s.moveTo(0, 0); s.bezierCurveTo(0.1, 0.5, 0.45, 0.75, 0.95, 0.72); s.bezierCurveTo(0.8, 0.55, 0.86, 0.42, 0.8, 0.3); s.bezierCurveTo(0.66, 0.3, 0.66, 0.12, 0.58, 0.02); s.bezierCurveTo(0.42, 0.08, 0.4, -0.12, 0.3, -0.18); s.bezierCurveTo(0.18, -0.08, 0.06, -0.12, 0, 0); return new T.ShapeGeometry(s, 8); })();
+  // Ba kiểu cánh: lông vũ, màng rồng, mảnh tinh thể. Bộ nào kiểu nào nằm ở KIEU_CANH.
+  const taoCanh = (ds) => { const s = new T.Shape(); s.moveTo(...ds[0]); for (const p of ds.slice(1)) p.length === 2 ? s.lineTo(...p) : s.quadraticCurveTo(...p); return s; }, HINH_CANH = {
+    long: [taoCanh([[0, 0], [0.12, 0.6, 0.95, 0.78], [0.9, 0.6, 0.74, 0.55], [0.9, 0.44, 0.86, 0.34], [0.72, 0.36, 0.62, 0.3], [0.74, 0.16, 0.66, 0.06], [0.54, 0.12, 0.45, 0.08], [0.5, -0.06, 0.4, -0.16], [0.16, -0.12, 0, 0]])],
+    rong: [taoCanh([[0, 0], [0.1, 0.5], [0.36, 0.86], [0.42, 0.7], [0.98, 0.62], [0.78, 0.42, 0.86, 0.14], [0.64, 0.26, 0.56, -0.06], [0.42, 0.14, 0.26, -0.18], [0.16, 0, 0, 0]])],
+    tinhthe: [[[0, 0], [0.34, 0.62], [0.56, 0.98], [0.44, 0.5]], [[0.08, -0.02], [0.5, 0.36], [0.96, 0.56], [0.6, 0.16]], [[0.06, -0.06], [0.42, 0.02], [0.82, 0.02], [0.4, -0.18]]].map((d) => taoCanh(d)),
+  }, KIEU_CANH = { huyetlong: "rong", amanh: "rong", huyenvu: "rong", bangtam: "tinhthe", loithan: "tinhthe", kimo: "tinhthe" }; for (const k in HINH_CANH) HINH_CANH[k] = new T.ShapeGeometry(HINH_CANH[k], 8);
+  const kinh = (mau, mo, o) => new T.MeshBasicMaterial({ color: mau, transparent: true, opacity: mo, side: T.DoubleSide, depthWrite: false, ...o });
+  // Giáp vai và miện theo bộ: hình chóp, sừng, tinh thể. Vai trái là gương của vai phải.
+  const HINH_VAI = { vom: new T.SphereGeometry(0.082, 12, 8, 0, Math.PI * 2, 0, 1.7), vanh: new T.TorusGeometry(0.08, 0.013, 6, 18).rotateX(Math.PI / 2), gai: new T.ConeGeometry(0.026, 0.12, 6), ngoc: new T.OctahedronGeometry(0.036).scale(0.8, 1.5, 0.8), mien: new T.TorusGeometry(0.236, 0.014, 6, 24, 2.3).rotateX(Math.PI / 2).rotateY(-0.42) };
+  function giapVai(mau, bo, p, ben) { const g = new T.Group(), k = (h, m, x, y, z, rz = 0) => { const v = new T.Mesh(h, m); v.position.set(x * ben, y, z); v.rotation.z = rz * ben; v.castShadow = true; g.add(v); }, kim = vl(p >= 4 ? 0xf0b93a : 0xd5dbe2); k(HINH_VAI.vom, vl(mau), 0.02, 0, 0, -0.35); k(HINH_VAI.vanh, kim, 0.02, -0.012, 0, -0.35); if (KIEU_CANH[bo] === "rong") for (const z of p >= 5 ? [-0.035, 0.035] : [0]) k(HINH_VAI.gai, kim, 0.075, 0.075, z, -0.8); else k(HINH_VAI.ngoc, sang(mau), 0.04, 0.095, 0, -0.35); return g; }
   // Y phục theo phái, viền áo theo màu bộ đồ đang mặc.
   const mauAo = (d) => ({ a2: D.BO[d.ao.b].mau }), anhNv = (n, ao = "lao", d = null) => NhanVat.anh(n, ao, d && mauAo(d)), anhU = (u) => (u.q ? `anh/${u.q}.webp` : u.tc ? `anh/pet-${u.tc}.webp` : anhNv(u.nv, u.p));
   // Mặc đồ cho một người: d là bộ trang bị (18 ô), p là phái. Gọi lại thì thay đồ mới.
@@ -31,10 +40,18 @@ window.KHTran = (() => {
     gan(vk, loai === "cung" ? "tayT" : "tayP", 0, loai === "cung" ? -0.18 : 0); if (vk2) gan(vk2, "tayT");
     if (loai === "kiemkhien") { const kh = new T.Group(); TheGioi.khoi(kh, new T.CylinderGeometry(0.21, 0.21, 0.04, 20).rotateX(Math.PI / 2), 0xd9dbe2, 0, 0, 0); TheGioi.khoi(kh, new T.TorusGeometry(0.21, 0.022, 6, 24), 0xe2b04a, 0, 0, 0.01); const v = new T.Mesh(new T.OctahedronGeometry(0.09).scale(1, 1.3, 0.5), sang(mauBo("vukhi"))); v.position.z = 0.03; kh.add(v); kh.rotation.set(0.3, 0.5, 0); gan(kh, "khuyuT", -0.09, 0.075); }
     if (d.choang2.p >= 1) { const a = new T.Mesh(new T.PlaneGeometry(0.34, 0.56, 6, 5), new T.MeshLambertMaterial({ color: mauBo("choang2"), side: T.DoubleSide })), v = a.geometry.attributes.position; for (let i = 0; i < v.count; i++) { const x = v.getX(i), t = (0.28 - v.getY(i)) / 0.56; v.setX(i, x * (0.75 + t * 0.75)); v.setY(i, v.getY(i) - 0.28); v.setZ(i, Math.abs(x) * 0.25 + Math.cos(x * 34) * 0.014 * t); } a.geometry.computeVertexNormals(); a.castShadow = true; a.rotation.x = 0.16; gan(a, "khan", -0.01, -0.045); }
-    if (d.canh.p >= 2) { const g = new T.Group(), c = mauBo("canh"); for (const b of [1, -1]) { const x = new T.Mesh(hinhCanh, new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8, side: T.DoubleSide, depthWrite: false })); x.scale.set(b * 0.85, 0.85, 1); x.rotation.y = b * 0.45; g.add(x); } g.scale.setScalar(0.75 + d.canh.p * 0.07); gan(g, "torso", 0.2, -0.16); m.canh = g; }
+    if (d.canh.p >= 2) { const g = new T.Group(), c = mauBo("canh"), hinh = HINH_CANH[KIEU_CANH[d.canh.b] || "long"], nhat = new T.Color(c).lerp(new T.Color(0xffffff), 0.6); for (const b of [1, -1]) { const x = new T.Group(); for (const [m, co, z] of [[kinh(c, 0.85), 1, 0], [kinh(nhat, 0.7), 0.6, 0.012], ...(d.canh.p >= 5 ? [[kinh(c, 0.28, { blending: T.AdditiveBlending }), 1.14, -0.02]] : [])]) { const v = new T.Mesh(hinh, m); v.scale.set(co, co, 1); v.position.z = z; x.add(v); } x.scale.set(b * 0.85, 0.85, 1); x.rotation.y = b * 0.45; g.add(x); } g.scale.setScalar(0.75 + d.canh.p * 0.07); gan(g, "torso", 0.2, -0.16); m.canh = g; }
+    if (d.ao.p >= 2) for (const [x, ben] of [["vaiT", 1], ["vaiP", -1]]) gan(giapVai(mauBo("ao"), d.ao.b, d.ao.p, ben), x, 0.012);
+    if (d.mu.p >= 3) { const g = new T.Group(), kim = vl(d.mu.p >= 4 ? 0xf0b93a : 0xd5dbe2), v = new T.Mesh(HINH_VAI.mien, kim), n = new T.Mesh(HINH_VAI.ngoc, sang(mauBo("mu"))); n.position.set(0, 0.03, 0.24); g.add(v, n); gan(g, "dau", 0.315, 0.005); }
+    if (d.vukhi.c >= 10) { const n = loai === "quat" || loai === "cung" ? 0.4 : 0.62, v = new T.Mesh(new T.SphereGeometry(1, 10, 8), kinh(mauBo("vukhi"), 0.12 + (d.vukhi.c - 10) * 0.02, { blending: T.AdditiveBlending, side: T.FrontSide })); v.scale.set(0.05, n * 0.62, 0.05); v.position.y = { quat: 0.18, cung: 0, gay: 0.1, truong: 0.6, giao: 0.8, riu: 0.55, phattran: 0.55, dao: 0.24 }[loai] ?? 0.4; vk.add(v); }
     const cuong = Math.min(...Object.values(d).map((x) => x.c)); if (cuong >= 10) { const v = new T.Mesh(new T.RingGeometry(0.42, 0.52, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: mauBo("ao"), transparent: true, opacity: 0.55, depthWrite: false })); v.position.y = 0.03; v.scale.setScalar(m.cao / 1.25); m.g.add(v); m.doMac.push(v); }
   }
   // Vỗ cánh nhẹ: gọi mỗi khung hình.
+  // Ảnh cả người đang mặc đồ, dùng ở bảng Trang bị. Chụp trên một khung vẽ dùng chung nên gọi nối đuôi nhau.
+  let mayAnh = null, noi = Promise.resolve(); const chupThan = (nv, p, d) => (noi = noi.catch(() => {}).then(async () => {
+    if (!mayAnh) { const ren = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }), canh = new T.Scene(), cam = new T.PerspectiveCamera(22, 0.8, 0.1, 20), n = new T.DirectionalLight(0xffffff, 2.1); ren.setSize(384, 480, false); n.position.set(-2, 3, 4); canh.add(new T.HemisphereLight(0xffffff, 0xb0a090, 1.9), n); cam.position.set(0, 1.05, 5.9); cam.lookAt(0, 0.86, 0); mayAnh = { ren, canh, cam }; }
+    const m = NhanVat.tao(nv, { ao: p }); try { await mac(m, p, d); m.g.rotation.y = 0.42; vo(m, 0.35); m.choi("dung"); m.buoc(0.4); mayAnh.canh.add(m.g); mayAnh.ren.render(mayAnh.canh, mayAnh.cam); return mayAnh.ren.domElement.toDataURL("image/webp", 0.9); } finally { m.bo(); }
+  }));
   const vo = (m, t) => { if (m.canh) { const a = 0.45 + Math.sin(t * 4) * 0.22; m.canh.children[0].rotation.y = a; m.canh.children[1].rotation.y = -a; } };
 
   // ---------- Màn đấu ----------
@@ -153,5 +170,5 @@ window.KHTran = (() => {
     if (h.chi) r.push(`chí mạng +${h.chi}%`); if (h.xuyen) r.push(`bỏ qua ${pt(h.xuyen)} thủ`); if (h.ket) r.push(`đau thêm ${pt(h.ket)} khi địch yếu máu`); if (h.hut) r.push(`hút ${pt(h.hut)} máu`); if (h.hy) r.push(`mất ${pt(h.hy)} máu của mình`); if (h.hoiMinh) r.push(`tự hồi ${pt(h.hoiMinh)} máu`); if (h.no && k !== "thuong") r.push(`nộ +${h.no}`); if (h.goi) r.push(`gọi thêm ${h.goi} lính`);
     const s = r.join(", "); return s ? s[0].toUpperCase() + s.slice(1) + "." : "";
   }
-  return { tao, mac, vo, moTa, anhNv, anhU, MAUHE };
+  return { tao, mac, chupThan, vo, moTa, anhNv, anhU, MAUHE };
 })();
