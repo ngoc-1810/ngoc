@@ -1,0 +1,133 @@
+const test = require("node:test"),
+  assert = require("node:assert/strict");
+const LD = require("./luat.js"),
+  { D, N } = LD;
+const gieo = (h) => () => {
+  h = (h + 0x6d2b79f5) | 0;
+  let t = Math.imul(h ^ (h >>> 15), 1 | h);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const dau = (a, b, hat, k0 = 0.8, k1 = 0.8, xem) => {
+  const st = LD.tao(a, b),
+    m = [LD.taoMay(0, k0, gieo(hat)), LD.taoMay(1, k1, gieo(hat + 999))];
+  let n = 0;
+  while (st.pha !== "xong" && n++ < 60 * 60 * 9) {
+    LD.buoc(st, m[0](st), m[1](st));
+    xem?.(st);
+  }
+  assert.equal(st.pha, "xong", `${a.id} đấu ${b.id} không kết thúc`);
+  return st;
+};
+// Đứng cạnh nhau, đã vào hiệp, để thử từng chiêu.
+const san = (id, xa = 80, dich = "thach") => {
+  const st = LD.tao({ id, tro: "mai" }, { id: dich, tro: "mai" });
+  while (st.pha !== "danh") LD.buoc(st, 0, 0);
+  st.ng[0].x = -xa / 2;
+  st.ng[1].x = xa / 2;
+  return st;
+};
+test("mọi trận đều kết thúc, số liệu luôn hợp lệ, cùng nút bấm thì cùng kết quả", () => {
+  let i = 0;
+  for (const a of D.DS)
+    for (const b of D.DS) {
+      const xem = (st) => {
+          for (const f of st.ng) {
+            assert.ok(Number.isFinite(f.x + f.y + f.vx + f.vy + f.mau + f.khi), a + b);
+            assert.ok(f.mau >= 0 && f.mau <= f.max && f.khi >= 0 && f.khi <= LD.KHI_MAX && Math.abs(f.x) <= LD.SAN && f.y >= 0);
+            assert.ok(f.lien <= LD.LIEN_MAX);
+          }
+          assert.ok(st.vat.length < 40);
+        },
+        chay = () => dau({ id: a, tro: b }, { id: b, tro: a }, i, 0.8, 0.8, i % 4 ? undefined : xem);
+      const x = chay();
+      if (i % 9 === 0) assert.deepEqual(JSON.parse(JSON.stringify(chay())), JSON.parse(JSON.stringify(x)));
+      i++;
+    }
+});
+test("chiêu nào cũng trúng được địch, đỡ thì đau ít, tuyệt kỹ mạnh hơn chiêu", () => {
+  for (const id of D.DS) {
+    const mat = {};
+    for (const k of ["danh", "c1", "c2", "tuyet"])
+      for (const thu of [0, N.thu]) {
+        let max = 0;
+        for (const xa of [60, 90, 150, 240]) {
+          const st = san(id, xa);
+          st.ng[0].khi = 100;
+          for (let t = 0; t < 170; t++) LD.buoc(st, t === 12 ? N[k] : 0, thu);
+          max = Math.max(max, st.ng[1].max - st.ng[1].mau);
+        }
+        mat[k + (thu ? "thu" : "")] = max;
+      }
+    for (const k of ["danh", "c1", "c2", "tuyet"]) assert.ok(mat[k] > 20, `${id} ${k} không trúng`);
+    // rìu của Thạch quay về, đàn trâu chạy từ sau tới, Tễu trồi lên sau lưng: ba chiêu này có thể trúng lưng nên không so
+    for (const k of ["danh", "c1", "tuyet"])
+      if (!["thach c1", "trau tuyet", "teu c1"].includes(`${id} ${k}`))
+        assert.ok(mat[k + "thu"] < mat[k] * 0.5, `${id} ${k} đỡ mất ${mat[k + "thu"]}/${mat[k]}`);
+    assert.ok(mat.tuyet > mat.c1 * 1.5 && mat.tuyet > mat.c2 * 1.3 && mat.tuyet < 420, `${id} ${JSON.stringify(mat)}`);
+    if (process.env.IN) console.log(id, Object.values(mat).map(Math.round).join(" "));
+  }
+});
+test("nối đòn, thoát thân, trợ chiến, hiện thân, vỡ thủ", () => {
+  let st = san("nguyet", 70);
+  const bam = (k, n = 1) => {
+    for (let i = 0; i < n; i++) LD.buoc(st, k, 0);
+  };
+  let max = 0;
+  for (let i = 0; i < 90; i++) {
+    LD.buoc(st, i % 2 ? N.danh : 0, 0);
+    max = Math.max(max, st.ng[1].lien);
+  }
+  assert.ok(max >= 4, "bốn nhát liền: " + max);
+  st = san("nguyet", 70);
+  st.ng[1].khi = 100;
+  for (let i = 0; i < 14; i++) LD.buoc(st, i === 0 ? N.danh : 0, 0);
+  assert.equal(st.ng[1].tt, "trung");
+  for (let i = 0; i < 8; i++) LD.buoc(st, 0, i === 0 ? N.tro : 0);
+  assert.equal(st.ng[1].khi < 30, true);
+  assert.equal(st.ng[0].tt, "trung");
+  st = san("nguyet", 260);
+  bam(N.tro);
+  assert.equal(st.tro.length, 1);
+  bam(0, 90);
+  assert.equal(st.tro.length, 0);
+  bam(N.tro);
+  assert.equal(st.tro.length, 0, "chưa hết hồi thì không gọi được");
+  st.ng[0].khi = 300;
+  bam(0);
+  bam(N.hien, 2);
+  assert.ok(st.ng[0].hien > 0 && st.ng[0].khi === 0);
+  st = san("thach", 60);
+  let vo = false;
+  for (let i = 0; i < 900 && !vo; i++) {
+    LD.buoc(st, i % 2 ? N.danh : N.phai, N.thu);
+    vo = st.sk.some((e) => e.l === "vothu");
+  }
+  assert.ok(vo, "đỡ mãi phải vỡ thủ");
+});
+test("tám võ sĩ ngang sức, máy khó thắng máy dễ", () => {
+  const thang = Object.fromEntries(D.DS.map((k) => [k, 0]));
+  let kho = 0,
+    n = 0;
+  const V = 4;
+  for (const a of D.DS)
+    for (const b of D.DS) {
+      if (a === b) continue;
+      for (let v = 0; v < V; v++) {
+        const s = dau({ id: a, tro: "dieu" }, { id: b, tro: "dieu" }, v * 77 + n);
+        thang[a] += s.thang === 0 ? 1 : s.thang < 0 ? 0.5 : 0;
+        thang[b] += s.thang === 1 ? 1 : s.thang < 0 ? 0.5 : 0;
+      }
+      kho += dau({ id: a, tro: "mai" }, { id: b, tro: "mai" }, n, 0.95, 0.2).thang === 0;
+      n++;
+    }
+  const p = Object.entries(thang).map(([k, x]) => [k, x / (7 * V * 2)]);
+  console.log(
+    "# Tỷ lệ thắng (%): " +
+      p.map(([k, x]) => `${k} ${(x * 100).toFixed(0)}`).join(", ") +
+      `; máy khó thắng máy dễ ${((kho / n) * 100).toFixed(0)}`,
+  );
+  for (const [k, x] of p) assert.ok(x > 0.33 && x < 0.67, `${k} thắng ${x}`);
+  assert.ok(kho / n > 0.8);
+});
+module.exports = { gieo };

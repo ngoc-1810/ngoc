@@ -16,6 +16,8 @@ Người dùng muốn bám sát bản gốc, không tự làm khác: lối chơi
 | Khu Vườn Thiên Đường | Khu Vườn Trên Mây | `tro-choi/vuon-may` |
 | Di Tích Rồng | Đảo Rồng | `tro-choi/di-tich-rong` |
 
+Trò thứ bảy là **Solo** (`tro-choi/solo`), đấu võ tay đôi nhìn ngang. Võ sĩ và hình đều tự nghĩ, tự vẽ.
+
 Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo độ như Gunny: đừng đưa số độ hay nút chỉnh góc lên màn hình.
 
 # Mỗi trò một thư mục
@@ -29,12 +31,13 @@ Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo đ�
 | `man-hinh/` | Từng màn, từng bảng, nút bấm (sáu trò trên). Các tệp chung một vùng biến |
 | `luat.js` | Luật chơi, chạy được trong Node |
 
-Tệp `.js` nằm thẳng trong `tro-choi/` là đồ dùng chung cho nhiều trò: sửa một chỗ thì mọi trò đổi theo, nên không chép vào từng thư mục. Mã sáu trò trên dàn dòng bằng Prettier, rộng 140; sửa xong thì chạy `npx prettier --print-width 140 --write <tệp>`.
+Tệp `.js` nằm thẳng trong `tro-choi/` là đồ dùng chung cho nhiều trò: sửa một chỗ thì mọi trò đổi theo, nên không chép vào từng thư mục. Tệp chỉ một trò dùng thì để trong thư mục trò đó (`chien-si/anh/ban-do`, `co-chien/anh/chien-dich`…). Thư viện và phông chữ chung ở `tro-choi/lib`, mô hình 3D chung của Bắc Nam và Linh Thú ở `tro-choi/mo-hinh`. Mã sáu trò trên dàn dòng bằng Prettier, rộng 140; sửa xong thì chạy `npx prettier --print-width 140 --write <tệp>`.
 
 # Đã xong (việc đụng nhiều trò; việc của từng trò ở GHI-CHU.md của trò đó)
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Trò mới Solo. Tệp chỉ một trò dùng thì chuyển vào thư mục trò đó, thư viện và phông chữ chung chuyển từ Đua xe ra `tro-choi/lib` | commit có `tro-choi/solo/luat.js` | `solo.test.cjs`; mở đủ 12 trang trò, không tệp nào báo thiếu |
 | Cài đặt đồ hoạ Thấp, Trung, Cao và khung hình (FPS) ở mọi trò: chỉ hiện các mức màn hình lên được (60, 90, 120, 144, 240…). Thấp là hình khối trơn nhưng vẫn nét, Cao thêm bóng khe, quầng sáng, bóng 4096 | commit có `tro-choi/muc-hinh.js` | `tro-choi/muc-hinh.test.cjs`; trình duyệt bấm thật ở 11 trang |
 | Trò mới Di Tích Rồng. Bắc Nam và Linh Thú khoá máy quay nhìn từ trên xuống như bản gốc | commit có `tro-choi/di-tich-rong/luat.js` | GHI-CHU.md của từng trò |
 | Mỗi trò gói trong một thư mục, tách dữ liệu và màn hình của năm trò mới. Nâng đồ hoạ, lối chơi, đồ đạc cho Bá Vô, Khu Vườn, Bắc Nam | commit có `KHCanh` trong `tro-choi/ky-hiep/canh-vat.js` | Ghi chi tiết ở GHI-CHU.md của từng trò |

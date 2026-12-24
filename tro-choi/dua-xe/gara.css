@@ -1,11 +1,11 @@
-@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(lib/saira-condensed-vietnamese-700-normal.woff2) format("woff2");}
-@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(lib/saira-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
-@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(lib/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2");}
-@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(lib/be-vietnam-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
-@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(lib/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2");}
-@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(lib/be-vietnam-pro-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
-@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(lib/be-vietnam-pro-vietnamese-700-normal.woff2) format("woff2");}
-@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(lib/be-vietnam-pro-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(../lib/saira-condensed-vietnamese-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Saira Condensed";font-weight:700;font-display:swap;src:url(../lib/saira-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(../lib/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2");}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400;font-display:swap;src:url(../lib/be-vietnam-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(../lib/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2");}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(../lib/be-vietnam-pro-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(../lib/be-vietnam-pro-vietnamese-700-normal.woff2) format("woff2");}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(../lib/be-vietnam-pro-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;}
 :root{--cam:#ff6429;--bien:#ff7138;--mo:#c0c6d0;--nen:#10151de8;--dem:#0c1016}
 body.gara{background:#191f29 url(gara.jpg) center/cover no-repeat}
 #tai{z-index:4;pointer-events:none;background:#10141ce6;padding:10px;inset:40% auto auto 50%;translate:-50% 0}

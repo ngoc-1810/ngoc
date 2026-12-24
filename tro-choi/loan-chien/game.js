@@ -1476,7 +1476,7 @@
   let tab = "dat", trung = null; // trung: phương tiện trưng bày giữa sảnh { g, t: tuổi, ... }
   const anhXe = {}; // ảnh chụp từ mô hình thật, có sau khi tải xong
   let chet = 0; // số xe đã mất trong trận
-  const CD = window.ChienDich.tao({ game: "loan-chien", ten: "Độ xe", anh: (m) => `../do-hoa/ban-do/lc-${m.dat["ban-do"]}.webp`, doi: () => tab !== "ban-do" && tab !== "chien-dich" && veTin() });
+  const CD = window.ChienDich.tao({ game: "loan-chien", ten: "Độ xe", anh: (m) => `anh/ban-do/lc-${m.dat["ban-do"]}.webp`, doi: () => tab !== "ban-do" && tab !== "chien-dich" && veTin() });
   function vaoMan(id) { // chọn một màn: đặt sẵn bản đồ, chế độ, độ khó, giờ, thời tiết
     const m = CD.chon(id); for (const k in m.dat) { $(k).value = m.dat[k]; $(k).veNut?.(); }
     if (m.chi && !m.chi.includes(pick)) pick = m.chi[0];
@@ -1497,7 +1497,7 @@
   function drawCards() {
     if (tab === "ban-do") CD.man = null; // tự chọn bản đồ là thôi chiến dịch
     if (tab === "chien-dich") { if (!CD.man) vaoMan(CD.dangLam().id); Sanh.the($("loai"), CD.the(), CD.man.id, vaoMan); }
-    else if (tab === "ban-do") Sanh.the($("loai"), Object.entries(S.MAPS).map(([id, m]) => ({ id, ten: m.ten, nen: `../do-hoa/ban-do/lc-${id}.webp` })), $("ban-do").value, (id) => { $("ban-do").value = id; showMapInfo(); });
+    else if (tab === "ban-do") Sanh.the($("loai"), Object.entries(S.MAPS).map(([id, m]) => ({ id, ten: m.ten, nen: `anh/ban-do/lc-${id}.webp` })), $("ban-do").value, (id) => { $("ban-do").value = id; showMapInfo(); });
     else {
       const chi = !net && CD.man?.chi, hop = (t) => (t === "dat" ? S.TANKS : S.PLANES).filter((x) => !chi || chi.includes(x)); // có màn chỉ cho vài loại xe
       if (!hop(tab).length) return doiThe(tab === "dat" ? "bay" : "dat");

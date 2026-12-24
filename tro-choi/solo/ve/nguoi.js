@@ -1,0 +1,724 @@
+// Vẽ võ sĩ bằng nét khắc gỗ: mảng màu phẳng, viền mực đậm. Người là con rối nhiều khớp, tư thế nằm ở bảng TU_THE.
+((root) => {
+  const MUC = "#231a14",
+    RAD = Math.PI / 180;
+  // Góc tính bằng độ: 0 buông thẳng xuống, 90 chỉ ra trước mặt, 180 chỉ lên trời.
+  // [nghiêng mình, hạ người, đầu, tay trước trên, dưới, tay sau trên, dưới, chân trước trên, dưới, chân sau trên, dưới, vũ khí, xoay cả người]
+  const TU_THE = {
+    dung: [6, 5, 0, 38, 98, 12, 72, 24, 4, -20, -30, 150, 0],
+    khong: [8, 0, -4, 62, 120, -50, -20, 58, -12, -4, -52, 160, 0],
+    roi: [2, 0, 6, 110, 140, -80, -60, 40, -10, -12, -44, 170, 0],
+    thu: [-8, 12, 4, 72, 164, 56, 150, 36, 4, -30, -46, 172, 0],
+    trung: [-24, 4, -16, 62, 34, -58, -26, 28, 16, -10, -28, 110, 0],
+    bay: [-14, 0, -20, 120, 150, 70, 110, 50, 20, 20, -20, 150, -62],
+    nga: [-4, -6, -6, 150, 160, 20, 10, 10, 4, -4, -8, 170, -88],
+    choang: [16, 8, 26, 14, 22, -8, 2, 22, 2, -16, -30, 40, 0],
+    gom: [4, 9, 2, -32, 58, 42, 104, 32, 0, -28, -42, 125, 0],
+    vuon: [22, 9, -8, 88, 92, -52, -74, 50, 4, -38, -52, 92, 0],
+    nhun: [20, 24, -6, 18, 84, -32, 38, 64, -22, -34, -64, 140, 0],
+    da: [-18, 2, 10, 42, 112, -42, 18, 96, 88, -8, -14, 165, 0],
+    giuong: [-10, 5, 6, 170, 214, 60, 112, 26, 4, -25, -36, 225, 0],
+    vung: [24, 11, -8, 100, 80, -42, -62, 53, 2, -42, -54, 72, 0],
+    hat: [-6, -4, -14, 150, 164, -32, 18, 20, 8, -25, -62, 166, 0],
+    bo: [42, 20, -18, 60, 38, 50, 34, 62, -6, -44, -64, 38, 0],
+    day: [16, 7, -6, 88, 92, 80, 90, 43, 2, -34, -48, 112, 0],
+    gio: [-5, 0, -10, 164, 178, 158, 174, 18, 4, -18, -25, 186, 0],
+    xoe: [0, 4, 0, 95, 110, -95, -110, 28, 6, -28, -8, 100, 0],
+    huc: [62, 22, -44, -20, -52, -30, -62, 56, -10, -50, -72, 70, 0],
+    chim: [0, 120, 0, 170, 178, 165, 175, 20, -20, -20, -40, 180, 0],
+    luot: [36, 14, -20, -30, -12, -52, -32, 62, 18, -55, -78, 60, 0],
+  };
+  const diem = (x, y, g, l) => [x + Math.sin(g * RAD) * l, y + Math.cos(g * RAD) * l];
+  function chi(c, ds, day, mau) {
+    c.lineCap = c.lineJoin = "round";
+    for (const [w, m] of [
+      [day + 6, MUC],
+      [day, mau],
+    ]) {
+      c.beginPath();
+      ds.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.lineWidth = w;
+      c.strokeStyle = m;
+      c.stroke();
+    }
+  }
+  function mang(c, ve, mau, net = 3) {
+    c.beginPath();
+    ve(c);
+    c.fillStyle = mau;
+    c.fill();
+    if (net) {
+      c.lineWidth = net;
+      c.lineJoin = "round";
+      c.strokeStyle = MUC;
+      c.stroke();
+    }
+  }
+  const da =
+      (...p) =>
+      (c) => {
+        p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+        c.closePath();
+      },
+    tron =
+      (x, y, r, q = r) =>
+      (c) =>
+        c.ellipse(x, y, r, q, 0, 0, 7),
+    net = (c, w, ...p) => {
+      c.beginPath();
+      p.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.lineWidth = w;
+      c.strokeStyle = MUC;
+      c.lineCap = c.lineJoin = "round";
+      c.stroke();
+    };
+  // Mặt nhìn nghiêng ba phần tư, gốc toạ độ ở tâm đầu.
+  function mat(c, { may = 3, gian = 0, rau = 0, cuoi = 0 } = {}) {
+    net(c, may, [1, -5 - gian], [8, -5 + gian]);
+    net(c, may, [13, -5 + gian], [19, -5 - gian]);
+    mang(c, tron(5, 1, 2.4, 3.4), MUC, 0);
+    mang(c, tron(15, 1, 2.2, 3.4), MUC, 0);
+    if (cuoi)
+      mang(
+        c,
+        (k) => {
+          k.moveTo(2, 8);
+          k.quadraticCurveTo(11, 19, 18, 8);
+          k.closePath();
+        },
+        "#7d1f1a",
+        2,
+      );
+    else if (!rau) net(c, 2.4, [6, 11], [14, 10]);
+  }
+  const DA = "#edb98c",
+    SON = "#c8402f",
+    CHAM = "#2c4a6e",
+    HOE = "#e5a823",
+    LA = "#4d7a4a",
+    GO = "#8a5a34",
+    TRANG = "#fbf3e0";
+  // Mỗi người: màu tay chân, độ dày, rồi các hàm vẽ sau lưng, thân, đầu, vũ khí. Thân: gốc ở hông, vai ở (0, -52).
+  const HINH = {
+    thach: {
+      mau: "#d9702c",
+      tay: [DA, DA, 15],
+      chan: ["#6b4a2e", DA, 17],
+      vai: 1.12,
+      than(c) {
+        mang(c, da([-17, -56], [20, -56], [15, -4], [-13, -4]), DA);
+        net(c, 2, [4, -38], [16, -39]);
+        net(c, 2, [5, -26], [5, -12]);
+        mang(c, da([-15, -10], [17, -10], [20, 16], [6, 12], [2, 22], [-6, 12], [-17, 15]), "#6b4a2e");
+        mang(c, da([-16, -14], [18, -14], [18, -5], [-16, -5]), SON);
+        mang(c, da([-19, -56], [-6, -58], [15, -12], [6, -8]), HOE, 2.5);
+      },
+      dau(c) {
+        mang(c, tron(-4, -25, 9, 10), MUC, 0);
+        mang(c, tron(2, 0, 20, 21), DA);
+        mang(
+          c,
+          (k) => {
+            k.arc(1, -2, 21, Math.PI * 0.92, Math.PI * 1.98);
+            k.quadraticCurveTo(4, -14, -10, 4);
+            k.closePath();
+          },
+          MUC,
+          0,
+        );
+        mang(c, da([-19, -10], [22, -12], [22, -6], [-19, -3]), SON, 2);
+        mat(c, { may: 4, gian: -2 });
+        mang(c, da([-2, 13], [18, 12], [13, 25], [3, 24]), MUC, 0);
+      },
+      vu(c) {
+        chi(
+          c,
+          [
+            [0, -22],
+            [0, 62],
+          ],
+          6,
+          GO,
+        );
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-6, 40);
+            k.lineTo(6, 40);
+            k.quadraticCurveTo(20, 34, 34, 28);
+            k.quadraticCurveTo(42, 50, 34, 72);
+            k.quadraticCurveTo(20, 62, 6, 60);
+            k.lineTo(-6, 60);
+            k.closePath();
+          },
+          "#8fa3ad",
+        );
+        net(c, 2, [28, 34], [31, 50], [28, 66]);
+      },
+    },
+    mai: {
+      mau: "#e8567c",
+      tay: [TRANG, DA, 10],
+      chan: [LA, "#f5d9bd", 12],
+      vai: 0.86,
+      sau(c, t) {
+        const v = Math.sin(t / 14) * 6;
+        c.beginPath();
+        c.moveTo(-6, -74);
+        c.bezierCurveTo(-30, -60, -26 - v, -30, -34 - v, -6);
+        c.lineWidth = 13;
+        c.lineCap = "round";
+        c.strokeStyle = MUC;
+        c.stroke();
+        mang(c, tron(-34 - v, -8, 6, 5), SON, 2);
+      },
+      than(c) {
+        mang(c, da([-12, -12], [14, -12], [28, 40], [8, 47], [-10, 47], [-26, 38]), LA);
+        net(c, 2, [2, -4], [4, 40]);
+        net(c, 2, [-6, -4], [-13, 38]);
+        net(c, 2, [9, -4], [18, 36]);
+        mang(c, da([-12, -54], [13, -54], [12, -8], [-11, -8]), SON);
+        mang(c, da([-13, -14], [15, -14], [15, -5], [-13, -5]), HOE);
+        mang(c, da([-14, -56], [-5, -56], [-8, -8], [-15, 4]), TRANG, 2.5);
+      },
+      dau(c) {
+        mang(c, tron(-2, -2, 22, 22), MUC, 0);
+        mang(c, tron(5, 3, 16, 17), "#f8dcc0", 2);
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-14, 0);
+            k.quadraticCurveTo(4, -8, 6, -18);
+            k.quadraticCurveTo(12, -10, 22, -4);
+            k.quadraticCurveTo(18, -24, 0, -24);
+            k.quadraticCurveTo(-18, -20, -14, 0);
+          },
+          MUC,
+          0,
+        );
+        mat(c, { may: 2 });
+        net(c, 3, [8, 11], [12, 11]);
+        for (let i = 0; i < 5; i++) mang(c, tron(-12 + Math.cos(i * 1.26) * 6, -15 + Math.sin(i * 1.26) * 6, 4.5), "#f7a8bd", 1.5);
+        mang(c, tron(-12, -15, 3), HOE, 1);
+      },
+      vu(c, t) {
+        chi(
+          c,
+          [
+            [0, -8],
+            [0, 44],
+          ],
+          4,
+          GO,
+        );
+        c.save();
+        c.translate(0, 44);
+        denVe(c, 0.62, t);
+        c.restore();
+      },
+    },
+    trong: {
+      mau: "#b5452f",
+      tay: ["#5b4636", DA, 13],
+      chan: [TRANG, "#3a2c22", 14],
+      vai: 1,
+      sau(c) {
+        mang(c, tron(-24, -34, 17, 30), GO);
+        mang(c, tron(-29, -34, 13, 27), "#e9cf9c");
+        mang(c, tron(-29, -34, 6, 12), SON, 2);
+      },
+      than(c) {
+        mang(c, da([-15, -55], [17, -55], [19, 22], [2, 27], [-19, 22]), "#5b4636");
+        net(c, 2, [10, -52], [13, 20]);
+        for (const y of [-44, -30, -16]) mang(c, tron(11, y, 2.4), HOE, 1);
+        mang(c, da([-17, -14], [18, -14], [18, -6], [-17, -6]), SON);
+      },
+      dau(c) {
+        mang(c, tron(2, 0, 20, 21), "#e3ad83");
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-12, 4);
+            k.quadraticCurveTo(-8, 34, 14, 42);
+            k.quadraticCurveTo(24, 22, 21, 8);
+            k.quadraticCurveTo(10, 13, 2, 8);
+            k.closePath();
+          },
+          TRANG,
+          2.5,
+        );
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-20, -4);
+            k.quadraticCurveTo(-20, -25, 4, -25);
+            k.quadraticCurveTo(24, -23, 23, -7);
+            k.quadraticCurveTo(2, -14, -20, -4);
+          },
+          CHAM,
+        );
+        net(c, 2, [-18, -9], [0, -17], [21, -13]);
+        mat(c, { may: 0.1, rau: 1 });
+        for (const x of [1, 12]) mang(c, da([x, -6], [x + 9, -8], [x + 9, -3], [x, -2]), TRANG, 1.5);
+      },
+      vu(c) {
+        chi(
+          c,
+          [
+            [0, -10],
+            [0, 38],
+          ],
+          6,
+          "#c98b4a",
+        );
+        mang(c, tron(0, 42, 9, 10), SON);
+      },
+    },
+    trau: {
+      mau: "#6f7d4a",
+      tay: ["#5d5a63", "#5d5a63", 20],
+      chan: ["#4b4850", "#5d5a63", 20],
+      vai: 1.3,
+      sau(c, t) {
+        const v = Math.sin(t / 10) * 8;
+        c.beginPath();
+        c.moveTo(-14, -4);
+        c.quadraticCurveTo(-34, 6, -32 + v, 28);
+        c.lineWidth = 6;
+        c.strokeStyle = MUC;
+        c.stroke();
+        mang(c, tron(-32 + v, 30, 5, 8), MUC, 0);
+      },
+      than(c) {
+        mang(c, da([-25, -54], [27, -54], [20, 4], [-18, 4]), "#5d5a63");
+        mang(c, da([-6, -48], [22, -46], [16, -8], [-4, -8]), "#a59a92", 2);
+        mang(c, da([-20, -8], [22, -8], [24, 20], [4, 12], [-20, 20]), LA);
+        mang(c, da([-21, -14], [23, -14], [23, -4], [-21, -4]), HOE);
+        mang(c, tron(4, -9, 7), SON, 2.5);
+      },
+      dau(c) {
+        for (const h of [-1, 1]) {
+          c.save();
+          c.translate(h < 0 ? -6 : 12, -14);
+          c.scale(h, 1);
+          mang(
+            c,
+            (k) => {
+              k.moveTo(0, 4);
+              k.quadraticCurveTo(26, 6, 30, -24);
+              k.quadraticCurveTo(14, -10, 0, -8);
+              k.closePath();
+            },
+            "#e9d8b0",
+          );
+          c.restore();
+        }
+        mang(c, tron(2, 0, 22, 20), "#5d5a63");
+        mang(c, da([-22, -8], [-34, -2], [-20, 5]), "#5d5a63", 2.5);
+        mang(c, tron(16, 10, 14, 11), "#8d8480");
+        mang(c, tron(12, 8, 2.4, 3), MUC, 0);
+        mang(c, tron(23, 8, 2.4, 3), MUC, 0);
+        c.beginPath();
+        c.arc(18, 17, 6, 0.2, 2.9);
+        c.lineWidth = 3;
+        c.strokeStyle = HOE;
+        c.stroke();
+        for (const x of [3, 15]) {
+          mang(c, tron(x, -5, 4.4, 4), TRANG, 1.5);
+          mang(c, tron(x + 1, -5, 2), MUC, 0);
+        }
+        net(c, 4, [-2, -12], [7, -9]);
+        net(c, 4, [12, -9], [20, -12]);
+      },
+    },
+    teu: {
+      mau: "#d23c4b",
+      tay: ["#d23c4b", "#f0b48a", 13],
+      chan: ["#f0b48a", "#f0b48a", 14],
+      vai: 1,
+      than(c) {
+        mang(c, tron(3, -26, 21, 29), "#f0b48a");
+        mang(c, tron(12, -16, 1.8), MUC, 0);
+        mang(c, da([-19, -54], [-2, -54], [-6, -4], [-22, -2]), "#d23c4b");
+        mang(c, da([14, -54], [21, -48], [23, -8], [17, -8]), "#d23c4b");
+        mang(c, da([-17, -8], [21, -8], [22, 14], [8, 9], [4, 22], [-4, 9], [-18, 14]), HOE);
+      },
+      dau(c) {
+        mang(c, tron(2, 0, 22, 22), "#f4c39b");
+        for (const [x, y] of [
+          [-14, -18],
+          [14, -21],
+        ]) {
+          mang(c, tron(x, y, 8, 9), MUC, 0);
+          mang(c, da([x - 5, y + 5], [x + 5, y + 5], [x + 4, y + 9], [x - 4, y + 9]), SON, 1.5);
+        }
+        mang(c, tron(-1, 8, 4.5, 3.5), "#ea8b77", 0);
+        mang(c, tron(19, 7, 3.5, 3.5), "#ea8b77", 0);
+        mat(c, { may: 3, gian: 2, cuoi: 1 });
+      },
+      vu(c) {
+        chi(
+          c,
+          [
+            [0, -6],
+            [0, 26],
+          ],
+          4,
+          GO,
+        );
+        mang(
+          c,
+          (k) => {
+            k.moveTo(0, 14);
+            k.arc(0, 18, 32, 0.62, 2.52);
+            k.closePath();
+          },
+          TRANG,
+        );
+        for (const g of [1, 1.57, 2.14]) net(c, 1.8, [0, 18], [Math.cos(g) * 31, 18 + Math.sin(g) * 31]);
+      },
+    },
+    dieu: {
+      mau: "#3f9fc4",
+      tay: ["#3f9fc4", DA, 11],
+      chan: ["#e9d8b0", DA, 12],
+      vai: 0.86,
+      sau(c, t) {
+        const v = Math.sin(t / 9) * 5;
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-4, -44);
+            k.quadraticCurveTo(-40, -96 + v, -78, -70 + v);
+            k.quadraticCurveTo(-52, -52, -44, -34);
+            k.quadraticCurveTo(-24, -26, -4, -36);
+            k.closePath();
+          },
+          SON,
+        );
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-10, -44);
+            k.quadraticCurveTo(-34, -74 + v, -58, -64 + v);
+            k.quadraticCurveTo(-40, -48, -10, -40);
+          },
+          HOE,
+          2,
+        );
+        net(c, 3, [-44, -34], [-60, -12 + v], [-52, 8 - v]);
+      },
+      than(c) {
+        mang(c, da([-12, -54], [14, -54], [16, 2], [-14, 2]), "#3f9fc4");
+        mang(c, da([-6, -54], [10, -54], [4, -36]), TRANG, 2.5);
+        mang(c, da([-14, -12], [16, -12], [16, -4], [-14, -4]), SON);
+        mang(c, da([-13, -4], [16, -4], [18, 14], [-15, 14]), "#e9d8b0");
+      },
+      dau(c) {
+        mang(c, tron(2, 0, 21, 21), "#f4c79f");
+        mang(c, tron(3, -22, 9, 8), MUC, 0);
+        mang(c, tron(-16, -10, 7, 7), MUC, 0);
+        mang(c, tron(18, -13, 5, 5), MUC, 0);
+        net(c, 5, [3, -26], [-3, -36], [4, -42]);
+        mang(c, tron(0, 9, 4, 3), "#ec9a80", 0);
+        mat(c, { may: 2.6, gian: -1 });
+      },
+      vu(c) {
+        chi(
+          c,
+          [
+            [0, -16],
+            [0, 40],
+          ],
+          6,
+          "#d8b35a",
+        );
+        for (const y of [0, 9, 18, 27]) mang(c, tron(0, y, 1.8), MUC, 0);
+        mang(c, da([-1, 38], [-10, 54], [6, 50]), SON, 2);
+      },
+    },
+    nguyet: {
+      mau: "#6a5fc0",
+      tay: ["#2b2a4a", "#f2d3b8", 11],
+      chan: ["#2b2a4a", "#2b2a4a", 13],
+      vai: 0.9,
+      sau(c, t) {
+        const v = Math.sin(t / 12) * 6;
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-6, -56);
+            k.quadraticCurveTo(-34, -40, -40 - v, 16);
+            k.lineTo(-24 - v, 10);
+            k.quadraticCurveTo(-20, -20, -2, -40);
+            k.closePath();
+          },
+          "#6a5fc0",
+        );
+      },
+      than(c) {
+        mang(c, da([-12, -54], [14, -54], [12, -8], [22, 32], [8, 24], [-2, 34], [-20, 26], [-12, -8]), "#2b2a4a");
+        mang(c, da([-6, -54], [11, -54], [4, -40]), "#d9d4f2", 2);
+        mang(c, da([-13, -15], [14, -15], [14, -6], [-13, -6]), "#cfd3da");
+      },
+      dau(c) {
+        mang(c, tron(-1, 1, 21, 21), MUC, 0);
+        mang(c, tron(5, 3, 16, 17), "#f8dcc6", 2);
+        mang(c, da([-18, -2], [-16, 24], [-7, 26], [-8, 0]), MUC, 0);
+        mang(c, da([-10, -4], [22, -5], [20, -12], [-10, -14]), MUC, 0);
+        mat(c, { may: 2.4, gian: -2 });
+        mang(c, tron(1, -15, 36, 9), "#d9c27a");
+        mang(c, da([-14, -20], [14, -20], [6, -31], [-6, -31]), "#c9ae62");
+        net(c, 2.4, [-20, -9], [-24, 16]);
+        mang(c, tron(-24, 18, 3, 6), "#6a5fc0", 1.5);
+      },
+      vu(c) {
+        chi(
+          c,
+          [
+            [0, -44],
+            [0, 48],
+          ],
+          5,
+          "#3b2f4c",
+        );
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-2, 44);
+            k.quadraticCurveTo(38, 46, 34, 98);
+            k.quadraticCurveTo(18, 68, -6, 66);
+            k.closePath();
+          },
+          "#dfe6ee",
+        );
+        mang(c, tron(0, 46, 6, 5), HOE, 2);
+      },
+    },
+    gom: {
+      mau: "#3d78b8",
+      tay: ["#f4f1e6", "#f4f1e6", 17],
+      chan: ["#3d78b8", "#f4f1e6", 18],
+      vai: 1.2,
+      than(c) {
+        mang(
+          c,
+          (k) => {
+            k.moveTo(-15, -56);
+            k.lineTo(18, -56);
+            k.quadraticCurveTo(34, -30, 17, 4);
+            k.lineTo(-14, 4);
+            k.quadraticCurveTo(-30, -30, -15, -56);
+          },
+          "#f4f1e6",
+        );
+        c.strokeStyle = "#3d78b8";
+        c.lineWidth = 3;
+        for (const y of [-46, -10]) {
+          c.beginPath();
+          c.moveTo(-20, y);
+          c.quadraticCurveTo(2, y + 5, 23, y);
+          c.stroke();
+        }
+        c.beginPath();
+        c.arc(6, -28, 9, 0, 5.2);
+        c.stroke();
+        c.beginPath();
+        c.arc(-9, -28, 5, 1, 6);
+        c.stroke();
+        net(c, 1.8, [18, -52], [12, -44], [17, -38], [12, -32]);
+      },
+      dau(c) {
+        mang(c, tron(2, 2, 21, 20), "#f4f1e6");
+        mang(c, da([-18, -10], [22, -10], [18, -20], [24, -28], [-20, -28], [-14, -20]), "#3d78b8");
+        mang(c, tron(2, -28, 22, 5), "#dfe9ef");
+        mang(c, da([-2, -5], [22, -5], [20, 6], [0, 6]), MUC, 0);
+        mang(c, tron(6, 0, 3), HOE, 0);
+        mang(c, tron(16, 0, 3), HOE, 0);
+        c.strokeStyle = "#3d78b8";
+        c.lineWidth = 2.6;
+        c.beginPath();
+        c.moveTo(0, 12);
+        c.quadraticCurveTo(10, 18, 19, 12);
+        c.stroke();
+        net(c, 1.8, [-14, 0], [-8, 6], [-12, 12]);
+      },
+    },
+  };
+  function denVe(c, co, t = 0) {
+    c.scale(co, co);
+    mang(
+      c,
+      (k) => {
+        k.moveTo(-14, 0);
+        k.lineTo(14, 0);
+        k.quadraticCurveTo(30, 20, 18, 44);
+        k.lineTo(-18, 44);
+        k.quadraticCurveTo(-30, 20, -14, 0);
+      },
+      "#ffcf5a",
+      4,
+    );
+    mang(c, da([-15, -4], [15, -4], [15, 4], [-15, 4]), SON, 3);
+    mang(c, da([-19, 40], [19, 40], [17, 48], [-17, 48]), SON, 3);
+    mang(
+      c,
+      (k) => {
+        k.moveTo(-7, 38);
+        k.quadraticCurveTo(-9, 24, Math.sin(t / 4) * 3, 14);
+        k.quadraticCurveTo(9, 24, 7, 38);
+        k.closePath();
+      },
+      "#f2642b",
+      0,
+    );
+  }
+
+  // Tư thế đang muốn có của một võ sĩ, theo trạng thái trong luật.
+  function dich(f, DON) {
+    const t = f.t;
+    if (f.tt === "don") {
+      let ten = "dung";
+      for (const [k, d] of DON[f.id][f.don].dang) if (t >= k) ten = d;
+      return TU_THE[ten];
+    }
+    if (f.tt === "di") {
+      const s = Math.sin(t / 5) * 38,
+        q = Math.cos(t / 5) * 26;
+      return [
+        16,
+        5 + Math.abs(q) * 0.12,
+        -6,
+        -s * 0.8 + 10,
+        -s * 0.6 + 62,
+        s * 0.8 + 4,
+        s * 0.6 + 56,
+        s,
+        s - 18 - Math.max(0, q),
+        -s,
+        -s - 18 - Math.max(0, -q),
+        120,
+        0,
+      ];
+    }
+    if (f.tt === "dung") {
+      const p = TU_THE.dung.slice(),
+        n = Math.sin(t / 16);
+      p[1] += n * 1.6;
+      p[3] += n * 4;
+      p[4] += n * 5;
+      p[5] -= n * 4;
+      return p;
+    }
+    if (f.tt === "khong") return TU_THE[f.vy < -2 ? "roi" : "khong"];
+    return TU_THE[f.tt] || TU_THE.dung;
+  }
+  // m: bộ nhớ tư thế đang vẽ, để chuyển mượt từ thế này sang thế kia.
+  const theo = (m, p, k) => (m.p ? m.p.forEach((x, i) => (m.p[i] = x + (p[i] - x) * k)) : (m.p = p.slice()), m.p);
+
+  // Vẽ ở gốc toạ độ: chân chạm (0, 0), mặt quay sang phải. mauDac: tô một màu, dùng cho bóng mờ.
+  function ve(c, id, p, t, { quaMau } = {}) {
+    const H = HINH[id],
+      [ng, ha, dau, a1, a2, b1, b2, c1, c2, d1, d2, vk, xo] = p,
+      LT = 26,
+      LC = 38,
+      LV = 53;
+    c.save();
+    if (xo) {
+      c.translate(0, -40);
+      c.rotate(xo * RAD);
+      c.translate(0, 60 + (xo < -75 ? -14 : 0));
+    }
+    // hông thấp xuống bao nhiêu để bàn chân trụ vẫn chạm đất
+    const cao = xo ? 74 : Math.max(Math.cos(c1 * RAD) + Math.cos(c2 * RAD), Math.cos(d1 * RAD) + Math.cos(d2 * RAD)) * LC + 7,
+      hy = -(cao - Math.max(0, ha - 40)) + (ha < 0 ? ha : 0),
+      vx = Math.sin(ng * RAD) * LV,
+      vy = hy - Math.cos(ng * RAD) * LV,
+      vai = 9 * H.vai;
+    const chan = (g1, g2, x) => {
+      const k = diem(x, hy, g1, LC),
+        b = diem(...k, g2, LC);
+      chi(c, [[x, hy], k], H.chan[2], H.chan[0]);
+      chi(c, [k, b], H.chan[2] - 2, H.chan[1]);
+      mang(c, (q) => q.ellipse(b[0] + 5, b[1] + 1, 12, 6, 0, 0, 7), id === "trau" || id === "gom" ? "#3a3438" : "#4a3426", 2.5);
+    };
+    const tay = (g1, g2, x) => {
+      const k = diem(vx + x, vy + 6, g1, LT),
+        b = diem(...k, g2, LT);
+      return [
+        () => {
+          chi(c, [[vx + x, vy + 6], k], H.tay[2], H.tay[0]);
+          chi(c, [k, b], H.tay[2] - 1, H.tay[1]);
+          mang(c, tron(b[0], b[1], H.tay[2] * 0.52), H.tay[1], 2.5);
+        },
+        b,
+      ];
+    };
+    c.save();
+    c.translate(vx, vy + LV);
+    H.sau?.(c, t);
+    c.restore();
+    const [veSau] = tay(b1, b2, -vai),
+      [veTruoc, ban] = tay(a1, a2, vai);
+    veSau();
+    chan(d1, d2, -6);
+    chan(c1, c2, 6);
+    c.save();
+    c.translate(0, hy);
+    c.rotate(ng * RAD);
+    H.than(c, t);
+    c.restore();
+    c.save();
+    c.translate(vx + Math.sin(ng * RAD) * 10, vy - 16);
+    c.rotate((ng * 0.45 + dau) * RAD);
+    H.dau(c, t);
+    c.restore();
+    if (H.vu) {
+      c.save();
+      c.translate(...ban);
+      c.rotate(-vk * RAD);
+      H.vu(c, t);
+      c.restore();
+    }
+    veTruoc();
+    if (quaMau) {
+      c.globalCompositeOperation = "source-atop";
+      c.fillStyle = quaMau;
+      c.fillRect(-300, -400, 600, 600);
+    }
+    c.restore();
+    return ban;
+  }
+  // Chân dung trong ô chọn và trên thanh máu.
+  const kho = new Map();
+  function chanDung(id, co, lat) {
+    const k = id + co + !!lat;
+    if (!kho.has(k)) {
+      const o = document.createElement("canvas");
+      o.width = o.height = co;
+      const c = o.getContext("2d");
+      c.fillStyle = HINH[id].mau;
+      c.fillRect(0, 0, co, co);
+      c.save();
+      c.globalAlpha = 0.25;
+      c.fillStyle = "#fff3d6";
+      for (let i = 0; i < 12; i += 2) {
+        c.beginPath();
+        c.moveTo(co / 2, co * 0.55);
+        c.arc(co / 2, co * 0.55, co, (i * Math.PI) / 6, ((i + 1) * Math.PI) / 6);
+        c.fill();
+      }
+      c.restore();
+      if (lat) {
+        c.translate(co, 0);
+        c.scale(-1, 1);
+      }
+      c.translate(co * 0.44, co * 2.08);
+      c.scale(co / 96, co / 96);
+      ve(c, id, TU_THE.dung, 0);
+      kho.set(k, o);
+    }
+    return kho.get(k);
+  }
+  root.VeNguoi = { MUC, HINH, TU_THE, ve, dich, theo, chanDung, mang, da, tron, net, chi, denVe };
+})(globalThis);

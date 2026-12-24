@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#c8402f">
+<title>Solo</title>
+<meta name="description" content="Solo: đấu võ tay đôi nét tranh khắc gỗ. Tám võ sĩ, đánh liên hoàn, tuyệt kỹ, gọi trợ chiến, hiện thân, chơi ngay trên trình duyệt.">
+<link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../sanh.css">
+<link rel="stylesheet" href="../cam-ung.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Sàn đấu"></canvas>
+<div id="touch" hidden>
+  <div id="joy"><i></i></div>
+  <div class="nut to do" data-nut="danh">Đánh</div>
+  <div class="nut" data-nut="c1">Chiêu 1</div>
+  <div class="nut" data-nut="c2">Chiêu 2</div>
+  <div class="nut" data-nut="nhay">Nhảy</div>
+  <div class="nut tuyet" data-nut="tuyet">Tuyệt</div>
+  <div class="nut" data-nut="hien">Hiện</div>
+  <div class="nut" data-nut="luot">Lướt</div>
+  <div class="nut" data-nut="thu">Đỡ</div>
+  <div class="nut" data-nut="tro">Gọi</div>
+</div>
+<button id="dung" class="lop" type="button" aria-label="Tạm dừng" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<p id="chieu" hidden></p>
+
+<main id="menu" class="lop">
+  <h1>Solo</h1>
+  <p>Tám võ sĩ, một lôi đài</p>
+  <button type="button" class="chinh" data-che="may">Đấu với máy</button>
+  <button type="button" data-che="leo">Leo lôi đài</button>
+  <button type="button" data-che="hai">Hai người một máy</button>
+  <button type="button" data-che="tap">Tập đánh</button>
+  <div><button type="button" data-lam="cach">Cách chơi</button><button type="button" data-lam="cai">Cài đặt</button></div>
+  <a href="../../">Về trang chủ</a>
+</main>
+<section id="chon" class="lop" hidden></section>
+<section id="bang" class="lop" role="dialog" aria-modal="true" aria-labelledby="bang-ten" hidden><div><h2 id="bang-ten"></h2><div id="bang-than"></div><div id="bang-nut"></div></div></section>
+
+<script src="../../giao-dien/app.js"></script>
+<script src="../muc-hinh.js"></script>
+<script src="../nhac.js"></script>
+<script src="../cam-ung.js"></script>
+<script src="du-lieu/vo-si.js"></script>
+<script src="luat.js"></script>
+<script src="ve/nguoi.js"></script>
+<script src="ve/san.js"></script>
+<script src="ve/vat.js"></script>
+<script src="man-hinh/chung.js"></script>
+<script src="man-hinh/dieu-khien.js"></script>
+<script src="man-hinh/tran.js"></script>
+<script src="man-hinh/menu.js"></script>
+</body>
+</html>

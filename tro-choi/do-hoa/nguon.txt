@@ -7,7 +7,7 @@ NGUỒN HÌNH ẢNH, MÔ HÌNH, THƯ VIỆN của đồ hoạ chung (Chiến sĩ
   https://github.com/BabylonJS/Assets
   https://creativecommons.org/licenses/by/4.0/
 * cay.bin, cay.webp (hình cây sồi, bạch dương, thông, tần bì, bụi; ảnh vỏ cây và lá): tạo bằng ez-tree 1.1.0 của Daniel Greenheck, giấy phép MIT (gói npm @dgreenheck/ez-tree).
-* linh.glb (người lính): Soldier.glb trong ví dụ của three.js, nhân vật Vanguard từ Mixamo (Adobe). Đã bớt lưới, nén ảnh.
+* ../chien-si/linh.glb (người lính): Soldier.glb trong ví dụ của three.js, nhân vật Vanguard từ Mixamo (Adobe). Đã bớt lưới, nén ảnh.
 * nuoc.webp (gợn sóng): waternormals.jpg trong ví dụ của three.js, giấy phép MIT.
 * Ô gạch trong xay: brick_diffuse.jpg và brick_bump.jpg trong ví dụ của three.js, giấy phép MIT. Đã chỉnh màu.
 * gltf.js: GLTFLoader và SkeletonUtils của three.js r170, giấy phép MIT.

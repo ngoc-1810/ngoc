@@ -1997,7 +1997,7 @@
   }
 
   // ---------- Sảnh ----------
-  const CD = window.ChienDich.tao({ game: "chien-si", ten: "Phụ kiện", anh: (m) => `../do-hoa/ban-do/cs-${m.dat["ban-do"]}.webp`, doi: () => tab === "sung" && veTin() });
+  const CD = window.ChienDich.tao({ game: "chien-si", ten: "Phụ kiện", anh: (m) => `anh/ban-do/cs-${m.dat["ban-do"]}.webp`, doi: () => tab === "sung" && veTin() });
   function vaoMan(id) { // chọn một màn: đặt sẵn bản đồ, nhiệm vụ, độ khó, giờ, thời tiết
     const m = CD.chon(id); for (const k in m.dat) { $(k).value = m.dat[k]; $(k).veNut?.(); }
     if (m.chi && !m.chi.includes(primary)) { primary = m.chi[0]; linhTrung(); }
@@ -2034,7 +2034,7 @@
     else if (tab === "sung") Sanh.the($("loai"), S.SUNG_CHINH.filter((id) => net || !CD.man?.chi || CD.man.chi.includes(id)).map((id) => ({ id, ten: W[id].ten, phu: W[id].mo.split(",")[0], anh: anhVK[id] })), primary, (v) => { primary = v; veTin(); linhTrung(); });
     else if (tab === "ao") Sanh.the($("loai"), Object.entries(S.OUTFITS).map(([id, o]) => ({ id, ten: o.ten, hinh: hinhAo(o, id), nhan: id === hop ? "Hợp" : "" })), outfit, (v) => { outfit = v; veTin(); linhTrung(); });
     else if (tab === "nv") Sanh.the($("loai"), [...$("nv").options].map((o) => ({ id: o.value, ten: o.text, hinh: Sanh.HINH[o.value] })), c.nv, chon("nv"));
-    else Sanh.the($("loai"), Object.entries(S.MAPS).map(([id, m]) => ({ id, ten: m.ten, nen: `../do-hoa/ban-do/cs-${id}.webp` })), c.m, chon("ban-do"));
+    else Sanh.the($("loai"), Object.entries(S.MAPS).map(([id, m]) => ({ id, ten: m.ten, nen: `anh/ban-do/cs-${id}.webp` })), c.m, chon("ban-do"));
     $("loai").classList.toggle("rong", tab === "ban-do" || tab === "nv" || tab === "chien-dich");
     if (!$("chon").classList.contains("dung")) $("tran").hidden = !!(net && !net.host) || !!CD.man;
     veTin();
@@ -2171,7 +2171,7 @@
     let a = 0, b = 0;
     const bao = () => { nut.textContent = `Đang tải đồ hoạ… ${Math.round(a * 75 + b * 25)}%`; };
     bao();
-    const [k, linh] = await Promise.all([D.nap(T, renderer, muc, (v) => { a = v; bao(); }), fetch("../do-hoa/linh.glb").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("linh.glb " + r.status)))).then((d) => new NapGLTF.GLTFLoader().parseAsync(d, "")).then((g) => { b = 1; bao(); return g; })]);
+    const [k, linh] = await Promise.all([D.nap(T, renderer, muc, (v) => { a = v; bao(); }), fetch("linh.glb").then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("linh.glb " + r.status)))).then((d) => new NapGLTF.GLTFLoader().parseAsync(d, "")).then((g) => { b = 1; bao(); return g; })]);
     kho = k; st = D.troi(kho, scene); hk = D.hauKy(kho, st); fx = D.khoi(kho, scene, hi ? 300 : 150); fx.nen = S.height; hat = D.hatBay(kho, scene); vet = D.vetDan(kho, scene, hi ? 60 : 24); hinh = window.ChienSiHinh(T, D, kho, linh);
     tay = window.ChienSiTay({ T, hinh, camera, scene, lua: kho.khoi, tieng: (k, to = 0.7) => phat(k, { to }) });
     nut.textContent = "Đang dựng bản đồ…";

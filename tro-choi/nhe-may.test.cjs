@@ -1,6 +1,6 @@
 const { test } = require("node:test"), assert = require("node:assert/strict"), vm = require("node:vm"), fs = require("node:fs"), path = require("node:path");
 const N = require("./nhe-may.js");
-const T = vm.runInThisContext(fs.readFileSync(path.join(__dirname, "dua-xe/lib/three.js"), "utf8") + ";Pho3D");
+const T = vm.runInThisContext(fs.readFileSync(path.join(__dirname, "lib/three.js"), "utf8") + ";Pho3D");
 
 test("Gộp mô hình: ít mesh hơn, giữ nguyên hình, màu và nhóm chuyển động", () => {
   const g = new T.Group(), red = new T.MeshLambertMaterial({ color: 0xff0000 }), blue = new T.MeshLambertMaterial({ color: 0x0000ff });

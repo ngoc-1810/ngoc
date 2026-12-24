@@ -43,7 +43,7 @@ test("Cổ Chiến: 12 trận dựng được thật, tên vừa ô, thủ thàn
   const R = await import("./co-chien/rules.js"), { Game } = await import("./co-chien/sim.js"), ds = C.MAN["co-chien"];
   assert.equal(new Set(ds.map((m) => m.id)).size, 12);
   for (const { id, dat: d, dk } of ds) {
-    assert.ok(R.MODES[d.mode] && R.MAPS[d.map] && R.AGES[d.age] && d.su, id); assert.equal(dk.length, 3); assert.equal(!!d.dot, d.mode === "waves", id); assert.ok(require("node:fs").existsSync(`${__dirname}/../anh/co-chien/${id}.webp`), id);
+    assert.ok(R.MODES[d.mode] && R.MAPS[d.map] && R.AGES[d.age] && d.su, id); assert.equal(dk.length, 3); assert.equal(!!d.dot, d.mode === "waves", id); assert.ok(require("node:fs").existsSync(`${__dirname}/co-chien/anh/chien-dich/${id}.webp`), id);
     for (const [ten, civ, team, muc] of d.may) assert.ok(ten.length <= 16 && R.CIVS[civ] && R.LEVELS[muc] && team < R.SEATS, ten);
     const g = new Game({ ...d, players: [{ civ: "daiviet", team: 0 }, ...d.may.map(([name, civ, team, ai]) => ({ name, civ, team, ai }))], seed: 7 }); assert.equal(g.winner, null); assert.equal(g.dot, d.dot || R.WAVES.length);
   }

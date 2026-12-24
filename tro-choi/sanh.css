@@ -1,10 +1,10 @@
 /* Sảnh trước trận dùng chung cho Loạn chiến, Chiến sĩ và Cổ Chiến. --nhan: màu nhấn của từng game, --nut1/--nut2: màu nút vào trận. */
-@font-face { font-family: "Saira Condensed"; font-weight: 700; font-display: swap; src: url(dua-xe/lib/saira-condensed-vietnamese-700-normal.woff2) format("woff2"); }
-@font-face { font-family: "Saira Condensed"; font-weight: 700; font-display: swap; src: url(dua-xe/lib/saira-condensed-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
-@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(dua-xe/lib/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2"); }
-@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(dua-xe/lib/be-vietnam-pro-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
-@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(dua-xe/lib/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2"); }
-@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(dua-xe/lib/be-vietnam-pro-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Saira Condensed"; font-weight: 700; font-display: swap; src: url(lib/saira-condensed-vietnamese-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Saira Condensed"; font-weight: 700; font-display: swap; src: url(lib/saira-condensed-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(lib/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url(lib/be-vietnam-pro-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(lib/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(lib/be-vietnam-pro-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
 
 :root { --tieu: "Saira Condensed", system-ui, sans-serif; --kinh: rgb(9 15 23 / .62); --vien: rgb(255 255 255 / .14); }
 #c { transition: opacity .28s; }

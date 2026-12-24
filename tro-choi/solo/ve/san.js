@@ -1,0 +1,420 @@
+// Bốn sàn đấu, vẽ sẵn ra ảnh một lần rồi chỉ dán lại. Gốc toạ độ ở giữa sàn, sát mặt đất, trục y chỉ xuống.
+((root) => {
+  const { MUC, mang, da, tron, net } = VeNguoi;
+  const gieo = (h) => () => (h = (h * 16807) % 2147483647) / 2147483647;
+  const doi = (c, ds, mau) =>
+    mang(
+      c,
+      (k) => {
+        k.moveTo(-1000, 20);
+        ds.forEach(([x, y, r]) => k.quadraticCurveTo(x - r, y, x, y + 14));
+        k.lineTo(1000, 20);
+        k.closePath();
+      },
+      mau,
+      3,
+    );
+  function mai(c, x, y, r, mau) {
+    mang(
+      c,
+      (k) => {
+        k.moveTo(x - r, y);
+        k.quadraticCurveTo(x - r * 0.82, y - 10, x - r * 0.62, y - 70);
+        k.lineTo(x + r * 0.62, y - 70);
+        k.quadraticCurveTo(x + r * 0.82, y - 10, x + r, y);
+        k.quadraticCurveTo(x, y + 16, x - r, y);
+      },
+      mau,
+      4,
+    );
+    for (let i = -5; i <= 5; i++) net(c, 2, [x + i * r * 0.115, y - 68], [x + i * r * 0.165, y + 2]);
+    for (const h of [-1, 1])
+      mang(
+        c,
+        (k) => {
+          k.moveTo(x + h * r, y);
+          k.quadraticCurveTo(x + h * (r + 26), y - 4, x + h * (r + 22), y - 28);
+          k.quadraticCurveTo(x + h * (r + 8), y - 12, x + h * (r - 16), y - 8);
+          k.closePath();
+        },
+        "#e5a823",
+      );
+    mang(c, da([x - r * 0.66, y - 78], [x + r * 0.66, y - 78], [x + r * 0.64, y - 66], [x - r * 0.64, y - 66]), "#e5a823");
+  }
+  function cay(c, x, y, k, la, than = "#6b4a2e") {
+    mang(c, da([x - 16 * k, y], [x - 9 * k, y - 120 * k], [x + 9 * k, y - 120 * k], [x + 20 * k, y]), than, 4);
+    for (const [a, b, r] of [
+      [-54, -140, 46],
+      [52, -146, 48],
+      [0, -190, 60],
+      [-20, -128, 40],
+      [28, -122, 38],
+    ])
+      mang(c, tron(x + a * k, y + b * k, r * k, r * 0.8 * k), la, 4);
+  }
+  const SAN = {
+    dinh: {
+      ten: "Sân Đình",
+      troi: ["#f6e7bd", "#f0cf8e"],
+      dat: "#c98a5c",
+      tron: [240, -330, 62, "#d9512f"],
+      hat: "la",
+      xa(c) {
+        doi(
+          c,
+          [
+            [-700, -110, 160],
+            [-350, -170, 170],
+            [60, -120, 190],
+            [450, -190, 200],
+            [1000, -100, 260],
+          ],
+          "#a9b98f",
+        );
+        cay(c, -420, 0, 1.2, "#7f9a5c");
+        cay(c, 520, 0, 1, "#7f9a5c");
+      },
+      gan(c) {
+        mang(c, da([-330, 0], [330, 0], [330, -26], [-330, -26]), "#b9a68a", 4);
+        mang(c, da([-270, -26], [270, -26], [270, -170], [-270, -170]), "#7a3d2a", 4);
+        for (const x of [-250, -130, 110, 230]) mang(c, da([x, -26], [x + 20, -26], [x + 20, -170], [x, -170]), "#b5402c", 3.5);
+        mang(c, da([-100, -26], [100, -26], [100, -140], [-100, -140]), "#2f211b", 3);
+        mang(c, tron(0, -84, 40), "#e9cf9c", 4);
+        mang(c, tron(0, -84, 22), "#c8402f", 3);
+        mang(c, tron(0, -84, 8), "#e5a823", 2);
+        mai(c, 0, -166, 350, "#9c4a34");
+        cay(c, -720, 0, 1.9, "#4d7a4a");
+        for (const x of [-450, 450, 800]) {
+          net(c, 7, [x, 0], [x, -240]);
+          for (let i = 0; i < 3; i++)
+            mang(c, da([x, -238 + i * 12], [x + 74 - i * 16, -204 + i * 4], [x, -168 - i * 10]), ["#c8402f", "#e5a823", "#4d7a4a"][i], 2.5);
+        }
+      },
+      nen(c, r) {
+        for (let y = 0; y < 5; y++)
+          for (let x = -18; x < 18; x++)
+            if (r() < 0.75)
+              mang(
+                c,
+                da(
+                  [x * 64 + (y % 2) * 32, 6 + y * 30],
+                  [x * 64 + 58 + (y % 2) * 32, 6 + y * 30],
+                  [x * 64 + 58 + (y % 2) * 32, 32 + y * 30],
+                  [x * 64 + (y % 2) * 32, 32 + y * 30],
+                ),
+                ["#d39a6c", "#bf7f52", "#cf9163"][Math.floor(r() * 3)],
+                1.6,
+              );
+      },
+    },
+    ruong: {
+      ten: "Ruộng Chiều",
+      troi: ["#ffd98a", "#f49a5b"],
+      dat: "#a98a3a",
+      tron: [-260, -210, 80, "#e2452e"],
+      hat: "lua",
+      xa(c) {
+        doi(
+          c,
+          [
+            [-600, -190, 230],
+            [-150, -250, 200],
+            [330, -170, 210],
+            [1000, -240, 330],
+          ],
+          "#8a6a86",
+        );
+        doi(
+          c,
+          [
+            [-500, -80, 250],
+            [100, -110, 280],
+            [1000, -70, 420],
+          ],
+          "#b98452",
+        );
+      },
+      gan(c, r) {
+        for (const [x, k] of [
+          [-520, 1.2],
+          [600, 1],
+        ]) {
+          mang(
+            c,
+            (q) => {
+              q.moveTo(x - 80 * k, 0);
+              q.quadraticCurveTo(x - 86 * k, -110 * k, x, -170 * k);
+              q.quadraticCurveTo(x + 86 * k, -110 * k, x + 80 * k, 0);
+              q.closePath();
+            },
+            "#e0b04a",
+            4,
+          );
+          net(c, 6, [x, -165 * k], [x, -200 * k]);
+          for (let i = 0; i < 16; i++) {
+            const a = x + (r() - 0.5) * 110 * k,
+              b = -r() * 100 * k;
+            net(c, 2, [a, b], [a + 4, b - 18]);
+          }
+        }
+        for (const x of [-870, 160, 880])
+          for (let i = 0; i < 6; i++) {
+            const a = x + i * 13,
+              h = 230 + r() * 90,
+              n = (r() - 0.5) * 70;
+            c.beginPath();
+            c.moveTo(a, 0);
+            c.quadraticCurveTo(a, -h * 0.7, a + n, -h);
+            c.lineWidth = 9;
+            c.strokeStyle = MUC;
+            c.stroke();
+            c.lineWidth = 5;
+            c.strokeStyle = "#6f8f45";
+            c.stroke();
+            for (let j = 0; j < 4; j++)
+              mang(c, tron(a + n * (0.5 + j * 0.16) + (j % 2 ? 16 : -16), -h * (0.72 + j * 0.09), 18, 5), "#7fa04e", 2);
+          }
+        for (let i = 0; i < 230; i++) {
+          const x = -1000 + i * 8.8,
+            h = 34 + r() * 26;
+          net(c, 2.4, [x, 4], [x + 6, -h]);
+          mang(c, tron(x + 9, -h, 3.4, 8), "#eebc3f", 1.4);
+        }
+      },
+      nen(c, r) {
+        for (let i = 0; i < 70; i++) {
+          const x = -1100 + r() * 2200,
+            y = 12 + r() * 130;
+          net(c, 2.4, [x, y], [x + 30 + r() * 50, y + 2]);
+        }
+        for (let i = 0; i < 26; i++) mang(c, tron(-1100 + r() * 2200, 14 + r() * 120, 10, 4), "#c9a748", 1.5);
+      },
+    },
+    ao: {
+      ten: "Ao Rối",
+      troi: ["#1d2f55", "#3f6486"],
+      dat: "#8a6038",
+      tron: [180, -330, 50, "#fff0c2"],
+      hat: "dom",
+      xa(c) {
+        doi(
+          c,
+          [
+            [-500, -140, 240],
+            [50, -190, 260],
+            [1000, -130, 440],
+          ],
+          "#26456a",
+        );
+        for (let i = 0; i < 9; i++) mang(c, tron(-800 + i * 200, -26 - (i % 3) * 10, 5), "#ffcf5a", 1);
+      },
+      gan(c, r) {
+        mang(c, da([-1100, 2], [1100, 2], [1100, -58], [-1100, -58]), "#2f6f86", 4);
+        for (let i = 0; i < 50; i++) {
+          const x = -1050 + r() * 2100,
+            y = -50 + r() * 42;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.quadraticCurveTo(x + 14, y - 6, x + 28, y);
+          c.lineWidth = 2;
+          c.strokeStyle = "#8ccbd2";
+          c.stroke();
+        }
+        for (const x of [-170, 150]) mang(c, da([x, -40], [x + 20, -40], [x + 20, -180], [x, -180]), "#b5402c", 3.5);
+        mang(c, da([-150, -52], [150, -52], [150, -150], [-150, -150]), "#5e7f3c", 3);
+        for (let i = -6; i < 7; i++) net(c, 2, [i * 23, -150], [i * 23, -54]);
+        mai(c, 0, -176, 220, "#a34a35");
+        mai(c, 0, -246, 130, "#a34a35");
+        for (let i = 0; i < 14; i++) {
+          const x = -960 + i * 142 + r() * 40;
+          if (Math.abs(x) < 190) continue;
+          mang(c, tron(x, -22, 34, 9), "#4f8f55", 2.5);
+          if (i % 2)
+            for (const a of [-14, 0, 14])
+              mang(
+                c,
+                (k) => {
+                  k.moveTo(x, -24);
+                  k.quadraticCurveTo(x + a - 8, -44, x + a, -58);
+                  k.quadraticCurveTo(x + a + 8, -44, x, -24);
+                },
+                "#f08fae",
+                2,
+              );
+        }
+        for (const h of [-1, 1]) {
+          c.beginPath();
+          c.moveTo(h * 230, -200);
+          c.quadraticCurveTo(h * 520, -120, h * 860, -260);
+          c.lineWidth = 3;
+          c.strokeStyle = MUC;
+          c.stroke();
+          for (let i = 1; i < 6; i++) {
+            const t = i / 6,
+              x = (1 - t) ** 2 * 230 + 2 * t * (1 - t) * 520 + t * t * 860,
+              y = (1 - t) ** 2 * -200 + 2 * t * (1 - t) * -120 + t * t * -260;
+            c.save();
+            c.translate(h * x, y);
+            VeNguoi.denVe(c, 0.8, i);
+            c.restore();
+          }
+        }
+      },
+      nen(c) {
+        for (let i = -20; i < 20; i++)
+          mang(c, da([i * 58, 2], [i * 58 + 56, 2], [i * 66 + 62, 170], [i * 66, 170]), i % 2 ? "#96683e" : "#865b34", 2.4);
+      },
+    },
+    lo: {
+      ten: "Lò Gốm",
+      troi: ["#5b2b2a", "#c65a35"],
+      dat: "#7b4a35",
+      tron: [-200, -340, 34, "#ffd98a"],
+      hat: "tan",
+      xa(c) {
+        doi(
+          c,
+          [
+            [-520, -200, 260],
+            [0, -130, 230],
+            [420, -230, 220],
+            [1000, -120, 330],
+          ],
+          "#6d3431",
+        );
+        for (const x of [-300, 340]) {
+          mang(c, da([x - 18, 0], [x - 12, -230], [x + 12, -230], [x + 18, 0]), "#4d2826", 3);
+          for (let i = 0; i < 4; i++) mang(c, tron(x + i * 22, -250 - i * 34, 18 + i * 9, 14 + i * 6), "#9a5a4c", 2);
+        }
+      },
+      gan(c, r) {
+        for (const [x, k] of [
+          [-480, 1],
+          [0, 1.25],
+          [500, 1],
+        ]) {
+          mang(
+            c,
+            (q) => {
+              q.moveTo(x - 160 * k, 0);
+              q.quadraticCurveTo(x - 150 * k, -190 * k, x, -196 * k);
+              q.quadraticCurveTo(x + 150 * k, -190 * k, x + 160 * k, 0);
+              q.closePath();
+            },
+            "#a35c40",
+            4.5,
+          );
+          for (let i = 0; i < 16; i++) {
+            const a = x + (r() - 0.5) * 220 * k,
+              b = -20 - r() * 110 * k;
+            mang(c, da([a, b], [a + 26, b], [a + 26, b - 12], [a, b - 12]), "#b86e4c", 1.8);
+          }
+          mang(
+            c,
+            (q) => {
+              q.moveTo(x - 52 * k, 0);
+              q.lineTo(x - 52 * k, -60 * k);
+              q.arc(x, -60 * k, 52 * k, Math.PI, 0);
+              q.lineTo(x + 52 * k, 0);
+              q.closePath();
+            },
+            "#2a1512",
+            4,
+          );
+          for (const [m, s] of [
+            ["#e2552b", 1],
+            ["#f7a73a", 0.68],
+            ["#ffe08a", 0.36],
+          ])
+            mang(
+              c,
+              (q) => {
+                q.moveTo(x - 42 * k * s, 0);
+                q.quadraticCurveTo(x - 46 * k * s, -46 * k * s, x - 12 * k * s, -92 * k * s);
+                q.quadraticCurveTo(x - 6 * k * s, -60 * k * s, x + 14 * k * s, -76 * k * s);
+                q.quadraticCurveTo(x + 48 * k * s, -30 * k * s, x + 40 * k * s, 0);
+                q.closePath();
+              },
+              m,
+              0,
+            );
+        }
+        for (const x of [-250, -212, 232, 270, -760, -720, 760, 802])
+          for (let i = 0; i < (Math.abs(x) % 4 ? 2 : 3); i++) {
+            const y = -i * 46;
+            mang(
+              c,
+              (q) => {
+                q.moveTo(x - 12, y);
+                q.quadraticCurveTo(x - 30, y - 26, x - 10, y - 46);
+                q.lineTo(x + 10, y - 46);
+                q.quadraticCurveTo(x + 30, y - 26, x + 12, y);
+                q.closePath();
+              },
+              i % 2 ? "#3d78b8" : "#f1e8d2",
+              3,
+            );
+            net(c, 2, [x - 19, y - 24], [x + 19, y - 24]);
+          }
+      },
+      nen(c, r) {
+        for (let i = 0; i < 80; i++) {
+          const x = -1100 + r() * 2200,
+            y = 10 + r() * 140;
+          mang(c, da([x, y], [x + 8 + r() * 16, y - 4], [x + 14 + r() * 14, y + 6]), r() < 0.3 ? "#e9dfc8" : "#92593f", 1.5);
+        }
+      },
+    },
+  };
+  const kho = {};
+  // Vẽ sẵn ra hai ảnh: lớp xa trôi chậm, lớp gần dính với mặt đất. net: số điểm ảnh trên một đơn vị.
+  function lay(k, doNet) {
+    const ma = k + doNet;
+    if (kho.ma === ma) return kho;
+    const s = SAN[k],
+      lop = (rong, cao, duoi, ve) => {
+        const o = document.createElement("canvas");
+        o.width = rong * 2 * doNet;
+        o.height = (cao + duoi) * doNet;
+        const c = o.getContext("2d");
+        c.scale(doNet, doNet);
+        c.translate(rong, cao);
+        c.lineCap = c.lineJoin = "round";
+        ve(c, gieo(7));
+        return { o, rong, cao, h: cao + duoi };
+      };
+    return Object.assign(kho, {
+      ma,
+      s,
+      xa: lop(1000, 380, 20, (c, r) => s.xa(c, r)),
+      gan: lop(1100, 520, 170, (c, r) => {
+        c.fillStyle = s.dat;
+        c.fillRect(-1100, 0, 2200, 170);
+        s.nen(c, r);
+        net(c, 4, [-1100, 0], [1100, 0]);
+        s.gan(c, r);
+      }),
+    });
+  }
+  // cam: { x, tl: phóng to, dat: mặt đất ở điểm ảnh nào }
+  function ve(c, k, cam, w, h, doNet) {
+    const L = lay(k, doNet),
+      s = L.s,
+      g = c.createLinearGradient(0, 0, 0, cam.dat);
+    s.troi.forEach((m, i) => g.addColorStop(i, m));
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    mang(c, tron(w / 2 + (s.tron[0] - cam.x * 0.1) * cam.tl, cam.dat + s.tron[1] * cam.tl, s.tron[2] * cam.tl), s.tron[3], 3);
+    for (const [l, he] of [
+      [L.xa, 0.35],
+      [L.gan, 1],
+    ])
+      c.drawImage(l.o, w / 2 - (l.rong + cam.x * he) * cam.tl, cam.dat - l.cao * cam.tl, l.rong * 2 * cam.tl, l.h * cam.tl);
+    const day = cam.dat + 168 * cam.tl;
+    if (day < h) {
+      c.fillStyle = "#2a1f18";
+      c.fillRect(0, day, w, h - day);
+    }
+  }
+  root.VeSan = { SAN, ve };
+})(globalThis);
