@@ -311,3 +311,95 @@ test("đặc tính cân nhau: cùng một đội hình, không đặc tính nào
     assert.ok(thang / 240 > 0.42 && thang / 240 < 0.78, `${d} thắng ${thang}/240`);
   }
 });
+test("thời tiết: đổi đúng sức chiêu, chiêu gọi trời hết lượt thì trả lại trời cũ, trùm không mất máu, trận nào cũng kết thúc", () => {
+  const { troi, thuCo } = require("./vung.js"),
+    x = (l, ch) => LT.moi(l, 50, ch),
+    m = (l, d, ch, tr) => {
+      const s = LT.taoTran([x(l, [ch])], [x(d, ["huc"])]);
+      return LT.matMau(LT.dang(s, 0), LT.dang(s, 1), ch, null, tr).mat;
+    },
+    hon = (a, b, k) => assert.ok(Math.abs(a / b - k) < 0.05, `${a}/${b}`);
+  hon(m("longcon", "longcon", "phunlua", "nang"), m("longcon", "longcon", "phunlua", ""), 1.4);
+  hon(m("longcon", "longcon", "phunlua", "mua"), m("longcon", "longcon", "phunlua", ""), 0.6);
+  const bang = LT.DS.find((l) => LT.L(l).he.includes("bang"));
+  hon(m("longcon", bang, "laodau", ""), m("longcon", bang, "laodau", "tuyet"), 1.3);
+  // gọi trời: đủ năm lượt rồi về trời sẵn có
+  const s = LT.taoTran([x("viemvuong", ["goinang", "nghi"])], [x("viemvuong", ["nghi", "longvu"])], "nguoi", "mua");
+  LT.luot(s, { k: "chieu", i: 0 }, { k: "chieu", i: 1 }, () => 0.5);
+  assert.equal(s.troi, "nang");
+  for (let i = 1; i < LT.LUOT_TROI; i++) {
+    assert.equal(s.troi, "nang");
+    LT.luot(s, { k: "chieu", i: 1 }, { k: "chieu", i: 0 }, () => 0.5);
+  }
+  assert.equal(s.troi, "mua");
+  const k = LT.khongLo("viemvuong"),
+    t = LT.taoTran([x("longcon", ["taptrung"])], [k], "khonglo", "cat");
+  t.ben[1].doi[0].ch = ["gam"];
+  LT.luot(t, { k: "chieu", i: 0 }, { k: "chieu", i: 0 }, () => 0.5);
+  assert.equal(t.ben[1].doi[0].hp, t.ben[1].doi[0].max);
+  assert.ok(t.ben[0].doi[0].hp < t.ben[0].doi[0].max);
+  for (const l of LT.DS) assert.ok(!LT.khongLo(l).ch.some((c) => LT.C(c).hq.troi));
+  const rn = ngau(9),
+    gap = new Set();
+  for (let i = 0; i < 400; i++) {
+    const r = () => {
+        const l = LT.DS[Math.floor(rn() * LT.DS.length)],
+          goi = LT.hocDuoc(l).filter((c) => LT.C(c).hq.troi);
+        return LT.moi(l, 50, [...goi, ...LT.chieuGoc(l, 50)].slice(0, 4));
+      },
+      s = LT.taoTran([r(), r()], [r(), r()], "nguoi", ["", ...Object.keys(LT.TROI)][i % 5]);
+    let n = 0;
+    while (s.thang === null && n++ < 300) {
+      for (const e of LT.luot(s, LT.mayChon(s, 0, 0.8, rn), LT.mayChon(s, 1, 0.8, rn), rn)) if (e.k === "troi") gap.add(e.t);
+      for (const b of [0, 1]) if (s.thay[b] && s.thang === null) LT.thay(s, b, LT.mayThay(s, b));
+    }
+    assert.notEqual(s.thang, null);
+  }
+  assert.equal(gap.size, 5, "máy biết gọi đủ bốn kiểu trời, và trời quang lại");
+  // ngoài đồng
+  const dem = {};
+  for (let i = 0; i < 2000; i++) for (const v of THU_TU) dem[v + troi(v, i * 48e4)] = 1;
+  assert.equal(troi("lang", 0) + troi("dinh", 5e9), "");
+  for (const v of THU_TU) for (const k of Object.keys(LT.TROI)) if (dem[v + k]) assert.ok(V[v].thu);
+  assert.ok(Object.keys(dem).length > 40);
+  const nuoc = (l) => LT.L(l).he.includes("nuoc"),
+    tong = (o) => Object.entries(o).reduce((a, [l, n]) => a + (nuoc(l) ? n : 0), 0);
+  assert.ok(tong(thuCo("dao", false, null, nuoc)) > tong(thuCo("dao", false)));
+  assert.ok(Math.abs(Object.values(thuCo("dao", true, null, nuoc)).reduce((a, b) => a + b) - 1) < 1e-9);
+});
+test("giải thuê thú: cùng ngày thì cùng đề, đội hợp lệ, chơi khá thì vô địch được mà không dễ", () => {
+  assert.deepEqual(LT.deThue(ngau(5)), LT.deThue(ngau(5)));
+  assert.ok(LT.THUE.length >= 20, "ít loài cho thuê quá: " + LT.THUE.length);
+  const rn = ngau(77),
+    N = 200,
+    qua = Array(8).fill(0);
+  for (let i = 0; i < N; i++) {
+    const ds = LT.deThue(ngau(i * 6113));
+    assert.equal(new Set(ds.map((o) => o.l)).size, 6);
+    for (const o of ds) assert.deepEqual(LT.chuan(o), o);
+    let t = 1;
+    for (; t <= 7; t++) {
+      const d = LT.doiThue(ngau(i * 6113 + t), t),
+        thu = (a) => {
+          const s = LT.taoTran(a, d.doi, "nguoi", d.troi);
+          let n = 0;
+          while (s.thang === null && n++ < 300) {
+            LT.luot(s, LT.mayChon(s, 0, 1, rn), LT.mayChon(s, 1, d.kho, rn), rn);
+            for (const b of [0, 1]) if (s.thay[b] && s.thang === null) LT.thay(s, b, LT.mayThay(s, b));
+          }
+          assert.notEqual(s.thang, null);
+          return s.thang === 0;
+        };
+      if (!thu(ds.slice(0, 3))) break;
+    }
+    for (let k = 1; k < t; k++) qua[k]++;
+  }
+  console.log(
+    "# Giải thuê, đội lấy bừa: qua trận 1 tới 7 (%) " +
+      qua
+        .slice(1)
+        .map((n) => ((n / N) * 100).toFixed(0))
+        .join(" "),
+  );
+  assert.ok(qua[1] / N > 0.6 && qua[7] / N > 0.03 && qua[7] / N < 0.5);
+});

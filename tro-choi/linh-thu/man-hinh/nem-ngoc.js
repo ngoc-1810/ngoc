@@ -103,7 +103,7 @@ async function gapThu(e) {
 }
 async function danhHoang(l, c, s) {
   thayLoai(l);
-  const r = await danh({ b: [LT.sinh(LT.moi(l, c, undefined, s))], kho: 0.35 });
+  const r = await danh({ b: [LT.sinh(LT.moi(l, c, undefined, s))], kho: 0.35, troi: troiNay() });
   await batDuoc(r);
   await thuong(r);
   await xong(r);
@@ -153,7 +153,7 @@ async function dauSi(n) {
     hoanDau = 2;
     return;
   }
-  const r = await danh({ b: doiNguoi(n.dau), kieu: "nguoi", ten: n.ten, kho: 0.6 });
+  const r = await danh({ b: doiNguoi(n.dau), kieu: "nguoi", ten: n.ten, kho: 0.6, troi: troiNay() });
   if (r.thang && !da) G.ha.push(ma);
   if (r.thang) demViec("dau");
   await thuong(r, true);

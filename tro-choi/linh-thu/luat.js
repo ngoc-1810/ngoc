@@ -1,6 +1,6 @@
 // Linh thú: luật đánh theo lượt. Phép tính thuần, không đụng tới màn hình.
 ((root) => {
-  const { KHAC, LOAI, CHIEU, TT, VAT, HE, CS, NET, DAC, DAC_HE } = globalThis.LTD || require("./du-lieu/tat-ca.js");
+  const { KHAC, LOAI, CHIEU, TT, VAT, HE, CS, NET, DAC, DAC_HE, TROI, LUOT_TROI } = globalThis.LTD || require("./du-lieu/tat-ca.js");
 
   const heSo = (he, dich) => dich.reduce((k, d) => k * (KHAC[he][0].includes(d) ? 2 : KHAC[he][1].includes(d) ? 0.5 : 1), 1);
   const DS = Object.keys(LOAI),
@@ -136,7 +136,8 @@
   // ---------- Trận đấu ----------
   const NGOC = { go: ["Ngọc Thường", 1], bac: ["Ngọc Bạc", 2], vang: ["Ngọc Vàng", 4], than: ["Ngọc Thần", 9999] };
   // hai bên: mảng linh thú. kieu: hoang (bắt được, chạy được), nguoi (đấu người huấn luyện), pvp
-  function taoTran(a, b, kieu = "hoang") {
+  // troi: thời tiết có sẵn ở nơi đấu, ở lại suốt trận; chiêu gọi thời tiết khác chỉ che nó đi ít lượt.
+  function taoTran(a, b, kieu = "hoang", troi = "") {
     const ben = [a, b].map((doi) => ({
       i: Math.max(
         0,
@@ -150,7 +151,7 @@
         ngu: x.tt === "ngu" ? 2 : 0,
       })),
     }));
-    return { ben, kieu, luot: 0, thang: null, bat: null, chay: 0, thay: [false, false], vao: [true, true] }; // vao: vừa ra sân, đặc tính lúc vào chưa phát
+    return { ben, kieu, troi, goc: troi, conTroi: 0, luot: 0, thang: null, bat: null, chay: 0, thay: [false, false], vao: [true, true] }; // vao: vừa ra sân, đặc tính lúc vào chưa phát
   }
   const dang = (st, b) => st.ben[b].doi[st.ben[b].i],
     bac = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
@@ -161,7 +162,7 @@
     (k === "cong" && c.tt ? (c.dt === "ganli" ? 1.5 : c.tt === "bong" ? 0.7 : 1) : 1);
   const HUT = { hutnuoc: "nuoc", hutdien: "dien" },
     chan = (dich, he) => (dich.dt === "bay" ? "dat" : HUT[dich.dt]) === he; // đặc tính làm chiêu hệ này không ăn thua
-  function matMau(ta, dich, ch, rn = null) {
+  function matMau(ta, dich, ch, rn = null, troi = "") {
     // rn null: tính trung bình cho máy cân nhắc
     const m = C(ch);
     if (!m.luc) return { mat: 0, k: 1, chi: false };
@@ -172,13 +173,17 @@
         (ta.dt === "kythuat" && m.luc <= 60 ? 1.5 : 1) *
         (ta.dt === "don" && cung && ta.hp * 3 < ta.max ? 1.5 : 1) *
         (dich.dt === "daday" && (m.he === "lua" || m.he === "bang") ? 0.5 : 1),
+      tr = TROI[troi],
+      gio = !tr ? 1 : (m.he === tr.manh ? 1.4 : m.he === tr.yeu ? 0.6 : 1) / (tr.thu && L(dich.l).he.includes(tr.thu) ? 1.3 : 1),
       chi = !!rn && rn() < (ta.g === "kinh" ? 1 / 3 : 1 / 16),
       giu = ({ dai: 1.15, lieu: 1.35, lang: k > 1 ? 1.4 : 1 }[ta.g] || 1) * (dich.g === "giap" ? 0.85 : 1),
       g = (((2 * ta.c) / 5 + 2) * m.luc * (so(ta, "cong") / so(dich, "thu"))) / 50 + 2;
     return {
       mat: Math.max(
         1,
-        Math.floor(g * (cung ? (ta.dt === "thichnghi" ? 2 : 1.5) : 1) * dac * k * giu * (chi ? 1.5 : 1) * (rn ? 0.86 + rn() * 0.14 : 0.93)),
+        Math.floor(
+          g * (cung ? (ta.dt === "thichnghi" ? 2 : 1.5) : 1) * dac * k * gio * giu * (chi ? 1.5 : 1) * (rn ? 0.86 + rn() * 0.14 : 0.93),
+        ),
       ),
       k,
       chi,
@@ -194,7 +199,7 @@
       ds = ta.ch.map((c, i) => i).filter((i) => dungDuoc(ta, i));
     if (!ds.length) return { k: "chieu", i: -1 };
     if (kho > 0.6 && rn() < 0.3) {
-      const nguy = Math.max(...dich.ch.map((c) => matMau(dich, ta, c).mat)) > ta.hp * 0.8,
+      const nguy = Math.max(...dich.ch.map((c) => matMau(dich, ta, c, null, st.troi).mat)) > ta.hp * 0.8,
         tot = st.ben[b].doi.findIndex(
           (x, i) =>
             i !== st.ben[b].i &&
@@ -206,13 +211,17 @@
     }
     const diem = (i) => {
       const m = C(ta.ch[i]),
-        s = matMau(ta, dich, m.id);
-      let d = (Math.min(s.mat, dich.hp) / dich.max) * 100 * (m.trung / 100);
+        s = matMau(ta, dich, m.id, null, st.troi);
+      let d = (Math.min(s.mat, dich.hp) / dich.max) * 100 * ((TROI[st.troi]?.chac === m.he ? 100 : m.trung) / 100);
       if (s.mat >= dich.hp && m.luc) d += 40 + (m.hq.uu ? 20 : 0);
       if (!m.luc) {
         if (m.hq.tt) d = dich.tt || mien(dich, m.hq.tt[0]) ? 0 : 34;
         if (m.hq.hoi) d = ta.hp < ta.max * 0.45 ? 60 * 0.5 ** (ta.lanHoi ?? 0) : 0;
         if (m.hq.ta) d = Math.max(d, m.hq.ta.every(([k]) => ta.b[k] < 2) && ta.hp > ta.max * 0.6 ? 30 : 0);
+        if (m.hq.troi) {
+          const t = TROI[m.hq.troi];
+          d = st.troi !== m.hq.troi && (t.thu ? L(ta.l).he.includes(t.thu) : ta.ch.some((c) => C(c).luc && C(c).he === t.manh)) ? 24 : 0;
+        }
         if (m.hq.dich) d = Math.max(d, m.hq.dich.every(([k]) => dich.b[k] > -2) ? 18 : 0);
       }
       return d * (1 - (1 - kho) * rn());
@@ -370,7 +379,7 @@
         dich = dang(st, d);
       ghi({ k: "chieu", b, ch: id });
       if (m.hq.nghi) ta.nghi[id] = 3;
-      if (rn() * 100 >= m.trung) {
+      if (rn() * 100 >= m.trung && TROI[st.troi]?.chac !== m.he) {
         ghi({ k: "truot", b });
         continue;
       }
@@ -387,7 +396,7 @@
           n = a + Math.floor(rn() * (z - a + 1));
         let tong = 0;
         for (let j = 0; j < n && dich.hp > 0; j++) {
-          const s = matMau(ta, dich, id, rn);
+          const s = matMau(ta, dich, id, rn, st.troi);
           tong += Math.min(dich.hp, s.mat);
           dau(d, s.mat, { heSo: s.k, chi: s.chi, he: m.he, lan: j });
         }
@@ -409,6 +418,14 @@
         ta.hp = Math.min(ta.max, ta.hp + Math.floor(ta.max * m.hq.hoi * 0.55 ** (ta.lanHoi = (ta.lanHoi ?? -1) + 1))); // mỗi lần hồi sau yếu hơn, để trận nào cũng có hồi kết
         ghi({ k: "hoi", b, hp: ta.hp });
       }
+      if (m.hq.troi) {
+        if (st.troi === m.hq.troi) ghi({ k: "vohieu", b });
+        else {
+          st.troi = m.hq.troi;
+          st.conTroi = st.troi === st.goc ? 0 : LUOT_TROI;
+          ghi({ k: "troi", t: st.troi });
+        }
+      }
       if (m.hq.ta) doiBac(b, m.hq.ta);
       if (m.hq.dich) doiBac(d, m.hq.dich);
       if (m.hq.tt && dich.hp > 0) {
@@ -422,10 +439,12 @@
         }
       }
     }
-    if (st.thang === null)
+    if (st.thang === null) {
+      const da = TROI[st.troi]?.dau;
       for (const b of thu) {
         const c = dang(st, b);
         for (const k in c.nghi) c.nghi[k]--;
+        if (da && c.hp > 0 && !c.to && !L(c.l).he.includes(da)) dau(b, Math.max(1, Math.floor(c.max / 16)), { troi: st.troi });
         if (c.hp > 0 && (c.tt === "bong" || c.tt === "doc"))
           dau(b, Math.max(1, Math.floor(c.max / (c.tt === "doc" ? 10 : 14))), { tt: c.tt });
         if (c.dt === "lotxac" && c.hp > 0 && c.tt && rn() < 0.33) {
@@ -443,6 +462,11 @@
           ghi({ k: "hoi", b, hp: c.hp });
         }
       }
+      if (st.conTroi && !--st.conTroi) {
+        st.troi = st.goc;
+        ghi({ k: "troi", t: st.goc });
+      }
+    }
     for (const b of [0, 1]) {
       const c = dang(st, b);
       if (c.to && !c.gian && c.hp > 0 && c.hp < c.max / 2) {
@@ -468,9 +492,38 @@
   const mayThay = (st, b) => {
     const d = dang(st, 1 - b);
     return st.ben[b].doi
-      .map((c, i) => [c.hp > 0 ? Math.max(...c.ch.map((x) => matMau(c, d, x).mat)) : -1, i])
+      .map((c, i) => [c.hp > 0 ? Math.max(...c.ch.map((x) => matMau(c, d, x, null, st.troi).mat)) : -1, i])
       .sort((x, y) => y[0] - x[0])[0][1];
   };
+  // ---------- Giải Thuê Thú ----------
+  // Chỉ lấy loài đã tiến hoá hết và có tổng chỉ số ngang nhau, để thuê con nào cũng đánh được.
+  const CAP_THUE = 50,
+    IV31 = [IV_MAX, IV_MAX, IV_MAX, IV_MAX],
+    THUE = DS.filter((l) => {
+      const t = L(l).mauCs.reduce((a, b) => a + b);
+      return !L(l).tien && t >= 300 && t <= 400;
+    }),
+    rutThue = (rn, n) => {
+      const kho = [...THUE];
+      return Array.from({ length: n }, () => sinh(moi(kho.splice(Math.floor(rn() * kho.length), 1)[0], CAP_THUE), rn));
+    };
+  const deThue = (rn) => rutThue(rn, 6);
+  // Đối thủ trận t (1..7): càng về sau máy càng khôn, linh thú cao cấp hơn, mang vật giữ.
+  function doiThue(rn, t) {
+    const doi = rutThue(rn, 3),
+      vat = Object.keys(VAT);
+    doi.forEach((o, i) => {
+      o.c = CAP_THUE - 7 + t;
+      if (t > 3 + i) o.g = vat[Math.floor(rn() * vat.length)];
+      o.hp = toiDa(o);
+    });
+    return {
+      doi,
+      ten: ["Bé Tí", "Chị Bán Cá", "Bác Lái Đò", "Thầy Đồ Gàn", "Nữ Võ Sư", "Ông Trùm Chợ", "Chủ Giải"][t - 1],
+      kho: 0.35 + t * 0.09,
+      troi: ["", "", ...Object.keys(TROI)][Math.floor(rn() * 6)],
+    };
+  }
   // ---------- Linh thú khổng lồ ----------
   // Trùm của ngày: máu gấp khoảng TO lần cho mỗi người đánh, miễn trạng thái, dưới nửa máu thì nổi giận. Chiêu không hút, không hồi, nên máu chỉ giảm:
   // mỗi máy tự tính trận của mình rồi báo sát thương cho nhau (gop), cộng theo thứ tự nào cũng ra cùng một số.
@@ -561,6 +614,12 @@
     xpHa,
     them,
     tienHoa,
+    TROI,
+    LUOT_TROI,
+    IV31,
+    THUE,
+    deThue,
+    doiThue,
     CAP_KL,
     khongLo,
     gop,

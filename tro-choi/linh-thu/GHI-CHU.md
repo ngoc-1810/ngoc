@@ -9,11 +9,13 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
 | `bia/` | Ảnh bìa và ảnh chụp của trò |
 | `du-lieu/chieu.js` | Hệ, khắc hệ, trạng thái và mọi chiêu |
+| `du-lieu/thoi-tiet.js` | Bốn kiểu thời tiết và bốn chiêu gọi thời tiết |
 | `du-lieu/vat-giu.js` | Vật cho linh thú giữ |
 | `du-lieu/dac-tinh.js` | Tính nết, đặc tính, đặc tính của từng hệ |
 | `du-lieu/loai.js` | Mọi loài linh thú |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `vung.js` | Các vùng đất, người, chuỗi nhiệm vụ |
+| `troi-ve.js` | Vẽ mưa, tuyết, cát, nắng, dùng cho ngoài đồng và trong trận |
 | `tran-ve.js` | Diễn trận đấu, đồ mặc trên người, hiệu ứng |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/the-gioi.js` | Thế giới |
@@ -26,6 +28,8 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `man-hinh/bang.js` | Bảng: đội, túi, sách, bản đồ, bạn bè, cài đặt |
 | `man-hinh/chi-so.js` | Đổi tính nết, đặc tính, tố chất, rèn luyện trong bảng từng con |
 | `man-hinh/viec-ngay.js` | Việc mỗi ngày và quà |
+| `man-hinh/thoi-tiet.js` | Thời tiết ngoài đồng, thẻ Thời tiết trong Sách |
+| `man-hinh/giai-thue.js` | Giải Thuê Thú mỗi ngày |
 | `man-hinh/choi-chung.js` | Chơi chung |
 | `man-hinh/nut-phim.js` | Nút, phím |
 | `man-hinh/vong-lap.js` | Vòng lặp |
@@ -41,6 +45,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Thời tiết theo vùng, 8 phút đổi một lần, có tác dụng trong trận; bốn chiêu gọi thời tiết. Giải Thuê Thú: thuê 3 trong 6 con, thắng liền 7 trận, thắng thì được đổi một con, vô địch thì giữ luôn một con | commit có `du-lieu/thoi-tiet.js` | `linh-thu.test.cjs`: đội lấy bừa, không đổi con, vô địch 6%; trình duyệt cảm ứng ở 360×640, 390×844, 740×360 và laptop; hai máy đấu nhau có gọi thời tiết vẫn khớp |
 | Mỗi con một khác như bản gốc: tố chất (IV 1–31), rèn luyện (EV, tổng 510), 7 tính nết, 15 đặc tính (mỗi hệ hai). Đổi được hết, miễn phí. Bốn việc mỗi ngày, quà là một con màu hiếm tố chất tối đa. Bản gốc không có nhân giống nên không làm | commit có `du-lieu/dac-tinh.js` | `linh-thu.test.cjs`. So một chọi một có và không có đặc tính: thắng 43–64% |
 | Linh Thú: Linh thú khổng lồ, mỗi ngày một con (nút Khổng lồ). Đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu; hạ lần đầu trong ngày được một con màu hiếm. Sửa lỗi nặng: trên điện thoại mọi nút trong bảng bị cần điều khiển nuốt cú chạm (Bắc Nam, Linh Thú, Loạn chiến, Chiến sĩ). Đua xe: Street Triple có hai đèn tròn | commit có `khongLo` trong `tro-choi/linh-thu/loai.js` | `linh-thu.test.cjs`. Đội đúng hệ khắc thắng khoảng 78%, đội bừa 45%. Hai trình duyệt chung phòng ra cùng số máu; một bạn rời giữa trận vẫn hạ được |
 | Linh Thú: thêm 4 vùng sau Đỉnh Liên Minh, 4 thủ lĩnh, 20 loài (3 huyền thoại) | commit có `LIEN_MINH` trong `tro-choi/linh-thu/game.js` | `linh-thu.test.cjs` |
@@ -49,6 +54,9 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 ## Bẫy đã gặp
 
+- Thời tiết có sẵn (`troi` trong `danh`) chỉ dành cho trận ngoài đồng. Đấu với bạn, khổng lồ, nhà thi đấu, Tháp thì để trống, vì hai máy có thể đang ở hai vùng khác trời.
+- Lớp màu `#troi-mau` dùng chung cho ngoài đồng và trong trận: ai gọi `dat` sau cùng thì thắng. Trận xong phải gọi lại `troiNgoai.dat`, đã làm trong `xong`.
+- Đề Giải Thuê Thú sinh từ số ngày. Thêm loài, đổi chỉ số loài, đổi `sinh` là đề của ngày hôm đó đổi theo.
 - `LT.toiDa` và `LT.cs` nhận cả con linh thú, không nhận loài và cấp. `LT.moi` cho tố chất giống hệt nhau ở mọi máy; con hoang phải bọc thêm `LT.sinh`, đối thủ lớn thì `LT.luyenKy`. Trùm khổng lồ không có đặc tính, để mọi máy ra cùng thanh máu.
 - Bản lưu cũ không có tố chất: `LT.chuan` bù mức giữa (15). Gửi đội cho bạn thì gửi cả `iv, ev, tn, dt`, thiếu là hai máy đánh ra hai kết quả.
 - Linh thú khổng lồ: mỗi máy tính trận của mình, chỉ gửi số sát thương (`kld`). Máu trùm chỉ được giảm, nên đừng cho nó chiêu hồi hay hút máu, nếu không các máy ra số khác nhau.

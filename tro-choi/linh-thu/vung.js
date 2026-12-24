@@ -1116,7 +1116,8 @@
     return { v, l: l[Math.floor(rn() * l.length)] };
   }
   // Cơ hội gặp từng loài trong cỏ ở vùng ma: đêm thì hơn nửa là loài ban đêm, ngày kéo đàn thì hơn một phần ba là loài kéo đàn.
-  function thuCo(ma, toi, dan) {
+  // hop(l): loài hợp với thời tiết lúc đó, dễ gặp hơn 2,5 lần.
+  function thuCo(ma, toi, dan, hop) {
     const v = V[ma],
       ra = {},
       tong = (o) => Object.values(o).reduce((a, n) => a + n, 0),
@@ -1126,12 +1127,36 @@
       };
     them(v.thu, toi ? 0.45 : 1);
     if (toi) them(v.dem, 0.55);
+    if (hop) {
+      for (const l in ra) if (hop(l)) ra[l] *= 2.5;
+      const t = tong(ra);
+      for (const l in ra) ra[l] /= t;
+    }
     if (dan?.v === ma) them({ [dan.l]: 1 }, 0.6);
     return ra;
   }
+  // Thời tiết từng vùng, cứ 8 phút thật đổi một lần, tính từ giờ chung nên máy nào cũng thấy giống nhau.
+  const KHI = {
+    co: ["", "", "", "nang", "mua"],
+    rung: ["", "", "mua", "mua", "nang"],
+    dao: ["", "", "nang", "mua"],
+    cat: ["", "cat", "cat", "nang"],
+    nui: ["", "", "mua", "cat", "tuyet"],
+    tuyet: ["", "tuyet", "tuyet", "tuyet"],
+    ma: ["", "", "mua", "mua"],
+    lua: ["", "", "nang", "nang", "cat"],
+    bien: ["", "mua", "mua", "nang"],
+    may: ["", "", "mua", "nang", "tuyet"],
+    keo: ["", "", "nang", "tuyet"],
+    tinh: ["", "", "cat", "tuyet"],
+  };
+  function troi(ma, ms) {
+    const ds = KHI[V[ma].nen];
+    return ds && V[ma].thu ? ds[Math.floor(ngau(Math.floor(ms / 48e4) * 7919 + THU_TU.indexOf(ma) * 104729)() * ds.length)] : "";
+  }
   const THU_TU = ["lang", "dong", "truc", "rung", "cang", "dao", "sa", "nui", "tuyet", "ma", "lua", "dinh", "vinh", "may", "keo", "tinh"];
   const trumNgay = (ngay, ds) => ds[Math.floor(ngau(ngay * 104729)() * ds.length)]; // linh thú khổng lồ của ngày
-  const api = { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU, gio, toiTroi, laDem, danNgay, trumNgay, thuCo };
+  const api = { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU, gio, toiTroi, laDem, danNgay, trumNgay, thuCo, troi };
   if (typeof module === "object") module.exports = api;
   else root.LTV = api;
 })(globalThis);

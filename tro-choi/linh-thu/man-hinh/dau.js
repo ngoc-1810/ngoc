@@ -17,6 +17,7 @@ async function xong(r) {
   // trở lại bản đồ sau trận
   await man(async () => {
     DAU.dong();
+    troiNgoai.dat(troiNay());
     Nhac.nen(V[G.vung].nhac);
     hoiCa();
     hoanDau = 1.2;

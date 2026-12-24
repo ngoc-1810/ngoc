@@ -732,3 +732,92 @@
     height: 40px;
   }
 }
+
+/* Thời tiết */
+#troi-mau {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+#troi-mau[data-k="mua"] {
+  opacity: 1;
+  background: linear-gradient(rgb(28 48 84 / 0.42), rgb(40 66 100 / 0.24));
+}
+#troi-mau[data-k="cat"] {
+  opacity: 1;
+  background: linear-gradient(100deg, rgb(196 146 72 / 0.42), rgb(214 172 104 / 0.24));
+}
+#troi-mau[data-k="tuyet"] {
+  opacity: 1;
+  background: linear-gradient(rgb(206 226 246 / 0.34), rgb(226 238 250 / 0.12));
+}
+#troi-mau[data-k="nang"] {
+  opacity: 1;
+  background: radial-gradient(circle at 82% -8%, rgb(255 214 96 / 0.62), rgb(255 176 48 / 0.18) 48%, rgb(255 170 40 / 0.1));
+}
+.troi {
+  display: inline-block;
+  padding: 2px 11px;
+  border-radius: 10px;
+  background: var(--h);
+  color: #fff;
+  font-size: 0.86rem;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+#d-troi {
+  display: block;
+  width: max-content;
+  margin: 0 auto 5px;
+}
+#d-troi[hidden] {
+  display: none;
+}
+.ds-troi,
+.top-giai {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.ds-troi li {
+  padding: 10px 12px;
+  border: 1px solid var(--vien-the);
+  border-radius: 12px;
+  background: var(--the);
+}
+.ds-troi p {
+  margin: 6px 0 4px;
+  line-height: 1.75;
+}
+
+/* Giải Thuê Thú */
+.o .cac-he {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.72rem;
+}
+.chieu-thue {
+  padding-left: 18px;
+}
+.doi-thu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.doi-thu img {
+  width: 62px;
+  height: 62px;
+}
+.top-giai li {
+  display: flex;
+  justify-content: space-between;
+  max-width: 320px;
+}
+.top-giai .ta {
+  font-weight: 700;
+}

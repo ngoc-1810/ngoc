@@ -22,6 +22,7 @@ function khung(gio) {
   const lai = dk.doc();
   if (cau && !tg.dung) buocCau(dt, lai);
   tg.buoc(dt, lai);
+  troiNgoai.buoc(dt, tg.ta.x, tg.ta.z);
   if (ngua) {
     const t = tg.ta;
     Object.assign(ngua, { x: t.x, z: t.z, h: t.h, hd: t.hd, dangDi: t.dangDi });
@@ -31,11 +32,12 @@ function khung(gio) {
   }
   const luc = Date.now(),
     dem = laDem(luc),
-    chuGio = `${dem ? "☾" : "☀"} ${String(Math.floor(LTV.gio(luc))).padStart(2, "0")}:${String(Math.floor((luc / 1e4) % 6) * 10).padStart(2, "0")}`;
+    chuGio = `${dem ? "☾" : "☀"} ${String(Math.floor(LTV.gio(luc))).padStart(2, "0")}:${String(Math.floor((luc / 1e4) % 6) * 10).padStart(2, "0")}${troiCu?.k ? " " + { nang: "Nắng", mua: "Mưa", cat: "Cát", tuyet: "Tuyết" }[troiCu.k] : ""}`;
   if (chuGio !== gioCu) {
     gioCu = chuGio;
     $("ban-nho").dataset.gio = chuGio;
     tg.dem(LTV.toiTroi(luc));
+    if (!ban) xetTroi();
   }
   if (dem !== demCu && !dau) {
     if (demCu !== null) bao(dem ? "Đêm xuống, linh thú ban đêm bắt đầu ra cỏ" : "Trời sáng rồi, linh thú ban đêm về ngủ");

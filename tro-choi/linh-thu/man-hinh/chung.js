@@ -40,6 +40,24 @@ const docViec = (o) => {
     nhan: cu.nhan ? 1 : 0,
   };
 };
+// Giải Thuê Thú: tran là số trận đã thắng liền, doi là đội đang thuê, doiDuoc là còn được đổi một con, kl là nhiều nhất trong ngày.
+const docGiai = (o) => {
+  const so = NhapVai.homNay(),
+    cu = o && typeof o === "object" && o.so === so ? o : {},
+    n = (x, b) => Math.max(0, Math.min(b, Math.floor(x) || 0)),
+    doi = (Array.isArray(cu.doi) ? cu.doi : []).map(LT.chuan).filter(Boolean);
+  const g = {
+    so,
+    tran: n(cu.tran, 7),
+    doi: doi.length === 3 ? doi : [],
+    doiDuoc: n(cu.doiDuoc, 1),
+    kl: n(cu.kl, 7),
+    xong: n(cu.xong, 1),
+    nhan: n(cu.nhan, 1),
+  };
+  if (!g.doi.length || (g.tran > 6 && !g.xong)) Object.assign(g, { tran: 0, doi: [], doiDuoc: 0, xong: 0 });
+  return g;
+};
 function docLuu() {
   const o = NhapVai.doc(KHOA) || {},
     ds = (a, dk) => (Array.isArray(a) ? [...new Set(a.filter(dk))] : []),
@@ -61,6 +79,7 @@ function docLuu() {
     kl: Number.isInteger(o.kl) ? o.kl : 0,
     klSo: Math.max(0, Math.floor(o.klSo) || 0),
     viec: docViec(o.viec),
+    giai: docGiai(o.giai),
   };
   for (const c of l.doi) if (c.hp <= 0) c.hp = LT.toiDa(c);
   return l;

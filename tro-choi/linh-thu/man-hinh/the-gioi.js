@@ -97,6 +97,7 @@ async function vaoVung(ma, x, z) {
   for (const [id, o] of phong?.nguoi || []) nguoiMoi(id, o);
   nho.ve();
   veHud();
+  xetTroi();
   const t = $("ten-vung");
   t.textContent = v.ten;
   t.classList.add("hien");
@@ -116,7 +117,7 @@ async function thaThu(dau) {
   if (!v.thu) return;
   const o = v.co[ngauN(v.co.length)],
     dan = danNay(),
-    loai = Object.entries(LTV.thuCo(G.vung, laDem(Date.now()), dan));
+    loai = Object.entries(LTV.thuCo(G.vung, laDem(Date.now()), dan, (l) => LT.TROI[troiNay()]?.keo.some((h) => LT.L(l).he.includes(h))));
   let t = Math.random() * loai.reduce((a, [, n]) => a + n, 0);
   const l = loai.find(([, n]) => (t -= n) < 0)?.[0] || loai[0][0];
   let x,

@@ -159,7 +159,14 @@ phong = NhapVai.phong({
   moi: nguoiMoi,
   di: nguoiDi,
   doi: () => vePhong(),
-  toi: () => ({ vg: G.vung, x: +(tg.ta?.x || 0).toFixed(2), z: +(tg.ta?.z || 0).toFixed(2), nv: G.nv, l: G.doi[0]?.l || "" }),
+  toi: () => ({
+    vg: G.vung,
+    x: +(tg.ta?.x || 0).toFixed(2),
+    z: +(tg.ta?.z || 0).toFixed(2),
+    nv: G.nv,
+    l: G.doi[0]?.l || "",
+    gt: [G.giai.so, G.giai.kl],
+  }),
 });
 const vePhong = () =>
   NhapVai.vePhong(phong, V, (m) => {

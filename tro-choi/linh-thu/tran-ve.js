@@ -29,7 +29,8 @@ window.LTTran = (() => {
   const vach = (hp, max) =>
     `<span class="vach"><i class="${hp / max < 0.22 ? "it" : hp / max < 0.5 ? "vua" : ""}" style="width:${Math.max(0, (hp / max) * 100)}%"></i></span>`;
   function tao(tg) {
-    const sd = SanDau.tao(tg);
+    const sd = SanDau.tao(tg),
+      troiSan = LTTroi.tao(sd.canh, 18, 8);
     let dang = null,
       nhanh = 1,
       tuDong = false;
@@ -52,8 +53,9 @@ window.LTTran = (() => {
       nhac = "dau",
       hat = null,
       chung = null,
+      troi = "",
     }) {
-      const st = LT.taoTran(...(toi ? [b, a] : [a, b]), kieu),
+      const st = LT.taoTran(...(toi ? [b, a] : [a, b]), kieu, troi),
         rn = hat === null ? Math.random : TheGioi.ngau(hat),
         ta = toi,
         dich = 1 - toi,
@@ -93,6 +95,13 @@ window.LTTran = (() => {
           }
         }
       }
+      const veTroi = (k) => {
+        troiSan.dat(k);
+        $("d-troi").hidden = !k;
+        if (!k) return;
+        $("d-troi").textContent = LT.TROI[k].ten;
+        $("d-troi").style.setProperty("--h", LT.TROI[k].mau);
+      };
       const ghi = (chu) => {
         $("d-chu").textContent = chu;
       };
@@ -176,6 +185,7 @@ window.LTTran = (() => {
           if (e.hp > 0) dong(e.b, "dau");
           sd.rung(e.heSo > 1 || e.chi ? 0.28 : 0.1);
           if (e.vat) ghi(e.vat === "gai" ? `${ai} bị Vỏ Gai đâm.` : `${ai} mất máu vì Ngọc Liều.`);
+          else if (e.troi) ghi(`${ai} mất máu vì ${LT.TROI[e.troi].ten}.`);
           else if (e.tt) {
             ghi(`${ai} mất máu vì ${LT.TT[e.tt]}.`);
             sd.no(tam(e.b), { mau: e.tt === "bong" ? [0xff7a1f, 0xffd23f] : [0xb35cff], n: 12, toc: 1.4 });
@@ -241,6 +251,11 @@ window.LTTran = (() => {
           so(e.b, `${LT.CS[e.cs]} ${len ? "▲" : "▼"}`, len ? "xanh" : "do");
           Nhac.phat(len ? "tang" : "giam");
           await cho(0.5);
+        } else if (e.k === "troi") {
+          veTroi(e.t);
+          ghi(e.t ? `${LT.TROI[e.t].ten} kéo tới!` : "Trời quang trở lại.");
+          Nhac.phat(e.t ? "tang" : "giam");
+          await cho(0.8);
         } else if (e.k === "gian") {
           ghi(`${ai} nổi giận!`);
           Nhac.phat("manh");
@@ -378,13 +393,15 @@ window.LTTran = (() => {
         o.ch.forEach((id, k) => {
           const c = LT.C(id),
             hs = c.luc ? LT.matMau(o, d, id).k : 1,
+            tr = LT.TROI[st.troi],
+            gio = !c.luc || !tr ? "" : c.he === tr.manh ? " ▲" : c.he === tr.yeu ? " ▼" : "",
             nghiL = o.nghi[id] > 0 ? o.nghi[id] : 0,
             b2 = document.createElement("button");
           b2.type = "button";
           b2.className = "chieu";
           b2.style.setProperty("--h", mauHe(c.he));
           b2.disabled = !!nghiL;
-          b2.innerHTML = `${BT(c.he)}<span><b>${an(c.ten)}</b><small>${nghiL ? `Chờ ${nghiL} lượt` : c.luc ? `Lực ${c.luc}${hs > 1 ? " · Khắc" : !hs ? " · Vô hiệu" : hs < 1 ? " · Yếu" : ""}` : moTa(c)}</small></span>`;
+          b2.innerHTML = `${BT(c.he)}<span><b>${an(c.ten)}</b><small>${nghiL ? `Chờ ${nghiL} lượt` : c.luc ? `Lực ${c.luc}${gio}${hs > 1 ? " · Khắc" : !hs ? " · Vô hiệu" : hs < 1 ? " · Yếu" : ""}` : moTa(c)}</small></span>`;
           if (hs > 1) b2.classList.add("khac");
           b2.onclick = () => traLenh?.({ k: "chieu", i: k });
           nut.append(b2);
@@ -464,13 +481,15 @@ window.LTTran = (() => {
           );
         });
       const moTa = (c) =>
-        c.hq.hoi
-          ? "Hồi máu"
-          : c.hq.tt
-            ? `Gây ${LT.TT[c.hq.tt[0]]}`
-            : c.hq.ta
-              ? "Tăng " + c.hq.ta.map(([k]) => LT.CS[k]).join(", ")
-              : "Giảm " + c.hq.dich.map(([k]) => LT.CS[k]).join(", ");
+        c.hq.troi
+          ? `Gọi ${LT.TROI[c.hq.troi].ten}`
+          : c.hq.hoi
+            ? "Hồi máu"
+            : c.hq.tt
+              ? `Gây ${LT.TT[c.hq.tt[0]]}`
+              : c.hq.ta
+                ? "Tăng " + c.hq.ta.map(([k]) => LT.CS[k]).join(", ")
+                : "Giảm " + c.hq.dich.map(([k]) => LT.CS[k]).join(", ");
       async function chonLenh() {
         if (!tuDong) {
           ghi(`${LT.L(cua(ta).l).ten} sẽ làm gì?`);
@@ -513,6 +532,7 @@ window.LTTran = (() => {
         buoc(dt) {
           dt *= nhanh;
           sd.buoc(dt);
+          troiSan.buoc(dt);
           for (const m of con) m?.buoc(dt);
         },
         ve: sd.ve,
@@ -526,6 +546,7 @@ window.LTTran = (() => {
       $("d-nut").hidden = true;
       $("d-ta").innerHTML = $("d-dich").innerHTML = "";
       ghi("");
+      veTroi(troi);
       sd.nhinNgay({ x: 1.2, y: 0.9, z: -0.8, xa: 6.5, cao: 1.6, goc: 0.2 });
       await Promise.all([vaoSan(dich, i[dich], true), vaoSan(ta, i[ta], true)]);
       con[ta].g.visible = false;
@@ -664,6 +685,7 @@ window.LTTran = (() => {
     }
     function dong() {
       dang?.don?.();
+      troiSan.dat("");
       dang = null;
       $("dau-truong").hidden = true;
       document.body.classList.remove("dang-dau");

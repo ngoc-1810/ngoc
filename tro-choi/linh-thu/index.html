@@ -14,6 +14,7 @@
 </head>
 <body class="o-dau">
 <canvas id="c"></canvas>
+<div id="troi-mau" aria-hidden="true"></div>
 
 <div id="hud" hidden>
   <button id="the-toi" class="the-toi" type="button" aria-label="Đội linh thú"></button>
@@ -31,7 +32,7 @@
   <div id="d-dich" class="d-the"></div>
   <div id="d-ta" class="d-the"></div>
   <div class="d-goc"><button id="d-auto" type="button">Tự đánh</button><button id="d-toc" type="button">Nhanh</button></div>
-  <div class="d-duoi"><p id="d-chu" aria-live="polite"></p><div id="d-nut"></div></div>
+  <div class="d-duoi"><b id="d-troi" class="troi" hidden></b><p id="d-chu" aria-live="polite"></p><div id="d-nut"></div></div>
 </div>
 
 <div id="nv-bao" aria-live="polite"></div>
@@ -77,14 +78,17 @@
 <script src="../phong.js"></script>
 <script src="../nhap-vai.js"></script>
 <script src="du-lieu/chieu.js"></script>
+<script src="du-lieu/thoi-tiet.js"></script>
 <script src="du-lieu/vat-giu.js"></script>
 <script src="du-lieu/dac-tinh.js"></script>
 <script src="du-lieu/loai.js"></script>
 <script src="luat.js"></script>
 <script src="vung.js"></script>
+<script src="troi-ve.js"></script>
 <script src="tran-ve.js"></script>
 <script src="man-hinh/chung.js"></script>
 <script src="man-hinh/the-gioi.js"></script>
+<script src="man-hinh/thoi-tiet.js"></script>
 <script src="man-hinh/cau-ca.js"></script>
 <script src="man-hinh/muc-tieu.js"></script>
 <script src="man-hinh/dau.js"></script>
@@ -94,6 +98,7 @@
 <script src="man-hinh/bang.js"></script>
 <script src="man-hinh/chi-so.js"></script>
 <script src="man-hinh/viec-ngay.js"></script>
+<script src="man-hinh/giai-thue.js"></script>
 <script src="man-hinh/choi-chung.js"></script>
 <script src="man-hinh/nut-phim.js"></script>
 <script src="man-hinh/vong-lap.js"></script>
