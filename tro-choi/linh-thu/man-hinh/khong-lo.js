@@ -180,7 +180,7 @@ function quaKL(t) {
     G.klSo++;
     if (G.kl !== NhapVai.homNay()) {
       G.kl = NhapVai.homNay();
-      const o = LT.moi(t.l, LT.CAP_KL, undefined, ngauN(360));
+      const o = LT.sinh(LT.moi(t.l, LT.CAP_KL, undefined, ngauN(360)));
       t.noi = them(o);
       Nhac.phat("batDuoc");
     }

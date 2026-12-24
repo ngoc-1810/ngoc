@@ -46,7 +46,7 @@ function moDoi(the = "doi") {
             oThu({ l: id }, async () => {
               const c = Math.max(5, ...G.doi.map((c) => c.c)),
                 dau = !G.doi.length,
-                noi = them(LT.moi(id, c));
+                noi = them(LT.sinh(LT.moi(id, c)));
               Nhac.phat("batDuoc");
               bao(`${LT.L(id).ten} cấp ${c} đã vào ${noi}`, "vui");
               if (dau) await taoTheo();
@@ -89,16 +89,20 @@ function chiTiet(h, o, ve) {
       return b;
     };
   h.innerHTML = `<div class="ct"><div class="ct-hinh"><img src="${anh(o.l)}" alt=""><b>${an(l.ten)}${o.s === undefined ? "" : " ✦"}</b><span>${l.he.map(chip).join("")}</span><small>Cấp ${o.c}</small>${vach(o.xp - LT.canXp(o.c), LT.canXp(o.c + 1) - LT.canXp(o.c))}<p class="ghi-chu">${an(l.ta)}</p></div><div><ul class="cs">${[
-    ["Máu", LT.toiDa(o.l, o.c), l.mauCs[0]],
-    ["Công", LT.cs(o.l, o.c, "cong"), l.mauCs[1]],
-    ["Thủ", LT.cs(o.l, o.c, "thu"), l.mauCs[2]],
-    ["Tốc độ", LT.cs(o.l, o.c, "toc"), l.mauCs[3]],
+    ["Máu", LT.toiDa(o), l.mauCs[0]],
+    ["Công", LT.cs(o, "cong"), l.mauCs[1]],
+    ["Thủ", LT.cs(o, "thu"), l.mauCs[2]],
+    ["Tốc độ", LT.cs(o, "toc"), l.mauCs[3]],
   ]
-    .map(([t, n, g]) => `<li><span>${t}</span><i><u style="width:${Math.min(100, g / 1.35)}%"></u></i><b>${n}</b></li>`)
+    .map(
+      ([t, n, g], i) =>
+        `<li><span>${t}</span><i><u style="width:${Math.min(100, g / 1.35)}%"></u></i><b>${n}</b><small>${o.iv[i]} · ${o.ev[i]}</small></li>`,
+    )
     .join(
       "",
-    )}</ul><h3>Chiêu (bấm để đổi)</h3><div class="ch"></div><h3>Vật giữ (bấm để đổi)</h3><div class="ch vg"></div><div class="hang v"></div><div class="hang w"></div></div></div>`;
-  const ch = h.querySelector(".ch");
+    )}</ul><p class="ghi-chu cs-chu">Hai số cuối: tố chất (tối đa 31) và rèn luyện (tối đa 252).</p><h3>Tính nết, đặc tính, tố chất (bấm để đổi)</h3><div class="ch dtinh"></div><h3>Chiêu (bấm để đổi)</h3><div class="ch"></div><h3>Vật giữ (bấm để đổi)</h3><div class="ch vg"></div><div class="hang v"></div><div class="hang w"></div></div></div>`;
+  veDacTinh(h, o, lai);
+  const ch = h.querySelector(".ch:not(.dtinh)");
   for (let i = 0; i < 4; i++) {
     const c = o.ch[i] && LT.C(o.ch[i]),
       b = document.createElement("button");
@@ -143,7 +147,7 @@ function chiTiet(h, o, ve) {
     if (d === cu) return;
     o.c = d;
     o.xp = LT.canXp(d);
-    o.hp = LT.toiDa(o.l, d);
+    o.hp = LT.toiDa(o);
     Nhac.phat("len");
     bao(`${l.ten} lên cấp ${d}!`, "vui");
     lai();
@@ -460,7 +464,7 @@ function moBanDo() {
 function moCaiDat() {
   bang("Cài đặt", (h) => {
     h.innerHTML = `<div class="hang"><label>Tiếng động <input id="cd-am" type="range" min="0" max="1" step="0.05" value="${Nhac.am}"></label><label>Nhạc <input id="cd-nhac" type="range" min="0" max="1" step="0.05" value="${Nhac.nhac}"></label></div><div class="hang"><button class="phu nho" id="cd-xoa" type="button">Chơi lại từ đầu</button><a class="phu nho" href="../../index.html#game">Về trang chủ</a></div>
-      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Kéo cần điều khiển là dừng. Lúc tự đi thì linh thú trong cỏ không chặn đường.</li><li>Một ngày trong game dài 24 phút. Đêm (18 giờ tới 6 giờ) có linh thú riêng. Mỗi ngày thật có một loài kéo đàn tới một vùng, xem trong Bản đồ.</li><li>Nút người lướt (phím F, phím cách) để nhảy qua nước và đá.</li><li>Tới gần linh thú hoang thì bấm Ném ngọc để bắt luôn, khỏi đánh. Vòng ra sau lưng nó thì dễ trúng gấp đôi. Trượt là nó nổi giận.</li><li>Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi chọn Bắt / Túi để ném ngọc.</li><li>Đứng cạnh nước thì có nút Câu cá: chờ phao chìm rồi bấm Giật ngay. Câu dễ gặp màu hiếm gấp ba.</li><li>Mỗi con mang được một vật giữ, đổi trong bảng của từng con.</li><li>Chiêu có viền sáng là khắc hệ, đánh mạnh gấp đôi. Chiêu trùng hệ của linh thú mạnh thêm một nửa.</li><li>Nút Khổng lồ: mỗi ngày một con trùm, đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu. Hạ lần đầu trong ngày được một con màu hiếm.</li><li>Phím tắt: Q đội, B túi, L sách, M bản đồ, K linh thú khổng lồ, R cưỡi. Trong trận: phím 1–4 ra chiêu.</li><li>Thủ lĩnh và linh thú huyền thoại luôn mạnh ít nhất bằng con mạnh nhất của bạn.</li></ul><p class="ghi-chu">Linh thú, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
+      <h3>Cách chơi</h3><ul class="ghi-chu"><li>Đi: kéo ngón ở nửa trái màn hình, hoặc phím WASD / mũi tên. Nút vàng hay phím E để nói chuyện, vào nhà.</li><li>Bấm dòng mục tiêu ở góc trái (phím G) để tự đi tới nơi, qua cả vùng khác. Kéo cần điều khiển là dừng. Lúc tự đi thì linh thú trong cỏ không chặn đường.</li><li>Một ngày trong game dài 24 phút. Đêm (18 giờ tới 6 giờ) có linh thú riêng. Mỗi ngày thật có một loài kéo đàn tới một vùng, xem trong Bản đồ.</li><li>Nút người lướt (phím F, phím cách) để nhảy qua nước và đá.</li><li>Tới gần linh thú hoang thì bấm Ném ngọc để bắt luôn, khỏi đánh. Vòng ra sau lưng nó thì dễ trúng gấp đôi. Trượt là nó nổi giận.</li><li>Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi chọn Bắt / Túi để ném ngọc.</li><li>Đứng cạnh nước thì có nút Câu cá: chờ phao chìm rồi bấm Giật ngay. Câu dễ gặp màu hiếm gấp ba.</li><li>Mỗi con mang được một vật giữ, đổi trong bảng của từng con.</li><li>Cùng loài nhưng mỗi con một khác: tố chất (1 tới 31) có từ lúc sinh, tính nết tăng một chỉ số và giảm một chỉ số, đặc tính tự có tác dụng trong trận. Hạ đối thủ thì cả đội được rèn luyện. Bảng của từng con đổi được hết, miễn phí.</li><li>Nút Việc ngày: làm đủ bốn việc thì được một linh thú màu hiếm tố chất tối đa.</li><li>Chiêu có viền sáng là khắc hệ, đánh mạnh gấp đôi. Chiêu trùng hệ của linh thú mạnh thêm một nửa.</li><li>Nút Khổng lồ: mỗi ngày một con trùm, đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu. Hạ lần đầu trong ngày được một con màu hiếm.</li><li>Phím tắt: Q đội, B túi, L sách, M bản đồ, K linh thú khổng lồ, R cưỡi. Trong trận: phím 1–4 ra chiêu.</li><li>Thủ lĩnh và linh thú huyền thoại luôn mạnh ít nhất bằng con mạnh nhất của bạn.</li></ul><p class="ghi-chu">Linh thú, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
     const am = () => {
       Nhac.dat(+$("cd-am").value, +$("cd-nhac").value);
     };

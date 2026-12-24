@@ -218,6 +218,18 @@ window.LTTran = (() => {
           so(e.b, n);
           Nhac.phat("tang");
           await cho(0.6);
+        } else if (e.k === "dac") {
+          const [n] = LT.DAC[e.d];
+          ghi(
+            e.d === "khoe"
+              ? `${ai} trụ lại được nhờ ${n}!`
+              : ["bay", "hutnuoc", "hutdien"].includes(e.d)
+                ? `${n}: ${ai} không hề hấn gì!`
+                : `Đặc tính ${n} của ${ai}!`,
+          );
+          so(e.b, n);
+          Nhac.phat("tang");
+          await cho(0.55);
         } else if (e.k === "bac") {
           const len = e.n > 0;
           if (!e.n) {
@@ -365,14 +377,14 @@ window.LTTran = (() => {
         nut.hidden = false;
         o.ch.forEach((id, k) => {
           const c = LT.C(id),
-            hs = c.luc ? LT.heSo(c.he, LT.L(d.l).he) : 1,
+            hs = c.luc ? LT.matMau(o, d, id).k : 1,
             nghiL = o.nghi[id] > 0 ? o.nghi[id] : 0,
             b2 = document.createElement("button");
           b2.type = "button";
           b2.className = "chieu";
           b2.style.setProperty("--h", mauHe(c.he));
           b2.disabled = !!nghiL;
-          b2.innerHTML = `${BT(c.he)}<span><b>${an(c.ten)}</b><small>${nghiL ? `Chờ ${nghiL} lượt` : c.luc ? `Lực ${c.luc}${hs > 1 ? " · Khắc" : hs < 1 ? " · Yếu" : ""}` : moTa(c)}</small></span>`;
+          b2.innerHTML = `${BT(c.he)}<span><b>${an(c.ten)}</b><small>${nghiL ? `Chờ ${nghiL} lượt` : c.luc ? `Lực ${c.luc}${hs > 1 ? " · Khắc" : !hs ? " · Vô hiệu" : hs < 1 ? " · Yếu" : ""}` : moTa(c)}</small></span>`;
           if (hs > 1) b2.classList.add("khac");
           b2.onclick = () => traLenh?.({ k: "chieu", i: k });
           nut.append(b2);

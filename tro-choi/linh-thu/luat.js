@@ -1,6 +1,6 @@
 // Linh thú: luật đánh theo lượt. Phép tính thuần, không đụng tới màn hình.
 ((root) => {
-  const { KHAC, LOAI, CHIEU, TT, VAT, HE, CS } = globalThis.LTD || require("./du-lieu/tat-ca.js");
+  const { KHAC, LOAI, CHIEU, TT, VAT, HE, CS, NET, DAC, DAC_HE } = globalThis.LTD || require("./du-lieu/tat-ca.js");
 
   const heSo = (he, dich) => dich.reduce((k, d) => k * (KHAC[he][0].includes(d) ? 2 : KHAC[he][1].includes(d) ? 0.5 : 1), 1);
   const DS = Object.keys(LOAI),
@@ -45,18 +45,69 @@
     return ra;
   }
   const canXp = (cap) => Math.floor(cap ** 3 * 0.8),
-    toiDa = (id, cap) => Math.floor((L(id).mauCs[0] * 2 * cap) / 100) + cap + 10,
-    cs = (id, cap, k) => Math.floor((L(id).mauCs[{ cong: 1, thu: 2, toc: 3 }[k]] * 2 * cap) / 100) + 5;
-  // Một con đang nuôi: { l: loài, c: cấp, xp, ch: chiêu, hp, tt: trạng thái, g: vật giữ, s: sắc 0..359 nếu là màu hiếm }
-  const moi = (l, c, ch, s) => ({
-    l,
-    c,
-    xp: canXp(c),
-    ch: ch || chieuGoc(l, c),
-    hp: toiDa(l, c),
-    tt: null,
-    ...(s === undefined ? {} : { s }),
-  });
+    // Tố chất (iv, 1..31) có từ lúc sinh ra, rèn luyện (ev, 0..252, tổng tối đa 510) có từ các trận thắng. Thứ tự: máu, công, thủ, tốc.
+    IV_MAX = 31,
+    EV_MAX = 252,
+    EV_TONG = 510,
+    THU_CS = { mau: 0, cong: 1, thu: 2, toc: 3 },
+    nen = (o, i, c) => Math.floor(((L(o.l).mauCs[i] * 2 + o.iv[i] + Math.floor(o.ev[i] / 4)) * c) / 100),
+    toiDa = (o, c = o.c) => nen(o, 0, c) + c + 10,
+    cs = (o, k) => {
+      const [, tang, giam] = NET[o.tn];
+      return Math.floor((nen(o, THU_CS[k], o.c) + 5) * (k === tang ? 1.1 : k === giam ? 0.9 : 1));
+    },
+    dacCua = (id) => [...new Set(L(id).he.flatMap((h) => DAC_HE[h]))];
+  // Một con đang nuôi: { l: loài, c: cấp, xp, ch: chiêu, hp, tt: trạng thái, iv, ev, tn: tính nết, dt: đặc tính, g: vật giữ, s: sắc 0..359 nếu là màu hiếm }
+  // Tố chất mặc định ở mức giữa và không ngẫu nhiên, để hai máy dựng cùng một con thì ra giống hệt. Con hoang thì qua thêm hàm sinh.
+  function moi(l, c, ch, s) {
+    const o = {
+      l,
+      c,
+      xp: canXp(c),
+      ch: ch || chieuGoc(l, c),
+      tt: null,
+      iv: [15, 15, 15, 15],
+      ev: [0, 0, 0, 0],
+      tn: "hien",
+      dt: dacCua(l)[0],
+    };
+    o.hp = toiDa(o);
+    if (s !== undefined) o.s = s;
+    return o;
+  }
+  // Tố chất, tính nết, đặc tính ngẫu nhiên. Màu hiếm thì có sẵn hai tố chất tối đa.
+  function sinh(o, rn = Math.random) {
+    const n = (k) => Math.floor(rn() * k);
+    o.iv = o.iv.map(() => 1 + n(IV_MAX));
+    if (o.s !== undefined) {
+      const a = n(4);
+      o.iv[a] = o.iv[(a + 1 + n(3)) % 4] = IV_MAX;
+    }
+    o.tn = Object.keys(NET)[n(Object.keys(NET).length)];
+    o.dt = dacCua(o.l)[n(dacCua(o.l).length)];
+    o.hp = toiDa(o);
+    return o;
+  }
+  // Đối thủ lớn (thủ lĩnh, huyền thoại, lính gác tháp): tố chất cao, rèn luyện theo cấp.
+  function luyenKy(o) {
+    o.iv = [25, 25, 25, 25];
+    o.ev = o.ev.map(() => Math.min(127, o.c));
+    o.hp = toiDa(o);
+    return o;
+  }
+  // Hạ một con thì rèn thêm đúng chỉ số cao nhất của loài đó. Trả về chỉ số vừa rèn, hoặc -1 nếu đã đầy.
+  const EV_TRAN = 4;
+  function ren(o, l) {
+    const m = L(l).mauCs,
+      i = m.indexOf(Math.max(...m)),
+      n = Math.min(EV_TRAN, EV_MAX - o.ev[i], EV_TONG - o.ev.reduce((a, b) => a + b));
+    if (n <= 0) return -1;
+    const cu = toiDa(o);
+    o.ev[i] += n;
+    if (o.hp > 0) o.hp += toiDa(o) - cu;
+    return i;
+  }
+  const phanTram = (o) => Math.round((o.iv.reduce((a, b) => a + b) / (IV_MAX * 4)) * 100);
   // Dữ liệu lạ (bạn gửi qua mạng, bản lưu cũ): sai thì trả null, thiếu thì bù.
   function chuan(o) {
     if (!o || typeof o !== "object" || typeof o.l !== "string" || !Object.hasOwn(LOAI, o.l)) return null;
@@ -64,6 +115,17 @@
       hoc = hocDuoc(o.l),
       ch = [...new Set(Array.isArray(o.ch) ? o.ch.filter((x) => hoc.includes(x)) : [])].slice(0, 4),
       m = moi(o.l, c, ch.length ? ch : undefined, Number.isFinite(o.s) ? ((Math.floor(o.s) % 360) + 360) % 360 : undefined);
+    const nguyen = (x, a, b, md) => (Number.isFinite(x) ? Math.max(a, Math.min(b, Math.floor(x))) : md);
+    let conEv = EV_TONG;
+    m.iv = m.iv.map((md, i) => nguyen(o.iv?.[i], 1, IV_MAX, md));
+    m.ev = m.ev.map((_, i) => {
+      const n = Math.min(conEv, nguyen(o.ev?.[i], 0, EV_MAX, 0));
+      conEv -= n;
+      return n;
+    });
+    if (typeof o.tn === "string" && Object.hasOwn(NET, o.tn)) m.tn = o.tn;
+    if (dacCua(o.l).includes(o.dt)) m.dt = o.dt;
+    m.hp = toiDa(m);
     if (Number.isFinite(o.hp)) m.hp = Math.max(0, Math.min(m.hp, Math.floor(o.hp)));
     if (Number.isFinite(o.xp)) m.xp = Math.max(canXp(c), Math.min(canXp(c + 1) - 1, Math.floor(o.xp)));
     if (Object.hasOwn(TT, o.tt)) m.tt = o.tt;
@@ -82,33 +144,41 @@
       ),
       doi: doi.map((x) => ({
         ...x,
-        max: Math.floor(toiDa(x.l, x.c) * (x.to || 1)),
+        max: Math.floor(toiDa(x) * (x.to || 1)),
         b: { cong: 0, thu: 0, toc: 0 },
         nghi: {},
         ngu: x.tt === "ngu" ? 2 : 0,
       })),
     }));
-    return { ben, kieu, luot: 0, thang: null, bat: null, chay: 0, thay: [false, false] };
+    return { ben, kieu, luot: 0, thang: null, bat: null, chay: 0, thay: [false, false], vao: [true, true] }; // vao: vừa ra sân, đặc tính lúc vào chưa phát
   }
   const dang = (st, b) => st.ben[b].doi[st.ben[b].i],
     bac = (n) => (n >= 0 ? (2 + n) / 2 : 2 / (2 - n));
   const so = (c, k) =>
-    cs(c.l, c.c, k) *
+    cs(c, k) *
     bac(c.b[k]) *
     (k === "toc" ? (c.tt === "te" ? 0.5 : 1) * (c.g === "giay" ? 1.25 : 1) : 1) *
-    (k === "cong" && c.tt === "bong" ? 0.7 : 1);
+    (k === "cong" && c.tt ? (c.dt === "ganli" ? 1.5 : c.tt === "bong" ? 0.7 : 1) : 1);
+  const HUT = { hutnuoc: "nuoc", hutdien: "dien" },
+    chan = (dich, he) => (dich.dt === "bay" ? "dat" : HUT[dich.dt]) === he; // đặc tính làm chiêu hệ này không ăn thua
   function matMau(ta, dich, ch, rn = null) {
     // rn null: tính trung bình cho máy cân nhắc
     const m = C(ch);
     if (!m.luc) return { mat: 0, k: 1, chi: false };
+    if (chan(dich, m.he)) return { mat: 0, k: 0, chi: false };
     const k = heSo(m.he, L(dich.l).he),
+      cung = L(ta.l).he.includes(m.he),
+      dac =
+        (ta.dt === "kythuat" && m.luc <= 60 ? 1.5 : 1) *
+        (ta.dt === "don" && cung && ta.hp * 3 < ta.max ? 1.5 : 1) *
+        (dich.dt === "daday" && (m.he === "lua" || m.he === "bang") ? 0.5 : 1),
       chi = !!rn && rn() < (ta.g === "kinh" ? 1 / 3 : 1 / 16),
       giu = ({ dai: 1.15, lieu: 1.35, lang: k > 1 ? 1.4 : 1 }[ta.g] || 1) * (dich.g === "giap" ? 0.85 : 1),
       g = (((2 * ta.c) / 5 + 2) * m.luc * (so(ta, "cong") / so(dich, "thu"))) / 50 + 2;
     return {
       mat: Math.max(
         1,
-        Math.floor(g * (L(ta.l).he.includes(m.he) ? 1.5 : 1) * k * giu * (chi ? 1.5 : 1) * (rn ? 0.86 + rn() * 0.14 : 0.93)),
+        Math.floor(g * (cung ? (ta.dt === "thichnghi" ? 2 : 1.5) : 1) * dac * k * giu * (chi ? 1.5 : 1) * (rn ? 0.86 + rn() * 0.14 : 0.93)),
       ),
       k,
       chi,
@@ -194,10 +264,16 @@
           c.dung = 1;
           ghi({ k: "vat", b, g });
         },
-        chiu = c.g === "khan" && !c.dung && mat >= c.hp && c.hp === c.max;
-      if (chiu) mat = c.hp - 1;
+        du = mat >= c.hp && c.hp === c.max && !c.to,
+        khoe = du && c.dt === "khoe" && !c.daKhoe,
+        chiu = !khoe && du && c.g === "khan" && !c.dung;
+      if (chiu || khoe) mat = c.hp - 1;
       c.hp -= mat;
       ghi({ k: "mat", b, mat, hp: c.hp, ...them });
+      if (khoe) {
+        c.daKhoe = 1;
+        ghi({ k: "dac", b, d: "khoe" });
+      }
       if (chiu) dung("khan");
       if (c.hp <= 0) {
         c.tt = null;
@@ -217,6 +293,16 @@
         ghi({ k: "bac", b, cs: k, n: c.b[k] - cu });
       }
     };
+    // Đặc tính phát lúc vừa ra sân
+    const vaoSan = (b) => {
+      st.vao[b] = false;
+      const c = dang(st, b),
+        d = dang(st, 1 - b);
+      if (c.dt !== "uy" || c.hp <= 0 || d.hp <= 0 || d.to) return;
+      ghi({ k: "dac", b, d: "uy" });
+      doiBac(1 - b, [["cong", -1, 100]]);
+    };
+    for (const b of thu) if (st.vao[b]) vaoSan(b);
     for (const b of thu) {
       const ta = dang(st, b),
         l = lenh[b];
@@ -225,6 +311,7 @@
         st.ben[b].i = l.i;
         dang(st, b).b = { cong: 0, thu: 0, toc: 0 };
         ghi({ k: "doi", b, i: l.i });
+        vaoSan(b);
         continue;
       }
       if (l.k === "thuoc") {
@@ -287,6 +374,14 @@
         ghi({ k: "truot", b });
         continue;
       }
+      if (m.luc && chan(dich, m.he)) {
+        ghi({ k: "dac", b: d, d: dich.dt });
+        if (HUT[dich.dt] && dich.hp < dich.max) {
+          dich.hp = Math.min(dich.max, dich.hp + Math.floor(dich.max / 4));
+          ghi({ k: "hoi", b: d, hp: dich.hp });
+        }
+        continue;
+      }
       if (m.luc) {
         const [a, z] = m.hq.nhieu || [1, 1],
           n = a + Math.floor(rn() * (z - a + 1));
@@ -300,6 +395,12 @@
         if (hut && ta.hp > 0) {
           ta.hp = Math.min(ta.max, ta.hp + Math.max(1, Math.floor(tong * hut)));
           ghi({ k: "hoi", b, hp: ta.hp });
+        }
+        const lay = { tinhdien: "te", thanlua: "bong", dadoc: "doc" }[dich.dt];
+        if (lay && ta.hp > 0 && !ta.tt && !mien(ta, lay) && rn() < 0.25) {
+          ta.tt = lay;
+          ghi({ k: "dac", b: d, d: dich.dt });
+          ghi({ k: "tt", b, tt: lay });
         }
         if (dich.g === "gai") dau(b, Math.max(1, Math.floor((ta.max / (ta.to || 1)) * 0.1)), { vat: "gai" });
         if (ta.g === "lieu" && ta.hp > 0) dau(b, Math.max(1, Math.floor(ta.max * 0.07)), { vat: "lieu" });
@@ -327,6 +428,16 @@
         for (const k in c.nghi) c.nghi[k]--;
         if (c.hp > 0 && (c.tt === "bong" || c.tt === "doc"))
           dau(b, Math.max(1, Math.floor(c.max / (c.tt === "doc" ? 10 : 14))), { tt: c.tt });
+        if (c.dt === "lotxac" && c.hp > 0 && c.tt && rn() < 0.33) {
+          ghi({ k: "dac", b, d: "lotxac" });
+          ghi({ k: "khoi", b, tt: c.tt });
+          c.tt = null;
+          c.ngu = 0;
+        }
+        if (c.dt === "nhanh" && c.hp > 0 && c.b.toc < 4) {
+          ghi({ k: "dac", b, d: "nhanh" });
+          doiBac(b, [["toc", 1, 100]]);
+        }
         if (c.g === "com" && c.hp > 0 && c.hp < c.max) {
           c.hp = Math.min(c.max, c.hp + Math.max(1, Math.floor(c.max * 0.06)));
           ghi({ k: "hoi", b, hp: c.hp });
@@ -351,6 +462,7 @@
     if (!st.thay[b] || !(st.ben[b].doi[i]?.hp > 0)) return null;
     st.ben[b].i = i;
     st.thay[b] = false;
+    st.vao[b] = true;
     return { k: "doi", b, i };
   };
   const mayThay = (st, b) => {
@@ -375,7 +487,7 @@
     }
     const o = moi(l, CAP_KL, ch),
       to = +(TO * (360 / L(l).mauCs.reduce((a, b) => a + b)) ** 2).toFixed(1) * Math.max(1, Math.min(8, nguoi)); // loài càng khoẻ thì nhân máu càng ít, để ngày nào cũng vừa sức
-    return { ...o, to, hp: Math.floor(o.hp * to) };
+    return { ...o, dt: "", to, hp: Math.floor(o.hp * to) };
   }
   // Sát thương bạn cùng phòng gây ra cho con đang đứng ở bên b.
   function gop(st, b, mat) {
@@ -389,19 +501,21 @@
   const xpHa = (l, c, nguoi) => Math.floor(((L(l).mauCs.reduce((a, b) => a + b, 0) / 2.6) * c * (nguoi ? 1.5 : 1)) / 7);
   // Cộng điểm cho một con, trả { len: số cấp tăng, tien: loài tiến hoá được hoặc null }
   function them(o, xp) {
-    const cu = o.c;
+    const cu = o.c,
+      mau = toiDa(o);
     o.xp += xp;
     while (o.c < 100 && o.xp >= canXp(o.c + 1)) {
       o.c++;
     }
-    if (o.c > cu && o.hp > 0) o.hp += toiDa(o.l, o.c) - toiDa(o.l, cu);
+    if (o.c > cu && o.hp > 0) o.hp += toiDa(o) - mau;
     const t = L(o.l).tien;
     return { len: o.c - cu, tien: o.c > cu && t && o.c >= t.cap ? t.l : null };
   }
   function tienHoa(o, l) {
-    const cu = toiDa(o.l, o.c);
+    const cu = toiDa(o);
     o.l = l;
-    o.hp = Math.min(toiDa(l, o.c), o.hp + Math.max(0, toiDa(l, o.c) - cu));
+    if (!dacCua(l).includes(o.dt)) o.dt = dacCua(l)[0];
+    o.hp = Math.min(toiDa(o), o.hp + Math.max(0, toiDa(o) - cu));
     const hoc = hocDuoc(l);
     o.ch = o.ch.filter((c) => hoc.includes(c));
     for (const c of chieuGoc(l, o.c)) if (o.ch.length < 4 && !o.ch.includes(c)) o.ch.push(c);
@@ -414,6 +528,16 @@
     VAT,
     TT,
     CS,
+    NET,
+    DAC,
+    IV_MAX,
+    EV_MAX,
+    EV_TONG,
+    dacCua,
+    sinh,
+    luyenKy,
+    ren,
+    phanTram,
     LOAI,
     DS,
     L,

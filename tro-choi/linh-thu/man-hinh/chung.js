@@ -30,6 +30,16 @@ const KEO_DAN = LT.DS.filter((l) => LT.L(l).tien),
   };
 
 // ---------- Bản lưu ----------
+// Việc mỗi ngày: so là số thứ tự của ngày, d đếm từng việc, nhan là đã lấy quà.
+const docViec = (o) => {
+  const so = NhapVai.homNay(),
+    cu = o && typeof o === "object" && o.so === so ? o : {};
+  return {
+    so,
+    d: Object.fromEntries(["bat", "ha", "cau", "dau"].map((k) => [k, Math.max(0, Math.floor(cu.d?.[k]) || 0)])),
+    nhan: cu.nhan ? 1 : 0,
+  };
+};
 function docLuu() {
   const o = NhapVai.doc(KHOA) || {},
     ds = (a, dk) => (Array.isArray(a) ? [...new Set(a.filter(dk))] : []),
@@ -50,8 +60,9 @@ function docLuu() {
     thap: Math.max(0, Math.floor(o.thap) || 0),
     kl: Number.isInteger(o.kl) ? o.kl : 0,
     klSo: Math.max(0, Math.floor(o.klSo) || 0),
+    viec: docViec(o.viec),
   };
-  for (const c of l.doi) if (c.hp <= 0) c.hp = LT.toiDa(c.l, c.c);
+  for (const c of l.doi) if (c.hp <= 0) c.hp = LT.toiDa(c);
   return l;
 }
 let G = docLuu(),
@@ -81,7 +92,7 @@ const thayLoai = (l) => {
   };
 const hoiCa = () => {
   for (const c of [...G.doi, ...G.kho]) {
-    c.hp = LT.toiDa(c.l, c.c);
+    c.hp = LT.toiDa(c);
     c.tt = null;
   }
 };

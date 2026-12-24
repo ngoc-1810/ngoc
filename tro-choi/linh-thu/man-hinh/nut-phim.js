@@ -18,6 +18,7 @@ const MUC = [
   ["tui", "Túi", () => moTui()],
   ["sach", "Sách", moSach],
   ["boss", "Khổng lồ", moKhongLo],
+  ["nhiemvu", "Việc ngày", moViecNgay],
   ["ban", "Bạn bè", () => $("choi-mang").showModal()],
   ["cai", "Cài đặt", moCaiDat],
 ];

@@ -39,6 +39,7 @@ async function thuong(r, nguoi) {
       Nhac.phat("len");
     }
     if (k.tien) tien.push([c, k.tien]);
+    for (const d of r.dich) if (d.hp <= 0 || r.bat) LT.ren(c, d.l);
   });
   bao(`+${xp} kinh nghiệm`);
   for (const [c, l] of tien) await tienHoa(c, l);

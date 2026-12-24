@@ -59,6 +59,7 @@ async function giat() {
   const som = cau.t < cau.luc;
   thuCan();
   if (som) return bao("Giật sớm quá, chờ phao chìm xuống đã.");
+  demViec("cau");
   const loai = Object.entries(CAU);
   let t = Math.random() * loai.reduce((a, [, n]) => a + n, 0);
   const l = loai.find(([, n]) => (t -= n) < 0)?.[0] || "giotnuoc",

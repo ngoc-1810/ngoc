@@ -1,6 +1,17 @@
 // Linh Thú: chơi chung.
 
-const banDoi = () => G.doi.map((c) => ({ l: c.l, c: 50, ch: c.ch, ...(c.g ? { g: c.g } : {}), ...(c.s === undefined ? {} : { s: c.s }) }));
+const banDoi = () =>
+  G.doi.map((c) => ({
+    l: c.l,
+    c: 50,
+    ch: c.ch,
+    iv: c.iv,
+    ev: c.ev,
+    tn: c.tn,
+    dt: c.dt,
+    ...(c.g ? { g: c.g } : {}),
+    ...(c.s === undefined ? {} : { s: c.s }),
+  }));
 function nguoiMoi(id, o) {
   const e = [...tg.vat].find((e) => e.id === id),
     nv = NV.includes(o.nv) ? o.nv : NV[0],

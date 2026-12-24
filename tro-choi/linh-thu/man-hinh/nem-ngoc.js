@@ -103,20 +103,22 @@ async function gapThu(e) {
 }
 async function danhHoang(l, c, s) {
   thayLoai(l);
-  const r = await danh({ b: [LT.moi(l, c, undefined, s)], kho: 0.35 });
+  const r = await danh({ b: [LT.sinh(LT.moi(l, c, undefined, s))], kho: 0.35 });
   await batDuoc(r);
   await thuong(r);
   await xong(r);
+  if (r.thang && !r.bat) demViec("ha");
   if (!r.thang && !r.chay) await veTram();
 }
 async function batDuoc(r) {
   if (!r.bat) return;
   const { l, c, s, hp } = r.bat,
-    o = LT.moi(l, c, r.bat.ch, s);
+    o = r.bat.iv ? LT.chuan({ ...r.bat, tt: null, g: undefined }) : LT.sinh(LT.moi(l, c, undefined, s)); // ném trúng ngoài đồng thì chưa có tố chất
   o.hp = Math.max(1, Math.min(hp, o.hp));
   const moi = !G.bat.includes(l),
     noi = them(o);
-  bao(`${ten(o)} đã vào ${noi}`, "vui");
+  bao(`${ten(o)} đã vào ${noi}. Tố chất ${LT.phanTram(o)}%, ${LT.NET[o.tn][0]}, ${LT.DAC[o.dt][0]}`, "vui");
+  demViec("bat");
   if (moi) bao(`Sách linh thú: ${G.bat.length}/${LT.DS.length}`);
 }
 async function veTram() {
@@ -133,7 +135,7 @@ const doiNguoi = (ds, sucBang) => {
     tren = Math.max(...ds.map(([, c]) => c)),
     k = sucBang ? Math.max(0, h - tren) : 0;
   return ds.map(([l, c], i) => ({
-    ...LT.moi(l, Math.min(100, c + k)),
+    ...(sucBang ? LT.luyenKy : LT.sinh)(LT.moi(l, Math.min(100, c + k))),
     ...(sucBang && (i === ds.length - 1 || ["dinh", "tinh"].includes(G.vung))
       ? { g: ["mong", "khan", "dai", "com", "gai", "giap"][i % 6] }
       : {}),
@@ -153,6 +155,7 @@ async function dauSi(n) {
   }
   const r = await danh({ b: doiNguoi(n.dau), kieu: "nguoi", ten: n.ten, kho: 0.6 });
   if (r.thang && !da) G.ha.push(ma);
+  if (r.thang) demViec("dau");
   await thuong(r, true);
   await xong(r);
   if (!r.thang) await veTram();
@@ -180,6 +183,7 @@ async function thuLinh() {
   const r = await danh({ b: doiNguoi(g.doi, true), kieu: "nguoi", ten: g.ten, kho: 0.95, nhac: "trum" }),
     moi = r.thang && !da;
   if (moi) G.huy.push(G.vung);
+  if (r.thang) demViec("dau");
   await thuong(r, true);
   await xong(r);
   if (!r.thang) return veTram();
@@ -205,7 +209,7 @@ async function thap() {
     ds = LT.DS.filter((l) => !LT.L(l).tien);
   for (let t = 1; ; t++) {
     const b = Array.from({ length: Math.min(6, 2 + Math.floor(t / 3)) }, () =>
-        LT.moi(ds[ngauN(ds.length)], Math.max(5, Math.min(100, h - 6 + t))),
+        LT.luyenKy(LT.moi(ds[ngauN(ds.length)], Math.max(5, Math.min(100, h - 6 + t)))),
       ),
       r = await danh({
         b,
@@ -215,6 +219,7 @@ async function thap() {
         nhac: "trum",
         nen: ["thu", "nui", "ma", "lua", "tuyet"][t % 5],
       });
+    if (r.thang) demViec("dau");
     if (r.thang && t > G.thap) G.thap = t;
     await thuong(r, true);
     await xong(r);

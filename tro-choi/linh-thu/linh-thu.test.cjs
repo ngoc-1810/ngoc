@@ -56,7 +56,7 @@ test("lên cấp, tiến hoá, dữ liệu lạ", () => {
   assert.deepEqual([o.c, r.tien], [17, "hoalong"]);
   LT.tienHoa(o, "hoalong");
   assert.equal(o.l, "hoalong");
-  assert.ok(o.ch.length === 4 && o.hp <= LT.toiDa("hoalong", 17));
+  assert.ok(o.ch.length === 4 && o.hp <= LT.toiDa(o));
   assert.equal(LT.chuan({ l: "__proto__" }), null);
   assert.equal(LT.chuan(null), null);
   assert.equal(LT.chuan({ l: "longcon", c: 1e9 }).c, 100);
@@ -244,4 +244,70 @@ test("linh thú khổng lồ: đội chọn hệ khắc thắng được mọi l
   assert.equal(c.thang, null);
   assert.equal(LT.gop(c, 1, 1e12), o.max - 120);
   assert.equal(c.thang, 0);
+});
+test("tố chất, rèn luyện, tính nết: tính đúng, không vượt trần, dữ liệu lạ bị lọc", () => {
+  const o = LT.moi("longcon", 50),
+    cu = LT.cs(o, "cong");
+  o.tn = "lieu";
+  assert.equal(LT.cs(o, "cong"), Math.floor(cu * 1.1));
+  assert.ok(LT.cs(o, "thu") < LT.cs({ ...o, tn: "hien" }, "thu"));
+  for (let i = 0; i < 300; i++) for (const l of LT.DS.slice(0, 8)) LT.ren(o, l);
+  assert.ok(o.ev.every((n) => n <= LT.EV_MAX) && o.ev.reduce((a, b) => a + b) <= LT.EV_TONG && o.hp === LT.toiDa(o));
+  const x = LT.chuan({ l: "longcon", c: 50, iv: [99, -4, "a"], ev: [1e9, 1e9, 1e9, NaN], tn: "__proto__", dt: "bay" });
+  assert.deepEqual([x.iv, x.ev, x.tn, x.dt], [[31, 1, 15, 15], [252, 252, 6, 0], "hien", LT.dacCua("longcon")[0]]);
+  const y = LT.sinh(LT.moi("ongmat", 20, undefined, 90), ngau(3));
+  assert.deepEqual(LT.chuan(y), y); // lưu rồi mở lại, hay gửi cho bạn, thì vẫn y nguyên
+  assert.ok(y.iv.filter((n) => n === 31).length >= 2);
+  for (const l of LT.DS) assert.ok(LT.dacCua(l).every((d) => LT.DAC[d]) && LT.dacCua(l).length >= 2, l);
+});
+test("đặc tính có tác dụng trong trận", () => {
+  const tran = (dta, dtb, cha, chb = ["lacat"], la = "longcon", c = 50) =>
+      LT.taoTran([{ ...LT.moi(la, c, [cha]), dt: dta }], [{ ...LT.moi("longcon", 50, chb), dt: dtb }], "nguoi"),
+    danh = (s, rn = () => 0.1) => LT.luot(s, { k: "chieu", i: 0 }, { k: "chieu", i: 0 }, rn),
+    chieu = (he) => Object.keys(LT.CHIEU).find((k) => LT.C(k).he === he && LT.C(k).luc > 40),
+    b = (s) => s.ben[1].doi[0];
+  let s = tran("", "bay", chieu("dat"));
+  danh(s);
+  assert.equal(b(s).hp, b(s).max);
+  s = tran("", "hutnuoc", chieu("nuoc"));
+  b(s).hp = 10;
+  assert.ok(danh(s).some((e) => e.k === "dac" && e.d === "hutnuoc") && b(s).hp > 10);
+  s = tran("uy", "", chieu("lua"));
+  danh(s);
+  assert.equal(b(s).b.cong, -1);
+  danh(s);
+  assert.equal(b(s).b.cong, -1); // chỉ phát một lần lúc ra sân
+  s = tran("", "dadoc", chieu("thuong"));
+  danh(s);
+  assert.equal(s.ben[0].doi[0].tt, "doc");
+  s = tran("", "khoe", chieu("thuong"), ["lacat"], "viemvuong", 100);
+  danh(s);
+  assert.equal(b(s).hp, 1);
+  danh(s);
+  assert.equal(s.thang, 0);
+});
+test("đặc tính cân nhau: cùng một đội hình, không đặc tính nào thắng áp đảo hay vô dụng", () => {
+  const rn = ngau(21),
+    cuoi = LT.DS.filter((l) => !LT.L(l).tien);
+  for (const d in LT.DAC) {
+    const co = cuoi.filter((l) => LT.dacCua(l).includes(d));
+    let thang = 0;
+    for (let i = 0; i < 240; i++) {
+      const l = co[i % co.length],
+        s = LT.taoTran([{ ...LT.moi(l, 50), dt: d }], [{ ...LT.moi(l, 50), dt: "" }], "nguoi"),
+        gap = () => LT.moi(cuoi[Math.floor(rn() * cuoi.length)], 50);
+      // Thêm hai con giống nhau ở mỗi bên để hệ nào cũng có lúc gặp.
+      const a = [gap(), gap()];
+      for (const x of [0, 1]) s.ben[x].doi.push(...LT.taoTran(a, a, "nguoi").ben[x].doi);
+      let k = 0;
+      while (s.thang === null && k++ < 200) {
+        LT.luot(s, LT.mayChon(s, 0, 1, rn), LT.mayChon(s, 1, 1, rn), rn);
+        for (const x of [0, 1]) if (s.thay[x] && s.thang === null) LT.thay(s, x, LT.mayThay(s, x));
+      }
+      assert.notEqual(s.thang, null, d);
+      thang += s.thang === 0;
+    }
+    if (process.env.IN) console.log(d, ((thang / 240) * 100).toFixed(0));
+    assert.ok(thang / 240 > 0.42 && thang / 240 < 0.78, `${d} thắng ${thang}/240`);
+  }
 });

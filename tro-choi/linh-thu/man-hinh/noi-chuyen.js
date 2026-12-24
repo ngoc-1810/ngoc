@@ -45,7 +45,7 @@ async function lam() {
     if (await thoai(n.ten, "Linh thú huyền thoại đang nhìn bạn chằm chằm…", { chon: ["Thách đấu", "Lùi lại"], anh: anh(n.thu) })) return;
     thayLoai(n.thu);
     const c = Math.max(n.cap, Math.min(100, Math.max(...G.doi.map((c) => c.c)))),
-      r = await danh({ b: [LT.moi(n.thu, c)], kho: 0.9, nhac: "trum" });
+      r = await danh({ b: [LT.luyenKy(LT.moi(n.thu, c))], kho: 0.9, nhac: "trum" });
     if (r.bat) {
       G.than.push(n.thu);
       tg.bo(n);
@@ -101,7 +101,7 @@ async function giaoSu(a) {
     );
   });
   if (k < 0) return;
-  const o = LT.moi(KHOI[k], 5);
+  const o = LT.sinh(LT.moi(KHOI[k], 5));
   them(o);
   Nhac.phat("batDuoc");
   await taoTheo();
