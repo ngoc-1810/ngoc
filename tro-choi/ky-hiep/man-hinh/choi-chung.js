@@ -113,10 +113,9 @@ async function rieng(id, d) {
   }
   if (!tran) return;
   if (tran.chu) {
-    if (d.k === "lenh" && d.lan === tran.s.lan && tran.thieu.has(id)) {
-      for (const u of tran.s.u) if (u.chu === id && d.l?.[u.id]) tran.lenh[u.id] = { ch: d.l[u.id].ch, m: d.l[u.id].m };
-      tran.thieu.delete(id);
-      tran.du();
+    if (d.k === "lenh" && tran.ban_.includes(id)) {
+      if (nhanLenh(tran, id, d)) tran.du();
+      else tran.som.set(id, d);
     }
     if (d.k === "xin" && tran.ban_.includes(id)) phong.gui(id, { k: "sk", kb: [], s: tran.s });
     if (d.k === "roi") boNguoi(id);

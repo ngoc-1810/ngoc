@@ -49,6 +49,10 @@ function docLuu() {
     bang: KH.chuanBang(o.bang),
     qc: KH.chuanQc(o.qc),
     kn: D.KY_NGO.map((_, i) => so(o.kn?.[i], 0, 3)),
+    vd: KH.chuanVoDai(o.vd),
+    nh: KH.chuanNguHanh(o.nh),
+    yeu: KH.chuanYeu(o.yeu),
+    ql: co(D.QUAN_LENH, o.ql) ? o.ql : "tuy",
     hieu: co(D.DANH_HIEU, o.hieu) ? o.hieu : "khach",
   };
 }

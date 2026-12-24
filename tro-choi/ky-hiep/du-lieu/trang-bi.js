@@ -114,6 +114,7 @@
       phap: ["loithan", "hong", "loi"],
       dao: ["bangtam", "hong", "loi"],
       cung: ["kimo", "tu", "phagiap"],
+      tien: ["thanhphong", "hong", "tam"],
     },
     DO_CHUNG = ["amanh", "hong", "huyet"];
   // Ép chiêu: năm ô này ép được một chiêu, món đạt tối đa thì chiêu đó thêm EP cấp cho cả đội.

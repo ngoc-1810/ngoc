@@ -63,6 +63,13 @@ window.KHTran = (() => {
       g.add(d);
       vien(new T.SphereGeometry(0.045, 8, 6), 0.18, 0, 0);
       g.rotation.y = -Math.PI / 2;
+    } else if (kieu === "dan") {
+      // cổ cầm: thân gỗ dài, bảy dây, hai đầu nạm ngọc
+      k(new T.BoxGeometry(0.2, 0.94, 0.05), 0x7a3a22, 0, 0.12);
+      k(new T.BoxGeometry(0.16, 0.86, 0.02), 0xb5673a, 0, 0.12, 0.03);
+      for (let i = 0; i < 5; i++) k(new T.BoxGeometry(0.006, 0.84, 0.006), 0xfff6dc, -0.052 + i * 0.026, 0.12, 0.045);
+      for (const y of [-0.3, 0.54]) vien(new T.BoxGeometry(0.22, 0.05, 0.07), 0, y, 0);
+      vien(new T.OctahedronGeometry(0.045), 0, 0.64, 0);
     }
     if (p >= 3) g.add(ngocBo(bo, mau, NGU[kieu], p));
     const n = new T.Group();
@@ -81,6 +88,7 @@ window.KHTran = (() => {
     truong: [0.84, 1.35],
     giao: [0.9, 1.3],
     cung: [0, 1],
+    dan: [0.6, 0.9],
   };
   // Mỗi bộ một kiểu gai, sừng, tia mọc quanh vũ khí: [hình, số nhánh, góc xoè, dài, to, vòng]
   const DANG_BO = {
@@ -253,7 +261,7 @@ window.KHTran = (() => {
     for (const x of m.doMac || []) x.removeFromParent();
     m.doMac = [];
     m.mac(d.thoitrang.y || p, mauAo(d));
-    m.cam(loai);
+    m.cam(loai === "dan" ? "truong" : loai); // gảy đàn dùng chung dáng ra đòn với pháp trượng
     m.canh = m.an = null;
     const gan = (x, xuong, y = 0, z = 0) => {
       x.position.set(x.position.x, y, z);
@@ -417,6 +425,7 @@ window.KHTran = (() => {
     const sd = SanDau.tao(tg),
       tuyet = KHTuyet.tao(sd);
     let dang = null,
+      cham = 0, // còn bao nhiêu giây quay chậm, lúc hạ kẻ địch cuối cùng
       nhanh = NhapVai.doc("kh-nhanh") || 2,
       tuDong = false,
       tua = false;
@@ -457,7 +466,7 @@ window.KHTran = (() => {
       const nut = document.createElement("button");
       nut.type = "button";
       nut.className = `k-nguoi ${u.phe === dang.phe ? "ta" : "dich"}${u.trum ? " trum" : ""}${dang.minh.includes(u.id) ? " minh" : ""}`;
-      nut.innerHTML = `<b></b><span class="vach"><i></i><u></u></span><s hidden></s><em></em>`;
+      nut.innerHTML = `<b></b><span class="vach"><i></i><u></u></span><s hidden></s><em></em><q hidden></q>`;
       nut.querySelector("b").textContent = u.ten;
       nut.style.setProperty("--h", MAUHE[u.hanh] || "#888");
       nut.onclick = () => dang?.bam?.(u.id);
@@ -533,6 +542,22 @@ window.KHTran = (() => {
         },
       });
     };
+    // Đếm đòn: một chiêu trúng từ ba đòn trở lên thì hiện tổng số đòn và tổng sát thương.
+    let dem = { n: 0, v: 0 };
+    const demDon = (v) => {
+      const e = $("k-don");
+      if (!v) {
+        dem = { n: 0, v: 0 };
+        return;
+      }
+      dem.n++;
+      dem.v += v;
+      if (dem.n < 3) return;
+      e.innerHTML = `<b>${dem.n} đòn</b>${dem.v.toLocaleString("vi")}`;
+      e.classList.remove("chay");
+      void e.offsetWidth;
+      e.classList.add("chay");
+    };
     const chu = (t, ten = "") => {
       $("k-chu").textContent = t;
       $("k-chu").dataset.ten = ten;
@@ -589,6 +614,9 @@ window.KHTran = (() => {
       tuDong = auto;
       $("k-lop").innerHTML = "";
       chu("");
+      cham = 0;
+      demDon(0);
+      $("k-don").classList.remove("chay");
       $("k-nut").hidden = true;
       veToc();
       await sd.dung(s.nen);
@@ -641,6 +669,7 @@ window.KHTran = (() => {
       const a = x.m.g.position.clone();
       return sd.tung((t) => x.m.g.position.set(a.x + (x.goc.x - a.x) * t, Math.sin(t * 3.14) * 0.3, a.z + (x.goc.z - a.z) * t), 0.22);
     };
+    const gon = (n) => (n >= 1e4 ? Math.round(n / 1e3) + "k" : n.toLocaleString("vi"));
     let laoRa = null; // người đang áp sát địch, về chỗ khi hết đòn
     async function mot(e, sau, s) {
       const x = e.i === undefined ? null : dang.con.get(e.i);
@@ -660,7 +689,8 @@ window.KHTran = (() => {
         const C = D.CHIEU[e.ch];
         if (!C) return;
         const ds = e.ds.map((id) => dang.con.get(id)).filter(Boolean),
-          lon = e.ch === x.u.x || e.ch === "vanCong";
+          lon = e.ch === x.u.x || e.ch.startsWith("van");
+        demDon(0);
         if (x.u.van) {
           x.u.van = 0;
           the(x);
@@ -723,13 +753,17 @@ window.KHTran = (() => {
         x.u.khien = e.khien;
         if (e.van !== undefined) x.u.van = e.van;
         the(x);
-        if (e.lien) so(e.i, `Liên kích ×${e.lien}`, "lien");
+        if (e.lien) {
+          so(e.i, `Liên kích ×${e.lien}`, "lien");
+          Nhac.phat("batDuoc", 0.9 + e.lien * 0.15);
+        }
         const tru = e.v + (e.do || 0);
         if (e.l > 0) {
           sd.no(tamNguoi(e.i), { mau: [0xffffff, 0xffd23f], n: 7, toc: 2.6, co: 0.34, song: 0.32 });
         }
         so(e.i, e.v ? "-" + tru : "Đỡ", e.tt ? "tt" : e.chi ? "chi" : e.he > 1 ? "khac" : x.u.phe === dang.phe ? "do" : "");
         if (!e.tt) Nhac.phat(e.chi ? "manh" : "trung");
+        if (!e.tt && !e.phan && x.u.phe !== dang.phe) demDon(tru);
         if (e.hp > 0) dong(x, "dau", 1.7);
         sd.rung(e.chi ? 0.2 : 0.06);
         if (x.m.cao < 2)
@@ -767,7 +801,7 @@ window.KHTran = (() => {
       } else if (e.k === "van") {
         x.u.van = x.u.the = e.v;
         the(x);
-        chu("Đang vận công!", x.u.ten);
+        chu(D.CHIEU[KH.theVan(x.u)].ten, `${x.u.ten} đang vận công`);
         Nhac.phat("tang");
         dong(x, "vui", 1);
         sd.rung(0.3);
@@ -781,6 +815,12 @@ window.KHTran = (() => {
         sd.vongNo(tamNguoi(e.i), 0xc79aff, 2.4, 0.5);
         sd.rung(0.35);
         await cho(0.45);
+      } else if (e.k === "hanh") {
+        x.u.hanh = e.h;
+        x.nut.style.setProperty("--h", MAUHE[e.h]);
+        so(e.i, "Hoá " + D.HANH[e.h], "lien");
+        sd.vongNo(tamNguoi(e.i), new T.Color(MAUHE[e.h]).getHex(), 2.2, 0.5);
+        await cho(0.25);
       } else if (e.k === "no") x.u.no = e.no;
       else if (e.k === "ket") {
         x.u.tt[e.t] = 1;
@@ -793,6 +833,14 @@ window.KHTran = (() => {
         x.u.khien = x.u.van = 0;
         the(x);
         Nhac.phat("nga");
+        const cuoi = x.u.phe !== dang.phe && s.win === dang.phe && ![...dang.con.values()].some((y) => y.u.phe !== dang.phe && y.u.hp > 0);
+        if (cuoi && !tua) {
+          // hạ kẻ cuối cùng: quay chậm, máy tiến lại gần
+          cham = 0.75;
+          sd.vongNo(tamNguoi(e.i), 0xffe28a, 3, 0.6);
+          sd.rung(0.35);
+          sd.nhin({ x: x.goc.x * 0.7, y: 0.9, z: x.goc.z * 0.7, xa: 7.4, cao: 4.4, lx: 0, ly: 0 });
+        }
         x.m.choi("chet", { lap: false, toc: 1.5 });
         if (x.u.q)
           sd.tung(() => {}, 0.55)
@@ -882,7 +930,7 @@ window.KHTran = (() => {
           hen = 0,
           dem = 0;
         const van = s.u.find((x) => x.van && x.hp > 0 && x.phe !== u.phe);
-        chu(van ? "Phá thế hoặc Phòng thủ!" : "", van ? `${van.ten} đang vận công` : "");
+        chu(van ? "Phá thế hoặc Phòng thủ!" : "", van ? `${van.ten} sắp ra ${C[KH.theVan(van)].ten}` : "");
         const het = (l) => {
           clearInterval(dem);
           clearTimeout(hen);
@@ -891,7 +939,10 @@ window.KHTran = (() => {
             d.huy = null;
             d.tuNut = null;
             d.phim = null;
-            for (const x of d.con.values()) x.nut.classList.remove("chon", "goi-y");
+            for (const x of d.con.values()) {
+              x.nut.classList.remove("chon", "goi-y");
+              x.nut.querySelector("q").hidden = true;
+            }
             $("k-nut").hidden = true;
           }
           xong(l);
@@ -927,6 +978,15 @@ window.KHTran = (() => {
             const id = x.u.id;
             x.nut.classList.toggle("chon", can && ds.has(id));
             x.nut.classList.toggle("goi-y", y?.id === id);
+            // Dự kiến sát thương: xanh là khắc được, đỏ là bị khắc
+            const q = x.nut.querySelector("q"),
+              n = x.u.phe !== u.phe ? KH.uocTinh(s, u, s.u[id], ch) : 0;
+            q.hidden = !n;
+            if (n) {
+              const k = KH.khac(u.hanh, s.u[id].hanh);
+              q.className = k > 1 ? "loi" : k < 1 ? "thiet" : "";
+              q.textContent = (k > 1 ? "▲ " : k < 1 ? "▼ " : "") + (n >= s.u[id].hp + s.u[id].khien ? "Hạ được" : gon(n));
+            }
           }
           $("k-mo").innerHTML =
             `<b>${an(C[ch].ten)}${u.cap?.[ch] ? ` cấp ${u.cap[ch]}` : ""}</b> ${moTa(ch, u.cap?.[ch])} <i>${can ? (C[ch].muc === "ta" ? "Bấm đồng đội" : "Bấm vào địch") + " hoặc bấm lại chiêu" : "Bấm lại để ra chiêu"}</i>`;
@@ -1029,7 +1089,8 @@ window.KHTran = (() => {
       chay: (g) => cho(g),
       buoc(dt) {
         gio += dt;
-        dt *= tua ? 14 : nhanh;
+        if (cham > 0) cham -= dt;
+        dt *= tua ? 14 : cham > 0 ? 0.35 : nhanh;
         sd.buoc(dt);
         for (const x of dang.con.values()) {
           x.m.buoc(dt);

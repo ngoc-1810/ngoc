@@ -14,3 +14,6 @@ const giaCuong = (c) => 10 + 5 * c, // cường hoá từ +c lên +c+1
   giaCap = (c) => 40 + 6 * c, // đan lên một cấp
   TAY = 60, // tẩy luyện
   CHON_DONG = 250; // tự chọn một dòng chỉ số
+// Tiền thưởng của các chế độ mới. Thưởng lên bậc Võ Đài và mốc Vạn Yêu Lục nằm ở du-lieu/che-do.js.
+const THUONG_NH = 600, // phá Ngũ Hành Trận lần đầu trong ngày
+  THUONG_VD = 60; // thắng một trận Võ Đài, cộng thêm 15 mỗi bậc
