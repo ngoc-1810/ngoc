@@ -403,7 +403,7 @@
       g = c.createLinearGradient(0, 0, 0, cam.dat);
     s.troi.forEach((m, i) => g.addColorStop(i, m));
     c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
+    c.fillRect(-20, -20, w + 40, h + 40); // dư mép cho lúc rung màn
     mang(c, tron(w / 2 + (s.tron[0] - cam.x * 0.1) * cam.tl, cam.dat + s.tron[1] * cam.tl, s.tron[2] * cam.tl), s.tron[3], 3);
     for (const [l, he] of [
       [L.xa, 0.35],
@@ -413,8 +413,69 @@
     const day = cam.dat + 168 * cam.tl;
     if (day < h) {
       c.fillStyle = "#2a1f18";
-      c.fillRect(0, day, w, h - day);
+      c.fillRect(-20, day, w + 40, h - day + 20);
     }
   }
-  root.VeSan = { SAN, ve };
+  // Ánh sáng hắt lên người ở mỗi sàn: [sáng từ trên, tối từ dưới], và các đốm đèn, lửa trên sàn [x, y, tầm, màu].
+  const SANG = {
+    dinh: { tren: "rgb(255 238 190 / .2)", duoi: "rgb(120 40 50 / .24)", den: [] },
+    ruong: { tren: "rgb(255 190 110 / .26)", duoi: "rgb(110 30 80 / .28)", den: [[-260, 210, 330, "255 170 90"]] },
+    ao: {
+      tren: "rgb(170 200 255 / .2)",
+      duoi: "rgb(20 26 90 / .36)",
+      den: [328, 428, 533, 640, 748].flatMap((x, i) => [-1, 1].map((h) => [h * x, [165, 165, 172, 186, 210][i], 95, "255 200 90"])),
+    },
+    lo: {
+      tren: "rgb(255 170 100 / .2)",
+      duoi: "rgb(90 8 20 / .36)",
+      den: [
+        [-480, 60, 220, "255 130 50"],
+        [0, 70, 270, "255 130 50"],
+        [500, 60, 220, "255 130 50"],
+      ],
+    },
+  };
+  const hat = [];
+  // Lớp trước mặt: đèn và lửa bập bùng, lá rơi, bụi lúa, đom đóm, tàn lửa. Mức Thấp thì bỏ quầng sáng.
+  function khongKhi(c, k, cam, w, h, t) {
+    if (MucHinh.muc !== "thap") {
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      for (const [x, y, r, m] of SANG[k].den) {
+        const px = w / 2 + (x - cam.x) * cam.tl,
+          py = cam.dat - y * cam.tl,
+          b = r * cam.tl * (1 + 0.06 * Math.sin(t / 130 + x) + 0.04 * Math.sin(t / 47 + x));
+        if (px < -b || px > w + b) continue;
+        const g = c.createRadialGradient(px, py, 0, px, py, b);
+        g.addColorStop(0, `rgb(${m} / .34)`);
+        g.addColorStop(1, `rgb(${m} / 0)`);
+        c.fillStyle = g;
+        c.fillRect(px - b, py - b, b * 2, b * 2);
+      }
+      c.restore();
+    }
+    const so = Math.round(18 * MucHinh.hat),
+      kieu = SAN[k].hat;
+    while (hat.length < so) hat.push({ x: Math.random(), y: Math.random(), p: Math.random() * 6.3, v: 0.5 + Math.random() });
+    hat.length = so;
+    for (const o of hat) {
+      const s = t / 1000,
+        len = kieu === "tan" || kieu === "dom",
+        y = (((o.y + (len ? -1 : 1) * s * 0.07 * o.v) % 1) + 1) % 1,
+        x =
+          (((o.x - cam.x * 0.0009 + (kieu === "la" || kieu === "lua" ? s * 0.035 * o.v : 0) + Math.sin(s * o.v + o.p) * 0.025) % 1) + 1) %
+          1;
+      c.save();
+      c.translate(x * w, y * cam.dat);
+      if (kieu === "la" || kieu === "lua") {
+        c.rotate(Math.sin(s * 2 * o.v + o.p) * 1.4);
+        mang(c, tron(0, 0, kieu === "la" ? 7 : 4, 2.8), kieu === "la" ? (o.v > 1 ? "#e5a823" : "#7f9a5c") : "#ffe08a", 1.4);
+      } else {
+        c.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(s * 1.7 * o.v + o.p));
+        mang(c, tron(0, 0, 1.6 + o.v * 1.6), kieu === "dom" ? "#d9ff8a" : "#ffb54a", 0);
+      }
+      c.restore();
+    }
+  }
+  root.VeSan = { SAN, SANG, ve, khongKhi };
 })(globalThis);

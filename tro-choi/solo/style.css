@@ -260,6 +260,46 @@ h2 {
 .thanh input {
   width: 60%;
 }
+#chon .ao button {
+  padding: 3px;
+}
+.ao canvas {
+  width: 42px;
+}
+.mon {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-top: 12px;
+}
+.mon p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.9rem;
+}
+#chon .mon button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  text-align: left;
+  font-size: 0.74rem;
+  font-weight: 400;
+}
+#chon .mon canvas {
+  flex: none;
+  width: 40px;
+  border: 0;
+}
+.mon button b {
+  display: block;
+  font-size: 0.86rem;
+}
+@media (max-width: 820px) {
+  .mon {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 #dung {
   position: fixed;
   z-index: 4;

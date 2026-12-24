@@ -21,6 +21,11 @@
       3,
     );
   const VAT = {
+    phao(c, o) {
+      for (let i = 0; i < 5; i++)
+        mang(c, da([-24 + i * 10, 34], [-18 + i * 10, 34], [-16 + i * 10, 14 + (i % 2) * 7], [-22 + i * 10, 14 + (i % 2) * 7]), SON, 2);
+      if (o.t >= o.cho) lua(c, 44, 84 * (1 - (o.t - o.cho) / o.song), o.t * 3, HOE);
+    },
     riu(c, o) {
       c.rotate(o.t * 0.5);
       c.translate(0, -24);
@@ -263,10 +268,152 @@
           song: 18,
           mau: "#e6d2a8",
         });
-    else if (e.l === "hien" || e.l === "thoat") {
+    else if (e.l === "hien" || e.l === "thoat" || e.l === "bua") {
       them({ l: "vong", x: e.x, y: e.y, r: 180, song: 22, mau: e.l === "hien" ? SON : "#6fa8d8" });
       vang(16, e.x, e.y, [HOE, GIAY], 13, 8);
     }
+  }
+  // Hình món trang bị, vẽ trong ô vuông 48 điểm, gốc ở giữa.
+  const HINH_DO = {
+    da: (c, m) => {
+      mang(c, da([-18, 8], [-10, -10], [14, -12], [19, 6], [8, 14], [-12, 14]), m);
+      net(c, 2, [-8, 2], [8, -4]);
+      net(c, 2, [-3, 8], [11, 2]);
+    },
+    toi: (c, m) => {
+      for (let i = 0; i < 3; i++)
+        mang(
+          c,
+          da(
+            [-8 - i * 4, -16 + i * 9],
+            [8 + i * 4, -16 + i * 9],
+            [13 + i * 4, i * 9],
+            [6, -4 + i * 9],
+            [0, i * 9],
+            [-6, -4 + i * 9],
+            [-13 - i * 4, i * 9],
+          ),
+          m,
+          2.4,
+        );
+    },
+    guoc: (c, m) => {
+      mang(c, da([-19, -2], [16, -8], [20, 0], [-18, 6]), m);
+      mang(c, da([-14, 6], [-6, 5], [-6, 13], [-14, 13]), m);
+      mang(c, da([6, 3], [14, 1], [14, 10], [6, 12]), m);
+      net(c, 5, [2, -5], [8, -13], [13, -6]);
+    },
+    bau: (c, m) => {
+      mang(c, tron(0, 7, 13, 12), m);
+      mang(c, tron(0, -8, 8, 8), m);
+      mang(c, da([-3, -16], [3, -16], [4, -21], [-4, -21]), "#6b4a2e", 2);
+      net(c, 3, [-7, -2], [7, -2]);
+    },
+    chuong: (c, m) => {
+      mang(
+        c,
+        (k) => {
+          k.moveTo(-15, 12);
+          k.quadraticCurveTo(-11, 4, -10, -6);
+          k.quadraticCurveTo(0, -22, 10, -6);
+          k.quadraticCurveTo(11, 4, 15, 12);
+          k.closePath();
+        },
+        m,
+      );
+      mang(c, tron(0, 16, 4), m);
+      net(c, 2, [-11, 3], [11, 3]);
+    },
+    khien: (c, m) => {
+      mang(c, tron(0, 0, 18), m);
+      for (const r of [12, 6]) {
+        c.beginPath();
+        c.arc(0, 0, r, 0, 7);
+        c.lineWidth = 2;
+        c.strokeStyle = MUC;
+        c.stroke();
+      }
+      mang(c, tron(0, 0, 3), SON, 2);
+    },
+    tuva: (c, m) => {
+      mang(
+        c,
+        (k) => {
+          k.moveTo(-18, -8);
+          k.quadraticCurveTo(0, 18, 19, -14);
+          k.quadraticCurveTo(22, 14, 0, 17);
+          k.quadraticCurveTo(-14, 14, -21, -5);
+          k.closePath();
+        },
+        m,
+      );
+      net(c, 3, [-6, 7], [-9, 13]);
+    },
+    vong: (c, m) => {
+      c.beginPath();
+      c.arc(0, 1, 14, 0.5, 5.8);
+      for (const [w, q] of [
+        [10, MUC],
+        [5, m],
+      ]) {
+        c.lineWidth = w;
+        c.strokeStyle = q;
+        c.stroke();
+      }
+      mang(c, tron(12, 8, 4), HOE, 2);
+      mang(c, tron(13, -5, 4), HOE, 2);
+    },
+    den: (c, m) => {
+      mang(c, da([-12, 16], [12, 16], [7, 8], [-7, 8]), "#6b4a2e");
+      mang(
+        c,
+        (k) => {
+          k.moveTo(-7, 8);
+          k.quadraticCurveTo(-14, -6, -5, -18);
+          k.lineTo(5, -18);
+          k.quadraticCurveTo(14, -6, 7, 8);
+          k.closePath();
+        },
+        GIAY,
+      );
+      mang(c, tron(0, -2, 4, 8), m, 2);
+    },
+    tui: (c, m) => {
+      mang(
+        c,
+        (k) => {
+          k.moveTo(-6, -8);
+          k.quadraticCurveTo(-22, 8, -10, 17);
+          k.lineTo(10, 17);
+          k.quadraticCurveTo(22, 8, 6, -8);
+          k.closePath();
+        },
+        "#c9a66b",
+      );
+      mang(c, da([-9, -16], [9, -16], [6, -7], [-6, -7]), "#c9a66b");
+      mang(c, tron(0, 5, 5, 8), m, 2);
+      net(c, 2, [0, -1], [0, 12]);
+    },
+    phao: (c, m) => {
+      net(c, 3, [0, -20], [0, 14]);
+      for (let i = 0; i < 4; i++)
+        for (const h of [-1, 1]) mang(c, da([h * 2, -14 + i * 8], [h * 14, -10 + i * 8], [h * 13, -4 + i * 8], [h * 2, -8 + i * 8]), m, 2);
+      mang(c, tron(0, -21, 4), HOE, 2);
+    },
+    bua: (c, m) => {
+      mang(c, da([-9, -19], [9, -19], [9, 18], [0, 13], [-9, 18]), m);
+      net(c, 2.5, [0, -14], [0, 8]);
+      net(c, 2.5, [-5, -9], [5, -9]);
+      net(c, 2.5, [-5, -2], [5, -2], [-4, 5]);
+    },
+  };
+  function veDo(c, ma, x, y, co) {
+    const o = LDD.DO[ma];
+    c.save();
+    c.translate(x + co / 2, y + co / 2);
+    c.scale(co / 48, co / 48);
+    HINH_DO[o.hinh](c, o.mau);
+    c.restore();
   }
   function buoc() {
     for (const p of ds) {
@@ -342,5 +489,5 @@
       c.restore();
     }
   }
-  root.VeVat = { ve, suKien, buoc, veHat, lua, xoa: () => (ds.length = 0) };
+  root.VeVat = { ve, veDo, suKien, buoc, veHat, lua, xoa: () => (ds.length = 0) };
 })(globalThis);

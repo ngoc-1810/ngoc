@@ -1,6 +1,6 @@
 // Solo: luật đấu. Chạy từng khung 1/60 giây, không ngẫu nhiên, không đụng màn hình, chạy được trong Node.
 ((root) => {
-  const D = globalThis.LDD || (require("./du-lieu/vo-si.js"), globalThis.LDD);
+  const D = globalThis.LDD || (require("./du-lieu/vo-si.js"), require("./du-lieu/trang-bi.js"), globalThis.LDD);
   const N = { trai: 1, phai: 2, nhay: 4, thu: 8, danh: 16, c1: 32, c2: 64, tuyet: 128, tro: 256, luot: 512, hien: 1024 },
     BAM = ["nhay", "danh", "c1", "c2", "tuyet", "tro", "luot", "hien"], // nút tính lúc vừa bấm, nhớ lại vài khung cho dễ liền chiêu
     NHO = 8,
@@ -48,12 +48,45 @@
         ],
         viec: [{ f: 5, den: 13, l: "don", h: [-14, t * 0.92, -30, 120], sat: 42, day: [4, 0], choang: 22 }],
       },
+      // đòn lướt: đang lướt mà bấm đánh. Đòn bổ: đang ở trên không mà bấm chiêu, cắm chéo xuống.
+      lu: {
+        dung: 27,
+        dang: [
+          [0, "luot"],
+          [4, "vuon"],
+          [15, "vuon"],
+          [27, "dung"],
+        ],
+        viec: [
+          { f: 1, den: 10, l: "lao", v: 11 },
+          { f: 4, den: 12, l: "don", h: [-6, t * 0.95, 10, 150], sat: 50, day: [3, 9], choang: 26 },
+        ],
+      },
+      bo: {
+        dung: 60,
+        dang: [
+          [0, "giuong"],
+          [6, "bo"],
+          [60, "bo"],
+        ],
+        viec: [
+          { f: 5, l: "nhay", v: [8, -13] },
+          { f: 5, den: 60, l: "don", h: [-20, t * 0.85, -34, 120], sat: 56, day: [5, 0], choang: 24 },
+        ],
+      },
       c1: D.VO_SI[id].c1,
       c2: D.VO_SI[id].c2,
       tuyet: D.VO_SI[id].tuyet,
     };
   }
-  const nguoi = (id, tro, phe) => ({ id, tro, phe, thang: 0, khi: 0, max: D.VO_SI[id].mau });
+  // tổng phần cộng thêm của hai món đang đeo
+  const cong = (f, k) => f.do.reduce((a, m) => a + (D.DO[m][k] || 0), 0);
+  function nguoi({ id, tro, do: mon = [] }, phe) {
+    const f = { id, tro, phe, thang: 0, khi: 0, do: [...new Set(mon)].filter((m) => D.DO[m]).slice(0, 2) };
+    f.max = Math.round(D.VO_SI[id].mau * (1 + cong(f, "mau_")));
+    f.bua = cong(f, "bua");
+    return f;
+  }
   function xepHiep(st) {
     st.ng.forEach((f, i) =>
       Object.assign(f, {
@@ -83,11 +116,12 @@
         cu: 0,
       }),
     );
+    for (const f of st.ng) f.khi = Math.max(f.khi, cong(f, "dau"));
     Object.assign(st, { vat: [], tro: [], gio: GIAY * 60, pha: "vao", tp: 0, dung: 0, dien: null });
   }
-  // a, b: { id: võ sĩ, tro: võ sĩ trợ chiến }
+  // a, b: { id: võ sĩ, tro: võ sĩ trợ chiến, do: [hai món trang bị] }
   function tao(a, b, san = 0) {
-    const st = { ng: [nguoi(a.id, a.tro, 0), nguoi(b.id, b.tro, 1)], hiep: 1, san, so: 0, sk: [], thang: null, tap: false };
+    const st = { ng: [nguoi(a, 0), nguoi(b, 1)], hiep: 1, san, so: 0, sk: [], thang: null, tap: false };
     xepHiep(st);
     return st;
   }
@@ -113,13 +147,19 @@
   function trung(st, nguon, f, d, x, y) {
     if (f.vo > 0 || f.an > 0 || f.tt === "nga" || f.mau <= 0) return false;
     const cua = st.ng[nguon.phe],
-      goc = d.sat * D.VO_SI[cua.id].sat * (cua.hien > 0 ? 1.22 : 1) * (nguon.phu ? 0.75 : 1);
+      goc =
+        d.sat *
+        D.VO_SI[cua.id].sat *
+        (cua.hien > 0 ? 1.22 : 1) *
+        (nguon.phu ? 0.75 : 1) *
+        (1 + cong(cua, "sat") + (nguon.thuong ? cong(cua, "thuong") : 0)),
+      nhanKhi = 1 + cong(cua, "khi");
     if (f.tt === "thu" && !d.pha && Math.sign(nguon.x - f.x || -f.h) === f.h) {
-      f.mau = Math.max(1, f.mau - goc * 0.12);
-      f.the -= goc * 0.42;
+      f.mau = Math.max(1, f.mau - goc * (cong(f, "do") ? 0.06 : 0.12));
+      f.the -= goc * 0.42 * (1 - cong(f, "do"));
       f.vx = -f.h * Math.min(6, d.day[0] * 0.8 + 1);
       f.cung = 9;
-      cua.khi = Math.min(KHI_MAX, cua.khi + goc * 0.1);
+      cua.khi = Math.min(KHI_MAX, cua.khi + goc * 0.1 * nhanKhi);
       st.dung = Math.max(st.dung, 3);
       st.sk.push({ l: "do", x, y, i: f.phe });
       if (f.the <= 0) {
@@ -132,8 +172,15 @@
     }
     const sat = goc * Math.max(0.3, 0.9 ** f.lien) * (f.giap > 0 ? 0.6 : 1);
     f.mau = st.tap ? Math.max(1, f.mau - sat) : Math.max(0, f.mau - sat);
-    cua.khi = Math.min(KHI_MAX, cua.khi + sat * (cua.hien > 0 ? 0 : 0.3));
-    f.khi = Math.min(KHI_MAX, f.khi + sat * 0.22);
+    cua.khi = Math.min(KHI_MAX, cua.khi + sat * (cua.hien > 0 ? 0 : 0.3 * nhanKhi));
+    if (cua.mau > 0) cua.mau = Math.min(cua.max, cua.mau + sat * cong(cua, "hut"));
+    if (f.mau <= 0 && f.bua) {
+      f.bua = 0;
+      f.mau = Math.round(f.max * 0.08);
+      f.lien = LIEN_MAX; // bật ra như lúc bị đánh liền quá lâu
+      st.sk.push({ l: "bua", i: f.phe, x: f.x, y: f.y + 80 });
+    }
+    f.khi = Math.min(KHI_MAX, f.khi + sat * 0.22 * (1 + cong(f, "khi")));
     f.lien++;
     f.dau += sat;
     st.dung = Math.max(st.dung, Math.min(10, 3 + Math.floor(d.sat / 16)));
@@ -213,7 +260,14 @@
           x1 = Math.max(p, q);
         if (!chamHop(d, x0, x1, a.y + v.h[2], a.y + v.h[3])) return;
         // đòn đánh cả hai phía thì đẩy địch ra xa mình, không theo hướng mặt
-        const nguon = { phe: a.phe, phu: a.phu, h: a.h, x: a.x, day: v.h[0] < -30 ? Math.sign(d.x - a.x) || a.h : a.h };
+        const nguon = {
+          phe: a.phe,
+          phu: a.phu,
+          thuong: a.don?.[0] === "a",
+          h: a.h,
+          x: a.x,
+          day: v.h[0] < -30 ? Math.sign(d.x - a.x) || a.h : a.h,
+        };
         if (trung(st, nguon, d, v, kep(d.x, x0, x1), kep(a.y + 90, d.y + 30, d.y + 140))) {
           a.trung[k] = a.t;
           a.cham = 1;
@@ -256,7 +310,7 @@
   function buocNguoi(st, f, bam) {
     const V = D.VO_SI[f.id],
       d = st.ng[1 - f.phe],
-      toc = V.toc * (f.hien > 0 ? 1.18 : 1),
+      toc = V.toc * (f.hien > 0 ? 1.18 : 1) * (1 + cong(f, "toc")),
       huong = (bam & N.phai ? 1 : 0) - (bam & N.trai ? 1 : 0);
     f.t++;
     for (const k of ["vo", "giap", "an", "hien", "choTro", "choLuot"]) if (f[k] > 0) f[k]--;
@@ -291,7 +345,7 @@
     } else if (co("hien") && f.khi >= KHI_MAX && noi(3)) {
       dung("hien");
       f.khi = 0;
-      f.hien = HIEN;
+      f.hien = Math.round(HIEN * (1 + cong(f, "hien")));
       f.vo = 26;
       f.don = null;
       vaoTt(f, dat ? "dung" : "khong");
@@ -313,13 +367,21 @@
       if (ranh) f.h = huong || (d.x >= f.x ? 1 : -1);
       ra(st, f, k);
       f.cho = 34;
+    } else if (co("danh") && f.tt === "luot" && dat) {
+      dung("danh");
+      ra(st, f, "lu");
+    } else if ((co("c1") || co("c2")) && !dat && f.y > 30 && f.vy < 9 && (f.tt === "khong" || (f.don === "kh" && f.cham))) {
+      dung("c1");
+      dung("c2");
+      f.h = huong || (d.x >= f.x ? 1 : -1);
+      ra(st, f, "bo");
     } else if (co("danh") && (ranh || (m?.ke && f.cham && f.t > 8) || (m?.ke && f.t > m.dung - 7))) {
       dung("danh");
       if (ranh && huong) f.h = huong;
       ra(st, f, ranh ? (dat ? "a1" : "kh") : m.ke);
     } else if (co("tro") && ranh && f.choTro <= 0 && f.tro) {
       dung("tro");
-      f.choTro = CHO_TRO;
+      f.choTro = f.choTroMax = Math.round(CHO_TRO * (1 - cong(f, "tro")));
       const h = d.x >= f.x ? 1 : -1;
       st.tro.push({
         phe: f.phe,
@@ -348,6 +410,26 @@
       f.vo = Math.max(f.vo, 9);
       vaoTt(f, "luot");
       st.sk.push({ l: "luot", i: f.phe, x: f.x, y: f.y, h });
+      if (cong(f, "phao"))
+        st.vat.push({
+          k: "phao",
+          so: ++st.so,
+          phe: f.phe,
+          h,
+          t: 0,
+          trung: -999,
+          daTrung: 0,
+          x: f.x,
+          y: 40,
+          vx: 0,
+          vy: 0,
+          r: [52, 60],
+          cho: 12,
+          song: 10,
+          sat: 30,
+          day: [3, 0],
+          choang: 18,
+        });
     } else if (co("nhay") && (ranh || (f.tt === "don" && bac === 1 && f.cham)) && (dat || f.nhayCon > 0)) {
       dung("nhay");
       if (!dat) f.nhayCon--;
@@ -412,7 +494,7 @@
         if (f.tt === "bay") {
           vaoTt(f, "nga");
           st.sk.push({ l: "nga", i: f.phe, x: f.x });
-        } else if (f.tt === "khong" || (f.tt === "don" && f.don === "kh")) {
+        } else if (f.tt === "khong" || (f.tt === "don" && (f.don === "kh" || f.don === "bo"))) {
           f.don = null;
           vaoTt(f, "dung");
           st.sk.push({ l: "cham", i: f.phe, x: f.x });
@@ -525,6 +607,8 @@
           (o) => o.phe !== i && Math.abs(o.x - f.x) < 150 + Math.abs(o.vx) * 9 && (o.vx === 0 || Math.sign(f.x - o.x) === Math.sign(o.vx)),
         ),
         bi = ["trung", "bay", "choang"].includes(f.tt);
+      if (f.tt === "luot" && xa < 150 && rn() < 0.3 + kho * 0.4) return N.danh;
+      if (f.tt === "khong" && f.vy < 2 && f.y > 60 && xa < 230 && rn() < kho * 0.12) return N.c1;
       if (bi) return f.khi >= 200 && f.lien > 4 && rn() < 0.05 * kho ? N.tro : 0;
       // đang trúng thì nối đòn
       if (f.tt === "don" && f.cham) {

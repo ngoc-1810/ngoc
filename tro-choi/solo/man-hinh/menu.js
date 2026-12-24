@@ -2,6 +2,9 @@
 let cheChon = "may",
   oChon = "toi";
 const TEN_CHE = { may: "Đấu với máy", leo: "Leo lôi đài", hai: "Hai người một máy", tap: "Tập đánh" };
+// đang chọn cho bạn hay cho đối thủ
+const kDo = () => (oChon === "dich" ? "doDich" : "do"),
+  kMau = () => (oChon === "dich" ? "mauDich" : "mau");
 function moChon(che) {
   cheChon = che;
   oChon = "toi";
@@ -23,6 +26,12 @@ function veChon() {
     <div class="luoi">${D.DS.map((id) => `<button type="button" data-id="${id}" aria-pressed="${luu[oChon] === id}"><canvas data-mat="${id}"></canvas><span>${D.VO_SI[id].ten}</span></button>`).join("")}</div>
     <div class="ta"><p><b>${v.ten}</b>, ${v.nghe.toLowerCase()}. ${v.ta}</p><p>${oChon === "tro" ? `Gọi ra thì đánh <b>${v.c1.ten}</b> một lần, mười giây sau gọi lại được.` : `Chiêu: <b>${v.c1.ten}</b>, <b>${v.c2.ten}</b>. Tuyệt kỹ: <b>${v.tuyet.ten}</b>.`}</p></div>
     ${
+      oChon === "tro"
+        ? ""
+        : `<div class="hang ao" role="group" aria-label="Màu áo"><b>Áo</b>${VeNguoi.AO.map((_, i) => `<button type="button" data-ao="${i}" aria-pressed="${luu[kMau()] === i}" aria-label="Màu áo ${i + 1}"><canvas data-mat="${luu[oChon]}" data-so="${i}"></canvas></button>`).join("")}</div>
+    <div class="mon" role="group" aria-label="Trang bị, chọn hai món"><p><b>Trang bị</b> ${luu[kDo()].length}/2${luu[kDo()].length === 2 ? ", bấm món khác thì thay món đeo trước" : ""}</p>${D.DSDO.map((m) => `<button type="button" data-do="${m}" aria-pressed="${luu[kDo()].includes(m)}"><canvas data-mon="${m}"></canvas><span><b>${D.DO[m].ten}</b>${D.DO[m].ta}</span></button>`).join("")}</div>`
+    }
+    ${
       cheChon === "leo"
         ? `<p class="leo">Trận ${luu.leo + 1}/8: gặp <b>${D.VO_SI[THU_TU_LEO[luu.leo]].ten}</b>. Máy khó dần.</p>`
         : hang(
@@ -34,7 +43,13 @@ function veChon() {
     ${cheChon === "may" ? hang("Máy", KHO, "kho") : ""}`;
   for (const c of $("chon").querySelectorAll("canvas")) {
     c.width = c.height = 128;
-    c.getContext("2d").drawImage(VeNguoi.chanDung(c.dataset.mat, 128), 0, 0);
+    const g = c.getContext("2d"),
+      { mat, mon, so } = c.dataset;
+    if (mon) VeVat.veDo(g, mon, 6, 6, 116);
+    else {
+      const o = c.closest("[data-o]")?.dataset.o;
+      g.drawImage(VeNguoi.chanDung(mat, 128, false, so ? +so : o === "toi" ? luu.mau : o === "dich" ? luu.mauDich : 0), 0, 0);
+    }
   }
 }
 $("chon").onclick = (e) => {
@@ -46,9 +61,14 @@ $("chon").onclick = (e) => {
     if (cheChon === "leo") return vaoLeo();
     return vaoTran(cheChon, { dich: luu.dich, san: luu.san, kho: KHO.find((k) => k[0] === luu.kho)[2] });
   }
-  const { o, id, san, kho } = b.dataset;
+  const { o, id, san, kho, ao: mauAo, do: mon } = b.dataset;
   if (o) oChon = o;
   if (id) luu[oChon] = id;
+  if (mauAo) luu[kMau()] = +mauAo;
+  if (mon) {
+    const ds = luu[kDo()];
+    luu[kDo()] = ds.includes(mon) ? ds.filter((m) => m !== mon) : [...ds, mon].slice(-2);
+  }
   if (san) luu.san = san;
   if (kho) luu.kho = kho;
   ghi();
@@ -56,7 +76,19 @@ $("chon").onclick = (e) => {
   veChon();
   $("chon").scrollTop = cuon;
   $("chon")
-    .querySelector(o ? `[data-o="${o}"]` : id ? `[data-id="${id}"]` : san ? `[data-san="${san}"]` : `[data-kho="${kho}"]`)
+    .querySelector(
+      o
+        ? `[data-o="${o}"]`
+        : id
+          ? `[data-id="${id}"]`
+          : mon
+            ? `[data-do="${mon}"]`
+            : mauAo
+              ? `[data-ao="${mauAo}"]`
+              : san
+                ? `[data-san="${san}"]`
+                : `[data-kho="${kho}"]`,
+    )
     .focus({ preventScroll: true });
 };
 $("menu").onclick = (e) => {

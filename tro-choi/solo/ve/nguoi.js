@@ -28,6 +28,42 @@
     chim: [0, 120, 0, 170, 178, 165, 175, 20, -20, -20, -40, 180, 0],
     luot: [36, 14, -20, -30, -12, -52, -32, 62, 18, -55, -78, 60, 0],
   };
+  // Màu áo: xoay sắc các mảng vải. Da người, mực và màu xám giữ nguyên.
+  const AO = [0, 130, 205, 285],
+    GIU = new Set([
+      "#edb98c",
+      "#e3ad83",
+      "#f0b48a",
+      "#f4c39b",
+      "#f4c79f",
+      "#f8dcc0",
+      "#f5d9bd",
+      "#f2d3b8",
+      "#f8dcc6",
+      "#ea8b77",
+      "#ec9a80",
+      "#7d1f1a",
+      "#231a14",
+      "#8a5a34",
+      "#4a3426",
+    ]),
+    khoMau = new Map();
+  let ao = 0;
+  function mauAo(m) {
+    if (!ao || GIU.has(m)) return m;
+    const k = m + ao;
+    if (!khoMau.has(k)) {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(m.slice(i, i + 2), 16) / 255),
+        max = Math.max(r, g, b),
+        min = Math.min(r, g, b),
+        d = max - min,
+        l = (max + min) / 2,
+        s = d ? d / (1 - Math.abs(2 * l - 1)) : 0,
+        h = !d ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      khoMau.set(k, s < 0.16 ? m : `hsl(${(h * 60 + AO[ao]) % 360} ${s * 100}% ${l * 100}%)`);
+    }
+    return khoMau.get(k);
+  }
   const diem = (x, y, g, l) => [x + Math.sin(g * RAD) * l, y + Math.cos(g * RAD) * l];
   function chi(c, ds, day, mau) {
     c.lineCap = c.lineJoin = "round";
@@ -38,14 +74,14 @@
       c.beginPath();
       ds.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
       c.lineWidth = w;
-      c.strokeStyle = m;
+      c.strokeStyle = mauAo(m);
       c.stroke();
     }
   }
   function mang(c, ve, mau, net = 3) {
     c.beginPath();
     ve(c);
-    c.fillStyle = mau;
+    c.fillStyle = mauAo(mau);
     c.fill();
     if (net) {
       c.lineWidth = net;
@@ -616,8 +652,9 @@
   // m: bộ nhớ tư thế đang vẽ, để chuyển mượt từ thế này sang thế kia.
   const theo = (m, p, k) => (m.p ? m.p.forEach((x, i) => (m.p[i] = x + (p[i] - x) * k)) : (m.p = p.slice()), m.p);
 
-  // Vẽ ở gốc toạ độ: chân chạm (0, 0), mặt quay sang phải. mauDac: tô một màu, dùng cho bóng mờ.
-  function ve(c, id, p, t, { quaMau } = {}) {
+  // Vẽ ở gốc toạ độ: chân chạm (0, 0), mặt quay sang phải. mauSo: màu áo thứ mấy trong AO.
+  function ve(c, id, p, t, { mauSo = 0 } = {}) {
+    ao = mauSo;
     const H = HINH[id],
       [ng, ha, dau, a1, a2, b1, b2, c1, c2, d1, d2, vk, xo] = p,
       LT = 26,
@@ -681,18 +718,14 @@
       c.restore();
     }
     veTruoc();
-    if (quaMau) {
-      c.globalCompositeOperation = "source-atop";
-      c.fillStyle = quaMau;
-      c.fillRect(-300, -400, 600, 600);
-    }
     c.restore();
+    ao = 0;
     return ban;
   }
   // Chân dung trong ô chọn và trên thanh máu.
   const kho = new Map();
-  function chanDung(id, co, lat) {
-    const k = id + co + !!lat;
+  function chanDung(id, co, lat, mauSo = 0) {
+    const k = id + co + !!lat + mauSo;
     if (!kho.has(k)) {
       const o = document.createElement("canvas");
       o.width = o.height = co;
@@ -715,10 +748,10 @@
       }
       c.translate(co * 0.44, co * 2.08);
       c.scale(co / 96, co / 96);
-      ve(c, id, TU_THE.dung, 0);
+      ve(c, id, TU_THE.dung, 0, { mauSo });
       kho.set(k, o);
     }
     return kho.get(k);
   }
-  root.VeNguoi = { MUC, HINH, TU_THE, ve, dich, theo, chanDung, mang, da, tron, net, chi, denVe };
+  root.VeNguoi = { MUC, HINH, TU_THE, ve, dich, theo, chanDung, mang, da, tron, net, chi, denVe, AO };
 })(globalThis);

@@ -15,6 +15,7 @@ const luu = (() => {
   } catch {
     /* bản lưu hỏng thì dùng mặc định */
   }
+  const docDo = (x, md) => (Array.isArray(x) ? [...new Set(x)].filter((m) => D.DSDO.includes(m)).slice(0, 2) : md);
   const chon = (x, ds, md) => (ds.includes(x) ? x : md);
   return {
     toi: chon(s.toi, D.DS, "thach"),
@@ -26,6 +27,10 @@ const luu = (() => {
       KHO.map((k) => k[0]),
       "de",
     ),
+    do: docDo(s.do, ["da", "toi"]),
+    doDich: docDo(s.doDich, ["vong", "chuong"]),
+    mau: [0, 1, 2, 3].includes(s.mau) ? s.mau : 0,
+    mauDich: [0, 1, 2, 3].includes(s.mauDich) ? s.mauDich : 0,
     leo: Number.isInteger(s.leo) && s.leo >= 0 && s.leo < THU_TU_LEO.length ? s.leo : 0,
     voDich: Number.isInteger(s.voDich) && s.voDich > 0 ? s.voDich : 0,
   };
@@ -88,6 +93,8 @@ function cachChoi(ve) {
     "Cách chơi",
     `<ul><li>Hạ hết máu địch là thắng hiệp. Thắng <b>hai hiệp</b> là thắng trận.</li>
     <li>Bấm <b>Đánh</b> liên tục ra bốn nhát. Đang trúng thì bấm chiêu, rồi tuyệt kỹ, để nối thành chuỗi dài.</li>
+    <li>Đang <b>Lướt</b> mà bấm Đánh thì ra <b>đòn lướt</b>, hất địch lên. Đang nhảy mà bấm một chiêu thì ra <b>đòn bổ</b>, cắm chéo xuống.</li>
+    <li>Mỗi võ sĩ đeo <b>hai món trang bị</b>, đổi lúc nào cũng được ở màn chọn võ sĩ.</li>
     <li>Đánh trúng thì đầy <b>khí</b>. Một vạch khí ra <b>tuyệt kỹ</b>. Đủ ba vạch thì <b>Hiện thân</b>: chín giây khoẻ và nhanh hơn.</li>
     <li>Đang bị đánh mà còn một vạch khí thì bấm <b>Gọi</b> để thoát thân.</li>
     <li>Đỡ nhiều quá sẽ vỡ thế, đứng choáng. Chiêu <b>Quật Đất</b> của Trâu Đồng không đỡ được.</li></ul>

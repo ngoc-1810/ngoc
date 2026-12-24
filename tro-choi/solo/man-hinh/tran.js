@@ -38,7 +38,10 @@ MucHinh.khiDoi = doCo;
 function vaoTran(che, them = {}) {
   const san = them.san || luu.san,
     dich = them.dich || luu.dich,
-    st = LD.tao({ id: luu.toi, tro: luu.tro }, { id: dich, tro: them.tro || batKy(D.DS.filter((k) => k !== dich)) });
+    st = LD.tao(
+      { id: luu.toi, tro: luu.tro, do: luu.do },
+      { id: dich, tro: them.tro || batKy(D.DS.filter((k) => k !== dich)), do: che === "leo" ? them.do : che === "tap" ? [] : luu.doDich },
+    );
   st.tap = che === "tap";
   tr = {
     che,
@@ -49,10 +52,12 @@ function vaoTran(che, them = {}) {
     dung: false,
     tre: st.ng.map((f) => f.max),
     nho: [{}, {}],
+    mau: [luu.mau, che === "leo" ? 0 : luu.mauDich],
     bang: null,
     lien: [0, 0],
     lienT: [0, 0],
   };
+  if (dich === luu.toi && tr.mau[0] === tr.mau[1]) tr.mau[1] = (tr.mau[0] + 1) % 4; // cùng võ sĩ thì phải khác màu áo
   VeVat.xoa();
   thaHet();
   camX = 0;
@@ -125,7 +130,13 @@ function hetTran() {
     [[thang ? (cuoi ? "Leo lại từ đầu" : "Trận tiếp") : "Đánh lại", vaoLeo], chonLai, ve],
   );
 }
-const vaoLeo = () => vaoTran("leo", { dich: THU_TU_LEO[luu.leo], kho: 0.25 + luu.leo * 0.1, san: Object.keys(VeSan.SAN)[luu.leo % 4] });
+const vaoLeo = () =>
+  vaoTran("leo", {
+    dich: THU_TU_LEO[luu.leo],
+    kho: 0.25 + luu.leo * 0.1,
+    do: luu.leo < 2 ? [] : [D.DSDO[luu.leo], D.DSDO[(luu.leo * 5 + 1) % 12]],
+    san: Object.keys(VeSan.SAN)[luu.leo % 4],
+  });
 
 function suKienTran(e) {
   VeVat.suKien(e);
@@ -140,7 +151,7 @@ function suKienTran(e) {
   else if (e.l === "tha") Nhac.phat(TIENG_THA[e.k] || "nem");
   else if (e.l === "tuyet") Nhac.phat("hoa", 1.4);
   else if (e.l === "hien") (Nhac.phat("no"), (rung = 14));
-  else if (e.l === "thoat") Nhac.phat("no", 1.3);
+  else if (e.l === "thoat" || e.l === "bua") Nhac.phat("no", 1.3);
   else if (e.l === "luot" || e.l === "nhay") Nhac.phat("truot", 1.6);
   else if (e.l === "goi") Nhac.phat("len");
   else if (e.l === "nga") (Nhac.phat("dat", 1.2), (rung = Math.max(rung, 5)));
@@ -191,6 +202,48 @@ function mayQuay(k) {
   camX = Math.max(-bien, Math.min(bien, camX));
   return dat;
 }
+// Vẽ người ra ảnh riêng rồi phủ ánh sáng của sàn, để cả người ăn cùng một nguồn sáng. Mức Thấp thì vẽ thẳng.
+const anhNguoi = [0, 1].map(() => document.createElement("canvas"));
+function nguoiSang(f, i, p) {
+  const t = performance.now() / 16,
+    trung = tr.st.dung > 2 && ["trung", "bay"].includes(f.tt) && f.t < 2;
+  if (MucHinh.muc === "thap" && !trung) return void VeNguoi.ve(ct, f.id, p, t, { mauSo: tr.mau[i] });
+  const o = anhNguoi[i],
+    s = camTl * doNet,
+    R = 210,
+    T = 290,
+    co = Math.ceil(360 * s);
+  if (o.height !== co) {
+    o.width = Math.ceil(R * 2 * s);
+    o.height = co;
+  }
+  const c = o.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, o.width, o.height);
+  c.setTransform(s, 0, 0, s, R * s, T * s);
+  VeNguoi.ve(c, f.id, p, t, { mauSo: tr.mau[i] });
+  c.globalCompositeOperation = "source-atop";
+  const sang = VeSan.SANG[tr.san];
+  if (trung) c.fillStyle = "rgb(255 250 235 / .82)";
+  else {
+    const g = c.createLinearGradient(50, -190, -50, 0);
+    g.addColorStop(0, sang.tren);
+    g.addColorStop(0.5, "rgb(0 0 0 / 0)");
+    g.addColorStop(1, sang.duoi);
+    c.fillStyle = g;
+  }
+  c.fillRect(-R, -T, R * 2, 360);
+  c.globalCompositeOperation = "source-over";
+  // bóng mờ kéo sau lưng lúc lướt, lúc ra tuyệt kỹ, lúc hiện thân
+  if (MucHinh.muc !== "thap" && (f.tt === "luot" || f.don === "tuyet" || f.don === "lu" || f.don === "bo") && Math.abs(f.vx) > 3)
+    for (const k of [3, 2, 1]) {
+      const cu = ct.globalAlpha;
+      ct.globalAlpha = cu * (0.34 - k * 0.08);
+      ct.drawImage(o, -R - k * Math.abs(f.vx) * 2.2, -T + k * f.vy * 1.6, R * 2, 360);
+      ct.globalAlpha = cu;
+    }
+  ct.drawImage(o, -R, -T, R * 2, 360);
+}
 function veNguoiTran(f, i) {
   const m = tr.nho[i],
     p = VeNguoi.theo(m, VeNguoi.dich(f, LD.DON), f.tt === "don" || f.tt === "trung" ? 0.5 : 0.3),
@@ -215,7 +268,7 @@ function veNguoiTran(f, i) {
     ct.translate(0, 150 * Math.sin((f.an / 14) * Math.PI));
   }
   if (f.vo > 0 && f.tt !== "luot" && f.vo % 6 < 3) ct.globalAlpha = 0.55;
-  VeNguoi.ve(ct, f.id, q, performance.now() / 16);
+  nguoiSang(f, i, q);
   if (!i && tr.che !== "hai") VeNguoi.mang(ct, VeNguoi.da([-9, -204], [9, -204], [0, -190]), "#4d9a4a", 3);
   if (f.tt === "choang")
     for (let j = 0; j < 3; j++)
@@ -247,7 +300,7 @@ function veThanh() {
     const x = le + co + 4;
     ct.fillStyle = VeNguoi.MUC;
     ct.fillRect(le - 2, y - 2, co + 4, co + 4);
-    ct.drawImage(VeNguoi.chanDung(f.id, 128), le, y, co, co);
+    ct.drawImage(VeNguoi.chanDung(f.id, 128, false, tr.mau[i]), le, y, co, co);
     const hop = (hy, h, p, mau) => ((ct.fillStyle = mau), ct.fillRect(x, hy, Math.max(0, dai * p), h));
     ct.fillStyle = VeNguoi.MUC;
     ct.fillRect(x - 2, y - 2, dai + 4, day + 4);
@@ -273,7 +326,14 @@ function veThanh() {
       const r = nho ? 24 : 32,
         tx = i ? rongMan - le - r : le,
         ty = y + co + 6,
-        cho = f.choTro / LD.CHO_TRO;
+        cho = f.choTro / (f.choTroMax || LD.CHO_TRO);
+      f.do.forEach((m, j) => {
+        const dx = i ? tx - (j + 1) * (r + 5) : tx + (j + 1) * (r + 5);
+        ct.fillStyle = "rgb(248 236 206 / .88)";
+        ct.fillRect(dx, ty, r, r);
+        VeVat.veDo(ct, m, dx + 1, ty + 1, r - 2);
+        if (m === "bua" && !f.bua) ((ct.fillStyle = "rgb(35 26 20 / .72)"), ct.fillRect(dx, ty, r, r));
+      });
       ct.fillStyle = VeNguoi.MUC;
       ct.fillRect(tx - 2, ty - 2, r + 4, r + 4);
       ct.drawImage(VeNguoi.chanDung(f.tro, 128, !!i), tx, ty, r, r);
@@ -281,7 +341,7 @@ function veThanh() {
       ct.fillRect(tx, ty, r, r * cho);
     }
     if (!st.dien && tr.lienT[i] > 0 && tr.lien[i] > 1) {
-      const ly = doc() ? caoMan * 0.2 : caoMan * 0.38,
+      const ly = doc() ? caoMan * 0.2 : caoMan * (nho ? 0.27 : 0.38),
         lx = i ? rongMan - le - 8 : le + 8;
       chu(`${tr.lien[i]} đòn`, lx, ly, (nho ? 26 : 40) + Math.max(0, tr.lienT[i] - 62) * 2, "#ffcf5a", can, 6);
     }
@@ -339,6 +399,7 @@ function veTran() {
   for (const o of st.vat) VeVat.ve(ct, o);
   VeVat.veHat(ct);
   ct.restore();
+  VeSan.khongKhi(ct, tr.san, { x: camX, tl: camTl, dat }, rongMan, caoMan, performance.now());
   ct.restore();
   if (st.dien) {
     const f = st.ng[st.dien.i],
@@ -348,7 +409,7 @@ function veTran() {
       trai = !st.dien.i;
     ct.fillStyle = VeNguoi.HINH[f.id].mau;
     ct.fillRect(trai ? 0 : rongMan * (1 - k), y, rongMan * k, cao);
-    ct.drawImage(VeNguoi.chanDung(f.id, 256, !trai), trai ? rongMan * 0.06 : rongMan * 0.94 - cao, y, cao, cao);
+    ct.drawImage(VeNguoi.chanDung(f.id, 256, !trai, tr.mau[st.dien.i]), trai ? rongMan * 0.06 : rongMan * 0.94 - cao, y, cao, cao);
     chu(
       D.VO_SI[f.id].tuyet.ten,
       rongMan / 2 + (trai ? cao / 3 : -cao / 3),
@@ -378,9 +439,12 @@ function veNenMenu() {
     ct.save();
     ct.translate(rongMan / 2 + (i ? 1 : -1) * Math.min(rongMan * 0.36, 230 * tl), dat);
     ct.scale((i ? -1 : 1) * tl * 1.25, tl * 1.25);
-    VeNguoi.ve(ct, id, VeNguoi.dich({ tt: "dung", t: performance.now() / 16 + i * 40 }, LD.DON), performance.now() / 16);
+    VeNguoi.ve(ct, id, VeNguoi.dich({ tt: "dung", t: performance.now() / 16 + i * 40 }, LD.DON), performance.now() / 16, {
+      mauSo: i ? luu.mauDich : luu.mau,
+    });
     ct.restore();
   });
+  VeSan.khongKhi(ct, luu.san, { x: 0, tl, dat }, rongMan, caoMan, performance.now());
 }
 function vongKhung(t) {
   requestAnimationFrame(vongKhung);

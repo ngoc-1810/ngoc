@@ -106,6 +106,7 @@ test("nối đòn, thoát thân, trợ chiến, hiện thân, vỡ thủ", () =>
   assert.ok(vo, "đỡ mãi phải vỡ thủ");
 });
 test("tám võ sĩ ngang sức, máy khó thắng máy dễ", () => {
+  const mon = (k) => [D.DSDO[k % 12], D.DSDO[(k * 5 + 1) % 12]];
   const thang = Object.fromEntries(D.DS.map((k) => [k, 0]));
   let kho = 0,
     n = 0;
@@ -114,7 +115,7 @@ test("tám võ sĩ ngang sức, máy khó thắng máy dễ", () => {
     for (const b of D.DS) {
       if (a === b) continue;
       for (let v = 0; v < V; v++) {
-        const s = dau({ id: a, tro: "dieu" }, { id: b, tro: "dieu" }, v * 77 + n);
+        const s = dau({ id: a, tro: "dieu", do: mon(n + v * 5) }, { id: b, tro: "dieu", do: mon(n * 3 + v + 4) }, v * 77 + n);
         thang[a] += s.thang === 0 ? 1 : s.thang < 0 ? 0.5 : 0;
         thang[b] += s.thang === 1 ? 1 : s.thang < 0 ? 0.5 : 0;
       }
@@ -130,4 +131,51 @@ test("tám võ sĩ ngang sức, máy khó thắng máy dễ", () => {
   for (const [k, x] of p) assert.ok(x > 0.33 && x < 0.67, `${k} thắng ${x}`);
   assert.ok(kho / n > 0.8);
 });
-module.exports = { gieo };
+test("trang bị: có tác dụng đúng, không món nào quá mạnh hay vô dụng", () => {
+  const st = LD.tao({ id: "thach", tro: "mai", do: ["toi", "voi"] }, { id: "mai", tro: "mai", do: ["da", "da", "la", "bua"] });
+  assert.ok(st.ng[0].max > D.VO_SI.thach.mau && st.ng[0].khi === 100);
+  assert.deepEqual(st.ng[1].do, ["da", "bua"], "bỏ món trùng, món lạ, tối đa hai");
+  st.ng[1].mau = 5;
+  st.ng[0].x = 0;
+  st.ng[1].x = 70;
+  while (st.pha !== "danh") LD.buoc(st, 0, 0);
+  let bua = 0;
+  for (let i = 0; i < 40; i++) {
+    LD.buoc(st, i === 1 ? N.danh : 0, 0);
+    bua += st.sk.filter((e) => e.l === "bua").length;
+  }
+  assert.ok(bua === 1 && st.ng[1].mau > 0 && st.ng[1].bua === 0);
+  const ra = [];
+  for (const m of D.DSDO) {
+    let x = 0,
+      n = 0;
+    for (const a of D.DS)
+      for (let v = 0; v < 8; v++) {
+        const b = D.DS[(v + D.DS.indexOf(a) + 1) % 8],
+          t = v % 2;
+        const s = t
+          ? dau({ id: b, tro: "gom" }, { id: a, tro: "gom", do: [m] }, n * 13)
+          : dau({ id: a, tro: "gom", do: [m] }, { id: b, tro: "gom" }, n * 13);
+        x += s.thang === t ? 1 : s.thang < 0 ? 0.5 : 0;
+        n++;
+      }
+    ra.push([m, x / n]);
+  }
+  console.log("# Đeo một món gặp địch tay không, thắng (%): " + ra.map(([m, x]) => `${m} ${(x * 100).toFixed(0)}`).join(", "));
+  for (const [m, x] of ra) assert.ok(x > 0.4 && x < 0.76, `${m} ${x}`);
+});
+test("đòn lướt hất địch lên, đòn bổ từ trên không trúng địch đang đứng", () => {
+  for (const id of D.DS) {
+    let st = san(id, 190);
+    for (let i = 0; i < 40; i++) LD.buoc(st, i === 0 ? N.luot | N.phai : i === 6 ? N.danh : 0, 0);
+    assert.ok(st.ng[1].mau < st.ng[1].max, id + " đòn lướt");
+    let co = false;
+    for (const xa of [90, 150, 210, 270]) {
+      st = san(id, xa);
+      for (let i = 0; i < 80; i++) LD.buoc(st, i === 0 ? N.nhay : i === 17 ? N.c1 : 0, 0);
+      co ||= st.ng[1].mau < st.ng[1].max;
+      assert.equal(st.ng[0].y, 0);
+    }
+    assert.ok(co, id + " đòn bổ");
+  }
+});
