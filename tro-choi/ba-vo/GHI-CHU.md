@@ -15,6 +15,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `ve/net.js` | Nét vẽ căn bản, nạp trước ba tệp dưới |
 | `ve/xe.js` | Hình xe, trụ, bọ và đồ gắn nóc |
 | `ve/san.js` | Hình sân: mỗi bản đồ một kiểu đất, tường, gạch, bụi |
+| `ve/chieu.js` | Hình riêng của từng xe: đạn, vật rơi, vụ nổ, tuyệt chiêu. Nạp trước `ve/tran.js` |
 | `ve/tran.js` | Vẽ cả trận: đạn, khói, vệt xích, vụ nổ |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/van-dau.js` | Bắt đầu và kết thúc |
@@ -33,6 +34,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| 16 xe mỗi xe một hình đạn và một màn tuyệt chiêu riêng, 9 kiểu nổ theo xe, bảng báo hạ liền tay. Sát thương không đổi | commit có `ve/chieu.js` | `ba-vo.test.cjs`; diễn đủ 16 tuyệt chiêu bằng trình duyệt; 390×844, 740×360, 1366×768; hai máy chung phòng |
 | Rùa Mây bớt 60 máu, Nhím Tuyết thêm 70 máu; sửa lời tả Sương Lành cho đúng 220 máu | commit có `solo/du-lieu/trang-bi.js` | `ba-vo.test.cjs` |
 | Thêm nội dung tự nghĩ: 4 chiến xa (Nhện Tơ, Chuồn Chuồn, Tê Tê, Đom Đóm), sân Ruộng Bậc Thang và Làng Gốm có ô bùn, chế độ Rước Trống | commit có `buocTrong` trong `tro-choi/ba-vo/luat.js` | `ba-vo.test.cjs`. 282 trận máy đấu máy: xe thắng 37–60%, bốn xe mới 43–59%. Trình duyệt ở 360×640, 740×360, 1366×768; hai máy chung phòng chơi Rước Trống ra cùng kết quả |
 | Đồ hoạ: năm sân vẽ riêng, vệt bánh xích, gạch vụn, khói, đèn pha ban đêm. Thêm ô đạo cụ (6 món, phím 4 hoặc F), 3 phụ kiện, 3 màu sơn, 8 món gắn nóc, 6 vệt chạy; cân lại xe | commit có `BVSan` trong `tro-choi/ba-vo/ve/san.js` | `ba-vo.test.cjs`. Máy đấu máy: xe thắng 39–65%, phụ kiện 40–57%, đạo cụ 42–57%. Hai trình duyệt chung phòng; 390×844, 844×390, 1366×768 |
@@ -44,3 +46,4 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Đạo cụ là kỹ năng thứ tư: `cd[3]`, lệnh `ky: 4`, lấy bằng `kyCua(u, 3)`. Thêm kiểu mới thì dạy cả máy dùng nó.
 - Trạng thái mới của xe (`u.tt.…`) phải ghi vào mảng `TT` trong `luat.js`, chỉ nối vào cuối, nếu không khách trong phòng không thấy.
 - Rước Trống: hai hàng ô giữa sân (`lanTrong`) tự dọn trống lúc mở ván. Vẽ sân mới thì đừng trông vào tường ở hai hàng đó.
+- `ve/chieu.js`: hình vẽ theo đơn vị một ô đất, độ dày nét cũng vậy (0,045 chứ không phải 3). Thêm xe mới thì thêm hình vào `DAN` và `CHIEU`; thiếu thì xe vẫn chơi được nhưng đạn là chấm tròn.

@@ -195,3 +195,23 @@ test("Rước Trống: bên đông hơn đẩy được, ngang nhau thì đứng
   }
   assert.equal(s.win, 0);
 });
+
+test("hạ liền tay: báo lượt hạ đầu trận, đếm tiếp trong 8 giây, quá thì đếm lại", () => {
+  const s = BV.vanMoi({ map: "phe", che: "diem", muc: "de", hat: 3, ds: doi(3, 1) }),
+    tu = s.u.find((u) => u.phe === 0),
+    dich = s.u.filter((u) => u.phe === 1),
+    bao = [];
+  const ha = (u) => {
+    Object.assign(u, { hp: 1, x: tu.x + 1.2, y: tu.y, chet: 0, tt: {} });
+    Object.assign(tu, { hp: tu.max, tt: {}, xe: "trau", chu: 9 });
+    tu.cd[0] = 0;
+    s.sk = [];
+    BV.buoc(s, 1 / 30, new Map([[tu.id, { x: 0, y: 0, n: 0, ky: 1, xa: 1 }]]));
+    bao.push(s.sk.filter((e) => e[0] === "lien" && e[3] === tu.id).map((e) => e[4])[0]);
+  };
+  ha(dich[0]);
+  ha(dich[1]);
+  s.t += 9;
+  ha(dich[2]);
+  assert.deepEqual(bao, [1, 2, undefined]);
+});

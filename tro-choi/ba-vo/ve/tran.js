@@ -4,6 +4,8 @@ window.BVVe = (() => {
     { W, H } = D,
     { HET, DOI, NET, pha, dam, sang, hop, hinh, tron, bong } = BVNet,
     { xe, anh, hinhXe, chong, cua, boSat, truPhao } = BVXe,
+    { DAN, ROI, NO, CHIEU } = BVChieu,
+    cua_ = (bang, xe) => (Object.hasOwn(bang, xe) ? bang[xe] : null), // tên xe có thể đến từ mạng
     C = Math.cos,
     S = Math.sin;
   function tao(cv) {
@@ -68,7 +70,8 @@ window.BVVe = (() => {
       // đổi sự kiện của luật thành hiệu ứng, trả về tiếng cần phát
       const tieng = new Set();
       for (const e of ds) {
-        const [k, x, y, a, b, c] = e;
+        const [k, x, y, a, b, c] = e,
+          xeNo = k === "no" ? cua_(NO, c) : null;
         if (k === "bao") continue;
         const gan = trongMan(x, y, 1);
         if (k === "so") {
@@ -108,10 +111,11 @@ window.BVVe = (() => {
             bang: ["#dff6ff", "#8fd8ff", "#fff"],
             doc: ["#c8ff5a", "#7fc92f", "#8a49b8"],
           }[b];
-          ht.push({ k: "v", x, y, r: a, mau: M[0], t: 0.4, t0: 0.4 });
+          ht.push({ k: "v", x, y, r: a, mau: xeNo?.mau[0] || M[0], t: 0.4, t0: 0.4 });
           ht.push({ k: "l", x, y, r: a * 0.75, t: 0.14, t0: 0.14 });
-          hat(x, y, 10 + a * 8, M, a * 3.4, 0.2, 0.6);
-          if (b === "lua") {
+          hat(x, y, 10 + a * 8, xeNo?.mau || M, a * 3.4, 0.2, 0.6);
+          if (xeNo) ht.push({ k: "c", x, y, r: a, f: xeNo, t: 0.6, t0: 0.6 });
+          if (b === "lua" && !xeNo?.lanh) {
             vet.push([x, y, a * 0.45]);
             for (let i = 0; i < 2 + a * 2; i++) khoi(x, y, a * 0.6);
           }
@@ -142,7 +146,16 @@ window.BVVe = (() => {
           hat(x, y, 16, D.RUNE[a][1], 4, 0.14, 0.6);
           if (b === toi?.id) tieng.add("len");
         } else if (k === "khien" || k === "bat") ht.push({ k: "v", x, y, r: 0.8, mau: "#9fd8ff", t: 0.2, t0: 0.2 });
-        else if (k === "ky" && gan) tieng.add("nem");
+        else if (k === "ky") {
+          if (gan) tieng.add("nem");
+          const u = b === 2 && s.u.find((v) => v.id === a);
+          if (!u || (toi && !BV.pheThay(s, toi.phe, u))) continue;
+          const X_ = D.XE[u.xe],
+            f = cua_(CHIEU, u.xe);
+          ht.push({ k: "s", x, y: y - 1.5, chu: X_.ky[2].ten, mau: u.phe === toi?.phe ? "#bfe0ff" : "#ffb3a8", t: 1.3, t0: 1.3, to: 1.15 });
+          for (const r of [1, 1.7]) ht.push({ k: "v", x, y, r, mau: X_.mau2, t: 0.45, t0: 0.45 });
+          if (f) ht.push({ k: "c", x, y, n: u.n, u, f, t: f.lau, t0: f.lau });
+        }
       }
       return tieng;
     }
@@ -253,6 +266,15 @@ window.BVVe = (() => {
           g.beginPath();
           g.arc(a, b, v.r * T, 0, HET);
           g.fill();
+          for (let i = 0; i < 9; i++) {
+            // bọt sủi: phồng lên rồi vỡ
+            const q = (t * 0.8 + i * 0.37) % 1,
+              c = i * 2.4 + Math.floor(t * 0.8 + i * 0.37),
+              d = v.r * 0.85 * Math.sqrt((i + 0.5) / 9);
+            g.globalAlpha = 1 - q * 0.6;
+            tron(g, a + C(c) * d * T, b + S(c) * d * T, (0.08 + q * 0.2) * T, "#b6ff5a", 2);
+          }
+          g.globalAlpha = 1;
           if (Math.random() < 0.4)
             hat(v.x + (Math.random() - 0.5) * v.r * 1.4, v.y + (Math.random() - 0.5) * v.r * 1.4, 1, "#b6ff5a", 0.6, 0.14, 0.8);
           continue;
@@ -270,7 +292,14 @@ window.BVVe = (() => {
         g.beginPath();
         g.arc(a, b, v.r * T, 0, HET);
         g.stroke();
-        tron(g, a, b - (1 - k) * T * 6, T * 0.2, "#3b3540", 2);
+        const roi = cua_(ROI, v.xe);
+        g.save();
+        g.translate(a, b - (1 - k) * T * 6);
+        if (roi) {
+          g.scale(T, T);
+          roi(g, t);
+        } else tron(g, 0, 0, T * 0.2, "#3b3540", 2);
+        g.restore();
       }
       for (const v of s.min)
         if (!toi || v.phe === toi.phe || Math.hypot(v.x - toi.x, v.y - toi.y) < 2.5) {
@@ -380,7 +409,7 @@ window.BVVe = (() => {
       for (let i = ht.length - 1; i >= 0; i--) {
         const p = ht[i];
         p.t -= dt;
-        if (p.t <= 0) {
+        if (p.t <= 0 || (p.f?.theo && !BV.song(p.u))) {
           ht.splice(i, 1);
           continue;
         }
@@ -420,6 +449,15 @@ window.BVVe = (() => {
           g.beginPath();
           g.arc(a, b, p.r * T, 0, HET);
           g.fill();
+        } else if (p.k === "c") {
+          const o = p.f.theo ? p.u : p;
+          g.save();
+          g.translate(X(o.x), Y(o.y));
+          g.scale(T, T);
+          if (p.f.xoay) g.rotate(p.n);
+          if (p.r) g.globalAlpha = Math.min(1, k * 2.2);
+          p.f.ve(g, 1 - k, p.r ?? t, t);
+          g.restore();
         } else if (p.k === "d") {
           g.globalAlpha = k;
           g.strokeStyle = "#7bb32e";
@@ -688,7 +726,8 @@ window.BVVe = (() => {
         y = Y(b.y) - T * 0.2,
         k = b.k.xe,
         to = (b.k.to ? 2 : 1) * (b.k.ky ? 1.25 : 1),
-        mau = D.XE[k]?.mau2 || (b.phe ? "#ff8a6a" : "#8ac4ff"),
+        mau = b.phe ? "#ff8a6a" : "#8ac4ff",
+        hinhDan = cua_(DAN, k),
         vien = DOI[b.phe];
       g.save();
       g.translate(x, y);
@@ -702,41 +741,9 @@ window.BVVe = (() => {
       g.lineTo(-T * 0.9, 0);
       g.lineTo(0, T * 0.1 * to);
       g.fill();
-      if (k === "sao") {
-        hop(g, -T * 0.22, -T * 0.08, T * 0.36, T * 0.16, 4, "#fff", 2);
-        hinh(
-          g,
-          [
-            [T * 0.14, -T * 0.08],
-            [T * 0.3, 0],
-            [T * 0.14, T * 0.08],
-          ],
-          "#e4574c",
-          2,
-        );
-      } else if (k === "voi") tron(g, 0, 0, T * 0.19 * to, "#4a4450", 2.5);
-      else if (k === "nhim" || k === "ong" || k === "cu")
-        hinh(
-          g,
-          [
-            [T * 0.24 * to, 0],
-            [-T * 0.12, -T * 0.09 * to],
-            [-T * 0.05, 0],
-            [-T * 0.12, T * 0.09 * to],
-          ],
-          mau,
-          2,
-        );
-      else if (k === "ngua" || k === "kiem") {
-        g.beginPath();
-        g.moveTo(T * 0.1, -T * 0.26 * to);
-        g.quadraticCurveTo(T * 0.42, 0, T * 0.1, T * 0.26 * to);
-        g.quadraticCurveTo(T * 0.18, 0, T * 0.1, -T * 0.26 * to);
-        g.fillStyle = mau;
-        g.fill();
-        g.lineWidth = 2;
-        g.strokeStyle = vien;
-        g.stroke();
+      if (hinhDan) {
+        g.scale(T * to, T * to);
+        hinhDan(g, t + (b.id % 7), vien);
       } else tron(g, 0, 0, T * 0.13 * to, mau, 2.5);
       g.restore();
     }

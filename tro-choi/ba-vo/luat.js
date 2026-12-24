@@ -191,6 +191,13 @@
     s.sk.push(["guc", u.x, u.y, u.id, tu?.id ?? null, u.r]);
     if (tu && tu.loai === "xe") {
       tu.ha++;
+      if (u.loai === "xe") {
+        // hạ nhiều xe liền tay: mỗi lần cách nhau dưới 8 giây. Lượt hạ đầu tiên của trận cũng được báo
+        tu.lien = s.t - (tu.haT ?? -99) < 8 ? tu.lien + 1 : 1;
+        tu.haT = s.t;
+        if (tu.lien > 1 || !s.moHang) s.sk.push(["lien", u.x, u.y, tu.id, tu.lien]);
+        s.moHang = 1;
+      }
       if (tu.cs.san && song(tu) && u.loai !== "quai") tu.hp = Math.min(tu.max, tu.hp + tu.max * tu.cs.san);
     }
     if (u.loai === "xe") {
@@ -220,7 +227,7 @@
     }
   }
   function noVung(s, x, y, r, cong, tu, k = {}) {
-    s.sk.push(["no", x, y, r, k.cham ? "bang" : k.doc ? "doc" : "lua"]);
+    s.sk.push(["no", x, y, r, k.cham ? "bang" : k.doc ? "doc" : "lua", k.xe || ""]);
     const phe = tu?.phe ?? k.phe;
     for (const u of s.u)
       if (u.phe !== phe && song(u) && Math.hypot(u.x - x, u.y - y) < r + u.r) {
@@ -309,7 +316,7 @@
       s.sk.push(["vong", u.x, u.y, K.r]);
     } else if (K.kieu === "luot") {
       u.luot = { n: u.n, con: K.xa, cong: c, choang: K.choang, pha: K.pha, qua: [] };
-    } else if (K.kieu === "song") noVung(s, u.x, u.y, K.r, c, u, K);
+    } else if (K.kieu === "song") noVung(s, u.x, u.y, K.r, c, u, { ...K, xe: u.xe });
     else if (K.kieu === "khien") {
       u.kh = K.luong;
       u.tt.kh = s.t + K.lau;
@@ -346,7 +353,7 @@
           k: { cham: K.cham, choang: K.choang, doc: K.doc },
           lau: K.lau || 0,
           to: K.lau && K.cham ? 1 : 0, // lưới tơ, vẽ khác đầm độc
-          xe: u.xe,
+          xe: i === 3 ? "" : u.xe, // đạo cụ thì ai dùng cũng một hình
         });
       }
     else if (K.kieu === "nhanh") u.nhanh = s.t + K.lau;
@@ -803,7 +810,7 @@
       const tu = s.u.find((x) => x.id === v.tu);
       if (!v.no) {
         v.no = 1;
-        noVung(s, v.x, v.y, v.r, v.cong, tu, { ...v.k, phe: v.phe });
+        noVung(s, v.x, v.y, v.r, v.cong, tu, { ...v.k, phe: v.phe, xe: v.xe });
         v.het = s.t + v.lau;
         v.nhip = s.t + 0.5;
       } else if (s.t >= v.nhip) {
@@ -825,7 +832,7 @@
           m.r,
           m.cong,
           s.u.find((u) => u.id === m.tu),
-          { cham: m.cham, phe: m.phe },
+          { cham: m.cham, phe: m.phe, xe: "nhong" },
         );
       }
     s.min = s.min.filter((m) => m.het > s.t);
@@ -1058,7 +1065,7 @@
         u.r,
       ]),
       b: s.dan.map((b) => [b.id, b.phe, l2(b.x), l2(b.y), l2(b.n), b.v, b.k.xe, b.k.ky || 0, b.k.to ? 1 : 0]),
-      v: s.vung.filter((v) => !v.ban).map((v) => [v.id, v.phe, l2(v.x), l2(v.y), v.r, l2(v.t), v.tre, v.no ? 1 : 0, v.to || 0]),
+      v: s.vung.filter((v) => !v.ban).map((v) => [v.id, v.phe, l2(v.x), l2(v.y), v.r, l2(v.t), v.tre, v.no ? 1 : 0, v.to || 0, v.xe]),
       m: s.min.map((m) => [m.id, m.phe, l2(m.x), l2(m.y)]),
     };
   }
@@ -1102,7 +1109,7 @@
       return u;
     });
     s.dan = c.b.map(([id, phe, x, y, n, v, xe, ky, to]) => ({ id, phe, x, y, n, v, k: { xe, ky, to } }));
-    s.vung = c.v.map(([id, phe, x, y, r, t, tre, no, to]) => ({ id, phe, x, y, r, t, tre, no, to }));
+    s.vung = c.v.map(([id, phe, x, y, r, t, tre, no, to, xe]) => ({ id, phe, x, y, r, t, tre, no, to, xe }));
     s.min = c.m.map(([id, phe, x, y]) => ({ id, phe, x, y }));
   }
   const sachLenh = (d) => {

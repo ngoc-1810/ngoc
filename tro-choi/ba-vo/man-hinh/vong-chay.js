@@ -5,6 +5,24 @@ function nhanSuKien(ds) {
   for (const e of ds) {
     if (demo) return;
     if (e[0] === "bao") bao(e[1], e[2] === minh?.phe ? "vui" : "");
+    if (e[0] === "lien") {
+      const u = s.u.find((v) => v.id === e[3]);
+      if (!u) continue;
+      const o = $("lien"),
+        anhXe = new Image(),
+        chu = document.createElement("b"),
+        ten = document.createElement("span");
+      anhXe.src = BVXe.anh(u.xe, u.son, 160, u.do);
+      anhXe.alt = "";
+      chu.textContent = ["Mở hàng", "Hạ đôi", "Hạ ba", "Hạ bốn"][e[4] - 1] || "Càn quét";
+      ten.textContent = u.ten;
+      const the = document.createElement("div");
+      the.className = "p" + u.phe;
+      the.append(anhXe, chu, ten);
+      the.addEventListener("animationend", () => the.remove());
+      o.replaceChildren(the);
+      if (u === minh) Nhac.phat("len");
+    }
     if (e[0] === "guc") {
       const a = s.u.find((u) => u.id === e[3]),
         b = s.u.find((u) => u.id === e[4]);
