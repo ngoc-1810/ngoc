@@ -376,7 +376,7 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
 
 .cho { opacity: 0; }
-.hien { animation: sang-dan .55s var(--ease) backwards; animation-delay: calc(var(--i) * 60ms); }
+.hien { animation: sang-dan .36s var(--ease) backwards; animation-delay: calc(var(--i) * 28ms); }
 @keyframes sang-dan { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -384,16 +384,16 @@ h3, .sub, .may li { transition: color .2s, border-color .2s, background .2s; }
   .song path { animation: troi-song 28s linear infinite; }
   .song path:nth-child(2) { animation-duration: 21s; animation-direction: reverse; }
   .song path:nth-child(3) { animation-duration: 36s; }
-  .mo-dau > * { animation: hien-len .7s var(--ease) both; }
+  .mo-dau > * { animation: hien-len .42s var(--ease) both; }
   .mo-dau > :nth-child(2) { animation-delay: .08s; }
   @keyframes dang-len { from { transform: translateY(55%); } }
   @keyframes troi-song { to { transform: translateX(-1440px); } }
-  @keyframes hien-len { from { translate: 0 1.25rem; opacity: 0; } }
+  @keyframes hien-len { from { translate: 0 .6rem; opacity: 0; } }
 
   .hien { animation-name: noi-len; }
   .row.hien, .mang div.hien { animation-name: truot-vao; }
-  @keyframes noi-len { from { opacity: 0; transform: translateY(2rem); } }
-  @keyframes truot-vao { from { opacity: 0; transform: translateX(1.75rem); } }
+  @keyframes noi-len { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes truot-vao { from { opacity: 0; transform: translateX(10px); } }
 
   @supports (animation-timeline: view()) {
     .cau-noi { view-timeline-name: --cau; }
@@ -595,7 +595,7 @@ header h1 { white-space: nowrap; }
 .ten-lon strong {color:#ffda56;font-weight:inherit}
 .ten-lon small,.ten-game small {display:block;font:700 .75rem/1.5 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.085em;color:#a9e7ff;text-transform:uppercase;margin-bottom:.65rem}
 #trung-bay.noi-bat {display:flex;position:relative;isolation:isolate;overflow:hidden;align-items:end;rotate:none;grid-area:auto;min-height:15rem;border-radius:1.5rem;background:#163664;border:1px solid #ffffff45;box-shadow:0 16px 40px #00133250}
-#trung-bay.noi-bat img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;animation:none;z-index:-2}
+#trung-bay.noi-bat img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;animation:none;translate:none;box-shadow:none;z-index:-2}
 .noi-bat::before {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#041127fa,transparent 85%);z-index:-1}
 .ten-game {padding:1.3rem;width:100%}
 .ten-game small {color:#fff;margin-bottom:.25rem}
@@ -664,3 +664,7 @@ body:not(.trang-dd) #hom-nay, #hom-nay[hidden], #cau-gioi-thieu {display:none!im
 .noi-bat .tam-dung {position:absolute;top:.8rem;right:.8rem;width:44px;height:44px;border-radius:50%;color:white;background:#061b3dcc;border:1px solid #ffffff80;cursor:pointer;font-size:1rem}
 .ten-game {min-width:0}
 .ten-game a:first-of-type {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+@media (hover:none) {
+  nav, .thanh-quay-lai {backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+}
