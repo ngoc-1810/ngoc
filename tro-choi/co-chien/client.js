@@ -1189,19 +1189,9 @@ $('batch').onclick = () => {
   $('batch').textContent = on ? 'Luyện ×5' : 'Luyện ×1';
 };
 $('pause').onclick = () => send({ c: 'pause' });
-$('mo-cai-dat').onclick = () => { const lang = document.getElementById('lang-switch'); if (lang) $('fullscreen').before(lang); $('cai-dat').showModal(); };
+$('mo-cai-dat').onclick = () => { const lang = document.getElementById('lang-switch'); if (lang) $('save').before(lang); $('cai-dat').showModal(); };
 $('lobby-cai-dat').onclick = $('mo-cai-dat').onclick;
 $('save').onclick = () => { $('cai-dat').close(); send({ c: 'save' }); };
-const fsBtn = $('fullscreen');
-if (fsBtn) {
-  fsBtn.onclick = () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
-  };
-  document.addEventListener('fullscreenchange', () => {
-    fsBtn.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
-  });
-}
 $('speed').onclick = e => { if (e.target.dataset.n) send({ c: 'speed', n: +e.target.dataset.n }); };
 const paceSel = $('pace');
 if (paceSel) paceSel.onchange = () => { send({ c: 'pace', n: +paceSel.value }); paceSel.blur(); };

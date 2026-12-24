@@ -1055,7 +1055,7 @@ window.PMVe = (() => {
       const m = Math.min(8, Math.abs(v));
       if (m < 0.3) return;
       g.lineCap = "round";
-      const so = Math.ceil(la.length * MucHinh.hat * Math.min(1, 0.3 + m / 6)),
+      const so = Math.ceil(la.length * Math.min(1, MucHinh.hat * Math.min(1, 0.3 + m / 6))),
         h_ = Math.sign(v),
         roi = [];
       g.globalAlpha = 0.42;
