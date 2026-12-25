@@ -339,7 +339,7 @@ function quaTang(cho) {
   if (thap.i < daQua()) return; // tầng cũ đánh lại thì chỉ có tiền thắng ván thường
   try { localStorage.setItem(THAP_KEY, String(thap.i + 1)); } catch { return; }
   const { thuong, i } = thap;
-  setTimeout(() => KhoDo.cong(thuong, ` vì qua tầng ${i + 1}`), cho + 2800); // đợi lời báo tiền thắng ván hiện xong
+  KhoDo.cong(thuong, ` vì qua tầng ${i + 1}`, cho + 2800); // đợi lời báo tiền thắng ván hiện xong
 }
 function moTang(i) {
   history = []; dien = []; hint = null; clockSide = null;
