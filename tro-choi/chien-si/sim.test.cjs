@@ -150,3 +150,25 @@ test("áo mới có hệ số ẩn ở mọi bản đồ, súng nào cũng có t
     if (!S.WEAPONS[k].em) assert.match(tieng, new RegExp(`\\b${k}: \\(s\\) => sungNo`), k + " thiếu tiếng");
   }
 });
+
+test("hết đạn: chỉ tự nạp đúng súng và đúng lượt hồi sinh", () => {
+  const src = require("node:fs").readFileSync(__dirname + "/game.js", "utf8");
+  const code = src.slice(src.indexOf("if (a.mag === 0 && a.res > 0)"), src.indexOf('} else if (w.loai === "dao") damDao()'));
+  const a = { mag: 0, res: 5 }, P = { weapon: "rifle", ammo: { rifle: a, pistol: { mag: 1, res: 2 } } };
+  let nap = 0, hen;
+  const ban = () => require("node:vm").runInNewContext(code, { a, P, w: { cd: 0.1 }, reload: () => nap++, setTimeout: f => hen = f });
+  ban(); P.weapon = "pistol"; hen(); assert.equal(nap, 0);
+  P.weapon = "rifle"; ban(); P.ammo.rifle = { ...a }; hen(); assert.equal(nap, 0);
+  P.ammo.rifle = a; ban(); hen(); assert.equal(nap, 1);
+});
+
+test("không đổi vật phẩm nếu vừa tiếp tế hoặc hồi sinh sau lần ném cuối", () => {
+  const src = require("node:fs").readFileSync(__dirname + "/game.js", "utf8");
+  const code = src.slice(src.indexOf("const khoNem = P.counts;"), src.indexOf("\n  }\n  function addNade"));
+  const P = { hp: 100, weapon: "grenade", counts: { grenade: 0 } };
+  let hen;
+  const nem = () => require("node:vm").runInNewContext(code, { P, loai: "grenade", primary: "rifle", setWeapon: k => P.weapon = k, setTimeout: f => hen = f });
+  nem(); P.counts.grenade++; hen(); assert.equal(P.weapon, "grenade");
+  P.counts.grenade = 0; nem(); P.counts = { grenade: 0 }; hen(); assert.equal(P.weapon, "grenade");
+  nem(); hen(); assert.equal(P.weapon, "rifle");
+});
