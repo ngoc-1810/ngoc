@@ -9,7 +9,7 @@
   let dangDua=false, duongDangDua=null, van=null, vaoLuc=0, lucGui=0, moc=0, daBaoDich=false, ping=0, guiPing=0, gioDong=0, hetGioKetNoi;
   // Rớt mạng: máy chủ giữ chỗ 60 giây, máy này tự nối lại bằng khoá riêng của mình.
   const GIU=55000;
-  let key="", noiUrl="", matLuc=0, noiHen, vuaNoi=false, nghe=true, lucXep=0;
+  let key="", noiUrl="", matLuc=0, noiHen, vuaNoi=false, lanHoi=0, lucXep=0;
   const anhEm=new Map(), imLang=new Set();
   function nho(k, v) { try { if(v!==undefined)localStorage.setItem(k,v); return localStorage.getItem(k)||""; } catch {return "";} }
   function bao(chu,loi=false){const el=by("phong-bao");el.textContent=chu;el.dataset.loi=String(loi);}
@@ -51,8 +51,8 @@
   // Hỏi máy chủ xem đường truyền còn sống không: đổi wifi sang 4G thì trình duyệt có khi không báo.
   function hoi(){
     const s=ws;if(!s||!pa||matLuc)return;
-    nghe=false;gui({type:"ping",at:Date.now()});
-    setTimeout(()=>setTimeout(()=>{if(!nghe)mat(s);},1000),4000); // thêm một nhịp để đọc tin còn xếp hàng khi máy vừa đứng hình
+    const lan=++lanHoi;gui({type:"ping",at:Date.now()});
+    setTimeout(()=>setTimeout(()=>{if(lan===lanHoi)mat(s);},1000),4000); // thêm một nhịp để đọc tin còn xếp hàng khi máy vừa đứng hình
   }
   function ketNoi(url,d){
     if(ws)ws.close();guiCho=d; const s=new WebSocket(url),lai=!!d.lai;ws=s;if(!lai)id=null;noiUrl=url;
@@ -60,9 +60,17 @@
     if(!lai)bao("Đang kết nối máy chủ…");
     setTimeout(()=>{if(ws===s&&!pa&&s.readyState===WebSocket.CONNECTING)bao("Máy chủ miễn phí đang thức dậy, chờ khoảng 1 phút…");},4000);
     clearTimeout(hetGioKetNoi);
-    hetGioKetNoi=setTimeout(()=>{if(ws!==s)return;if(lai)return mat(s);if(guiCho){bao("Kết nối quá lâu. Kiểm tra địa chỉ WSS rồi thử lại.",true);s.close();}},lai?8000:75000);
+    // Mở WebSocket chưa có nghĩa là đã vào phòng. Chờ tới khi nhận được room.
+    hetGioKetNoi=setTimeout(()=>{
+      if(ws!==s)return;
+      if(lai)return mat(s);
+      if(pa)return;
+      ws=null;id=null;s.close();datLai(false);
+      by("phong-tao").disabled=by("phong-vao").disabled=false;
+      bao("Máy chủ chưa trả lời yêu cầu vào phòng. Kiểm tra mạng rồi thử lại.",true);
+    },lai?8000:75000);
     s.addEventListener("open",()=>{if(ws!==s)return;gui(guiCho);guiCho=null;});
-    s.addEventListener("message",ev=>{if(ws!==s)return;nghe=true;let m;try{m=JSON.parse(ev.data);}catch{return;}if(!m||typeof m!=="object")return;
+    s.addEventListener("message",ev=>{if(ws!==s)return;lanHoi++;let m;try{m=JSON.parse(ev.data);}catch{return;}if(!m||typeof m!=="object")return;
       if(m.type==="welcome"){if(matLuc&&m.id!==id)return;id=m.id;gui({type:"ping",at:Date.now()});}
       else if(m.type==="room")xuLyPhong(m);
       else if(m.type==="state")xuLyXe(m);
