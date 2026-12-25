@@ -6,6 +6,8 @@
   "observability": { "enabled": true },
   "assets": { "directory": ".", "binding": "TEP", "run_worker_first": ["/api/*"] },
   "durable_objects": { "bindings": [{ "name": "TK", "class_name": "TaiKhoan" }] },
+  // Bản xem thử của nhánh phụ. Thiếu khối này thì Cloudflare báo Failed ở mọi pull request. Kho tài khoản của bản thử tách khỏi web thật.
+  "previews": { "durable_objects": { "bindings": [{ "name": "TK", "class_name": "TaiKhoan" }] } },
   // Đừng sửa hay xoá dòng migrations đã đẩy: nó giữ dữ liệu của người chơi.
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TaiKhoan"] }]
 }
