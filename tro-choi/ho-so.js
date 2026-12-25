@@ -162,7 +162,7 @@
   }
   function ghi(t, cho = 0) { // cho: đợi bao nhiêu mili giây rồi mới báo, để hoạt cảnh cuối trận diễn xong
     const h = doc(), r = cong(h, t); if (!r) return;
-    ghiLai(h); veNut(); setTimeout(hienBao, cho, r); setTimeout(() => root.KhoDo?.tran(!!t.thang, 1 + Math.min(1, r.xp / 200)), cho);
+    ghiLai(h); veNut(); setTimeout(hienBao, cho, r); root.KhoDo?.tran(!!t.thang, 1 + Math.min(1, r.xp / 200), cho);
   }
   const cho = document.querySelector("[data-ho-so]") || document.querySelector(".s-thong");
   if (cho) { cho.prepend(nut); document.body.append(hop); veNut(); addEventListener("pageshow", veNut); }
