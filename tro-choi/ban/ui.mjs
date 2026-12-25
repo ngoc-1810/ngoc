@@ -346,7 +346,7 @@ function moTang(i) {
   the = null; chung = false;
   thap = { i, ...tangThap(kind, i) };
   me = thap.me;
-  s = chap(start(kind, thap.count, $("map").value, thap.opt));
+  do s = chap(start(kind, thap.count, $("map").value, thap.opt)); while (s.win !== null); // tới trắng lúc chia thì chia lại: ván chưa đi nước nào không được ghi là qua tầng
   ready = true;
   render();
 }
