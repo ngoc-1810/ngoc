@@ -35,3 +35,37 @@ test("giữ ga bằng nhiều phím hoặc ngón tay, nhả từng nguồn và c
   nut.onpointerup(e("", 3)); assert.equal(phim.ga, 0);
   goi.keydown(e("KeyW")); goi.blur(); assert.equal(phim.ga, 0);
 });
+
+test("phòng đua: mở kết nối nhưng không nhận được phòng thì cho thử lại", () => {
+  const ui = {}, hen = new Map(), sockets = [];
+  const el = id => ui[id] ||= { value: "", dataset: {}, classList: { remove() {} }, addEventListener(k, f) { this[k] = f; } };
+  class Socket {
+    static OPEN = 1;
+    constructor() { sockets.push(this); this.readyState = 1; this.events = {}; }
+    addEventListener(k, f) { this.events[k] = f; }
+    send() {}
+    close() { this.closed = true; }
+  }
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "phong.js"), "utf8"), {
+    document: { getElementById: el, body: el("body"), addEventListener() {} },
+    window: { WEBSHARE_ROOM_SERVER: "wss://example.org/ws" }, location: { search: "" },
+    URLSearchParams, URL, crypto, WebSocket: Socket, trangThai: "gara",
+    setTimeout(f, ms) { hen.set(ms, f); return ms; }, clearTimeout(ms) { hen.delete(ms); },
+    setInterval() {}, addEventListener() {}
+  });
+  el("phong-ten").value = "An";
+  const tao = () => el("phong-ket-noi").submit({ preventDefault() {} });
+  tao();
+  sockets[0].events.open();
+  hen.get(75000)();
+  assert.equal(sockets[0].closed, true);
+  assert.equal(el("phong-tao").disabled, false);
+  assert.equal(el("phong-vao").disabled, false);
+  tao();
+  sockets[0].events.close();
+  assert.equal(el("phong-tao").disabled, true);
+  sockets[1].events.open();
+  sockets[1].events.message({ data: JSON.stringify({ type: "error", message: "Phòng đầy" }) });
+  assert.equal(el("phong-bao").textContent, "Phòng đầy");
+  assert.equal(hen.has(75000), false);
+});
