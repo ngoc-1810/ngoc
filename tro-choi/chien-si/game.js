@@ -531,7 +531,9 @@
   // Cấu hình trận: bản đồ, độ khó, nhiệm vụ, giờ, thời tiết, gió. Khách nhận từ chủ phòng nên phải kiểm lại từng mục.
   const chonCfg = () => { const m = $("ban-do").value, tt = $("tt").value; return { m, k: Number($("kho").value), nv: $("nv").value, gio: $("gio").value, tt, g: S.taoGio(Math.random, m, tt) }; };
   const cfgOk = (c) => Object.hasOwn(S.MAPS, c.m) && [0, 1, 2].includes(c.k) && ["pha", "am-sat", "cuu", "tai-lieu", "thu", "dau"].includes(c.nv) && (c.nv !== "dau" || c.may === 0 || c.may === 1) && ["ngay", "chieu", "dem"].includes(c.gio) && Object.hasOwn(S.THOI_TIET, c.tt) && Number.isFinite(c.g?.huong) && c.g.toc >= 0 && c.g.toc <= 20;
+  let henKet;
   function newMission(cfg = chonCfg()) {
+    clearTimeout(henKet);
     level = cfg.k; mission = cfg.nv; gio = cfg.gio; thoiTiet = cfg.tt; gioTran = cfg.g;
     P.phe = net ? pheMinh : 0;
     if (mission === "dau" && isHost()) { const dem = [0, 0]; for (const a of [P, ...mates.values()]) if (!a.may) dem[a.phe]++; cfg.may = S.canBang(...dem, level).phe; }
@@ -908,7 +910,10 @@
       const heard = guards.some((g) => g.alive && g.pos.distanceTo(P.pos) < w.noise * 0.5);
       hear(P.pos, w.noise, "shot");
       if (keu !== "pistol" && heard && !alarm && !dot && !tdm) say("Tiếng súng làm lộ vị trí!");
-      if (a.mag === 0 && a.res > 0) setTimeout(reload, w.cd * 1000 + 120);
+      if (a.mag === 0 && a.res > 0) setTimeout(() => {
+        // Đã đổi súng hoặc hồi sinh thì băng đạn hiện tại không còn là băng vừa bắn hết.
+        if (P.ammo[P.weapon] === a && a.mag === 0) reload();
+      }, w.cd * 1000 + 120);
     } else if (w.loai === "dao") damDao(); else if (w.loai === "nem") throwNade(P.weapon);
     else if (w.loai === "bom") placeC4();
     else if (w.loai === "bang") bangBo();
@@ -974,7 +979,10 @@
     const p = camera.position.clone().add(d.clone().multiplyScalar(0.5)), v = d.multiplyScalar(19).add(V(0, 4, 0));
     addNade(p, v, loai, P); tay.nem(); phat("rutChot"); phat("vo", { to: 0.5, tre: 0.25 });
     if (isHost()) cast(["nade", ...xyz(p), ...xyz(v), loai, P.id]); else netSend({ t: "nade", p: xyz(p), v: xyz(v), k: loai });
-    if (P.weapon === loai && P.counts[loai] === 0) setTimeout(() => P.weapon === loai && setWeapon(primary), 350);
+    const khoNem = P.counts;
+    if (P.weapon === loai && khoNem[loai] === 0) setTimeout(() => {
+      if (P.counts === khoNem && P.weapon === loai && !khoNem[loai] && P.hp > 0) setWeapon(primary);
+    }, 350);
   }
   function addNade(p, v, loai, by) {
     const m = hinh.sung(loai);
@@ -2161,7 +2169,7 @@
     $("lai").textContent = ke ? "Màn tiếp theo" : net && !net.host ? "Về phòng chờ" : "Chơi lại";
     window.HoSo?.ghi({ game: "chien-si", thang: win, ha: tdm ? P.ha || 0 : kills, dau: dauN, ma: win && !tdm && alarms === 0, sao }, win ? 900 : 1500);
     const kd = tdm && `${PHE[0]} ${tdm.diem[0]} – ${tdm.diem[1]} ${PHE[1]} · Bạn hạ ${P.ha || 0}, bị hạ ${P.lanGuc || 0} lần${dauN ? `, ${dauN} phát trúng đầu` : ""}${chuan}.`;
-    setTimeout(() => {
+    henKet = setTimeout(() => {
       $("ket").classList.toggle("thua", !win);
       $("ket-ten").textContent = win ? "Hoàn thành nhiệm vụ!" : net ? "Cả đội đã hi sinh" : "Bạn đã hi sinh";
       $("ket-mo").textContent = win ? `${moi ? "KỶ LỤC MỚI! " : ""}Thời gian ${phutGiay(now)} · Hạ ${kills} lính${doiHa ? `, đội hạ ${doiHa}` : ""}${chuan}${dotCuoi ? "." : ` · Bị phát hiện ${alarms} lần. Danh hiệu: ${rank}.`}` : `${dotCuoi !== undefined ? `Trụ được tới đợt ${dotCuoi}/${SO_DOT}, hạ` : mission === "pha" ? `Phá được ${targets.filter((t) => !t.alive).length}/3 mục tiêu, hạ` : "Hạ"} ${kills} lính. ${dotCuoi !== undefined ? "Thử nấp sau bao cát, ném lựu đạn vào cổng." : "Thử nấp kỹ hơn, đi chậm và tránh bắn súng to."}`;
