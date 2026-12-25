@@ -27,6 +27,8 @@ let minh = null,
   daNem = 0,
   vet = null;
 let cot = null;
+let truocDay = null; // cú kéo lần trước { goc, luc, huong }, để so mà chỉnh
+const hen = new Map(); // trứng hẹn giờ đang hiện
 const thung = new Map(); // kn: ô bắn đang chọn; hoiDo: đạo cụ đã bấm một lần, bấm lần nữa thì dùng. cot: cột trời đang đứng. vet: đường đạn phát trước của mình; thung: thùng tiếp tế đang hiện
 const giu = new Set(),
   dangDi = () => (giu.has("phai") ? 1 : 0) - (giu.has("trai") ? 1 : 0),
@@ -75,8 +77,13 @@ function dongBo() {
         doc: o.doc,
       });
   }
-  for (const k of thung.keys()) if (!s.thung.some((c) => c.id === k)) thung.delete(k);
-  for (const c of s.thung) thung.set(c.id, { ...c, yd: c.y, y: thung.get(c.id)?.y ?? c.y });
+  for (const [m, ds] of [
+    [thung, s.thung],
+    [hen, s.hen],
+  ]) {
+    for (const k of m.keys()) if (!ds.some((c) => c.id === k)) m.delete(k);
+    for (const c of ds) m.set(c.id, { ...c, yd: c.y, y: m.get(c.id)?.y ?? c.y });
+  }
 }
 
 function moVan(st, m) {
@@ -96,7 +103,9 @@ function moVan(st, m) {
   het = 0;
   tuXa = null;
   vet = null;
+  truocDay = null;
   thung.clear();
+  hen.clear();
   dongBo();
   minh = demo ? null : s.ng.find((o) => (phong.net ? o.chu === phong.net.id : o.chu === "toi")) || null;
   document.body.classList.toggle("o-dau", demo);
@@ -104,6 +113,7 @@ function moVan(st, m) {
   $("dau").hidden = !demo;
   document.body.classList.toggle("thu-tai", s.che === "thu");
   $("noi-mo").hidden = !phong.net;
+  $("tua").hidden = !!phong.net || s.che === "thu";
   Nhac.nen(D.BAN_DO[s.map].nhac);
   if (!demo) {
     dongBang();

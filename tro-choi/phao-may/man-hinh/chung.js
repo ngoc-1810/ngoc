@@ -22,6 +22,7 @@ const hs = {
   tai: Array.isArray(cu.tai) ? cu.tai.slice(0, D.THU_TAI.length).map((x) => Math.max(0, Math.min(3, x | 0))) : [], // sao từng bài Thử tài
   thang: cu.thang | 0,
   sinh: Math.max(0, cu.sinh | 0),
+  tua: cu.tua === true,
 };
 const baO = (ds, kho, mac) => {
   const x = Array.isArray(ds) ? [...new Set(ds)].filter((k) => kho.includes(k)) : [];
