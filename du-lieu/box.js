@@ -1,7 +1,7 @@
 // Mục BOX: mỗi dòng là một kênh Telegram, bấm vào mở thẳng link.
 // Thêm kênh: chép một dòng, đổi ten và link.
 themMuc({
-  ten: "Box",
+  ten: "Box Hack",
   moTa: "Các box Telegram. Bấm vào để mở.",
   kieu: "link",
 }, [
