@@ -795,8 +795,33 @@
   }
 
   // ---------- Máy đánh ----------
+  // Bộ số học được: cho máy tự đấu khoảng 50.000 trận, rồi lấy điểm giữa bộ viết tay và bộ học được (đi xa hơn thì Mai, Ảnh Đăng thắng quá 67%). H truyền vào taoMay để so hai bộ với nhau.
+  const HOC = {
+    luotDanh: 0.33,
+    khongC1: 0.145,
+    noiTuyet: 0.46,
+    noiChieu: 0.635,
+    cho: 3,
+    choThem: 8,
+    tamDo: 189.5,
+    do: 0.62,
+    giuDo: 13,
+    ne: 0.25,
+    vat: 0.595,
+    hien: 0.455,
+    tuyetXa: 0.055,
+    goiTro: 0.14,
+    thuong: 0.68,
+    banXa: 0.515,
+    xong: 0.14,
+    luiXa: 0.28,
+    c1Xa: 0.23,
+    luot: 0.325,
+    nhay: 0.395,
+    lui: 0.08,
+  };
   // kho 0..1: càng cao phản xạ càng nhanh, đỡ nhiều hơn, liền chiêu dài hơn. rn: hàm ngẫu nhiên.
-  function taoMay(i, kho, rn) {
+  function taoMay(i, kho, rn, H = HOC) {
     let ke = 0,
       giu = 0,
       nhip = 0;
@@ -815,47 +840,47 @@
           (o) => o.phe !== i && Math.abs(o.x - f.x) < 150 + Math.abs(o.vx) * 9 && (o.vx === 0 || Math.sign(f.x - o.x) === Math.sign(o.vx)),
         ),
         bi = ["trung", "bay", "choang"].includes(f.tt);
-      if (f.tt === "luot" && xa < 150 && rn() < 0.3 + kho * 0.4) return N.danh;
-      if (f.tt === "khong" && f.vy < 2 && f.y > 60 && xa < 230 && rn() < kho * 0.12) return N.c1;
+      if (f.tt === "luot" && xa < 150 && rn() < H.luotDanh + kho * 0.4) return N.danh;
+      if (f.tt === "khong" && f.vy < 2 && f.y > 60 && xa < 230 && rn() < kho * H.khongC1) return N.c1;
       if (bi) return f.khi >= 200 && f.lien > 4 && rn() < 0.05 * kho ? N.tro : 0;
       // đang trúng thì nối đòn
       if (f.tt === "don" && f.cham) {
         if (rn() > 0.25 + kho * 0.75) return 0;
-        if (f.khi >= KHI && (f.don === "a3" || f.don[0] === "c") && rn() < 0.12 + kho * 0.4) return tuyetNao(f);
-        if (f.don === "a3" && rn() < 0.6) return [N.c1, N.c2, N.thu | N.danh, N.w | N.danh, N.w | N.c1][Math.floor(rn() * 5)];
+        if (f.khi >= KHI && (f.don === "a3" || f.don[0] === "c") && rn() < 0.12 + kho * H.noiTuyet) return tuyetNao(f);
+        if (f.don === "a3" && rn() < H.noiChieu) return [N.c1, N.c2, N.thu | N.danh, N.w | N.danh, N.w | N.c1][Math.floor(rn() * 5)];
         if (f.don === "sj" || f.don === "wj") return rn() < 0.6 ? N.c1 : N.c2;
         return N.danh;
       }
       if (nhip < ke) return giu;
-      ke = nhip + 3 + Math.floor((1 - kho) * 22 + rn() * 9);
+      ke = nhip + H.cho + Math.floor((1 - kho) * 22 + rn() * H.choThem);
       giu = 0;
-      const nguy = (d.tt === "don" && xa < 190) || vatToi;
-      if (nguy && rn() < 0.12 + kho * 0.62) {
-        ke = nhip + 14;
-        if (rn() < 0.22) return N.luot | (rn() < 0.5 ? toi : lui);
+      const nguy = (d.tt === "don" && xa < H.tamDo) || vatToi;
+      if (nguy && rn() < 0.12 + kho * H.do) {
+        ke = nhip + H.giuDo;
+        if (rn() < H.ne) return N.luot | (rn() < 0.5 ? toi : lui);
         // máy giỏi mới canh được nhịp đỡ trọn, còn lại là đỡ thường
         return (giu = N.thu | (rn() < (kho - 0.6) * 0.45 ? 0 : N.vung));
       }
-      if (d.tt === "thu" && xa < 72 && f.tt !== "khong" && rn() < 0.1 + kho * 0.5) return N.w | N.luot; // địch co đỡ thì vật
-      if (f.khi >= KHI_MAX && rn() < 0.2 + kho * 0.4) return N.hien;
+      if (d.tt === "thu" && xa < 72 && f.tt !== "khong" && rn() < 0.1 + kho * H.vat) return N.w | N.luot; // địch co đỡ thì vật
+      if (f.khi >= KHI_MAX && rn() < 0.2 + kho * H.hien) return N.hien;
       if (d.tt === "choang" && f.khi >= KHI && xa < 200) return tuyetNao(f);
-      if (f.khi >= TON.wo + KHI && xa > 240 && rn() < 0.05 * kho) return N.w | N.tro;
-      if (f.choTro <= 0 && xa < 420 && rn() < 0.1 + kho * 0.12) return N.tro;
+      if (f.khi >= TON.wo + KHI && xa > 240 && rn() < H.tuyetXa * kho) return N.w | N.tro;
+      if (f.choTro <= 0 && xa < 420 && rn() < 0.1 + kho * H.goiTro) return N.tro;
       if (xa < V.tam + 6 && Math.abs(d.y - f.y) < 90)
-        return rn() < 0.68 ? N.danh : [N.c2, N.c1, N.thu | N.danh, N.w | N.danh][Math.floor(rn() * 4)];
+        return rn() < H.thuong ? N.danh : [N.c2, N.c1, N.thu | N.danh, N.w | N.danh][Math.floor(rn() * 4)];
       const r = rn();
-      if (V.xa && xa > 130 && r < 0.45) return r < 0.14 ? N.w | N.c1 : N.c1;
-      if (xa > 110 && xa < 230 && r > 0.88) return N.w | N.danh;
-      if (V.xa && xa < 260 && r > 0.75) return (giu = lui);
-      if (xa > 170 && r < 0.2) return N.c1;
-      if (xa > 210 && r < 0.3) return N.luot | toi;
-      if (r < 0.38) return N.nhay | (giu = toi);
-      if (r > 0.93) giu = lui;
+      if (V.xa && xa > 130 && r < H.banXa) return r < 0.14 ? N.w | N.c1 : N.c1;
+      if (xa > 110 && xa < 230 && r > 1 - H.xong) return N.w | N.danh;
+      if (V.xa && xa < 260 && r > 1 - H.luiXa) return (giu = lui);
+      if (xa > 170 && r < H.c1Xa) return N.c1;
+      if (xa > 210 && r < H.luot) return N.luot | toi;
+      if (r < H.nhay) return N.nhay | (giu = toi);
+      if (r > 1 - H.lui) giu = lui;
       else giu = toi;
       return giu;
     };
   }
-  const api = { D, N, DON, SAN, KHI, KHI_MAX, HIEN, CHO_TRO, LIEN_MAX, TON, TRON, cong, tao, buoc, taoMay };
+  const api = { D, N, DON, SAN, KHI, KHI_MAX, HIEN, CHO_TRO, LIEN_MAX, TON, TRON, cong, tao, buoc, taoMay, HOC };
   if (typeof module === "object") module.exports = api;
   else root.LD = api;
 })(globalThis);

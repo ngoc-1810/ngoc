@@ -46,6 +46,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Máy trên mức 0,6 (chủ hội quán, giải thuê, thú khổng lồ, tự đánh) đánh thử từng lệnh 8 lượt rồi mới chọn, biết đổi con đúng lúc; độ khó càng cao thì càng hay làm vậy. Thú hoang và người luyện thú thường vẫn chọn nhanh | commit có `chonNhanh` trong `luat.js` | Thắng máy giỏi nhất cũ 64% (3 con), 72% (6 con) |
 | Đổi đồ hoạ giữa ván, cả trong trận đánh (`MucHinh.khiDoi` trong `tro-choi/the-gioi.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |
 | Kẹo, chiêu, tính nết, đặc tính, tố chất, nhận nuôi đều tốn xu (`gia.js`); chỉ nhận nuôi loài đã gặp, chỉ cưỡi loài đã bắt, tiến hoá phải đủ cấp | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
 | Chiêu mạnh nhất của 12 hệ có màn diễn 3D riêng, kèm dải tên chiêu. Chỉ đổi phần vẽ, sát thương như cũ | commit có `dai-chieu.js` | `linh-thu.test.cjs`; diễn đủ 12 màn bằng trình duyệt, xong không còn vật thừa, đèn về như cũ |

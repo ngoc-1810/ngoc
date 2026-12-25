@@ -3,17 +3,24 @@ import { Chess } from "./chess.mjs";
 import { xuLap } from "./rules.mjs";
 const here = (f) => new URL(f, import.meta.url).href;
 export const VO_DOI = 3000; // mức cao nhất: bộ não chạy hết sức
+// Mức trên màn hình → UCI_Elo của bộ não [cờ vua, cờ tướng]. UCI_Elo thấp thì bộ não cố tình đi bừa: để 1400 nó chỉ ngang máy JS nhìn 1 nước.
+// Các bậc này đo bằng cho đấu nhau, bậc trên thắng bậc dưới rõ rệt; đổi số thì đo lại.
+const SUC = { 1400: [2200, 2100], 1800: [2600, 2450], 2200: [3000, 2800] };
 let chess, xq, queue = Promise.resolve();
+let nhieuNhan = true; // bản Stockfish nhiều nhân; hỏng một lần thì từ đó dùng bản một nhân
+const soNhan = () => Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
 
 function chessEngine() {
   chess ||= (() => {
-    const w = new Worker(here("engine/stockfish/stockfish-19-lite-single.js"));
+    const nhieu = nhieuNhan && globalThis.crossOriginIsolated && soNhan() > 1;
+    const w = new Worker(here(`engine/stockfish/stockfish-19-lite${nhieu ? "" : "-single"}.js`));
     let f = () => {};
     w.onmessage = (e) => f(String(e.data));
     const send = (c) => w.postMessage(c);
-    w.onerror = () => { chess = null; f("bestmove (none)"); };
-    send("setoption name Hash value 32");
-    return { send, listen: (g) => (f = g) };
+    w.onerror = () => { chess = null; if (nhieu) nhieuNhan = false; f("bestmove (none)"); };
+    if (nhieu) send("setoption name Threads value " + soNhan());
+    send("setoption name Hash value 64");
+    return { send, listen: (g) => (f = g), tat: () => w.terminate() };
   })();
   return chess;
 }
@@ -39,7 +46,7 @@ function xqEngine() {
     let f = () => {};
     sf.addMessageListener((line) => f(String(line)));
     sf.postMessage("setoption name UCI_Variant value xiangqi");
-    sf.postMessage("setoption name Threads value " + Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)));
+    sf.postMessage("setoption name Threads value " + soNhan());
     sf.postMessage("setoption name Hash value 64");
     await napMang(sf);
     return { send: (c) => sf.postMessage(c), listen: (g) => (f = g) };
@@ -86,8 +93,30 @@ export function viTriVua(s) {
   return "position fen " + the[0] + (di.length ? " moves " + di.join(" ") : "");
 }
 
+// Mức Vô đối: nghĩ tiếp trong lúc người chơi đang nghĩ. Kết quả nằm lại trong bảng nhớ của bộ não nên lượt sau tìm được sâu hơn.
+const DOAN_MS = 20000; // nghĩ lâu hơn thì điện thoại nóng máy
+let dungDoan = null, doanThe = "", soLuot = 0;
+export function nghiTruoc(s) {
+  const the = s.kind === "tuong" ? viTriTuong(s) : viTriVua(s), luot = soLuot;
+  if (the === doanThe) return; // bàn vẽ lại nhiều lần trong một lượt
+  doanThe = the;
+  queue = queue.then(async () => {
+    const e = s.kind === "tuong" ? await xqEngine() : chessEngine();
+    if (luot !== soLuot) return; // người chơi đã đi rồi
+    await new Promise((xong) => {
+      const hen = setTimeout(() => e.send("stop"), DOAN_MS), bo = setTimeout(xong, DOAN_MS + 5000);
+      dungDoan = () => e.send("stop");
+      e.listen((line) => { if (line.startsWith("bestmove")) { clearTimeout(hen); clearTimeout(bo); xong(); } });
+      e.send("setoption name UCI_LimitStrength value false");
+      e.send(the);
+      e.send("go infinite");
+    });
+    dungDoan = null;
+  }).catch(() => {});
+}
 // Trả về { index trong list, depth, engine } hoặc ném lỗi nếu bộ não không chạy được trên trình duyệt này. elo: từ VO_DOI trở lên là đánh hết sức.
 export function engineMove(s, list, ms, elo = VO_DOI) {
+  soLuot++; doanThe = ""; dungDoan?.();
   const job = queue.then(async () => {
     const xiangqi = s.kind === "tuong", e = xiangqi ? await xqEngine() : chessEngine();
     // chỉ cho xét nước hợp lệ theo luật của web, và bỏ nước chiếu dai, đuổi dai bị xử thua (bộ não tính lặp thế hơi khác luật web)
@@ -97,7 +126,10 @@ export function engineMove(s, list, ms, elo = VO_DOI) {
     const only = xiangqi ? " searchmoves " + (duoc.length ? duoc : list).map(([a, b]) => xqSq(a) + xqSq(b)).join(" ") : "";
     return new Promise((done, fail) => {
       let depth = 0;
-      const timer = setTimeout(() => fail(new Error("engine timeout")), ms + 8000);
+      const timer = setTimeout(() => {
+        if (!xiangqi) { e.tat(); chess = null; nhieuNhan = false; } // bản nhiều nhân treo thì lần sau dùng bản một nhân
+        fail(new Error("engine timeout"));
+      }, ms + 8000);
       e.listen((line) => {
         const d = line.match(/^info depth (\d+)/);
         if (d) depth = +d[1];
@@ -111,7 +143,7 @@ export function engineMove(s, list, ms, elo = VO_DOI) {
         index < 0 ? fail(new Error("bestmove " + mv)) : done({ index, depth, engine: xiangqi ? "Fairy-Stockfish" : "Stockfish 19" });
       });
       e.send("setoption name UCI_LimitStrength value " + (elo < VO_DOI));
-      if (elo < VO_DOI) e.send("setoption name UCI_Elo value " + elo);
+      if (elo < VO_DOI) e.send("setoption name UCI_Elo value " + (SUC[elo]?.[xiangqi ? 1 : 0] || elo));
       e.send(xiangqi ? viTriTuong(s) : viTriVua(s));
       e.send("go movetime " + ms + only);
     });

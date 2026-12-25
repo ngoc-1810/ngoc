@@ -31,7 +31,7 @@ test("mọi trận đều kết thúc, máu không âm, trạng thái hợp lệ
       s = LT.taoTran([r(), r(), r()], [r(), r()], "nguoi");
     let k = 0;
     while (s.thang === null && k++ < 150) {
-      LT.luot(s, LT.mayChon(s, 0, 1, rn), LT.mayChon(s, 1, 0.3, rn), rn);
+      LT.luot(s, LT.chonNhanh(s, 0, 1, rn), LT.chonNhanh(s, 1, 0.3, rn), rn);
       for (const b of [0, 1]) {
         for (const x of s.ben[b].doi) assert.ok(x.hp >= 0 && x.hp <= x.max);
         if (s.thay[b] && s.thang === null) assert.ok(LT.thay(s, b, LT.mayThay(s, b)));
@@ -108,7 +108,7 @@ test("vật giữ: món nào cũng chạy trọn trận, món lạ thì bỏ, kh
         s = LT.taoTran([r(), r()], [r(), r()], "nguoi");
       let k = 0;
       while (s.thang === null && k++ < 200) {
-        LT.luot(s, LT.mayChon(s, 0, 1, rn), LT.mayChon(s, 1, 1, rn), rn);
+        LT.luot(s, LT.chonNhanh(s, 0, 1, rn), LT.chonNhanh(s, 1, 1, rn), rn);
         for (const b of [0, 1]) {
           for (const x of s.ben[b].doi) assert.ok(x.hp >= 0 && x.hp <= x.max, g);
           if (s.thay[b] && s.thang === null) LT.thay(s, b, LT.mayThay(s, b));
@@ -220,7 +220,7 @@ test("linh thú khổng lồ: đội chọn hệ khắc thắng được mọi l
       let n = 0,
         cu = o.hp;
       while (st.thang === null) {
-        LT.luot(st, LT.mayChon(st, 0, 1, rn), LT.mayChon(st, 1, 0.8, rn), rn);
+        LT.luot(st, LT.chonNhanh(st, 0, 1, rn), LT.chonNhanh(st, 1, 0.8, rn), rn);
         assert.ok(o.hp <= cu && !o.tt);
         cu = o.hp;
         if (st.thay[0]) LT.thay(st, 0, LT.mayThay(st, 0));
@@ -301,7 +301,7 @@ test("đặc tính cân nhau: cùng một đội hình, không đặc tính nào
       for (const x of [0, 1]) s.ben[x].doi.push(...LT.taoTran(a, a, "nguoi").ben[x].doi);
       let k = 0;
       while (s.thang === null && k++ < 200) {
-        LT.luot(s, LT.mayChon(s, 0, 1, rn), LT.mayChon(s, 1, 1, rn), rn);
+        LT.luot(s, LT.chonNhanh(s, 0, 1, rn), LT.chonNhanh(s, 1, 1, rn), rn);
         for (const x of [0, 1]) if (s.thay[x] && s.thang === null) LT.thay(s, x, LT.mayThay(s, x));
       }
       assert.notEqual(s.thang, null, d);
@@ -350,7 +350,7 @@ test("thời tiết: đổi đúng sức chiêu, chiêu gọi trời hết lư�
       s = LT.taoTran([r(), r()], [r(), r()], "nguoi", ["", ...Object.keys(LT.TROI)][i % 5]);
     let n = 0;
     while (s.thang === null && n++ < 300) {
-      for (const e of LT.luot(s, LT.mayChon(s, 0, 0.8, rn), LT.mayChon(s, 1, 0.8, rn), rn)) if (e.k === "troi") gap.add(e.t);
+      for (const e of LT.luot(s, LT.chonNhanh(s, 0, 0.8, rn), LT.chonNhanh(s, 1, 0.8, rn), rn)) if (e.k === "troi") gap.add(e.t);
       for (const b of [0, 1]) if (s.thay[b] && s.thang === null) LT.thay(s, b, LT.mayThay(s, b));
     }
     assert.notEqual(s.thang, null);
@@ -384,7 +384,7 @@ test("giải thuê thú: cùng ngày thì cùng đề, đội hợp lệ, chơi 
           const s = LT.taoTran(a, d.doi, "nguoi", d.troi);
           let n = 0;
           while (s.thang === null && n++ < 300) {
-            LT.luot(s, LT.mayChon(s, 0, 1, rn), LT.mayChon(s, 1, d.kho, rn), rn);
+            LT.luot(s, LT.chonNhanh(s, 0, 1, rn), LT.mayChon(s, 1, d.kho, rn), rn);
             for (const b of [0, 1]) if (s.thay[b] && s.thang === null) LT.thay(s, b, LT.mayThay(s, b));
           }
           assert.notEqual(s.thang, null);
@@ -412,4 +412,24 @@ test("màn diễn chiêu lớn: hệ nào cũng có đúng một, là chiêu m�
         .sort((a, b) => b[1][2] - a[1][2])[0][0],
   );
   assert.deepEqual(ma.sort(), manh.sort());
+});
+test("máy giỏi: đánh thử rồi mới chọn, không làm đổi trận thật, hơn hẳn cách chọn nhanh", () => {
+  const rn = ngau(77),
+    con = () => LT.moi(LT.DS[Math.floor(rn() * LT.DS.length)], 50);
+  let thang = 0;
+  const N = 120;
+  for (let i = 0, doi; i < N; i++) {
+    if (i % 2 === 0) doi = [0, 1].map(() => [con(), con(), con()]);
+    const s = LT.taoTran(...(i % 2 ? [doi[1], doi[0]] : doi), "nguoi");
+    let k = 0;
+    while (s.thang === null && k++ < 300) {
+      const truoc = JSON.stringify(s),
+        l = LT.mayChon(s, 0, 1, rn);
+      assert.equal(JSON.stringify(s), truoc);
+      LT.luot(s, l, LT.chonNhanh(s, 1, 1, rn), rn);
+      for (const b of [0, 1]) if (s.thay[b] && s.thang === null) LT.thay(s, b, LT.mayThay(s, b));
+    }
+    thang += s.thang === 0;
+  }
+  assert.ok(thang > N * 0.52, `${thang}/${N}`);
 });

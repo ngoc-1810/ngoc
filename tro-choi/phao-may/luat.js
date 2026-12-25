@@ -1220,16 +1220,6 @@
     let vk = o.vk,
       k = tinh(s, dat, o, D.SUNG[vk]),
       di = 0;
-    if (muc === "acmong" && !q)
-      for (let i = 0; i < 3; i++) {
-        const ds = Object.keys(D.SUNG),
-          v = ds[Math.floor(rn() * ds.length)],
-          r = tinh(s, dat, o, D.SUNG[v]);
-        if (r.d > k.d + 25) {
-          k = r;
-          vk = v;
-        }
-      }
     if (k.d <= 0 && !o.bay) {
       // không bắn tới ai: đi thử vài bước rồi dò lại
       for (const h of rn() < 0.5 ? [1, -1] : [-1, 1]) {
@@ -1268,6 +1258,13 @@
           break;
         }
       }
+    const ds = [[vk, k]]; // các súng đáng cân nhắc và đường bắn tốt nhất của từng súng
+    if (gioi && !q && !di)
+      for (let i = 0; i < 3; i++) {
+        const cac = Object.keys(D.SUNG),
+          v = cac[Math.floor(rn() * cac.length)];
+        ds.push([v, tinh(s, dat, o, D.SUNG[v])]);
+      }
     const doan = o.mu > 0 || song(s, 1 - o.phe).some((x) => x.an > 0) ? 2.2 : 1,
       [sg, sl] = SAI[muc].map((v) => v * doan + (doan > 1 ? 1.5 : 0)),
       lech = () => rn() + rn() + rn() - 1.5;
@@ -1283,7 +1280,23 @@
       else if (muc !== "de" && o.no >= 40 && o.no < 60 && co("no")) m = "no";
       else if (muc === "acmong" || rn() < 0.12) m = ["khien", "phan", "an", "ando"].find((x) => co(x) && rn() < 0.4) || "";
       if (m) return { dung: m };
-      if (k.d > 0 && san(o, "pow")) kn = "pow";
+      if (gioi && k.d > 0 && !di) {
+        // bắn thử từng súng, từng kỹ năng trên bản sao rồi lấy phát ăn nhiều máu nhất
+        const luu = JSON.stringify(s);
+        let nhat = -Infinity;
+        for (const [v, x] of ds)
+          for (const n of new Set(["thuong", "pow", "lien", "toa", "thu", ...o.kn])) {
+            if (n !== "thuong" && !san(o, n)) continue;
+            const s2 = JSON.parse(luu);
+            ra.ban(s2, dat.slice(), { vk: v, huong: x.h, goc: x.g, luc: x.l, kn: n });
+            let d = 0;
+            for (const y of s.ng) {
+              const con = Math.max(0, s2.ng.find((z) => z.id === y.id)?.hp ?? 0);
+              if (y.hp > 0) d += (y.hp - con + (con > 0 ? 0 : 300)) * (y.phe === o.phe ? -1 : 1);
+            }
+            if (d > nhat) [nhat, vk, k, kn] = [d, v, x, n];
+          }
+      } else if (k.d > 0 && san(o, "pow")) kn = "pow";
       else if (k.d > 0 && rn() < { de: 0.25, vua: 0.6, kho: 0.9, acmong: 1 }[muc]) {
         const gan = Math.min(...song(s, 1 - o.phe).map((x) => Math.abs(x.x - o.x))) < 520,
           ds = ["lien", gan ? "toa" : "lien", ...o.kn, "thu"].filter((x) => san(o, x));

@@ -38,6 +38,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Cờ vua, cờ tướng khó hẳn lên: 600, 1000 nhìn 1–2 nước (trước chỉ chấm một nước), từ 1400 nâng sức bộ não theo bảng `SUC`, Vô đối nghĩ 5 giây, Stockfish chạy nhiều nhân và nghĩ cả trong lượt người chơi; Gợi ý dùng bộ não thật. Caro, Đánh bài, Cá ngựa, Cờ thú: mức Vừa trở lên nhìn sâu hơn, mức Dễ giữ nguyên | commit có `nghiTruoc` trong `engine.mjs` | Máy tự đấu: 600 mới thắng 1000 cũ 20–0 ở cả hai cờ, 1400 mới thắng 1000 mới 11–0 (cờ tướng), 10–0 hoà 2 (cờ vua); caro Vừa mới thắng cũ 19–1 |
 | Cờ úp vào chung thẻ Cờ tướng, đổi kiểu bằng hàng nút `#kieu-bai` như Đánh bài. Mã trò vẫn là `tuong`, `up` | commit có `CO_TUONG` trong `ui.mjs` | trình duyệt ở 390×844, 640×360, 740×360, 844×390, 1366×768 |
 | Cờ tướng: đuổi dai thì thua (theo luật châu Á của Fairy-Stockfish), lặp lần hai có lời nhắc | commit có `duoiDai` trong `tro-choi/ban/rules.mjs` | `tro-choi/ban/co-up.test.mjs`; đối chiếu 1.111 vòng lặp ngẫu nhiên với bộ não, lệch 1 |
 | Cờ úp: bộ não mới (bảng nhớ, bỏ lượt thử, rút độ sâu), nhìn sâu hơn khoảng 1,5 nước; Siêu khó nghĩ 2,5 giây | commit có `tro-choi/ban/co-up-may.mjs` | `tro-choi/ban/co-up.test.mjs`. Máy mới thắng cũ 59–25, hoà 1 (cùng thời gian nghĩ); Khó thắng Vừa 60–9, Siêu khó thắng Khó 15–3 |
@@ -51,6 +52,8 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 ## Bẫy đã gặp
 
+- `UCI_Elo` của bộ não không phải Elo của người: đặt 1400 thì nó cố tình đi bừa, chỉ ngang máy nhìn 1 nước. Sức từng mức nằm ở `SUC` trong `engine.mjs`. Đo sức thì cho nghĩ từ 150 ms trở lên: ở 25 ms bộ não cờ tướng gần như chưa kịp nghĩ, số ra sai.
+- `nghiTruoc` chiếm bộ não tới 20 giây. Mọi lần hỏi nước phải đi qua `engineMove`, hàm này tự dừng nó.
 - Trong test, gọi máy (`caroAI`, `thuAI`…) một lần rồi mới so. Đặt trong `findIndex` là máy nghĩ lại cho từng ô, máy chậm như GitHub mỗi lần ra một nước khác nên test lúc đạt lúc hỏng.
 - Cờ úp: `s.that` là mặt thật của quân úp. Máy không được đọc nó, máy chủ phải gửi bàn qua `giauUp`. Không có xin đi lại online vì sẽ lộ quân.
 - `tro-choi/ban/co-tuong-hoc.mjs` là bảng điểm quân học từ mạng nơ-ron, đừng sửa tay. Cờ thế gọi máy với độ sâu giới hạn (dưới 30) thì máy không được tìm tắt, nếu không chấm sai lời giải.
