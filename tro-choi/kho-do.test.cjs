@@ -82,3 +82,24 @@ test("tài khoản mở toàn bộ kho không bị trừ xu khi mua lại bản 
   }
   assert.equal(h.web, 10000);
 });
+
+test("tiền thắng và thưởng leo tháp được lưu trước khi kết thúc hoạt cảnh", () => {
+  const vm = require("node:vm"), timers = [], mem = new Map();
+  const el = { append() {}, setAttribute() {} };
+  const ctx = {
+    location: { pathname: "/tro-choi/ban/" },
+    document: { head: el, createElement: () => ({}), addEventListener() {}, querySelectorAll: () => [] },
+    localStorage: { getItem: k => mem.get(k), setItem: (k, v) => mem.set(k, v) },
+    setTimeout: (fn, ms) => timers.push(ms), addEventListener() {}
+  };
+  ctx.document.createElement = () => ({ ...el });
+  vm.runInNewContext(fs.readFileSync(__dirname + "/kho-do.js", "utf8"), ctx);
+  const k = ctx.KhoDo;
+  k.khai("ban", {});
+  const truoc = k.xu;
+  k.cong(300, " vì qua tầng 1", 3700);
+  const them = k.tran(true, 1, 900);
+  assert.ok(them > 0);
+  assert.equal(JSON.parse(mem.get("ngoc.kho-do")).vi.ban, truoc + 300 + them);
+  assert.deepEqual(timers, [3700, 900]);
+});
