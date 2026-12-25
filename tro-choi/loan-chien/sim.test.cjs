@@ -60,6 +60,16 @@ test("Loạn chiến: điểm trúng — giáp trước chặn, đuôi/hông y�
   assert.equal(S.hitZone("plane", "gun", 0, 5, 0, 0, 100, 0.5).kill, undefined);
 });
 
+test("Loạn chiến: máy quay trúng đạn vẽ chỗ đạn vào nằm trên vỏ xe, đúng phía viên đạn bay tới", () => {
+  const [L] = S.HULL.tank, truoc = S.diemVao("tank", 3, 0.4, 2, -100, 0);
+  assert.ok(Math.abs(truoc.f - L / 2) < 1e-9 && Math.abs(truoc.r - 0.4) < 1e-9, "bắn thẳng vào mũi");
+  assert.ok(Math.abs(S.diemVao("tank", 0, 9, 1, 0, -100).r - S.rongXe("tank") / 2) < 1e-9, "bắn từ bên phải vào hông phải");
+  for (const type of [...S.TANKS, ...S.PLANES]) for (const [vf, vr] of [[0, 0], [30, -70], [-90, 5]]) {
+    const p = S.diemVao(type, 20, -20, 30, vf, vr);
+    assert.ok([p.f, p.r, p.y].every(Number.isFinite) && Math.abs(p.f) <= S.HULL[type][0] / 2 + 1e-9 && Math.abs(p.r) <= S.rongXe(type) / 2 + 1e-9, type);
+  }
+});
+
 test("Loạn chiến: 3 điểm chiếm cờ nằm trên cạn ở mọi bản đồ", () => {
   for (const id of Object.keys(S.MAPS)) {
     S.setMap(id);

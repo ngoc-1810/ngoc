@@ -605,6 +605,13 @@ h2 {
     sans-serif;
   text-align: center;
 }
+/* dòng tên dạng biến hình, ngăn hai bộ chiêu */
+.bang-chieu b {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 2px solid currentColor;
+}
 .bang-chieu i {
   opacity: 0.7;
   font-size: 0.74rem;

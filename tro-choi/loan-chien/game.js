@@ -10,13 +10,13 @@
 
   // ---------- Cảnh 3D ----------
   const muc = D.chonMuc(); let hi = !!muc.bong;
-  const cd = window.CaiDat($("cai-dat"), { muc, doi: () => apGiam(), dangChoi: () => !!world && over === null, them: [["diem", "Chấm báo điểm rơi", "Cho biết đạn, bom sẽ rơi đâu khi có gió. Độ khó Khó thì không có", true], ...(touch ? [["hoTro", "Hỗ trợ ngắm", "Tâm ngắm chậm lại khi lướt qua địch", true]] : [])] });
+  const cd = window.CaiDat($("cai-dat"), { muc, doi: () => apGiam(), dangChoi: () => !!world && over === null, them: [["diem", "Chấm báo điểm rơi", "Cho biết đạn, bom sẽ rơi đâu khi có gió. Độ khó Khó thì không có", true], ["soi", "Máy quay trúng đạn", "Bắn trúng thì ô nhỏ cho xem đạn xuyên vào đâu, hỏng bộ phận nào", true], ...(touch ? [["hoTro", "Hỗ trợ ngắm", "Tâm ngắm chậm lại khi lướt qua địch", true]] : [])] });
   const canvas = $("c");
   const renderer = new T.WebGLRenderer({ canvas, antialias: !muc.hau, stencil: false, powerPreference: "high-performance" });
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(62, 1, 0.5, 4200);
   // Kho ảnh, trời, hậu kỳ, mô hình, rừng, cỏ, biển, khói: có sau khi tải xong (cuối tệp).
-  let kho = null, st = null, hk = null, hinh = null, rung = null, coXanh = null, bien = null, fx = null, hat = null, vet = null, giam = 1;
+  let kho = null, st = null, hk = null, hinh = null, rung = null, coXanh = null, bien = null, fx = null, hat = null, vet = null, soi = null, giam = 1;
   const lop2 = $("hud2"), hx = lop2.getContext("2d"); // dấu báo địch, điểm rơi, gió: vẽ đè lên cảnh
   const chop = new T.PointLight(0xffb468, 0, 100, 1.5); // ánh loé của vụ nổ và nòng pháo
   scene.add(chop); chop.visible = hi;
@@ -470,6 +470,12 @@
     me = null;
     setTimeout(() => over === null && world && !me && openPick(true), 900);
   }
+  // Máy quay trúng đạn. c: [loại xe, phe, chỗ trúng so với xe (trước, phải, cao), hướng đạn (trước, phải, lên), sát thương]
+  function soiTrung(c, zone, ha) {
+    if (!cd.soi || !nums(c, 9) || !S.HULL[TYPES[c[0]]]) return;
+    const [type, team, f, r, y, vf, vr, vy, dmg] = c;
+    soi.bat({ type: TYPES[type], team: team ? 1 : 0, f, r, y, vf, vr, vy, dmg, zone, kill: ha });
+  }
   // Báo chỗ trúng cho người bắn và người bị bắn.
   function announceHit(targetOwner, shooterOwner, zone, kill, bad) {
     if (!zone) return;
@@ -481,7 +487,8 @@
   function hitDirect(e, s) {
     if (isBuilding(e.type)) { if (s.owner === me && me) { trungs++; trungDich(false); } return damage(e, s.dmg, s.owner); }
     const dx = s.x - e.pos.x, dy = s.y - e.pos.y, dz = s.z - e.pos.z, sn = Math.sin(e.yaw), c = Math.cos(e.yaw);
-    const z = S.hitZone(e.type, s.ap ? "shell" : s.kind, -dx * sn - dz * c, dx * c - dz * sn, dy, -s.vx * sn - s.vz * c, Math.hypot(s.vx, s.vz), Math.random());
+    const f = -dx * sn - dz * c, r = dx * c - dz * sn, vf = -s.vx * sn - s.vz * c;
+    const z = S.hitZone(e.type, s.ap ? "shell" : s.kind, f, r, dy, vf, Math.hypot(s.vx, s.vz), Math.random());
     if (z.eff === "xich") e.trackT = now + 6;
     if (z.eff === "thap") e.jamT = now + 5;
     if (z.eff === "chay") { e.burnT = now + 6; e.burnBy = s.owner; }
@@ -493,7 +500,9 @@
     if (z.kill && z.zone === "Trúng kho đạn") e.noKho = true;
     const bad = !!(z.eff || z.kill || (s.kind !== "gun" && (z.mult < 0.5 || z.mult > 1.2)));
     const shooter = s.owner?.owner ?? -1;
-    if (net?.host && (bad || z.kill || (shooter > 0 && s.kind !== "gun"))) events.push(["hit", e.owner, shooter, z.zone, z.kill ? 1 : 0, bad ? 1 : 0]);
+    const xem = shooter >= 0 && (s.kind !== "gun" || z.eff || z.kill) ? [TYPES.indexOf(e.type), e.team, f, r, dy, vf, s.vx * c - s.vz * sn, s.vy, s.dmg * z.mult].map((v) => +v.toFixed(1)) : 0;
+    if (net?.host && (bad || z.kill || (shooter > 0 && s.kind !== "gun"))) events.push(["hit", e.owner, shooter, z.zone, z.kill ? 1 : 0, bad ? 1 : 0, xem]);
+    if (xem && shooter === myId()) soiTrung(xem, z.zone, z.kill);
     announceHit(e.owner, shooter, z.zone, z.kill, bad);
     damage(e, z.kill ? 99999 : s.dmg * z.mult, s.owner);
   }
@@ -1092,7 +1101,7 @@
       if (ev[0] === "kill") { boom(V(ev[4], ev[5], ev[6]), ev[7]); shrapnel(V(ev[4], ev[5] + 2, ev[6]), ev[7] > 12 ? 16 : 9, ev[7] > 12 ? 1.6 : 0.7); announceKill(TYPES[ev[1]], ev[2], ev[3]); }
       if (ev[0] === "kk" && nums(ev.slice(1), 3)) thaKK(ev[1], ev[2], ev[3] ? 1 : 0, null);
       if (ev[0] === "khoi") toaKhoi(V(ev[1], ev[2], ev[3]));
-      if (ev[0] === "hit") announceHit(ev[1], ev[2], String(ev[3]), !!ev[4], ev[5] !== 0);
+      if (ev[0] === "hit") announceHit(ev[1], ev[2], String(ev[3]), !!ev[4], ev[5] !== 0), ev[2] === myId() && ev[6] && soiTrung(ev[6], String(ev[3]), !!ev[4]);
     }
     if (Array.isArray(m.f)) m.f.forEach((v, i) => { if (flags[i] && Number.isFinite(v)) setFlag(flags[i], v); });
     if (Array.isArray(m.b)) window.Doi.diem(m.b);
@@ -1135,6 +1144,7 @@
     rung.capNhat(camera);
     st.theo(me ? me.pos : nhin || V(), nhin ? 45 : me && !isAir(me.type) ? (zoomed ? 110 : 60) : me ? Math.min(240, 70 + cao * 0.9) : 240); // vùng đổ bóng đi theo người chơi
     hk.ve(scene, camera);
+    if (me && playing) soi.ve(dt); else soi.tat();
     tiengNen(dt);
     veLop(dt);
   }
@@ -1682,7 +1692,7 @@
   try {
     const bao = (v) => { nut.textContent = `Đang tải đồ hoạ… ${Math.round(v * 100)}%`; };
     bao(0);
-    kho = await D.nap(T, renderer, muc, bao); st = D.troi(kho, scene); hk = D.hauKy(kho, st); fx = D.khoi(kho, scene, 520); fx.nen = ground; hat = D.hatBay(kho, scene); vet = D.vetDan(kho, scene, hi ? 60 : 24, true); hinh = window.LoanChienHinh(T, D, kho);
+    kho = await D.nap(T, renderer, muc, bao); st = D.troi(kho, scene); hk = D.hauKy(kho, st); fx = D.khoi(kho, scene, 520); fx.nen = ground; hat = D.hatBay(kho, scene); vet = D.vetDan(kho, scene, hi ? 60 : 24, true); hinh = window.LoanChienHinh(T, D, kho); soi = window.TrungDan(T, renderer, S, (type, team) => build(type, team).g, $("trung"));
     nut.textContent = "Đang dựng bản đồ…";
     await D.napDat(kho, CANH[$("ban-do").value].lop).xong;
     showMapInfo(); bayTrung(); resize();
@@ -1714,7 +1724,7 @@
     { ten: "Thắng nhanh", lam: () => { if (!playing || over !== null) return "Vào trận rồi bấm lại."; end(myTeam); } },
   ] });
   // Cho kiểm thử tự động đọc trạng thái.
-  window.loanChien = { get hon() { return hon; }, get phe() { return myTeam; }, cu, S, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, batSua, batKhoi, goiKK, get kk() { return kk; }, get kks() { return kks; }, kill, damage, tieu, get mans() { return mans; }, get rois() { return rois; }, get wrecks() { return wrecks; }, get gio() { return gioNow; }, set gioTran(v) { gioTran = v; }, get trungs() { return trungs; }, get shots() { return shots; }, nhin(y, p) { lookYaw = y; lookPitch = p; }, step };
+  window.loanChien = { get hon() { return hon; }, get phe() { return myTeam; }, cu, S, get pick() { return pick; }, set pick(v) { pick = v; }, get ents() { return ents; }, get me() { return me; }, get over() { return over; }, get net() { return net; }, camera, get kho() { return kho; }, get nhaCua() { return nhaCua; }, boom, batSua, batKhoi, goiKK, get kk() { return kk; }, get kks() { return kks; }, kill, damage, tieu, get mans() { return mans; }, get rois() { return rois; }, get wrecks() { return wrecks; }, get gio() { return gioNow; }, set gioTran(v) { gioTran = v; }, get trungs() { return trungs; }, get shots() { return shots; }, nhin(y, p) { lookYaw = y; lookPitch = p; }, step, hitDirect, get soi() { return soi; } };
   last = performance.now();
   requestAnimationFrame(frame);
 })();

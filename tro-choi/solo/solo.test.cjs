@@ -222,6 +222,55 @@ test("giữ S hay W rồi bấm: ra đúng chiêu, trúng được, W một mìn
   for (let i = 0; i < 60; i++) LD.buoc(st, N.w, 0);
   assert.deepEqual([st.ng[0].x, st.ng[0].tt, st.ng[0].y], [x, "dung", 0]);
 });
+test("không hai chiêu nào trùng cơ chế, tính cả bộ chiêu lúc biến hình", () => {
+  // Tóm một chiêu thành chuỗi: gồm việc gì, vật bay kiểu gì, đẩy hướng nào, có thuộc tính gì. Bỏ con số, tên, hình vẽ: khác mỗi hình là trùng.
+  const BO = "f den l k no x y r song sat choang theo h co vo dat dai n mau toi don tim muc nuoc dung".split(" "),
+    huong = (v) => [].concat(v).map(Math.sign).join(""),
+    tom = (v) =>
+      v.l +
+      (v.theo === undefined ? "" : "@") +
+      Object.keys(v)
+        .filter((k) => !BO.includes(k) && v[k] !== undefined)
+        .sort()
+        .map((k) =>
+          k === "v" || k === "day" ? k + huong(v[k]) : k === "tach" ? `t(${v.tach.map(tom)})` : k === "nha" ? `n(${huong(v.nha.v)})` : k,
+        )
+        .join(".") +
+      (v.l === "don" ? (v.h[1] >= 150 ? "xa" : "") + (v.h[0] <= -60 ? "2" : "") : ""),
+    da = new Map();
+  for (const id of D.DS)
+    for (const [ten, bo] of [
+      [id, D.VO_SI[id]],
+      [id + " biến hình", D.HOA[id]],
+    ])
+      for (const k of ["c1", "c2", "wu", "sj", "wj", "tuyet", "si", "wi"])
+        if (bo[k]) {
+          const s = bo[k].viec.map(tom).join("|");
+          assert.ok(!da.has(s), `${ten} ${k} trùng ${da.get(s)}`);
+          da.set(s, `${ten} ${k}`);
+        }
+  assert.equal(da.size, D.DS.length * 14);
+});
+test("biến hình: ra bộ chiêu khác, chiêu nào cũng trúng được; chiêu kết không tốn khí, ra xong thì trở lại như cũ", () => {
+  const KEM = { c1: N.c1, c2: N.thu | N.c1, wu: N.w | N.c1, sj: N.thu | N.danh, wj: N.w | N.danh, tuyet: N.w | N.tuyet };
+  for (const id of D.DS)
+    for (const [k, nut] of Object.entries(KEM)) {
+      let max = 0;
+      for (const xa of [60, 90, 150, 240]) {
+        const st = san(id, xa);
+        st.ng[0].hien = 540;
+        let ra = null;
+        for (let t = 0; t < 300; t++) {
+          LD.buoc(st, t < 6 ? nut & (N.thu | N.w) : t < 12 ? nut : 0, 0);
+          if (st.ng[0].don && !ra) ((ra = st.ng[0].don), assert.equal(LD.donCua(st.ng[0]), D.HOA[id][k], `${id} ${k}`));
+        }
+        assert.equal(ra, k, id);
+        assert.equal(st.ng[0].hien > 0, k !== "tuyet", `${id} ${k}`);
+        max = Math.max(max, st.ng[1].max - st.ng[1].mau);
+      }
+      assert.ok(max > (k === "tuyet" ? 130 : 20) && max < 460, `${id} ${k} mất ${max}`);
+    }
+});
 test("J cùng K thì biến hình khi đủ ba vạch, chưa đủ thì vẫn nhảy; W+O ra sau lưng; S+O gọi chiêu hai", () => {
   for (const [a, b] of [
     [N.danh, N.nhay],

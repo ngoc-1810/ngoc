@@ -171,8 +171,10 @@ const CHIEU = [
 // Điện thoại không có phím: đổi tên phím sang tên nút, W là đẩy cần lên, S là kéo cần xuống.
 const NUT = { J: "Đánh", K: "Nhảy", L: "Lướt", U: "Chiêu", I: "Tuyệt", O: "Gọi", S: "↓", W: "↑" };
 const tenNut = (p) => (!cam ? p : p === "J + K" ? "Biến hình" : p.replace(/[JKLUIOSW]/g, (k) => NUT[k]).replace(" + ", " "));
+const HOA_CHIEU = CHIEU.slice(0, 6); // khi biến hình, giữ S hay W cùng nút Tuyệt cũng ra chiêu kết
+const oChieu = (p, ten, them = "") => `<span><kbd>${tenNut(p)}</kbd>${ten}${them ? ` <i>${them}</i>` : ""}</span>`;
 const bangChieu = (id) =>
-  `<div class="bang-chieu">${CHIEU.map(([p, k]) => `<span><kbd>${tenNut(p)}</kbd>${D.VO_SI[id][k].ten}${LD.TON[k] ? ` <i>${LD.TON[k] / 100} vạch</i>` : ""}</span>`).join("")}<span><kbd>${tenNut("W + O")}</kbd>Vòng ra sau lưng <i>nửa vạch</i></span><span><kbd>${tenNut("W + L")}</kbd>Vật, đỡ không chặn được</span><span><kbd>${tenNut("S + O")}</kbd>Trợ chiến ra chiêu hai</span><span><kbd>${tenNut("J + K")}</kbd>Biến hình <i>3 vạch</i></span></div>`;
+  `<div class="bang-chieu">${CHIEU.map(([p, k]) => oChieu(p, D.VO_SI[id][k].ten, LD.TON[k] && `${LD.TON[k] / 100} vạch`)).join("")}${oChieu("W + O", "Vòng ra sau lưng", "nửa vạch")}${oChieu("W + L", "Vật, đỡ không chặn được")}${oChieu("S + O", "Trợ chiến ra chiêu hai")}<b>${oChieu("J + K", `Biến hình: ${D.HOA[id].ten}`, "3 vạch")}</b>${HOA_CHIEU.map(([p, k]) => oChieu(p, D.HOA[id][k].ten, k === "tuyet" && "chiêu kết")).join("")}</div>`;
 function cachChoi(ve) {
   bang(
     "Cách chơi",
@@ -180,10 +182,10 @@ function cachChoi(ve) {
     ${
       cam
         ? `<li>Kéo cần <b>xuống</b> để đỡ. Kéo cần xuống hay đẩy cần <b>lên</b> rồi bấm Đánh, Chiêu, Tuyệt, Gọi thì ra chiêu khác.</li>
-    <li>Đủ ba vạch khí thì bấm <b>Biến hình</b>: chín giây khoẻ và nhanh hơn.</li>
+    <li>Đủ ba vạch khí thì bấm <b>Biến hình</b>: chín giây mang <b>dạng khác</b> với bộ chiêu khác. Nút <b>Tuyệt</b> lúc đó là chiêu kết, không tốn khí, ra xong thì trở lại như cũ.</li>
     <li>Nối chuỗi dài: Đánh ba lần, ↓ Đánh hất lên, Nhảy theo, Đánh hai lần trên không, Chiêu cắm xuống, rồi Tuyệt.</li>`
         : `<li><b>J</b> đánh, <b>K</b> nhảy, <b>L</b> lướt, <b>S</b> đỡ, <b>U</b> chiêu, <b>I</b> tuyệt kỹ, <b>O</b> gọi trợ chiến. Giữ <b>S</b> hay <b>W</b> rồi bấm J, U, I, O thì ra chiêu khác. W một mình không làm gì.</li>
-    <li>Bấm <b>J và K cùng lúc</b> khi đủ ba vạch khí thì <b>biến hình</b>: chín giây khoẻ và nhanh hơn.</li>
+    <li>Bấm <b>J và K cùng lúc</b> khi đủ ba vạch khí thì <b>biến hình</b>: chín giây mang <b>dạng khác</b> với bộ chiêu khác. Phím <b>I</b> lúc đó là chiêu kết, không tốn khí, ra xong thì trở lại như cũ.</li>
     <li>Nối chuỗi dài: J J J, S+J hất lên, K nhảy theo, J J trên không, U cắm xuống, rồi I.</li>`
     }
     <li>Đang <b>Lướt</b> mà bấm Đánh thì ra <b>đòn lướt</b>. Đang nhảy mà bấm chiêu thì ra <b>đòn bổ</b>.</li>
