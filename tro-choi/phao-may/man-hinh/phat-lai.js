@@ -25,6 +25,13 @@ const TIENG_DAN = {
   cake: "hoa",
   cupcake: "hoi",
   baguette: "chem",
+  skewer: "chem",
+  popcorn: "dat",
+  egg: "dat",
+  squid: "nuoc",
+  noodle: "nuoc",
+  cotton: "hoa",
+  chili: "lua",
   cookie: "chem",
 };
 const TIENG_MAU = { lua: "lua", doc: "doc", chi: "manh" };
@@ -167,6 +174,11 @@ function viec(e) {
       thung.set(e.id, { ...e, yd: e.y, y: thung.get(e.id)?.y ?? -60 });
       if (e.y >= PM.H) thung.delete(e.id);
       break;
+    case "hen":
+      hen.set(e.id, { ...e, yd: e.y, y: hen.get(e.id)?.y ?? e.y });
+      if (e.con <= 0 || e.y >= PM.H) hen.delete(e.id);
+      else Nhac.phat("bam", 1.4);
+      break;
     case "nhat":
       if (thung.delete(e.id) && v) {
         Object.assign(v, { hp: e.hp, khien: e.khien });
@@ -177,6 +189,7 @@ function viec(e) {
       break;
     case "map":
       thung.clear();
+      hen.clear();
       vet = null;
       ve.dungDat(e.map, PM.dungDat(e.map, e.hat), e.hat);
       ron(D.BAN_DO[e.map].ten);
@@ -238,7 +251,7 @@ function viec(e) {
 }
 function chayKich(n) {
   const k = kich;
-  n *= k.toc;
+  n *= k.toc * (k.toi ? 1 : tua());
   if (k.cham > 0) {
     k.cham -= n;
     n *= 0.35;

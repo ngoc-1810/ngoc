@@ -124,6 +124,8 @@ const hopLe = (x) =>
   Array.isArray(x.ho) &&
   Array.isArray(x.thung) &&
   x.thung.every((c) => c && Number.isFinite(c.x + c.y) && Object.hasOwn(D.THUNG, c.l)) &&
+  Array.isArray((x.hen ??= [])) && // chủ phòng còn bản cũ thì chưa có
+  x.hen.every((c) => c && Number.isFinite(c.x + c.y + c.con) && Object.values(D.SUNG).some((v) => v.dan === c.dan)) &&
   Number.isInteger(x.lan) &&
   x.ng.every(
     (o_) =>

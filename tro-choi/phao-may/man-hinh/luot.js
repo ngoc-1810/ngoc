@@ -60,6 +60,7 @@ function banNgay(luc) {
   dangGiu = false;
   thoiKeo();
   minh.lucTruoc = luc;
+  truocDay = { goc, luc, huong: minh.huong };
   rungTay(12);
   daBan = 1;
   $("duoi").hidden = true;
@@ -116,19 +117,35 @@ function phat(kb) {
     t: 0,
     du: 14,
     soTrung: 0,
+    toi: !!minh && kb[0]?.i === minh.id,
     toc: s.ng.find((o) => o.id === kb[0]?.i)?.may || kb[0]?.k === "pow" ? 1.35 : 1,
   };
 } // lượt máy chiếu nhanh hơn cho đỡ chờ
+const tua = () => (hs.tua && !demo && !phong.net ? 2.2 : 1); // tua nhanh lượt người khác
+// Máy nghĩ ở luồng riêng, khung hình không khựng. Không mở được luồng thì nghĩ ngay tại đây.
+let tho = null,
+  soHoi = 0;
+try {
+  tho = new Worker(new URL("may-nghi.js", location.href));
+  tho.onmessage = ({ data }) => may?.hoi === data.hoi && nghiXong(data.m);
+  tho.onerror = () => (tho = null);
+} catch {
+  /* như trên */
+}
+function nghiXong(m) {
+  may.m = m;
+  may.n = m.di || 0;
+  may.t = Math.min(may.t, 0.5);
+}
 function luotMay(dt) {
   // máy nghĩ, đi vài bước, chỉnh nòng rồi bắn; đếm theo giờ của ván
   const o = PM.nguoiDi(s),
     v = V.get(o.id);
-  may.t += dt;
+  may.t += dt * tua();
+  if (tho && !may.hoi) tho.postMessage({ hoi: (may.hoi = ++soHoi), s, dat });
   if (may.t < 0.5) return;
   if (!may.m) {
-    may.m = PM.mayNghi(s, dat);
-    may.n = may.m.di || 0;
-    may.t = 0.5;
+    if (!tho || may.t > 6) nghiXong(PM.mayNghi(s, dat)); // quá lâu không trả lời thì tự nghĩ
     return;
   }
   if (may.n) {
