@@ -41,7 +41,7 @@
   // Trả về giá đã trừ, 0 nếu thiếu xu, đã có hay không bán.
   const muaKim = (h, tro, l, k) => {
     const gia = TIEM.find((t) => t[0] === tro)?.[3].find((m) => m[0] === l && m[1] === k)?.[3], ma = `${tro}/${l}/${k}`;
-    if (!gia || h.kim[ma] || h.web < gia) return 0;
+    if (!gia || h.du === 1 || h.kim[ma] || h.web < gia) return 0;
     h.web -= gia; h.kim[ma] = h.co[ma] = 1;
     return gia;
   };
