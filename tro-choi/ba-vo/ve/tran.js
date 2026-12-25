@@ -166,7 +166,7 @@ window.BVVe = (() => {
         } else if (k === "trong") {
           for (const r of [1.4, 2.4]) ht.push({ k: "v", x, y, r, mau: "#ffd36b", t: 0.5, t0: 0.5 });
           if (gan) keu("no");
-        } else if (k === "keo") ht.push({ k: "d", x, y, x1: a, y1: b, t: 0.25, t0: 0.25 });
+        } else if (k === "keo") ht.push({ k: "d", x, y, x1: a, y1: b, dien: c, t: 0.25, t0: 0.25 });
         else if (k === "ve") {
           ht.push({ k: "v", x, y, r: 1.2, mau: "#bfe4ff", t: 0.5, t0: 0.5 });
         } else if (k === "rune") {
@@ -517,6 +517,54 @@ window.BVVe = (() => {
             }
             continue;
           }
+          if (v.to === 4) {
+            // lửa cháy trên đất: mấy ngọn liếm lên, cao thấp không đều
+            tron(g, a, b, v.r * T, "rgba(255,110,40,.28)", 0, v.r * T * 0.8);
+            for (let i = 0; i < 5; i++) {
+              const c = i * 2.4 + v.id,
+                x = a + C(c) * v.r * T * 0.5,
+                y = b + S(c) * v.r * T * 0.4,
+                cao = T * (0.45 + 0.2 * S(t * 11 + i * 2));
+              for (const [m, q] of [
+                ["#ff6a2f", 1],
+                ["#ffd84a", 0.55],
+              ])
+                hinh(
+                  g,
+                  [
+                    [x - T * 0.17 * q, y],
+                    [x + T * 0.06 * S(t * 9 + i), y - cao * q],
+                    [x + T * 0.17 * q, y],
+                  ],
+                  m,
+                  0,
+                );
+            }
+            continue;
+          }
+          if (v.to === 5) {
+            // nhiễm điện: nền xanh, tia ngoằn ngoèo nhảy chỗ liên tục
+            tron(g, a, b, v.r * T, "rgba(70,110,230,.3)", 0);
+            g.lineWidth = T * 0.05;
+            for (let i = 0; i < 7; i++) {
+              const n = i * 7 + Math.floor(t * 9),
+                c = so1(n) * HET;
+              g.strokeStyle = i & 1 ? "#ffe45c" : "#e6f0ff";
+              g.beginPath();
+              for (let j = 0; j < 5; j++) {
+                const c2 = c + (so1(n + j * 31) - 0.5) * 0.9,
+                  d = (v.r * T * (j + 0.5)) / 5;
+                g[j ? "lineTo" : "moveTo"](a + C(c2) * d, b + S(c2) * d);
+              }
+              g.stroke();
+            }
+            g.strokeStyle = `rgba(${mau},.75)`;
+            g.lineWidth = 3;
+            g.beginPath();
+            g.arc(a, b, v.r * T, 0, HET);
+            g.stroke();
+            continue;
+          }
           if (v.to) {
             // lưới tơ
             g.strokeStyle = "rgba(240,246,255,.8)";
@@ -796,10 +844,13 @@ window.BVVe = (() => {
           g.restore();
         } else if (p.k === "d") {
           g.globalAlpha = k;
-          g.strokeStyle = "#7bb32e";
+          g.strokeStyle = p.dien ? "#ffe45c" : "#7bb32e";
           g.lineWidth = T * 0.12;
           g.beginPath();
           g.moveTo(a, b);
+          if (p.dien)
+            for (const q of [0.25, 0.5, 0.75])
+              g.lineTo(a + (X(p.x1) - a) * q + (Math.random() - 0.5) * T * 0.5, b + (Y(p.y1) - b) * q + (Math.random() - 0.5) * T * 0.5);
           g.lineTo(X(p.x1), Y(p.y1));
           g.stroke();
         } else {

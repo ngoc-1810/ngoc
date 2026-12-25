@@ -173,6 +173,158 @@ window.BVXe = (() => {
           }
         }
       });
+    if (h === "ga") {
+      // đuôi cong xoè, cánh cụp hai bên
+      for (const [q, dai, c] of [
+        [-0.75, 36, "#1f3a3a"],
+        [0.75, 36, "#1f3a3a"],
+        [-0.35, 40, m2],
+        [0.35, 40, m2],
+        [0, 39, m],
+      ]) {
+        g.save();
+        g.translate(-28, 0);
+        g.rotate(Math.PI + q);
+        tron(g, dai / 2, 0, dai / 2, c, 2.5, 7);
+        g.restore();
+      }
+      doi(g, () => {
+        tron(g, -8, 30, 24, dam(m, 0.2), 3, 10);
+        tron(g, -14, 32, 14, m2, 2, 5);
+      });
+    }
+    if (h === "sau") {
+      hinh(
+        g,
+        [
+          [-34, -15],
+          [-66, -4],
+          [-70, 3],
+          [-34, 15],
+        ],
+        m,
+      );
+      for (const x of [-60, -49, -38, -8, 4, 16])
+        hinh(
+          g,
+          [
+            [x - 5, -5],
+            [x + 5, 0],
+            [x - 5, 5],
+          ],
+          m2,
+          2,
+        );
+      doi(g, () => {
+        for (const x of [-30, 16]) {
+          hop(g, x, 30, 13, 17, 5, m, 2.5);
+          for (const d of [1, 5, 9]) hop(g, x + d, 44, 2.5, 6, 1, "#fff3d6", 1);
+        }
+      });
+    }
+    if (h === "noc") {
+      for (let i = 0; i < 16; i++) {
+        const a = (i * HET) / 16;
+        hinh(
+          g,
+          [
+            [C(a - 0.12) * 34, S(a - 0.12) * 34],
+            [C(a) * 54, S(a) * 54],
+            [C(a + 0.12) * 34, S(a + 0.12) * 34],
+          ],
+          m2,
+          2,
+        );
+      }
+      tron(g, 0, 0, 40, bong(g, -20, -30, 20, 30, sang(m, 0.3), dam(m, 0.15)), 3.5);
+      for (let i = 0; i < 9; i++) tron(g, C(i * 2.4) * 31, S(i * 2.4) * 31, 3.6, dam(m, 0.4), 0);
+      hinh(
+        g,
+        [
+          [-38, 0],
+          [-60, -14],
+          [-54, 0],
+          [-60, 14],
+        ],
+        m2,
+      );
+    }
+    if (h === "rong") {
+      // đuôi uốn khúc, chót đuôi là ngọn lửa, vây lưng
+      for (let i = 4; i >= 0; i--) tron(g, -34 - i * 5.5, S(i * 1.1) * 7, 11 - i * 1.5, i & 1 ? m2 : m, 2.5);
+      hinh(
+        g,
+        [
+          [-54, -13],
+          [-67, -10],
+          [-61, -5],
+          [-68, 0],
+          [-54, 0],
+        ],
+        "#ffb02e",
+        2,
+      );
+      doi(g, () =>
+        hinh(
+          g,
+          [
+            [8, 24],
+            [-4, 50],
+            [-14, 38],
+            [-26, 48],
+            [-28, 24],
+          ],
+          m2,
+        ),
+      );
+    }
+    if (h === "seu") {
+      doi(g, () => {
+        for (const [q, c] of [
+          [0.5, "#33313a"],
+          [0.25, "#ffffff"],
+          [0, m],
+        ]) {
+          g.save();
+          g.translate(12, 20);
+          g.rotate(2.2 + q * 0.7);
+          tron(g, 20, 0, 24, c, 2.5, 8);
+          g.restore();
+        }
+        hop(g, -62, 5, 28, 4, 2, "#33313a", 1.5);
+      });
+    }
+    if (h === "dien") {
+      hop(g, -62, -2.5, 28, 5, 2, dam(m, 0.3), 2);
+      hinh(
+        g,
+        [
+          [-56, -5],
+          [-68, 0],
+          [-56, 5],
+        ],
+        m2,
+        2,
+      );
+      doi(g, () => {
+        g.beginPath();
+        g.moveTo(34, 18);
+        g.quadraticCurveTo(14, 34, 2, 56);
+        g.quadraticCurveTo(-18, 40, -34, 18);
+        g.closePath();
+        g.fillStyle = bong(g, 0, 18, 0, 56, m, sang(m, 0.35));
+        g.fill();
+        g.lineWidth = 3;
+        g.strokeStyle = NET;
+        g.stroke();
+        for (const [x, y] of [
+          [6, 32],
+          [-10, 30],
+          [0, 43],
+        ])
+          tron(g, x, y, 3.4, m2, 0);
+      });
+    }
     if (h === "ten")
       hinh(
         g,
@@ -226,7 +378,39 @@ window.BVXe = (() => {
     else if (h === "voi") {
       nong(8, 0, 40, 22);
     } else if (h === "sung") nong(10, 0, 36, 18);
-    else if (h === "ten") {
+    else if (h === "seu") nong(12, 0, 50, 7);
+    else if (h === "noc") nong(8, 0, 32, 20);
+    else if (h === "rong") {
+      nong(8, 0, 34, 16);
+      tron(g, 44, 0, 6, "#ff8a2f", 2);
+    } else if (h === "dien")
+      doi(g, () => hop(g, 12, 4, 34, 6, 3, m2, 2.5)); // hai càng phóng điện
+    else if (h === "sau") {
+      nong(8, 0, 40, 8);
+      doi(g, () => {
+        hinh(
+          g,
+          [
+            [8, 7],
+            [48, 6],
+            [52, 12],
+            [10, 20],
+          ],
+          m,
+        );
+        for (const x of [20, 28, 36, 44])
+          hinh(
+            g,
+            [
+              [x - 3, 7],
+              [x, 1.5],
+              [x + 3, 7],
+            ],
+            "#fff",
+            1.2,
+          );
+      });
+    } else if (h === "ten") {
       hop(g, -6, -24, 36, 13, 5, m2);
       hop(g, -6, 11, 36, 13, 5, m2);
       hinh(
@@ -326,6 +510,42 @@ window.BVXe = (() => {
     }
     if (BVThat.co) thapGiap(g, m);
     else tron(g, 0, 0, 23, bong(g, -16, -20, 14, 20, sang(m, 0.45), m), 3.5);
+    if (h === "ga") for (const x of [-16, -7, 2, 10]) tron(g, x, 0, 6.5, "#ff4a3a", 2, 4.5); // mào
+    if (h === "seu") tron(g, 0, 0, 11, m2, 2);
+    if (h === "noc")
+      for (const [x, y] of [
+        [-12, -9],
+        [-12, 9],
+        [-17, 0],
+      ])
+        tron(g, x, y, 3.4, m2, 1.2);
+    if (h === "dien")
+      for (const [x, y] of [
+        [-12, -10],
+        [-12, 10],
+        [-16, 0],
+      ])
+        tron(g, x, y, 3.4, m2, 0);
+    if (h === "rong")
+      doi(g, () => {
+        // sừng và râu
+        hinh(
+          g,
+          [
+            [0, 12],
+            [-40, 34],
+            [-20, 10],
+          ],
+          "#fff3d6",
+          2.5,
+        );
+        g.beginPath();
+        g.moveTo(20, 9);
+        g.quadraticCurveTo(32, 26, 46, 20);
+        g.lineWidth = 3;
+        g.strokeStyle = m2;
+        g.stroke();
+      });
     if (h === "mai") {
       hinh(
         g,

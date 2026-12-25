@@ -274,6 +274,66 @@ window.BVChieu = (() => {
         ]);
       tron(g, 0.05, -0.04, 0.04, "#ffb0c8", 0);
     },
+    ga(g) {
+      g.translate(-0.08, 0);
+      luoiHai(g, 0.24, "#f2b632", NET);
+    },
+    sau(g) {
+      for (const d of [-1, 1])
+        hinh(
+          g,
+          [
+            [-0.16, d * 0.02],
+            [-0.05, d * 0.17],
+            [0.27, d * 0.03],
+          ],
+          "#fff3d6",
+          N,
+        );
+    },
+    noc(g, t) {
+      g.rotate(t * 6);
+      gai(g, 8, 0.27, 0.35, "#fff3d6");
+      tron(g, 0, 0, 0.14, "#e0a13c", N);
+    },
+    gai(g) {
+      hinh(
+        g,
+        [
+          [0.2, 0],
+          [-0.14, -0.06],
+          [-0.14, 0.06],
+        ],
+        "#fff3d6",
+        N * 0.7,
+      );
+    },
+    rong(g, t) {
+      const r = 0.2 + 0.05 * S(t * 30);
+      tron(g, -0.12, 0, r + 0.08, "rgba(255,90,40,.5)", 0, r);
+      tron(g, 0, 0, r, "#ff8a2f", 0, r * 0.8);
+      tron(g, 0.05, 0, r * 0.5, "#fff3b0", 0);
+    },
+    seu(g, t) {
+      g.rotate(t * 14);
+      tron(g, 0, 0, 0.27, "#fff", N, 0.07);
+      tron(g, 0.18, 0, 0.09, "#d23a3a", 0, 0.05);
+      tron(g, -0.18, 0, 0.09, "#33313a", 0, 0.05);
+    },
+    dien(g, t) {
+      tron(g, 0, 0, 0.19, "rgba(255,228,92,.35)", 0);
+      const q = Math.floor(t * 22) & 1 ? 0.1 : -0.1;
+      for (const [m, d] of [
+        ["#3b5fc4", 0.13],
+        ["#ffe45c", 0.07],
+      ])
+        net(g, m, d, [
+          [-0.26, q],
+          [-0.08, -q],
+          [0.08, q],
+          [0.26, 0],
+        ]);
+    },
     quai(g) {
       tron(g, 0, 0, 0.17, "#ffb84a", N);
       tron(g, 0, 0, 0.09, "#fff3b0", 0);
@@ -367,6 +427,10 @@ window.BVChieu = (() => {
       for (let i = 0; i < 5; i++) tron(g, 0.13 * C(t * 5 + i * 1.26), 0.13 * S(t * 5 + i * 1.26), 0.17, i & 1 ? "#2b2050" : "#5a4690", 0);
     },
     soc: () => {}, // sét đánh xuống một nhát, không có vật rơi
+    dien(g, t) {
+      g.scale(1.8, 1.8);
+      DAN.dien(g, t);
+    },
   };
 
   // Vụ nổ: r là bán kính trúng đòn, mau là màu hạt văng.
@@ -490,6 +554,30 @@ window.BVChieu = (() => {
         }
       },
     },
+    sau: {
+      mau: ["#d9d08a", "#4f7a3a", "#fff"],
+      lanh: 1,
+      ve(g, k, r) {
+        g.rotate(k * 6);
+        for (const a of [0, HET / 3, (HET * 2) / 3]) vong(g, r * 0.8, "#4f7a3a", 0.3 * (1 - k), a, a + 1.3);
+        gai(g, 6, r * 0.9, 0.1, "#fff3d6");
+      },
+    },
+    noc: { mau: ["#fff3d6", "#e0a13c"], lanh: 1, ve: (g, k, r) => gai(g, 14, r * (0.5 + k * 0.6), 0.1, "#fff3d6") },
+    rong: {
+      mau: ["#fff3b0", "#ffb02e", "#ff5a2a"],
+      lanh: 1, // vệt lửa nổ liền năm lần, có khói nữa thì che mất lửa
+      ve(g, k, r) {
+        for (let i = 0; i < 7; i++) {
+          const a = i * 0.9 + le(i),
+            d = r * (0.25 + k * 0.6);
+          tron(g, C(a) * d, S(a) * d - k * 0.4, r * 0.34 * (1 - k), i & 1 ? "#ff6a2f" : "#ffb02e", 0);
+        }
+        tron(g, 0, 0, r * 0.35 * (1 - k), "#fff3b0", 0);
+      },
+    },
+    seu: { mau: ["#fff", "#d23a3a", "#33313a"], lanh: 1, ve: (g, k, r) => vong(g, r * (0.4 + k * 0.6), "#fff", 0.16 * (1 - k)) },
+    dien: { mau: ["#ffe45c", "#e6f0ff", "#3b5fc4"], lanh: 1, ve: (g, k, r) => nut(g, r * (0.6 + k * 0.4), "#ffe45c", 0.1 * (1 - k)) },
     coc: {
       mau: ["#d9b57a", "#a9713d", "#fff0c8"],
       lanh: 1,
@@ -702,6 +790,73 @@ window.BVChieu = (() => {
           g.strokeStyle = NET;
           g.stroke();
         }
+      },
+    },
+    ga: {
+      lau: 0.42,
+      theo: 1,
+      xoay: 1,
+      ve(g, k) {
+        for (const a of [-0.3, 0.3]) {
+          g.save();
+          g.rotate(a);
+          g.translate(0.2 + k * 0.5, 0);
+          luoiHai(g, 0.95, "rgba(242,182,50,.9)", NET);
+          g.restore();
+        }
+        for (let i = 0; i < 5; i++) tron(g, -0.6 - i * 0.4, (le(i) - 0.5) * 0.9, 0.17, i & 1 ? "#b5281e" : "#f2b632", 0, 0.06);
+      },
+    },
+    sau: {
+      lau: 4,
+      theo: 1,
+      ve(g, k, t) {
+        g.rotate(t * 11);
+        for (let i = 0; i < 3; i++) {
+          g.rotate(HET / 3);
+          vong(g, 1.7, "rgba(79,122,58,.7)", 0.28, 0, 1.2);
+          vong(g, 1.25, "rgba(217,208,138,.7)", 0.12, 0.3, 1.4);
+        }
+      },
+    },
+    noc: {
+      lau: 0.6,
+      theo: 1,
+      ve(g, k) {
+        const r = 1.3 * S(k * Math.PI);
+        gai(g, 14, r * 1.4, 0.12, "#fff3d6");
+        tron(g, 0, 0, r * 0.8, "#e0a13c", N * 1.5);
+      },
+    },
+    rong: {
+      lau: 1.3,
+      theo: 1,
+      ve(g, k, t) {
+        for (let i = 0; i < so(8); i++) {
+          const a = t * 6 + (i * HET) / 8;
+          tron(g, C(a) * 0.85, S(a) * 0.7 - 0.2, 0.17 + 0.05 * S(t * 20 + i), i & 1 ? "rgba(255,106,47,.8)" : "rgba(255,194,61,.8)", 0);
+        }
+      },
+    },
+    seu: {
+      lau: 0.9,
+      theo: 1,
+      ve(g, k) {
+        g.globalAlpha = 0.8 * (1 - k);
+        g.translate(0, -0.3);
+        for (const a of [0.3, 0, -0.3]) {
+          canh(g, a - k * 0.8, 1.7, a ? "#fff" : "#d23a3a");
+          canh(g, Math.PI - a + k * 0.8, 1.7, a ? "#fff" : "#d23a3a");
+        }
+      },
+    },
+    dien: {
+      lau: 0.7,
+      theo: 1,
+      ve(g, k) {
+        g.rotate(Math.floor(k * 8));
+        nut(g, 1.7, "#3b5fc4", 0.16 * (1 - k));
+        nut(g, 1.7, "#ffe45c", 0.08 * (1 - k));
       },
     },
     coc: {
