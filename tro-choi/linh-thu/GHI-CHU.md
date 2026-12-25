@@ -74,3 +74,4 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Người dùng từng xin đưa Pokémon thật vào Linh Thú (nói là có giấy phép). Đã từ chối: chỉ dùng linh thú tự đặt.
 - Máy quay cố định: nhìn từ trên xuống theo hướng bắc, như bản gốc. Người chơi không xoay được, đây là yêu cầu của người dùng. Góc nằm ở `khoa` trong `man-hinh/the-gioi.js`.
 - `dai-chieu.js`: hệ nào có chiêu lực cao hơn chiêu đang mạnh nhất thì phải viết màn diễn cho chiêu mới (bài kiểm tra có soát). Màn nào dời con thú (`x.m.g`, `x.d.g`) thì phải trả về đúng chỗ khi xong.
+- Túi đồ: `G.tui` đếm bốn loại ngọc và Thuốc Tiên, giá ở `GIA_TUI` (`gia.js`), lấy ra dùng bằng `dungTui`. Trong trận hỏi qua `tui` truyền vào `DAU.dau`. Ném ngoài đồng tốn một Ngọc Thường.

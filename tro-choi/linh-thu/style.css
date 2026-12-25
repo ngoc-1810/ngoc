@@ -897,6 +897,11 @@
   }
 }
 
+#nv-bang .o:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* Máy bật chế độ tối */
 @media (prefers-color-scheme: dark) {
   :root {

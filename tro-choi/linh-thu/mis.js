@@ -68,6 +68,7 @@
           ],
         ],
       },
+      ...Object.keys(GIA_TUI).map((k) => ({ ten: TEN_TUI(k), so: () => G.tui[k], dat: (n) => ((G.tui[k] = Math.min(1e6, n)), luu()) })),
       { ten: "Cả đội cấp 100, tố chất đầy", lam: ngoai(() => G.doi.forEach(toiDa)) },
     ],
   });

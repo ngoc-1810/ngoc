@@ -2044,7 +2044,7 @@
     if ((net || !CD.man?.chi) && !KhoDo.co("sung", primary)) { primary = "rifle"; linhTrung(); }
     if (tab === "chien-dich") { if (!CD.man) vaoMan(CD.dangLam().id); Sanh.the($("loai"), CD.the(), CD.man.id, vaoMan); }
     else if (tab === "sung") Sanh.the($("loai"), S.SUNG_CHINH.filter((id) => net || !CD.man?.chi || CD.man.chi.includes(id)).map((id) => ({ id, ten: W[id].ten, phu: W[id].mo.split(",")[0], anh: anhVK[id], kho: !net && CD.man?.chi ? "" : "sung" })), primary, (v) => { primary = v; veTin(); linhTrung(); });
-    else if (tab === "ao") Sanh.the($("loai"), Object.entries(S.OUTFITS).map(([id, o]) => ({ id, ten: o.ten, hinh: hinhAo(o, id), nhan: id === hop ? "Hợp" : "" })), outfit, (v) => { outfit = v; veTin(); linhTrung(); });
+    else if (tab === "ao") Sanh.the($("loai"), Object.entries(S.OUTFITS).map(([id, o]) => ({ id, ten: o.ten, hinh: hinhAo(o, id), kho: "ao", nhan: id === hop ? "Hợp" : "" })), outfit, (v) => { outfit = v; veTin(); linhTrung(); });
     else if (tab === "nv") Sanh.the($("loai"), [...$("nv").options].map((o) => ({ id: o.value, ten: o.text, hinh: Sanh.HINH[o.value] })), c.nv, chon("nv"));
     else Sanh.the($("loai"), Object.entries(S.MAPS).map(([id, m]) => ({ id, ten: m.ten, nen: `anh/ban-do/cs-${id}.webp` })), c.m, chon("ban-do"));
     $("loai").classList.toggle("rong", tab === "ban-do" || tab === "nv" || tab === "chien-dich");

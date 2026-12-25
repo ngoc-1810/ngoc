@@ -2119,3 +2119,9 @@ body:has(#tap:not([hidden])) :is(#k-chu, #k-don) {
     animation: none;
   }
 }
+
+/* Thẻ thấp: nhãn giá nằm cùng dòng, không đè lên tên */
+:is(.tc, .nhuom) .kd-gia {
+  position: static;
+  margin-left: 6px;
+}

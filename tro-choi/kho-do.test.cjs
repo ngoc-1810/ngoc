@@ -59,3 +59,16 @@ test("còn thiếu bao nhiêu tới món kế: lấy món rẻ nhất chưa mở
   assert.equal(conThieu(h({ co: { "solo/a/x": 1, "solo/a/y": 1 } }), "solo", gia), null);
   assert.equal(conThieu(h({ du: 1 }), "solo", gia), null);
 });
+test("cửa hàng không cho không: đồ độ Phố Việt và đồ thú cưng, y phục Bắc Nam đều có giá", () => {
+  const vm = require("node:vm"), nap = (tep, them = {}) => {
+    const g = {}, c = vm.createContext({ console, KhoDo: { khai: (_, x) => Object.assign(g, x), giuCu() {} }, ...them });
+    vm.runInContext(tep.map((t) => fs.readFileSync(`${__dirname}/${t}`, "utf8")).join("\n") + "\n;globalThis.DO_ = typeof DO === 'undefined' ? null : DO;", c);
+    return [g, c];
+  };
+  const [xe, c] = nap(["dua-xe/xe.js", "dua-xe/gia.js"]);
+  for (const [n, d] of Object.entries(c.DO_)) if (n !== "baiMay") d.chon.forEach((m, i) => assert.equal(xe.do[`${n}-${i}`] >= 300, i > 0 && m.ten !== "Tháo", `${n}-${i}`));
+  const [kh, k] = nap([...["trang-bi", "chieu", "thu-cung"].map((t) => `ky-hiep/du-lieu/${t}.js`), "ky-hiep/gia.js"]);
+  assert.deepEqual(Object.keys(k.KHD.TU_CHAT).filter((x) => !kh.tuchat[x]), ["deu"]);
+  assert.ok(Object.keys(k.KHD.TRANG).every((x) => kh.yphuc[x] >= 300) && Object.keys(k.KHD.NHUOM).every((x) => kh.nhuom[x] >= 300));
+  assert.equal(Object.keys(kh.chieuthu).length, 7);
+});

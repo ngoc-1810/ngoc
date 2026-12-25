@@ -81,7 +81,7 @@ function veVuon() {
   });
   h.querySelector(".thu").classList.toggle("co", !xem && t >= v.thuT);
   $("them-tang").hidden = !!xem || w.tang.length >= D.TANG;
-  $("them-tang").textContent = `+ Mở tầng mây thứ ${w.tang.length + 1} (miễn phí)`;
+  $("them-tang").textContent = `+ Mở tầng mây thứ ${w.tang.length + 1}: ${soVang(D.GIA_TANG[w.tang.length - 3] || 0)} vàng`;
 }
 let khiVe = 0; // khinh khí cầu vừa bay đi, tới giờ này mới có chiếc mới
 let dangCho = []; // chỗ nào lần vẽ trước còn trống: khách mới bước vào chỗ đó

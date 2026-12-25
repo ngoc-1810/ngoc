@@ -16,5 +16,6 @@
   };
   D.GIA_SAO = [300, 900, 4000, 8000, 16000]; // lên từng sao chậu của một tầng, kèm bọ
   D.GIA_XUONG = [600, 4800, 14000]; // nâng xưởng của một tầng
+  D.GIA_TANG = [1000, 2500, 5000, 9000, 15000, 22000]; // mở tầng mây thứ tư tới thứ chín, ba tầng đầu cho sẵn
   D.GIA_SAP = [500, 3000, 8000]; // mở sạp thứ tư, năm, sáu ở gian hàng
 })((globalThis.VMD ??= {}));

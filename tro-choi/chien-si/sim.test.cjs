@@ -139,6 +139,9 @@ test("Chiến sĩ: đấu súng vào trận xa địch, sát thương theo chỗ
 
 test("áo mới có hệ số ẩn ở mọi bản đồ, súng nào cũng có tiếng và mô hình", () => {
   const doc = (f) => require("node:fs").readFileSync(require("node:path").join(__dirname, f), "utf8"), hinh = doc("hinh.js"), tieng = doc("../tieng.js");
+  const gia = {}; new Function("KhoDo", doc("gia.js"))({ khai: (_, g) => Object.assign(gia, g), giuCu() {} });
+  assert.deepEqual(S.SUNG_CHINH.filter((k) => !gia.sung[k]), ["rifle"]);
+  assert.deepEqual(Object.keys(S.OUTFITS).filter((k) => !gia.ao[k]), ["rung", "cat", "tuyet", "da"]);
   for (const m of Object.values(S.MAPS)) assert.deepEqual(Object.keys(m.camo).sort(), Object.keys(S.OUTFITS).sort());
   for (const k of S.SUNG_CHINH) {
     assert.match(hinh, new RegExp(`^    ${k}\\(g\\) \\{`, "m"), k + " thiếu mô hình");
