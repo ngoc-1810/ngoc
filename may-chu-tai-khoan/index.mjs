@@ -77,7 +77,7 @@ export class TaiKhoan {
   }
   async suaVi(ho, nhanQua) {
     // Chỉ cập nhật bản lưu hiện có một lần khi đăng nhập thành công.
-    if (ho.v > 0 && !ho.daSuaVi && nhanQua) {
+    if (ho.v > 0 && !ho.daDatViGame && nhanQua) {
       let byte;
       try {
         const ds = JSON.parse(await this.banLuu());
@@ -86,19 +86,17 @@ export class TaiKhoan {
         if (muc.length > 1) throw Error();
         const kho = muc.length ? JSON.parse(muc[0][1]) : {};
         if (!kho || typeof kho !== "object" || Array.isArray(kho)) throw Error();
-        // Bản cũ đã nhận quà thì giữ các khoản thu chi, trừ khi ví triệu xu quay lại.
-        if (ho.quaKho20261225 && kho.web < 1000000 && kho.du === 1) {
-          ho.daSuaVi = true;
-          await this.kho.put("ho", ho);
-          return true;
-        }
-        const moi = JSON.stringify({ ...kho, web: ho.quaKho20261225 && kho.web < 1000000 ? kho.web : 1000, du: 1 });
+        // Đặt một lần cho các ví trong KhoDo, kể cả trò chưa mở.
+        const vi = { ...kho.vi };
+        for (const tro of "solo ba-vo phao-may dua-xe loan-chien chien-si ky-hiep linh-thu dao-sinh-ton ban co-chien".split(" ")) vi[tro] = 5000;
+        const web = ho.quaKho20261225 && kho.web < 1000000 ? kho.web : 1000;
+        const moi = JSON.stringify({ ...kho, web, du: 1, vi, xuCu: 5000 });
         if (muc.length) muc[0][1] = moi;
         else ds.push(["ngoc.kho-do", moi]);
         byte = new TextEncoder().encode(JSON.stringify(ds));
       } catch { /* Giữ nguyên bản lưu nếu khác định dạng. */ }
       if (byte && byte.length <= TOI_DA) {
-        ho.v++; ho.luc = Date.now(); ho.quaKho20261225 = ho.daSuaVi = true;
+        ho.v++; ho.luc = Date.now(); ho.quaKho20261225 = ho.daSuaVi = ho.daDatViGame = true;
         await this.kho.put({ ho, luu: byte });
         return true;
       }
