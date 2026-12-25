@@ -72,3 +72,13 @@ test("cửa hàng không cho không: đồ độ Phố Việt và đồ thú cư
   assert.ok(Object.keys(k.KHD.TRANG).every((x) => kh.yphuc[x] >= 300) && Object.keys(k.KHD.NHUOM).every((x) => kh.nhuom[x] >= 300));
   assert.equal(Object.keys(kh.chieuthu).length, 7);
 });
+
+
+test("tài khoản mở toàn bộ kho không bị trừ xu khi mua lại bản Ánh Kim", () => {
+  const h = chuan({ du: 1, web: 10000 });
+  for (const [tro, , , ds] of TIEM) for (const [l, k] of ds) {
+    assert.ok(coKim(h, tro, l, k));
+    assert.equal(muaKim(h, tro, l, k), 0);
+  }
+  assert.equal(h.web, 10000);
+});
