@@ -19,7 +19,7 @@ test("trò nào trên trang chủ cũng nạp mis.js và có gọi MIS.menu", ()
     const goi = tep.filter((f) => /MIS\.menu\(/.test(fs.readFileSync(f, "utf8")));
     assert.equal(goi.length, 1, t);
     if (goi[0].endsWith("/mis.js")) assert.match(html, /<script src="mis\.js"><\/script>/, t);
-    assert.match(fs.readFileSync(goi[0], "utf8"), /mang: \(\)/.test(fs.readFileSync(goi[0], "utf8")) ? /mang: \(\)/ : /di-tich-rong|vuon-may/, t); // hai trò nuôi trồng không đấu trực tiếp với ai
+    assert.match(fs.readFileSync(goi[0], "utf8"), /mang: \(\)/.test(fs.readFileSync(goi[0], "utf8")) ? /mang: \(\)/ : /di-tich-rong/, t); // trò nuôi rồng không đấu trực tiếp với ai
   }
 });
 test("bảng MIS không chỉnh được xu web", () => assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "mis.js"), "utf8"), /K\.web|datWeb/));
