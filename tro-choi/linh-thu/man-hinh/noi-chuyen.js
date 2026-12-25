@@ -3,7 +3,7 @@
 const CHU = {
   vien: "Vào Viện",
   hoi: "Hồi sức",
-  kho: "Lấy đồ",
+  kho: "Mua đồ",
   nha: "Vào nhà",
   gym: "Thách đấu",
   do: "Đi đò",
@@ -17,7 +17,7 @@ async function lam() {
   const n = tg.gan;
   if (!n && !ban && !$("nv-bang").open) {
     const e = G.doi.length ? thuGan() : null;
-    if (e) return nemNgoc(e);
+    if (e) return dungTui("go") && nemNgoc(e);
     if (huongNuoc()) return thaCau();
   }
   if (!n || ban || $("nv-bang").open) return;
@@ -27,7 +27,7 @@ async function lam() {
   if (n.noi === "gym") return thuLinh();
   if (n.noi === "giaosu") return giaoSu(a);
   if (n.noi === "vien") return moDoi("free");
-  if (n.noi === "kho") return moTui();
+  if (n.noi === "kho") return moTui("cua");
   if (n.noi === "nha") return moTui("nv");
   if (n.noi === "hoi") {
     hoiCa();
@@ -111,6 +111,7 @@ async function giaoSu(a) {
     "Giáo sư Trầm",
     [
       `${ten(o)} thích bạn rồi đấy. Nó sẽ đi theo sau lưng bạn.`,
+      `Trong Túi có sẵn ${G.tui.go} viên Ngọc Thường. Hết thì đánh lấy vàng rồi vào Cửa Hàng mua thêm.`,
       "Đi lên cổng phía bắc là Đồng Xanh. Chạm vào linh thú trong cỏ cao, đánh cho yếu rồi ném ngọc. Mũi tên vàng dưới chân chỉ đường cho bạn.",
     ],
     { anh: a },

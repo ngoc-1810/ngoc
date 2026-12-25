@@ -294,7 +294,12 @@ test("món phải mở bằng vàng: chưa mở thì không dùng được, khá
   assert.equal(VM.moKhoa(v, "cay", "hong"), null, "món cho sẵn không bán");
   assert.equal(VM.moKhoa(v, "constructor", "name"), null);
   assert.ok(VM.gieo(VM.doc(JSON.parse(JSON.stringify(v)), 1), 0, 0, "xoai", 1));
-  for (let i = 3; i < D.TANG; i++) VM.themTang(v);
+  assert.equal(D.GIA_TANG.length, D.TANG - 3);
+  v.vang = D.GIA_TANG[0] - 1;
+  assert.equal(VM.themTang(v), null, "tầng mây không cho không");
+  v.vang = D.GIA_TANG.reduce((a, b) => a + b);
+  for (let i = 3; i < D.TANG; i++) assert.ok(VM.themTang(v));
+  assert.equal(v.vang, 0);
   assert.ok(
     v.tang.every((g, i) => i === 0 || (!D.GIA.may[g.m] && !D.GIA.chau[g.o[0].c])),
     "tầng mới chỉ có đồ cho sẵn",

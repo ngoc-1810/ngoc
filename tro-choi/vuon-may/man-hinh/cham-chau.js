@@ -276,7 +276,7 @@ $("them-tang").onclick = () => {
     doi();
     veHet();
     $("cuon").scrollTo({ top: 0, behavior: "smooth" });
-  }
+  } else bao(`Cần ${soVang(D.GIA_TANG[v.tang.length - 3])} vàng, bạn có ${soVang(v.vang)}.`);
 };
 $("san").onclick = (e) => {
   const b = e.target.closest("[data-d]");

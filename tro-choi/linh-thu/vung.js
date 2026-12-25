@@ -21,7 +21,7 @@
       nha: [
         { x: 12, z: 8, r: 6, s: 4, kieu: "dinh", tang: 2, mai: 0x2f7a5a, ten: "Viện Linh Thú", noi: "vien" },
         { x: 22, z: 9, r: 5, s: 3, kieu: "hoi", mai: 0xe05a4a, ten: "Trạm Hồi Sức", noi: "hoi" },
-        { x: 5, z: 9, r: 5, s: 3, mai: 0x4a86d8, ten: "Kho Đồ Miễn Phí", noi: "kho" },
+        { x: 5, z: 9, r: 5, s: 3, mai: 0x4a86d8, ten: "Cửa Hàng", noi: "kho" },
         { x: 10, z: 17, r: 5, s: 3, mai: 0xe0a03a, ten: "Nhà của bạn", noi: "nha" },
         { x: 22, z: 17, r: 5, s: 3, mai: 0x9a6ad0 },
       ],
@@ -135,7 +135,7 @@
       nha: [
         { x: 9, z: 7, r: 7, s: 5, kieu: "dau", mai: 0x5fae4a, ten: "Nhà Thi Đấu Cỏ", noi: "gym" },
         { x: 19, z: 15, r: 5, s: 3, kieu: "hoi", mai: 0xe05a4a, ten: "Trạm Hồi Sức", noi: "hoi" },
-        { x: 13, z: 23, r: 5, s: 3, mai: 0x4a86d8, ten: "Kho Đồ Miễn Phí", noi: "kho" },
+        { x: 13, z: 23, r: 5, s: 3, mai: 0x4a86d8, ten: "Cửa Hàng", noi: "kho" },
         { x: 21, z: 23, r: 5, s: 3, mai: 0xc9a24a },
       ],
       gym: {
@@ -158,7 +158,7 @@
           mo: "mini_male_e",
           ao: "cung",
           ten: "Anh Kiểm Lâm",
-          loi: ["Rừng Sương ở phía đông nhiều con hệ Độc. Nhớ mở Túi lấy Thuốc Tiên, dùng bao nhiêu cũng được."],
+          loi: ["Rừng Sương ở phía đông nhiều con hệ Độc. Nhớ mua sẵn vài lọ Thuốc Tiên ở Cửa Hàng."],
         },
       ],
     },
@@ -261,7 +261,7 @@
       nha: [
         { x: 20, z: 5, r: 7, s: 5, kieu: "dau", mai: 0x3f8fd8, ten: "Nhà Thi Đấu Nước", noi: "gym" },
         { x: 8, z: 15, r: 5, s: 3, kieu: "hoi", mai: 0xe05a4a, ten: "Trạm Hồi Sức", noi: "hoi" },
-        { x: 22, z: 15, r: 5, s: 3, mai: 0x4a86d8, ten: "Kho Đồ Miễn Phí", noi: "kho" },
+        { x: 22, z: 15, r: 5, s: 3, mai: 0x4a86d8, ten: "Cửa Hàng", noi: "kho" },
         { x: 23, z: 22, r: 5, s: 3, mai: 0xe08a5a },
       ],
       gym: {

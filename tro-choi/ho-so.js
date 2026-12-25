@@ -32,7 +32,7 @@
     ["danh-tuong", "⭐", "Danh tướng", "Được 30 sao chiến dịch", "sao", 30],
     ["da-tai", "🌟", "Đa tài", "Chơi đủ cả 5 game", "da", 5],
   ];
-  // Màu sơn miễn phí, dùng cho xe trong Loạn chiến và súng trong Chiến sĩ: [mã, tên, màu, màu đậm, ánh kim]
+  // Màu sơn (giá ở gia.js của Loạn chiến và Chiến sĩ), dùng cho xe trong Loạn chiến và súng trong Chiến sĩ: [mã, tên, màu, màu đậm, ánh kim]
   const SON = [
     ["goc", "Nguyên bản", 0x68716f, 0x3e4648], ["cat", "Cát vàng", 0xb8995f, 0x7d6338], ["rung", "Rừng rậm", 0x4f6638, 0x2c3a20], ["tuyet", "Tuyết trắng", 0xdfe5ea, 0x98a5b0],
     ["dem", "Bóng đêm", 0x26292e, 0x121417], ["bien", "Biển sâu", 0x2f6b82, 0x173a4a], ["ho", "Vằn hổ", 0xc9742c, 0x2a1a10], ["vang", "Vàng kim", 0xe0ae3c, 0x9a6d16, 1],
@@ -115,7 +115,7 @@
       b.setAttribute("aria-pressed", String((h.son || "goc") === s.ma)); o.style.background = `repeating-linear-gradient(120deg, ${hex(s.mau)} 0 11px, ${hex(s.mau2)} 11px 17px)`;
       b.append(o, E("b", "", s.ten));
       b.onclick = () => { const m = doc(); m.son = s.ma; ghiLai(m); for (const x of ul.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b)); dispatchEvent(new Event("hs-son")); };
-      li.append(b); ul.append(li);
+      li.append(window.KhoDo.gan(b, "son", s.ma, "màu " + s.ten)); ul.append(li);
     }
     return ul;
   }
@@ -143,7 +143,8 @@
     for (const [k, hinh, ten, mo, dem, can] of HH) { const li = E("li", h.hh[k] ? "co" : ""); li.append(E("i", "", hinh), E("b", "", ten), E("small", "", h.hh[k] ? mo : `${mo} (${Math.min(can, h.dem[dem] || 0)}/${can})`)); hh.append(li); }
     const tk = E("table"), hang = (o, the) => { const tr = E("tr"); for (const x of o) tr.append(E(the, "", String(x))); return tr; };
     tk.append(hang(["Game", "Trận", "Thắng"], "th"), ...Object.keys(GAME).map((g) => hang([GAME[g], h.dem["tran." + g] || 0, h.dem["thang." + g] || 0], "td")));
-    than.append(E("h3", "", `Nhiệm vụ hôm nay · mỗi việc +${XP_NV} điểm`), nv, E("h3", "", "Màu sơn miễn phí · xe Loạn chiến và súng Chiến sĩ"), khoSon(h), E("h3", "", `Huy hiệu ${Object.keys(h.hh).length}/${HH.length}`), hh, E("h3", "", "Thành tích"), tk, E("h3", "", "Chuyển sang máy khác"), chuyenMay(), E("p", "hs-chu", "Hồ sơ lưu trên máy này. Xoá dữ liệu trình duyệt là mất, nên giữ lại mã hồ sơ."));
+    than.append(E("h3", "", `Nhiệm vụ hôm nay · mỗi việc +${XP_NV} điểm`), nv, ...(window.KhoDo?.gia("son", "vang") ? [E("h3", "", "Màu sơn · xe Loạn chiến và súng Chiến sĩ"), khoSon(h)] : []), // chỉ hiện ở hai trò bán sơn
+      E("h3", "", `Huy hiệu ${Object.keys(h.hh).length}/${HH.length}`), hh, E("h3", "", "Thành tích"), tk, E("h3", "", "Chuyển sang máy khác"), chuyenMay(), E("p", "hs-chu", "Hồ sơ lưu trên máy này. Xoá dữ liệu trình duyệt là mất, nên giữ lại mã hồ sơ."));
     hop.replaceChildren(dau, than);
   }
   // Thẻ báo nhận điểm. popover nằm trên cả hộp thoại kết quả đang mở.

@@ -70,7 +70,7 @@ function khung(gio) {
           : G.doi.length && (thu = thuGan())
             ? sauLung(thu)
               ? "Ném lén ×2"
-              : "Ném ngọc"
+              : `Ném ngọc (${G.tui.go})`
             : huongNuoc()
               ? "Câu cá"
               : "";

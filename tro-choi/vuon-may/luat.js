@@ -456,7 +456,9 @@
     return null;
   }
   const themTang = (v) => {
-    if (v.tang.length >= D.TANG) return null;
+    const c = D.GIA_TANG[v.tang.length - 3];
+    if (v.tang.length >= D.TANG || v.vang < c) return null;
+    v.vang -= c;
     v.tang.push(tangMoi(v.tang.length));
     return {};
   };

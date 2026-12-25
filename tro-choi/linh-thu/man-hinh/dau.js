@@ -9,7 +9,7 @@ async function danh(o) {
   const a = o.a || G.doi;
   for (const c of a) c.kim = o.mang || o.chung ? 1 : KhoDo.kim("giu", c.g);
   try {
-    return await DAU.dau({ nen: V[G.vung].nen, ...o, a });
+    return await DAU.dau({ nen: V[G.vung].nen, tui: { con: (k) => G.tui[k], dung: dungTui }, ...o, a });
   } finally {
     NhapVai.dongBang();
   }

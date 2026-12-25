@@ -55,6 +55,7 @@ window.LTTran = (() => {
       hat = null,
       chung = null,
       troi = "",
+      tui = null, // con(món): còn mấy cái, dung(món): lấy ra một cái, hết thì trả về false
     }) {
       LTTran.mang = !!(mang || chung); // đang đấu cùng người thật thì menu MIS khoá lại
       const st = LT.taoTran(...(toi ? [b, a] : [a, b]), kieu, troi),
@@ -430,7 +431,7 @@ window.LTTran = (() => {
           nut.append(b2);
         };
         if (kieu === "hoang") phu("tui", "Bắt / Túi", moTui);
-        else if (kieu === "nguoi") phu("thuoc", "Thuốc", () => traLenh?.({ k: "thuoc" }));
+        else if (kieu === "nguoi") phu("thuoc", `Thuốc ×${tui.con("thuoc")}`, () => tui.dung("thuoc") && traLenh?.({ k: "thuoc" }));
         phu("doi", "Đổi", async () => {
           const k = await chonCon(false);
           if (k >= 0) traLenh?.({ k: "doi", i: k });
@@ -441,15 +442,17 @@ window.LTTran = (() => {
       };
       function moTui() {
         NhapVai.bang("Túi đồ", (h) => {
-          h.innerHTML = `<p class="ghi-chu">Mọi thứ dùng thoải mái, không bao giờ hết. Bắt dễ hơn khi nó yếu máu, đang ngủ, tê hay đóng băng.</p><div class="luoi"></div>`;
+          h.innerHTML = `<p class="ghi-chu">Dùng cái nào mất cái đó, hết thì mua ở Cửa Hàng. Bắt dễ hơn khi nó yếu máu, đang ngủ, tê hay đóng băng.</p><div class="luoi"></div>`;
           const o = h.lastChild;
-          const nut = (ma, mau, ten1, mo, l) => {
+          const nut = (ma, mau, ten1, mo, l, k = l.l || l.k) => {
             const b1 = document.createElement("button");
             b1.type = "button";
             b1.className = "o";
             b1.style.setProperty("--mau", mau);
-            b1.innerHTML = `${ma}<span>${ten1}</span><small>${mo}</small>`;
+            b1.innerHTML = `${ma}<span>${ten1} ×${tui.con(k)}</span><small>${mo}</small>`;
+            b1.disabled = !tui.con(k);
             b1.onclick = () => {
+              if (!tui.dung(k)) return;
               NhapVai.dongBang();
               traLenh?.(l);
             };

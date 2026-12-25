@@ -65,6 +65,10 @@ KhoDo.giuCu(
     ...(m.pm ? [["phu", m.pm]] : []),
   ]),
 );
+KhoDo.giuCu(
+  [["tuchat", G.do.pet.tc], ...G.do.pet.ch.map((k) => ["chieuthu", k]), ["yphuc", G.do.thoitrang.y], ["nhuom", G.do.thoitrang.nh]],
+  "-2",
+);
 const tg = TheGioi.tao($("c"), { nhe, khoa: { goc: Math.PI / 4, ngh: 0.72, xa: 17, fov: 28 } }),
   DAU = KHTran.tao(tg);
 let ban = true,
