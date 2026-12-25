@@ -75,13 +75,9 @@ export class TaiKhoan {
     await this.kho.put("sai", [...sai, [may, gio]]);
     return loi(401, "Sai tên hoặc mật khẩu.");
   }
-  async vao(d, ip) {
-    const nhanQua = await bam(this.ten) === "838d6c97d19763d6038883b2823bd6097068468cfe9789821ca14c5f897eccc1";
-    const the = ngau(), dau = await bam(the), ho = await this.dungMk(d.khoa, ip);
-    if (ho instanceof Response) return ho;
-    ho.phien = [dau, ...ho.phien].slice(0, PHIEN);
+  async suaVi(ho, nhanQua) {
     // Chỉ cập nhật bản lưu hiện có một lần khi đăng nhập thành công.
-    if (nhanQua && !ho.quaKho20261225 && ho.v > 0) {
+    if (ho.v > 0 && !ho.daSuaVi && nhanQua) {
       let byte;
       try {
         const ds = JSON.parse(await this.banLuu());
@@ -90,18 +86,32 @@ export class TaiKhoan {
         if (muc.length > 1) throw Error();
         const kho = muc.length ? JSON.parse(muc[0][1]) : {};
         if (!kho || typeof kho !== "object" || Array.isArray(kho)) throw Error();
-        const moi = JSON.stringify({ ...kho, web: 1000, du: 1 });
+        // Bản cũ đã nhận quà thì giữ các khoản thu chi, trừ khi ví triệu xu quay lại.
+        if (ho.quaKho20261225 && kho.web < 1000000 && kho.du === 1) {
+          ho.daSuaVi = true;
+          await this.kho.put("ho", ho);
+          return true;
+        }
+        const moi = JSON.stringify({ ...kho, web: ho.quaKho20261225 && kho.web < 1000000 ? kho.web : 1000, du: 1 });
         if (muc.length) muc[0][1] = moi;
         else ds.push(["ngoc.kho-do", moi]);
         byte = new TextEncoder().encode(JSON.stringify(ds));
       } catch { /* Giữ nguyên bản lưu nếu khác định dạng. */ }
       if (byte && byte.length <= TOI_DA) {
-        ho.v++; ho.luc = Date.now(); ho.quaKho20261225 = true;
+        ho.v++; ho.luc = Date.now(); ho.quaKho20261225 = ho.daSuaVi = true;
         await this.kho.put({ ho, luu: byte });
-        return banh(tra(200, { the, v: ho.v, luc: ho.luc, luu: new TextDecoder().decode(byte) }), this.ten, the);
+        return true;
       }
     }
-    await this.kho.put("ho", ho);
+    return false;
+  }
+  async dungVi() { return await bam(this.ten) === "838d6c97d19763d6038883b2823bd6097068468cfe9789821ca14c5f897eccc1"; }
+  async vao(d, ip) {
+    const nhanQua = await this.dungVi();
+    const the = ngau(), dau = await bam(the), ho = await this.dungMk(d.khoa, ip);
+    if (ho instanceof Response) return ho;
+    ho.phien = [dau, ...ho.phien].slice(0, PHIEN);
+    if (!await this.suaVi(ho, nhanQua)) await this.kho.put("ho", ho);
     return banh(tra(200, { the, v: ho.v, luc: ho.luc, luu: await this.banLuu() }), this.ten, the);
   }
   // Cất dạng byte: chữ tiếng Việt để nguyên chuỗi thì chiếm gấp đôi, dễ quá mức 2 MB của một ô.
@@ -116,8 +126,10 @@ export class TaiKhoan {
     return banh(tra(200, {}), this.ten);
   }
   async xem(d) {
+    const nhanQua = await this.dungVi();
     const p = await this.phien(d.the);
     if (!p) return loi(401, "Cần đăng nhập lại.");
+    await this.suaVi(p.ho, nhanQua);
     return banh(tra(200, { v: p.ho.v, luc: p.ho.luc, luu: p.ho.v === d.v ? undefined : await this.banLuu() }), this.ten, d.the);
   }
   // Máy gửi kèm số bản nó đang dựa vào. Máy khác đã lưu bản mới hơn thì từ chối, không đè.
