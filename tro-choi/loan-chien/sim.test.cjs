@@ -134,3 +134,21 @@ test("mỗi xe chỉ có một thẻ, có thân để va chạm và có vũ khí
   assert.equal(new Set(ds).size, ds.length);
   for (const k of ds) assert.ok(S.UNITS[k]?.hp > 0 && S.UNITS[k].weapon.dmg > 0 && S.UNITS[k].weapon.v > 0 && S.HULL[k], k);
 });
+
+test("đổi trận hủy cả hẹn hồi sinh, đếm ngược và kết quả cũ", () => {
+  const src = require("node:fs").readFileSync(__dirname + "/game.js", "utf8");
+  const code = src.slice(src.indexOf("let henChon,"), src.indexOf("function setup()"));
+  const hen = new Set([1, 2, 3]);
+  const ctx = { clearTimeout: id => hen.delete(id), respawnAt: 9, ents: [], wrecks: [], rois: [], flags: [], shots: [], fx: null };
+  require("node:vm").runInNewContext(code + ";henChon=1; henDem=2; henKet=3; clearWorld();", ctx);
+  assert.equal(hen.size, 0);
+  assert.equal(ctx.respawnAt, 0);
+});
+
+test("kết quả đến hai lần chỉ tính một lần", () => {
+  const src = require("node:fs").readFileSync(__dirname + "/game.js", "utf8");
+  const code = src.slice(src.indexOf("function end(winner)"), src.indexOf('  $("bo").onclick', src.indexOf("function end(winner)")));
+  const ctx = { over: 0 };
+  require("node:vm").runInNewContext(code + ";end(1);", ctx);
+  assert.equal(ctx.over, 0);
+});
