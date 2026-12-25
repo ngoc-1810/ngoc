@@ -18,3 +18,20 @@ test("xe nào trong game cũng có số đo thân", () => {
   const xe = vm.runInNewContext(fs.readFileSync(path.join(__dirname, "xe.js"), "utf8") + ";Object.keys(XE)", { window: {}, localStorage: { getItem() {}, setItem() {} } });
   assert.deepEqual([...xe].filter(k => !ma[k]), []);
 });
+
+test("giữ ga bằng nhiều phím hoặc ngón tay, nhả từng nguồn và chuyển ứng dụng", () => {
+  const src = fs.readFileSync(path.join(__dirname, "game.js"), "utf8");
+  const nut = { dataset: { phim: "ga" }, classList: { toggle() {}, remove() {} }, setPointerCapture() {} };
+  const phim = {}, goi = {}, e = (code, pointerId) => ({ code, pointerId, preventDefault() {} });
+  vm.runInNewContext(src.slice(src.indexOf("const BAN_PHIM"), src.indexOf("\n}", src.indexOf("n.oncontextmenu", src.indexOf("const BAN_PHIM"))) + 2), {
+    phim, document: { querySelectorAll: () => [nut] }, addEventListener: (k, f) => goi[k] = f,
+    trangThai: "dua", $: () => ({}), cuaNon: null, am: null, toi: null, nhinSau() {}
+  });
+  goi.keydown(e("KeyW")); goi.keydown(e("ArrowUp")); goi.keyup(e("ArrowUp"));
+  assert.equal(phim.ga, 1);
+  nut.onpointerdown(e("", 2)); nut.onpointerdown(e("", 3)); goi.keyup(e("KeyW"));
+  nut.onpointercancel(e("", 2)); nut.onlostpointercapture(e("", 2));
+  assert.equal(phim.ga, 1);
+  nut.onpointerup(e("", 3)); assert.equal(phim.ga, 0);
+  goi.keydown(e("KeyW")); goi.blur(); assert.equal(phim.ga, 0);
+});
