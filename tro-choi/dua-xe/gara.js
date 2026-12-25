@@ -166,7 +166,7 @@ function tangCuongGara(){
         if(m.dich)g.push(m.dich>0?"khỏe ở tua cao":"khỏe ở tua thấp");
         if(m.ga)g.push(`lên ga nhanh ×${m.ga}`);
         if(m.bam)g.push(m.bam>0?"nhả côn tua cao, vọt hơn":"nhả côn êm");
-        if(m.doi)g.push(`sang số nhanh hơn ${Math.round(100*(1-m.doi))}%`);
+        if(m.doi&&m.doi>0&&m.doi<1)g.push(`sang số nhanh hơn ${Math.round(100*(1-m.doi))}%`);
         if(m.vot)g.push(`đề pa khỏe hơn ${Math.round(100*(m.vot-1))}%`);
         if(m.kg)g.push(`nhẹ hơn ${Math.round(100*(1-m.kg))}%`);
         if(m.can)g.push(`bớt cản gió ${Math.round(100*(1-m.can))}%`);

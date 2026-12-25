@@ -202,7 +202,7 @@
     document.getElementById("nhac-khach")?.remove();
     const d = document.createElement("div"), p = document.createElement("p"), a = document.createElement("a"), b = document.createElement("button");
     d.id = "nhac-khach"; d.className = "lop"; d.setAttribute("role", "alert");
-    d.style.cssText = "position:fixed;z-index:2147483000;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);box-sizing:border-box;width:min(560px,calc(100vw - 16px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#fff;color:#1c2430;box-shadow:0 6px 24px rgb(0 0 0/.35);font:500 14px/1.4 system-ui,sans-serif;text-align:left;touch-action:manipulation";
+    d.style.cssText = "position:fixed;z-index:2147483000;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);box-sizing:border-box;width:min(560px,calc(100vw - 16px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#fff;color:#1c2430;box-shadow:0 6px 24px rgb(0 0 0/.35);font:500 14px/1.4 system-ui,sans-serif;text-align:left;touch-action:manipulation";
     p.style.cssText = "margin:0;flex:1 1 240px;color:inherit"; p.textContent = "Bạn chưa đăng nhập nên tiến trình không được lưu. Đóng web là mất, lần sau phải chơi lại từ đầu.";
     const nut = "box-sizing:border-box;min-height:42px;margin:0;padding:0 14px;display:inline-flex;align-items:center;border-radius:9px;font:700 14px system-ui,sans-serif;text-decoration:none;cursor:pointer;";
     a.style.cssText = nut + "border:0;background:#0b63ce;color:#fff"; a.href = TRANG_CHU + "#dang-nhap"; a.target = "_blank"; a.textContent = "Đăng nhập để lưu";
