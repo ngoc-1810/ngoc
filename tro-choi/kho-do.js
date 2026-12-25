@@ -1,6 +1,6 @@
 // Kho đồ và ví tiền. Mỗi trò một ví và một tên tiền riêng (TIEN), kiếm ở trò nào tiêu ở trò đó. Xu web thì dùng chung mọi trò, chỉ có từ điểm danh ở trang chủ, đổi được ra xu của trò.
 // Xu web mua bản Ánh Kim (TIEM) của món có sẵn trong trò: hơn bản thường đúng 4% (KIM) để trận đấu vẫn cân. Chơi với người khác thì không tính.
-// Trò khai giá bằng KhoDo.khai(trò, { loại: { mã: giá } }); món không có giá là cho sẵn. Lần đầu mở, món đang dùng trong bản lưu cũ được giữ (giuCu).
+// Trò khai giá bằng KhoDo.khai(trò, { loại: { mã: giá } }); món không có giá là cho sẵn. Lần đầu mở, món đang dùng trong bản lưu cũ được giữ (giuCu; sau này khoá thêm loại món mới thì gọi lần nữa với tên đợt khác).
 //   KhoDo.gan(nút, loại, mã, tên): món chưa có thì nút hiện giá, bấm vào là hỏi mua, mua xong tự bấm tiếp.
 //   KhoDo.tra(n): trừ xu, thiếu thì báo và trả về false. KhoDo.tran(thắng, hệ số): thưởng sau một trận, trò không khai giá thì không có xu.
 //   KhoDo.kim(loại, mã): 1.04 nếu có bản Ánh Kim, không thì 1. Trò tự nhân vào chỉ số của người chơi, chơi mạng thì đừng nhân.
@@ -115,7 +115,7 @@
       const moi = !h.xuCu && !h.du; h.vi[t] = vi(h, t); ghi(h);
       if (moi) addEventListener("load", () => bao(`Quà người mới: ${chu(QUA, t)}`));
     },
-    giuCu(ds) { const h = doc(); if (h.cu[tro]) return; h.cu[tro] = 1; for (const [l, k] of ds) if (gia[l]?.[k]) h.co[ma(l, k)] = 1; ghi(h); },
+    giuCu(ds, dot = "") { const h = doc(), k = tro + dot; if (h.cu[k]) return; h.cu[k] = 1; for (const [l, k] of ds) if (gia[l]?.[k]) h.co[ma(l, k)] = 1; ghi(h); },
     moHet() { const h = doc(); for (const l in gia) for (const k in gia[l]) h.co[ma(l, k)] = 1; ghi(h); },
     get coGia() { return !!tro; },
     gan(nut, l, k, ten) {

@@ -99,7 +99,7 @@ function taoCuaHangNon(T, pho, doiNon) {
   for(let i=0;i<ds.length;i++){
     const d=ds[i], b=tao("button","",""), mau=tao("span","pv-non-mau");
     mau.style.backgroundColor=d.mau??"#888";mau.setAttribute("aria-hidden","true");
-    b.type="button";b.append(mau,document.createTextNode(d.ten));
+    b.type="button";b.append(mau,document.createTextNode(d.ten));KhoDo.gan(b,"do","non-"+i,"nón "+d.ten);
     b.onclick=()=>{
       if(!duocMo()){trangThai.textContent="Hãy dừng xe cạnh quầy.";return;}
       try{
@@ -111,7 +111,7 @@ function taoCuaHangNon(T, pho, doiNon) {
   }
   const moHop=()=>{if(duocMo()&&!dialog.open){trangThai.textContent="";dialog.showModal();}};
   mo.onclick=moHop;
-  dialog.append(tao("h2","","Nón Sơn"),tao("p","","Cửa hàng mô phỏng. Chọn nón để đội ngay, không mất phí."),chon,trangThai,dong);
+  dialog.append(tao("h2","","Nón Sơn"),tao("p","","Cửa hàng mô phỏng. Mua một lần, đội lúc nào cũng được."),chon,trangThai,dong);
   document.body.append(mo,dialog);
   return {
     x,z,viTri,mo:moHop,get dangMo(){return dialog.open;},

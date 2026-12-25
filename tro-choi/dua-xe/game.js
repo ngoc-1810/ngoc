@@ -50,13 +50,15 @@ function oChon(cha, ten, ds, dang, doi) {
     l.append(o, chu || "");
     if (phu) l.append(taoThe("small", { textContent: phu }));
     if (mau) { l.style.setProperty("--m", mau); o.ariaLabel = `Màu ${i + 1}`; }
-    if (ten === "xe") {
-      const g = taoThe("small", { className: "gia-xe" }), ve = () => { const co = KhoDo.co("xe", giaTri); g.hidden = co; g.textContent = co ? "" : "Khoá · " + KhoDo.chu(KhoDo.gia("xe", giaTri)); };
+    const mon = DO[ten] && ten + "-" + giaTri;
+    if (ten === "xe" || (mon && KhoDo.gia("do", mon))) {
+      const [loai, ma] = mon ? ["do", mon] : ["xe", giaTri];
+      const g = taoThe("small", { className: "gia-xe" }), ve = () => { const co = KhoDo.co(loai, ma); g.hidden = co; g.textContent = co ? "" : "Khoá · " + KhoDo.chu(KhoDo.gia(loai, ma)); };
       l.append(g); ve();
       o.onchange = () => {
-        if (KhoDo.co("xe", giaTri)) return doi(giaTri);
-        const cu = document.querySelector(`[name=xe][value="${chonLua.xe}"]`); if (cu) cu.checked = true; // chưa mở thì về lại xe đang chọn
-        KhoDo.mua("xe", giaTri, chu, () => { ve(); o.checked = true; doi(giaTri); });
+        if (KhoDo.co(loai, ma)) { ve(); return doi(giaTri); }
+        const cu = document.querySelector(`[name="${ten}"][value="${mon ? chonLua.do[ten] : chonLua.xe}"]`); if (cu) cu.checked = true; // chưa mở thì về lại món đang chọn
+        KhoDo.mua(loai, ma, mon ? DO[ten].ten.split(" · ")[0] + ": " + chu : chu, () => { ve(); o.checked = true; doi(giaTri); });
       };
     } else o.onchange = () => doi(giaTri);
     cha.append(l);
@@ -1166,6 +1168,7 @@ $("ket-qua").addEventListener("cancel", veGaraLai);
 (async () => {
   khoiPhuc();
   KhoDo.giuCu([["xe", chonLua.xe]]);
+  KhoDo.giuCu(Object.values(hoSo).flatMap((h) => Object.entries(h?.mon || {}).map(([k, i]) => ["do", `${k}-${i}`])), "-do");
   veGara();
   rap();
   THREE = Pho3D;
