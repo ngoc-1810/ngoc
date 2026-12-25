@@ -56,7 +56,7 @@ Võ sĩ Ảnh Đăng (nghệ nhân đèn kéo quân) là người dùng ảo thu
 - Kiểu chân thật bật khi `VeNguoi.that()` đúng (mức Trung, Cao và ảnh vân đã tải xong). Mức Thấp hoặc ảnh tải hỏng thì về kiểu khắc gỗ, nên sửa hình phải xem cả hai kiểu.
 - `da()` và `tron()` gắn sẵn hộp bao `h` để `mang` phủ khối bằng một dải màu. Hình vẽ bằng hàm tự viết thì tô viền trong, chậm hơn nhiều: đừng dùng cho thứ có hàng chục cái mỗi khung.
 - Đổi sát thương hay chiêu thì chạy lại `solo.test.cjs`: tỷ lệ thắng của mỗi võ sĩ phải nằm trong 33–67%.
-- Thêm hay sửa chiêu thì phải khác **cơ chế**, không chỉ khác hình và con số: test "không hai chiêu nào trùng cơ chế" so cả hai bộ. Lấy đòn đang ra bằng `LD.donCua(f)`, đừng đọc thẳng `DON[f.id][f.don]`: lúc biến hình nó là chiêu khác.
+- Thêm hay sửa chiêu thì phải khác **cơ chế**, không chỉ khác hình và con số: test "không hai chiêu nào trùng cơ chế" so cả hai bộ. Lấy đòn đang ra bằng `LD.donCua(f)`, đừng đọc thẳng `DON[f.id][f.don]`: lúc biến hình nó là chiêu khác. Trong cảnh tuyệt kỹ thì lấy theo `st.dien.k`: hai bên ra đòn cùng khung là `f.don` đã rỗng.
 - Hình dạng thứ hai có `co` (phóng to) và `duoi` (vẽ thay chân), nhưng vùng trúng đòn vẫn như người thường.
 - Vật có `quay` xoay bằng hai con số viết sẵn trong `luat.js`, không dùng `Math.sin`.
 - Chiêu có `day[1]` lớn hơn 0 là hất bay, địch ngã thì không trúng đòn nữa. Chiêu nhiều nhịp thì chỉ nhịp cuối được hất.

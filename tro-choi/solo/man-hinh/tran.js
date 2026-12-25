@@ -802,7 +802,7 @@ function veCatCanh(dien) {
   ct.restore();
 
   // tên chiêu: vệt mực dưới thanh máu, ở phần màn hình còn trống
-  const ten = LD.donCua(f).ten,
+  const ten = LD.donCua({ ...f, don: dien.k }).ten, // người ra chiêu có thể vừa bị đánh trúng, f.don đã rỗng
     le = rong + xien / 2 + 34,
     trongRong = ngang ? rongMan - le - 14 : rongMan - 24,
     giua = ngang ? le + trongRong / 2 : rongMan / 2,
