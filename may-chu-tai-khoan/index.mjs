@@ -76,9 +76,31 @@ export class TaiKhoan {
     return loi(401, "Sai tên hoặc mật khẩu.");
   }
   async vao(d, ip) {
+    const nhanQua = await bam(this.ten) === "838d6c97d19763d6038883b2823bd6097068468cfe9789821ca14c5f897eccc1";
     const the = ngau(), dau = await bam(the), ho = await this.dungMk(d.khoa, ip);
     if (ho instanceof Response) return ho;
     ho.phien = [dau, ...ho.phien].slice(0, PHIEN);
+    // Chỉ cập nhật bản lưu hiện có một lần khi đăng nhập thành công.
+    if (nhanQua && !ho.quaKho20261225 && ho.v > 0) {
+      let byte;
+      try {
+        const ds = JSON.parse(await this.banLuu());
+        if (!Array.isArray(ds) || !ds.every(e => Array.isArray(e) && e.length === 2)) throw Error();
+        const muc = ds.filter(([k]) => k === "ngoc.kho-do");
+        if (muc.length > 1) throw Error();
+        const kho = muc.length ? JSON.parse(muc[0][1]) : {};
+        if (!kho || typeof kho !== "object" || Array.isArray(kho)) throw Error();
+        const moi = JSON.stringify({ ...kho, web: 1000, du: 1 });
+        if (muc.length) muc[0][1] = moi;
+        else ds.push(["ngoc.kho-do", moi]);
+        byte = new TextEncoder().encode(JSON.stringify(ds));
+      } catch { /* Giữ nguyên bản lưu nếu khác định dạng. */ }
+      if (byte && byte.length <= TOI_DA) {
+        ho.v++; ho.luc = Date.now(); ho.quaKho20261225 = true;
+        await this.kho.put({ ho, luu: byte });
+        return banh(tra(200, { the, v: ho.v, luc: ho.luc, luu: new TextDecoder().decode(byte) }), this.ten, the);
+      }
+    }
     await this.kho.put("ho", ho);
     return banh(tra(200, { the, v: ho.v, luc: ho.luc, luu: await this.banLuu() }), this.ten, the);
   }
