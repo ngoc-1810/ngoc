@@ -243,7 +243,14 @@
     return [bx + toward(team) * 60, S.BASE_Z];
   }
   const hq = (team) => ents.find((e) => e.type === "hq" && e.team === team);
+  // Chủ phòng có thể mở trận kế trước khi máy khách chạy xong hoạt cảnh.
+  let henChon, henDem, henKet;
+  function huyHoiSinh() {
+    clearTimeout(henChon); clearTimeout(henDem);
+    respawnAt = 0;
+  }
   function clearWorld() {
+    huyHoiSinh(); clearTimeout(henKet);
     for (const e of ents) scene.remove(e.g);
     for (const w of wrecks) boXac(w);
     for (const f of rois) scene.remove(f.g);
@@ -466,9 +473,10 @@
   }
   function meDown() {
     chet++; say("Bạn bị hạ. Chọn lại phương tiện…");
+    huyHoiSinh();
     respawnAt = performance.now() / 1000 + 3;
     me = null;
-    setTimeout(() => over === null && world && !me && openPick(true), 900);
+    henChon = setTimeout(() => over === null && world && !me && openPick(true), 900);
   }
   // Máy quay trúng đạn. c: [loại xe, phe, chỗ trúng so với xe (trước, phải, cao), hướng đạn (trước, phải, lên), sát thương]
   function soiTrung(c, zone, ha) {
@@ -1590,6 +1598,8 @@
   let xinLuc = 0;
   function xinXe() { xinLuc = performance.now() + 3000; netSend({ t: "spawn", type: pick, s: window.HoSo?.son()?.ma, b: CD.tb() }); }
   function openPick(dead) {
+    clearTimeout(henDem);
+    if (world && !me && respawnAt > performance.now() / 1000) dead = true;
     playing = false; window.Doi.dong();
     cu.tha(); fireHeld = altHeld = false; ong(false); if (!net) Tieng.imLang();
     $("chon").classList.toggle("dung", !!me && !dead);
@@ -1611,7 +1621,7 @@
       const tick = () => {
         const left = Math.ceil(respawnAt - performance.now() / 1000);
         $("vao").disabled = left > 0;
-        if (left > 0) { $("vao").textContent = "Hồi sinh sau " + left + " giây"; setTimeout(tick, 250); }
+        if (left > 0) { $("vao").textContent = "Hồi sinh sau " + left + " giây"; henDem = setTimeout(tick, 250); }
         else { $("vao").textContent = "Hồi sinh"; respawnAt = 0; }
       };
       tick();
@@ -1653,6 +1663,8 @@
     if (!touch) canvas.requestPointerLock?.();
   };
   function end(winner) {
+    if (over !== null) return;
+    huyHoiSinh();
     over = winner; window.Doi.dong();
     cu.tha(); fireHeld = altHeld = false; Tieng.imLang();
     if (net?.host) hostSnapshot();
@@ -1662,7 +1674,7 @@
     const sao = CD.ket({ thang: win, ha: kills, chet, tg: now - batDau, trung: bans ? (Math.min(trungs, bans) / bans) * 100 : 0, kk: kk.dung }), ke = win && CD.ke();
     $("lai").textContent = ke ? "Màn tiếp theo" : "Chơi lại";
     window.HoSo?.ghi({ game: "loan-chien", thang: win, ha: kills, kk: kk.dung, sao }, 1700);
-    setTimeout(() => {
+    henKet = setTimeout(() => {
       $("ket").classList.toggle("thua", !win);
       $("ket-ten").textContent = win ? "Chiến thắng!" : "Thất bại";
       $("ket-mo").textContent = (hon ? `Phe ta ${hon.diem[myTeam]} – ${hon.diem[1 - myTeam]} phe địch.` : mode === "giu" ? (winner ? `Căn cứ Phe Xanh thất thủ ở đợt ${wave}.` : `Phe Xanh giữ vững căn cứ qua cả ${S.GIU_DOT} đợt.`) : win ? "Sở chỉ huy địch đã bị phá." : "Sở chỉ huy của ta đã bị phá.") + ` Bạn hạ ${kills} mục tiêu${bans ? `, bắn trúng ${Math.round((Math.min(trungs, bans) / bans) * 100)}%` : ""}. Thời gian ${phutGiay(now - batDau)}.` + (moi ? " Kỷ lục mới!" : "");
