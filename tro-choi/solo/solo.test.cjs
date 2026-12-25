@@ -105,7 +105,7 @@ test("nối đòn, thoát thân, trợ chiến, hiện thân, vỡ thủ", () =>
   }
   assert.ok(vo, "đỡ mãi phải vỡ thủ");
 });
-test("mười bảy võ sĩ ngang sức, máy khó thắng máy dễ", () => {
+test("mọi võ sĩ ngang sức, máy khó thắng máy dễ", () => {
   const mon = (k) => [D.DSDO[k % 12], D.DSDO[(k * 5 + 1) % 12]];
   const thang = Object.fromEntries(D.DS.map((k) => [k, 0]));
   let kho = 0,
@@ -561,7 +561,7 @@ test("võ sĩ, màu áo có giá đều có thật; võ sĩ nào cũng nằm tro
   new Function("KhoDo", fs.readFileSync(__dirname + "/gia.js", "utf8"))({ khai: (_, g) => Object.assign(gia, g) });
   for (const k in gia.vs) assert.ok(D.VO_SI[k], k);
   for (const k in gia.do) assert.ok(D.DO[k], k);
-  for (const k of ["chai", "ren"]) assert.ok(gia.vs[k] > 0);
+  for (const k of ["chai", "ren", "pho", "mat"]) assert.ok(gia.vs[k] > 0);
   const leo = fs
     .readFileSync(__dirname + "/man-hinh/chung.js", "utf8")
     .match(/THU_TU_LEO = \[([^\]]*)\]/)[1]

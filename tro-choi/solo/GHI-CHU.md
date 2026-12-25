@@ -10,7 +10,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 | `du-lieu/chieu.js` | Năm chiêu kèm phím của từng võ sĩ (S+J, W+J, W+U, S+I, W+I) và vài chiêu U, S+U. Viết tay từng chiêu. Đầu tệp giải thích mọi việc, mọi thuộc tính của vật |
 | `du-lieu/hoa-than.js` | Bộ chiêu riêng lúc biến hình (`D.HOA`): U, S+U, W+U, S+J, W+J và chiêu kết ở nút I |
 | `mis.js` | Lệnh trong menu MIS |
-| `du-lieu/vo-si.js` | Mười chín võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
+| `du-lieu/vo-si.js` | Hai mươi mốt võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
 | `du-lieu/trang-bi.js` | Mười hai món trang bị |
 | `du-lieu/tru-dai.js` | Luật lạ (`LA`), phúc lộc và độ khó từng tầng của Trụ đài. Chạy được trong Node |
 | `luat.js` | Luật đấu 60 khung một giây, máy đánh (`taoMay`). Chạy được trong Node |
@@ -31,6 +31,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Hai võ sĩ mới: Phở Gánh (biến hình thành Ông Táo cưỡi cá chép), Mật Vàng (thành Ong Chúa), chiêu nằm hết ở `chieu.js`. Truyện thêm trận 20, 21 sau khi chuông đã kêu. Cùng lúc sửa `hutv` trong `luat.js`: lưới hút địch không kéo vượt mép sân | commit có `topho` trong `ve/vat.js` | `solo.test.cjs`: cùng nằm trong 33–67%; trình duyệt ở mức Thấp và Cao |
 | Máy đánh học bằng tự đấu khoảng 50.000 trận: các xác suất nằm trong `HOC` của `luat.js` | commit có `HOC` trong `solo/luat.js` | Thắng bộ số cũ 57%, võ sĩ vẫn cân. Bộ học trọn thắng 64% nhưng làm Mai và Ảnh Đăng quá mạnh |
 | Mỗi võ sĩ một bộ chiêu riêng, biến hình thành dạng khác với bộ chiêu khác (người dùng đặt 24/12/2026: không muốn chiêu chỉ khác hình, không muốn biến hình chỉ có vòng hào quang) | commit có `du-lieu/hoa-than.js` | `solo.test.cjs`: 266 chiêu không trùng cơ chế, chiêu nào cũng trúng được, tỷ lệ thắng trong 33–67%; trình duyệt 1000×520, 844×390, 390×844 |
 | Nâng cấp đêm 25/12/2026. Luật: đỡ trọn (`cuaSo`), vật W+L (`wl`), vướng lưới (`quan`), cháy (`chay`), bốn luật lạ (`st.la`). Chế độ: Trụ đài, Trận hôm nay. Người mới: Lưới Bạc, Than Hồng; truyện thêm hồi hai (trận 18, 19). Sàn Bến Lưới Đêm, áo Mực Tàu và Dát Vàng, máy mức Cao thủ, tay cầm, rung, vệt chém, dải tên đầu trận, thống kê cuối trận, danh hiệu theo số trận thắng. Sửa: nền sàn ở mức Cực cao, Siêu cao vẽ kém nét hơn mức Cao; thẻ trang chủ ghi sai phím | commit "Nâng cấp toàn diện Solo" | `solo.test.cjs` 21 bài; trình duyệt 640×360, 844×390, 1366×768; hai trình duyệt chung phòng |
@@ -68,6 +69,7 @@ Võ sĩ Ảnh Đăng (nghệ nhân đèn kéo quân) là người dùng ảo thu
 - Menu có mười dòng nút: màn thấp hơn 760 px xếp hai cột, màn ngang thấp hơn 560 px xếp ba cột.
 - Đừng đặt lớp CSS tên `do`: nút cảm ứng đỏ đã dùng tên đó.
 - Đồng đội: `LD.tao` nhận `doi` (những người vào sau). Ai gục thì `thayNguoi` thay **đối tượng** trong `st.ng`, nên đừng giữ `st.ng[i]` qua hiệp.
+- Cảnh hô tuyệt kỹ gọi hình vật bay mà không kèm cỡ `o.r`: hình nào đọc `o.r` thì phải có số mặc định.
 - Thêm võ sĩ thì thêm vào `HINH`, `VAT` (hình vật bay) và `THU_TU_LEO`.
 - Đấu hai máy dựa vào việc hai máy tính ra **y hệt** nhau. Trong `luat.js` đừng dùng `Math.random`, `Math.sin`, `**`, `Math.pow`: mỗi trình duyệt làm tròn một kiểu. Ngẫu nhiên phải chọn xong trước khi vào trận rồi gửi trong tin `bd`.
 - `tr.st` khi đấu hai máy là bản đoán, mỗi khung là một đối tượng mới. Đừng giữ lại, đừng ghi vào.

@@ -562,7 +562,8 @@
     o.x += o.vx;
     o.y += o.vy;
     const chua = !["nga"].includes(d.tt) && d.vo <= 0 && d.an <= 0;
-    if (o.hutv && o.t > cho && chua && d.giap <= 0 && Math.abs(d.x - o.x) < 280) d.x += kep(o.x - d.x, -o.hutv, o.hutv);
+    if (o.hutv && o.t > cho && chua && d.giap <= 0 && Math.abs(d.x - o.x) < 280)
+      d.x = kep(d.x + kep(o.x - d.x, -o.hutv, o.hutv), -SAN, SAN);
     if (o.tuong && o.t > cho + 1) {
       // tường: chặn địch và chặn vật bay của địch, nhảy qua được
       if (chamHop(d, o.x - o.r[0], o.x + o.r[0], 0, o.y + o.r[1]) && d.an <= 0)

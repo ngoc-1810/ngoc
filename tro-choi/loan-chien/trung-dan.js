@@ -18,7 +18,7 @@ window.TrungDan = (T, renderer, S, dung, o) => {
     const them = (ten, m, ...khoi) => { const vl = mau(m, 0.85), g = new T.Group(); for (const k of khoi) { const m = new T.Mesh(k, vl); m.renderOrder = 1; g.add(m); } g.userData = { goc: vl.color.clone(), vl }; ds[ten] = g; };
     const nguoi = (x, y, z) => { const dau = new T.SphereGeometry(0.17, 10, 8); dau.translate(x, y + 0.52, z); return [tru(0.24, 0.65, x, y, z, false, 0.17), dau]; };
     if (bay) {
-      const truc = type === "heli";
+      const truc = S.UNITS[type].heli;
       them("may", 0x9fb4c0, tru(H * 0.42, L * 0.2, 0, truc ? H * 0.9 : 0, truc ? 0 : -L * 0.36, true));
       them("lai", 0x7fe0a0, ...nguoi(0, H * 0.35, -L * (truc ? 0.3 : 0.12)));
       const c = new T.BoxGeometry(L * 0.9, 0.05, L * 0.12); them("canh", 0x5c87a0, c);
@@ -32,7 +32,7 @@ window.TrungDan = (T, renderer, S, dung, o) => {
     }
     return ds;
   }
-  const HONG = { "Trúng kho đạn": "dan", "Cháy khoang máy": "may", "Trúng khoang máy": "may", "Kẹt tháp pháo": "thap", "Trúng tháp pháo": "thap", "Đứt xích": "xich", "Cháy động cơ": "may", "Trúng động cơ": "may", "Phi công trúng đạn": "lai", "Gãy cánh": "canh", "Trúng cánh": "canh" };
+  const HONG = { "Trúng kho đạn": "dan", "Cháy khoang máy": "may", "Trúng khoang máy": "may", "Kẹt tháp pháo": "thap", "Trúng tháp pháo": "thap", "Đứt xích": "xich", "Nổ lốp": "xich", "Cháy động cơ": "may", "Trúng động cơ": "may", "Phi công trúng đạn": "lai", "Gãy cánh": "canh", "Trúng cánh": "canh" };
   function lay(type, team) {
     const k = type + team; if (nho.has(k)) return nho.get(k);
     const g = new T.Group(), xe = dung(type, team), r = ruot(type), bo = [];

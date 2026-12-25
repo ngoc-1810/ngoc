@@ -100,7 +100,7 @@
       { ten: "Đầu nòng", ds: [{ ten: "Không lắp" }, { ten: "Giảm thanh", he: { noise: 0.35, v: 0.92 }, dat: { em: true } }, { ten: "Bù giật", he: { kick: 0.62, noise: 1.15 } }] },
       { ten: "Băng đạn", ds: [{ ten: "Thường" }, { ten: "Mở rộng", he: { ammo: 1.4, reload: 1.2 } }, { ten: "Thay nhanh", he: { reload: 0.68, ammo: 0.8 } }] },
       { ten: "Tay cầm", ds: [{ ten: "Thường" }, { ten: "Tay cầm đứng", he: { tan: 0.72, toc: 0.96 } }, { ten: "Báng nhẹ", he: { toc: 1.08, kick: 1.15 } }] },
-      { ten: "Kính", ds: [{ ten: "Theo súng" }, { ten: "Kính 3×", he: { chum: 0.7, toc: 0.97 }, dat: { zoom: 3, scope: true }, mo: "Phóng 3 lần, chỉnh được cự ly", bo: ["dmr", "sniper", "shotgun"] }] },
+      { ten: "Kính", ds: [{ ten: "Theo súng" }, { ten: "Kính 3×", he: { chum: 0.7, toc: 0.97 }, dat: { zoom: 3, scope: true }, mo: "Phóng 3 lần, chỉnh được cự ly", bo: ["dmr", "sniper", "shotgun", "saiga", "vss", "cungno", "barrett", "aug"] }] },
     ],
   };
   // Tên từng chỉ số và chiều nào là tốt, để viết ra "Tốc độ +15%".

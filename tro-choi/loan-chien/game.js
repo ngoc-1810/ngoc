@@ -192,7 +192,7 @@
 
   // ---------- Mô hình phương tiện ----------
   const TEAM = [0x2f78d6, 0xcf3b31], TEAM_NAME = ["Xanh", "Đỏ"];
-  const NONG0 = { tank_pk: 0.5, arty_tl: 0.42 }; // góc ngẩng nòng lúc chưa bắn
+  const NONG0 = { tank_pk: 0.5, arty_tl: 0.42, arty_lp: 0.45 }; // góc ngẩng nòng lúc chưa bắn
   function build(type, team, son) { // son: màu sơn người lái chọn trong hồ sơ
     const g = banSao(type + team + (son?.ma || ""), () => hinh.dung(type, team, son)), luoi = [];
     g.traverse((o) => { if (o.name === "gan" || o.name === "gon") luoi.push(o); });
@@ -203,7 +203,7 @@
   function chonBan(luoi, p) { const gan = p.distanceTo(camera.position) * (camera.fov / 62) < XA_GAN[muc.ten]; for (const o of luoi) o.visible = (o.name === "gan") === gan; }
 
   // ---------- Thực thể ----------
-  const BODY = { tank_nhe: [3.4, 1.4, 2.25, 5.5], tank: [3.9, 1.6, 2.5, 6.5], tank_nang: [4.6, 1.9, 2.9, 7.8], tank_td: [4.3, 1.5, 2.5, 8.2], tank_pk: [3.8, 1.6, 3.4, 3.6], tank_tg: [3.6, 1.4, 2.45, 4.2], arty_tl: [3.8, 1.5, 3.7, 0.4], heli: [5.5, 0, 0], plane_tk: [5, 0, 0], plane: [5, 0, 0], plane_ck: [5.5, 0, 0], plane_no: [8.5, 0, 0], tower: [5, 4, 7.95, 5.4], hq: [14, 5, 0] }; // [bán kính trúng, tâm cao, nòng cao, nòng dài]
+  const BODY = { tank_nhe: [3.4, 1.4, 2.25, 5.5], tank: [3.9, 1.6, 2.5, 6.5], tank_nang: [4.6, 1.9, 2.9, 7.8], tank_td: [4.3, 1.5, 2.5, 8.2], tank_pk: [3.8, 1.6, 3.4, 3.6], tank_tg: [3.6, 1.4, 2.45, 4.2], arty_tl: [3.8, 1.5, 3.7, 0.4], xe_lop: [3.6, 1.5, 2.75, 4.4], tank_ten: [3.5, 1.5, 3.6, 1.2], tank_doi: [4.4, 1.7, 2.75, 7], arty_lp: [3.9, 1.7, 3.1, 5.6], plane_ht: [4.5, 0, 0], plane_pl: [5, 0, 0], heli_ts: [4.2, 0, 0], heli: [5.5, 0, 0], plane_tk: [5, 0, 0], plane: [5, 0, 0], plane_ck: [5.5, 0, 0], plane_no: [8.5, 0, 0], tower: [5, 4, 7.95, 5.4], hq: [14, 5, 0] }; // [bán kính trúng, tâm cao, nòng cao, nòng dài]
   const isAir = (t) => U[t].loai === "bay", isGround = (t) => U[t].loai === "dat", isBuilding = (t) => U[t].loai === "nha";
   let ents = [], shots = [], me = null, pick = "tank", level = 1, playing = false, world = false, over = null, kills = 0, waveT = 0, wave = 0, respawnAt = 0, now = 0, nextId = 1, gen = 0, myTeam = 0;
   const yawOf = (dx, dz) => Math.atan2(-dx, -dz);
@@ -397,7 +397,7 @@
       else if (w.kind === "rocket") { phat("noNho", { ...o, to: 0.6, toc: 1.4 }); phat("khoi", { ...o, toc: 1.5 }); }
       else phat("lapBang", { ...o, toc: 0.7 }); }
     if (ownerEnt === me && me) { if (w.kind !== "bomb") bans++; rungMan = Math.max(rungMan, w.kind === "shell" ? 0.006 + w.dmg * 0.00012 : w.kind === "gun" ? 0.0012 : 0.004); if (w.kind !== "gun" || now > lacT) { cd.lac(w.kind === "gun" ? 10 : 35); lacT = now + 0.12; } }
-    if (net?.host && !visual) newShots.push([+p.x.toFixed(1), +p.y.toFixed(1), +p.z.toFixed(1), +v.x.toFixed(1), +v.y.toFixed(1), +v.z.toFixed(1), KINDS.indexOf(w.kind), team, ownerEnt?.owner ?? -1, w.salvo ? 1 : 0]);
+    if (net?.host && !visual) newShots.push([+p.x.toFixed(1), +p.y.toFixed(1), +p.z.toFixed(1), +v.x.toFixed(1), +v.y.toFixed(1), +v.z.toFixed(1), KINDS.indexOf(w.kind), team, ownerEnt?.owner ?? -1, w.cau ? w.g : 0]);
     return s;
   }
   function fire(e, w, vel) {
@@ -410,13 +410,13 @@
   function velTo(from, P, w) {
     const dx = P.x - from.x, dz = P.z - from.z, d = Math.hypot(dx, dz) || 1;
     if (!w.g) return P.clone().sub(from).normalize().multiplyScalar(w.v);
-    const a = S.aimAngle(d, P.y - from.y, w.v, w.g, !!w.salvo); // pháo tên lửa bắn cầu vồng
+    const a = S.aimAngle(d, P.y - from.y, w.v, w.g, !!w.cau);
     return V((dx / d) * Math.cos(a) * w.v, Math.sin(a) * w.v, (dz / d) * Math.cos(a) * w.v);
   }
   const ERR = [0.07, 0.05, 0.042];
   function aiShoot(e, t, w) {
     const from = muzzle(e), tp = t.pos.clone().add(V(0, BODY[t.type][1], 0));
-    const bayMat = (p) => (w.salvo ? (2 * velTo(from, p, w).y) / w.g : p.distanceTo(from) / (w.v * 0.93)); // cầu vồng bay lâu hơn nhiều so với bắn thẳng
+    const bayMat = (p) => (w.cau ? (2 * velTo(from, p, w).y) / w.g : p.distanceTo(from) / (w.v * 0.93)); // cầu vồng bay lâu hơn nhiều so với bắn thẳng
     tp.add(t.vel.clone().multiplyScalar(bayMat(tp)));
     const err = (net ? 0.045 : e.team !== myTeam ? ERR[level] : 0.04) * (isAir(t.type) ? 0.5 : 1) * (e.at ? 0.6 : 1), d = from.distanceTo(tp);
     tp.x += (Math.random() - 0.5) * err * d; tp.z += (Math.random() - 0.5) * err * d; tp.y += (Math.random() - 0.5) * err * d * 0.5;
@@ -712,7 +712,7 @@
     if (facing && td < 300 && e.cd2 <= 0 && !isAir(t.type)) { aiShoot(e, t, u.alt); e.cd2 = u.alt.cd * 2; }
   }
   function aiGround(e, dt) {
-    const aa = e.type === "tank_pk", arty = e.type === "arty_tl", w = U[e.type].weapon, td = !!U[e.type].traverse;
+    const w = U[e.type].weapon, aa = !!U[e.type].pk, arty = !!w.cau, td = !!U[e.type].traverse;
     const t = (aa && nearestEnemy(e, 280, (o) => isAir(o.type))) || nearestEnemy(e, aa ? 110 : arty ? 420 : 190, (o) => !isAir(o.type)) || hq(1 - e.team);
     if (!t) return;
     const dx = t.pos.x - e.pos.x, dz = t.pos.z - e.pos.z, d = Math.hypot(dx, dz), aimAt = yawOf(dx, dz);
@@ -746,7 +746,7 @@
     if (e.cd <= 0 && e.see && d < range && t.hp > 0 && lined) { aiShoot(e, t, w); e.cd = w.cd * (aa ? 1.4 : 0.9 + Math.random() * 0.5); }
   }
   function aiPlane(e, dt) {
-    const u = U[e.type], hunter = e.type === "plane_tk" || e.type === "plane";
+    const u = U[e.type], hunter = !!u.san;
     const t = (hunter && nearestEnemy(e, 600, (o) => isAir(o.type))) || nearestEnemy(e, 900, (o) => (e.type === "plane_no" && !hon ? isBuilding(o.type) : true)) || hq(1 - e.team);
     if (!t) { steerPlane(e, V(baseX(e.team) - e.pos.x, 90 - e.pos.y, -e.pos.z).normalize(), dt, u.turn * 0.4); return movePlane(e, dt); } // hết địch thì lượn quanh nhà
     const tp = t.pos.clone().add(V(0, BODY[t.type][1], 0)), to = tp.clone().sub(e.pos), dist = to.length();
@@ -780,7 +780,7 @@
 
   // Mỗi đợt, hai phe gửi thêm quân. Khó hơn thì địch đông hơn.
   const pickOf = (list, weights) => { let r = Math.random() * weights.reduce((a, b) => a + b); for (let i = 0; i < list.length; i++) if ((r -= weights[i]) < 0) return list[i]; return list[0]; };
-  const TANK_W = [3, 4, 2, 1.5, 2, 1, 0], PLANE_W = [2, 3, 2, 2, 1];
+  const TANK_W = [3, 4, 2, 1.5, 2, 1, 0, 2, 1.5, 1, 0.6], PLANE_W = [2, 3, 2, 2, 1, 1.5, 1.2, 1.5];
   const conDich = () => ents.filter((e) => e.team === 1 && !e.dead && !isBuilding(e.type) && (e.ai || (net && !net.host && e.owner < 0))).length;
   function spawnGiu() { // Giữ căn cứ: qua đợt cuối là thắng; giữa hai đợt công trình được vá và có thêm quân
     if (wave++ >= S.GIU_DOT) return end(0);
@@ -948,7 +948,7 @@
       return rungMay(dt, 0.45);
     }
     if (!isAir(me.type)) lookPitch = Math.min(lookPitch, me.type === "tank_pk" ? 0.8 : 0.35); // xe: không ngửa quá mức kẻo chỉ thấy trời
-    const size = { tank_nhe: 12, tank: 13, tank_nang: 15, tank_td: 14, tank_pk: 13, tank_tg: 12, arty_tl: 13, heli: 20, plane_tk: 22, plane: 22, plane_ck: 24, plane_no: 34 }[me.type];
+    const size = { tank_nhe: 12, tank: 13, tank_nang: 15, tank_td: 14, tank_pk: 13, tank_tg: 12, arty_tl: 13, xe_lop: 12.5, tank_ten: 12, tank_doi: 14.5, arty_lp: 14, plane_ht: 20, plane_pl: 24, heli_ts: 17, heli: 20, plane_tk: 22, plane: 22, plane_ck: 24, plane_no: 34 }[me.type];
     const dir = fwd(lookYaw, lookPitch), target = me.pos.clone().add(V(0, isAir(me.type) ? 4 : 4.5, 0));
     const want = target.clone().sub(dir.clone().multiplyScalar(size));
     want.y = Math.max(want.y, ground(want.x, want.z) + 1.5);
@@ -1096,7 +1096,7 @@
       if (g === me) meDown();
     }
     ents = ents.filter((x) => !x.dead);
-    for (const s of m.s || []) if (s[8] !== net.id) addShot(V(s[0], s[1], s[2]), V(s[3], s[4], s[5]), { kind: KINDS[s[6]], g: s[6] === 0 ? 0 : s[6] === 2 && !s[9] ? 2 : S.G, cg: s[9] ? U.arty_tl.weapon.cg : undefined, dmg: 0, r: 0, v: 0 }, s[7], null, true);
+    for (const s of m.s || []) if (s[8] !== net.id) addShot(V(s[0], s[1], s[2]), V(s[3], s[4], s[5]), { kind: KINDS[s[6]], g: s[9] || (s[6] === 0 ? 0 : s[6] === 2 ? 2 : S.G), cg: s[9] ? U.arty_tl.weapon.cg : undefined, dmg: 0, r: 0, v: 0 }, s[7], null, true);
     for (const ev of m.x || []) {
       if (ev[0] === "kill") { boom(V(ev[4], ev[5], ev[6]), ev[7]); shrapnel(V(ev[4], ev[5] + 2, ev[6]), ev[7] > 12 ? 16 : 9, ev[7] > 12 ? 1.6 : 0.7); announceKill(TYPES[ev[1]], ev[2], ev[3]); }
       if (ev[0] === "kk" && nums(ev.slice(1), 3)) thaKK(ev[1], ev[2], ev[3] ? 1 : 0, null);
@@ -1411,10 +1411,10 @@
   const proj = V(), tieu = { e: null, gan: false, roi: null, bom: false, don: null, t: 0 }; // tieu: địch gần tâm nhất, điểm rơi của đạn, chỗ cần bắn đón
   function manHinh(p) { proj.copy(p).project(camera); return { x: (proj.x * 0.5 + 0.5) * lop2.width, y: (0.5 - proj.y * 0.5) * lop2.height, truoc: proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05 }; }
   function roiThu(p, v, w) { // bay thử một viên với gió hiện tại, trả về chỗ chạm
-    const s = { x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, g: w.g, cg: S.chiuGio(w) }, h = w.salvo ? 0.08 : 0.04;
+    const s = { x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, g: w.g, cg: S.chiuGio(w) }, h = w.cau ? 0.08 : 0.04;
     for (let i = 0; i < 500; i++) {
       if (S.stepShot(s, h, gioNow)) break;
-      if (!w.salvo && ents.some((e) => !e.dead && e.team !== myTeam && (e.pos.x - s.x) ** 2 + (e.pos.y + BODY[e.type][1] - s.y) ** 2 + (e.pos.z - s.z) ** 2 < BODY[e.type][0] ** 2)) break;
+      if (!w.cau && ents.some((e) => !e.dead && e.team !== myTeam && (e.pos.x - s.x) ** 2 + (e.pos.y + BODY[e.type][1] - s.y) ** 2 + (e.pos.z - s.z) ** 2 < BODY[e.type][0] ** 2)) break;
     }
     return V(s.x, s.y, s.z);
   }
@@ -1505,7 +1505,7 @@
     }
     const u = window.ChienDich.doXe(U[pick], CD.tb()), w = u.weapon, bay = isAir(pick), v = u.vmax || u.speed, luc = Math.round(Math.max(w.dmg * (w.salvo || 1), u.alt?.dmg || 0)), cho = (u.alt || w).cd, so = (x) => String(+x.toFixed(2)).replace(".", ",");
     Sanh.tin({ nhan: bay ? "Máy bay" : "Xe tăng", ten: u.ten, mo: u.mo, anh: world ? anhXe[pick] : "", so: [
-      [bay ? "Độ bền" : "Giáp", u.hp / 280, u.hp], ["Tốc độ", v / (bay ? 140 : 26), Math.round(v * 3.6) + " km/h"], ["Hoả lực", luc / (bay ? 260 : 230), luc],
+      [bay ? "Độ bền" : "Giáp", u.hp / 280, u.hp], ["Tốc độ", v / (bay ? 170 : 31), Math.round(v * 3.6) + " km/h"], ["Hoả lực", luc / (bay ? 260 : 230), luc],
       cho < 0.5 ? ["Tốc độ bắn", 0.08 / cho, Math.round(60 / cho) + " phát/phút"] : [u.alt ? "Nạp " + u.phu.toLowerCase() : "Nạp đạn", 1.1 / cho, so(cho) + " giây"]] });
   }
   function drawCards() {
@@ -1558,7 +1558,7 @@
     if (chopT <= 0) { chop.color.set(0xfff4e2); chop.position.copy(camera.position); chop.position.y += 4; chop.intensity = 90; } // đèn phụ rọi mặt trước, vì nắng chiếu từ sau lưng
     return g.position;
   }
-  const HINH_BAY = { heli: 5.6, plane_tk: 4.9, plane: 4.9, plane_ck: 5.6, plane_no: 9 }; // nửa bề ngang nhìn thấy
+  const HINH_BAY = { heli: 5.6, plane_tk: 4.9, plane: 4.9, plane_ck: 5.6, plane_no: 9, plane_ht: 4.4, plane_pl: 5, heli_ts: 4.6 }; // nửa bề ngang nhìn thấy
   for (const [id, m] of Object.entries(S.MAPS)) $("ban-do").append(new Option(m.ten, id));
   // Kỷ lục trên máy này: thắng nhanh nhất của từng bản đồ, chế độ, độ khó.
   const KL = "ngoc.loan-chien.ky-luc", khoaKL = () => [$("ban-do").value, $("che-do").value, $("kho").value].join("-"), phutGiay = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

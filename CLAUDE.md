@@ -15,7 +15,7 @@
 - Không đụng tới `may-chu-co-chien`, `may-chu-phong`, `server.mjs`, `package.json`, `render.yaml` và `tro-choi/ban/*.mjs` thì ghi `[skip render]` trong lời commit cuối: máy chủ phòng không khởi động lại, các phòng đang chơi không mất.
 - Thấy lỗi ngoài yêu cầu: liệt kê ở cuối, không tự sửa.
 
-# Bảy trò người dùng đặt làm
+# Sáu trò người dùng đặt làm
 
 Người dùng muốn bám sát bản gốc, không tự làm khác: lối chơi, góc nhìn, bố cục nút, không khí phải giống trò gốc. Tên, nhân vật và hình thì tự đặt, tự vẽ.
 
@@ -25,11 +25,10 @@ Người dùng muốn bám sát bản gốc, không tự làm khác: lối chơi
 | Pháo Mây | Gunpow | `tro-choi/phao-may` |
 | Linh Thú Phiêu Lưu | Pokemon Revolution | `tro-choi/linh-thu` |
 | Bá Vô Chiến Xa | Bang Bang | `tro-choi/ba-vo` |
-| Khu Vườn Thiên Đường | Khu Vườn Trên Mây | `tro-choi/vuon-may` |
 | Di Tích Rồng | Đảo Rồng | `tro-choi/di-tich-rong` |
 | Hòn Đảo Sinh Tồn | The Isle (máy quay xoay tự do) | `tro-choi/dao-sinh-ton` |
 
-Trò thứ tám là **Solo** (`tro-choi/solo`), đấu võ tay đôi nhìn ngang. Võ sĩ và hình đều tự nghĩ, tự vẽ.
+Trò thứ bảy là **Solo** (`tro-choi/solo`), đấu võ tay đôi nhìn ngang. Võ sĩ và hình đều tự nghĩ, tự vẽ.
 
 Pháo Mây bắn bằng kéo thả. Người dùng không thích bắn theo độ như Gunny: đừng đưa số độ hay nút chỉnh góc lên màn hình.
 
@@ -107,8 +106,8 @@ Sửa code
 - Đồ trong trò phải kiếm (24/12/2026, thay cho luật cũ "mọi thứ miễn phí"). Giá ở `tro-choi/<trò>/gia.js`, ví tiền và khoá món ở `tro-choi/kho-do.js`. Cửa hàng không được cho không thứ gì (người dùng dặn 24/12/2026): thêm món mới thì ghi giá, không ghi là cho sẵn. Khoá thêm loại món đã có từ trước thì gọi `KhoDo.giuCu(ds, "-đợt")` để người cũ không mất đồ đang dùng. Script thử cần đồ thì gọi `KhoDo.moHet()`.
 - Tiền: mỗi trò một ví và một tên tiền riêng (`TIEN` trong `tro-choi/kho-do.js`), kiếm ở trò nào tiêu ở trò đó. Chỉ tiền của web gọi là "xu": có từ điểm danh theo ngày ở trang chủ (`giao-dien/hom-nay.js`), dùng chung mọi trò, mua bản Ánh Kim (`TIEM`) hoặc đổi ra tiền trong trò. Người dùng không muốn việc trong ngày trên web, và không muốn ví chung giữa các trò.
 - Mức kiếm tiền (người dùng dặn 24/12/2026): trò nào cũng có tiền riêng, người mới chỉ được tặng một ít (`QUA` = 50 trong `kho-do.js`), còn lại phải cày và phải cày khá lâu. Thắng một trận 40, thua 10, trận thắng đầu ngày thêm 60; món rẻ nhất 300. Thêm chỗ thưởng mới thì giữ cỡ này, đừng phát nhiều.
-- Khu Vườn và Di Tích Rồng có vàng riêng trong bản lưu, không dùng ví `kho-do.js`. Bàn chơi bán màu (ngọc trai), Cổ Chiến bán dân tộc (đồng cổ).
-- Trang chủ có hai bảng màu, đổi theo chế độ sáng tối của máy. Bảng tối là khối `prefers-color-scheme: dark` ở cuối `style.css`; thêm màu viết thẳng thì ghi cả màu tối ở đó. Trong trò cũng vậy: khối tối ở cuối `style.css` của Linh Thú, Pháo Mây, Bá Vô, Khu Vườn và `ban/khung.css`. Đừng lấy `--muc` làm màu nền (nền tối thì nó là màu sáng), dùng `--nav`.
+- Di Tích Rồng có vàng riêng trong bản lưu, không dùng ví `kho-do.js`. Bàn chơi bán màu (ngọc trai), Cổ Chiến bán dân tộc (đồng cổ).
+- Trang chủ có hai bảng màu, đổi theo chế độ sáng tối của máy. Bảng tối là khối `prefers-color-scheme: dark` ở cuối `style.css`; thêm màu viết thẳng thì ghi cả màu tối ở đó. Trong trò cũng vậy: khối tối ở cuối `style.css` của Linh Thú, Pháo Mây, Bá Vô và `ban/khung.css`. Đừng lấy `--muc` làm màu nền (nền tối thì nó là màu sáng), dùng `--nav`.
 - Bản Ánh Kim hơn bản thường 4% (`KhoDo.kim`), món rẻ nhất phải cần ít nhất một tuần điểm danh. Đừng tăng 4%: người dùng muốn trận đấu vẫn cân. Chơi với người khác thì không nhân.
 - Tài khoản: `giao-dien/tai-khoan.js`, phải nạp ngay sau `giao-dien/app.js`; đổi người là tráo cả `localStorage`. Ai đăng nhập thì bản lưu tự đồng bộ qua `/api/tk` (`may-chu-tai-khoan/index.mjs`, chạy ở Cloudflare, mỗi tên một Durable Object). Hai máy lệch bản thì hỏi người chơi giữ bản nào. Người dùng muốn hộp này gọn: chỉ đăng nhập, tạo, đăng xuất; đừng thêm lại danh sách người chơi hay tệp lưu. Trang chủ: người dùng không thích thứ tự chạy (đã bỏ khung game tự chuyển), không muốn nút "Cài vào máy", thích nền sáng. Khoá lưu nào chỉ thuộc một máy (mức hình, ghế phòng) thì thêm vào `CUA_MAY`. Mật khẩu ít nhất 6 ký tự (người dùng chọn).
 - Khách chưa đăng nhập (người dùng đặt 24/12/2026): chơi 15 phút thì hiện dải nhắc đăng nhập, đóng hết web quá 3 phút là xoá tiến trình, giữ cài đặt máy. Tải lại hay chuyển trang trong cùng thẻ thì không mất. Nằm ở `khachVao`, `khachCon` trong `giao-dien/tai-khoan.js`; khoá lưu mới về cài đặt máy phải thêm vào `CUA_MAY`, nếu không khách bị xoá mất.

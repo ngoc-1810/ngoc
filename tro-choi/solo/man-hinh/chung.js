@@ -28,6 +28,8 @@ const $ = (id) => document.getElementById(id),
     "trau",
     "chai",
     "ren",
+    "pho",
+    "mat",
   ],
   SO_AO = VeNguoi.AO.length;
 const luu = (() => {

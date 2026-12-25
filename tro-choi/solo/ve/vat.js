@@ -623,6 +623,152 @@
       net(c, 3, [-8, -3], [0, 2], [9, -4]);
       mang(c, da([-6, -2], [1, -7], [6, 1], [-1, 7]), "#ffb03a", 1);
     },
+    topho(c, o) {
+      // tô phở bốc khói, bánh phở lòng thòng
+      for (let i = 0; i < 3; i++) {
+        const p = (o.t / 22 + i / 3) % 1;
+        c.globalAlpha = 0.6 * (1 - p);
+        mang(c, tron(-10 + i * 10 + Math.sin(p * 5 + i) * 4, -20 - p * 24, 4 + p * 5), "#fff", 0);
+      }
+      c.globalAlpha = 1;
+      c.rotate(Math.sin(o.t * 0.25) * 0.25);
+      mang(
+        c,
+        (k) => {
+          k.moveTo(-28, -8);
+          k.quadraticCurveTo(-24, 18, -10, 20);
+          k.lineTo(10, 20);
+          k.quadraticCurveTo(24, 18, 28, -8);
+          k.closePath();
+        },
+        "#fbf3e0",
+        3.5,
+      );
+      net(c, 3, [-23, 5], [23, 5]);
+      mang(c, tron(0, -8, 28, 8), "#e8b25a", 3);
+      for (let i = 0; i < 4; i++)
+        chi(
+          c,
+          [
+            [-16 + i * 9, -8],
+            [-12 + i * 9, -12],
+            [-8 + i * 9, -6],
+          ],
+          3,
+          "#fff8e6",
+        );
+      mang(c, tron(-8, -10, 7, 3), "#a8452e", 1.5);
+      for (const [x, y] of [
+        [4, -11],
+        [13, -8],
+        [-17, -6],
+      ])
+        mang(c, tron(x, y, 3, 1.8), "#4f8f45", 0);
+      net(c, 3, [10, -10], [32, -30]);
+      net(c, 3, [14, -9], [36, -26]);
+    },
+    vungnong(c, o) {
+      // vũng nước dùng sôi trên đất
+      const k = Math.min(1, 0.4 + o.t / 8);
+      mang(c, tron(0, 0, 50 * k, 11), "#e8b25a", 3);
+      mang(c, tron(-8, -2, 30 * k, 5), "#f8d58c", 0);
+      for (let i = 0; i < 4; i++) {
+        const p = (o.t / 26 + i / 4) % 1;
+        c.globalAlpha = 0.6 * (1 - p);
+        mang(c, tron(-33 + i * 21, -8 - p * 34, 4 + p * 6), "#fff", 0);
+      }
+      c.globalAlpha = 1;
+    },
+    quay(c, o) {
+      // quầy phở: tủ kính, mái bạt, đèn
+      mang(c, da([-40, -2], [40, -2], [36, 48], [-36, 48]), "#8a5a34", 4);
+      for (const x of [-14, 12]) net(c, 2.4, [x, 2], [x, 46]);
+      mang(c, da([-34, -34], [34, -34], [34, -2], [-34, -2]), "#dfe9e2", 3);
+      for (let i = 0; i < 3; i++)
+        mang(c, da([-28 + i * 20, -14], [-12 + i * 20, -14], [-15 + i * 20, -5], [-25 + i * 20, -5]), "#fbf3e0", 2);
+      for (let i = 0; i < 6; i++)
+        mang(
+          c,
+          da([-48 + i * 16, -52], [-32 + i * 16, -52], [-32 + i * 16, -34], [-40 + i * 16, -28], [-48 + i * 16, -34]),
+          i % 2 ? GIAY : SON,
+          2.4,
+        );
+      mang(c, tron(40, -18 + Math.sin(o.t / 9) * 2, 7, 9), HOE, 2.4);
+    },
+    luabep(c, o) {
+      c.translate(0, 34);
+      if (that()) {
+        c.save();
+        c.globalCompositeOperation = "lighter";
+        dat(c, "quang", "#ff7a2a", 0, -24, 54, 0.6);
+        c.restore();
+      }
+      lua(c, 24, 74, o.t, "#f2642b");
+      lua(c, 12, 40, o.t + 9, "#ffcf5a");
+    },
+    vungmat(c, o) {
+      const k = Math.min(1, 0.4 + o.t / 10);
+      mang(c, tron(0, 0, 66 * k, 11), HOE, 3);
+      mang(c, tron(-14, -2, 34 * k, 4.5), "#f6cf62", 0);
+      for (let i = 0; i < 4; i++) mang(c, tron(-42 * k + i * 28 * k, -4 - Math.abs(Math.sin(o.t / 14 + i)) * 5, 5), "#f6cf62", 2);
+    },
+    toong(c, o) {
+      // tổ ong treo cành: năm vòng sáp chồng lên nhau
+      const v = Math.sin(o.t / 7) * 1.5;
+      for (const [y, a] of [
+        [40, 16],
+        [26, 28],
+        [8, 35],
+        [-12, 32],
+        [-30, 21],
+      ])
+        mang(c, tron(v * (y / 40), y, a, 13), y % 4 ? HOE : "#d99a2b", 3);
+      mang(c, tron(4, 12, 9, 10), MUC, 0);
+      for (let i = 0; i < 3; i++) {
+        const g = o.t / 8 + i * 2.1;
+        mang(c, tron(Math.cos(g) * 44, Math.sin(g * 1.4) * 40, 6, 4.4), HOE, 2);
+      }
+    },
+    ngoi(c) {
+      mang(c, da([-26, -7], [2, -6], [34, 0], [2, 6], [-26, 7]), "#4a3426", 3);
+      net(c, 2, [-18, -2], [10, -1]);
+      mang(c, tron(-26, 0, 8, 9), HOE, 2.6);
+    },
+    noi(c, o) {
+      // nồi nước dùng khổng lồ úp từ trên trời xuống
+      lua(c, 34, 90, o.t, "#e8b25a");
+      mang(c, da([-70, -44], [70, -44], [64, 50], [48, 60], [-48, 60], [-64, 50]), "#8fa3ad", 5);
+      mang(c, tron(0, -44, 72, 16), "#e8b25a", 4);
+      for (const s of [-1, 1])
+        mang(
+          c,
+          da([s * 68, -26], [s * 90, -28], [s * 90, 0], [s * 67, 0], [s * 67, -8], [s * 80, -9], [s * 80, -19], [s * 68, -18]),
+          "#5b5662",
+          3,
+        );
+      net(c, 3, [-66, 10], [66, 10]);
+      mang(c, da([-50, -36], [-38, -34], [-36, 48], [-46, 46]), "#c6d3d8", 0);
+      for (let i = 0; i < 5; i++) mang(c, tron(-46 + i * 23, -46 + Math.sin(o.t / 4 + i) * 4, 7, 4), i % 2 ? "#4f8f45" : "#fff8e6", 2);
+    },
+    danong(c, o) {
+      // đàn ong: càng to càng nhiều con, mỗi con bay một vòng riêng
+      const [a, b] = o.r || [32, 28], // cảnh hô tuyệt kỹ vẽ vật không kèm cỡ
+        n = Math.min(26, Math.round(a / 4));
+      for (let i = 0; i < n; i++) {
+        const g = i * 2.4 + o.t * (0.09 + (i % 3) * 0.03),
+          q = 0.35 + ((i * 7) % 10) / 15,
+          x = Math.cos(g) * a * q,
+          y = Math.sin(g * 1.3 + i) * b * q,
+          v = Math.sin(o.t * 1.4 + i) * 3;
+        c.globalAlpha = 0.75;
+        mang(c, tron(x - 3, y - 8 - v, 5, 7), "#eaf6f8", 1.5);
+        c.globalAlpha = 1;
+        mang(c, tron(x, y, 9, 6.5), HOE, 2.4);
+        net(c, 3, [x - 2, y - 5], [x - 2, y + 5]);
+        net(c, 3, [x + 3, y - 5], [x + 3, y + 5]);
+        mang(c, tron(x + 9, y - 1, 4), MUC, 0);
+      }
+    },
     // ---------- Hình cho bộ chiêu riêng (chieu.js, hoa-than.js) ----------
     goc(c, o) {
       // gốc cây bật rễ, lăn tròn
@@ -1203,6 +1349,7 @@
       them({ l: "toe", x: e.x, y: e.y, r: 60, song: 12, xoay: 1, mau: "#f2642b" });
       them({ l: "vong", x: e.x, y: 14, r: 80, song: 16, mau: "#f2642b", det: 0.25 });
     },
+    mat: (e) => vang(12, e.x, e.y, [HOE, "#f6cf62"], 7, 9),
     nuoc: (e) => {
       vang(16, e.x, 20, ["#5fb6cc", "#cfeef2"], 11, 9);
       them({ l: "vong", x: e.x, y: 14, r: 70, song: 16, mau: "#5fb6cc", det: 0.25 });
@@ -1252,6 +1399,9 @@
       else if (e.vo) NO.manh(e);
       else if (e.k === "de") (NO.da(e), NO.tia({ ...e, h: 1 }));
       else if (e.k === "than") vang(6, e.x, e.y, ["#ffcf5a", "#f2642b"], 6, 5);
+      else if (e.k === "topho") vang(9, e.x, e.y, ["#fbf3e0", "#e8b25a", "#4f8f45"], 7, 7);
+      else if (e.k === "noi") (NO.da(e), vang(16, e.x, e.y, ["#e8b25a", "#fff8e6"], 12, 9));
+      else if (e.k === "danong") vang(5, e.x, e.y, [HOE, MUC], 6, 4);
       else if (e.k === "dom") vang(10, e.x, e.y, ["#e8ff7a", "#b6e04a"], 7, 5);
       else if (e.k === "nghe" || e.k === "cot" || e.k === "tang" || e.k === "trien") NO.da(e);
       else if (["voi", "song", "bong", "thuyen"].includes(e.k)) NO.nuoc(e);

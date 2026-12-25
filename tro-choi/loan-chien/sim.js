@@ -85,19 +85,26 @@
     tank_nang: { loai: "dat", ten: "Xe tăng hạng nặng", mo: "Giáp trước rất dày, pháo to, chậm", hp: 280, speed: 10.5, armor: 0.35, weapon: { kind: "shell", v: 115, g: G, dmg: 75, r: 8.5, cd: 3.1 } },
     tank_td: { loai: "dat", ten: "Pháo chống tăng", mo: "Pháo xuyên cực mạnh, tháp chỉ xoay hẹp", hp: 190, speed: 14, armor: 0.45, traverse: 0.3, weapon: { kind: "shell", v: 150, g: G, dmg: 95, r: 6, cd: 3.4 } },
     tank_tg: { loai: "dat", ten: "Xe thiết giáp", mo: "Nhanh nhất, pháo tự động 30 ly xuyên giáp mỏng", hp: 140, speed: 26, armor: 0.75, weapon: { kind: "gun", ap: true, v: 230, g: 0, dmg: 11, r: 0, cd: 0.22 } },
-    arty_tl: { loai: "dat", ten: "Pháo tên lửa", mo: "Phóng loạt 6 tên lửa cầu vồng, bắn rất xa", hp: 110, speed: 15, armor: 0.85, weapon: { kind: "rocket", v: 120, g: 28, dmg: 58, r: 12, cd: 9, salvo: 6, cg: 0.03 } }, // g lớn: vẫn cầu vồng mà chỉ bay khoảng 8 giây
-    tank_pk: { loai: "dat", ten: "Xe phòng không", mo: "Súng nhanh, khắc tinh máy bay", hp: 130, speed: 18, armor: 0.85, weapon: { kind: "gun", v: 250, g: 0, dmg: 7, r: 0, cd: 0.11 } },
-    plane_tk: { loai: "bay", ten: "Tiêm kích đánh chặn", mo: "Nhanh nhất, pháo 20 ly săn máy bay", hp: 65, speed: 85, vmin: 45, vmax: 140, turn: 1.55, weapon: { kind: "gun", v: 300, g: 0, dmg: 11, r: 0, cd: 0.15 } },
-    plane: { loai: "bay", ten: "Chiến đấu cơ", mo: "Linh hoạt, súng máy + tên lửa", hp: 80, speed: 70, vmin: 40, vmax: 115, turn: 1.75, weapon: { kind: "gun", v: 270, g: 0, dmg: 6, r: 0, cd: 0.08 }, alt: { kind: "rocket", v: 170, g: 2, dmg: 48, r: 7, cd: 1.8 }, phu: "TÊN LỬA" },
+    arty_tl: { loai: "dat", ten: "Pháo tên lửa", mo: "Phóng loạt 6 tên lửa cầu vồng, bắn rất xa", hp: 110, speed: 15, armor: 0.85, weapon: { kind: "rocket", v: 120, g: 28, dmg: 58, r: 12, cd: 9, salvo: 6, cau: true, cg: 0.03 } }, // cau: bắn cầu vồng. g lớn: vẫn cầu vồng mà chỉ bay khoảng 8 giây
+    tank_pk: { loai: "dat", pk: true, ten: "Xe phòng không", mo: "Súng nhanh, khắc tinh máy bay", hp: 130, speed: 18, armor: 0.85, weapon: { kind: "gun", v: 250, g: 0, dmg: 7, r: 0, cd: 0.11 } },
+    xe_lop: { loai: "dat", lop: true, ten: "Xe bọc thép 8 bánh", mo: "Chạy bánh lốp nhanh nhất, pháo 57 ly bắn nhịp đều", hp: 120, speed: 31, armor: 0.82, weapon: { kind: "shell", v: 150, g: G, dmg: 20, r: 3.5, cd: 0.8 } },
+    tank_ten: { loai: "dat", ten: "Xe tên lửa chống tăng", mo: "Phóng một cặp tên lửa bay thẳng, vỏ mỏng, bắn xong phải nấp", hp: 105, speed: 21, armor: 0.88, weapon: { kind: "rocket", v: 155, g: 2, dmg: 62, r: 6, cd: 5.2, salvo: 2 } },
+    tank_doi: { loai: "dat", ten: "Xe tăng hai nòng", mo: "Hai nòng nổ liền nhau, giáp khá dày, nạp lâu", hp: 215, speed: 12.5, armor: 0.5, weapon: { kind: "shell", v: 118, g: G, dmg: 42, r: 6, cd: 3, salvo: 2 } },
+    arty_lp: { loai: "dat", ten: "Lựu pháo tự hành", mo: "Một quả đạn rất to rơi từ trên cao, phá được cả cụm địch", hp: 130, speed: 13, armor: 0.8, weapon: { kind: "shell", v: 120, g: 28, dmg: 135, r: 15, cd: 6.5, cau: true, cg: 0.03 } },
+    plane_tk: { loai: "bay", san: true, ten: "Tiêm kích đánh chặn", mo: "Nhanh nhất, pháo 20 ly săn máy bay", hp: 65, speed: 85, vmin: 45, vmax: 140, turn: 1.55, weapon: { kind: "gun", v: 300, g: 0, dmg: 11, r: 0, cd: 0.15 } },
+    plane: { loai: "bay", san: true, ten: "Chiến đấu cơ", mo: "Linh hoạt, súng máy + tên lửa", hp: 80, speed: 70, vmin: 40, vmax: 115, turn: 1.75, weapon: { kind: "gun", v: 270, g: 0, dmg: 6, r: 0, cd: 0.08 }, alt: { kind: "rocket", v: 170, g: 2, dmg: 48, r: 7, cd: 1.8 }, phu: "TÊN LỬA" },
     heli: { loai: "bay", ten: "Trực thăng tấn công", mo: "Bay lơ lửng, nhìn lên để bay cao, súng + tên lửa", hp: 115, speed: 25, vmin: 0, vmax: 55, turn: 1.6, heli: true, weapon: { kind: "gun", v: 260, g: 0, dmg: 7, r: 0, cd: 0.1 }, alt: { kind: "rocket", v: 160, g: 2, dmg: 42, r: 7, cd: 1.2 }, phu: "TÊN LỬA" },
     plane_ck: { loai: "bay", ten: "Cường kích", mo: "Bọc giáp, súng + bom diệt xe tăng", hp: 120, speed: 55, vmin: 35, vmax: 90, turn: 1.3, weapon: { kind: "gun", v: 260, g: 0, dmg: 5, r: 0, cd: 0.1 }, alt: { kind: "bomb", v: 0, g: G, dmg: 120, r: 15, cd: 2.8 }, phu: "BOM" },
     plane_no: { loai: "bay", ten: "Oanh tạc cơ", mo: "Chậm, to, bom cực lớn phá căn cứ", hp: 200, speed: 45, vmin: 32, vmax: 70, turn: 0.85, weapon: { kind: "gun", v: 240, g: 0, dmg: 3, r: 0, cd: 0.14 }, alt: { kind: "bomb", v: 0, g: G, dmg: 260, r: 26, cd: 5 }, phu: "BOM" },
+    plane_ht: { loai: "bay", ten: "Máy bay hai tầng cánh", mo: "Chậm mà ngoặt gấp nhất, thả bom nhỏ liên tục", hp: 70, speed: 45, vmin: 26, vmax: 75, turn: 2.3, weapon: { kind: "gun", v: 250, g: 0, dmg: 6, r: 0, cd: 0.09 }, alt: { kind: "bomb", v: 0, g: G, dmg: 75, r: 11, cd: 1.7 }, phu: "BOM" },
+    plane_pl: { loai: "bay", san: true, ten: "Phản lực", mo: "Vượt mọi máy bay khác, khó ngoặt, tên lửa mạnh", hp: 75, speed: 100, vmin: 60, vmax: 170, turn: 1.25, weapon: { kind: "gun", v: 320, g: 0, dmg: 12, r: 0, cd: 0.14 }, alt: { kind: "rocket", v: 200, g: 2, dmg: 60, r: 7, cd: 2.4 }, phu: "TÊN LỬA" },
+    heli_ts: { loai: "bay", ten: "Trực thăng trinh sát", mo: "Nhỏ, lanh, khó bắn trúng, vỏ rất mỏng", hp: 72, speed: 32, vmin: 0, vmax: 75, turn: 2.2, heli: true, weapon: { kind: "gun", v: 260, g: 0, dmg: 7, r: 0, cd: 0.11 }, alt: { kind: "rocket", v: 165, g: 2, dmg: 32, r: 6, cd: 0.95 }, phu: "TÊN LỬA" },
     tower: { loai: "nha", ten: "Tháp pháo", hp: 340, speed: 0, weapon: { kind: "shell", v: 140, g: G, dmg: 24, r: 5, cd: 2.2 }, range: 170 },
     hq: { loai: "nha", ten: "Sở chỉ huy", hp: 1300, speed: 0 },
   };
-  const TANKS = ["tank_nhe", "tank", "tank_nang", "tank_td", "tank_tg", "arty_tl", "tank_pk"], PLANES = ["plane_tk", "plane", "heli", "plane_ck", "plane_no"];
+  const TANKS = ["tank_nhe", "tank", "tank_nang", "tank_td", "tank_tg", "arty_tl", "tank_pk", "xe_lop", "tank_ten", "tank_doi", "arty_lp"], PLANES = ["plane_tk", "plane", "heli", "plane_ck", "plane_no", "plane_ht", "plane_pl", "heli_ts"];
   // Kích thước xe (để biết viên đạn trúng chỗ nào): [dài, cao nóc thân] / máy bay: [dài, bán kính thân].
-  const HULL = { tank_nhe: [6, 2.4], tank: [7.2, 2.6], tank_nang: [8.6, 3], tank_td: [8, 2.6], tank_pk: [7, 2.6], tank_tg: [7, 2.4], arty_tl: [7.5, 2.6], heli: [12, 1.2], plane_tk: [10, 0.8], plane: [9.5, 0.85], plane_ck: [10, 1.05], plane_no: [14, 1.4] };
+  const HULL = { tank_nhe: [6, 2.4], tank: [7.2, 2.6], tank_nang: [8.6, 3], tank_td: [8, 2.6], tank_pk: [7, 2.6], tank_tg: [7, 2.4], arty_tl: [7.5, 2.6], heli: [12, 1.2], plane_tk: [10, 0.8], plane: [9.5, 0.85], plane_ck: [10, 1.05], plane_no: [14, 1.4], xe_lop: [7.4, 2.4], tank_ten: [6.4, 2.5], tank_doi: [8, 2.7], arty_lp: [7.6, 2.5], plane_ht: [7.6, 0.75], plane_pl: [11.5, 0.85], heli_ts: [8, 0.95] };
 
   // Viên đạn trúng trực tiếp thì trúng chỗ nào. Toạ độ điểm trúng so với xe: f = về phía mũi, r = sang phải, y = độ cao.
   // vf: thành phần vận tốc đạn theo hướng mũi xe (âm = bắn từ trước tới), vh: tốc độ ngang của đạn. rand: số ngẫu nhiên 0..1.
@@ -124,7 +131,7 @@
       if (rand < 0.45) return { mult: face === "truoc" ? u.armor + 0.2 : 1, zone: "Kẹt tháp pháo", eff: "thap" };
       return { mult: face === "truoc" ? u.armor + 0.2 : 1.05, zone: "Trúng tháp pháo" };
     }
-    if (y < 1.3 && face === "hong") return { mult: 0.6, zone: "Đứt xích", eff: "xich" };
+    if (y < 1.3 && face === "hong") return { mult: 0.6, zone: u.lop ? "Nổ lốp" : "Đứt xích", eff: "xich" };
     if (face === "sau") return rand < 0.4 ? { mult: 1.5, zone: "Cháy khoang máy", eff: "chay" } : { mult: 1.5, zone: "Trúng khoang máy" };
     if (face === "hong") return rand < 0.1 ? { mult: 1, kill: true, zone: "Trúng kho đạn" } : { mult: 1.1, zone: "Xuyên giáp hông" };
     return { mult: u.armor, zone: u.armor < 0.5 ? "Giáp trước chặn được" : "Trúng giáp trước" };
@@ -179,11 +186,11 @@
   const GIU_DOT = 8;
   const HON = { diem: 30, giay: 600 }; // Hỗn chiến: phe hạ đủ trước là thắng; hết giờ thì phe hơn điểm thắng, hoà thì ai hạ trước
   function dotGiu(dot, kho, ngau) {
-    const xe = ["tank_nhe", "tank_tg", "tank", "tank", "arty_tl", "tank_td", "tank_nang"], bay = ["heli", "plane", "plane_ck", "plane_no"], ds = [];
+    const xe = ["tank_nhe", "tank_tg", "tank", "tank", "arty_tl", "tank_td", "tank_nang", "xe_lop", "tank_ten", "tank_doi"], bay = ["heli_ts", "heli", "plane", "plane_ck", "plane_no"], ds = [];
     const n = 2 + Math.floor(dot * 0.6) + kho, mo = Math.min(xe.length, 2 + dot); // mo: số loại xe đã mở
     if (dot >= 4 && dot % 2 === 0) ds.push(["tank", "tank_td", "tank_nang"][dot / 2 - 2]);
     while (ds.length < n) ds.push(xe[Math.floor(ngau() * mo)]);
-    for (let i = 0; i < Math.floor(dot / 3) + (kho > 1 ? 1 : 0); i++) ds.push(bay[Math.floor(ngau() * Math.min(4, 1 + dot / 2))]);
+    for (let i = 0; i < Math.floor(dot / 3) + (kho > 1 ? 1 : 0); i++) ds.push(bay[Math.floor(ngau() * Math.min(5, 1 + dot / 2))]);
     return ds;
   }
 

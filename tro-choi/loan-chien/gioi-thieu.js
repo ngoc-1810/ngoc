@@ -2,11 +2,11 @@
 themGame(
   {
     ten: "Loạn chiến",
-    moi: "2026-12-23",
+    moi: "2026-12-25",
     nhomGame: "chien-thuat",
     nhan: "Chiến trường 3D · Online",
     anh: "loan-chien.jpg",
-    moTa: "Lái 7 loại xe chiến đấu hoặc 5 loại máy bay, có cả trực thăng, đánh chiếm căn cứ địch trên 4 bản đồ: đảo núi, đồng bằng có sông, đồi gò, hẻm núi. Bắn trúng chỗ yếu như kho đạn, khoang máy, xích, cánh, phi công là hạ ngay. Có bốn chế độ: Tấn công căn cứ, Chiếm cờ, Phòng thủ qua 8 đợt địch và Hỗn chiến đua số xe hạ. Đấu với máy hoặc mở phòng chơi cùng bạn bè.",
+    moTa: "Lái 11 loại xe chiến đấu hoặc 8 loại máy bay, có cả phản lực và trực thăng, đánh chiếm căn cứ địch trên 4 bản đồ: đảo núi, đồng bằng có sông, đồi gò, hẻm núi. Bắn trúng chỗ yếu như kho đạn, khoang máy, xích, cánh, phi công là hạ ngay. Có bốn chế độ: Tấn công căn cứ, Chiếm cờ, Phòng thủ qua 8 đợt địch và Hỗn chiến đua số xe hạ. Đấu với máy hoặc mở phòng chơi cùng bạn bè.",
     cachLam: [
       "Chọn bản đồ, phương tiện, độ khó rồi bấm Đấu với máy. Muốn chơi cùng bạn: bấm Tạo phòng, gửi mã 6 số cho bạn, bạn nhập mã rồi bấm Vào phòng. Trong phòng thấy ai ở phe nào, bấm nút phe để đổi.",
       "Máy tính: bấm vào màn hình để khoá chuột, rê chuột để nhắm, W/A/S/D để đi, chuột trái để bắn.",

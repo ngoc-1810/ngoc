@@ -1,4 +1,4 @@
-// Solo: mười chín võ sĩ và chiêu của họ. Nhân vật tự nghĩ, lấy cảm hứng từ đời sống và trò chơi dân gian Việt.
+// Solo: hai mươi mốt võ sĩ và chiêu của họ. Nhân vật tự nghĩ, lấy cảm hứng từ đời sống và trò chơi dân gian Việt.
 ((D) => {
   // Thời gian tính bằng khung (60 khung một giây), khoảng cách bằng điểm, người cao khoảng 170 điểm.
   // Chiêu: { ten, ta, dung: dài bao nhiêu khung, dang: các tư thế [khung, tên], viec: việc xảy ra ở khung f }.
@@ -1049,6 +1049,26 @@
           { f: 28, l: "vat", k: "de", v: [0, -17], theo: 0, y: 470, r: [74, 48], song: 60, sat: 176, day: [7, 12], choang: 32, chay: 170 },
         ],
       },
+    },
+    // Hai người dưới đây có cả c1, c2, tuyet ở chieu.js.
+    pho: {
+      ten: "Phở Gánh",
+      nghe: "Người bán phở rong",
+      ta: "Đòn gánh dài quét rộng, tô phở ném vòng cầu vỡ ra nước dùng bỏng rẫy. Dựng quầy chắn đường, ăn một tô thì hồi máu.",
+      mau: 910,
+      toc: 4.3,
+      sat: 0.8,
+      tam: 102,
+    },
+    mat: {
+      ten: "Mật Vàng",
+      nghe: "Người nuôi ong",
+      ta: "Ong bay đuổi theo địch, mật đổ xuống đất làm dính chân. Đánh xa giỏi, áp sát yếu.",
+      mau: 900,
+      xa: 1,
+      toc: 4.2,
+      sat: 0.86,
+      tam: 80,
     },
   };
   Object.assign(D, { VO_SI, DS: Object.keys(VO_SI) });
