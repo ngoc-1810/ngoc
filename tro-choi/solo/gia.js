@@ -16,6 +16,8 @@ KhoDo.khai("solo", {
     anh: 4000,
     chai: 1600,
     ren: 2400,
+    pho: 2000,
+    mat: 2600,
   },
   ao: { 4: 500, 5: 900 }, // màu áo thứ năm, thứ sáu: Mực Tàu, Dát Vàng
   do: { guoc: 300, voi: 400, chuong: 500, khien: 600, tuva: 600, vong: 700, den: 800, thuoc: 1200, phao: 1000, bua: 1800 },

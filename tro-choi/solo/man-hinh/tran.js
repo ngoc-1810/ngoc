@@ -243,7 +243,7 @@ function hetTran() {
     thang ? (cuoi ? "Vô địch lôi đài!" : "Qua trận!") : "Thua trận",
     tySo +
       (thang ? loiThoai(daHa, 1) + (cuoi ? `<p>${D.TRUYEN.KET}</p>` : "") : "") +
-      `<p>${thang && cuoi ? `Bạn đã hạ cả mười chín võ sĩ. Số lần vô địch: ${luu.voDich}.` : `Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp ${D.VO_SI[THU_TU_LEO[luu.leo]].ten}.`}</p>`,
+      `<p>${thang && cuoi ? `Bạn đã hạ cả hai mươi mốt võ sĩ. Số lần vô địch: ${luu.voDich}.` : `Trận ${luu.leo + 1}/${THU_TU_LEO.length}: gặp ${D.VO_SI[THU_TU_LEO[luu.leo]].ten}.`}</p>`,
     [[thang ? (cuoi ? "Leo lại từ đầu" : "Trận tiếp") : "Đánh lại", thang ? keLeo : vaoLeo], chonLai, ve],
   );
 }

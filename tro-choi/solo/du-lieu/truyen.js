@@ -76,4 +76,12 @@ LDD.TRUYEN = {
     "Hàn chuông cổ à? Lửa phải đủ già, tay phải đủ vững. Để ta thử tay ngươi trước!",
     "Tay vững lắm. Giữ chặt nhé… Xong! Vết nứt liền rồi. Đánh đi, cho cả làng nghe.",
   ],
+  pho: [
+    "Chuông kêu rồi, làng mở hội! Khách xếp hàng dài mà bạn đòi chen lên trước à? Bước qua đòn gánh này đã!",
+    "Khoẻ thật! Tô này đãi bạn, nhiều hành. Cuối hội còn người nuôi ong trên đồi, hiền mà khó lại gần lắm.",
+  ],
+  mat: [
+    "Tiếng chuông làm đàn ong của tôi thức cả đêm. Chúng muốn xem ai đánh chuông. Đừng chạy, chạy là chúng đuổi!",
+    "Chúng chịu bạn rồi, đậu cả lên vai kìa. Mang hũ mật này về làng. Mùa sau chuông gọi, tôi lại xuống.",
+  ],
 };

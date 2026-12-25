@@ -386,9 +386,29 @@
       ["Thổi Bễ", "phat"],
       ["Lò Rèn Đổ Lửa", "troi"],
     ],
+    pho: [
+      "topho",
+      [26, 22],
+      "tia",
+      ["Hất Gánh", "hat"],
+      ["Gánh Chạy Chợ", "xong"],
+      ["Ba Tô Liền Tay", "quat"],
+      ["Khách Đông Quá", "song"],
+      ["Phở Trên Trời Rơi Xuống", "troi"],
+    ],
+    mat: [
+      "danong",
+      [30, 26],
+      "mat",
+      ["Khua Vợt", "xoay"],
+      ["Giẫm Hũ Mật", "nhao"],
+      ["Ong Sà", "giang"],
+      ["Đàn Ong Đi Rừng", "song"],
+      ["Mùa Hoa Nở Rộ", "troi"],
+    ],
   };
-  // Lưới Bạc trói chân, Than Hồng làm cháy: gắn vào nhịp cuối của bốn chiêu (tuyệt kỹ hai thì không).
-  const DINH = { chai: ["quan", 70], ren: ["chay", 100] };
+  // Lưới Bạc trói chân, Than Hồng và Phở Gánh làm cháy, Mật Vàng làm dính chân: gắn vào nhịp cuối của bốn chiêu (tuyệt kỹ hai thì không).
+  const DINH = { chai: ["quan", 70], ren: ["chay", 100], pho: ["chay", 60], mat: ["quan", 50] };
   for (const [id, [k, r, no, ...ds]] of Object.entries(B)) {
     const o = { t: D.VO_SI[id].tam, k, r, no, loan: id === "anh" ? 90 : undefined };
     ["sj", "wj", "wu", "si", "wi"].forEach((m, i) => {
