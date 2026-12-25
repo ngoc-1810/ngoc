@@ -64,3 +64,26 @@ test('Trò nào cũng có toàn màn hình; khung chơi ngang chỉ nhận trò 
   for (const tot of ['#solo/','#ban/?game=bai','#ky-hiep/?phong=12#a']) assert.match(tot, mau);
   for (const xau of ['','#//la.vn/','#https://la.vn/','#javascript:alert(1)/','#../','#solo']) assert.doesNotMatch(xau, mau);
 });
+
+test('File đã cất: web chưa đổi thì lấy trong máy, đưa bản mới lên thì tải lại ngay', async () => {
+  const nghe = {}, kho = new Map(), mang = [];
+  let ban = 'b1';
+  const lam = { self: { location: 'https://a.b/sw.js', addEventListener: (k, f) => { nghe[k] = f; } }, URL, Response, Headers,
+    caches: { open: async () => ({ match: async (k) => kho.get(k)?.clone(), put: async (k, r) => { kho.set(k, r); } }) },
+    fetch: async (r) => { const dc = r.url ?? r; if (dc.endsWith('/api/ban')) return new Response(ban, { status: ban ? 200 : 404 }); mang.push(dc); return new Response(ban + dc); } };
+  runInNewContext(readFileSync(new URL('./sw.js', import.meta.url),'utf8'), lam);
+  const goi = async (dc, mode = 'no-cors') => { let ra; const cho = []; nghe.fetch({ request: { url: 'https://a.b/' + dc, method: 'GET', mode, cache: 'default', referrer: '', headers: new Headers() }, respondWith: (p) => { ra = p; }, waitUntil: (p) => cho.push(p) }); const chu = await (await ra).text(); await Promise.all(cho); return chu; };
+  const mo = async () => { mang.length = 0; await goi('tro-choi/solo/', 'navigate'); return [await goi('tro-choi/lib/three.js'), await goi('api/x'), await goi('tro-choi/solo/bia/a.webp')].map((c) => c.slice(0, 2)).join() + mang.length; };
+  assert.equal(await mo(), 'b1,b1,b14');
+  assert.equal(await mo(), 'b1,b1,b13'); // three.js không ra mạng nữa
+  ban = 'b2';
+  assert.equal(await mo(), 'b2,b2,b24');
+  ban = ''; // không hỏi được mã thì hỏi mạng như thường
+  assert.equal((await mo()).at(-1), '4');
+});
+
+test('Mức Thấp: ảnh đất nào cũng có sẵn màu trung bình, cây nào cũng có cỡ', () => {
+  const read = file => readFileSync(new URL('./tro-choi/' + file, import.meta.url),'utf8'), { anh, ds } = JSON.parse(read('do-hoa/mot-diem.json'));
+  for (const [, lop] of read('do-hoa.js').matchAll(/lop: \[("[^\]]+")\]/g)) for (const t of JSON.parse(`[${lop}]`)) for (const f of [t, (t === 'co-kho' ? 'co' : t) + '-n']) assert.equal(anh[f + '.webp']?.length, 4, f);
+  assert.deepEqual(Object.keys(ds), Object.keys(JSON.parse(read('do-hoa/cay-nen.json'))));
+});

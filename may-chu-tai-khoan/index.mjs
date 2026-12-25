@@ -14,6 +14,7 @@ export default {
   async fetch(yc, env) {
     const u = new URL(yc.url), [, api, tk, ten, viec, du] = u.pathname.split("/");
     if (api !== "api") return env.TEP.fetch(yc);
+    if (tk === "ban") return new Response(env.BAN.id, { headers: { "Cache-Control": "no-store" } }); // mã bản đang chạy, sw.js hỏi
     const nho = ten === "-" && viec === "nho";
     if (tk !== "tk" || du !== undefined || !(nho || (TEN.test(ten || "") && VIEC.has(viec)))) return loi(404, "Không có.");
     if (yc.method !== "POST") return loi(405, "Chỉ nhận POST.");

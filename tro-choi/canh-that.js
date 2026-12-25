@@ -29,7 +29,7 @@ window.CanhThat = (() => {
     bat
       ? (dangNap ??= (async () => {
           const c = cao ? 512 : 256,
-            [rgb, al, bin, ds, xay] = await Promise.all([DoHoa.diem("cay.webp", c), DoHoa.diem("cay-a.webp", c), DoHoa.lay("cay.bin", "arrayBuffer"), DoHoa.lay("cay.json", "json"), DoHoa.diem("xay.webp", c)]);
+            [rgb, al, { bin, ds }, xay] = await Promise.all([DoHoa.diem("cay.webp", c), DoHoa.diem("cay-a.webp", c), DoHoa.napCay(), DoHoa.diem("xay.webp", c)]);
           song = await DoHoa.anh(T, "nuoc.webp", { lap: true });
           for (let i = 0; i < al.length; i += 4) rgb[i + 3] = al[i];
           const n = c * c * 4;

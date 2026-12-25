@@ -13,7 +13,9 @@ if ("serviceWorker" in navigator && isSecureContext) {
   const the = document.currentScript, them = (the.dataset.them || "").split(" ").filter(Boolean).map((f) => new URL(f, location.href).href);
   const cat = async () => {
     await Promise.allSettled([...document.fonts].map((f) => f.load())); // phông chỉ dùng trong trận thì trình duyệt chưa tải, nạp trước để cất luôn
-    (await navigator.serviceWorker.ready).active?.postMessage({ cat: [location.href, ...them, ...performance.getEntriesByType("resource").map((x) => x.name)] });
+    // Mức Thấp không dùng ảnh đất, hình cây và ảnh nổi (đổi mức lúc mất mạng thì trò giữ hình cũ).
+    const can = window.MucHinh?.muc === "thap" ? them.filter((f) => !/\/do-hoa\/|-n\.webp$/.test(f)) : them;
+    (await navigator.serviceWorker.ready).active?.postMessage({ cat: [location.href, ...can, ...performance.getEntriesByType("resource").map((x) => x.name)] });
   };
   addEventListener("load", () => setTimeout(cat, 3000));
 }
