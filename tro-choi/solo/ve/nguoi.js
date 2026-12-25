@@ -1638,11 +1638,12 @@
   }
 
   // Tư thế đang muốn có của một võ sĩ, theo trạng thái trong luật.
-  function dich(f, DON) {
+  // donCua: LD.donCua, cho biết đòn đang ra (bộ chiêu thường hay bộ chiêu biến hình).
+  function dich(f, donCua) {
     const t = f.t;
     if (f.tt === "don") {
       let ten = "dung";
-      for (const [k, d] of DON[f.id][f.don].dang) if (t >= k) ten = d;
+      for (const [k, d] of donCua(f).dang) if (t >= k) ten = d;
       return TU_THE[ten];
     }
     if (f.tt === "di") {
@@ -1682,12 +1683,14 @@
   // Vẽ ở gốc toạ độ: chân chạm (0, 0), mặt quay sang phải. mauSo: màu áo thứ mấy trong AO. mon: trang bị đang đeo.
   function ve(c, id, p, t, { mauSo = 0, mon = [], hien = false } = {}) {
     ao = mauSo;
-    const H = HINH[id],
+    const H = (hien && HINH[id + "2"]) || HINH[id], // đang biến hình thì vẽ dạng thứ hai (hoa-than.js)
       [ng, ha, dau, a1, a2, b1, b2, c1, c2, d1, d2, vk, xo] = p,
       LT = 26,
       LC = 38,
-      LV = 53;
+      LV = 53,
+      co = H.co || 1;
     c.save();
+    c.scale(co, co);
     if (xo) {
       c.translate(0, -40);
       c.rotate(xo * RAD);
@@ -1719,7 +1722,7 @@
             q.quadraticCurveTo(5, -5, 4, -6);
             q.closePath();
           },
-          id === "trau" || id === "gom" ? "#3a3438" : "#4a3426",
+          H.giay || (id === "trau" || id === "gom" ? "#3a3438" : "#4a3426"),
           2,
         );
         c.restore();
@@ -1727,7 +1730,7 @@
       }
       chi(c, [[x, hy], k], H.chan[2], H.chan[0]);
       chi(c, [k, b], H.chan[2] - 2, H.chan[1]);
-      mang(c, (q) => q.ellipse(b[0] + 5, b[1] + 1, 12, 6, 0, 0, 7), id === "trau" || id === "gom" ? "#3a3438" : "#4a3426", 2.5);
+      mang(c, (q) => q.ellipse(b[0] + 5, b[1] + 1, 12, 6, 0, 0, 7), H.giay || (id === "trau" || id === "gom" ? "#3a3438" : "#4a3426"), 2.5);
     };
     const tay = (g1, g2, x) => {
       const k = diem(vx + x, vy + 6, g1, LT),
@@ -1763,8 +1766,15 @@
     const [veSau] = tay(b1, b2, -vai),
       [veTruoc, ban] = tay(a1, a2, vai);
     veSau();
-    chan(d1, d2, -6);
-    chan(c1, c2, 6);
+    if (H.duoi) {
+      c.save();
+      c.translate(0, hy);
+      H.duoi(c, t);
+      c.restore();
+    } else {
+      chan(d1, d2, -6);
+      chan(c1, c2, 6);
+    }
     c.save();
     c.translate(0, hy);
     c.rotate(ng * RAD);
@@ -1794,7 +1804,7 @@
     ao = 0;
     // đầu mũi vũ khí, để vẽ vệt chém theo tay. Người đánh tay không thì vệt ngắn.
     const dai = H.vu ? 70 : 20;
-    return [ban[0] + Math.sin(vk * RAD) * dai, ban[1] + Math.cos(vk * RAD) * dai, ...ban];
+    return [ban[0] + Math.sin(vk * RAD) * dai, ban[1] + Math.cos(vk * RAD) * dai, ...ban].map((x) => x * co);
   }
   // Chân dung trong ô chọn và trên thanh máu.
   const kho = new Map();

@@ -130,6 +130,18 @@
     return { mult: u.armor, zone: u.armor < 0.5 ? "Giáp trước chặn được" : "Trúng giáp trước" };
   }
 
+  // Viên đạn chui vào vỏ xe ở đâu, để vẽ máy quay trúng đạn: kéo điểm trúng về hộp bao thân xe rồi lùi theo đường đạn tới mặt vỏ.
+  const rongXe = (type) => HULL[type][0] * (UNITS[type].loai === "bay" ? 1 : 0.56);
+  function diemVao(type, f, r, y, vf, vr) {
+    const [L, H] = HULL[type], kep = (v, a, b) => Math.max(a, Math.min(b, v)), W = rongXe(type) / 2, v = Math.hypot(vf, vr);
+    if (UNITS[type].loai === "bay") return { f: kep(f, -L / 2, L / 2), r: kep(r, -W, W), y: kep(y, -H, H) };
+    const thap = y > H, a = thap ? L * 0.2 : L / 2, b = thap ? W * 0.7 : W; // trúng tháp thì hộp nhỏ hơn
+    f = kep(f, -a, a); r = kep(r, -b, b); y = kep(y, 0.3, H + 0.7);
+    if (v < 0.01) return { f, r, y: H };
+    const lui = (p, d, m) => (Math.abs(d) < 1e-6 ? Infinity : (p + Math.sign(d) * m) / d), t = Math.min(lui(f, vf / v, a), lui(r, vr / v, b));
+    return { f: f - (vf / v) * t, r: r - (vr / v) * t, y };
+  }
+
   // Sát thương nổ giảm dần theo khoảng cách tới tâm (tối thiểu 30% ở mép).
   function blast(dmg, r, dist) {
     if (!r) return dist < 2.5 ? dmg : 0;
@@ -185,7 +197,7 @@
   // Phe thắng của Hỗn chiến, null là chưa ngã ngũ.
   const honThang = ([x, d], het) => (x !== d && (Math.max(x, d) >= HON.diem || het <= 0) ? (x > d ? 0 : 1) : null);
 
-  const api = { HON, honThang, GIU_DOT, dotGiu, taoGio, gioLuc, chiuGio, nhin, sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
+  const api = { HON, honThang, GIU_DOT, dotGiu, taoGio, gioLuc, chiuGio, nhin, sees, hqMult, points, height, aimAngle, UNITS, TANKS, PLANES, HULL, rongXe, diemVao, hitZone, blast, stepShot, G, BASE_X, BASE_Z, SIZE, RX, RZ, MAPS, setMap, canyonZ, map: () => cur, mapId: () => curId };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.LoanChienSim = api;
 })(typeof self !== "undefined" ? self : this);

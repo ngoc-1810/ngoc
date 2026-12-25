@@ -76,7 +76,7 @@
       if (o.t >= o.cho) lua(c, 44, 84 * (1 - (o.t - o.cho) / o.song), o.t * 3, HOE);
     },
     riu(c, o) {
-      c.rotate(o.t * 0.5);
+      c.rotate(o.nam ? 0.5 : o.t * 0.5); // cắm xuống đất thì đứng yên
       c.translate(0, -24);
       VeNguoi.HINH.thach.vu(c);
     },
@@ -447,7 +447,7 @@
       mang(c, da([-w - 12, h - 8], [w + 12, h - 8], [w, h + 8], [-w, h + 8]), "#c8402f", 4);
     },
     tang(c, o) {
-      c.rotate(o.t * 0.14);
+      c.rotate(o.nam ? 0 : o.t * 0.14);
       mang(c, da([-32, -8], [-20, -28], [6, -33], [28, -18], [33, 8], [16, 30], [-12, 31], [-30, 14]), "#b8683c", 4);
       for (const [x, y] of [
         [-12, -10],
@@ -514,7 +514,7 @@
     cot(c, o) {
       // cột đá ong trồi lên
       const s = o.t < o.cho ? 0.15 : Math.min(1, (o.t - o.cho + 1) / 5, (o.cho + o.song - o.t) / 6);
-      c.translate(0, 66);
+      c.translate(0, o.y);
       c.scale(1, Math.max(0.05, s));
       mang(c, da([-30, 4], [-24, -104], [-8, -128], [12, -118], [26, -90], [31, 4]), "#b8683c", 4);
       net(c, 2.2, [-27, -40], [28, -46]);
@@ -581,10 +581,11 @@
       c.scale(k * o.h, k); // chữ luôn đọc xuôi
       mang(c, da([-140, -128], [140, -128], [140, 122], [-140, 122]), "#e2452e", 6);
       mang(c, da([-126, -114], [126, -114], [126, 108], [-126, 108]), GIAY, 3);
-      c.font = '700 190px "Saira Condensed", sans-serif';
+      const tu = o.co ? ["TÂM", "TRÍ", "NHÂN", "VÕ"][o.so % 4] : "VÕ";
+      c.font = `700 ${[0, 0, 190, 150, 118][tu.length]}px "Saira Condensed", sans-serif`;
       c.textAlign = "center";
       c.fillStyle = MUC;
-      c.fillText("VÕ", 0, 82);
+      c.fillText(tu, 0, tu.length > 3 ? 40 : tu.length > 2 ? 52 : 82);
       if (o.t >= o.cho)
         for (let i = 0; i < 9; i++)
           mang(c, tron(Math.cos(i * 2.4) * (140 + (o.t - o.cho) * 4), Math.sin(i * 2.4) * (120 + (o.t - o.cho) * 3), 9 - (i % 4)), MUC, 0);
@@ -593,7 +594,8 @@
       // tấm chài xoè tròn, viền chì, mắt lưới thưa
       const k = Math.min(1, 0.45 + o.t / 14),
         r = 40 * k;
-      c.rotate(o.t * 0.09);
+      if (o.nam) c.scale(1.2, 0.4);
+      else c.rotate(o.t * 0.09);
       mang(c, tron(0, 0, r, r), "#cfe3e6", 0);
       c.save();
       c.beginPath();
@@ -616,10 +618,487 @@
         dat(c, "quang", "#ff7a2a", 0, 0, 44, 0.8);
         c.restore();
       } else mang(c, tron(0, 0, 21), "#f2642b", 2);
-      c.rotate(o.t * 0.22);
+      c.rotate(o.nam ? 0 : o.t * 0.22);
       mang(c, da([-15, -5], [-6, -15], [9, -13], [16, 0], [8, 13], [-9, 13]), "#3a2420", 3);
       net(c, 3, [-8, -3], [0, 2], [9, -4]);
       mang(c, da([-6, -2], [1, -7], [6, 1], [-1, 7]), "#ffb03a", 1);
+    },
+    // ---------- Hình cho bộ chiêu riêng (chieu.js, hoa-than.js) ----------
+    goc(c, o) {
+      // gốc cây bật rễ, lăn tròn
+      c.rotate(o.t * 0.16);
+      for (let i = 0; i < 7; i++)
+        chi(
+          c,
+          [
+            [0, 0],
+            [Math.cos(i * 0.9) * 30, Math.sin(i * 0.9) * 30],
+          ],
+          7 - (i % 3),
+          "#6b4a2e",
+        );
+      mang(c, tron(0, 0, 21, 20), "#8a5a34", 3);
+      mang(c, tron(1, -1, 13, 12), "#c99a62", 1.6);
+      mang(c, tron(1, -1, 6, 5), "#a87443", 1.2);
+    },
+    re(c, o) {
+      // rễ cây, gai nhọn đâm từ đất lên
+      const cao = o.r[1] * 2 * (o.t < o.cho ? 0.15 : Math.min(1, (o.t - o.cho + 1) / 3, Math.max(0, o.cho + o.song - o.t + 1) / 4)),
+        mau = o.muc ? ["#2a2624", "#171312"] : o.tim ? ["#4a3270", "#2b1b46"] : ["#6b4a2e", "#8a5a34"];
+      c.translate(0, o.y);
+      for (const [x, k, n] of [
+        [-16, 0.66, -10],
+        [15, 0.74, 12],
+        [0, 1, 4],
+      ])
+        mang(
+          c,
+          (q) => {
+            q.moveTo(x - 13, 4);
+            q.quadraticCurveTo(x - 12 + n, -cao * k * 0.5, x + n, -cao * k);
+            q.quadraticCurveTo(x + 14 + n, -cao * k * 0.42, x + 13, 4);
+            q.closePath();
+          },
+          mau[x ? 1 : 0],
+          3,
+        );
+      if (!o.muc && !o.tim) for (const x of [-8, 9]) mang(c, tron(x, -cao * 0.55, 9, 4), "#4d7a4a", 1.5);
+    },
+    voi(c, o) {
+      // cột nước phụt từ đất
+      const cao = o.r[1] * 2 * Math.min(1, (o.t + 1) / 5, Math.max(0.05, (o.cho + o.song - o.t) / 6)),
+        r = Math.min(o.r[0] * 0.8, 46);
+      c.translate(0, o.y);
+      for (const [k, m] of [
+        [1, "#3f9cc0"],
+        [0.62, "#7fcbe0"],
+        [0.26, "#dff6fb"],
+      ])
+        mang(
+          c,
+          (q) => {
+            const w = r * k,
+              s = Math.sin(o.t / 2) * 6;
+            q.moveTo(-w * 0.7, 2);
+            q.quadraticCurveTo(-w * 0.5 + s, -cao * 0.5, -w * 1.15, -cao * 0.9);
+            q.quadraticCurveTo(0, -cao * (1.02 + k * 0.1), w * 1.15, -cao * 0.9);
+            q.quadraticCurveTo(w * 0.5 + s, -cao * 0.5, w * 0.7, 2);
+            q.closePath();
+          },
+          m,
+          k === 1 ? 3 : 0,
+        );
+      for (let i = 0; i < 7; i++)
+        mang(c, tron(Math.cos(i * 2.1 + o.t / 4) * r * 1.4, -cao * (0.5 + ((i * 3 + o.t) % 12) / 20), 5 - (i % 3)), "#cfeef2", 1);
+    },
+    song(c, o) {
+      // con sóng cuộn đầu
+      c.translate(0, o.y);
+      const H = o.r[1] * 2,
+        W = o.r[0] * 1.5;
+      for (const [k, m] of [
+        [1, "#2f86ae"],
+        [0.76, "#5fb6cc"],
+      ])
+        mang(
+          c,
+          (q) => {
+            q.moveTo(-W * 1.1 * k, 3);
+            q.quadraticCurveTo(-W * 0.3, -H * 0.4 * k, W * 0.1, -H * 0.95 * k);
+            q.quadraticCurveTo(W * 0.75, -H * 1.12 * k, W * 0.85 * k, -H * 0.55 * k);
+            q.quadraticCurveTo(W * 0.5, -H * 0.8 * k, W * 0.35, -H * 0.45 * k);
+            q.quadraticCurveTo(W * 0.3, -H * 0.15, W * 0.8, 3);
+            q.closePath();
+          },
+          m,
+          k === 1 ? 3 : 0,
+        );
+      for (let i = 0; i < 8; i++)
+        mang(c, tron(W * (0.05 + i * 0.11), -H * (1 - Math.abs(i - 3) * 0.05) + Math.sin(o.t / 3 + i) * 5, 8 - (i % 3) * 2), "#eefafd", 1);
+    },
+    ao(c, o) {
+      // vũng nước hay vũng mực loang trên đất
+      c.translate(0, o.y);
+      const k = Math.min(1, (o.t + 2) / 12, Math.max(0, o.cho + o.song - o.t) / 12) * (1 + Math.sin(o.t / 9) * 0.03);
+      mang(c, tron(0, -2, o.r[0] * k, 13 * k), o.muc ? "#1b1716" : "#2f86ae", 2.5);
+      for (let i = 0; i < 3; i++) {
+        const q = (o.t / 40 + i / 3) % 1;
+        c.beginPath();
+        c.ellipse(0, -3, o.r[0] * k * q * 0.9, 10 * k * q, 0, 0, 7);
+        c.lineWidth = 2 * (1 - q);
+        c.strokeStyle = o.muc ? "#6a605c" : "#cfeef2";
+        c.stroke();
+      }
+    },
+    bong(c, o) {
+      // cầu nước xoáy
+      const r = Math.min(o.r[0], 44);
+      mang(c, tron(0, 0, r, r), "#4aa6c8", 2.5);
+      for (let i = 0; i < 3; i++) {
+        c.beginPath();
+        c.ellipse(0, 0, r * (0.85 - i * 0.24), r * (0.5 - i * 0.12), o.t / 7 + i, 0, 4.6);
+        c.lineWidth = 4 - i;
+        c.strokeStyle = "#dff6fb";
+        c.stroke();
+      }
+      mang(c, tron(-r * 0.35, -r * 0.42, r * 0.2, r * 0.13), "#ffffff", 0);
+    },
+    thuyen(c, o) {
+      c.translate(0, Math.sin(o.t / 3) * 3);
+      mang(
+        c,
+        (q) => {
+          q.moveTo(-64, -14);
+          q.quadraticCurveTo(0, 12, 70, -22);
+          q.quadraticCurveTo(44, 24, 0, 24);
+          q.quadraticCurveTo(-46, 24, -64, -14);
+          q.closePath();
+        },
+        "#8a5a34",
+        3.5,
+      );
+      mang(
+        c,
+        (q) => {
+          q.moveTo(-30, -4);
+          q.quadraticCurveTo(-4, -48, 26, -6);
+          q.closePath();
+        },
+        "#c99a62",
+        3,
+      );
+      for (let i = 0; i < 6; i++) mang(c, tron(-60 + i * 24, 24 + Math.sin(o.t / 2 + i) * 4, 9), "#cfeef2", 1);
+    },
+    trongd(c, o) {
+      // trống cái: thân đỏ, mặt da, đang gõ thì rung
+      const g = o.nha && o.t % o.nha.moi < 8 ? 1.08 : 1;
+      c.scale(g, g);
+      mang(
+        c,
+        (q) => {
+          q.moveTo(-26, -34);
+          q.quadraticCurveTo(-46, 0, -26, 36);
+          q.lineTo(26, 36);
+          q.quadraticCurveTo(46, 0, 26, -34);
+          q.closePath();
+        },
+        SON,
+        3.5,
+      );
+      mang(c, da([-38, -6], [38, -6], [38, 6], [-38, 6]), HOE, 2);
+      mang(c, tron(0, -34, 28, 9), "#f0dcb0", 3);
+      for (let i = 0; i < 6; i++) mang(c, tron(-24 + i * 9.6, -25 + Math.abs(i - 2.5) * -1.6, 2.2), HOE, 0.8);
+      if (o.dat || o.nam)
+        for (const x of [-22, 22])
+          chi(
+            c,
+            [
+              [x, 32],
+              [x * 1.4, 46],
+            ],
+            6,
+            "#6b4a2e",
+          );
+    },
+    cdieu(c, o) {
+      // cánh diều sáo
+      c.rotate(Math.sin(o.t / 14) * 0.16);
+      mang(
+        c,
+        (q) => {
+          q.moveTo(-54, 6);
+          q.quadraticCurveTo(0, -34, 54, 6);
+          q.quadraticCurveTo(0, 14, -54, 6);
+          q.closePath();
+        },
+        "#e8567c",
+        3,
+      );
+      mang(c, da([-12, 6], [12, 6], [0, 34]), HOE, 2.5);
+      net(c, 2, [0, -12], [0, 34]);
+      for (const h of [-1, 1]) net(c, 3, [h * 4, 32], [h * 12 + Math.sin(o.t / 6) * 8, 62]);
+    },
+    set(c, o) {
+      // sét đánh từ trời: chờ thì hiện vệt mờ, tới giờ thì loé
+      c.translate(0, o.y);
+      if (o.t <= o.cho) {
+        c.globalAlpha *= 0.3;
+        return void mang(c, tron(0, -4, 34, 7), "#ffe58a", 0);
+      }
+      if (that())
+        (c.save(),
+          (c.globalCompositeOperation = "lighter"),
+          dat(c, "quang", "#8fb8ff", 0, -160, 90, 0.7, 260),
+          dat(c, "quang", "#fff2b0", 0, -8, 90, 0.8, 40),
+          c.restore());
+      const d = [];
+      for (let i = 0; i <= 9; i++) d.push([i === 9 ? 0 : (((i * 7 + o.so * 3 + (o.t >> 1) * 5) % 9) - 4) * 8, -460 + i * 51]);
+      for (const [w, m] of [
+        [15, "#6f8fe8"],
+        [8, "#ffe58a"],
+        [3.5, "#ffffff"],
+      ]) {
+        c.beginPath();
+        d.forEach(([x, y]) => c.lineTo(x, y));
+        c.lineWidth = w;
+        c.lineJoin = "round";
+        c.strokeStyle = m;
+        c.stroke();
+      }
+    },
+    vang(c, o) {
+      // trăng tròn
+      if (that()) (c.save(), (c.globalCompositeOperation = "lighter"), dat(c, "quang", "#aebcff", 0, 0, 66, 0.75), c.restore());
+      mang(c, tron(0, 0, 32), "#f3efd6", 2.5);
+      for (const [x, y, r] of [
+        [-10, -8, 7],
+        [9, 4, 9],
+        [-4, 14, 5],
+        [12, -14, 4],
+      ])
+        mang(c, tron(x, y, r, r * 0.8), "#d8d2b0", 0);
+    },
+    netv(c, o) {
+      // vệt chém còn đọng giữa không trung
+      if (o.t <= o.cho) c.globalAlpha *= 0.3;
+      c.rotate(-0.5 + (o.so % 3) * 0.5);
+      const R = Math.max(o.r[0], o.r[1]) * 1.1,
+        muc = o.muc;
+      mang(
+        c,
+        (q) => {
+          q.moveTo(-R, R * 0.36);
+          q.quadraticCurveTo(R * 0.2, R * 0.1, R, -R * 0.42);
+          q.quadraticCurveTo(R * 0.34, R * 0.46, -R, R * 0.36);
+          q.closePath();
+        },
+        muc ? MUC : "#cbd3ff",
+        2.5,
+      );
+    },
+    manhv(c, o) {
+      c.rotate(o.t * 0.4);
+      mang(c, da([-13, -6], [4, -13], [13, 3], [-3, 12]), "#f4f1e6", 2.5);
+      net(c, 2.4, [-6, 2], [4, -4], [7, 3]);
+    },
+    vach(c, o) {
+      // vách gốm men xanh, nứt dần theo số phát đã đỡ
+      const s = Math.min(1, (o.t + 1) / 8);
+      c.translate(0, o.y);
+      c.scale(1, s);
+      const H = o.r[1] * 2;
+      mang(c, da([-24, 3], [-20, -H], [20, -H], [24, 3]), "#f4f1e6", 4);
+      for (let i = 0; i < 3; i++) mang(c, tron(0, -H * (0.2 + i * 0.29), 12, 9), "#3d78b8", 1.6);
+      for (const y of [-H, -8]) mang(c, da([-26, y - 5], [26, y - 5], [26, y + 6], [-26, y + 6]), "#3d78b8", 2.5);
+      if (o.tuong < 3) net(c, 2.5, [-14, -H * 0.9], [2, -H * 0.6], [-9, -H * 0.4], [8, -H * 0.12]);
+    },
+    khoim(c, o) {
+      // đám khói
+      const a = Math.min(1, (o.t + 3) / 10, Math.max(0, o.cho + o.song - o.t) / 14);
+      for (let i = 0; i < 7; i++) {
+        const x = Math.cos(i * 2.4 + o.t / 22) * o.r[0] * 0.6,
+          y = Math.sin(i * 1.7 + o.t / 18) * o.r[1] * 0.6,
+          r = 26 + (i % 3) * 9;
+        if (that()) dat(c, "khoi", i % 2 ? "#a9bfcb" : "#7d95a6", x, y, r * 1.5, 0.6 * a);
+        else ((c.globalAlpha = 0.6 * a), mang(c, tron(x, y, r), i % 2 ? "#a9bfcb" : "#8fa6b5", 0));
+      }
+    },
+    bongk(c, o) {
+      // phân thân: khói xám hay bóng tím, chỉ có dáng người và đôi mắt
+      const m = o.tim ? "#3b2660" : "#6f8796";
+      c.globalAlpha *= 0.85;
+      if (that()) for (let i = 0; i < 3; i++) dat(c, "khoi", m, -10 - i * 14, 24 - i * 12, 44, 0.5);
+      mang(
+        c,
+        (q) => {
+          q.moveTo(-14, -34);
+          q.quadraticCurveTo(-32, 24, -30 + Math.sin(o.t / 4) * 8, 72);
+          q.quadraticCurveTo(0, 52, 26, 70);
+          q.quadraticCurveTo(24, 10, 15, -34);
+          q.closePath();
+        },
+        m,
+        2.5,
+      );
+      chi(
+        c,
+        [
+          [8, -22],
+          [34, -14 + Math.sin(o.t / 3) * 6],
+        ],
+        9,
+        m,
+      );
+      mang(c, tron(2, -50, 18, 20), m, 2.5);
+      for (const x of [3, 13]) mang(c, tron(x, -52, 3.4, 2), o.tim ? "#ff5a6e" : "#eefafd", 0);
+    },
+    phi(c, o) {
+      // phi tiêu gỗ, hay mũi đinh ba nước
+      mang(c, da([-24, -3], [10, -4], [12, -11], [34, 0], [12, 11], [10, 4], [-24, 3]), o.nuoc ? "#7fcbe0" : "#b9c4cc", 2);
+      if (!o.nuoc) mang(c, da([-30, -8], [-20, -2], [-20, 2], [-30, 8]), SON, 1.5);
+    },
+    sao(c, o) {
+      // cầu sáng: vàng lục của đom đóm, có chay thì là cầu lửa
+      const lua_ = o.chay;
+      if (that())
+        (c.save(),
+          (c.globalCompositeOperation = "lighter"),
+          dat(c, "quang", lua_ ? "#ff7a2a" : "#cfff6a", 0, 0, 74 + Math.sin(o.t / 3) * 6, 0.8),
+          c.restore());
+      if (o.cho > 1 && o.t <= o.cho) c.globalAlpha *= 0.4 + 0.3 * Math.sin(o.t / 2);
+      c.rotate(o.t * 0.08);
+      mang(
+        c,
+        (q) => {
+          for (let i = 0; i < 16; i++)
+            q.lineTo(Math.cos((i * Math.PI) / 8) * (i % 2 ? 19 : 36), Math.sin((i * Math.PI) / 8) * (i % 2 ? 19 : 36));
+          q.closePath();
+        },
+        lua_ ? "#f2642b" : "#d8f06a",
+        2,
+      );
+      mang(c, tron(0, 0, 16), "#fffbe0", 0);
+    },
+    bua(c, o) {
+      c.rotate(o.t * 0.5);
+      chi(
+        c,
+        [
+          [0, 40],
+          [0, -10],
+        ],
+        8,
+        "#8a5a34",
+      );
+      mang(c, da([-30, -34], [30, -34], [30, -8], [-30, -8]), "#59545e", 4);
+      mang(c, da([18, -34], [30, -34], [30, -8], [18, -8]), "#f2642b", 2);
+    },
+    kiem(c, o) {
+      // thanh kiếm đỏ rực cắm từ trời
+      if (that()) (c.save(), (c.globalCompositeOperation = "lighter"), dat(c, "quang", "#ff6a1e", 0, 0, 120, 0.7, 230), c.restore());
+      lua(c, 40, 190, o.t, "#f2642b");
+      mang(c, da([-26, -120], [26, -120], [22, 110], [0, 160], [-22, 110]), "#ff8a3a", 4);
+      mang(c, da([-8, -118], [8, -118], [6, 112], [0, 134], [-6, 112]), "#ffe6a0", 0);
+      mang(c, da([-54, -134], [54, -134], [48, -116], [-48, -116]), "#4a4650", 4);
+      chi(
+        c,
+        [
+          [0, -136],
+          [0, -186],
+        ],
+        13,
+        "#6b4a2e",
+      );
+      mang(c, tron(0, -192, 13), HOE, 3);
+    },
+    trien(c, o) {
+      // con dấu son rơi xuống
+      mang(c, da([-20, -130], [20, -130], [28, -56], [-28, -56]), "#8a2a1e", 4);
+      mang(c, da([-64, -58], [64, -58], [64, 58], [-64, 58]), SON, 5);
+      mang(c, da([-52, -46], [52, -46], [52, 46], [-52, 46]), "#f6e6c4", 2);
+      for (const [a, b] of [
+        [
+          [-36, -30],
+          [36, -30],
+        ],
+        [
+          [0, -30],
+          [0, 32],
+        ],
+        [
+          [-36, 0],
+          [36, 0],
+        ],
+        [
+          [-36, 32],
+          [36, 32],
+        ],
+        [
+          [-36, -30],
+          [-36, 32],
+        ],
+      ])
+        net(c, 13, a, b);
+    },
+    phuong(c, o) {
+      // chim phượng lửa
+      const v = Math.sin(o.t / 3) * 20;
+      if (that()) (c.save(), (c.globalCompositeOperation = "lighter"), dat(c, "quang", "#ff7a2a", 0, 0, 96, 0.7), c.restore());
+      for (let i = -1; i < 2; i++)
+        mang(
+          c,
+          (q) => {
+            q.moveTo(-14, -4);
+            q.quadraticCurveTo(-56, i * 16 + 4, -96, i * 24 + Math.sin(o.t / 4 + i) * 10);
+            q.quadraticCurveTo(-58, i * 16 + 18, -14, 8);
+            q.closePath();
+          },
+          i ? "#e8432a" : HOE,
+          2,
+        );
+      for (const [h, m] of [
+        [-1, "#c8302a"],
+        [1, "#f2642b"],
+      ])
+        mang(
+          c,
+          (q) => {
+            q.moveTo(16, -2);
+            q.quadraticCurveTo(0, -50 - v * h, -50, -64 - v * h);
+            q.quadraticCurveTo(-34, -30, -22, 4);
+            q.closePath();
+          },
+          m,
+          3,
+        );
+      mang(c, tron(4, 2, 26, 14), "#ff9a3a", 3);
+      mang(c, tron(32, -12, 12, 11), "#ffb84a", 2.5);
+      mang(c, da([42, -15], [58, -8], [42, -5]), HOE, 2);
+      mang(c, tron(35, -14, 2.4), MUC, 0);
+      for (let i = 0; i < 3; i++) net(c, 2.6, [28 - i * 4, -22], [22 - i * 9, -40 + i * 3]);
+    },
+    lu(c, o) {
+      // lửa, dung nham cháy trên mặt đất
+      c.translate(0, o.y);
+      mang(c, tron(0, -1, o.r[0], 7), "#8a2a14", 1.5);
+      for (const x of [-0.55, 0, 0.55])
+        (c.save(),
+          c.translate(x * o.r[0], 0),
+          lua(c, 15, 40 * Math.min(1, Math.max(0.1, (o.song - o.t) / 14)), o.t * 2 + x * 9, "#f2642b"),
+          c.restore());
+    },
+    tay(c, o) {
+      // bàn tay khổng lồ: sứ trắng (ve) hoặc gỗ khớp tròn. dung: 1 thò từ dưới lên, -1 giáng từ trên xuống
+      if (o.dung) c.rotate(o.dung > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const m = o.ve ? "#f4f1e6" : "#d9a55e",
+        d = o.ve ? "#3d78b8" : "#a8682f";
+      chi(
+        c,
+        [
+          [-70, 0],
+          [-20, 0],
+        ],
+        24,
+        m,
+      );
+      for (const x of [-60, -34]) mang(c, tron(x, 0, 8, 14), d, 2);
+      mang(c, (q) => q.roundRect(-22, -22, 42, 44, 12), m, 4);
+      for (let i = 0; i < 4; i++) mang(c, (q) => q.roundRect(14, -22 + i * 11, 18, 10, 5), m, 2.5);
+      mang(c, (q) => q.roundRect(-8, 10, 26, 13, 6), d, 2.5);
+    },
+    phan(c, o) {
+      if (that()) (c.save(), (c.globalCompositeOperation = "lighter"), dat(c, "quang", "#ffd86a", 0, 0, 34, 0.6), c.restore());
+      for (let i = 0; i < 6; i++)
+        mang(c, tron(Math.cos(i * 2 + o.t / 5) * 15, Math.sin(i * 2.3 + o.t / 6) * 13, 4 - (i % 3)), i % 2 ? HOE : "#ffd9ec", 0.8);
+    },
+    buom(c, o) {
+      const v = Math.abs(Math.sin(o.t / 3 + o.so)) * 0.8 + 0.2;
+      for (const [y, r, m] of [
+        [-9, 17, "#f0b63a"],
+        [9, 12, "#e8567c"],
+      ])
+        for (const h of [-1, 1]) mang(c, tron(h * 13 * v, y, r * v, r), m, 2);
+      mang(c, tron(0, 0, 3.4, 15), "#5a3a2a", 1.5);
     },
     de(c, o) {
       // cái đe nung đỏ rơi từ trên cao
@@ -654,11 +1133,17 @@
       mang(c, da([-42, 34], [42, 34], [42, 44], [-42, 44]), "#d8492a", 2);
     },
   };
+  // Các hình này đã vẽ theo cỡ vùng trúng `r`, không phóng thêm theo `co`.
+  const THEO_R = new Set(["re", "voi", "song", "ao", "netv", "lu", "set", "khoim", "vach"]);
   function ve(c, o) {
     if (!VAT[o.k]) return;
     c.save();
     c.translate(o.x, -o.y);
-    c.scale(o.ve && o.vx * o.h < 0 ? -o.h : o.h, 1);
+    const h = Math.sign(o.vx) || o.h, // bay hướng nào thì quay mặt hướng đó
+      co = THEO_R.has(o.k) ? 1 : o.co || 1;
+    c.scale(h * co, co);
+    if (o.t < (o.treo || 0)) c.globalAlpha = 0.35 + (0.5 * o.t) / o.treo; // đang chờ thì hiện mờ
+    o = { cho: 0.01, ...o, h };
     VAT[o.k](c, o);
     c.restore();
   }
@@ -728,6 +1213,14 @@
       them({ l: "trang", x: e.x - e.h * 40, y: e.y, r: 130, song: 18, h: e.h, mau: "#3a2f2a" });
       vang(12, e.x, e.y, [MUC, "#4a4f5a"], 10, 9);
     },
+    sang: (e) => {
+      for (const [r, m] of [
+        [Math.min(e.r, 220), "#cfff6a"],
+        [70, "#fffbe0"],
+      ])
+        them({ l: "vong", x: e.x, y: e.y, r, song: 16, mau: m });
+      vang(12, e.x, e.y, ["#e8ff7a", "#fffbe0"], 9, 5);
+    },
     manh: (e) => {
       vang(18, e.x, e.y, ["#f4f1e6", "#3d78b8"], 11, 11);
       them({ l: "vong", x: e.x, y: e.y, r: 100, song: 16, mau: "#7fb0de" });
@@ -744,6 +1237,11 @@
       them({ l: "vong", x: e.x, y: e.y, r: 120, song: 20, mau: "#9fe0ff" });
       them({ l: "vong", x: e.x, y: e.y, r: 64, song: 14, mau: HOE });
       vang(14, e.x, e.y, [HOE, "#d8f3ff", GIAY], 12, 6);
+    } else if (e.l === "phan") {
+      // phản đòn: gương trăng loé trước mặt
+      them({ l: "trang", x: e.x, y: e.y, r: 110, song: 18, h: 1, mau: "#cbd3ff" });
+      them({ l: "vong", x: e.x, y: e.y, r: 130, song: 20, mau: "#cbd3ff" });
+      vang(16, e.x, e.y, ["#cbd3ff", GIAY], 12, 7);
     } else if (e.l === "do") them({ l: "vong", x: e.x, y: e.y, r: 34, song: 10, mau: "#6fa8d8" });
     else if (e.l === "vothu") {
       them({ l: "toe", x: e.x, y: e.y, r: 90, song: 20, mau: "#6fa8d8" });
@@ -755,7 +1253,12 @@
       else if (e.k === "de") (NO.da(e), NO.tia({ ...e, h: 1 }));
       else if (e.k === "than") vang(6, e.x, e.y, ["#ffcf5a", "#f2642b"], 6, 5);
       else if (e.k === "dom") vang(10, e.x, e.y, ["#e8ff7a", "#b6e04a"], 7, 5);
-      else if (e.k === "nghe" || e.k === "cot" || e.k === "tang") NO.da(e);
+      else if (e.k === "nghe" || e.k === "cot" || e.k === "tang" || e.k === "trien") NO.da(e);
+      else if (["voi", "song", "bong", "thuyen"].includes(e.k)) NO.nuoc(e);
+      else if (["phuong", "kiem", "lo", "lu", "sao"].includes(e.k) && e.chay) NO.tia(e);
+      else if (e.k === "sao") NO.sang({ ...e, r: 90 });
+      else if (e.k === "vach" || e.k === "manhv") vang(e.k === "vach" ? 14 : 4, e.x, e.y, ["#f4f1e6", "#3d78b8"], 8, 8);
+      else if (e.k === "goc" || e.k === "re") vang(7, e.x, e.y, e.muc ? MUC : ["#8a5a34", "#4d7a4a"], 7, 7);
       else if (e.k === "roi") vang(8, e.x, e.y, ["#d9a55e", "#b5783c", SON], 7, 8);
       else if (["den", "chum", "chep", "giot", "long"].includes(e.k))
         vang(7, e.x, e.y, { chep: ["#5fb6cc", SON], giot: MUC, long: GIAY }[e.k] || [HOE, "#f2642b"], 6, 6);
@@ -773,8 +1276,24 @@
           song: 18,
           mau: "#e6d2a8",
         });
-    else if (e.l === "hien" || e.l === "thoat" || e.l === "bua") {
-      them({ l: "vong", x: e.x, y: e.y, r: 180, song: 22, mau: e.l === "hien" ? SON : "#6fa8d8" });
+    else if (e.l === "hien") {
+      // biến hình: chớp trắng, ba vòng lan và cụm khói che lúc đổi dạng
+      them({ l: "toe", x: e.x, y: e.y, r: 170, song: 20, mau: e.mau || SON });
+      for (const r of [240, 160, 90]) them({ l: "vong", x: e.x, y: e.y, r, song: 26, mau: e.mau || HOE });
+      for (let i = 0; i < 12; i++)
+        them({
+          l: "bui",
+          x: e.x + (Math.random() - 0.5) * 90,
+          y: 10 + Math.random() * 170,
+          vx: (Math.random() - 0.5) * 6,
+          vy: Math.random() * 3,
+          r: 20 + Math.random() * 16,
+          song: 30,
+          mau: "#fff3d6",
+        });
+      vang(24, e.x, e.y, [e.mau || SON, HOE, GIAY], 15, 9);
+    } else if (e.l === "thoat" || e.l === "bua") {
+      them({ l: "vong", x: e.x, y: e.y, r: 180, song: 22, mau: "#6fa8d8" });
       vang(16, e.x, e.y, [HOE, GIAY], 13, 8);
     }
   }
