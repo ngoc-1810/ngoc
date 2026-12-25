@@ -82,6 +82,12 @@
   document.addEventListener("DOMContentLoaded", () => document.body.append(hop, tin));
   let hen;
   const bao = (t) => { tin.textContent = t; tin.hidden = false; (document.querySelector("dialog[open]:last-of-type") || document.body).append(tin); clearTimeout(hen); hen = setTimeout(() => { tin.hidden = true; }, 2600); };
+  // Ghi ví ngay để không mất thưởng khi rời trang, chỉ hẹn giờ phần thông báo.
+  const baoThuong = (n, lyDo, cho) => {
+    const tin = "+" + chu(n) + lyDo + ke();
+    if (cho > 0) setTimeout(() => bao(tin), cho);
+    else bao(tin);
+  };
   const ke = () => { const n = conThieu(doc(), tro, gia); return n === null ? "" : n ? `. Còn ${n.toLocaleString("vi")} nữa là mở được món mới` : ". Đủ tiền mở món mới rồi"; };
   const co = (l, k) => !gia[l]?.[k] || !!doc().du || !!doc().co[ma(l, k)];
   const nhan = (l, k) => { const h = doc(); h.co[ma(l, k)] = 1; ghi(h); };
@@ -130,7 +136,7 @@
       return nut;
     },
     vi() { return E("b", "vi-xu", chu(vi(doc(), noi))); },
-    cong(n, t = "") { const h = doc(); h.vi[noi] = vi(h, noi) + so(n); ghi(h); bao(`+${chu(so(n))}${t}${ke()}`); },
+    cong(n, t = "", cho = 0) { const h = doc(); h.vi[noi] = vi(h, noi) + so(n); ghi(h); baoThuong(so(n), t, cho); },
     DIEM_DANH,
     get hom() { const h = doc(), ngay = nay(); return { thu: ngayThu(h, ngay), xong: h.dd.ngay === ngay }; },
     async diemDanh() {
@@ -144,6 +150,6 @@
       }
       return true;
     },
-    tran(thang, he = 1) { if (!tro) return 0; const h = doc(), n = thuongTran(h, thang, he, nay(), noi); ghi(h); bao(`+${chu(n)}${ke()}`); return n; },
+    tran(thang, he = 1, cho = 0) { if (!tro) return 0; const h = doc(), n = thuongTran(h, thang, he, nay(), noi); ghi(h); baoThuong(n, "", cho); return n; },
   };
 })(typeof window === "undefined" ? globalThis : window);
