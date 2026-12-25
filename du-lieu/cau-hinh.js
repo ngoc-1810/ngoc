@@ -12,5 +12,5 @@ const WEB = {
 
   // Các mục trên web, theo thứ tự từ trên xuống.
   // "game" nghĩa là đọc file du-lieu/game.js; thẻ và ảnh của từng game nằm trong tro-choi/<tên trò>.
-  muc: ["game", "shadowrocket", "certificate", "meo-vat", "box", "gioi-thieu"],
+  muc: ["game", "app", "shadowrocket", "certificate", "meo-vat", "box", "gioi-thieu"],
 };
