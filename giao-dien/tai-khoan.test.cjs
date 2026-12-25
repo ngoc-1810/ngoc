@@ -141,3 +141,44 @@ test("khách: đóng web là mất tiến trình, tải lại hay mở thẻ kh�
   assert.equal(t.khachCon(999 * P, 9999), false);
   assert.equal(k.getItem("solo-luu"), "mới");
 });
+
+
+test("giữ tiến độ mới phát sinh trong khi chờ bản mạng", async () => {
+  const { goi } = await mayChu(), k = kho(), khac = kho();
+  const a = tao(k, goi), b = tao(khac, goi);
+  await a.taoMang("testsync", K);
+  await b.vaoMang("testsync", K);
+  khac.setItem("solo-luu", "máy kia");
+  await b.dongBo();
+  const cho = a.dongBo(true);
+  k.setItem("solo-luu", "vừa thắng");
+  assert.equal(await cho, "lech");
+  assert.equal(k.getItem("solo-luu"), "vừa thắng");
+});
+
+test("đổi người khi đang chọn bản lưu không lấy hoặc gửi nhầm dữ liệu", async () => {
+  for (const trenMang of [true, false]) {
+    const { goi } = await mayChu(), k = kho(), a = tao(k, goi);
+    k.setItem("solo-luu", "An");
+    await a.taoMang("testchon", K);
+    const khach = a.them("Bình"), cho = a.chon(trenMang);
+    a.doi(khach);
+    k.setItem("solo-luu", "Bình");
+    await assert.rejects(cho, /thay đổi/);
+    assert.equal(a.doc().dang, khach);
+    assert.equal(k.getItem("solo-luu"), "Bình");
+    const k2 = kho();
+    await tao(k2, goi).vaoMang("testchon", K);
+    assert.equal(k2.getItem("solo-luu"), "An");
+  }
+});
+
+test("máy chủ từ chối đăng xuất thì vẫn giữ phiên và tiến độ", async () => {
+  const { goi } = await mayChu(), k = kho();
+  const a = tao(k, (ten, viec, d) => viec === "ra" ? { ma: 503 } : goi(ten, viec, d));
+  k.setItem("solo-luu", "An");
+  await a.taoMang("testra", K);
+  await assert.rejects(a.raMang(), /đăng xuất/);
+  assert.equal(a.mang().ten, "testra");
+  assert.equal(k.getItem("solo-luu"), "An");
+});
