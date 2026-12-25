@@ -59,25 +59,29 @@
       const id = doc().dang, l = mang(id);
       if (!l) return null;
       if (!l.the) return "het";
-      const chu = chupMang(), ban = dau(chu) !== l.dau;
+      let chu = chupMang();
       if (hoi) {
         const r = await goi(l.ten, "xem", { the: l.the, v: l.v });
         if (r.ma === 401) return het(id, l.the);
         if (r.ma !== 200) throw Error(r.loi);
+        const hien = mang(id);
+        if (doc().dang !== id || hien?.the !== l.the) return "cho";
+        if (hien.v !== l.v) return "moi"; // thẻ khác đã lo
+        // Có thể vừa kết thúc trận hoặc nhận thưởng trong lúc đợi mạng.
+        chu = chupMang();
         if (r.v !== l.v) {
-          if (doc().dang !== id || mang(id)?.v !== l.v) return "moi"; // thẻ khác đã lo
           const d = dau(r.luu || "[]");
           if (d === dau(chu) || l.gui?.includes(d)) { // chính máy này gửi lên, chỉ là đóng trang trước khi nghe trả lời
             ghiMang(id, { ...l, v: r.v, luc: r.luc, dau: d });
             return dongBo();
           }
-          if (ban) return "lech";
+          if (dau(chu) !== l.dau) return "lech";
           if (!duocLay()) return "cho";
           layVe(id, r);
           return "ve";
         }
       }
-      return ban ? day(id, l, chu) : "moi";
+      return dau(chu) !== l.dau ? day(id, l, chu) : "moi";
     }
     const het = (id, the) => { const l = mang(id); if (l?.the === the) ghiMang(id, { ...l, the: null }); return "het"; };
     async function day(id, l, chu) {
@@ -94,6 +98,9 @@
       const id = doc().dang, l = mang(id), r = await goi(l.ten, "xem", { the: l.the, v: -1 });
       if (r.ma === 401) return het(id, l.the);
       if (r.ma !== 200) throw Error(r.loi);
+      const hien = mang(id);
+      if (doc().dang !== id || hien?.the !== l.the || hien.v !== l.v)
+        throw Error("Tài khoản hoặc bản lưu đã thay đổi. Hãy tải lại trang.");
       if (banMang) { layVe(id, r); return "ve"; }
       return day(id, { ...l, v: r.v }, chupMang());
     }
@@ -127,7 +134,12 @@
     async function raMang() {
       const id = doc().dang, l = mang(id);
       if (l.the && (await dongBo(true)) !== "moi") throw Error("Bản mới nhất chưa lên mạng nên chưa đăng xuất. Tải lại trang rồi thử lại.");
-      if (l.the) await goi(l.ten, "ra", { the: l.the });
+      if (doc().dang !== id || mang(id)?.the !== l.the) throw Error("Tài khoản đã thay đổi. Hãy tải lại trang.");
+      if (l.the) {
+        const r = await goi(l.ten, "ra", { the: l.the });
+        if (r.ma !== 200) throw Error(r.loi || "Chưa đăng xuất được. Hãy thử lại.");
+        if (doc().dang !== id || mang(id)?.the !== l.the) return;
+      }
       doi(doc().ds.find((x) => x.id !== id && !mang(x.id))?.id ?? themNguoi("Người chơi 1"));
       boNguoi(id);
     }
