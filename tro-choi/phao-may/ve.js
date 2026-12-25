@@ -85,12 +85,79 @@ window.PMVe = (() => {
         2.5,
       );
     },
+    skewer(g) {
+      hinh(g, "M-46 0H40M40-5L50 0L40 5Z", "#e8c48a", "#5a3a1c", 5);
+      for (const [x, c] of [
+        [-28, "#c2562c"],
+        [-10, "#5cb04a"],
+        [8, "#c2562c"],
+        [26, "#ffb52e"],
+      ])
+        hinh(g, `M${x - 8}-13H${x + 8}V13H${x - 8}Z`, c, "#4a2314", 4);
+    },
+    popcorn(g) {
+      hinh(
+        g,
+        "M-30 8C-44 0-38-22-22-20C-20-38 6-42 12-26C30-32 42-12 30 0C40 14 24 30 10 22C2 34-20 32-20 18C-28 20-34 14-30 8Z",
+        "#fff8dc",
+        "#6a4a1c",
+        5,
+      );
+      hinh(g, "M-12-8C-6-14 6-12 8-4M-14 8C-6 2 4 6 6 12", "", "#e8b84a", 5);
+    },
+    egg(g) {
+      hinh(g, "M0-38C20-38 32-6 32 10C32 28 18 38 0 38C-18 38-32 28-32 10C-32-6-20-38 0-38Z", "#fff6e6", "#5a3a2c", 5);
+      hinh(g, "M-31 2L-20-8L-8 4L4-8L16 4L31-6L32 12L18 20L6 10L-6 20L-18 10L-32 16Z", "#ff6b4a", "#8a2a1a", 3);
+    },
+    gummy(g) {
+      hinh(
+        g,
+        "M-22-20A11 11 0 1 1-8-32H8A11 11 0 1 1 22-20C26-10 22-2 18 2C36 0 36 18 20 16V26C32 28 28 42 14 40H-14C-28 42-32 28-20 26V16C-36 18-36 0-18 2C-22-2-26-10-22-20Z",
+        "#b06bff",
+        "#3f1a78",
+        5,
+      );
+      hinh(g, "M-10-14v.1M10-14v.1M-5-4Q0 0 5-4", "", "#3f1a78", 7);
+      hinh(g, "M-14 10Q-14 26-6 32", "", "#e2c8ff", 5);
+    },
+    squid(g) {
+      hinh(
+        g,
+        "M-28 4C-36-50 36-50 28 4C40 14 36 30 26 32C26 22 20 18 16 18C18 30 14 40 6 40C6 30 4 24 0 22C-4 24-6 30-6 40C-14 40-18 30-16 18C-20 18-26 22-26 32C-36 30-40 14-28 4Z",
+        "#ff7f8e",
+        "#5a1a30",
+        5,
+      );
+      hinh(g, "M-11-10v.1M11-10v.1", "", "#2a1020", 10);
+      hinh(g, "M-5 4a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z", "#8a2a44", "");
+    },
+    noodle(g) {
+      hinh(g, "M-36 0A36 34 0 1 0 36 0A36 34 0 1 0-36 0Z", "#ffcf5a", "#7a4a10", 5);
+      hinh(
+        g,
+        "M-28-8C-10-30 14-28 28-10M-30 6C-12-14 16-14 30 6M-22 20C-8 4 12 4 22 20M-10-30C-22-6-18 16-6 30M12-28C22-6 20 14 8 30",
+        "",
+        "#c98a1e",
+        4,
+      );
+    },
+    cotton(g) {
+      hinh(g, "M-6 14L0 48L6 14Z", "#ffffff", "#7a4a6a", 4);
+      hinh(g, "M-24 16C-44 12-42-12-26-14C-26-36 4-44 14-28C34-32 44-8 30 2C34 18 14 26 4 18C-4 26-18 26-24 16Z", "#ffb3dc", "#a04a86", 5);
+      hinh(g, "M-16-8C-8-20 8-18 10-8C10 2-4 4-4-4", "", "#ffe6f4", 5);
+    },
+    chili(g) {
+      hinh(g, "M-34-12C-20-22-2-16 12-6C26 2 38 6 48 4C40 18 16 22-6 14C-26 8-40 0-34-12Z", "#e8301c", "#5c0f0a", 5);
+      hinh(g, "M-34-10C-36-20-44-24-50-22M-38-14C-32-22-22-20-20-14C-26-8-34-6-38-14Z", "#4fae46", "#1f4a1c", 5);
+      hinh(g, "M-14-6C0-6 10 2 20 6", "", "#ff9a7a", 4);
+    },
     rice(g) {
       hinh(g, "M-36 22C-44-8-22-32 0-32C22-32 44-8 36 22C30 32-30 32-36 22Z", "#fffdf2", "#5a4a2c", 5);
       hinh(g, "M-20 30V6H20V30C10 33-10 33-20 30Z", "#3f7a3c", "#1f3a1c", 4);
       hinh(g, "M-22-8l7-4M-6-20l8 1M12-14l6 5M-12 0l7 1M8-2l7-4M24 4l3 7M-28 8l3 7", "", "#d8c48c", 4);
     },
   };
+  const BAY_THEO = { rocket: 0, carrot: -Math.PI / 2, skewer: 0, chili: 0 }; // đạn quay mũi theo hướng bay, đạn khác thì tự xoay
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
   // ---------- Thú cưỡi, thời trang ----------
@@ -267,8 +334,11 @@ window.PMVe = (() => {
     }
   }
   function tao(cv) {
-    const g = cv.getContext("2d"),
-      dat = document.createElement("canvas"),
+    const gMan = cv.getContext("2d"),
+      nenCv = document.createElement("canvas"); // nền trời vẽ sẵn, dùng lại khi máy quay đứng yên
+    let g = gMan,
+      nenGiu = null;
+    const dat = document.createElement("canvas"),
       gd = dat.getContext("2d");
     dat.width = W;
     dat.height = H;
@@ -303,6 +373,7 @@ window.PMVe = (() => {
 
     // ---------- Địa hình ----------
     function dungDat(map, m, hatSo) {
+      nenGiu = null;
       canh = null;
       hoa.length = 0;
       ten = map;
@@ -983,6 +1054,26 @@ window.PMVe = (() => {
     // ---------- Một khung hình ----------
     const sx = (x) => (x - cam.x) * tl + w / 2,
       sy = (y) => (y - cam.y) * tl + (h - cam.le) / 2;
+    function nenNhanh() {
+      const { x, y } = cam,
+        c = nenGiu;
+      if (!c || c.tl !== tl || nenCv.width !== cv.width || nenCv.height !== cv.height || Math.abs(c.x - x) + Math.abs(c.y - y) > 1) {
+        nenGiu = { x, y, tl, t: -99 };
+        if (nenCv.width !== cv.width || nenCv.height !== cv.height) Object.assign(nenCv, { width: cv.width, height: cv.height });
+        return nen(); // máy quay đang chạy: vẽ thẳng, cất cũng không dùng lại được
+      }
+      if (t - c.t > 8) {
+        // mây trôi rất chậm, sao nháy chậm: 8 nhịp vẽ lại một lần là đủ
+        c.t = t;
+        g = nenCv.getContext("2d", { alpha: false });
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        nen();
+        g = gMan;
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(nenCv, 0, 0);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
     function nen() {
       const q = g.createLinearGradient(0, 0, 0, h);
       q.addColorStop(0, b.troi[0]);
@@ -1432,7 +1523,7 @@ window.PMVe = (() => {
       cam.y += (cam.dy - cam.y) * k;
       rungMan *= 0.86 ** n;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      nen();
+      nenNhanh();
       const cx = cam.x,
         cy = cam.y;
       if (rungMan > 0.4) {
@@ -1536,6 +1627,30 @@ window.PMVe = (() => {
         g.fillRect(X - z / 2, Y - z * 0.62, z, z * 0.18);
         if (Math.random() < nhipVe / 26) tia(c.x, c.y - 20, m, 1, 1.4);
       }
+      for (const e of tt.hen?.values() || []) {
+        // trứng hẹn giờ: vòng tròn là tầm nổ, số là còn mấy lượt
+        const X = sx(e.x),
+          Y = sy(e.y),
+          z = 40 * tl,
+          gap = e.con < 2;
+        g.globalAlpha = gap ? 0.4 + 0.3 * Math.sin(t * 0.25) : 0.3;
+        g.strokeStyle = "#ff5a48";
+        g.lineWidth = 2.5;
+        g.setLineDash([9, 7]);
+        g.beginPath();
+        g.arc(X, Y, e.r * tl, 0, 7);
+        g.stroke();
+        g.setLineDash([]);
+        g.globalAlpha = 1;
+        manh(g, O_DAN[e.dan], X, Y - z * 0.36, z * (gap ? 1 + 0.08 * Math.sin(t * 0.4) : 1));
+        g.textAlign = "center";
+        g.font = '800 15px "Be Vietnam Pro", system-ui, sans-serif';
+        g.lineWidth = 4;
+        g.strokeStyle = "rgb(35 16 30 / .9)";
+        g.strokeText(e.con, X, Y - z * 0.95);
+        g.fillStyle = "#ffe066";
+        g.fillText(e.con, X, Y - z * 0.95);
+      }
       if (tt.vet) {
         g.fillStyle = "#ff4d4d";
         g.globalAlpha = 0.5;
@@ -1572,6 +1687,16 @@ window.PMVe = (() => {
         g.lineWidth = 2;
         g.strokeStyle = "rgb(255 255 255 / .75)";
         g.stroke();
+        if (tt.truoc) {
+          // chỗ thả tay lần trước
+          const a = (tt.truoc.goc * Math.PI) / 180,
+            l = (tt.tam * tt.truoc.luc) / 100;
+          g.setLineDash([5, 5]);
+          g.beginPath();
+          g.arc(X - tt.truoc.huong * Math.cos(a) * l, Y + Math.sin(a) * l, 13, 0, 7);
+          g.stroke();
+          g.setLineDash([]);
+        }
       }
       const vk = tt.keo && ta;
       if (vk) {
@@ -1649,15 +1774,7 @@ window.PMVe = (() => {
             g.drawImage(p, -s / 2, -s / 2, s, s);
             g.restore();
           }
-        } else
-          manh(
-            g,
-            O_DAN[d.h],
-            sx(d.x),
-            sy(d.y),
-            36 * d.to * tl,
-            d.h === "rocket" || d.h === "carrot" ? d.a + (d.h === "carrot" ? -Math.PI / 2 : 0) : t * 0.22,
-          );
+        } else manh(g, O_DAN[d.h], sx(d.x), sy(d.y), 36 * d.to * tl, d.h in BAY_THEO ? d.a + BAY_THEO[d.h] : t * 0.22);
         if (t % 2 < n) them({ x: d.x, y: d.y, vx: 0, vy: 0, g: 0, s: 5 * d.to, c: "rgb(255 255 255)", t: 0, d: 20, khoi: 1 });
         if (d.h !== "bay") them({ x: d.x, y: d.y, vx: 0, vy: 0, g: 0, s: 9 * d.to, c: mauDan(d.h), t: 0, d: 13, lua: 1 });
       }

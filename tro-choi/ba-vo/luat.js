@@ -136,7 +136,23 @@
   };
   function themXe(s, d, i) {
     const X = D.XE[d.xe],
-      c = { hp: 0, cong: 0, toc: 0, nap: 0, hut: 0, cho: 0, tam: 0, hoi: 0, phan: 0, ben: 0, san: 0, cuuho: 0, du: 0, pha: 0 };
+      c = {
+        hp: 0,
+        cong: 0,
+        toc: 0,
+        nap: 0,
+        hut: X.hut || 0,
+        lieu: X.lieu || 0,
+        cho: 0,
+        tam: 0,
+        hoi: 0,
+        phan: 0,
+        ben: 0,
+        san: 0,
+        cuuho: 0,
+        du: 0,
+        pha: 0,
+      };
     for (const p of d.phu || []) for (const k in D.PHU[p][3]) c[k] += D.PHU[p][3][k];
     const [x, y] = CHO(d.phe, i);
     return them(s, {
@@ -211,7 +227,8 @@
       return 0;
     }
     let m = Math.round(
-      cong *
+      (cong + (k.ket && u.loai === "xe" ? k.ket * (u.max - u.hp) : 0)) *
+        (1 + (tu?.cs?.lieu ? tu.cs.lieu * (1 - tu.hp / tu.max) : 0)) *
         (tu?.buff > s.t ? 1.5 : 1) *
         (u.tt.sang > s.t ? 1.2 : 1) *
         (tu?.cs?.pha && (u.loai === "nha" || u.loai === "tru" || u.trum) ? 1 + tu.cs.pha : 1),
@@ -382,6 +399,10 @@
       duoi: X.duoi,
       nay: X.nay,
       chia: X.chia,
+      xuyen: X.xuyen,
+      vo: X.vo,
+      ve: X.ve,
+      lan: X.lan,
       xe: u.xe || u.loai,
       to: u.trum,
     });
@@ -422,7 +443,7 @@
       u.tt.bay = s.t + BAY;
       u.luot = u.day = null;
     } else if (K.kieu === "luot") {
-      u.luot = { n: u.n, con: K.xa, cong: c, choang: K.choang, pha: K.pha, qua: [] };
+      u.luot = { n: u.n, con: K.xa, cong: c, choang: K.choang, pha: K.pha, ket: K.ket, lua: (K.lua || 0) * hs, di: 0, qua: [] };
     } else if (K.kieu === "song") noVung(s, u.x, u.y, K.r, c, u, { ...K, xe: u.xe });
     else if (K.kieu === "khien") {
       u.kh = K.luong;
@@ -460,7 +481,7 @@
           k: { cham: K.cham, choang: K.choang, doc: K.doc },
           lau: K.lau || 0,
           dau: (K.dau || 0) * hs, // mỗi nửa giây đứng trong vùng mất thêm chừng này
-          to: K.man ? 2 : K.xoay ? 3 : K.lau && K.cham ? 1 : 0, // 1 lưới tơ, 2 màn mực che phe mình, 3 xoáy hút địch
+          to: K.man ? 2 : K.xoay ? 3 : K.dien ? 5 : K.lau && K.cham ? 1 : 0, // 1 lưới tơ, 2 màn mực che phe mình, 3 xoáy hút địch, 4 lửa, 5 điện
           xe: i === 3 ? "" : u.xe, // đạo cụ thì ai dùng cũng một hình
         });
       }
@@ -794,7 +815,7 @@
                             ? u.hp < u.max * C.an
                             : K.kieu === "giai"
                               ? u.tt.cham > s.t || u.tt.doc > s.t
-                              : d < tam;
+                              : d < (K.quat ? K.r + 1 : tam);
           if (hop) {
             l.ky = i + 1;
             l.xa = K.xa && (K.kieu === "vung" || K.kieu === "nhay") ? kep(d / K.xa, 0, 1) : 1;
@@ -946,6 +967,10 @@
       if (u.cs?.hoi) u.hp = Math.min(u.max, u.hp + u.max * u.cs.hoi * dt);
       if (u.loai === "xe" && !(u.dau > s.t - 5)) u.hp = Math.min(u.max, u.hp + u.max * 0.03 * dt);
       if (u.loai === "xe" && !s.bo && kc(u, NHA(u.phe)) < 3.4) u.hp = Math.min(u.max, u.hp + u.max * 0.08 * dt);
+      if (u.tt.tang > s.t && u.tang.quat && s.t >= (u.quatT || 0)) {
+        u.quatT = s.t + 0.5;
+        noVung(s, u.x, u.y, u.tang.r, u.tang.quat * (1 + u.cs.cong), u, { cham: u.tang.cham, xe: u.xe });
+      }
       const px = u.x,
         py = u.y;
       if (u.nhay) {
@@ -973,8 +998,27 @@
           for (const v of ke(s, u))
             if (!L.qua.includes(v.id) && kc(u, v) < u.r + v.r + 0.35) {
               L.qua.push(v.id);
-              trung(s, v, L.cong, u, { choang: L.choang });
+              trung(s, v, L.cong, u, { choang: L.choang, ket: L.ket });
             }
+        if (L.lua && (L.di += b) > 0.8) {
+          L.di = 0;
+          s.vung.push({
+            id: s.so++,
+            tu: u.id,
+            phe: u.phe,
+            x: u.x,
+            y: u.y,
+            r: 0.8,
+            t: s.t,
+            tre: 0.1,
+            cong: L.lua,
+            k: {},
+            lau: 3,
+            dau: L.lua,
+            to: 4,
+            xe: u.xe,
+          });
+        }
         if (L.con <= 0.01 || !di) u.luot = null;
       }
       if (u.loai === "tru") {
@@ -1014,7 +1058,10 @@
           if (d < m && d > 0.001) dich(s, u, ((u.x - v.x) / d) * (m - d) * 0.5, ((u.y - v.y) / d) * (m - d) * 0.5);
         }
     }
-    for (const b of s.dan) buocDan(s, b, dt);
+    for (const b of [...s.dan]) {
+      buocDan(s, b, dt);
+      if (b.con <= 0) hetDan(s, b);
+    }
     s.dan = s.dan.filter((b) => b.con > 0);
     for (const v of s.vung) {
       if (s.t < v.t) continue;
@@ -1109,8 +1156,38 @@
     }
     return s;
   }
+  // Đạn hết đường: loại vỡ thì toả mảnh, loại quay về thì đổi hướng một lần.
+  function hetDan(s, b) {
+    if (b.k.vo)
+      for (let i = 0; i < b.k.vo; i++)
+        s.dan.push({
+          ...b,
+          id: s.so++,
+          n: b.n + ((i + 0.5) * HET) / b.k.vo,
+          v: 12,
+          con: 2.4,
+          cong: b.cong * 0.48,
+          k: { xe: "gai" },
+          qua: [...b.qua],
+        });
+    else if (b.k.ve && !b.lui) Object.assign(b, { lui: 1, con: b.k.tam + 3, qua: [] });
+  }
+  // Điện giật lan: sang những địch gần người vừa trúng mà không bị tường che
+  function giatLan(s, u, b, tu) {
+    const ds = ke(s, { phe: b.phe })
+      .filter((v) => v !== u && !v.nhay && kc(u, v) < 3 + v.r && thong(s, u, v))
+      .sort((p, q) => kc(u, p) - kc(u, q));
+    for (const v of ds.slice(0, b.k.lan)) {
+      trung(s, v, b.cong * 0.5, tu, { choang: (b.k.choang || 0) / 2 });
+      s.sk.push(["keo", u.x, u.y, v.x, v.y, 1]);
+    }
+  }
   function buocDan(s, b, dt) {
     const tu = s.u.find((u) => u.id === b.tu);
+    if (b.lui) {
+      if (!tu || !song(tu) || kc(b, tu) < 0.6) return void (b.con = 0);
+      b.n = Math.atan2(tu.y - b.y, tu.x - b.x);
+    }
     let d = Math.min(b.con, b.v * dt);
     if (b.k.duoi) {
       let g = null,
@@ -1168,6 +1245,7 @@
           }
           const m = trung(s, u, b.cong, tu, b.k);
           s.sk.push(["cham", nx, ny]);
+          if (b.k.lan) giatLan(s, u, b, tu);
           if (b.k.chia && m) {
             const v = s.u
               .filter((v_) => v_.loai === "xe" && v_.phe === b.phe && song(v_) && v_.hp < v_.max && tu && kc(tu, v_) < 6)
