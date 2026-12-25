@@ -438,7 +438,7 @@ function veGaraLai() {
   trangThai = "gara";
   updateDongHo(null,{},false);
   document.body.className = "gara";
-  for (const k in phim) phim[k] = 0;
+  thaDieuKhien();
   xepHang(toi, 0);
   xem.daVe=null;
 }
@@ -968,7 +968,7 @@ MucHinh.khiDoi = () => { if (!muiTen) return location.reload(); docMuc(); doiHin
 function ketThuc() {
   toi.xong = gio;
   veHud(0);
-  for (const k in phim) phim[k] = 0;
+  thaDieuKhien();
   trangThai = "xong";
   $("nhac").textContent = "";
   $("ket-qua").querySelector("h2").textContent = toi.hang === 1 ? "Về nhất!" : `Về thứ ${toi.hang}`;
@@ -1067,7 +1067,7 @@ async function moBanDo() {
   if(globalThis.phongDua?.trongPhong()){phongDua.mo();return;}
   if(!hoiDiDong(3, " để mở bản đồ thế giới, kéo xem thêm thì tốn thêm"))return;
   const hop = $("the-gioi"), bao = chu => { $("tg-bao").textContent = chu; };
-  for (const k in phim) phim[k] = 0;
+  thaDieuKhien();
   hop.showModal();
   const day = pho?.nguoc && toi ? pho.nguoc(toi.x, toi.z) : chonLua.noi.toa || [10.90396, 106.84979];
   try {
@@ -1115,7 +1115,7 @@ $("tg-chay").onclick = async () => {
 $("tg-dong").onclick = () => $("the-gioi").close();
 $("mo-ban-do").onclick = $("ban-do-hud").onclick = moBanDo;
 function moHuongDan() {
-  for (const k in phim) phim[k] = 0;
+  thaDieuKhien();
   $("huong-dan").showModal();
   try { localStorage.setItem("phoviet.huongdan", "1"); } catch {}
 }
@@ -1123,16 +1123,32 @@ $("mo-huong-dan").onclick = moHuongDan;
 
 // ---------- Điều khiển ----------
 const BAN_PHIM = { KeyW: "ga", ArrowUp: "ga", KeyS: "phanh", ArrowDown: "phanh", KeyJ:"phanhTruoc", KeyB:"phanhSau", ShiftLeft:"clutch", ShiftRight:"clutch", KeyG: "ghi", KeyA: "trai", ArrowLeft: "trai", KeyD: "phai", ArrowRight: "phai", Space: "keo" };
+// Một lệnh có thể được giữ bằng nhiều phím và ngón tay cùng lúc.
+const nguonGiu = new Map();
+const giuLenh = (k, id, bat) => {
+  if (!nguonGiu.has(k)) nguonGiu.set(k, new Set());
+  const ds = nguonGiu.get(k);
+  if (bat) ds.add(id);
+  else if (!ds.delete(id)) return;
+  if (k === "sau") nhinSau(ds.size > 0);
+  else phim[k] = Number(ds.size > 0);
+};
+const thaDieuKhien = () => {
+  if (nguonGiu.get("sau")?.size) nhinSau(false);
+  nguonGiu.clear();
+  for (const k in phim) phim[k] = 0;
+  for (const n of document.querySelectorAll("#nut button.nhan")) n.classList.remove("nhan");
+};
 addEventListener("keydown", e => {
   if (e.target?.matches?.("#tim-xe,#loc-nhom-xe")) return;
   if (trangThai === "gara" || trangThai === "xong" || $("the-gioi").open || $("huong-dan").open || $("dung").open || $("hop-phong").open || cuaNon?.dangMo) return;
-  if (BAN_PHIM[e.code]) { if(am?.ac?.state==="suspended")am.ac.resume().catch(()=>{}); phim[BAN_PHIM[e.code]] = 1; e.preventDefault(); }
+  if (BAN_PHIM[e.code]) { if(am?.ac?.state==="suspended")am.ac.resume().catch(()=>{}); giuLenh(BAN_PHIM[e.code], e.code, true); e.preventDefault(); }
   else if (e.repeat) return;
   else if (e.code === "KeyP" || e.code === "Escape") moDung();
   else if (e.code === "KeyC") doiGocLai();
   else if (e.code === "KeyV") dapNgang();
   else if (e.code === "KeyN" && !e.repeat) nupGio();
-  else if (e.code === "KeyU") nhinSau(true);
+  else if (e.code === "KeyU") giuLenh("sau", e.code, true);
   else if (e.code === "KeyE") dap(1);
   else if (e.code === "KeyQ") dap(-1);
   else if (e.code === "KeyR" && trangThai === "dua" && !globalThis.phongDua?.dangChoi()) veDuong();
@@ -1146,16 +1162,17 @@ addEventListener("keydown", e => {
   else if (e.code === "KeyF") cuaNon?.mo();
   else if (e.code === "KeyO" && !$("giao-hang").hidden) $("giao-hang").click();
 });
-addEventListener("keyup", e => { if (BAN_PHIM[e.code]) phim[BAN_PHIM[e.code]] = 0; if (e.code === "KeyU") nhinSau(false); });
-addEventListener("blur", () => { am?.tiengPho(); if(toi)toi.netCon=0; for (const k in phim) phim[k] = 0; });
+addEventListener("keyup", e => { if (BAN_PHIM[e.code]) giuLenh(BAN_PHIM[e.code], e.code, false); if (e.code === "KeyU") giuLenh("sau", e.code, false); });
+addEventListener("blur", () => { am?.tiengPho(); if(toi)toi.netCon=0; thaDieuKhien(); });
 for (const n of document.querySelectorAll("#nut button")) {
-  const k = n.dataset.phim, bat = v => {
+  const k = n.dataset.phim, bat = (v, id) => {
     if(v && am?.ac?.state==="suspended")am.ac.resume().catch(()=>{});
-    n.classList.toggle("nhan", v);
-    if (k === "dap") { if (v) dapNgang(); } else if (k === "nup") { if (v) nupGio(); } else if (k === "sau") nhinSau(v); else if (k === "len" || k === "ve") { if (v) dap(k === "len" ? 1 : -1); } else {phim[k] = v ? 1 : 0; }
+
+    if (k === "dap") { if (v) dapNgang(); } else if (k === "nup") { if (v) nupGio(); } else if (k === "len" || k === "ve") { if (v) dap(k === "len" ? 1 : -1); } else giuLenh(k, id, v);
+    n.classList.toggle("nhan", v || !!nguonGiu.get(k)?.size);
   };
-  n.onpointerdown = e => { e.preventDefault(); n.setPointerCapture(e.pointerId); bat(true); };
-  n.onpointerup = n.onpointercancel = n.onlostpointercapture = () => bat(false);
+  n.onpointerdown = e => { e.preventDefault(); n.setPointerCapture(e.pointerId); bat(true, e.pointerId); };
+  n.onpointerup = n.onpointercancel = n.onlostpointercapture = e => bat(false, e.pointerId);
   n.oncontextmenu = e => e.preventDefault();
 }
 $("nhac").onclick = () => { if (toi.lac > 26 && !globalThis.phongDua?.dangChoi()) veDuong(); };
