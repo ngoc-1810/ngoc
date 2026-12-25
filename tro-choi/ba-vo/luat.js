@@ -678,8 +678,28 @@
     }
     return hay;
   }
+  // Bộ số học được: cho máy tự đấu khoảng 2.000 trận 3 đấu 3. u.hoc chỉ dùng lúc học, để hai đội cầm hai bộ khác nhau.
+  const HOC = {
+    nhamYeu: 2.71,
+    nhamKhuat: 5.34,
+    lui: 0.36,
+    gan: 1.72,
+    xa: 0.61,
+    doiBen: 0.24,
+    gocToi: 0.44,
+    gocLui: 0.82,
+    don: 0.77,
+    khien: 0.84,
+    hoi: 0.61,
+    xong: 0.34,
+    tamKy: 0.83,
+    an: 0.48,
+    neXa: 4.89,
+    neNgang: 0.89,
+  };
   function nghi(s, u, dt) {
     const M = D.MUC[u.chu === null && u.loai === "xe" && u.mucRieng ? u.mucRieng : s.muc],
+      C = u.hoc || HOC,
       a = u.ai,
       l = (a.l ||= { x: 0, y: 0, n: u.n, xa: 1, ban: false, ky: 0 });
     l.ky = 0;
@@ -694,8 +714,8 @@
       const d =
         kc(u, v) +
         (v.loai === "nha" ? 1.5 : 0) +
-        (v.hp / v.max) * 2 +
-        (thong(s, u, v) ? 0 : 5) +
+        (v.hp / v.max) * C.nhamYeu +
+        (thong(s, u, v) ? 0 : C.nhamKhuat) +
         (s.co?.some((c) => c.ai === v.id) ? -4 : 0);
       if (d < gd) {
         gd = d;
@@ -703,7 +723,7 @@
       }
     }
     const nha = NHA(u.phe),
-      yeu = u.loai === "xe" && u.hp < u.max * 0.28 && s.che !== "trum" && !s.bo;
+      yeu = u.loai === "xe" && u.hp < u.max * C.lui && s.che !== "trum" && !s.bo;
     let dich_ = null;
     if (s.co) {
       const cua = s.co[u.phe],
@@ -736,16 +756,18 @@
       const vx = gan.vx || 0,
         vy = gan.vy || 0,
         tg = d / u.v;
-      l.n = Math.atan2(gan.y + vy * tg * (1 - M.lech * 2) - u.y, gan.x + vx * tg * (1 - M.lech * 2) - u.x) + (ngau(s) - 0.5) * 2 * M.lech;
+      l.n =
+        Math.atan2(gan.y + vy * tg * (1 - M.lech * 2) * C.don - u.y, gan.x + vx * tg * (1 - M.lech * 2) * C.don - u.x) +
+        (ngau(s) - 0.5) * 2 * M.lech;
       l.ban = true;
       l.xa = kep(d / tam, 0, 1);
       const muon =
-          u.kq === 1 ? 0 : u.loai === "quai" ? tam * 0.6 : D.XE[u.xe].vai === "Đỡ đòn" || D.XE[u.xe].vai === "Sát thủ" ? 2 : tam * 0.72,
+          u.kq === 1 ? 0 : u.loai === "quai" ? tam * 0.6 : D.XE[u.xe].vai === "Đỡ đòn" || D.XE[u.xe].vai === "Sát thủ" ? C.gan : tam * C.xa,
         g = Math.atan2(gan.y - u.y, gan.x - u.x);
-      if (ngau(s) < 0.2) a.ben = -(a.ben || 1);
+      if (ngau(s) < C.doiBen) a.ben = -(a.ben || 1);
       a.ben ||= ngau(s) < 0.5 ? 1 : -1;
       if (!ngoai && !(s.co && s.co[1 - u.phe].ai === u.id) && !yeu && !(s.trong && u.cho % 3 !== 2 && kc(u, s.trong) > D.TRONG.r - 0.4))
-        huong = g + (d > muon + 0.7 ? 0.5 : d < muon - 0.7 ? Math.PI - 0.7 : Math.PI / 2) * a.ben;
+        huong = g + (d > muon + 0.7 ? C.gocToi : d < muon - 0.7 ? Math.PI - C.gocLui : Math.PI / 2) * a.ben;
       if (u.xe) {
         const kn = [2, 0, 1, 3].filter((i) => u.cd[i] <= s.t && kyCua(u, i));
         for (const i of kn) {
@@ -755,21 +777,21 @@
             K.kieu === "song"
               ? d < K.r
               : K.kieu === "khien" || K.kieu === "cuon"
-                ? u.hp < u.max * 0.75 && u.dau > s.t - 1.5
+                ? u.hp < u.max * C.khien && u.dau > s.t - 1.5
                 : K.kieu === "hoi"
-                  ? s.u.some((v) => v.phe === u.phe && song(v) && v.loai === "xe" && kc(u, v) < K.r && v.max - v.hp > K.luong * 0.7)
+                  ? s.u.some((v) => v.phe === u.phe && song(v) && v.loai === "xe" && kc(u, v) < K.r && v.max - v.hp > K.luong * C.hoi)
                   : K.kieu === "luot"
                     ? K.cong
-                      ? d < K.xa + 0.5 && u.hp > u.max * 0.35
+                      ? d < K.xa + 0.5 && u.hp > u.max * C.xong
                       : u.hp < u.max * 0.5
                     : K.kieu === "nhay"
-                      ? d < K.xa + 0.5 && (d > 2.5 || i === 2) && u.hp > u.max * 0.3
+                      ? d < K.xa + 0.5 && (d > 2.5 || i === 2) && u.hp > u.max * C.xong
                       : K.kieu === "dan" || K.kieu === "keo" || K.kieu === "trao"
-                        ? d < Math.min(K.tam, 9) * 0.9
+                        ? d < Math.min(K.tam, 9) * C.tamKy
                         : K.kieu === "vung"
                           ? d < K.xa
                           : K.kieu === "an" || K.kieu === "nhanh"
-                            ? u.hp < u.max * 0.45
+                            ? u.hp < u.max * C.an
                             : K.kieu === "giai"
                               ? u.tt.cham > s.t || u.tt.doc > s.t
                               : d < tam;
@@ -821,7 +843,7 @@
           y = u.y - b.y,
           doc = x * Math.cos(b.n) + y * Math.sin(b.n),
           ngang = -x * Math.sin(b.n) + y * Math.cos(b.n);
-        if (doc > 0 && doc < 4 && Math.abs(ngang) < 0.7) {
+        if (doc > 0 && doc < C.neXa && Math.abs(ngang) < C.neNgang) {
           huong = b.n + ((ngang > 0 ? 1 : -1) * Math.PI) / 2;
           break;
         }
@@ -1377,6 +1399,7 @@
     return { x, y, n: so(d.n, -7, 7), xa: so(d.xa, 0, 1), ban: !!d.ban, ky: [1, 2, 3, 4].includes(d.ky) ? d.ky : 0 };
   };
   const ra = {
+    HOC,
     vanMoi,
     buoc,
     lai,

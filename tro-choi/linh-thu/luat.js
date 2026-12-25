@@ -194,8 +194,8 @@
   const dungDuoc = (c, i) => !!c.ch[i] && !(c.nghi[c.ch[i]] > 0);
   const mien = (c, tt) =>
     !!c.to || c.g === "chuong" || L(c.l).he.includes({ bong: "lua", doc: "doc", te: "dien", dong: "bang", ngu: "" }[tt]); // không dính trạng thái này
-  // Máy chọn nước: kho 0..1, càng cao càng chọn chuẩn.
-  function mayChon(st, b, kho, rn) {
+  // Chọn nhanh, chỉ xét lượt này: kho 0..1, càng cao càng chọn chuẩn.
+  function chonNhanh(st, b, kho, rn) {
     const ta = dang(st, b),
       dich = dang(st, 1 - b),
       ds = ta.ch.map((c, i) => i).filter((i) => dungDuoc(ta, i));
@@ -229,6 +229,44 @@
       return d * (1 - (1 - kho) * rn());
     };
     return { k: "chieu", i: ds.map((i) => [diem(i), i]).sort((x, y) => y[0] - x[0])[0][1] };
+  }
+  // Máy chọn nước. Trên 0,6 thì đánh thử từng lệnh (chiêu, đổi con) vài lượt trên bản sao rồi lấy lệnh lời nhất.
+  // Lệnh của đối thủ trong lúc thử là đoán bằng chonNhanh, không nhìn lệnh thật.
+  const LAN_THU = 12,
+    LUOT_THU = 8;
+  function mayChon(st, b, kho, rn) {
+    if (kho <= 0.6 || rn() > (kho - 0.6) / 0.4) return chonNhanh(st, b, kho, rn); // khó dần: 0,8 thì một nửa số lượt, 1 thì lượt nào cũng thử
+    const { doi, i: dangDanh } = st.ben[b],
+      ds = [
+        ...doi[dangDanh].ch
+          .map((_, i) => i)
+          .filter((i) => dungDuoc(doi[dangDanh], i))
+          .map((i) => ({ k: "chieu", i })),
+        ...doi
+          .map((_, i) => i)
+          .filter((i) => i !== dangDanh && doi[i].hp > 0)
+          .map((i) => ({ k: "doi", i })),
+      ];
+    if (ds.length < 2) return chonNhanh(st, b, kho, rn);
+    const suc = (s, p) => s.ben[p].doi.reduce((t, c) => t + (c.hp > 0 ? 0.35 + c.hp / c.max : 0), 0) / s.ben[p].doi.length,
+      diem = ds.map(() => 0),
+      goc = JSON.stringify(st);
+    for (let v = 0; v < LAN_THU; v++) {
+      const hat = 1 + Math.floor(rn() * 2147483645);
+      ds.forEach((l, k) => {
+        const s = JSON.parse(goc);
+        let h = hat; // mọi lệnh gặp cùng một dãy may rủi để so công bằng
+        const r = () => (h = (h * 48271) % 2147483647) / 2147483647;
+        for (let n = 0; n < LUOT_THU && s.thang === null; n++) {
+          const ta = n ? chonNhanh(s, b, 1, r) : l,
+            dich = chonNhanh(s, 1 - b, 0.9, r);
+          b ? luot(s, dich, ta, r) : luot(s, ta, dich, r);
+          for (const p of [0, 1]) if (s.thay[p] && s.thang === null) thay(s, p, mayThay(s, p));
+        }
+        diem[k] += suc(s, b) - suc(s, 1 - b);
+      });
+    }
+    return ds[diem.indexOf(Math.max(...diem))];
   }
   // Chạy một lượt: hai lệnh cùng lúc. Trả danh sách sự kiện để vẽ, đồng thời sửa st.
   // Lệnh: {k: chieu, i} {k: doi, i} {k: bong, l} {k: thuoc, i} {k: chay}
@@ -522,7 +560,7 @@
     return {
       doi,
       ten: ["Bé Tí", "Chị Bán Cá", "Bác Lái Đò", "Thầy Đồ Gàn", "Nữ Võ Sư", "Ông Trùm Chợ", "Chủ Giải"][t - 1],
-      kho: 0.35 + t * 0.09,
+      kho: 0.35 + t * 0.06,
       troi: ["", "", ...Object.keys(TROI)][Math.floor(rn() * 6)],
     };
   }
@@ -610,6 +648,7 @@
     matMau,
     dungDuoc,
     mayChon,
+    chonNhanh,
     luot,
     thay,
     mayThay,

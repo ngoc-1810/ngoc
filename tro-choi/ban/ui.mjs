@@ -33,7 +33,7 @@ import { ghiNuoc, khaiCuoc, tenNuocDat } from "./bien-ban.mjs";
 import { jungleLabel, junglePiece, jungleTerrain } from "./jungle-pieces.mjs";
 import { renderPropertyBoard } from "./property-board.mjs";
 import { bestMove, deepKinds } from "./ai-co.mjs";
-import { engineMove, napSan, VO_DOI, xqSq } from "./engine.mjs";
+import { engineMove, napSan, nghiTruoc, VO_DOI, xqSq } from "./engine.mjs";
 import { cham } from "./phan-tich.mjs";
 import { THE, banTuong } from "./co-the.mjs";
 const $ = (id) => document.getElementById(id);
@@ -114,7 +114,7 @@ for (const [k, vals] of Object.entries(OPTIONS[kind] || {})) {
 }
 const chosenOpt = () => Object.fromEntries([...optBox.querySelectorAll("select[data-opt]")].map((x) => [x.dataset.opt, x.value]));
 // Mức nào thì máy nghĩ sâu: [mili giây, độ sâu]; mức không ghi thì chỉ chấm một nước.
-const NGHI = { vua: { 1400: [300, 1], 1800: [600, 4], 2200: [1200, 6], 3000: [3500, 30] }, caro: { hard: [250, 3], super: [1200, 7], vodoi: [3500, 40] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12], vodoi: [3000, 40] }, bai: { hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [2500, 30] }, thu: { 1000: [150, 1], 1400: [250, 3], 1800: [500, 5], 2200: [1200, 9], 3000: [3500, 40] }, ngua: { hard: [60], super: [400] } };
+const NGHI = { vua: { 600: [200, 1], 1000: [300, 2], 1400: [600, 3], 1800: [1000, 5], 2200: [1800, 8], 3000: [5000, 30] }, caro: { medium: [150, 2], hard: [400, 5], super: [2000, 10], vodoi: [3500, 40] }, oaq: { medium: [150, 3], hard: [250, 5], super: [600, 12], vodoi: [3000, 40] }, bai: { medium: [60], hard: [150], super: [700] }, up: { medium: [120, 2], hard: [300, 4], super: [2500, 30] }, thu: { 1000: [150, 2], 1400: [300, 4], 1800: [700, 7], 2200: [1800, 12], 3000: [3500, 40] }, ngua: { medium: [40], hard: [60], super: [400] } };
 NGHI.tuong = NGHI.vua;
 NGHI.sam = NGHI.bai;
 if (!isElo && !NGHI[kind]?.vodoi) $("difficulty").lastElementChild.remove(); // mức Vô đối chỉ có ở trò máy tính được sâu, không may rủi
@@ -771,7 +771,9 @@ function render(code) {
     ketQua(ms, luot);
   }
   feedback(ms);
-  if (!ws && !the && deepKinds.has(kind) && botLevel() >= 1400) napSan(kind); // tải trong lúc bạn đang nghĩ
+  if (!ws && !the && deepKinds.has(kind) && botLevel() >= 1400) { // tải trong lúc bạn đang nghĩ; mức Vô đối thì nghĩ trước luôn
+    if (voDoi() && mine()) nghiTruoc(JSON.parse(JSON.stringify(s))); else napSan(kind);
+  }
   // cá ngựa không có nước nào thì tự chuyển lượt, phỏm không ăn được thì tự bốc, khỏi bắt bấm
   if (mine() && list.length === 1 && ((kind === "ngua" && list[0][0] === "pass") || list[0][0] === "boc")) {
     const state = s, ply = s.ply;
@@ -782,8 +784,9 @@ function render(code) {
     timer = setTimeout(async () => {
       const state = s, ply = s.ply, [lau, depth] = the ? [4000, 2 * conNuoc() + 1] : NGHI[kind]?.[botLevel()] || [0];
       const ms = Math.min(lau, s.clock ? Math.max(60, s.clock[s.turn] / 25) : lau); // có đồng hồ thì chia đều giờ, đừng để thua vì hết giờ
-      // Cờ vua, cờ tướng từ Elo 1400: bộ não thật (Stockfish), chỉnh đúng sức theo Elo. Trình duyệt không chạy được thì dùng máy tính nước của web.
-      const r = !ms ? null : !the && deepKinds.has(kind) ? await naoNghi(ms, depth) : await think(list, ms, depth);
+      // Cờ vua, cờ tướng từ Elo 1400: bộ não thật (Stockfish), sức theo SUC trong engine.mjs. Dưới 1400: máy JS nhìn 1–2 nước. Trình duyệt không chạy được thì dùng máy tính nước của web.
+      const nham = !the && botLevel() === 600 && Math.random() < 0.35; // mức thấp nhất: thỉnh thoảng đi vội như người mới chơi
+      const r = !ms || nham ? null : !the && deepKinds.has(kind) && botLevel() >= 1400 ? await naoNghi(ms, depth) : await think(list, ms, depth);
       if (s !== state || s.ply !== ply || s.win !== null) return;
       if (the && r && r.score > -1e6 + 2 * conNuoc() + 1 && (r.depth >= depth || r.score < -9e5)) the.sai = true; // tìm đủ sâu mà không bị chiếu bí kịp số nước còn lại
       play(s, list[r ? r.index : bot(list, botLevel())]);
@@ -821,7 +824,7 @@ async function goiY(e) {
   const state = s, ply = s.ply;
   e.target.disabled = true;
   const khoa = the && !s.ply ? list.findIndex((m) => (kind === "vua" ? m[0] + m[1] : xqSq(m[0]) + xqSq(m[1])) === the.khoa) : -1;
-  const r = khoa >= 0 ? { index: khoa } : the ? await think(list, 4000, 2 * conNuoc()) : NGHI[kind] ? (await think(list, 900, deepKinds.has(kind) ? 4 : 14)) || { index: bot(list, "super") } : { index: bot(list, "super") };
+  const r = khoa >= 0 ? { index: khoa } : the ? await think(list, 4000, 2 * conNuoc()) : deepKinds.has(kind) ? await engineMove(JSON.parse(JSON.stringify(s)), list, 1000).catch(() => think(list, 900, 6, state)) : NGHI[kind] ? (await think(list, 900, 14)) || { index: bot(list, "super") } : { index: bot(list, "super") };
   if (s !== state || s.ply !== ply || !r || !mine()) return;
   const m = list[r.index];
   const loi = { khong: "chưa đủ chắc để báo sâm", sam: "bài này báo sâm được", boc: "bốc bài", an: "ăn lá này" }[m[0]];
