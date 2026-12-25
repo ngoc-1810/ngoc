@@ -58,6 +58,7 @@ self.addEventListener("fetch", (e) => {
   if (r.cache === "only-if-cached" && r.mode !== "same-origin") return;
   const ban = r.url.startsWith(BAN) || r.referrer.startsWith(BAN);
   if (!ban && !r.url.startsWith(goc)) return;
+  if (r.url.startsWith(goc + "api/tai/")) return; // tệp cài app nặng, không cất vào máy
   e.respondWith(ban ? lay(e).then(themHeader) : lay(e));
 });
 const catNot = (ds) => Promise.all(ds.filter((dc) => dc.startsWith(goc)).map(async (dc) => {

@@ -1,5 +1,6 @@
 // Mục APP: ứng dụng để tải về máy. Tệp cài để trong thư mục tai.
-// Cloudflare không nhận tệp quá 25 MB nên thư mục tai không lên web (.assetsignore), nút tải lấy thẳng từ GitHub.
+// Cloudflare không nhận tệp quá 25 MB nên tệp phải cắt mảnh: split -b 20m --numeric-suffixes=1 -a 1 QuanLy.apk tai/QuanLy.apk.
+// Số mảnh và độ nặng ghi ở TAI trong may-chu-tai-khoan/index.mjs, chỗ nối các mảnh lại lúc gửi.
 themMuc({
   ten: "App",
   moTa: "Ứng dụng tải về máy.",
@@ -18,8 +19,8 @@ themMuc({
       "Gỡ app là mất dữ liệu đã ghi. Khi có bản mới thì cài đè lên, đừng gỡ bản cũ.",
     ],
     link: {
-      "iPhone": "https://raw.githubusercontent.com/ngoc-1810/ngoc/main/tai/QuanLy.ipa",
-      "Android": "https://raw.githubusercontent.com/ngoc-1810/ngoc/main/tai/QuanLy.apk",
+      "iPhone": "api/tai/QuanLy.ipa",
+      "Android": "api/tai/QuanLy.apk",
     },
   },
 ]);

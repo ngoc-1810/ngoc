@@ -182,3 +182,22 @@ test("máy chủ từ chối đăng xuất thì vẫn giữ phiên và tiến đ
   assert.equal(a.mang().ten, "testra");
   assert.equal(k.getItem("solo-luu"), "An");
 });
+
+test("tệp cài app: các mảnh trong thư mục tai nối đúng thứ tự, thiếu mảnh thì báo lỗi", async () => {
+  const { default: cua } = await import("../may-chu-tai-khoan/index.mjs"), { readdirSync, statSync } = require("node:fs"), nha = require("node:path").join(__dirname, "../tai/");
+  let nang; // Node không có FixedLengthStream của Cloudflare
+  globalThis.FixedLengthStream = class extends TransformStream { constructor(n) { super(); nang = n; } };
+  const lay = (dc, TEP) => cua.fetch(new Request("https://w/api/tai/" + dc), { TEP: { fetch: TEP } }), manh = async (u) => new Response(u.split("/").pop() + ";"), da = [];
+  for (const ten of new Set(readdirSync(nha).map((f) => f.replace(/\.\d$/, "")))) {
+    const ds = readdirSync(nha).filter((f) => f.startsWith(ten)).sort();
+    da.push(...ds);
+    const r = await lay(ten, manh);
+    assert.equal(r.status, 200, ten);
+    assert.equal(await r.text(), ds.join(";") + ";");
+    assert.equal(nang, ds.reduce((t, f) => t + statSync(nha + f).size, 0), ten + ": sửa độ nặng ở TAI");
+    for (const f of ds) assert.ok(statSync(nha + f).size < 25 * 2 ** 20, f + " quá nặng, Cloudflare không nhận");
+  }
+  assert.ok(da.length);
+  assert.equal((await lay("QuanLy.apk", async (u) => new Response("", { status: u.endsWith("3") ? 404 : 200 }))).status, 503);
+  for (const xau of ["constructor", "la.apk", "QuanLy.apk/x"]) assert.equal((await lay(xau, manh)).status, 404, xau);
+});

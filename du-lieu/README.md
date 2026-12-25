@@ -5,7 +5,7 @@
 | Tên web, thông báo, nút Liên hệ, thứ tự các mục | `cau-hinh.js` | |
 | Một game | `tro-choi/<tên trò>/gioi-thieu.js` | `tro-choi/<tên trò>/bia`, ảnh ngang, rộng từ 900 |
 | Thứ tự các game | `game.js` | |
-| App tải về máy | `app.js`. Tệp cài để trong thư mục `tai`, tối đa 100 MB; ra bản mới thì chép đè tệp cũ | `anh/app`, ảnh vuông |
+| App tải về máy | `app.js`. Tệp cài để trong thư mục `tai`, cắt thành mảnh 20 MB; cách cắt ghi ở đầu `app.js` | `anh/app`, ảnh vuông |
 | Shadowrocket | `shadowrocket.js` | Không dùng ảnh |
 | Chứng chỉ | `certificate.js` | File tải để trong thư mục `chung-chi` |
 | Mẹo vặt | `meo-vat.js` | Không dùng ảnh |

@@ -10,11 +10,22 @@ const bam = async (chu) => hex(await crypto.subtle.digest("SHA-256", new TextEnc
 const BANH = "tk", banh = (r, ten, the) => { r.headers.append("Set-Cookie", `${BANH}=${the ? ten + "." + the : ""}; Path=/api/tk; Max-Age=${the ? 400 * 86400 : 0}; HttpOnly; Secure; SameSite=Strict`); return r; };
 const ngau = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 
+// Tệp cài app: tên, số mảnh và độ nặng (byte, để máy hiện phần trăm tải và biết khi tải thiếu). Cloudflare không nhận tệp quá 25 MB nên trong thư mục tai mỗi tệp cắt thành mảnh 20 MB, ở đây nối lại lúc gửi.
+const TAI = { "QuanLy.ipa": [1, 15634031], "QuanLy.apk": [3, 50975133] };
+async function guiTep(ten, env) {
+  const [so, nang] = TAI[ten], manh = await Promise.all(Array.from({ length: so }, (_, i) => env.TEP.fetch(`https://tep/tai/${ten}.${i + 1}`)));
+  if (manh.some((r) => r.status !== 200)) return loi(503, "Chưa lấy được tệp, thử lại sau.");
+  const { readable, writable } = new FixedLengthStream(nang);
+  (async () => { for (const r of manh) await r.body.pipeTo(writable, { preventClose: true }); await writable.close(); })().catch(() => {}); // người tải bấm huỷ
+  return new Response(readable, { headers: { "Content-Type": ten.endsWith(".apk") ? "application/vnd.android.package-archive" : "application/octet-stream", "Content-Disposition": `attachment; filename="${ten}"`, "Cache-Control": "no-cache" } });
+}
+
 export default {
   async fetch(yc, env) {
     const u = new URL(yc.url), [, api, tk, ten, viec, du] = u.pathname.split("/");
     if (api !== "api") return env.TEP.fetch(yc);
     if (tk === "ban") return new Response(env.BAN.id, { headers: { "Cache-Control": "no-store" } }); // mã bản đang chạy, sw.js hỏi
+    if (tk === "tai" && Object.hasOwn(TAI, ten) && viec === undefined && yc.method === "GET") return guiTep(ten, env);
     const nho = ten === "-" && viec === "nho";
     if (tk !== "tk" || du !== undefined || !(nho || (TEN.test(ten || "") && VIEC.has(viec)))) return loi(404, "Không có.");
     if (yc.method !== "POST") return loi(405, "Chỉ nhận POST.");
