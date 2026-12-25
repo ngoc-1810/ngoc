@@ -136,3 +136,14 @@ test("Chiến sĩ: đấu súng vào trận xa địch, sát thương theo chỗ
   }
   assert.ok(S.satThuong(S.WEAPONS.sniper, "dau", 300) >= 100 && S.satThuong(S.WEAPONS.smg, "than", 70) < S.satThuong(S.WEAPONS.smg, "than", 10));
 });
+
+test("áo mới có hệ số ẩn ở mọi bản đồ, súng nào cũng có tiếng và mô hình", () => {
+  const doc = (f) => require("node:fs").readFileSync(require("node:path").join(__dirname, f), "utf8"), hinh = doc("hinh.js"), tieng = doc("../tieng.js");
+  for (const m of Object.values(S.MAPS)) assert.deepEqual(Object.keys(m.camo).sort(), Object.keys(S.OUTFITS).sort());
+  for (const k of S.SUNG_CHINH) {
+    assert.match(hinh, new RegExp(`^    ${k}\\(g\\) \\{`, "m"), k + " thiếu mô hình");
+    assert.match(hinh, new RegExp(`\\b${k}: \\{ thuong:`), k + " thiếu chỗ đặt trước mắt");
+    assert.match(hinh, new RegExp(`NAM\\.${k} =|^    ${k}: \\{ R:`, "m"), k + " thiếu tay cầm");
+    if (!S.WEAPONS[k].em) assert.match(tieng, new RegExp(`\\b${k}: \\(s\\) => sungNo`), k + " thiếu tiếng");
+  }
+});

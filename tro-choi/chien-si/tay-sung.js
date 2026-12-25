@@ -43,7 +43,7 @@ window.ChienSiTay = ({ T, hinh, camera, scene, lua, tieng }) => {
     const k = clamp(kick * 32, 0.25, 1.5) * (ngam ? 0.6 : 1);
     vp.z += 1.15 * k; vp.y += 0.16 * k; vr.x += 3.4 * k; vr.y += (Math.random() - 0.5) * 1.5 * k; vr.z += (Math.random() - 0.5) * 2.2 * k;
     lua1 = ten === "pistol" || em ? 0 : 0.045; flash.rotation.z = Math.random() * 6; flash.scale.setScalar(0.75 + Math.random() * 0.5);
-    if (LEN[ten]) len = 0; else vang();
+    if (LEN[ten]) len = 0; else if (ten !== "cungno") vang(); // nỏ không có vỏ đạn
   }
   // o: {ngam, moving, chay, bob, nap (0..1, <0 là không nạp), dyaw, dpitch, gio (giờ trận), dam (0..1 đâm dao), bang (0..1 băng bó), nam}
   function step(dt, o) {

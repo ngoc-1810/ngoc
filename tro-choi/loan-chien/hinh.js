@@ -60,6 +60,16 @@ window.LoanChienHinh = (T, D, kho) => {
       if (ct) { const c = 12; for (let i = 0; i < c; i++) { const q = hop(rong * 0.5, 0.09, 0.07, THEP, 0, 0, 0, 0.01), t = (i / c) * 2 * PI; q.position.set(x, y2 * 0.62 + Math.sin(t) * cao * 0.31, a - r * 0.92 + Math.cos(t) * cao * 0.31); q.rotation.x = -t; g.add(q); } }
     }
   }
+  // Bánh lốp: mỗi bên n bánh, lốp cao su có gai, mâm thép.
+  function banhLop(g, L, W, cao, n, rong, ct) {
+    const r = cao * 0.54;
+    for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
+      const x = s * (W / 2 - rong / 2), z = (i - (n - 1) / 2) * L * 0.235, b = new T.Group();
+      b.add(nam(tru(r, r, rong, CAOSU, ct ? 26 : 12)), nam(tru(r * 0.6, r * 0.6, rong * 1.04, g.userData.dam, ct ? 20 : 10)), nam(tru(r * 0.22, r * 0.28, rong * 1.16, g.userData.son, 10)));
+      if (ct) { for (let k = 0; k < 18; k++) { const t = (k / 18) * 2 * PI, m = hop(rong * 0.96, 0.05, 0.09, CAOSU, 0, Math.sin(t) * r, Math.cos(t) * r, 0.01); m.rotation.x = -t; b.add(m); } for (let k = 0; k < 6; k++) { const t = (k / 6) * 2 * PI; b.add(dat(nam(tru(0.03, 0.03, rong * 1.1, THEP, 6)), 0, Math.sin(t) * r * 0.42, Math.cos(t) * r * 0.42)); } }
+      g.add(dat(b, x, r, z), hop(rong * 0.5, 0.12, 0.5, XICH, x - s * rong * 0.7, r, z, 0.02));
+    }
+  }
   // Nòng pháo: từ z = 0 vươn tới −dai. loa: có loa giảm giật, hut: bầu hút khói ở đoạn giữa.
   function nong(m, r, dai, { loa = true, hut = false, bao = 1.5 } = {}) {
     const g = new T.Group(); g.add(ong(r, r * 1.22, dai, m, 0, 0, -dai / 2, 16), ong(r * bao, r * bao * 1.12, dai * 0.16, m, 0, 0, -dai * 0.08, 16), ong(r * 0.8, r * 0.8, 0.03, DEN2, 0, 0, -dai - (loa ? 0.46 : 0.004), 14));
@@ -73,13 +83,13 @@ window.LoanChienHinh = (T, D, kho) => {
 
   // ---------- Xe tăng ----------
   // [dài, rộng, cao xích, rộng xích, số bánh, cao mặt sàn thân]
-  const XE = { tank_nhe: [6, 3.6, 1.05, 0.5, 5, 1.72], tank: [7.2, 4.1, 1.15, 0.62, 5, 1.85], tank_nang: [8.4, 4.8, 1.35, 0.8, 7, 2.3], tank_td: [7.8, 4.3, 1.15, 0.62, 6, 1.75], tank_pk: [7, 4, 1.1, 0.55, 6, 1.8], tank_tg: [7, 3.8, 1.05, 0.48, 6, 1.95], arty_tl: [7.5, 4, 1.15, 0.55, 6, 1.6] };
+  const XE = { tank_nhe: [6, 3.6, 1.05, 0.5, 5, 1.72], tank: [7.2, 4.1, 1.15, 0.62, 5, 1.85], tank_nang: [8.4, 4.8, 1.35, 0.8, 7, 2.3], tank_td: [7.8, 4.3, 1.15, 0.62, 6, 1.75], tank_pk: [7, 4, 1.1, 0.55, 6, 1.8], tank_tg: [7, 3.8, 1.05, 0.48, 6, 1.95], arty_tl: [7.5, 4, 1.15, 0.55, 6, 1.6], xe_lop: [7.4, 3.7, 1.15, 0.5, 4, 2.05], tank_ten: [6.4, 3.7, 1.05, 0.5, 5, 1.85], tank_doi: [8, 4.6, 1.25, 0.72, 6, 2.05], arty_lp: [7.6, 4.1, 1.15, 0.58, 6, 1.75] };
   const da = (w, l, k = 0.25, truoc = 1) => [[-w / 2 + k * w * 0.6 * truoc, -l / 2], [-w / 2, -l / 2 + l * k], [-w / 2, l / 2 - l * k * 0.7], [-w / 2 + k * w * 0.5, l / 2], [w / 2 - k * w * 0.5, l / 2], [w / 2, l / 2 - l * k * 0.7], [w / 2, -l / 2 + l * k], [w / 2 - k * w * 0.6 * truoc, -l / 2]]; // tháp nhìn từ trên: bát giác thuôn
 
   function xeTang(type, C, ct) {
     const g = new T.Group(), [L, W, cx, rx, nb, y] = XE[type], S = C.son, tp = new T.Group(); g.userData.son = C.tron; g.userData.dam = C.dam;
     const w1 = W - rx * 2 - 0.08, dau = type === "tank_nang" ? 0.4 : type === "tank_tg" ? 0.24 : 0.31, yc = cx + 0.08;
-    xich(g, L * 0.97, W, cx, nb, rx, ct);
+    (type === "xe_lop" ? banhLop : xich)(g, L * 0.97, W, cx, nb, rx, ct);
     // thân: mũi vát hai mặt, đuôi vát, phần trên trùm qua xích
     g.add(tam([[L * 0.36, 0.42], [L * 0.485, yc - 0.12], [L * dau, y], [-L * 0.42, y], [-L * 0.485, yc], [-L * 0.42, 0.45]], w1, S, 0, 0.03));
     if (type !== "tank_nang") g.add(tam([[L * 0.43, yc], [L * (dau - 0.01), y - 0.02], [-L * 0.41, y - 0.02], [-L * 0.46, yc]], W - 0.34, S, 0, 0.05));
@@ -162,6 +172,37 @@ window.LoanChienHinh = (T, D, kho) => {
       const s2 = new T.Group(); s2.add(tru(0.1, 0.14, 0.5, C.dam, 12), hop(1.7, 0.5, 0.18, C.tron, 0, 0.45, 0, 0.06), hop(1.6, 0.4, 0.02, DEN, 0, 0.45, -0.1, 0.005)); tp.add(dat(s2, 0, 1.55, 0.8));
       if (ct) tp.add(naps(0.28, C.tron, 0.55, 1.12, 0), naps(0.28, C.tron, -0.55, 1.12, 0), dayAng(1, 1, 1.2, 2));
       boong(L * 0.27, L * 0.42);
+    } else if (type === "xe_lop") { // bọc thép 8 bánh: mũi nhọn, tháp nhỏ lệch trước, pháo 57 ly
+      zT = -L * 0.06; vong(1); tp.add(chop(da(2, 2.3, 0.32), 0.78, 0.74, S, 0.1, 0.08), hop(0.6, 0.46, 0.5, C.tron, 0, 0.48, -1.05, 0.08)); phao(0.06, 3.1, -1.25, 0.5, { loa: true, bao: 1.7 });
+      for (const s of [-1, 1]) {
+        tp.add(hop(0.04, 0.22, 0.8, C.vach, s * 0.92, 0.46, 0.15, 0.01)); g.add(hop(0.05, 0.16, L * 0.5, C.vach, s * (W / 2 - 0.15), y - 0.25, L * 0.12, 0.01));
+        if (ct) { for (let i = 0; i < 3; i++) g.add(hop(0.05, 0.2, 0.34, KINH, s * (W / 2 - 0.13), y - 0.02, L * 0.08 + i * 0.75, 0.02)); g.add(hop(0.12, 0.3, 0.8, BAT, s * (W / 2 - 0.02), y + 0.1, L * 0.3, 0.05), ong(0.08, 0.08, 1.2, THEP, s * (W / 2 - 0.3), y + 0.14, L * 0.3, 12)); }
+      }
+      if (ct) { tp.add(naps(0.26, C.tron, 0.36, 0.88, 0.3), naps(0.24, C.tron, -0.36, 0.88, 0.3), dayAng(0.7, 0.7, 0.8, 2.4)); const mg = sungMay(0.9); mg.position.set(0.36, 1.25, 0); tp.add(mg); g.add(hop(1.5, 1, 0.08, C.tron, 0, yc + 0.2, L * 0.48, 0.04), hop(0.7, 0.24, 0.04, KINH, 0, y - 0.1, -L * 0.36, 0.02)); const du = nam(tru(0.42, 0.42, 0.24, CAOSU, 20)); du.rotation.set(0, 0, 0); g.add(dat(du, 0.75, y + 0.2, L * 0.34)); }
+      boong(L * 0.2, L * 0.32);
+    } else if (type === "tank_ten") { // chống tăng: cột nâng, hộp bốn ống phóng
+      zT = L * 0.05; vong(0.95); tp.add(chop(da(1.7, 1.9, 0.25), 0.5, 0.85, S, 0.1), hop(0.5, 1.1, 0.6, C.dam, 0, 0.95, 0.15, 0.06), hop(0.34, 0.34, 0.4, C.tron, 0, 1.0, -0.4, 0.05), hop(0.26, 0.2, 0.02, KINH, 0, 1.0, -0.61, 0.01));
+      sung = new T.Group(); sung.position.set(0, 1.55, 0.1);
+      for (const s of [-1, 1]) { sung.add(hop(0.98, 0.98, 2.5, S, s * 0.78, 0, 0, 0.06), hop(0.04, 0.4, 1.2, C.vach, s * 1.28, 0, 0.2, 0.01)); for (const k of [-1, 1]) sung.add(ong(0.2, 0.2, 0.03, DEN2, s * 0.78, k * 0.23, -1.26, ct ? 18 : 10), ong(0.03, 0.17, 0.3, DO, s * 0.78, k * 0.23, -1.2, 12), ong(0.2, 0.2, 0.03, DEN2, s * 0.78, k * 0.23, 1.26, ct ? 18 : 10)); if (ct) for (const z of [-0.95, 0, 0.95]) sung.add(hop(1.03, 1.03, 0.07, C.dam, s * 0.78, 0, z, 0.02)); }
+      sung.add(hop(0.7, 0.3, 0.7, C.tron, 0, 0, 0, 0.05)); tp.add(sung);
+      if (ct) { g.add(naps(0.3, C.tron, -0.7, y + 0.03, -L * 0.12), dayAng(-1.2, y, L * 0.3, 2.5), hop(1.1, 0.35, 0.7, C.dam, 0.6, y + 0.18, L * 0.38, 0.04)); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const t = ong(0.05, 0.05, 0.26, DEN, s * 0.85, 0.62, -0.5 + i * 0.16, 10); t.rotation.set(-PI / 2 + 0.55, 0, -s * 0.5); tp.add(t); } }
+      boong(L * 0.27, L * 0.42);
+    } else if (type === "tank_doi") { // hai nòng: tháp dẹt rất rộng, giáp chữ V phía trước
+      zT = -L * 0.02; vong(1.6); tp.add(chop([[-0.5, -2.3], [-1.75, -1.1], [-1.75, 1.2], [-1.2, 1.9], [1.2, 1.9], [1.75, 1.2], [1.75, -1.1], [0.5, -2.3]], 0.95, 0.86, S, 0.1, 0.12, 0.08), hop(2.2, 0.7, 0.55, C.tron, 0, 0.58, -1.75, 0.09), hop(2.3, 0.6, 0.7, S, 0, 0.5, 2.05, 0.06));
+      sung = new T.Group(); sung.position.set(0, 0.6, -1.95); for (const s of [-1, 1]) { const n = nong(C.tron, 0.092, 4.7, { loa: false, hut: true, bao: 1.7 }); n.position.x = s * 0.55; sung.add(n, ong(0.21, 0.27, 0.45, C.tron, s * 0.55, 0, -0.1, 16)); } tp.add(sung);
+      for (const s of [-1, 1]) {
+        tp.add(hop(0.05, 0.32, 1.2, C.vach, s * 1.7, 0.52, 0.2, 0.01));
+        for (let i = 0; i < 4; i++) { const m = hop(0.05, 0.6, (L * 0.78) / 4 - 0.06, S, s * (W / 2 + 0.06), yc - 0.14, (i - 1.5) * ((L * 0.78) / 4), 0.015); g.add(m); }
+        if (ct) for (let i = 0; i < 4; i++) { const t = ong(0.055, 0.055, 0.3, DEN, s * 1.72, 0.72 - i * 0.01, -0.95 + i * 0.17, 10); t.rotation.set(-PI / 2 + 0.5, 0, -s * 0.6); tp.add(t); }
+      }
+      if (ct) { tp.add(naps(0.34, C.tron, 0.75, 1.07, 0.45), naps(0.3, C.tron, -0.75, 1.07, 0.45), hop(0.44, 0.34, 0.4, C.dam, 0, 1.2, -0.35, 0.05), hop(0.32, 0.2, 0.02, KINH, 0, 1.22, -0.56, 0.01), dayAng(-1.2, 1, 1.5, 2.7), dayAng(1.2, 1, 1.5, 2.2)); const mg = sungMay(1.2); mg.position.set(-0.75, 1.5, 0.2); tp.add(mg); for (const s of [-1, 1]) tp.add(dat(nam(tru(0.15, 0.15, 0.9, BAT, 12)), s * 0.6, 0.95, 2.1)); }
+      boong(L * 0.27, L * 0.42);
+    } else if (type === "arty_lp") { // lựu pháo tự hành: tháp hộp cao đặt lùi, nòng dài ngẩng sẵn
+      zT = L * 0.16; vong(1.5); tp.add(chop([[-1.1, -1.9], [-1.65, -1.2], [-1.65, 2], [1.65, 2], [1.65, -1.2], [1.1, -1.9]], 1.65, 0.9, S, 0.1, 0.1, 0.09), hop(1, 0.95, 0.6, C.tron, 0, 0.95, -1.7, 0.12));
+      phao(0.13, 5.2, -1.85, 1, { loa: true, hut: true, bao: 1.6 }); sung.rotation.x = 0.45; for (const s of [-1, 1]) sung.add(ong(0.07, 0.07, 1.6, THEP, s * 0.26, 0.1, -0.7, 10));
+      for (const s of [-1, 1]) { tp.add(hop(0.05, 0.4, 1.7, C.vach, s * 1.6, 1.05, 0.3, 0.01)); const k = tam([[-0.1, 0], [0.75, -0.95], [0.9, -0.95], [0.1, 0]], 0.5, C.dam, s * 1, 0.03); g.add(dat(k, s * 1, y - 0.5, L * 0.48)); if (ct) tp.add(hop(0.06, 0.8, 0.7, C.tron, s * 1.64, 0.8, 1.3, 0.02), hop(0.08, 0.08, 0.2, DEN, s * 1.68, 0.8, 1.1, 0.01), hop(0.06, 0.4, 0.8, BAT, s * 1.66, 0.6, -0.5, 0.03)); }
+      if (ct) { tp.add(naps(0.36, C.tron, 0.75, 1.78, 0.2), naps(0.3, C.tron, -0.75, 1.78, 0.3), dayAng(1.1, 1.6, 1.4, 2.8), hop(1.7, 1.1, 0.07, C.tron, 0, 0.85, 2.03, 0.03)); const mg = sungMay(1.2); mg.position.set(0.75, 2.2, -0.1); tp.add(mg); g.add(hop(0.9, 0.24, 0.7, C.dam, -0.9, y + 0.13, -L * 0.26, 0.04)); for (const x of [-0.35, 0, 0.35]) g.add(ong(0.1, 0.1, 0.62, VANG, x, y + 0.13, L * 0.44, 12)); }
+      g.add(hop(w1 * 0.7, 0.02, 0.32, C.vach, 0, y + 0.03, -L * 0.24, 0.005));
     } else { // pháo tên lửa: buồng lái phía trước, giàn 6 ống xoay phía sau
       g.add(tam([[L * 0.42, y - 0.1], [L * 0.4, y + 0.55], [L * 0.33, y + 1.15], [L * 0.1, y + 1.2], [L * 0.09, y - 0.1]], W - 0.7, S, 0, 0.06));
       for (const x of [-0.95, 0, 0.95]) { const m = hop(0.82, 0.56, 0.04, KINH, x, y + 0.84, -L * 0.368, 0.02); m.rotation.x = -0.41; g.add(m); }
@@ -203,6 +244,29 @@ window.LoanChienHinh = (T, D, kho) => {
       kinhLai(g, a + (f ? 3.6 : 3.3), a + (f ? 6.1 : 5.7), 0.62, 0.42, 0.55, ct, C); them(chongChong(f ? 1.65 : 1.6, f ? 4 : 3), a - 0.12);
       for (const s of [-1, 1]) { if (f) for (const x of [2, 2.45]) g.add(ong(0.035, 0.045, 1.1, DEN, s * x, -0.24, cg.z + 0.35, 8)); else { for (const x of [2, 2.3]) g.add(ong(0.03, 0.035, 0.5, DEN, s * x, -0.13, cg.z + 0.05, 8)); mangBom(g, s * 3.3, -0.52, cg.z + 1, "tl"); mangBom(g, s * 2.6, -0.58, cg.z + 1, "tl"); } if (ct) for (let i = 0; i < 6; i++) g.add(ong(0.045, 0.05, 0.2, THEP, s * 0.6, 0.2, a + 1.3 + i * 0.24, 8)); }
       if (ct) g.add(dayAng(0, 0.75, a + 6.2, 0.7));
+    } else if (type === "plane_ht") { // hai tầng cánh: thân vải, càng bánh cố định, buồng lái hở
+      const L = 7.8, a = -L / 2, z = a + 1.5;
+      g.add(than([[a, 0, 0.6, 0.62], [a + 0.3, 0, 0.7, 0.72], [a + 1.2, 0, 0.7, 0.76], [a + 3.2, 0.03, 0.56, 0.7, 2.6], [a + 5.6, 0.14, 0.3, 0.42, 2.6], [a + L, 0.24, 0.06, 0.16]], S, seg), ong(0.55, 0.55, 0.05, DEN2, 0, 0, a - 0.02, 22));
+      for (let i = 0; i < (ct ? 9 : 5); i++) { const n = ct ? 9 : 5, t = (i / n) * 2 * PI, c = tru(0.09, 0.09, 0.5, THEP, 8); c.rotation.z = t - PI / 2; g.add(dat(c, Math.cos(t) * 0.42, Math.sin(t) * 0.42, a - 0.02)); }
+      for (const [y, dz, dai] of [[-0.55, 0.35, 4], [1.25, -0.15, 4.6]]) { const cg = { x: y > 0 ? 0 : 0.4, y, z: z + dz, dai, c0: 1.5, c1: 1.3, xuoi: 0.1, nghieng: 0.14, day: 0.1 }; g.add(canh(S, { ...cg, den: 0.8 }), canh(C.vach, { ...cg, tu: 0.8 })); }
+      for (const s of [-1, 1]) {
+        for (const x of [0.45, 3.1]) for (const dz of [0.35, 1.15]) { const c = tru(0.035, 0.035, 1.82, GO, 8); g.add(dat(c, s * x, 0.38, z + dz)); }
+        if (ct) for (const k of [-1, 1]) { const c = tru(0.012, 0.012, 3.1, DEN, 5); c.rotation.z = k * 0.97; g.add(dat(c, s * 1.78, 0.36, z + 0.7)); }
+        const b = nam(tru(0.36, 0.36, 0.14, CAOSU, 18)); g.add(dat(b, s * 0.85, -1.4, z + 0.3)); const cg2 = tru(0.04, 0.05, 1, THEP, 8); cg2.rotation.z = s * 0.45; g.add(dat(cg2, s * 0.6, -0.95, z + 0.35)); mangBom(g, s * 1.7, -0.95, z + 0.9, "bom");
+      }
+      g.add(nam(tru(0.04, 0.04, 1.7, THEP, 8)).translateY(0)); g.children.at(-1).position.set(0, -1.4, z + 0.3);
+      phuHieu(3.7, 1.36, z + 0.5, 0.5, 0.03); g.add(canh(S, { x: 0.1, y: 0.22, z: a + L - 1.2, dai: 1.6, c0: 1.1, c1: 0.7, xuoi: 0.25, day: 0.08 })); duoi(a + L - 1.3, 1.3, 1.3, C.vach);
+      g.add(than([[a + 2.6, 0.68, 0.05, 0.03], [a + 2.75, 0.8, 0.3, 0.24], [a + 2.95, 0.8, 0.26, 0.2]], KINH, 14), dat(new T.Mesh(new T.SphereGeometry(0.2, 14, 10), GO), 0, 0.95, a + 3.4), hop(0.5, 0.3, 0.1, BAT, 0, 0.75, a + 3.75, 0.04)); them(chongChong(1.45, 2, GO), a - 0.14);
+    } else if (type === "plane_pl") { // phản lực: cánh cụp, hai đuôi đứng, cửa hút gió hai bên
+      const L = 12, a = -L / 2;
+      g.add(than([[a, -0.12, 0.03, 0.03], [a + 1.2, -0.06, 0.3, 0.3], [a + 3, 0, 0.55, 0.62], [a + 5, 0.02, 0.72, 0.72, 2.6], [a + 8.5, 0.02, 0.8, 0.62, 3], [a + 11, 0.02, 0.66, 0.48, 3]], S, seg), ong(0.02, 0.035, 1.1, THEP, 0, -0.12, a - 0.5, 8));
+      const cg = { x: 0.6, y: -0.05, z: a + 5.2, dai: 4.6, c0: 4.2, c1: 1.2, xuoi: 3.1, nghieng: -0.1, day: 0.06 }; g.add(canh(S, { ...cg, den: 0.82 }), canh(C.vach, { ...cg, tu: 0.82 }), canh(S, { x: 0.6, y: -0.02, z: a + 9.7, dai: 2.1, c0: 1.7, c1: 0.7, xuoi: 1.2, day: 0.06 }));
+      for (const s of [-1, 1]) {
+        const v = new T.Group(), c = { dung: true, y: 0, z: 0, dai: 1.9, c0: 1.9, c1: 0.8, xuoi: 1.1, day: 0.07 }; v.add(canh(S, c), canh(C.vach, { ...c, day: 0.075, tu: 0.62 })); v.rotation.z = -s * 0.28; g.add(dat(v, s * 0.62, 0.4, a + 8.8));
+        g.add(tam([[-0.2, 0.4], [1.5, 0.34], [1.3, -0.42], [-2.4, -0.4], [-2.4, 0.3]], 0.52, C.tron, s * 0.86, 0.06)); g.children.at(-1).position.z = a + 5; g.add(hop(0.42, 0.62, 0.05, DEN2, s * 0.86, -0.04, a + 3.58, 0.02));
+        g.add(ong(0.4, 0.47, 0.9, THEP, s * 0.42, 0, a + 11.4, 20), ong(0.36, 0.36, 0.03, DEN2, s * 0.42, 0, a + 11.86, 20), ong(0.12, 0.3, 0.06, VANG, s * 0.42, 0, a + 11.84, 16)); mangBom(g, s * 2.3, -0.42, a + 8.1, "tl"); mangBom(g, s * 3.3, -0.44, a + 8.8, "tl");
+      }
+      phuHieu(3, -0.06, a + 8.4, 0.5, -0.02); kinhLai(g, a + 2, a + 5, 0.52, 0.42, 0.5, ct, C);
     } else if (type === "plane_ck") { // cường kích: cánh thẳng to, 2 động cơ cánh quạt, giáp dày
       const L = 11, a = -L / 2; g.add(than([[a, -0.15, 0.1, 0.1], [a + 0.5, -0.12, 0.42, 0.42], [a + 1.8, 0, 0.66, 0.74, 2.6], [a + 4.6, 0.05, 0.74, 0.86, 2.8], [a + 7, 0.1, 0.56, 0.62, 2.4], [a + 9.4, 0.2, 0.3, 0.36], [a + L, 0.28, 0.1, 0.14]], S, seg));
       const cg = { x: 0.4, y: -0.42, z: a + 3.7, dai: 6.4, c0: 2.6, c1: 1.6, xuoi: 0.25, nghieng: 0.45, day: 0.16 }; g.add(canh(S, { ...cg, den: 0.86 }), canh(C.vach, { ...cg, tu: 0.86 }), canh(S, { x: 0.1, y: 0.35, z: a + L - 1.35, dai: 2.5, c0: 1.15, c1: 0.9, xuoi: 0.1, day: 0.1 }));
@@ -252,6 +316,20 @@ window.LoanChienHinh = (T, D, kho) => {
     return { g, turret: null, props: [], rotor };
   }
 
+  function trinhSat(C, ct) { // trực thăng nhỏ: buồng kính tròn, đuôi ống, càng trượt
+    const g = new T.Group(), S = C.son, seg = ct ? 22 : 12;
+    g.add(than([[-2.3, -0.1, 0.1, 0.1], [-2.05, -0.08, 0.5, 0.5], [-1.4, 0, 0.8, 0.85], [-0.6, 0.02, 0.88, 0.95]], KINH, seg), than([[-0.62, 0.02, 0.9, 0.97], [0.3, 0.05, 0.88, 0.95], [1.1, 0.2, 0.6, 0.65], [1.7, 0.35, 0.25, 0.28]], S, seg), than([[1.2, 0.35, 0.24, 0.26], [3.6, 0.5, 0.15, 0.16], [5.4, 0.62, 0.09, 0.1]], C.tron, 14), than([[3, 0.46, 0.185, 0.2], [3.5, 0.49, 0.17, 0.185]], C.vach, 14));
+    if (ct) { for (const [z, r] of [[-1.85, 0.62], [-1.2, 0.85]]) { const v = new T.Mesh(new T.TorusGeometry(r, 0.03, 5, 26), C.tron); g.add(dat(v, 0, -0.02, z)); } for (const s of [-1, 1]) g.add(hop(0.36, 0.5, 0.12, BAT, s * 0.34, 0.05, -0.55, 0.05), dat(new T.Mesh(new T.SphereGeometry(0.16, 12, 10), BOM), s * 0.34, 0.42, -0.75)); }
+    g.add(hop(0.75, 0.42, 1.3, C.tron, 0, 1.05, 0.25, 0.14), dat(tru(0.09, 0.14, 0.6, THEP, 12), 0, 1.45, 0)); for (const s of [-1, 1]) {
+      g.add(ong(0.05, 0.05, 3, THEP, s * 0.85, -1.35, -0.2, 10)); for (const z of [-1, 0.6]) { const c = tru(0.035, 0.045, 0.85, THEP, 8); c.rotation.z = s * 0.35; g.add(dat(c, s * 0.7, -0.98, z)); }
+      g.add(hop(0.7, 0.07, 0.4, C.tron, s * 1.1, -0.35, 0, 0.02), ong(0.17, 0.17, 1.2, BOM, s * 1.45, -0.42, -0.1, 16), ong(0.15, 0.15, 0.02, DEN2, s * 1.45, -0.42, -0.71, 14), ong(0.04, 0.045, 1, DEN, s * 1.12, -0.5, -0.6, 8)); const b = bat(0.3, C.vach); b.rotation.z = -s * PI / 2; g.add(dat(b, s * 0.9, 0.1, 0.1));
+    }
+    g.add(canh(S, { dung: true, y: 0.55, z: 4.7, dai: 1, c0: 0.8, c1: 0.45, xuoi: 0.5, day: 0.1 }), canh(C.vach, { x: 0.05, y: 0.55, z: 4, dai: 0.8, c0: 0.5, c1: 0.4, xuoi: 0.1, day: 0.1 })); const q = new T.Group(); for (const k of [-1, 1]) q.add(hop(0.03, 0.62, 0.11, DEN, 0, k * 0.34, 0, 0.01)); q.rotation.x = 0.5; g.add(dat(q, 0.16, 0.66, 5.3));
+    const rotor = new T.Group(); rotor.position.y = 1.75; rotor.add(tru(0.15, 0.2, 0.18, THEP, 14)); for (let i = 0; i < 3; i++) { const c = new T.Group(); c.add(hop(0.26, 0.04, 4.3, DEN, 0, 0.02, -2.3, 0.02), hop(0.27, 0.042, 0.25, VANG, 0, 0.02, -4.3, 0.02)); c.rotation.y = (i / 3) * 2 * PI; rotor.add(c); }
+    const d = new T.Mesh(new T.CircleGeometry(4.45, 40).rotateX(-PI / 2), motMo); d.position.y = 0.04; rotor.add(d); g.add(rotor);
+    return { g, turret: null, props: [], rotor };
+  }
+
   // ---------- Công trình ----------
   function thapPhao(C, ct) { // lô cốt bê tông, trên nóc có pháo hai nòng xoay
     const g = new T.Group(), BT = N.mau.BT, TUONG = N.mau.TUONG, bg = (r) => Array.from({ length: 8 }, (_, i) => { const a = -((i + 0.5) / 8) * 2 * PI; return [Math.cos(a) * r, Math.sin(a) * r]; });
@@ -286,7 +364,7 @@ window.LoanChienHinh = (T, D, kho) => {
   // Nhóm con: "thap" (tháp pháo), "nong" (nòng, nằm trong tháp), "quat" (cánh quạt trực thăng), "chong" (chong chóng).
   function dung(type, team, son) { // son: sơn riêng, vạch màu phe vẫn giữ để nhận ra nhau
     const kim = son?.kim ? { kim: 0.85, nham: 0.3 } : {}, C = son ? { ...PHE[team], son: vat(son.mau, son.kim ? "son" : "ran", kim), tron: vat(son.mau, "son", kim), dam: vat(son.mau2, "son") } : PHE[team], lam = (ct) => {
-      const m = type === "hq" ? soChiHuy(C, ct) : type === "tower" ? thapPhao(C, ct) : type === "heli" ? trucThang(C, ct) : type.startsWith("plane") ? mayBay(type, C, ct) : xeTang(type, C, ct);
+      const m = type === "hq" ? soChiHuy(C, ct) : type === "tower" ? thapPhao(C, ct) : type === "heli" ? trucThang(C, ct) : type === "heli_ts" ? trinhSat(C, ct) : type.startsWith("plane") ? mayBay(type, C, ct) : xeTang(type, C, ct);
       const phan = [[m.turret, "thap"], [m.sung, "nong"], [m.rotor, "quat"], ...m.props.map((p) => [p, "chong"])].filter(([p]) => p);
       for (const [p, ten] of phan) p.name = ten;
       const ds = [m.g, ...phan.map(([p]) => p)];
@@ -301,7 +379,7 @@ window.LoanChienHinh = (T, D, kho) => {
   // Ảnh nhỏ cho thẻ chọn phương tiện, chụp từ chính mô hình (bỏ bản xa).
   function anh(type, renderer) {
     const g = dung(type, 0); g.traverse((o) => { if (o.name === "gon") o.visible = false; });
-    return D.chupAnh(kho, renderer, g, 300, 150, type.includes("plane") || type === "heli" ? [-1, 0.75, -1.1] : [-1, 0.42, -0.75]);
+    return D.chupAnh(kho, renderer, g, 300, 150, type.startsWith("plane") || type.startsWith("heli") ? [-1, 0.75, -1.1] : [-1, 0.42, -0.75]);
   }
   return { dung, anh, N, PHE };
 };

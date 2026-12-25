@@ -83,7 +83,7 @@ test("Loạn chiến: đồi núi chắn tầm nhìn", () => {
 
 test("Loạn chiến: gió ngang đẩy đạn pháo lệch theo quãng bay, không đẩy súng máy", () => {
   const lech = (u, d, gio) => {
-    const w = S.UNITS[u].weapon, a = S.aimAngle(d, 0, w.v, w.g || 0.0001, !!w.salvo), p = { x: 0, y: 200, z: 0, vx: Math.cos(a) * w.v, vy: Math.sin(a) * w.v, vz: 0, g: w.g, cg: S.chiuGio(w) };
+    const w = S.UNITS[u].weapon, a = S.aimAngle(d, 0, w.v, w.g || 0.0001, !!w.cau), p = { x: 0, y: 200, z: 0, vx: Math.cos(a) * w.v, vy: Math.sin(a) * w.v, vz: 0, g: w.g, cg: S.chiuGio(w) };
     for (let i = 0; i < 4000 && p.x < d; i++) S.stepShot(p, 0.005, [0, gio]);
     return p.z;
   };
@@ -117,4 +117,10 @@ test("Loạn chiến: Hỗn chiến, phe đủ điểm trước thắng, hết g
   assert.equal(S.honThang([3, D], 100), 1);
   assert.equal(S.honThang([5, 9], 0), 1);
   assert.equal(S.honThang([9, 9], 0), null);
+});
+
+test("mỗi xe chỉ có một thẻ, có thân để va chạm và có vũ khí", () => {
+  const ds = [...S.TANKS, ...S.PLANES];
+  assert.equal(new Set(ds).size, ds.length);
+  for (const k of ds) assert.ok(S.UNITS[k]?.hp > 0 && S.UNITS[k].weapon.dmg > 0 && S.UNITS[k].weapon.v > 0 && S.HULL[k], k);
 });

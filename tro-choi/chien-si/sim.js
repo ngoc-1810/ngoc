@@ -9,21 +9,25 @@
   // camo: hệ số dễ bị nhìn thấy theo loại áo (thấp = ẩn tốt). trees/bushes/grass: mật độ cây, bụi, cỏ cao để nấp.
   const MAPS = {
     doi: { ten: "Đồi núi", mo: "Đồi cao thấp, rừng thưa, nhìn xa được từ đỉnh đồi", trees: 2000, bushes: 560, grass: 260, sky: 0x4f9be0, fog: 0xcfe3f2,
-      pal: { low: 0x7fae4e, high: 0x5e8a3a, rock: 0x8a8174 }, camo: { rung: 0.62, cat: 1.05, tuyet: 1.25, da: 0.8 } },
+      pal: { low: 0x7fae4e, high: 0x5e8a3a, rock: 0x8a8174 }, camo: { rung: 0.62, cat: 1.05, tuyet: 1.25, da: 0.8, la: 0.75, bien: 0.95, gach: 1, dem: 0.95 } },
     dong: { ten: "Đồng bằng", mo: "Đất phẳng trống trải, chỉ có cỏ cao và bụi để bò", trees: 340, bushes: 260, grass: 900, sky: 0x5aa5e6, fog: 0xdcebf5,
-      pal: { low: 0x9cbf55, high: 0x86ad48, rock: 0x8d8576 }, camo: { rung: 0.7, cat: 0.85, tuyet: 1.3, da: 0.95 } },
+      pal: { low: 0x9cbf55, high: 0x86ad48, rock: 0x8d8576 }, camo: { rung: 0.7, cat: 0.85, tuyet: 1.3, da: 0.95, la: 0.8, bien: 1.05, gach: 0.9, dem: 1.05 } },
     rung: { ten: "Rừng rậm", mo: "Cây dày đặc, tầm nhìn ngắn, dễ áp sát", trees: 3400, bushes: 900, grass: 300, sky: 0x4b8fcf, fog: 0xb9d2c0,
-      pal: { low: 0x5f9440, high: 0x4b7a32, rock: 0x777064 }, camo: { rung: 0.55, cat: 1.1, tuyet: 1.35, da: 0.85 } },
+      pal: { low: 0x5f9440, high: 0x4b7a32, rock: 0x777064 }, camo: { rung: 0.55, cat: 1.1, tuyet: 1.35, da: 0.85, la: 0.72, bien: 0.95, gach: 1.05, dem: 0.9 } },
     cat: { ten: "Sa mạc", mo: "Cồn cát, đá tảng, rất ít chỗ nấp", trees: 150, bushes: 180, grass: 0, sky: 0x6cb2ea, fog: 0xf1e2c4, desert: true,
-      pal: { low: 0xe0c48a, high: 0xd2b072, rock: 0xa98b66 }, camo: { rung: 1.1, cat: 0.6, tuyet: 1.05, da: 0.85 } },
+      pal: { low: 0xe0c48a, high: 0xd2b072, rock: 0xa98b66 }, camo: { rung: 1.1, cat: 0.6, tuyet: 1.05, da: 0.85, la: 0.8, bien: 1.1, gach: 0.72, dem: 1.2 } },
     tuyet: { ten: "Núi tuyết", mo: "Núi phủ tuyết, rừng thông, gió lạnh", trees: 1900, bushes: 200, grass: 0, sky: 0x7fa9cf, fog: 0xe6edf3, snow: true,
-      pal: { low: 0xeef2f5, high: 0xdfe7ee, rock: 0x7b7f86 }, camo: { rung: 1.1, cat: 1.05, tuyet: 0.55, da: 0.85 } },
+      pal: { low: 0xeef2f5, high: 0xdfe7ee, rock: 0x7b7f86 }, camo: { rung: 1.1, cat: 1.05, tuyet: 0.55, da: 0.85, la: 1.15, bien: 0.9, gach: 1.15, dem: 1.1 } },
   };
   const OUTFITS = {
     rung: { ten: "Rằn ri rừng", mau: 0x4f6b35, mau2: 0x2f4120 },
     cat: { ten: "Áo sa mạc", mau: 0xc6a874, mau2: 0x9c7f52 },
     tuyet: { ten: "Áo tuyết", mau: 0xe9edf0, mau2: 0xbfc8cf },
     da: { ten: "Xám đá", mau: 0x7a7d80, mau2: 0x55585b },
+    la: { ten: "Rằn ri lá khô", mau: 0x8a6a3c, mau2: 0x4f4a2a },
+    bien: { ten: "Lính thuỷ", mau: 0x3f5f73, mau2: 0x24394a },
+    gach: { ten: "Áo đất nung", mau: 0x96583f, mau2: 0x5d3427 },
+    dem: { ten: "Đặc nhiệm đen", mau: 0x2a2d31, mau2: 0x15171a },
   };
   let id = "doi";
   const setMap = (m) => { id = MAPS[m] ? m : "doi"; };
@@ -79,6 +83,12 @@
     dmr: { ten: "SVD", mo: "Bắn tỉa liên tục, kính 4×", loai: "sung", nguoi: 55, ammo: 10, reserve: 40, cd: 0.3, v: 830, spread: [0.05, 0.0012], zoom: 4, can: 0.00098, noise: 300, reload: 2.8, scope: true, kick: 0.03, toc: 0.94 },
     sniper: { ten: "AWM", mo: "Bắn tỉa, kính 6×, rất chuẩn", loai: "sung", nguoi: 95, ammo: 5, reserve: 25, cd: 1.25, v: 920, spread: [0.06, 0.0005], zoom: 6, can: 0.00058, noise: 330, reload: 3, scope: true, kick: 0.05, toc: 0.9 },
     lmg: { ten: "PKM", mo: "Đại liên 100 viên, nặng, rất ồn", loai: "sung", nguoi: 27, ammo: 100, reserve: 200, cd: 0.085, auto: true, v: 825, spread: [0.05, 0.009], zoom: 1.4, can: 0.00105, noise: 330, reload: 4.8, kick: 0.015, toc: 0.8 },
+    aug: { ten: "AUG", mo: "Băng đạn sau cò, gọn, kính 2,5×", loai: "sung", nguoi: 28, ammo: 30, reserve: 120, cd: 0.088, auto: true, v: 940, spread: [0.036, 0.0032], zoom: 2.5, can: 0.00125, noise: 245, reload: 2.7, scope: true, kick: 0.012, toc: 1.02 },
+    p90: { ten: "P90", mo: "Tiểu liên 50 viên, bắn cực nhanh, đuối ở xa", loai: "sung", nguoi: 17, ammo: 50, reserve: 200, cd: 0.062, auto: true, v: 620, spread: [0.022, 0.01], zoom: 1.4, qui: 50, can: 0.0026, noise: 160, reload: 2.6, kick: 0.007, toc: 1.08 },
+    saiga: { ten: "Saiga-12", mo: "Hoa cải lên đạn tự động, 8 phát liền tay", loai: "sung", nguoi: 11, ammo: 8, reserve: 32, cd: 0.3, v: 390, spread: [0.06, 0.044], zoom: 1.2, qui: 30, can: 0.0098, noise: 270, reload: 2.7, kick: 0.045, toc: 0.96, vien: 8 },
+    vss: { ten: "VSS", mo: "Bắn tỉa giảm thanh sẵn, đạn chậm, rơi nhanh", loai: "sung", nguoi: 48, ammo: 10, reserve: 50, cd: 0.16, v: 295, spread: [0.04, 0.0018], zoom: 3.5, qui: 50, can: 0.0012, noise: 32, reload: 2.4, scope: true, em: true, kick: 0.02, toc: 1 },
+    cungno: { ten: "Nỏ", mo: "Gần như không tiếng động, mỗi lần một mũi tên", loai: "sung", nguoi: 100, ammo: 1, reserve: 24, cd: 0.4, v: 120, spread: [0.03, 0.0015], zoom: 2.5, qui: 30, can: 0.0009, noise: 9, reload: 1.9, scope: true, em: true, kick: 0.012, toc: 1.05 },
+    barrett: { ten: "Barrett", mo: "Súng trường hạng nặng, bắn liền 10 viên, ồn nhất", loai: "sung", nguoi: 130, ammo: 10, reserve: 20, cd: 0.75, v: 850, spread: [0.09, 0.0011], zoom: 7, can: 0.0005, noise: 400, reload: 4.2, scope: true, kick: 0.075, toc: 0.74 },
     pistol: { ten: "Súng ngắn giảm thanh", loai: "sung", nguoi: 24, ammo: 12, reserve: 48, cd: 0.2, v: 330, spread: [0.03, 0.01], zoom: 1.3, qui: 25, can: 0.0017, noise: 16, reload: 1.6, kick: 0.02, toc: 1.1 },
     knife: { ten: "Dao găm", loai: "dao", toc: 1.15, tam: 2.4, st: 45 },
     tay: { ten: "Tay không", loai: "dao", toc: 1.25, tam: 2, st: 34 }, // không cầm gì: chạy nhanh nhất, đánh yếu hơn dao
@@ -88,7 +98,7 @@
     binoc: { ten: "Ống nhòm", loai: "nhom", zoom: 4 },
     bang: { ten: "Băng cứu thương", loai: "bang", count: 3, reload: 3.5, hoi: 70 },
   };
-  const SUNG_CHINH = ["rifle", "ak", "smg", "shotgun", "dmr", "sniper", "lmg"];
+  const SUNG_CHINH = ["rifle", "ak", "smg", "shotgun", "dmr", "sniper", "lmg", "aug", "p90", "saiga", "vss", "cungno", "barrett"];
 
   // ---------- Đường đạn: rơi theo trọng lực, chậm dần vì lực cản, dạt theo gió ----------
   // gio: [x, z] m/s, hướng gió thổi tới. p, v: {x, y, z}, sửa tại chỗ. h: giây.

@@ -94,6 +94,7 @@
     // súng
     rifle: (s) => sungNo(s, { to: 0.85, sang: 6200, duoi: 0.9, tram: 150 }), ak: (s) => sungNo(s, { to: 1.1, sang: 4300, duoi: 1, tram: 118 }), smg: (s) => sungNo(s, { to: 0.55, sang: 5200, duoi: 0.45, tram: 175 }),
     shotgun: (s) => sungNo(s, { to: 1.7, sang: 3000, duoi: 1.2, tram: 95 }), dmr: (s) => sungNo(s, { to: 1.25, sang: 5200, duoi: 1.4, tram: 110 }), sniper: (s) => sungNo(s, { to: 1.6, sang: 4600, duoi: 1.9, tram: 88 }),
+    aug: (s) => sungNo(s, { to: 0.9, sang: 5700, duoi: 0.9, tram: 142 }), p90: (s) => sungNo(s, { to: 0.6, sang: 5800, duoi: 0.4, tram: 185 }), saiga: (s) => sungNo(s, { to: 1.5, sang: 3300, duoi: 1, tram: 102 }), barrett: (s) => sungNo(s, { to: 2, sang: 3900, duoi: 2.1, tram: 72 }),
     lmg: (s) => sungNo(s, { to: 1.2, sang: 3900, duoi: 0.9, tram: 105 }), phao: (s) => { const o = no(s, 0.7); return xong(cong(o, sungNo(s, { to: 2.2, sang: 2600, duoi: 1.4, tram: 70 }), s, 0, 0.9), 0.97, 1.3); },
     pistol: (s) => { const o = im(s, 0.22); cong(o, loc(on(s, 0.12, 0.016), s, "bang", 1200, 600, 0.7), s, 0, 1.6); cong(o, sin(s, 0.1, 210, 90, 0.02), s, 0, 0.5); cong(o, sat(s, [2100, 3300], 0.012), s, 0.035, 0.3); return xong(o, 0.7); },
     lienThanh: (s) => sungNo(s, { to: 0.75, sang: 3600, duoi: 0.3, tram: 140 }),
@@ -132,8 +133,8 @@
     coi: (s) => { const d = im(s, 6); let ph = 0; for (let i = 0; i < d.length; i++) { const t = i / s, f = 430 + 380 * (0.5 - 0.5 * Math.cos((t / 3) * TAU)); ph += (TAU * f) / s; d[i] = (Math.sin(ph) + 0.35 * Math.sin(ph * 2) + 0.2 * Math.sin(ph * 3)) * Math.min(1, t * 2, (6 - t) * 1.2); } return xong(loc(d, s, "thap", 2200), 0.6); },
   };
   // Tầm nghe rõ (m) và có trễ theo tốc độ âm thanh hay không.
-  const XA = { rifle: 22, ak: 24, smg: 14, shotgun: 24, dmr: 28, sniper: 34, lmg: 26, pistol: 3, phao: 60, lienThanh: 26, no: 45, noTo: 70, noNho: 25, coi: 60, tang: 14, canh: 40, truc: 40, phanLuc: 60, lua: 9, trungGiap: 25, trungSat: 8, trungGo: 6, trungDat: 5, veo: 5 };
-  const VANG = new Set(["rifle", "ak", "smg", "shotgun", "dmr", "sniper", "lmg", "phao", "lienThanh", "no", "noTo", "noNho"]); // tiếng lớn: tới chậm khi ở xa
+  const XA = { rifle: 22, ak: 24, smg: 14, shotgun: 24, dmr: 28, sniper: 34, lmg: 26, aug: 22, p90: 16, saiga: 24, barrett: 40, pistol: 3, phao: 60, lienThanh: 26, no: 45, noTo: 70, noNho: 25, coi: 60, tang: 14, canh: 40, truc: 40, phanLuc: 60, lua: 9, trungGiap: 25, trungSat: 8, trungGo: 6, trungDat: 5, veo: 5 };
+  const VANG = new Set(["rifle", "ak", "smg", "shotgun", "dmr", "sniper", "lmg", "aug", "p90", "saiga", "barrett", "phao", "lienThanh", "no", "noTo", "noNho"]); // tiếng lớn: tới chậm khi ở xa
 
   // ---------- Phát ra loa ----------
   let ac = null, chinh = null, nenRa = null, nhe = false, dang = 0, am = 1, amNen = 1;

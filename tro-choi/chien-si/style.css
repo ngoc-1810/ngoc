@@ -61,7 +61,7 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
 
 [hidden] { display: none !important; }
 /* Đấu súng: chọn súng cho lượt sau trong lúc chờ vào lại */
-#doi-sung { position: absolute; left: 50%; top: 38%; translate: -50% 0; z-index: 4; display: flex; gap: 5px; padding: 6px; border-radius: 12px; background: rgb(0 0 0 / .5); } #doi-sung[hidden] { display: none; }
+#doi-sung { position: absolute; left: 50%; top: 38%; translate: -50% 0; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; width: max-content; max-width: min(96%, 604px); gap: 5px; padding: 6px; border-radius: 12px; background: rgb(0 0 0 / .5); } #doi-sung[hidden] { display: none; }
 #doi-sung button { position: relative; pointer-events: auto; display: grid; justify-items: center; width: 78px; padding: 6px 4px 4px; border: 1px solid rgb(255 255 255 / .22); border-radius: 8px; background: rgb(12 16 20 / .5); color: #fff; font: 700 .72rem/1.2 system-ui; touch-action: none; }
 #doi-sung button[aria-pressed="true"] { border-color: #ffd34a; background: rgb(255 196 40 / .28); }
 #doi-sung img { width: 66px; height: 28px; object-fit: contain; filter: brightness(0) invert(1); }
@@ -85,7 +85,7 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #ti-so { top: 54px; } #ti-so b { min-width: 32px; padding: 4px 7px; font-size: 1.1rem; } #ti-so span { padding: 0 8px; font-size: .72rem; }
   #vu-khi { display: none; }
   #goi-y { left: 50%; bottom: auto; top: 57%; }
-  #doi-sung { top: 33%; } #doi-sung button { width: 62px; } #doi-sung img { width: 54px; } #doi-sung kbd { display: none; }
+  #doi-sung { top: 31%; max-width: 383px; gap: 4px; } #doi-sung button { width: 48px; padding: 4px 0 3px; font-size: .58rem; } #doi-sung img { width: 44px; height: 22px; } #doi-sung kbd { display: none; }
 }
 
 /* Nút lệnh đồng đội máy: đứng đúng chỗ nút mic (mic chỉ có khi chơi online, đồng đội máy chỉ có khi chơi một mình) */
