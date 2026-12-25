@@ -165,6 +165,41 @@ test("Tráo Chỗ đổi chỗ hai xe, Cuộn Tròn bật đạn về người b
   for (let i = 0; i < 12; i++) BV.buoc(s, 0.05);
   assert.ok(a.hp > 420, "bắn trúng phải hồi máu cho phe mình");
 });
+test("sáu xe mới: đòn kết liễu, hút máu, đạn vỡ, đạn quay về, vệt lửa, giật lan", () => {
+  const troi = (s, n) => {
+      for (let i = 0; i < n; i++) BV.buoc(s, 0.05, new Map());
+    },
+    mat = (xe, l, { hpA, hpB, n = 20, xB = 13 } = {}) => {
+      const s = haiXe(xe),
+        [a, b] = s.u;
+      Object.assign(b, { x: xB, hp: hpB || b.max });
+      a.hp = hpA || a.max;
+      const truoc = b.hp;
+      lam(s, a, l);
+      troi(s, n);
+      return { s, a, b, mat: truoc - b.hp };
+    };
+  assert.ok(mat("ga", { ban: true }, { hpA: 98 }).mat > mat("ga", { ban: true }).mat * 1.3, "càng ít máu càng đau");
+  assert.ok(mat("ga", { ky: 3 }, { hpB: 700 }).mat > mat("ga", { ky: 3 }).mat + 150, "kết liễu");
+  assert.ok(mat("sau", { ban: true }, { hpA: 500 }).a.hp > 510, "cắn trúng phải hồi máu");
+  assert.ok(mat("seu", { ban: true }, { n: 40 }).mat >= 190, "lông vũ trúng cả lượt về");
+
+  let s = haiXe("noc");
+  Object.assign(s.u[1], { x: 17, y: 7.2 }); // lệch khỏi đường đạn, chỉ mảnh vỡ mới trúng
+  lam(s, s.u[0], { ban: true });
+  troi(s, 30);
+  assert.ok(s.u[1].hp < s.u[1].max && !s.dan.length, "mảnh vỡ phải trúng và phải tan");
+
+  s = mat("rong", { ky: 2 }, { xB: 25, n: 10 }).s;
+  assert.ok(s.vung.filter((v) => v.to === 4).length >= 4, "lướt để lại lửa");
+
+  s = haiXe("dien", { ds: ["dien", "trau", "trau"].map((xe, i) => ({ phe: i ? 1 : 0, ten: "x", xe, phu: [], chu: i + 1 })) });
+  s.o.fill(".");
+  s.u.forEach((u, i) => Object.assign(u, { x: 10 + i * 2, y: 6 + (i === 2 ? 1.5 : 0), n: 0, tt: {} }));
+  lam(s, s.u[0], { ban: true });
+  troi(s, 8);
+  assert.ok(s.u[1].hp < s.u[1].max && s.u[2].hp < s.u[2].max, "phải giật sang xe đứng cạnh");
+});
 test("bùn làm xe chạy chậm, không cản đạn", () => {
   const di = (o) => {
     const s = haiXe("trau");
@@ -355,8 +390,23 @@ test("món mới đều có giá, món tính giá đều có thật", () => {
   delete globalThis.KhoDo;
   const NOI = { xe: D.XE, phu: D.PHU, dao: D.DAO, do: D.DO, vet: D.VET };
   for (const l in gia) for (const k in gia[l]) assert.ok(NOI[l][k], `${l} ${k}`);
-  for (const [l, k] of ["xe coc", "xe muc", "phu du", "phu pha", "dao namcham", "do trang", "do tre", "do phao", "vet tre", "vet dem"].map(
-    (x) => x.split(" "),
-  ))
+  for (const [l, k] of [
+    "xe coc",
+    "xe muc",
+    "xe ga",
+    "xe sau",
+    "xe noc",
+    "xe rong",
+    "xe seu",
+    "xe dien",
+    "phu du",
+    "phu pha",
+    "dao namcham",
+    "do trang",
+    "do tre",
+    "do phao",
+    "vet tre",
+    "vet dem",
+  ].map((x) => x.split(" ")))
     assert.ok(gia[l][k] > 0, k);
 });

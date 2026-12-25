@@ -90,7 +90,7 @@ function khung(nay) {
   }
   $("dong-ho").textContent = s.che === "thu" ? Math.max(0, s.dan) : kich ? "" : Math.max(0, Math.ceil(dongHo)); // Thử tài: số phát còn lại
   $("dong-ho").classList.toggle("gap", !kich && dongHo < 6);
-  for (const c of thung.values()) if (c.y < c.yd) c.y = Math.min(c.yd, c.y + 5 * n);
+  for (const c of [...thung.values(), ...hen.values()]) if (c.y < c.yd) c.y = Math.min(c.yd, c.y + 5 * n);
   let ngam = null;
   if (luotToi()) {
     const vk = D.SUNG[minh.vk],
@@ -109,6 +109,8 @@ function khung(nay) {
       dan,
       ngam,
       thung,
+      hen,
+      truoc: luotToi() ? truocDay : null,
       vet: luotToi() ? vet : null,
       luot: kich || s.win !== null ? -1 : s.luot,
       toi: minh?.id,

@@ -211,6 +211,24 @@ body {
   display: none;
 }
 
+/* Lúc chờ người khác: chỗ của bảng điều khiển để trống, đặt nút tua ở đó */
+#tua {
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: auto;
+  height: 44px;
+  padding: 0 16px;
+  font-size: 0.85rem;
+}
+#tua[aria-pressed="true"] {
+  background: var(--nhan);
+  color: var(--nut-chu);
+}
+#tua[hidden],
+#duoi:not([hidden]) ~ #tua {
+  display: none;
+}
+
 /* bảng điều khiển */
 #duoi {
   left: 0;

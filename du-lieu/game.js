@@ -8,7 +8,6 @@ themMuc({
   "solo",
   "di-tich-rong",
   "ba-vo",
-  "vuon-may",
   "ky-hiep",
   "phao-may",
   "linh-thu",
