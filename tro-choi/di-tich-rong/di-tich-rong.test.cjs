@@ -2,6 +2,8 @@ const test = require("node:test"),
   assert = require("node:assert/strict"),
   D = require("./du-lieu/tat-ca.js"),
   DR = require("./luat.js");
+require("./luat-to.js");
+require("./luat-ngoc.js");
 const dao = (toc = "lua") => {
   const v = DR.moi(0);
   DR.sangNgay(v, 1);
@@ -17,7 +19,7 @@ test("dữ liệu nối đúng nhau: mỗi tộc khắc một tộc, cặp lai v
   }
   for (const v of Object.values(D.VUNG)) for (const l of [...v.quai, v.trum]) assert.ok(D.LOAI[l], l);
   for (const a of Object.values(D.AN)) assert.ok(D.TOC[a.thich]);
-  assert.equal(Object.values(D.VUNG).filter((v) => !v.manh).length, 6, "đủ sáu mảnh phong ấn");
+  assert.equal(Object.values(D.VUNG).filter((v) => !v.manh && !v.sau).length, 6, "đủ sáu mảnh phong ấn");
 });
 test("tộc nào cũng bắt đầu được, cho ăn thì lớn, no rồi thì thôi", () => {
   for (const toc in D.TOC) {
@@ -585,4 +587,80 @@ test("thành tựu nhận một lần, đồ trang trí làm rồng nhả thêm 
   assert.ok(Math.abs(co - 1.15) < 1e-9);
   assert.ok(DR.vangCua(r, 1800, co) > DR.vangCua(r, 1800));
   for (const l in D.LOAI) assert.ok(DR.nguon(l).length > 4, l);
+});
+const doiManh = (cap = 30) => {
+  const v = dao();
+  v.rong = [];
+  v.doi = ["songda", "chep", "songloi", "hacsuong", "sen"].map((l) => DR.taoRong(v, l, 0, { cap, doan: 2 }).id);
+  return v;
+};
+test("Quần Đảo Trời: chỉ mở khi hạ Hắc Long, rồi mở lần lượt", () => {
+  const v = dao(),
+    ds = Object.keys(D.VUNG).filter((k) => D.VUNG[k].sau);
+  assert.equal(ds.length, 5);
+  for (const k of ds) {
+    assert.ok(DR.moAi(v, k, 0), k);
+    v.ai[D.VUNG[k].sau] = D.SO_AI;
+    assert.equal(DR.moAi(v, k, 0), null, k);
+    assert.ok(DR.moAi(v, k, 1), "phải đánh từng ải");
+  }
+});
+test("Giữ Tổ: ụ đá không đè đường, một rồng cấp 4 qua được màn đầu, cùng hạt ra cùng ván, quà lần đầu chỉ một lần", () => {
+  D.BAN_TO.forEach((B, k) => {
+    for (const u of B.u) for (const [x, y] of DR.duongTo[k]) assert.ok(Math.hypot(x - u[0], y - u[1]) > 55, `bản đồ ${k}, ụ ${u} đè đường`);
+  });
+  const choi = (v, man) => {
+    const s = DR.taoTo(DR.doiCua(v), man);
+    for (let t = 0; !s.xong && t < 60 * 600; t++) {
+      s.ta.forEach((a, i) => (a.u < 0 ? DR.datTo(s, i, i) : DR.lenBac(s, i)));
+      s.ta.forEach((_, i) => DR.chieuTo(s, i));
+      DR.buocTo(s);
+    }
+    return s;
+  };
+  const v = dao();
+  v.rong[0].cap = 4;
+  const s = choi(v, 1);
+  assert.equal(s.xong, 1);
+  assert.equal(choi(v, 1).trung, s.trung);
+  const q = DR.xongTo(v, s);
+  assert.ok(q.lanDau && q.sao);
+  assert.equal(DR.xongTo(v, s).lanDau, false);
+  const kho = choi(v, 30);
+  assert.equal(kho.xong, 2, "một rồng cấp 4 không giữ nổi màn cuối");
+  assert.deepEqual(DR.xongTo(v, kho).qua, []);
+  const w = DR.doc(JSON.parse(JSON.stringify(v)), 0);
+  assert.deepEqual([w.to, w.saoTo[1]], [1, q.sao]);
+});
+test("Đấu Ngọc: bàn luôn có nước đi và không tự nổ, đi sai không mất lượt, thắng thì lên tầng, bản lưu cũ mở được", () => {
+  const v = doiManh();
+  for (let van = 0; van < 12; van++) {
+    const s = DR.taoNgoc(DR.doiCua(v), 1 + van, DR.gieo(van));
+    let n = 0;
+    while (!s.xong && n++ < 300) {
+      assert.equal(DR.dayNgoc(s.o).length, 0);
+      assert.equal(new Set(s.o.map((x) => x.id)).size, 42);
+      const nuoc = DR.nuocNgoc(s);
+      assert.ok(nuoc.length);
+      s.ta.forEach((_, i) => DR.chieuNgoc(s, i));
+      if (!s.xong) assert.ok(DR.doiNgoc(s, ...DR.nuocNgoc(s)[0]));
+    }
+    assert.ok(s.xong, "ván phải kết thúc");
+    if (van) continue;
+    assert.equal(s.xong, 1, "đội cấp 30 qua được tầng 1");
+    assert.ok(DR.xongNgoc(v, s).qua.length);
+    assert.equal(v.dn, 1);
+  }
+  const s = DR.taoNgoc(DR.doiCua(v), 1, DR.gieo(5)),
+    duoc = new Set(DR.nuocNgoc(s).map(([a, b]) => a + "," + b));
+  assert.equal(DR.doiNgoc(s, 0, 2), null, "không kề nhau");
+  assert.equal(DR.doiNgoc(s, 6, 7), null, "cuối hàng này không kề đầu hàng sau");
+  for (let a = 0; a < 6; a++) if (!duoc.has(a + "," + (a + 1))) assert.equal(DR.doiNgoc(s, a, a + 1), null);
+  assert.equal(s.luot, 0);
+  const cu = JSON.parse(JSON.stringify(v));
+  delete cu.to;
+  delete cu.saoTo;
+  delete cu.dn;
+  const w = DR.doc(cu, 0);
+  assert.deepEqual([w.to, w.dn, w.saoTo], [0, 0, {}]);
 });

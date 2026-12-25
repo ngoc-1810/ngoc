@@ -22,6 +22,8 @@ window.DRKhi = (() => {
       tuyet: "tuyet",
       toi: "hon",
       ham: "hon",
+      nuoc: "bot",
+      may: "dom",
       "dao-co": "hoa",
       "dao-sanho": "bot",
       "dao-lua": "than",

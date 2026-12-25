@@ -6,7 +6,7 @@
     kep = (x, a, b) => Math.max(a, Math.min(b, x)),
     LOAI = Object.keys(D.LOAI),
     CAP_MAX = 60,
-    TOI_DA = 60, // số rồng
+    TOI_DA = 90, // số rồng
     MOI_DAO = 8,
     SAO_MAX = 5,
     TRUNG_SINH_MAX = 5,
@@ -643,11 +643,13 @@
       ds = Array.from({ length: n }, (_, i) => quai(V.quai[(i + ai) % V.quai.length], cap));
     if (ai === D.SO_AI - 1)
       ds[0] = quai(V.trum, cap + 2, { trum: 1, sao: 3, mac: V.bo && D.CHO_MAC.map(() => [V.bo, 0]), ten: "Trùm " + D.LOAI[V.trum].ten });
-    return ds;
+    return V.gio ? ds.map((x) => ({ ...x, phuc: V.gio.phuc })) : ds;
   }
-  const soManh = (v) => Object.keys(D.VUNG).filter((k) => !D.VUNG[k].manh && (v.ai[k] || 0) >= D.SO_AI).length;
+  const soManh = (v) => Object.keys(D.VUNG).filter((k) => !D.VUNG[k].manh && !D.VUNG[k].sau && (v.ai[k] || 0) >= D.SO_AI).length;
   function moAi(v, vung, ai) {
     if (D.VUNG[vung].manh && soManh(v) < D.VUNG[vung].manh) return `Cần đủ ${D.VUNG[vung].manh} mảnh phong ấn. Bạn có ${soManh(v)}.`;
+    const sau = D.VUNG[vung].sau;
+    if (sau && (v.ai[sau] || 0) < D.SO_AI) return `Qua hết ${D.VUNG[sau].ten} trước đã.`;
     return ai > (v.ai[vung] || 0) ? "Qua ải trước đã." : null;
   }
   const doiCua = (v) => v.doi.map((id) => rongCua(v, id)).filter(Boolean);
@@ -717,7 +719,13 @@
       v.trung[V.trum] = (v.trung[V.trum] || 0) + 1;
       qua.push(`Trứng ${D.LOAI[V.trum].ten}`);
     }
-    return { sao, qua, manh: trum && lanDau && !V.manh, haHac: trum && lanDau && !!V.manh };
+    return {
+      sao,
+      qua,
+      manh: trum && lanDau && !V.manh && !V.sau,
+      haTamDau: trum && lanDau && V.trum === "tamdau",
+      haHac: trum && lanDau && !!V.manh,
+    };
   }
   const doiThap = (tang) => {
     const r = gieo(tang * 7919),
@@ -807,7 +815,7 @@
       hat: Math.floor(r() * 1e9),
       kho,
       cap,
-      suc: Math.round((0.56 + kho * 0.05 + kho * kho * 0.006) * Math.max(1, ky) ** 0.9 * 1000) / 1000,
+      suc: Math.round((0.54 + kho * 0.05 + kho * kho * 0.006) * Math.max(1, ky) ** 0.9 * 1000) / 1000,
       so: ta.length,
       tang: 1,
       doi: ta.map((x) => ({ id: x.id, con: 1 })),
@@ -985,6 +993,7 @@
     const cap = Object.keys(D.LAI).find((k) => D.LAI[k].includes(l)),
       trum = Object.values(D.VUNG).find((V) => V.trum === l);
     if (l === "cothach") return "Trùm " + D.HAM.ten;
+    if (l === "thanquy") return `${D.NGOC_DAU.ten} tầng ${D.NGOC_DAU.thanQuy}`;
     if (D.LOAI[l].bac === 5) return "Trùm " + trum.ten;
     if (cap)
       return (
@@ -1164,6 +1173,9 @@
     ai: {},
     saoAi: {},
     thap: 0,
+    to: 0, // màn Giữ Tổ cao nhất đã qua
+    saoTo: {},
+    dn: 0, // tầng Đấu Ngọc đã qua
     cup: 0,
     klBay: 0,
     dao: "co",
@@ -1223,7 +1235,9 @@
     if (!o || typeof o !== "object") return v;
     v.hamCap = so(o.hamCap, 0, D.HAM.khoMax, 0);
     v.toc_ = so(o.toc_, 1, 3, 1);
-    for (const k of ["vang", "kim", "d", "thap", "cup", "klBay"]) v[k] = so(o[k], 0, 1e12, v[k]);
+    v.to = so(o.to, 0, D.TO.man, 0);
+    v.saoTo = demDuoc(o.saoTo, (k) => +k >= 1 && +k <= v.to);
+    for (const k of ["vang", "kim", "d", "thap", "cup", "klBay", "dn"]) v[k] = so(o[k], 0, 1e12, v[k]);
     if (co(D.TOC, o.toc)) v.toc = o.toc;
     if (co(D.DAO, o.dao)) v.dao = o.dao;
     for (const x of Array.isArray(o.rong) ? o.rong.slice(0, TOI_DA) : []) {
@@ -1463,6 +1477,10 @@
     chup,
     moAnh,
     gonRong,
+    quai,
+    thuong,
+    dem,
+    themDiem,
   };
   if (typeof module !== "undefined") module.exports = DR;
   else goc.DR = DR;

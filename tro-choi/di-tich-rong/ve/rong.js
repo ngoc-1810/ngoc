@@ -761,7 +761,7 @@ window.DRRong = (() => {
     return o;
   }
 
-  // ---------- Bốn dáng người ----------
+  // ---------- Năm dáng người ----------
   const DANG = {
     bon(g, L, m, d, p, chop) {
       const n = S(p * 6.28),
@@ -842,7 +842,31 @@ window.DRRong = (() => {
           [-20, yT - 4, 18],
           [-36, yT - 24, con ? 14 : 13],
           [cx + 6, cY + n * 2, con ? 14 : 11],
-        ]);
+        ]),
+        k = [1.42, 1.16, 1.08][d];
+      // các đầu phụ nằm sau đầu chính, thở lệch nhịp
+      for (const [dx, dy, lech] of [
+        [10, -52, 0.3],
+        [-22, 42, 0.6],
+      ].slice(0, (L.dau || 1) - 1)) {
+        const q = S((p + lech) * 6.28) * 2,
+          x = con ? 0.7 : 1,
+          hx = cx + dx * x,
+          hy = cY + dy * x + q,
+          o = ong([
+            [-12, yT - 6, 15],
+            [(hx - 12) / 2 + 4, (hy + yT) / 2, 12],
+            [hx + 5, hy, con ? 12 : 10],
+          ]);
+        toOng(g, o, toi(m[0], 0.16));
+        bung(g, o, m[1], "trai", 0.8);
+        g.save();
+        g.translate(hx + 1, hy);
+        g.rotate(q * 0.02);
+        g.scale(k * 0.88, k * 0.88);
+        dau(g, L, m, d, (p + lech) % 1, chop);
+        g.restore();
+      }
       hang(g, co, "phai", L.lung, 12 + d * 4, m, con ? 2 : 4, { tu: 0.12, den: 0.8, nga: 0.3 });
       toOng(g, co, m[0]);
       bung(g, co, m[1], "trai", 0.85);
@@ -857,7 +881,6 @@ window.DRRong = (() => {
       g.save();
       g.translate(cx + 2, cY + n * 2 + (con ? 2 : 0));
       g.rotate(n * 0.03);
-      const k = [1.42, 1.16, 1.08][d];
       g.scale(k, k);
       dau(g, L, m, d, p, chop);
       g.restore();
@@ -1131,6 +1154,57 @@ window.DRRong = (() => {
       const k = [1.38, 1.16, 1.1][d];
       g.scale(k, k);
       dau(g, L, m, d, p, chop);
+      g.restore();
+    },
+    // mình cá: bay là là cách đất một quãng, đuôi quạt lớn
+    ca(g, L, m, d, p, chop) {
+      const n = S(p * 6.28),
+        c = C(p * 6.28),
+        con = d === 0,
+        q = [0.86, 1, 1.08][d],
+        y = -74 - d * 6 + n * 4,
+        o = duoi(
+          g,
+          L,
+          m,
+          [
+            [-40 * q, y - 14, 16 * q],
+            [-14, y - 6, 24 * q],
+            [18, y + 4, 23 * q],
+            [50 * q, y + 4 + c * 2, 14 * q],
+            [76 * q, y - 14 + c * 5, 7],
+          ],
+          d,
+        ),
+        [ex, ey] = o.m.at(-1);
+      for (const [a, h] of [
+        [0.3, 44],
+        [1.05, 34],
+        [1.85, 44],
+      ])
+        dat(g, "vay", ex - 5, ey + 3, a + c * 0.12, h * q * (d ? 1.1 : 0.9), m);
+      if (L.canh !== "khong") {
+        g.save();
+        g.translate(4, y - 16);
+        canh(g, L.canh, m, 48 + d * 24, n, true);
+        g.restore();
+      }
+      hang(g, o, "phai", L.lung, 17 + d * 5, m, 6 + d, { tu: 0.14, den: 0.78, nga: 0.3 });
+      toOng(g, o, m[0], 11);
+      bung(g, o, m[1], "trai", 0.62);
+      omOng(g, o, 1, 0.12);
+      yen(g, 8, y - 22 * q, 20 + d * 3, 0.15);
+      for (const [x, h] of [
+        [-16, 36],
+        [26, 26],
+      ])
+        dat(g, "vay", x, y + 12, 2.2 + n * 0.22, h * q, m);
+      g.save();
+      g.translate(-44 * q, y - 12);
+      g.rotate(n * 0.04);
+      const k = [1.42, 1.22, 1.16][d];
+      g.scale(k, k);
+      dau(g, { ...L, dang: con ? "ca" : "ran" }, m, d, p, chop); // lớn thì mọc râu
       g.restore();
     },
   };

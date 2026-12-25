@@ -2,7 +2,7 @@
 // Mỗi giá là [loại tiền, số]. Món không ghi ở đây là cho sẵn. Đổi giá thì chỉ sửa tệp này.
 ((D) => {
   D.GIA = {
-    // Trứng tính theo bậc. Bậc 5 không bán: Hắc Long ở Vực Phong Ấn, Cổ Thạch Long ở Hầm Di Tích.
+    // Trứng tính theo bậc. Bậc 5 không bán, phải hạ trùm hoặc leo tầng.
     trung: { 1: ["vang", 400], 2: ["vang", 2400], 3: ["kim", 120], 4: ["kim", 360] },
     ngoc: { 1: ["vang", 500], 2: ["vang", 1500], 3: ["vang", 4500], 4: ["vang", 13500], 5: ["vang", 40000] },
     // Ba loại dưới đây mua một lần là dùng mãi, cho mọi rồng và mọi đảo.

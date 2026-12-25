@@ -33,7 +33,7 @@
           [
             "Nhân đôi",
             (id) => {
-              if (v.rong.length >= 60) return "Đã đủ 60 rồng.";
+              if (v.rong.length >= DR.TOI_DA) return `Đã đủ ${DR.TOI_DA} rồng.`;
               const r = DR.rongCua(v, +id);
               Object.assign(DR.taoRong(v, r.loai, gio()), { cap: r.cap, sao: r.sao, doan: r.doan, mac: structuredClone(r.mac) });
               doi();
@@ -56,7 +56,7 @@
           [
             "Thêm",
             (k) => {
-              if (v.rong.length >= 60) return "Đã đủ 60 rồng.";
+              if (v.rong.length >= DR.TOI_DA) return `Đã đủ ${DR.TOI_DA} rồng.`;
               DR.taoRong(v, k, gio());
               doi();
             },
@@ -105,6 +105,15 @@
         ten: "Độ khó hầm đã phá",
         so: () => v.hamCap,
         dat: (n) => ((v.hamCap = Math.max(0, Math.min(D.HAM.khoMax, Math.floor(n)))), doi()),
+      },
+      { ten: "Màn Giữ Tổ đã qua", so: () => v.to, dat: (n) => ghi("to")(Math.max(0, Math.min(D.TO.man, Math.floor(n)))) },
+      { ten: "Tầng Đấu Ngọc đã qua", so: () => v.dn, dat: (n) => ghi("dn")(Math.max(0, Math.floor(n))) },
+      {
+        ten: "Mở hết các vùng viễn chinh",
+        lam: () => {
+          for (const k in D.VUNG) v.ai[k] = D.SO_AI;
+          doi();
+        },
       },
       {
         ten: "Hồi đầy máu đội trong hầm",

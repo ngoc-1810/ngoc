@@ -478,28 +478,44 @@ $("toc-do").onclick = () => {
 };
 $("bo-qua").onclick = () => tran && (tran.boQua = true);
 // Mỗi rồng bên mình gây bao nhiêu sát thương trong trận vừa xem.
-function congTrang(T) {
+function congTran(T) {
   const ds = T.ds.filter((u) => !u.ben).map((u) => ({ u, n: 0 }));
   for (const e of T.kq.viec)
     if (e.l === "trung" || e.l === "phan") {
       const x = ds.find((y) => y.u.i === e.a);
       if (x) x.n += e.n;
     }
+  return ds.map(({ u, n }) => ({ x: u.x, n, guc: !(T.kq.con[u.i] > 0) }));
+}
+function congTrang(ds) {
   const max = Math.max(1, ...ds.map((x) => x.n));
   return `<div class="cong-trang" role="group" aria-label="Sát thương đã gây">${ds
     .map(
-      ({ u, n }) =>
-        `<span class="${n === max && ds.length > 1 ? "nhat" : ""} ${T.kq.con[u.i] > 0 ? "" : "guc"}"><img src="${R.anh(u.x.loai, u.x.doan, u.x.mac)}" alt="${an(u.x.ten || D.LOAI[u.x.loai].ten)}"><i class="thanh"><i style="width:${(n / max) * 100}%"></i></i><small>${soDep(n)}</small></span>`,
+      ({ x, n, guc }) =>
+        `<span class="${n === max && ds.length > 1 ? "nhat" : ""} ${guc ? "guc" : ""}"><img src="${R.anh(x.loai, x.doan, x.mac)}" alt="${an(x.ten || D.LOAI[x.loai].ten)}"><i class="thanh"><i style="width:${(n / max) * 100}%"></i></i><small>${soDep(n)}</small></span>`,
     )
     .join("")}</div>`;
 }
-// Bảng kết quả. lai: hàm đánh lại hoặc đánh tiếp.
-function baoKq(thang, sao, qua, { ten = "", tiep = null, chuTiep = "", ve = null } = {}) {
+// Bảng kết quả. tiep: hàm đánh lại hoặc đánh tiếp. cong: sát thương từng con, trận thường thì tự tính.
+function baoKq(
+  thang,
+  sao,
+  qua,
+  {
+    ten = "",
+    tiep = null,
+    chuTiep = "",
+    ve = null,
+    cong = null,
+    chuThua = "Cho rồng ăn, đào tạo, khảm ngọc rồi thử lại. Để ý tộc khắc nhau nữa.",
+  } = {},
+) {
   let di = ve;
+  if (tran) cong = congTran(tran);
   bang(
     ten || (thang ? "Chiến thắng!" : "Thua mất rồi"),
     (h) => {
-      h.innerHTML = `<div class="ket-qua">${thang && sao ? `<div class="sao-to">${[1, 2, 3].map((i) => `<span class="${i <= sao ? "co" : ""}">★</span>`).join("")}</div>` : ""}<p>${thang ? (qua.length ? "Nhận được: " + qua.map((q) => `<b>${an(q)}</b>`).join(", ") : "Hay lắm!") : "Cho rồng ăn, đào tạo, khảm ngọc rồi thử lại. Để ý tộc khắc nhau nữa."}</p>${tran ? congTrang(tran) : ""}<div class="hang giua">${tiep ? `<button type="button" class="chinh">${chuTiep}</button>` : ""}<button type="button" class="phu">Xong</button></div></div>`;
+      h.innerHTML = `<div class="ket-qua">${thang && sao ? `<div class="sao-to">${[1, 2, 3].map((i) => `<span class="${i <= sao ? "co" : ""}">★</span>`).join("")}</div>` : ""}<p>${thang ? (qua.length ? "Nhận được: " + qua.map((q) => `<b>${an(q)}</b>`).join(", ") : "Hay lắm!") : chuThua}</p>${cong ? congTrang(cong) : ""}<div class="hang giua">${tiep ? `<button type="button" class="chinh">${chuTiep}</button>` : ""}<button type="button" class="phu">Xong</button></div></div>`;
       if (tiep)
         h.querySelector(".chinh").onclick = () => {
           di = tiep;
@@ -509,7 +525,7 @@ function baoKq(thang, sao, qua, { ten = "", tiep = null, chuTiep = "", ve = null
     },
     {
       dong: () => {
-        dongTran();
+        if (tran) dongTran();
         di?.();
       },
     },

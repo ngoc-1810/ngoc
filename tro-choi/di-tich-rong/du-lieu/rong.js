@@ -26,8 +26,8 @@
   };
   // Năm tộc khắc theo vòng: Lửa > Cây > Đất > Sấm > Băng > Lửa. Sáng và Tối khắc nhau.
 
-  // dang: bon (bốn chân), ran (thân dài), chim (phượng), rua (mai lớn).  canh: mang, long, la, tinh, khong.
-  // lung, duoi, sung: kiểu gai lưng, chót đuôi, sừng. m: [thân, bụng, cánh, điểm nhấn]. cs: [máu, sức đánh, nhanh].
+  // dang: bon (bốn chân), ran (thân dài), chim (phượng), rua (mai lớn), ca (mình cá bay là là).  canh: mang, long, la, tinh, khong.
+  // lung, duoi, sung: kiểu gai lưng, chót đuôi, sừng. m: [thân, bụng, cánh, điểm nhấn]. cs: [máu, sức đánh, nhanh]. dau: số đầu, không ghi là một.
   const loai = (ten, toc, bac, dang, canh, lung, duoi, sung, m, cs) => ({ ten, toc, bac, dang, canh, lung, duoi, sung, m, cs });
   const LOAI = {
     choi: loai("Rồng Chồi Non", "cay", 1, "bon", "la", "la", "la", 1, ["#6cc24a", "#e4f3a6", "#a6dc52", "#ff8fb1"], [105, 20, 10]),
@@ -136,24 +136,118 @@
     ),
     cothach: loai("Cổ Thạch Long", "dat", 5, "rua", "mang", "tinh", "bua", 4, ["#7f9488", "#e6dcb8", "#4f6b62", "#5ff0c8"], [225, 34, 9]),
     hac: loai("Hắc Long", "toi", 5, "bon", "mang", "gai", "lua", 4, ["#2a2230", "#a33a4a", "#5c1f3d", "#ff3b3b"], [210, 38, 14]),
+    // Loài mới thêm vào cuối: loài đứng đầu mỗi tộc là rồng khởi đầu.
+    tre: loai("Rồng Tre Ngà", "cay", 2, "ran", "khong", "la", "la", 2, ["#d9c56a", "#fbf6d2", "#7fb544", "#8fd14f"], [124, 23, 13]),
+    sen: loai("Rồng Sen Hồng", "cay", 3, "ca", "la", "hoa", "hoa", 1, ["#f7a8c4", "#fff6e6", "#5fb58a", "#ffd95e"], [128, 26, 12]),
+    cothu: loai("Rồng Cổ Thụ Ma", "cay", 4, "rua", "khong", "la", "lua", 4, ["#5b4a3c", "#c9b48a", "#6b4a8a", "#a6ff6a"], [180, 29, 8]),
+    baocat: loai("Rồng Bão Cát", "dat", 2, "ran", "khong", "gai", "gai", 3, ["#dcb46a", "#fff2cf", "#b07a3a", "#7a4a22"], [132, 23, 11]),
+    songda: {
+      ...loai("Rồng Song Đầu", "dat", 3, "bon", "khong", "gai", "bua", 3, ["#9a7a5a", "#efdcb8", "#5c4636", "#e2a04a"], [168, 25, 8]),
+      dau: 2,
+    },
+    kimlong: loai(
+      "Rồng Hoàng Kim",
+      "dat",
+      4,
+      "ran",
+      "long",
+      "tinh",
+      "quat",
+      4,
+      ["#f2b92e", "#fff6d2", "#d9782a", "#ffe98a"],
+      [160, 32, 12],
+    ),
+    chinh: loai(
+      "Rồng Cá Chình Điện",
+      "sam",
+      2,
+      "ca",
+      "khong",
+      "sam",
+      "sam",
+      1,
+      ["#3f5fb0", "#fff3a8", "#ffe14d", "#7ff0ff"],
+      [112, 26, 14],
+    ),
+    songloi: {
+      ...loai("Song Đầu Lôi Long", "sam", 4, "bon", "mang", "sam", "sam", 3, ["#3a3f9a", "#ffeeb0", "#ffd23d", "#fff27a"], [140, 34, 15]),
+      dau: 2,
+    },
+    qua: loai("Rồng Quạ Lửa", "lua", 2, "chim", "long", "lua", "lua", 1, ["#4a2f3a", "#ff9a5a", "#e2432c", "#ffc23a"], [108, 27, 15]),
+    chep: loai("Rồng Cá Chép", "lua", 3, "ca", "khong", "vay", "vay", 2, ["#f0522c", "#fff4dc", "#ff9a4a", "#ffe08a"], [130, 28, 12]),
+    tamdau: {
+      ...loai("Tam Đầu Hoả Long", "lua", 5, "bon", "mang", "lua", "lua", 4, ["#8f1f2a", "#ffc06a", "#e2541f", "#ffd23d"], [215, 40, 13]),
+      dau: 3,
+    },
+    hacsuong: loai(
+      "Rồng Hạc Sương",
+      "bang",
+      2,
+      "chim",
+      "long",
+      "long",
+      "quat",
+      1,
+      ["#eaf6ff", "#ffffff", "#7fb8e8", "#ff6a5a"],
+      [112, 24, 15],
+    ),
+    cavoi: loai(
+      "Rồng Cá Voi Tuyết",
+      "bang",
+      4,
+      "ca",
+      "mang",
+      "tinh",
+      "vay",
+      3,
+      ["#4f7fc4", "#f2fbff", "#a8dcff", "#d8f6ff"],
+      [178, 30, 10],
+    ),
+    domdom: loai("Rồng Đom Đóm", "sang", 1, "bon", "mang", "vay", "tinh", 1, ["#ffd98a", "#fffbe6", "#ffee9a", "#fff27a"], [100, 22, 13]),
+    lan: loai("Rồng Lân", "sang", 3, "bon", "khong", "long", "long", 3, ["#ffb84a", "#fff3d6", "#e8483a", "#ffe27a"], [142, 27, 13]),
+    cauvong: loai("Rồng Cầu Vồng", "sang", 4, "ran", "tinh", "hoa", "quat", 4, ["#ff9ac8", "#fffbe0", "#7fd8ff", "#ffe14d"], [138, 33, 15]),
+    thanquy: loai(
+      "Thần Quy Long",
+      "sang",
+      5,
+      "rua",
+      "khong",
+      "tinh",
+      "long",
+      4,
+      ["#f5e6b0", "#ffffff", "#3fb59a", "#ffd23d"],
+      [240, 34, 9],
+    ),
+    doi: loai("Rồng Dơi Đêm", "toi", 1, "chim", "mang", "gai", "gai", 1, ["#6a4f9a", "#d9c2f5", "#a05ad0", "#ff7ab0"], [98, 24, 15]),
+    muc: loai("Rồng Mực", "toi", 3, "ca", "khong", "nam", "lua", 2, ["#5a3f8a", "#f0c8e8", "#c45ab8", "#ff9ad0"], [130, 29, 13]),
+    songanh: {
+      ...loai("Song Đầu Ảnh Long", "toi", 4, "bon", "mang", "tinh", "gai", 4, ["#3b2a5c", "#d0b0ff", "#8a3fd0", "#ff5ac8"], [142, 35, 15]),
+      dau: 2,
+    },
   };
   // Hai tộc này ghép với nhau thì có thể ra loài lai. Cặp cùng tộc ra loài của tộc đó.
   const LAI = {
     "cay+lua": ["caychay"],
     "dat+lua": ["dungnham"],
-    "bang+lua": ["hoinuoc", "maysang"],
+    "bang+lua": ["hoinuoc", "maysang", "chep"],
     "dat+sam": ["camap", "giap"],
     "cay+sam": ["daudo"],
-    "bang+cay": ["cong"],
-    "bang+sam": ["cuc"],
+    "bang+cay": ["cong", "sen"],
+    "bang+sam": ["cuc", "chinh"],
     "lua+sam": ["phuong", "loi"],
     "bang+dat": ["dem", "pha"],
     "cay+dat": ["dem", "ho"],
     "sang+toi": ["thien", "linh"],
-    "cay+sang": ["binhminh"],
+    "cay+sang": ["binhminh", "cauvong"],
     "lua+sang": ["denlong"],
     "sam+sang": ["trongsam"],
-    "sam+toi": ["nguyetthuc"],
+    "sam+toi": ["nguyetthuc", "songloi"],
+    "bang+sang": ["cavoi"],
+    "dat+sang": ["lan", "kimlong"],
+    "cay+toi": ["cothu"],
+    "dat+toi": ["songda"],
+    "lua+toi": ["songanh"],
+    "bang+toi": ["muc"],
   };
   // Mỗi rồng học một quyển, đổi lúc nào cũng được.
   const SACH = {

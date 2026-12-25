@@ -8,7 +8,7 @@ Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm tro
 |---|---|
 | `gioi-thieu.js` | Tên, mô tả, cách chơi, ảnh trên trang chủ |
 | `bia/` | Ảnh bìa |
-| `du-lieu/rong.js` | Bảy tộc, 36 loài rồng, cặp lai ra loài hiếm, sách kỹ năng |
+| `du-lieu/rong.js` | Bảy tộc, 56 loài rồng, cặp lai ra loài hiếm, sách kỹ năng |
 | `du-lieu/trang-bi.js` | Ba chỗ mặc, sáu bộ: chỉ số, màu, sức mạnh khi đủ bộ |
 | `du-lieu/dao.js` | Năm hòn đảo, đồ trang trí, thức ăn, ngọc |
 | `du-lieu/vien-chinh.js` | Vùng, ải, việc mỗi ngày, vòng quay, đối thủ đấu trường |
@@ -16,12 +16,15 @@ Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm tro
 | `du-lieu/lenh-bay.js` | Lệnh trong trận (giá long khí), số liệu đua bay: số vòng, tốc độ, mốc quà |
 | `gia.js` | Giá mọi món phải mua: trứng, ngọc, sách, bộ trang bị, đồ trang trí, đồ vườn. Không ghi là cho sẵn |
 | `du-lieu/ham.js` | Hầm Di Tích: loại cửa, 12 cổ vật; cộng hưởng tộc |
-| `du-lieu/thanh-tuu.js` | 18 thành tựu và quà |
+| `du-lieu/thanh-tuu.js` | 24 thành tựu và quà |
+| `du-lieu/che-do.js` | Giữ Tổ Rồng (đường, ụ đá, kiểu bắn từng tộc, giá long khí) và Đấu Ngọc (bàn, chiêu từng tộc) |
+| `luat-to.js`, `luat-ngoc.js` | Luật của hai lối chơi đó, không vẽ gì |
 | `luat.js` | Luật chơi: nuôi, lai, ấp, chỉ số, trận đấu, hầm, mua bán. Không vẽ gì |
 | `ve/rong.js` | Vẽ rồng bằng mã, ba dạng tiến hoá |
 | `ve/trang-bi.js` | Vẽ mũ, giáp cổ, yên lên rồng và làm hình trong bảng |
 | `ve/chieu.js` | Cảnh tuyệt chiêu của bảy tộc, hơi thở của hàng sau |
 | `ve/dao.js`, `ve/tran.js` | Vẽ đảo, đồ trang trí, bản đồ viễn chinh; nền và hiệu ứng trận |
+| `ve/to.js` | Nền, ụ đá, tổ trứng, đạn của Giữ Tổ Rồng |
 | `ve/khong-khi.js` | Cánh hoa, tuyết, tàn lửa, mưa bay trên đảo và trong trận |
 | `ve/bieu-tuong.js`, `ve/net.js` | Biểu tượng nút; nét vẽ dùng chung |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
@@ -32,6 +35,7 @@ Theo kiểu Đảo Rồng (Memobi). Mọi thứ riêng của trò này nằm tro
 | `man-hinh/tui.js` | Shop, balo, sổ rồng, nhiệm vụ, quà ngày, vòng quay, thuyền, cài đặt |
 | `man-hinh/tran-dau.js` | Diễn trận đấu |
 | `man-hinh/vien-chinh.js` | Bản đồ, ải, đội hình, đấu trường, tháp |
+| `man-hinh/giu-to.js`, `man-hinh/dau-ngoc.js` | Bảng chọn và màn chơi của Giữ Tổ Rồng, Đấu Ngọc |
 | `man-hinh/ham.js` | Bảng Hầm Di Tích: độ khó, chọn cửa, chọn cổ vật |
 | `man-hinh/vuon-hoa.js` | Bảng Vườn hoa: vườn, chậu, đánh Rồng Hoa |
 | `man-hinh/dua-bay.js` | Đua bay: bảng chọn rồng, màn bay, bảng điểm cả phòng |
@@ -46,6 +50,7 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Thêm 20 loài (tổng 56, có rồng hai đầu, ba đầu, dáng cá). Bản đồ thứ hai Quần Đảo Trời năm vùng, mỗi vùng một luật riêng cho cả hai bên. Hai lối chơi mới: Giữ Tổ Rồng 30 màn trên ba bản đồ, Đấu Ngọc leo tầng. Sáu thành tựu, hai việc mỗi ngày | commit có `du-lieu/che-do.js` | `di-tich-rong.test.cjs`; trình duyệt chơi trọn ván cả hai lối ở 640×360, 844×390, 390×844, 1366×768 |
 | Người mới còn 500 vàng, 10 kim cương (trước là 2.000 và 50); giá trong Shop gấp đôi, trừ trứng bậc 1 và đồ vườn | commit có `tro-choi/co-chien/gia.js` | `di-tich-rong.test.cjs` |
 | Hầm Di Tích mười tầng, mười độ khó, 12 cổ vật, trùm Cổ Thạch Long. Đồ trong Shop, sách, trang bị, trang trí phải mua (trước đây phát miễn phí). Cộng hưởng tộc, 18 thành tựu, năm loài mới (Đèn Lồng, Trống Sấm, Bình Minh, Nguyệt Thực, Cổ Thạch), sổ rồng ghi cách kiếm từng loài, đồ bày trên đảo thêm 3% vàng mỗi món. Trận đấu: xếp đội chéo cho khỏi đè nhau, bảng sát thương từng con, hiệu ứng thời tiết, phím tắt máy tính, nhớ tốc độ. Sửa bước 1 Tập chơi bị kẹt, nút Trang trí đè nút Nhiệm vụ ở 640×360 | commit có `du-lieu/ham.js` | `di-tich-rong.test.cjs` in tỷ lệ phá hầm; trình duyệt giả lập ở 844×390, 640×360, 1366×768 đi hết một chuyến hầm; bản lưu cũ mở được; hai máy chung phòng đấu ra kết quả khớp |
 | Sửa bảng: thẻ Shop "Vàng, đồ vườn" vỡ khung, nút Quay bị nhãn đĩa che, bảng cũ vẽ đè lên bảng mới | commit có `lamMoiLo = lamMoiThuyen` trong `man-hinh/chung.js` | trình duyệt giả lập ba cỡ màn |
@@ -76,4 +81,7 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 - Vườn hoa đếm theo buổi (`buoi()` trong `man-hinh/vuon-hoa.js`, đổi lúc 0 giờ và 12 giờ theo giờ máy). `v.vuon.o` lưu số thứ tự ô, nên đừng đổi thứ tự `O_DAT`; muốn thêm ô thì thêm vào cuối.
 - Sức cả phòng với Rồng Hoa là tổng số mỗi máy tự khai trong `h` của `DR.chup`, không ai giữ tổng chung. Bạn rời phòng thì phần của họ không còn tính, mốc đã nhận thì vẫn giữ.
 - Rồng Hoa lấy cấp theo con cao nhất đội. Đổi `than` hay `HE_HOA` thì xem lại tỷ lệ test in ra.
+- Rồng khởi đầu của mỗi tộc là loài đầu tiên của tộc đó trong `du-lieu/rong.js`. Thêm loài thì để xuống dưới, rồi xem lại tỷ lệ phá hầm test in ra.
+- Vùng có `sau` thì mở khi qua hết vùng đó, không rơi mảnh phong ấn. `gio` là luật của vùng, cộng chỉ số cho cả hai bên.
+- Đấu Ngọc diễn bằng `await`: sau mỗi lần chờ phải hỏi lại `con()`, vì người chơi có thể đã thoát.
 - Lớp `.to` là khung bản đồ rộng bằng màn hình. Đừng gắn nó cho ô trong bảng.

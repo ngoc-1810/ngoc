@@ -1,6 +1,7 @@
 // Di Tích Rồng: bản đồ viễn chinh, việc mỗi ngày, vòng quay, đối thủ đấu trường.
 ((D) => {
   // x, y: chỗ trên bản đồ 1600 × 900. nen: cảnh trận. quai: loài gặp ở các ải. trum: con giữ mảnh phong ấn ở ải cuối. cap: cấp quái ở ải đầu. bo: trùm mặc bộ nào. he: sức quái so với bình thường.
+  // sau: phải qua vùng nào trước; vùng có sau nằm ở bản đồ thứ hai, Quần Đảo Trời. gio: luật riêng của vùng, cộng cho cả hai bên.
   const VUNG = {
     langco: { ten: "Đồng Cỏ Di Tích", x: 215, y: 700, nen: "co", quai: ["choi", "da"], trum: "reu", cap: 2, he: 0.7, hinh: "cong" },
     rungnam: {
@@ -60,6 +61,76 @@
       hinh: "vuc",
       manh: 6,
     },
+    aochep: {
+      ten: "Ao Hoá Rồng",
+      sau: "vucden",
+      bo: "bang",
+      x: 215,
+      y: 640,
+      nen: "nuoc",
+      quai: ["chep", "chinh", "sen"],
+      trum: "cavoi",
+      cap: 58,
+      he: 1.15,
+      hinh: "vumon",
+      gio: { ten: "Triều dâng", ta: "Mọi rồng vào trận có khiên bằng 18% máu", phuc: { khien: 18 } },
+    },
+    cauvong: {
+      ten: "Thung Lũng Cầu Vồng",
+      sau: "aochep",
+      bo: "vang",
+      x: 500,
+      y: 345,
+      nen: "may",
+      quai: ["domdom", "hacsuong", "lan"],
+      trum: "cauvong",
+      cap: 60,
+      he: 1.35,
+      hinh: "cauvong",
+      gio: { ten: "Gió lộng", ta: "Mọi rồng né thêm 14%", phuc: { ne: 14 } },
+    },
+    hangdoi: {
+      ten: "Hang Dơi Đêm",
+      sau: "cauvong",
+      bo: "huyet",
+      x: 800,
+      y: 655,
+      nen: "toi",
+      quai: ["doi", "muc", "songda"],
+      trum: "songanh",
+      cap: 62,
+      he: 1.6,
+      hinh: "hang",
+      gio: { ten: "Khát máu", ta: "Mọi rồng hút máu thêm 14%", phuc: { hut: 14 } },
+    },
+    thanhloi: {
+      ten: "Thành Lôi Thần",
+      sau: "hangdoi",
+      bo: "sam",
+      x: 1080,
+      y: 350,
+      nen: "giong",
+      quai: ["chinh", "loi", "trongsam"],
+      trum: "songloi",
+      cap: 64,
+      he: 1.9,
+      hinh: "thap",
+      gio: { ten: "Sấm rền", ta: "Mọi rồng vào trận có sẵn 60 nộ", phuc: { no: 60 } },
+    },
+    ngailua: {
+      ten: "Ngai Lửa Ba Đầu",
+      sau: "thanhloi",
+      bo: "lua",
+      x: 1385,
+      y: 640,
+      nen: "lua",
+      quai: ["qua", "kimlong", "nguyetthuc"],
+      trum: "tamdau",
+      cap: 66,
+      he: 2.05,
+      hinh: "nui",
+      gio: { ten: "Hơi nóng", ta: "Mọi rồng đánh mạnh thêm 25%", phuc: { danh: 25 } },
+    },
   };
   const SO_AI = 5;
   const THAP = { ten: "Tháp Vô Tận", x: 1000, y: 640, nen: "giong" },
@@ -74,6 +145,8 @@
     { k: "quay", n: 1, ten: "Quay may mắn 1 lần" },
     { k: "bay", n: 1, ten: "Đua bay 1 chuyến" },
     { k: "ham", n: 3, ten: "Qua 3 tầng Hầm Di Tích" },
+    { k: "to", n: 1, ten: "Giữ tổ rồng 1 màn" },
+    { k: "dn", n: 1, ten: "Thắng 1 tầng Đấu Ngọc" },
   ];
   // Tám ô của vòng quay, đi theo chiều kim đồng hồ.
   const QUAY = [

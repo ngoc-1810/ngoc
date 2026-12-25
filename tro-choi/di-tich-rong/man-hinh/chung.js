@@ -49,6 +49,8 @@ const saoChu = (n) => `<span class="sao-chu" aria-label="${n} sao">${"★".repea
         ).join(" ");
     return `<svg class="ngoc" viewBox="0 0 40 40" aria-hidden="true"><polygon points="${p(17)}" fill="${DRNet.toi(n.mau, 0.35)}" stroke="${DRNet.toi(n.mau, 0.7)}" stroke-width="2.5" stroke-linejoin="round"/><polygon points="${p(12)}" fill="${n.mau}"/><polygon points="${p(6.5)}" fill="${DRNet.sang(n.mau, 0.55)}"/><path d="M11 13l6-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><text x="33" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="#1b1020" stroke-width="3" paint-order="stroke">${c}</text></svg>`;
   };
+// Đang dở một màn chơi thì không nhận lời mời, không hiện khung tập.
+const dangBan = () => !!(tran || chuyen || giuTo || dauNg);
 // Tài khoản có cờ du trong kho đồ chung thì được mọi món, mua không trừ tiền.
 const laDu = () => NhapVai.doc("ngoc.kho-do")?.du === 1,
   giaChu = (g) => (g && !laDu() ? `<em class="gia">${g[1].toLocaleString("vi")} ${g[0] === "kim" ? "💎" : "🪙"}</em>` : ""),

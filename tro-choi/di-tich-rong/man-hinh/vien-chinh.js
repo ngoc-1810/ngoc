@@ -2,15 +2,19 @@
 
 const bd = document.querySelector("#man-ban-do canvas"),
   gb = bd.getContext("2d");
-let banDoNen = null;
+const banDoNen = [];
+let banDoSo = 0; // 0 là đất liền, 1 là Quần Đảo Trời
 const MOC_DO = [
   ...Object.entries(D.VUNG).map(([k, V]) => ({ k, ...V })),
+  { k: "to", ...D.TO, hinh: "to" },
+  { k: "ngoc", ...D.NGOC_DAU, hinh: "ngoc" },
   { k: "thap", ...D.THAP, hinh: "vo" },
   { k: "dau", ...D.DAU, hinh: "dautruong" },
   { k: "ham", ...D.HAM, hinh: "ham" },
 ];
+const mocDay = () => MOC_DO.filter((m) => !!m.sau === !!banDoSo);
 function moBanDo() {
-  banDoNen ||= DRTran.banDo();
+  banDoNen[banDoSo] ||= DRTran.banDo(banDoSo);
   dongBang();
   $("man-ban-do").hidden = false;
   document.body.classList.add("trong-tran");
@@ -25,18 +29,19 @@ function dongBanDo() {
 document.querySelector("#man-ban-do .nut-dong").onclick = dongBanDo;
 document.querySelector("#man-ban-do .nut-dong").innerHTML = BI("thoat");
 function veBanDo(t) {
-  gb.drawImage(banDoNen, 0, 0);
-  for (const m of MOC_DO) {
+  gb.drawImage(banDoNen[banDoSo], 0, 0);
+  for (const m of mocDay()) {
     gb.save();
     gb.translate(m.x, m.y);
     DRTran.MOC[m.hinh](gb, t);
     gb.restore();
   }
 }
+const MO_MOC = { thap: () => moThap(), dau: () => moDau(), ham: () => moHam(), to: () => moTo(), ngoc: () => moNgoc() };
 function veNutBanDo() {
   const to = document.querySelector("#man-ban-do .to");
   for (const b of to.querySelectorAll("button")) b.remove();
-  for (const m of MOC_DO) {
+  for (const m of mocDay()) {
     const n = v.ai[m.k] || 0,
       phu =
         m.k === "thap"
@@ -49,19 +54,35 @@ function veNutBanDo() {
                 : v.hamCap
                   ? "Đã phá độ khó " + v.hamCap
                   : "Mười tầng"
-              : m.manh && DR.moAi(v, m.k, 0)
-                ? "Còn phong ấn"
-                : n >= D.SO_AI
-                  ? "Đã qua ✓"
-                  : `Ải ${n + 1}/${D.SO_AI}`,
+              : m.k === "to"
+                ? v.to >= D.TO.man
+                  ? "Đã qua hết ✓"
+                  : "Màn " + (v.to + 1)
+                : m.k === "ngoc"
+                  ? "Tầng " + (v.dn + 1)
+                  : (m.manh || m.sau) && DR.moAi(v, m.k, 0)
+                    ? m.sau
+                      ? "Chưa mở"
+                      : "Còn phong ấn"
+                    : n >= D.SO_AI
+                      ? "Đã qua ✓"
+                      : `Ải ${n + 1}/${D.SO_AI}`,
       b = el(
         `<button type="button" class="moc" style="left:${m.x / 16}%;top:${m.y / 9}%"><span>${m.ten}<small>${phu}</small></span></button>`,
       );
-    b.onclick = () => (m.k === "thap" ? moThap() : m.k === "dau" ? moDau() : m.k === "ham" ? moHam() : moVung(m.k));
+    b.onclick = () => (MO_MOC[m.k] || moVung)(m.k);
     to.append(b);
   }
-  $("manh").innerHTML = `Mảnh phong ấn ${"◆".repeat(DR.soManh(v))}<i>${"◇".repeat(6 - DR.soManh(v))}</i>`;
+  $("ban-do-kia").innerHTML = BI(banDoSo ? "trai" : "phai") + (banDoSo ? "Đất liền" : "Quần Đảo Trời");
+  $("manh").innerHTML = banDoSo
+    ? DR.moAi(v, "aochep", 0) || "Đất nổi trên mây"
+    : `Mảnh phong ấn ${"◆".repeat(DR.soManh(v))}<i>${"◇".repeat(6 - DR.soManh(v))}</i>`;
 }
+$("ban-do-kia").onclick = () => {
+  banDoSo ^= 1;
+  Nhac.phat("mo");
+  moBanDo();
+};
 const hangDoi = (ds, lon = "") =>
   `<div class="hang-doi ${lon}">${ds.map((r) => `<span style="--m:${D.TOC[D.LOAI[r.loai].toc].mau}"><img src="${R.anh(r.loai, r.doan, r.mac)}" alt="${an(r.ten || D.LOAI[r.loai].ten)}"><small>${r.cap}</small></span>`).join("")}</div>`;
 const sanSang = () => {
@@ -73,7 +94,7 @@ const sanSang = () => {
 function moVung(k) {
   const V = D.VUNG[k];
   bang(V.ten, (h) => {
-    h.innerHTML = `<div class="vs">${hangDoi(DR.doiCua(v))}<button type="button" class="phu nho" data-doi>Đổi đội hình</button></div><ul class="ai">${Array.from(
+    h.innerHTML = `<div class="vs">${hangDoi(DR.doiCua(v))}<button type="button" class="phu nho" data-doi>Đổi đội hình</button></div>${V.gio ? `<p class="ghi-chu"><b>${V.gio.ten}</b>: ${V.gio.ta}, cả hai bên.</p>` : ""}<ul class="ai">${Array.from(
       { length: D.SO_AI },
       (_, i) => {
         const q = DR.moAi(v, k, i),
@@ -81,7 +102,7 @@ function moVung(k) {
           trum = i === D.SO_AI - 1;
         return `<li class="${trum ? "trum" : ""}"><b>${trum ? "Trùm" : "Ải " + (i + 1)}</b>${hangDoi(DR.doiQuai(k, i))}<span class="sao-chu">${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></span><button type="button" class="${q ? "phu" : "chinh"} nho" data-ai="${i}" ${q ? "disabled" : ""}>${q ? "Chưa mở" : "Đánh"}</button></li>`;
       },
-    ).join("")}</ul>${V.manh && DR.moAi(v, k, 0) ? `<p class="ghi-chu">${DR.moAi(v, k, 0)}</p>` : ""}`;
+    ).join("")}</ul>${(V.manh || V.sau) && DR.moAi(v, k, 0) ? `<p class="ghi-chu">${DR.moAi(v, k, 0)}</p>` : ""}`;
     h.onclick = (e) => {
       if ("doi" in e.target.dataset) return moDoi(() => moVung(k));
       if (e.target.dataset.ai) danhAi(k, +e.target.dataset.ai);
@@ -94,7 +115,7 @@ function danhAi(k, i) {
   dauTran({
     ten: `${V.ten} · ${i === D.SO_AI - 1 ? "Trùm" : "Ải " + (i + 1)}`,
     nen: V.nen,
-    ta: DR.doiCua(v).map(DR.gonRong),
+    ta: DR.doiCua(v).map((r) => ({ ...DR.gonRong(r), phuc: V.gio?.phuc })),
     dich: DR.doiQuai(k, i),
     he: V.he || 1,
     xong(kq, thang) {
@@ -117,6 +138,12 @@ function danhAi(k, i) {
             NhapVai.thoai("Trưởng Lão Đảo", [
               "Hắc Long bại trận rồi! Quần đảo lại yên bình.",
               "Nó để lại một quả trứng. Biết đâu lớn lên trên đảo của con, nó sẽ hiền hơn.",
+              "Từ Vực có luồng sáng dựng lên tận mây. Quần Đảo Trời mở rồi, con bấm nút ở góc bản đồ mà lên.",
+            ]);
+          if (q.haTamDau)
+            NhapVai.thoai("Trưởng Lão Đảo", [
+              "Tam Đầu Hoả Long đã chịu thua! Chính nó xúi Hắc Long phá phong ấn đấy.",
+              "Trứng của nó nóng lắm, con ấp cẩn thận nhé.",
             ]);
         },
       });

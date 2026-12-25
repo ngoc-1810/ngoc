@@ -9,6 +9,7 @@
     { k: "lai1", ten: "Lai tạo 10 lần", n: 10, so: dem("lai"), qua: { kim: 20, trung: [2, 3] } },
     { k: "bst1", ten: "Gặp 10 loài rồng", n: 10, so: (v) => Object.keys(v.bst).length, qua: { kim: 30 } },
     { k: "bst2", ten: "Gặp 22 loài rồng", n: 22, so: (v) => Object.keys(v.bst).length, qua: { kim: 80, trung: [3, 4] } },
+    { k: "bst4", ten: "Gặp 40 loài rồng", n: 40, so: (v) => Object.keys(v.bst).length, qua: { kim: 150, trung: [4, 4] } },
     { k: "bst3", ten: "Gặp đủ mọi loài rồng", n: Object.keys(D.LOAI).length, so: (v) => Object.keys(v.bst).length, qua: { kim: 300 } },
     { k: "thang1", ten: "Thắng 25 trận", n: 25, so: dem("thang"), qua: { vang: 2500, ngoc: 2 } },
     { k: "thang2", ten: "Thắng 150 trận", n: 150, so: dem("thang"), qua: { kim: 60, ngoc: 4 } },
@@ -21,5 +22,10 @@
     { k: "bay1", ten: "Đua bay đạt 350 điểm", n: 350, so: (v) => v.klBay, qua: { kim: 30 } },
     { k: "ham1", ten: "Phá Hầm Di Tích độ khó 1", n: 1, so: (v) => v.hamCap, qua: { kim: 40, ngoc: 3 } },
     { k: "ham2", ten: "Phá Hầm Di Tích độ khó 5", n: 5, so: (v) => v.hamCap, qua: { kim: 150, ngoc: 5 } },
+    { k: "troi1", ten: "Hạ Tam Đầu Hoả Long ở Quần Đảo Trời", n: D.SO_AI, so: (v) => v.ai.ngailua || 0, qua: { kim: 200, ngoc: 5 } },
+    { k: "to1", ten: "Giữ tổ rồng qua màn 5", n: 5, so: (v) => v.to, qua: { kim: 30, ngoc: 3 } },
+    { k: "to2", ten: "Giữ tổ rồng qua màn 20", n: 20, so: (v) => v.to, qua: { kim: 120, ngoc: 5 } },
+    { k: "dn1", ten: "Đấu Ngọc tới tầng 5", n: 5, so: (v) => v.dn, qua: { kim: 30, ngoc: 3 } },
+    { k: "dn2", ten: "Đấu Ngọc tới tầng 20", n: 20, so: (v) => v.dn, qua: { kim: 120, ngoc: 5 } },
   ];
 })((globalThis.DRD ??= {}));

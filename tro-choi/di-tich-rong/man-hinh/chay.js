@@ -142,6 +142,8 @@ function khung(nay) {
   truoc = nay;
   if (tran) return veTran(dt);
   if (chuyen) return veBay(dt);
+  if (giuTo) return veTo(dt);
+  if (dauNg) return;
   if (!$("man-ban-do").hidden) return veBanDo(t);
   veDao(t, dt);
   // chỗ để khung tập chơi chỉ vào: con rồng đầu tiên
@@ -164,6 +166,8 @@ addEventListener("resize", () => {
   coMan();
   coTran();
   coBay();
+  coTo();
+  coNgoc();
 });
 $("n-mang").id = "mo-mang";
 NhapVai.nutPhong(phong);
@@ -175,8 +179,7 @@ Nhac.nen("dong");
 if (!v.toc) chonToc();
 const tap = TapChoi.tao({
   ten: "di-tich-rong",
-  dang: () =>
-    !!v.toc && !tran && !xem && !document.querySelector("dialog[open]") && $("man-ban-do").hidden && !chuyen && $("nv-thoai").hidden,
+  dang: () => !!v.toc && !dangBan() && !xem && !document.querySelector("dialog[open]") && $("man-ban-do").hidden && $("nv-thoai").hidden,
   buoc: [
     {
       chuot: "Đây là đảo của bạn. Bấm vào rồng để thu vàng hay mở bảng chăm sóc.",
@@ -231,7 +234,15 @@ addEventListener("keydown", (e) => {
     else if (e.code === "KeyX") $("bo-qua").click();
     else return;
     e.preventDefault();
-  } else if (v.toc && !chuyen && $("man-ban-do").hidden && $("nv-thoai").hidden && /^Arrow(Left|Right)$/.test(e.code))
+  } else if (giuTo) {
+    const i = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"].indexOf(e.code);
+    if (i >= 0) chamThe(i, true);
+    else if (e.code === "Space") $("to-toc").click();
+    else if (e.code === "Enter") $("to-goi").click();
+    else if (e.code === "KeyP") $("to-dung").click();
+    else return;
+    e.preventDefault();
+  } else if (v.toc && !dangBan() && $("man-ban-do").hidden && $("nv-thoai").hidden && /^Arrow(Left|Right)$/.test(e.code))
     sangDao(e.code === "ArrowRight" ? 1 : -1);
 });
 requestAnimationFrame(khung);
@@ -241,6 +252,14 @@ window.diTichRong = {
   doi,
   dauTran,
   moBay,
+  vaoTo,
+  vaoNgoc,
+  get giuTo() {
+    return giuTo;
+  },
+  get dauNg() {
+    return dauNg;
+  },
   raLenh,
   get chuyen() {
     return chuyen;

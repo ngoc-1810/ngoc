@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#27a5dc">
 <title>Di Tích Rồng</title>
 <meta property="og:title" content="Di Tích Rồng">
-<meta property="og:description" content="Di Tích Rồng: nuôi rồng trên năm hòn đảo, ấp trứng, lai tạo 36 loài, khảm ngọc, tiến hoá, viễn chinh tìm sáu mảnh phong ấn, xuống Hầm Di Tích nhặt cổ vật và đấu rồng với bạn ngay trên trình duyệt.">
+<meta property="og:description" content="Di Tích Rồng: nuôi rồng trên năm hòn đảo, ấp trứng, lai tạo 56 loài, khảm ngọc, tiến hoá, viễn chinh tìm sáu mảnh phong ấn, lên Quần Đảo Trời, giữ tổ rồng, đấu ngọc, xuống Hầm Di Tích và đấu rồng với bạn ngay trên trình duyệt.">
 <meta property="og:image" content="https://ngoct1810.dpdns.org/tro-choi/di-tich-rong/bia/di-tich-rong.jpg">
 <meta property="og:type" content="website">
-<meta name="description" content="Di Tích Rồng: nuôi rồng trên năm hòn đảo, ấp trứng, lai tạo 36 loài, khảm ngọc, tiến hoá, viễn chinh tìm sáu mảnh phong ấn, xuống Hầm Di Tích nhặt cổ vật và đấu rồng với bạn ngay trên trình duyệt.">
+<meta name="description" content="Di Tích Rồng: nuôi rồng trên năm hòn đảo, ấp trứng, lai tạo 56 loài, khảm ngọc, tiến hoá, viễn chinh tìm sáu mảnh phong ấn, lên Quần Đảo Trời, giữ tổ rồng, đấu ngọc, xuống Hầm Di Tích và đấu rồng với bạn ngay trên trình duyệt.">
 <link rel="icon" href="../../anh/logo/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../sanh.css">
 <link rel="stylesheet" href="../nhap-vai.css">
@@ -32,9 +32,11 @@
 </div>
 <div id="xem" hidden><span></span><button type="button" class="chinh" id="xem-dau">Đấu rồng</button><button type="button" class="phu" id="xem-ve">Về đảo mình</button></div>
 
-<div id="man-ban-do" class="man" hidden><div class="cuon"><div class="to"><canvas width="1600" height="900"></canvas></div></div><button type="button" class="nut-dong" aria-label="Về đảo"></button><div id="manh"></div></div>
+<div id="man-ban-do" class="man" hidden><div class="cuon"><div class="to"><canvas width="1600" height="900"></canvas></div></div><button type="button" class="nut-dong" aria-label="Về đảo"></button><div id="manh"></div><button type="button" id="ban-do-kia" class="phu"></button></div>
 <div id="man-tran" class="man" hidden><canvas id="ct"></canvas><div id="tran-ten"></div><div id="tran-lenh" hidden><p id="tran-khi" aria-live="polite"></p><div></div></div><div id="tran-nut"><button type="button" id="toc-do" class="o-vang"></button><button type="button" id="bo-qua" class="o-vang">Bỏ qua</button></div><div id="tran-chieu" aria-live="polite"></div></div>
 <div id="man-bay" class="man" hidden><canvas id="cb"></canvas><div id="bay-diem"></div><div id="bay-duong"><i></i></div><button type="button" id="bay-ve" class="nut-dong" aria-label="Bỏ chuyến bay"></button></div>
+<div id="man-to" class="man" hidden><canvas id="cto"></canvas><button type="button" id="to-ve" class="nut-dong" aria-label="Bỏ màn này"></button><div id="to-tin" aria-live="polite"></div><button type="button" id="to-goi" class="chinh"></button><div id="to-nut"><button type="button" id="to-dung" aria-label="Tạm dừng">❚❚</button><button type="button" id="to-toc" aria-label="Tốc độ"></button></div><div id="to-doi"></div></div>
+<div id="man-ngoc" class="man" hidden><canvas id="cn"></canvas><button type="button" id="ng-ve" class="nut-dong" aria-label="Bỏ trận này"></button><div id="ng-san"><p id="ng-ten"></p><div id="ng-dich"></div><div id="ng-mau"><i></i><span></span></div><div id="ng-ta"></div></div><div id="ng-ban" aria-label="Bàn ngọc"></div></div>
 <div id="chon-toc" class="man" hidden></div>
 
 <div id="nv-bao" aria-live="polite"></div>
@@ -74,9 +76,12 @@
 <script src="du-lieu/vuon-hoa.js"></script>
 <script src="du-lieu/lenh-bay.js"></script>
 <script src="du-lieu/ham.js"></script>
+<script src="du-lieu/che-do.js"></script>
 <script src="du-lieu/thanh-tuu.js"></script>
 <script src="gia.js"></script>
 <script src="luat.js"></script>
+<script src="luat-to.js"></script>
+<script src="luat-ngoc.js"></script>
 <script src="ve/bieu-tuong.js"></script>
 <script src="ve/net.js"></script>
 <script src="ve/trang-bi.js"></script>
@@ -84,6 +89,7 @@
 <script src="ve/dao.js"></script>
 <script src="ve/tran.js"></script>
 <script src="ve/chieu.js"></script>
+<script src="ve/to.js"></script>
 <script src="ve/khong-khi.js"></script>
 <script src="../tap-choi.js"></script>
 <script src="man-hinh/chung.js"></script>
@@ -95,6 +101,8 @@
 <script src="man-hinh/tran-dau.js"></script>
 <script src="man-hinh/vien-chinh.js"></script>
 <script src="man-hinh/ham.js"></script>
+<script src="man-hinh/giu-to.js"></script>
+<script src="man-hinh/dau-ngoc.js"></script>
 <script src="man-hinh/vuon-hoa.js"></script>
 <script src="man-hinh/ban-be.js"></script>
 <script src="man-hinh/dua-bay.js"></script>

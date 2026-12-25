@@ -1976,3 +1976,530 @@ body {
     padding: 0 8px;
   }
 }
+
+/* Bản đồ thứ hai */
+#ban-do-kia {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid #d9a441;
+  background: rgb(24 44 50 / 0.92);
+  color: #fff;
+}
+#ban-do-kia svg {
+  width: 20px;
+  height: 20px;
+}
+.luoi-man {
+  --o: 62px;
+}
+.luoi-man b {
+  font: 700 1.3rem/1.1 var(--tieu);
+}
+.luoi-man .sao-chu {
+  font-size: 0.72rem;
+}
+
+/* Giữ Tổ Rồng */
+#man-to,
+#man-ngoc {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#cto,
+#cn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#to-tin {
+  position: absolute;
+  left: calc(max(10px, env(safe-area-inset-left)) + 60px);
+  top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 13px;
+  border: 2px solid #d9a441;
+  border-radius: 12px;
+  background: rgb(24 30 50 / 0.86);
+  font: 700 1.2rem/1.2 var(--tieu);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#to-tin span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#to-tin svg {
+  width: 20px;
+  height: 20px;
+  color: #ffe9a6;
+}
+#to-tin .khi {
+  color: #6fe0ff;
+}
+#to-tin small {
+  font-size: 0.95rem;
+  color: var(--nhan);
+}
+#to-nut {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  top: max(10px, env(safe-area-inset-top));
+  display: flex;
+  gap: 7px;
+  --co: 44px;
+  font: 700 1rem/1 var(--tieu);
+}
+#to-goi {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(6px, env(safe-area-inset-bottom)) + var(--the-cao) + 10px);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+#man-to {
+  --the-cao: 104px;
+}
+#to-doi {
+  position: absolute;
+  left: 50%;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  gap: 8px;
+  height: var(--the-cao);
+}
+.the-to {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 30px;
+  width: min(92px, 18.4vw);
+  border: 3px solid var(--m);
+  border-radius: 13px;
+  background: linear-gradient(color-mix(in srgb, var(--m) 40%, #17343a), #10262c);
+  overflow: hidden;
+}
+.the-to button {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+}
+.the-to img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.the-to.cho img {
+  opacity: 0.6;
+}
+.the-to.chon {
+  outline: 3px solid #fff3b0;
+}
+.the-to .bac {
+  position: absolute;
+  right: 3px;
+  top: 0;
+  font-size: 0.8rem;
+  color: var(--nhan);
+  text-shadow: 0 0 3px #000;
+}
+.the-to kbd {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  min-width: 17px;
+  border-radius: 5px;
+  background: #1b1020;
+  color: #ffe9a8;
+  font: 700 0.72rem/17px var(--tieu);
+}
+.no {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 2px;
+  height: 6px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.6);
+  overflow: hidden;
+}
+.no i {
+  display: block;
+  height: 100%;
+  background: #ffb52e;
+}
+.the-to .len-to {
+  background: #1f7fd0;
+  font: 700 0.92rem/1 var(--tieu);
+  white-space: nowrap;
+}
+.the-to .thieu {
+  background: #3a4650;
+  color: #c3ccd2;
+}
+.the-to.day {
+  animation: day-no 0.7s infinite alternate;
+}
+.the-to.day .len-to {
+  background: #e2541f;
+}
+@keyframes day-no {
+  to {
+    box-shadow: 0 0 20px 5px #ffd23d;
+  }
+}
+
+/* Đấu Ngọc */
+#man-ngoc {
+  --o: min(calc((100dvh - 24px) / 6), calc(52vw / 7), 104px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left));
+}
+#man-ngoc[hidden] {
+  display: none;
+}
+#ng-san {
+  position: relative;
+  display: grid;
+  align-content: space-evenly;
+  height: 100%;
+  min-width: 0;
+}
+#ng-ten {
+  margin: 0;
+  text-align: center;
+  font: 700 1.15rem/52px var(--tieu);
+  text-shadow:
+    0 0 5px #10233c,
+    0 2px 3px #10233c;
+}
+#ng-ten span {
+  color: var(--nhan);
+}
+#ng-dich {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2%;
+}
+#ng-dich button {
+  position: relative;
+  flex: 0 1 min(30%, 24dvh);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: opacity 0.4s;
+}
+#ng-dich .trum {
+  flex-basis: min(42%, 34dvh);
+}
+#ng-dich img {
+  display: block;
+  width: 100%;
+}
+#ng-dich .ha {
+  opacity: 0;
+}
+#ng-dich .nham img {
+  filter: drop-shadow(0 0 6px #ff3b2e) drop-shadow(0 0 2px #ff3b2e);
+}
+#ng-dich em {
+  position: absolute;
+  right: 6%;
+  top: 0;
+  z-index: 1;
+  min-width: 27px;
+  border: 2px solid #fff;
+  border-radius: 20px;
+  background: #1d5b93;
+  color: #fff;
+  font: 700 1.05rem/23px var(--tieu);
+}
+#ng-dich em.gap {
+  background: #d3261c;
+}
+#ng-dich .thanh {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 12px;
+  border: 2px solid #1b1020;
+  background: #1b1020;
+  overflow: visible;
+}
+#ng-dich .thanh i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--m);
+  transition: width 0.25s;
+}
+#ng-dich .thanh svg {
+  position: absolute;
+  left: -9px;
+  top: -8px;
+  width: 23px;
+  height: 23px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #1b1020;
+  color: var(--m);
+}
+#ng-mau {
+  position: relative;
+  height: 24px;
+  margin: 6px 0;
+  border: 2px solid #1b1020;
+  border-radius: 12px;
+  background: #1b1020;
+}
+#ng-mau > i {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(#9df07a, #3fae3a);
+  transition: width 0.3s;
+}
+#ng-mau > span:not(.chu-ngoc) {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font: 700 0.95rem/20px var(--tieu);
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000;
+}
+#ng-ta {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+#ng-ta button {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: 24dvh;
+  padding: 0;
+  border: 3px solid var(--m);
+  border-radius: 13px;
+  background: linear-gradient(color-mix(in srgb, var(--m) 40%, #17343a), #10262c);
+}
+#ng-ta img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  scale: -1 1;
+}
+#ng-ta svg {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 18px;
+  height: 18px;
+  color: var(--m);
+  filter: drop-shadow(0 0 2px #000);
+}
+#ng-ta .day {
+  animation: day-no 0.7s infinite alternate;
+}
+#ng-ban {
+  position: relative;
+  width: calc(var(--o) * 7);
+  height: calc(var(--o) * 6);
+  border-radius: 16px;
+  background: rgb(10 24 40 / 0.62);
+  outline: 4px solid #d9a441;
+  overflow: hidden;
+}
+.vien {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--o);
+  height: var(--o);
+  transform: translate(calc(var(--c) * var(--o)), calc(var(--h) * var(--o)));
+  transition: transform 0.2s ease-in;
+  cursor: grab;
+}
+.vien::before {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 28%;
+  background:
+    radial-gradient(circle at 34% 24%, #fff 0 7%, transparent 9%),
+    linear-gradient(160deg, color-mix(in srgb, var(--m) 72%, #fff), var(--m) 45%, color-mix(in srgb, var(--m) 62%, #1c1030));
+  box-shadow:
+    inset 0 -3px 0 rgb(0 0 0 / 0.25),
+    0 2px 3px rgb(0 0 0 / 0.45);
+}
+.vien:is([data-k="tim"], [data-k="bang"], [data-k="sang"])::before {
+  border-radius: 50%;
+}
+.vien:is([data-k="sam"], [data-k="dat"])::before {
+  border-radius: 12%;
+}
+.vien svg {
+  position: relative;
+  width: 58%;
+  height: 58%;
+  color: #fff;
+  filter: drop-shadow(0 1px 1px rgb(20 8 30 / 0.9)) drop-shadow(0 0 1px rgb(20 8 30 / 0.9));
+  pointer-events: none;
+}
+.vien.no-lon::before {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 16px 5px #ffe14d;
+}
+.vien.chon::before {
+  outline: 4px solid #fff;
+}
+.vien.an-roi::before,
+.vien.an-roi svg {
+  scale: 1.35;
+  opacity: 0;
+  transition:
+    scale 0.18s,
+    opacity 0.18s;
+}
+.vien.goi::before,
+.vien.goi svg {
+  animation: goi-y 0.5s infinite alternate;
+}
+@keyframes goi-y {
+  to {
+    scale: 1.13;
+  }
+}
+.chu-ngoc {
+  position: absolute;
+  left: calc(50% + var(--x));
+  top: 34%;
+  z-index: 3;
+  font: 700 calc(1.7rem * var(--to)) / 1 var(--tieu);
+  color: var(--m);
+  -webkit-text-stroke: 5px #1b1020;
+  paint-order: stroke fill;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: chu-ngoc 0.95s both;
+}
+@keyframes chu-ngoc {
+  0% {
+    transform: translate(-50%, 0) scale(0.4);
+  }
+  18% {
+    transform: translate(-50%, -8px) scale(1.15);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -46px);
+    opacity: 0;
+  }
+}
+#ng-san .trung img {
+  animation: ng-trung 0.25s;
+}
+#ng-san .danh img {
+  animation: ng-danh 0.3s;
+}
+#ng-san.lac {
+  animation: ng-trung 0.25s;
+}
+@keyframes ng-trung {
+  25% {
+    translate: -7px 0;
+  }
+  75% {
+    translate: 7px 0;
+  }
+}
+@keyframes ng-danh {
+  50% {
+    translate: 0 -14px;
+  }
+}
+@media (orientation: portrait) {
+  #man-ngoc {
+    --o: min(calc((100vw - 16px) / 7), calc(48dvh / 6), 92px);
+    grid-template: minmax(0, 1fr) auto / 1fr;
+    justify-items: center;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+  }
+  #ng-san {
+    width: 100%;
+    max-width: 640px;
+  }
+  #ng-dich button {
+    flex-basis: min(30%, 17dvh);
+  }
+  #ng-dich .trum {
+    flex-basis: min(40%, 22dvh);
+  }
+  #ng-ta {
+    justify-items: center;
+  }
+  #ng-ta button {
+    width: 100%;
+    max-width: 12dvh;
+  }
+  #to-goi {
+    white-space: nowrap;
+  }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  #man-to {
+    --the-cao: 72px;
+  }
+  .the-to {
+    grid-template: minmax(0, 1fr) / 1fr 52px;
+    width: min(118px, 18.6vw);
+  }
+  .the-to .len-to {
+    white-space: normal;
+    font-size: 0.82rem;
+  }
+  #to-goi {
+    min-height: 0;
+    padding: 6px 14px;
+  }
+  #ban-do-kia {
+    right: 19.5%;
+    min-height: 0;
+    padding: 6px 10px;
+  }
+  #ng-ten {
+    line-height: 34px;
+  }
+  #ng-mau {
+    margin: 3px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .the-to.day,
+  #ng-ta .day {
+    box-shadow: 0 0 0 4px #ffd23d;
+  }
+}

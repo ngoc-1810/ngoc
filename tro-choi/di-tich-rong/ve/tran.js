@@ -18,6 +18,8 @@ window.DRTran = (() => {
     tuyet: { troi: ["#6ab2ea", "#f3fbff"], nui: ["#cbe4f5", "#9cc6e4", "#6ea3cb"], dat: ["#f6fcff", "#b4d6ec"], cay: "thong" },
     toi: { troi: ["#1a1433", "#7a3f7e"], nui: ["#5a3a72", "#3c2756", "#22183a"], dat: ["#5f4570", "#2d2040"], cay: "da" },
     ham: { troi: ["#0f2a33", "#3f8f86"], nui: ["#2f6a68", "#214d50", "#16363c"], dat: ["#5d7f76", "#26433f"], cay: "cot" },
+    nuoc: { troi: ["#2f9fc0", "#d8fff2"], nui: ["#8fd0c4", "#4fa698", "#2f7f7c"], dat: ["#58c2bd", "#22808f"], cay: "co" },
+    may: { troi: ["#7fb0f2", "#ffe3ee"], nui: ["#ffd9e6", "#e6c4ea", "#c2b4ea"], dat: ["#ffffff", "#c9d6f5"], cay: "may" },
   };
   // Cột đá đổ của di tích, có chữ cổ phát sáng. cao: chiều cao còn lại.
   function cot(g, x, y, k, cao, nua) {
@@ -94,7 +96,9 @@ window.DRTran = (() => {
         ? (O.than(g, x, y + 20 * q, 0.7 * q, 30 * q), O.tan(g, x, y - 24 * q, r(0.6, 1) * q, toi(k.dat[0], r(0.05, 0.3))))
         : k.cay === "thong"
           ? O.thong(g, x, y + 14 * q, r(0.5, 0.9) * q, "#4f93a0", true)
-          : O.da(g, x, y + 16 * q, r(0.8, 2.2) * q, k.nui[i % 3]);
+          : k.cay === "may"
+            ? O.may(g, x, y + 10 * q, r(0.5, 1) * q, "#ffffff", 0.9)
+            : O.da(g, x, y + 16 * q, r(0.8, 2.2) * q, k.nui[i % 3]);
     }
     for (let i = 0; i < 34; i++) {
       const y = r(y0 + h * 0.1, h),
@@ -102,7 +106,9 @@ window.DRTran = (() => {
         p = ((y - y0) / h) * 2.2 * q;
       k.cay === "co" && i % 3
         ? O.buiCo(g, x, y, p + 0.5, toi(k.dat[1], 0.12))
-        : O.da(g, x, y, p * 0.5 + 0.1, tron(k.dat[1], k.nui[1], 0.5));
+        : k.cay === "may"
+          ? O.may(g, x, y, p * 0.4 + 0.2, "#ffffff", 0.55)
+          : O.da(g, x, y, p * 0.5 + 0.1, tron(k.dat[1], k.nui[1], 0.5));
     }
     if (kieu === "lua")
       for (let i = 0; i < 5; i++) {
@@ -164,6 +170,78 @@ window.DRTran = (() => {
 
   // ---------- Bản đồ viễn chinh, 1600 × 900 ----------
   const MOC = {
+    to(g, t) {
+      to(g, tron2(0, 2, 66, 25), "#8f6431", { net: 3 });
+      to(g, tron2(0, -5, 48, 15), "#5a3a1a", { net: 2 });
+      ["choi", "than", "tuyet"].forEach((l, i) =>
+        DRRong.trung(g, l, (i - 1) * 32, i === 1 ? 6 : -1, 0.72, { lac: Math.sin(t * 2.4 + i * 2) * 0.09 }),
+      );
+    },
+    ngoc(g, t) {
+      to(g, (h) => h.roundRect(-46, -16, 92, 24, 5), "#8fa398", { net: 3 });
+      to(g, (h) => h.roundRect(-34, -32, 68, 18, 4), "#a9bdb0", { net: 2.6 });
+      ["#f2542d", "#5fc23a", "#4fc3ee", "#f5c21b", "#8a5bd6"].forEach((m, i) => {
+        const a = t * 0.9 + i * 1.2566;
+        g.save();
+        g.translate(Math.cos(a) * 42, -66 + Math.sin(a) * 13);
+        DRRong.MANH.tinh(g, 34 + Math.sin(a) * 6, ["", "", "", m]);
+        g.restore();
+      });
+    },
+    vumon(g, t) {
+      for (const x of [-58, 40]) to(g, (h) => h.roundRect(x, -112, 18, 116, 4), "#d2483a", { net: 3 });
+      for (const [y, b] of [
+        [-122, 84],
+        [-92, 66],
+      ])
+        to(
+          g,
+          (h) => {
+            h.moveTo(-b, y - 8);
+            h.quadraticCurveTo(0, y + 8, b, y - 8);
+            h.lineTo(b - 10, y + 12);
+            h.quadraticCurveTo(0, y + 20, -b + 10, y + 12);
+            h.closePath();
+          },
+          "#3f8f7a",
+          { net: 3 },
+        );
+      g.fillStyle = dai(g, 0, -76, 0, 8, "rgb(220 255 255 / .95)", "rgb(80 200 235 / .85)");
+      g.fillRect(-40, -76, 80, 84);
+      g.fillStyle = "rgb(255 255 255 / .75)";
+      for (let i = 0; i < 7; i++) g.fillRect(-36 + i * 11, -76 + ((t * 70 + i * 31) % 66), 4, 18);
+      O.may(g, 0, 10, 0.6, "#ffffff", 0.95);
+    },
+    cauvong(g) {
+      g.lineWidth = 9;
+      ["#ff6b6b", "#ffb04a", "#ffe25a", "#7fdc6a", "#5fc3ff", "#a98bff"].forEach((m, i) => {
+        g.strokeStyle = m;
+        g.beginPath();
+        g.arc(0, 0, 100 - i * 9, Math.PI, 0);
+        g.stroke();
+      });
+      for (const x of [-76, 76]) O.may(g, x, 0, 0.55, "#ffffff", 1);
+    },
+    hang(g, t) {
+      for (const [x, k] of [
+        [-52, 1.7],
+        [50, 1.9],
+        [0, 2.2],
+      ])
+        O.da(g, x, 6 - k * 9, k * 1.25, "#7a6a96");
+      to(g, (h) => h.roundRect(-32, -58, 64, 66, [32, 32, 6, 6]), "#1a1030", { net: 3 });
+      g.fillStyle = "#ff5a7a";
+      for (const [x, y] of [
+        [-14, -30],
+        [12, -38],
+        [4, -14],
+      ])
+        for (const d of [-4, 4]) {
+          g.beginPath();
+          g.arc(x + d, y, Math.sin(t * 1.3 + x) > -0.85 ? 2.8 : 0.5, 0, 7);
+          g.fill();
+        }
+    },
     ham(g, t) {
       // đảo nhỏ ngoài khơi có cửa đền
       to(g, tron2(0, 14, 104, 34), "#e8d39a", { net: 3 });
@@ -367,7 +445,79 @@ window.DRTran = (() => {
       }
     },
   };
-  function banDo() {
+  // Bản đồ thứ hai: năm đảo nổi giữa biển mây, nối nhau bằng cầu sáng.
+  function banDoTroi() {
+    const c = khung(1600, 900),
+      g = c.getContext("2d"),
+      n = Object.values(DRD.VUNG).filter((v) => v.sau),
+      MAU = ["#5fc2a4", "#ffb7d2", "#6f5a96", "#8a90d0", "#a8504a"];
+    hat = 777;
+    g.fillStyle = dai(g, 0, 0, 0, 900, "#3f6fd0", "#8fc0f5", "#ffd9e4", "#fff3d8");
+    g.fillRect(0, 0, 1600, 900);
+    for (let i = 0; i < 60; i++) O.may(g, r(1600), r(20, 890), r(0.7, 2.4), i & 1 ? "#ffffff" : "#ffeaf2", r(0.15, 0.5));
+    for (const [b, m] of [
+      [30, "rgb(255 255 255 / .35)"],
+      [14, "#fff2b0"],
+    ]) {
+      g.strokeStyle = m;
+      g.lineWidth = b;
+      g.lineCap = "round";
+      g.setLineDash(b < 20 ? [2, 26] : []);
+      g.beginPath();
+      cong(
+        g,
+        n.map((v) => [v.x, v.y + 14]),
+      );
+      g.stroke();
+    }
+    g.setLineDash([]);
+    n.forEach((v, i) => {
+      g.save();
+      g.translate(v.x, v.y + 10);
+      to(
+        g,
+        (h) => {
+          h.moveTo(-170, 0);
+          for (const [x, y] of [
+            [-120, 70],
+            [-70, 62],
+            [-34, 140],
+            [8, 96],
+            [52, 128],
+            [92, 60],
+            [170, 0],
+          ])
+            h.lineTo(x, y);
+          h.closePath();
+        },
+        toi(MAU[i], 0.42),
+        { net: 4 },
+      );
+      to(g, tron2(0, 0, 176, 50), MAU[i], {
+        net: 4,
+        trong: (h) => {
+          for (let j = 0; j < 16; j++) {
+            h.fillStyle = mo(j & 1 ? "#ffffff" : "#1c1030", 0.13);
+            h.beginPath();
+            h.ellipse(r(-170, 170), r(-40, 40), r(20, 60), r(5, 12), 0, 0, 7);
+            h.fill();
+          }
+        },
+      });
+      for (let j = 0; j < 6; j++) {
+        const x = (j < 3 ? -1 : 1) * r(98, 158),
+          y = r(-14, 14);
+        i === 2 || i === 4
+          ? O.da(g, x, y, r(0.4, 0.8), toi(MAU[i], 0.1))
+          : (O.than(g, x, y, 0.5, 16), O.tan(g, x, y - 26, 0.5, i === 1 ? "#ff9cc4" : i === 3 ? "#b0a8f0" : "#4fae72"));
+      }
+      g.restore();
+    });
+    for (let i = 0; i < 26; i++) O.may(g, r(1600), r(800, 900), r(1, 2.4), "#ffffff", 0.75);
+    return c;
+  }
+  function banDo(so) {
+    if (so) return banDoTroi();
     const W = 1600,
       H = 900,
       c = khung(W, H),
@@ -507,7 +657,9 @@ window.DRTran = (() => {
     }
     // đường mòn nối các nơi
     const V = DRD.VUNG,
-      n = [...Object.values(V)].map((v) => [v.x, v.y + 6]);
+      n = Object.values(V)
+        .filter((v) => !v.sau)
+        .map((v) => [v.x, v.y + 6]);
     for (const [w, m, d] of [
       [17, "#8a6a3c", []],
       [11, "#ecd394", []],
@@ -530,7 +682,7 @@ window.DRTran = (() => {
       g.stroke();
     }
     // rừng: né các điểm và đường
-    const ne = [...n, [DRD.DAU.x, DRD.DAU.y], [DRD.THAP.x, DRD.THAP.y]],
+    const ne = [...n, ...[DRD.DAU, DRD.THAP, DRD.TO, DRD.NGOC_DAU].map((v) => [v.x, v.y])],
       cay = [];
     for (let i = 0; i < 520 && cay.length < 170; i++) {
       const x = r(20, 1580),

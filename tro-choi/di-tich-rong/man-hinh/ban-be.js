@@ -33,7 +33,7 @@ const phong = NhapVai.phong({
       Nhac.phat("hoi");
       doi();
     }
-    if (d.k === "moi" && !tran && !chuyen) {
+    if (d.k === "moi" && !dangBan()) {
       const m = DR.moAnh(d.a);
       if (!m?.doi.length) return;
       // Hộp thoại nằm dưới bảng đang mở, không đóng bảng thì bấm không tới.
@@ -41,7 +41,7 @@ const phong = NhapVai.phong({
       $("choi-mang").close();
       NhapVai.thoai(ten, "Đấu rồng với mình không?", { chon: ["Nhận lời", "Để sau"] }).then((c) => {
         const ta = DR.moAnh(anhToi());
-        if (c || !ta.doi.length || tran || chuyen) return phong.gui(tu, { k: "thoi" });
+        if (c || !ta.doi.length || dangBan()) return phong.gui(tu, { k: "thoi" });
         const hat = (Math.random() * 1e9) | 0;
         phong.gui(tu, { k: "dau", hat, a: anhToi() });
         dauBan(ten, m.doi, ta.doi, hat, true);
@@ -51,7 +51,7 @@ const phong = NhapVai.phong({
       loiMoi = null;
       bao(`${ten} hẹn lúc khác`);
     }
-    if (d.k === "dau" && loiMoi?.id === tu && Number.isInteger(d.hat) && !tran && !chuyen) {
+    if (d.k === "dau" && loiMoi?.id === tu && Number.isInteger(d.hat) && !dangBan()) {
       const m = DR.moAnh(d.a);
       if (m?.doi.length) dauBan(ten, loiMoi.doi, m.doi, d.hat, false);
       loiMoi = null;
