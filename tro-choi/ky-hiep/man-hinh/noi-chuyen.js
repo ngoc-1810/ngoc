@@ -62,7 +62,7 @@ async function quanGia(a) {
     { anh: a },
   );
   G.moi = false;
-  KhoDo.cong(300, ", quà nhập môn");
+  KhoDo.cong(50, ", quà nhập môn");
   veHud();
   luu();
   await thoai(

@@ -42,3 +42,4 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 ## Bẫy đã gặp
 
 - Thân xe Đua xe nằm ở `than-xe.js`: mỗi mảng là một viền đo trên ảnh, cách ghi có ở đầu tệp. Mảng dán (`+`) và đèn phải đứng ngay sau mảng nền của nó. Đèn bọc mép (`l+^`) phải dùng chung đỉnh với viền mảng nền, nền không dùng `~`, nếu không mép đèn bị rách. Xe mới bắt buộc có số đo trong tệp này. Ảnh chỉ dùng để đo, đừng đưa vào repo. Sửa đầu xe thì mở góc Mắt lái: đồng hồ tự nổi lên theo viền thân (`taoDongHo`), gương soi đứng theo `userData.guong` do `mo-hinh.js` ghi.
+- Đồ độ, đồ chơi có giá ở `gia.js` (loại `do`, mã `nhóm-số thứ tự`), mua một lần lắp cho mọi xe. Mã theo số thứ tự trong `DO`: thêm món thì thêm vào cuối nhóm, chèn giữa là người chơi mất món đã mua.

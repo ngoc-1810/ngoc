@@ -1,7 +1,7 @@
 // Linh Thú: biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên.
 
 const { $, an, bao, bang, thoai, man, dongBang } = NhapVai,
-  { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU, laDem } = LTV,
+  { V, CAU, LUOT, CAP_CAU, toi, cho, keTiep, THU_TU, laDem } = LTV,
   { anh, chip, vach, SAC } = LTTran,
   KHOA = "lt-luu",
   NV = ["male", "female"].flatMap((g) => [..."abcdef"].map((c) => `mini_${g}_${c}`)),
@@ -79,6 +79,9 @@ function docLuu() {
     kl: Number.isInteger(o.kl) ? o.kl : 0,
     klSo: Math.max(0, Math.floor(o.klSo) || 0),
     viec: docViec(o.viec),
+    tui: Object.fromEntries(
+      Object.keys(GIA_TUI).map((k) => [k, Math.min(1e6, Math.max(0, Math.floor(o.tui ? o.tui[k] : TUI_DAU[k]) || 0))]),
+    ),
     giai: docGiai(o.giai),
   };
   for (const c of l.doi) if (c.hp <= 0) c.hp = LT.toiDa(c);
@@ -96,6 +99,17 @@ const luu = () => {
     bao("Trình duyệt không cho lưu, đóng trang là mất tiến độ.");
   }
 };
+// Lấy một món trong túi ra dùng. Hết thì báo và trả về false.
+const TEN_TUI = (k) => (k === "thuoc" ? "Thuốc Tiên" : LT.NGOC[k][0]),
+  dungTui = (k) => {
+    if (G.tui[k] < 1) {
+      bao(`Hết ${TEN_TUI(k)}, mua ở Cửa Hàng (mở Túi)`);
+      return false;
+    }
+    G.tui[k]--;
+    luu();
+    return true;
+  };
 const thayLoai = (l) => {
     if (!G.thay.includes(l)) G.thay.push(l);
   },

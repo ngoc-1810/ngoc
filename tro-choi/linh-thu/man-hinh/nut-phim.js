@@ -5,12 +5,14 @@ const veCuoi = () => {
   },
   doiCuoi = () => {
     if (ban) return;
+    if (G.cuoi && duoiNuoc()) return bao("Đang ở giữa nước, vào bờ rồi hãy xuống.");
     if (G.cuoi) {
       G.cuoiCu = G.cuoi;
       G.cuoi = "";
     } else G.cuoi = G.cuoiCu || "soixam";
     Nhac.phat("mo");
     taoNgua();
+    veHud();
     luu();
   };
 const MUC = [

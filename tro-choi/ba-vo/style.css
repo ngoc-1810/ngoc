@@ -898,3 +898,47 @@ body {
     width: 380px;
   }
 }
+
+/* Máy bật chế độ tối */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --giay: #2e1a28;
+    --muc: #fdeedd;
+    --the: #452a3b;
+    --the-chon: #6b3a24;
+    --vien-bang: #c99b5c;
+    --son: #ffb08a;
+    --nav: #b8402a;
+    --mo: rgb(255 255 255 / 0.13);
+    --vien-the: rgb(255 255 255 / 0.16);
+  }
+  #toi {
+    border-color: #c99b5c;
+    background: rgb(46 26 40 / 0.95);
+  }
+  .ky-ds > div {
+    border-color: rgb(255 255 255 / 0.1);
+    background: #452a3b;
+  }
+  .chi-so i {
+    background: linear-gradient(90deg, #f2642b var(--v), rgb(255 255 255 / 0.16) 0);
+  }
+  .bac i {
+    background: linear-gradient(90deg, #e0a01c var(--v), rgb(255 255 255 / 0.16) 0);
+  }
+  .son button {
+    border-color: rgb(255 255 255 / 0.25);
+  }
+  .sao-cd i {
+    color: #fff4;
+  }
+  .bang-diem tr.p0 {
+    background: rgb(63 140 255 / 0.28);
+  }
+  .bang-diem tr.p1 {
+    background: rgb(255 79 69 / 0.28);
+  }
+  .nhom .phu[aria-pressed="true"] {
+    background: var(--nav);
+  }
+}

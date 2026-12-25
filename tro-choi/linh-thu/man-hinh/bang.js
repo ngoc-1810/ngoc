@@ -107,7 +107,7 @@ function chiTiet(h, o, ve) {
     )
     .join(
       "",
-    )}</ul><p class="ghi-chu cs-chu">Hai số cuối: tố chất (tối đa 31) và rèn luyện (tối đa 252).</p><h3>Tính nết, đặc tính, tố chất (bấm để đổi)</h3><div class="ch dtinh"></div><h3>Chiêu (bấm để đổi)</h3><div class="ch"></div><h3>Vật giữ (bấm để đổi)</h3><div class="ch vg"></div><div class="hang v"></div><div class="hang w"></div></div></div>`;
+    )}</ul>${o.la ? '<p class="ghi-chu">Do bạn đổi hoặc tặng: lên cấp nhanh gấp rưỡi.</p>' : ""}<p class="ghi-chu cs-chu">Hai số cuối: tố chất (tối đa 31) và rèn luyện (tối đa 252).</p><h3>Tính nết, đặc tính, tố chất (bấm để đổi)</h3><div class="ch dtinh"></div><h3>Chiêu (bấm để đổi)</h3><div class="ch"></div><h3>Vật giữ (bấm để đổi)</h3><div class="ch vg"></div><div class="hang v"></div><div class="hang w"></div></div></div>`;
   veDacTinh(h, o, lai);
   const ch = h.querySelector(".ch:not(.dtinh)");
   for (let i = 0; i < 4; i++) {
@@ -226,13 +226,21 @@ function chiTiet(h, o, ve) {
         e.target.textContent = "Bấm lần nữa để thả";
       }),
     );
-  for (const [id, b] of phong?.nguoi || [])
-    w.append(
-      nut(`Tặng ${b.ten}`, () => {
-        phong.gui(id, { k: "tang", o: { ...o } });
-        bao(`Đã tặng ${b.ten} một ${l.ten}`, "vui");
-      }),
-    );
+  for (const [id, b] of phong?.nguoi || []) {
+    w.append(nut(`Đổi với ${b.ten}`, () => moiDoiThu(id, o)));
+    if (!doi)
+      w.append(
+        nut(`Tặng ${b.ten}`, (e) => {
+          if (!e.target.dataset.chac) {
+            e.target.dataset.chac = 1;
+            e.target.textContent = "Bấm lần nữa để tặng";
+            return;
+          }
+          tangThu(id, o);
+          ve(null);
+        }),
+      );
+  }
 }
 function chonChieu(h, o, i, xongRoi) {
   h.innerHTML = `<p class="ghi-chu">Mỗi chiêu mới ${KhoDo.chu(GIA_CHIEU)}. Chiêu trùng hệ với ${an(ten(o))} mạnh thêm một nửa.</p><div class="ch"></div>`;
@@ -279,6 +287,7 @@ const taChieu = (c) =>
     .filter(Boolean)
     .join(" · ");
 
+const hinhTui = (k) => (k === "thuoc" ? BT("thuoc") : `<i class="ngoc" style="--b:#${LTTran.MAUNGOC[k].toString(16)}"></i>`);
 function moTui(the = "do") {
   bang(
     "Túi đồ",
@@ -296,28 +305,27 @@ function moTui(the = "do") {
         l.append(b);
       };
       if (t === "do") {
-        h.innerHTML = `<p class="ghi-chu">Bạn có ${KhoDo.chu(KhoDo.xu)}. Thắng trận, bắt thú, làm nhiệm vụ đều được xu.</p>`;
+        h.innerHTML = `<p class="ghi-chu">Bạn có ${KhoDo.chu(KhoDo.xu)}. Thắng trận, bắt thú, làm nhiệm vụ đều được vàng.</p>`;
         for (const k in LT.NGOC)
-          o(`<i class="ngoc" style="--b:#${LTTran.MAUNGOC[k].toString(16)}"></i>`, LT.NGOC[k][0], "Dùng trong trận", () =>
-            bao("Chạm vào linh thú trong cỏ cao, rồi chọn Bắt / Túi"),
-          );
+          o(hinhTui(k), `${TEN_TUI(k)} ×${G.tui[k]}`, "Dùng khi bắt thú", () => bao("Chạm vào linh thú trong cỏ cao, rồi chọn Bắt / Túi"));
         o(
-          BT("thuoc"),
-          "Thuốc Tiên",
-          `Đầy máu cả đội · ${KhoDo.chu(GIA_THUOC)}`,
+          hinhTui("thuoc"),
+          `Thuốc Tiên ×${G.tui.thuoc}`,
+          "Đầy máu cả đội",
           () => {
-            if (!KhoDo.tra(GIA_THUOC)) return;
+            if (!dungTui("thuoc")) return;
             hoiCa();
             Nhac.phat("hoi");
             bao("Cả đội đã đầy máu", "vui");
+            lai();
           },
           false,
           "#38b53d",
         );
-        o(BT("keo"), "Kẹo Cấp", "Lên cấp ngay", () => moDoi(), false, "#e0487a");
-        o(BT("da"), "Đá Tiến Hoá", "Tiến hoá ngay", () => moDoi(), false, "#5a7bd8");
-        o(BT("bando"), "Vé Dịch Chuyển", "Tới vùng bất kỳ", moBanDo, false, "#b07a35");
-        o(BT("sach"), "Sách Chiêu", "Đổi chiêu tự do", () => moDoi(), false, "#7a5ac8");
+        o(BT("keo"), "Kẹo Cấp", "Mua trong từng con", () => moDoi(), false, "#e0487a");
+        o(BT("da"), "Đá Tiến Hoá", "Con đủ cấp mới dùng được", () => moDoi(), false, "#5a7bd8");
+        o(BT("bando"), "Bản Đồ", "Đi nhanh tới vùng khác", moBanDo, false, "#b07a35");
+        o(BT("sach"), "Sách Chiêu", `Mỗi chiêu ${KhoDo.chu(GIA_CHIEU)}`, () => moDoi(), false, "#7a5ac8");
         o(BT("dai"), "Vật Giữ", "12 món, chọn trong từng con", () => moDoi(), false, "#b07a35");
         o(
           BT("nuoc"),
@@ -327,8 +335,25 @@ function moTui(the = "do") {
           false,
           "#2f8fe6",
         );
+      } else if (t === "cua") {
+        h.innerHTML = `<p class="ghi-chu">Bạn có ${KhoDo.chu(KhoDo.xu)}. Bấm một lần là mua một cái.</p>`;
+        for (const k in GIA_TUI)
+          o(
+            hinhTui(k),
+            TEN_TUI(k),
+            `${KhoDo.chu(GIA_TUI[k])} · đang có ${G.tui[k]}`,
+            () => {
+              if (!KhoDo.tra(GIA_TUI[k])) return;
+              G.tui[k]++;
+              luu();
+              Nhac.phat("mo");
+              lai(true);
+            },
+            false,
+            k === "thuoc" ? "#38b53d" : "",
+          );
       } else if (t === "cuoi") {
-        h.innerHTML = `<p class="ghi-chu">Cưỡi thì đi nhanh gấp rưỡi. Phải bắt được loài nào mới cưỡi được loài đó.</p>`;
+        h.innerHTML = `<p class="ghi-chu">Cưỡi thì đi nhanh gấp rưỡi. Loài hệ Nước còn lướt được trên hồ, biển, gặp linh thú bơi dưới đó. Phải bắt được loài nào mới cưỡi được loài đó.</p>`;
         o(
           BT("chay"),
           "Đi bộ",
@@ -343,7 +368,7 @@ function moTui(the = "do") {
           o(
             `<img src="${anh(id)}" alt="" loading="lazy">`,
             LT.L(id).ten,
-            "",
+            LT.L(id).he.includes("nuoc") ? "Lướt nước" : "",
             () => {
               G.cuoi = id;
               Nhac.phat("mo");
@@ -370,6 +395,7 @@ function moTui(the = "do") {
     {
       the: [
         ["do", "Vật phẩm"],
+        ["cua", "Cửa Hàng"],
         ["cuoi", "Thú cưỡi"],
         ["nv", "Nhân vật"],
       ],
@@ -476,7 +502,7 @@ function moBanDo() {
 function moCaiDat() {
   bang("Cài đặt", (h) => {
     h.innerHTML = `<div class="hang"><label>Tiếng động <input id="cd-am" type="range" min="0" max="1" step="0.05" value="${Nhac.am}"></label><label>Nhạc <input id="cd-nhac" type="range" min="0" max="1" step="0.05" value="${Nhac.nhac}"></label></div><div class="hang"><button class="phu nho" id="cd-xoa" type="button">Chơi lại từ đầu</button><a class="phu nho" href="../../index.html#game">Về trang chủ</a></div>
-      <h3>Cách chơi</h3><ul class="ghi-chu"><li><span class="chi-cham">Đi: kéo ngón ở nửa trái màn hình. Nút vàng để nói chuyện, vào nhà.</span><span class="chi-may">Đi: phím W A S D hoặc mũi tên. Phím E để nói chuyện, vào nhà.</span></li><li>Bấm dòng mục tiêu ở góc trái<span class="chi-may"> hoặc phím G</span> để tự đi tới nơi, qua cả vùng khác. Kéo cần điều khiển là dừng. Lúc tự đi thì linh thú trong cỏ không chặn đường.</li><li>Một ngày trong game dài 24 phút. Đêm (18 giờ tới 6 giờ) có linh thú riêng. Mỗi ngày thật có một loài kéo đàn tới một vùng, xem trong Bản đồ.</li><li><span class="chi-cham">Nút người lướt</span><span class="chi-may">Phím F hoặc phím cách</span> để nhảy qua nước và đá.</li><li>Tới gần linh thú hoang thì bấm Ném ngọc để bắt luôn, khỏi đánh. Vòng ra sau lưng nó thì dễ trúng gấp đôi. Trượt là nó nổi giận.</li><li>Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi chọn Bắt / Túi để ném ngọc.</li><li>Đứng cạnh nước thì có nút Câu cá: chờ phao chìm rồi bấm Giật ngay. Câu dễ gặp màu hiếm gấp ba.</li><li>Mỗi con mang được một vật giữ, đổi trong bảng của từng con.</li><li>Cùng loài nhưng mỗi con một khác: tố chất (1 tới 31) có từ lúc sinh, tính nết tăng một chỉ số và giảm một chỉ số, đặc tính tự có tác dụng trong trận. Hạ đối thủ thì cả đội được rèn luyện. Đổi tính nết, đặc tính, tố chất thì tốn xu.</li><li>Nút Mỗi ngày: làm đủ bốn việc thì được một linh thú màu hiếm tố chất tối đa. Bên cạnh là Giải Thuê Thú: thuê ba con, thắng liền bảy trận thì giữ luôn một con.</li><li>Thời tiết từng vùng cứ 8 phút đổi một lần: nắng, mưa, bão cát, tuyết. Nó đổi loài hay gặp và đổi cả sức chiêu trong trận. Xem trong Sách, thẻ Thời tiết.</li><li>Chiêu có viền sáng là khắc hệ, đánh mạnh gấp đôi. Chiêu trùng hệ của linh thú mạnh thêm một nửa.</li><li>Nút Khổng lồ: mỗi ngày một con trùm, đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu. Hạ lần đầu trong ngày được một con màu hiếm.</li><li class="chi-may">Phím tắt: Q đội, B túi, L sách, M bản đồ, K linh thú khổng lồ, R cưỡi. Trong trận: phím 1–4 ra chiêu.</li><li>Thủ lĩnh và linh thú huyền thoại luôn mạnh ít nhất bằng con mạnh nhất của bạn.</li></ul><p class="ghi-chu">Linh thú, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
+      <h3>Cách chơi</h3><ul class="ghi-chu"><li><span class="chi-cham">Đi: kéo ngón ở nửa trái màn hình. Nút vàng để nói chuyện, vào nhà.</span><span class="chi-may">Đi: phím W A S D hoặc mũi tên. Phím E để nói chuyện, vào nhà.</span></li><li>Bấm dòng mục tiêu ở góc trái<span class="chi-may"> hoặc phím G</span> để tự đi tới nơi, qua cả vùng khác. Kéo cần điều khiển là dừng. Lúc tự đi thì linh thú trong cỏ không chặn đường.</li><li>Một ngày trong game dài 24 phút. Đêm (18 giờ tới 6 giờ) có linh thú riêng. Mỗi ngày thật có một loài kéo đàn tới một vùng, xem trong Bản đồ.</li><li><span class="chi-cham">Nút người lướt</span><span class="chi-may">Phím F hoặc phím cách</span> để nhảy qua nước và đá.</li><li>Tới gần linh thú hoang thì bấm Ném ngọc để bắt luôn, khỏi đánh. Mỗi lần ném tốn một viên Ngọc Thường, hết thì mua ở Cửa Hàng. Vòng ra sau lưng nó thì dễ trúng gấp đôi. Trượt là nó nổi giận.</li><li>Chạm vào linh thú trong cỏ cao là vào trận. Đánh cho yếu máu rồi chọn Bắt / Túi để ném ngọc.</li><li>Đứng cạnh nước thì có nút Câu cá: chờ phao chìm rồi bấm Giật ngay. Câu dễ gặp màu hiếm gấp ba.</li><li>Cưỡi linh thú hệ Nước thì lướt được trên hồ, biển. Dưới nước có linh thú riêng, ném ngọc hoặc chạm vào để đấu. Muốn xuống thì vào bờ trước.</li><li>Chơi chung phòng thì đổi được linh thú: mở Đội, bấm vào một con rồi bấm Đổi với bạn. Con trong kho thì tặng được. Con nhận từ bạn lên cấp nhanh gấp rưỡi.</li><li>Mỗi con mang được một vật giữ, đổi trong bảng của từng con.</li><li>Cùng loài nhưng mỗi con một khác: tố chất (1 tới 31) có từ lúc sinh, tính nết tăng một chỉ số và giảm một chỉ số, đặc tính tự có tác dụng trong trận. Hạ đối thủ thì cả đội được rèn luyện. Đổi tính nết, đặc tính, tố chất thì tốn xu.</li><li>Nút Mỗi ngày: làm đủ bốn việc thì được một linh thú màu hiếm tố chất tối đa. Bên cạnh là Giải Thuê Thú: thuê ba con, thắng liền bảy trận thì giữ luôn một con.</li><li>Thời tiết từng vùng cứ 8 phút đổi một lần: nắng, mưa, bão cát, tuyết. Nó đổi loài hay gặp và đổi cả sức chiêu trong trận. Xem trong Sách, thẻ Thời tiết.</li><li>Chiêu có viền sáng là khắc hệ, đánh mạnh gấp đôi. Chiêu trùng hệ của linh thú mạnh thêm một nửa.</li><li>Nút Khổng lồ: mỗi ngày một con trùm, đánh một mình hoặc rủ cả phòng cùng rút chung một thanh máu. Hạ lần đầu trong ngày được một con màu hiếm.</li><li class="chi-may">Phím tắt: Q đội, B túi, L sách, M bản đồ, K linh thú khổng lồ, R cưỡi. Trong trận: phím 1–4 ra chiêu.</li><li>Thủ lĩnh và linh thú huyền thoại luôn mạnh ít nhất bằng con mạnh nhất của bạn.</li></ul><p class="ghi-chu">Linh thú, tên và bản đồ trong game do web này tự đặt. Mô hình 3D: Quaternius, Kenney (CC0). Biểu tượng: game-icons.net (CC BY 3.0).</p>`;
     const am = () => {
       Nhac.dat(+$("cd-am").value, +$("cd-nhac").value);
     };

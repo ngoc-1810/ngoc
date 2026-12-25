@@ -7,7 +7,8 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Tệp | Để làm gì |
 |---|---|
-| `du-lieu/chieu.js` | Năm chiêu kèm phím của từng võ sĩ: S+J, W+J, W+U, S+I, W+I. Ghép từ các khuôn ở đầu tệp |
+| `du-lieu/chieu.js` | Năm chiêu kèm phím của từng võ sĩ (S+J, W+J, W+U, S+I, W+I) và vài chiêu U, S+U. Viết tay từng chiêu. Đầu tệp giải thích mọi việc, mọi thuộc tính của vật |
+| `du-lieu/hoa-than.js` | Bộ chiêu riêng lúc biến hình (`D.HOA`): U, S+U, W+U, S+J, W+J và chiêu kết ở nút I |
 | `mis.js` | Lệnh trong menu MIS |
 | `du-lieu/vo-si.js` | Mười chín võ sĩ: máu, tốc độ, chiêu, tuyệt kỹ. Đầu tệp giải thích từng số |
 | `du-lieu/trang-bi.js` | Mười hai món trang bị |
@@ -16,6 +17,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 | `dong-bo.js` | Đấu hai máy: gửi nút bấm, đoán trước rồi tính lại. Chạy được trong Node |
 | `bai-tap.js` | Mười một bài của Tập đánh: đòn phải ra, cách xét qua bài, địch bước tới đánh. Chạy được trong Node |
 | `ve/nguoi.js` | Tư thế (`TU_THE`), hình từng võ sĩ (`HINH`), chân dung |
+| `ve/hoa-than.js` | Hình dạng thứ hai lúc biến hình, nằm ở `HINH[id + "2"]` |
 | `ve/san.js` | Bảy sàn đấu, ánh sáng từng sàn (`SANG`) |
 | `ve/vat.js` | Vật bay, vụ nổ, mảnh văng |
 | `man-hinh/chung.js` | Bản lưu `solo-luu`, bảng, cài đặt, cách chơi |
@@ -30,6 +32,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 | Việc | Commit | Bằng chứng |
 |---|---|---|
 | Máy đánh học bằng tự đấu khoảng 50.000 trận: các xác suất nằm trong `HOC` của `luat.js` | commit có `HOC` trong `solo/luat.js` | Thắng bộ số cũ 57%, võ sĩ vẫn cân. Bộ học trọn thắng 64% nhưng làm Mai và Ảnh Đăng quá mạnh |
+| Mỗi võ sĩ một bộ chiêu riêng, biến hình thành dạng khác với bộ chiêu khác (người dùng đặt 24/12/2026: không muốn chiêu chỉ khác hình, không muốn biến hình chỉ có vòng hào quang) | commit có `du-lieu/hoa-than.js` | `solo.test.cjs`: 266 chiêu không trùng cơ chế, chiêu nào cũng trúng được, tỷ lệ thắng trong 33–67%; trình duyệt 1000×520, 844×390, 390×844 |
 | Nâng cấp đêm 25/12/2026. Luật: đỡ trọn (`cuaSo`), vật W+L (`wl`), vướng lưới (`quan`), cháy (`chay`), bốn luật lạ (`st.la`). Chế độ: Trụ đài, Trận hôm nay. Người mới: Lưới Bạc, Than Hồng; truyện thêm hồi hai (trận 18, 19). Sàn Bến Lưới Đêm, áo Mực Tàu và Dát Vàng, máy mức Cao thủ, tay cầm, rung, vệt chém, dải tên đầu trận, thống kê cuối trận, danh hiệu theo số trận thắng. Sửa: nền sàn ở mức Cực cao, Siêu cao vẽ kém nét hơn mức Cao; thẻ trang chủ ghi sai phím | commit "Nâng cấp toàn diện Solo" | `solo.test.cjs` 21 bài; trình duyệt 640×360, 844×390, 1366×768; hai trình duyệt chung phòng |
 | Nâng cấp đêm 24/12/2026. Điện thoại nằm ngang: máy quay đặt hai võ sĩ vào phần không bị nút che (`trong`, `mayQuay`), nút cho biết dùng được chưa (`datNut`), đang bị đánh thì Gọi thành Thoát, chạm thật nhanh không còn mất. Tập đánh thành chín bài. Cảnh hô tuyệt kỹ mới: mảng chéo, hình nửa người lớn (`veCatCanh`) | commit "Nâng cấp đêm (solo)" | `solo.test.cjs`: 17 võ sĩ đều làm được chín bài; trình duyệt chạm thật ở 640×360, 740×360, 844×390, 390×844; cảnh tuyệt kỹ đủ 17 võ sĩ, hai phía |
 | Leo lôi đài thành truyện 17 trận (`du-lieu/truyen.js`: lời trước và sau mỗi trận). Võ sĩ, trang bị mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
@@ -52,6 +55,9 @@ Võ sĩ Ảnh Đăng (nghệ nhân đèn kéo quân) là người dùng ảo thu
 - Kiểu chân thật bật khi `VeNguoi.that()` đúng (mức Trung, Cao và ảnh vân đã tải xong). Mức Thấp hoặc ảnh tải hỏng thì về kiểu khắc gỗ, nên sửa hình phải xem cả hai kiểu.
 - `da()` và `tron()` gắn sẵn hộp bao `h` để `mang` phủ khối bằng một dải màu. Hình vẽ bằng hàm tự viết thì tô viền trong, chậm hơn nhiều: đừng dùng cho thứ có hàng chục cái mỗi khung.
 - Đổi sát thương hay chiêu thì chạy lại `solo.test.cjs`: tỷ lệ thắng của mỗi võ sĩ phải nằm trong 33–67%.
+- Thêm hay sửa chiêu thì phải khác **cơ chế**, không chỉ khác hình và con số: test "không hai chiêu nào trùng cơ chế" so cả hai bộ. Lấy đòn đang ra bằng `LD.donCua(f)`, đừng đọc thẳng `DON[f.id][f.don]`: lúc biến hình nó là chiêu khác.
+- Hình dạng thứ hai có `co` (phóng to) và `duoi` (vẽ thay chân), nhưng vùng trúng đòn vẫn như người thường.
+- Vật có `quay` xoay bằng hai con số viết sẵn trong `luat.js`, không dùng `Math.sin`.
 - Chiêu có `day[1]` lớn hơn 0 là hất bay, địch ngã thì không trúng đòn nữa. Chiêu nhiều nhịp thì chỉ nhịp cuối được hất.
 - Năm chiêu trúng được từ sau lưng, đỡ không chặn: Rìu Lượn lúc quay về, Đàn Trâu Về, Lặn Ao, Tan Khói, Khói Phủ Mái Đình.
 - Hình người ở mức Trung, Cao vẽ ra ảnh riêng (`nguoiSang` trong `man-hinh/tran.js`) rồi phủ ánh sáng `VeSan.SANG`. Màu da phải ghi ở `GIU` trong `ve/nguoi.js`, nếu không đổi áo là đổi cả da.

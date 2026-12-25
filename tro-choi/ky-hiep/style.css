@@ -594,6 +594,7 @@
 /* bảng */
 .diem {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* ô chọn dài không đẩy hàng tràn mép */
   gap: 6px;
   margin: 8px 0;
 }
@@ -1218,11 +1219,11 @@
   }
 }
 @media (max-width: 480px) {
-  .diem > div {
+  .diem:not(.ep) > div {
     flex-wrap: wrap;
     justify-content: flex-end;
   }
-  .diem > div > div {
+  .diem:not(.ep) > div > div {
     flex: 1 1 calc(100% - 44px);
   }
   #k-dot {
@@ -2117,4 +2118,10 @@ body:has(#tap:not([hidden])) :is(#k-chu, #k-don) {
   #k-don.chay {
     animation: none;
   }
+}
+
+/* Thẻ thấp: nhãn giá nằm cùng dòng, không đè lên tên */
+:is(.tc, .nhuom) .kd-gia {
+  position: static;
+  margin-left: 6px;
 }

@@ -21,7 +21,7 @@
       nha: [
         { x: 12, z: 8, r: 6, s: 4, kieu: "dinh", tang: 2, mai: 0x2f7a5a, ten: "Viện Linh Thú", noi: "vien" },
         { x: 22, z: 9, r: 5, s: 3, kieu: "hoi", mai: 0xe05a4a, ten: "Trạm Hồi Sức", noi: "hoi" },
-        { x: 5, z: 9, r: 5, s: 3, mai: 0x4a86d8, ten: "Kho Đồ Miễn Phí", noi: "kho" },
+        { x: 5, z: 9, r: 5, s: 3, mai: 0x4a86d8, ten: "Cửa Hàng", noi: "kho" },
         { x: 10, z: 17, r: 5, s: 3, mai: 0xe0a03a, ten: "Nhà của bạn", noi: "nha" },
         { x: 22, z: 17, r: 5, s: 3, mai: 0x9a6ad0 },
       ],
@@ -135,7 +135,7 @@
       nha: [
         { x: 9, z: 7, r: 7, s: 5, kieu: "dau", mai: 0x5fae4a, ten: "Nhà Thi Đấu Cỏ", noi: "gym" },
         { x: 19, z: 15, r: 5, s: 3, kieu: "hoi", mai: 0xe05a4a, ten: "Trạm Hồi Sức", noi: "hoi" },
-        { x: 13, z: 23, r: 5, s: 3, mai: 0x4a86d8, ten: "Kho Đồ Miễn Phí", noi: "kho" },
+        { x: 13, z: 23, r: 5, s: 3, mai: 0x4a86d8, ten: "Cửa Hàng", noi: "kho" },
         { x: 21, z: 23, r: 5, s: 3, mai: 0xc9a24a },
       ],
       gym: {
@@ -158,7 +158,7 @@
           mo: "mini_male_e",
           ao: "cung",
           ten: "Anh Kiểm Lâm",
-          loi: ["Rừng Sương ở phía đông nhiều con hệ Độc. Nhớ mở Túi lấy Thuốc Tiên, dùng bao nhiêu cũng được."],
+          loi: ["Rừng Sương ở phía đông nhiều con hệ Độc. Nhớ mua sẵn vài lọ Thuốc Tiên ở Cửa Hàng."],
         },
       ],
     },
@@ -261,7 +261,7 @@
       nha: [
         { x: 20, z: 5, r: 7, s: 5, kieu: "dau", mai: 0x3f8fd8, ten: "Nhà Thi Đấu Nước", noi: "gym" },
         { x: 8, z: 15, r: 5, s: 3, kieu: "hoi", mai: 0xe05a4a, ten: "Trạm Hồi Sức", noi: "hoi" },
-        { x: 22, z: 15, r: 5, s: 3, mai: 0x4a86d8, ten: "Kho Đồ Miễn Phí", noi: "kho" },
+        { x: 22, z: 15, r: 5, s: 3, mai: 0x4a86d8, ten: "Cửa Hàng", noi: "kho" },
         { x: 23, z: 22, r: 5, s: 3, mai: 0xe08a5a },
       ],
       gym: {
@@ -1095,6 +1095,8 @@
   // Câu cá: đứng cạnh nước là câu được. Loài và cơ hội; vùng không có cấp riêng thì theo CAP_CAU.
   const CAU = { giotnuoc: 4, cuado: 3, echsuoi: 2, suakhong: 1, cuada: 0.8, echphihanh: 0.8, thuyquai: 0.5 },
     CAP_CAU = { lang: [3, 6], truc: [8, 12], dinh: [55, 60] };
+  // Bơi dưới nước, gặp khi cưỡi thú hệ Nước. Đủ cấp tiến hoá thì gặp luôn dạng đã tiến hoá.
+  const LUOT = { giotnuoc: 3, suacon: 3, cuado: 2, sobien: 1.4, echsuoi: 1 };
   // Một ngày trong game dài 24 phút thật và chạy theo giờ chung, nên ai mở game cũng thấy cùng một lúc sáng, tối.
   const gio = (ms) => (ms / 6e4) % 24,
     toiTroi = (ms) => {
@@ -1155,8 +1157,13 @@
     return ds && V[ma].thu ? ds[Math.floor(ngau(Math.floor(ms / 48e4) * 7919 + THU_TU.indexOf(ma) * 104729)() * ds.length)] : "";
   }
   const THU_TU = ["lang", "dong", "truc", "rung", "cang", "dao", "sa", "nui", "tuyet", "ma", "lua", "dinh", "vinh", "may", "keo", "tinh"];
+  // Bốc một loài theo cơ hội ghi trong bảng o, t từ 0 tới 1.
+  function boc(o, t) {
+    t *= Object.values(o).reduce((a, n) => a + n, 0);
+    return Object.keys(o).find((l) => (t -= o[l]) < 0) || Object.keys(o)[0];
+  }
   const trumNgay = (ngay, ds) => ds[Math.floor(ngau(ngay * 104729)() * ds.length)]; // linh thú khổng lồ của ngày
-  const api = { V, CAU, CAP_CAU, toi, cho, keTiep, THU_TU, gio, toiTroi, laDem, danNgay, trumNgay, thuCo, troi };
+  const api = { V, CAU, LUOT, CAP_CAU, toi, cho, keTiep, THU_TU, gio, toiTroi, laDem, danNgay, trumNgay, thuCo, troi, boc };
   if (typeof module === "object") module.exports = api;
   else root.LTV = api;
 })(globalThis);

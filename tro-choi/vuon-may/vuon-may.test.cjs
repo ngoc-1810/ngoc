@@ -285,16 +285,21 @@ test("món phải mở bằng vàng: chưa mở thì không dùng được, khá
     for (const d of v.don)
       for (const [k] of d.c) for (const c of D.CAY[k] ? [k] : Object.keys(D.MON[k][1])) assert.ok(VM.coMo(v, "cay", c), k);
   }
-  v.vang = 4999;
+  v.vang = D.GIA.cay.xoai - 1;
   assert.equal(VM.moKhoa(v, "cay", "xoai"), null, "thiếu vàng");
-  v.vang = 5100;
+  v.vang = D.GIA.cay.xoai + 100;
   assert.ok(VM.moKhoa(v, "cay", "xoai"));
   assert.equal(v.vang, 100);
   assert.equal(VM.moKhoa(v, "cay", "xoai"), null, "không trừ lần hai");
   assert.equal(VM.moKhoa(v, "cay", "hong"), null, "món cho sẵn không bán");
   assert.equal(VM.moKhoa(v, "constructor", "name"), null);
   assert.ok(VM.gieo(VM.doc(JSON.parse(JSON.stringify(v)), 1), 0, 0, "xoai", 1));
-  for (let i = 3; i < D.TANG; i++) VM.themTang(v);
+  assert.equal(D.GIA_TANG.length, D.TANG - 3);
+  v.vang = D.GIA_TANG[0] - 1;
+  assert.equal(VM.themTang(v), null, "tầng mây không cho không");
+  v.vang = D.GIA_TANG.reduce((a, b) => a + b);
+  for (let i = 3; i < D.TANG; i++) assert.ok(VM.themTang(v));
+  assert.equal(v.vang, 0);
   assert.ok(
     v.tang.every((g, i) => i === 0 || (!D.GIA.may[g.m] && !D.GIA.chau[g.o[0].c])),
     "tầng mới chỉ có đồ cho sẵn",
@@ -354,7 +359,7 @@ test("gian hàng: bán được hơn 30%, chưa tới giờ thì rút về đư�
   assert.equal(VM.rutSap(s, 0, 9999), null);
   assert.equal(VM.thuSap(s, 0, 9999).vang, 65);
   assert.equal(VM.thuSap(s, 0, 9999), null);
-  v.vang = 6000;
+  v.vang = D.GIA_SAP.reduce((a, b) => a + b);
   for (const n of [4, 5, 6]) assert.ok(VM.themSap(v) && v.sap.length === n);
   assert.equal(VM.themSap(v), null);
   assert.equal(v.vang, 0);

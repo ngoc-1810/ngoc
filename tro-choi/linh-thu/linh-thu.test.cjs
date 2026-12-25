@@ -50,6 +50,26 @@ test("bắt linh thú: Ngọc Thần luôn trúng, chạy được khi gặp th�
   assert.equal(LT.luot(n, { k: "chay" }, { k: "chieu", i: 0 }).find((x) => x.k === "chay").duoc, false);
   assert.equal(n.thang, null);
 });
+test("lướt nước: hồ nào cũng lướt được, loài bơi có thật, con nhận từ bạn giữ dấu khi lưu", () => {
+  const { LUOT, boc } = require("./vung.js");
+  for (const l in LUOT) assert.ok(LT.LOAI[l] && LT.L(l).he.includes("nuoc"), l);
+  assert.equal(boc({ a: 1, b: 3 }, 0.2), "a");
+  assert.equal(boc({ a: 1, b: 3 }, 0.999), "b");
+  assert.ok(LT.DS.some((l) => LT.L(l).cao >= 1.2 && LT.L(l).he.includes("nuoc")));
+  for (const ma in V) {
+    const L = luoi(V[ma]);
+    let n = 0;
+    for (let z = 1; z < L.H; z++)
+      for (let x = 1; x < L.W; x++)
+        if (L.loai(x, z) === 3) {
+          assert.ok(L.chan(x, z), ma); // đi bộ thì vẫn không xuống nước được
+          n += !L.chan(x, z, 0.28, true);
+        }
+    assert.ok(n > 5 || !V[ma].nuoc.length, ma);
+  }
+  assert.equal(LT.chuan({ l: "longcon", c: 5, la: "x" }).la, 1);
+  assert.equal("la" in LT.chuan({ l: "longcon", c: 5 }), false);
+});
 test("lên cấp, tiến hoá, dữ liệu lạ", () => {
   const o = LT.moi("longcon", 15),
     r = LT.them(o, LT.canXp(17) - o.xp);

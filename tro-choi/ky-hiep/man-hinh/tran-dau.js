@@ -233,7 +233,7 @@ const veBanDo = () =>
   });
 const thuong = (s, trum) => {
   cong(KH.xpTran(s));
-  KhoDo.cong(Math.round((trum ? 120 : 35) * (1 + G.c / 100)));
+  KhoDo.cong(Math.round((trum ? 40 : 12) * (1 + G.c / 100)));
   // Nhặt đồ: quái thường ba trận được một lần, trùm và phụ bản thì chắc chắn ba lần. Nâng món đang kém nhất trong ba món bất kỳ.
   for (let i = 0; i < (trum ? 3 : Math.random() < 0.35 ? 1 : 0); i++) nhatDo();
 };

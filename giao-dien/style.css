@@ -7,7 +7,7 @@
 @font-face { font-family: "Be Vietnam Pro"; font-weight: 800; font-display: swap; src: url(../tro-choi/lib/be-vietnam-pro-vietnamese-800-normal.woff2) format("woff2"); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
 @font-face { font-family: "Be Vietnam Pro"; font-weight: 800; font-display: swap; src: url(../tro-choi/lib/be-vietnam-pro-latin-800-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+2000-206F,U+2190-2193,U+2212; }
 :root {
-  color-scheme: only light;
+  color-scheme: light dark;
   --sea: #0055b3;
   --sea-2: #0a74d4;
   --sea-3: #3ba6ef;
@@ -639,7 +639,7 @@ header h1 { white-space: nowrap; }
 .hn-ngay button, .hn-ngay div { display: grid; place-items: center; align-content: center; gap: .125rem; min-height: 3.5rem; padding: .25rem 0; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--field); color: var(--muted); font: inherit; font-size: .6875rem; white-space: nowrap; }
 .hn-ngay b { font-size: 1rem; color: var(--text, inherit); }
 .hn-ngay .xong { opacity: .6; }
-.hn-ngay button { border: 2px solid var(--sun); background: var(--sun); color: var(--on-sun); font-weight: 700; cursor: pointer; }
+.hn-ngay button { border: 2px solid #ffda56; background: #ffda56; color: #102344; font-weight: 700; cursor: pointer; }
 #hop-tiem { margin: auto; width: min(60rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 1.25rem; border: 0; border-radius: var(--radius-lg); background: #fff; color: #10233d; }
 #hop-tiem::backdrop { background: rgb(4 19 31 / .6); }
 #hop-tiem[open] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
@@ -695,4 +695,70 @@ body:not(.trang-dd) #hom-nay, #hom-nay[hidden], #cau-gioi-thieu {display:none!im
 
 @media (hover:none) {
   nav, .thanh-quay-lai {backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+}
+
+/* ===== Nền tối: theo chế độ tối của máy. Thêm màu viết thẳng ở trên thì soát lại phần này. ===== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sea: #0a6fae;
+    --sea-2: #1787cc;
+    --brand: #7cc7f7;
+    --bg: #0a1624;
+    --bg-glass: rgb(10 22 36 / .86);
+    --raised: #122539;
+    --text: #e6f1fb;
+    --muted: #9db6cd;
+    --line: rgb(140 190 235 / .18);
+    --field: #1a344f;
+    --glow: rgb(56 182 242 / .12);
+    --shadow: 0 1px 3px rgb(0 0 0 / .3), 0 6px 18px rgb(0 0 0 / .28);
+    --shadow-hover: 0 10px 24px rgb(0 0 0 / .4), 0 22px 44px rgb(0 0 0 / .35);
+  }
+  #bia { background: radial-gradient(ellipse 50% 90% at 88% -10%, rgb(255 218 86 / .13), transparent 70%), linear-gradient(180deg, #0c2338 0%, #10385a 100%); }
+  #bia .search { background: #0b1b2c; border-color: #3b688e; color: var(--muted); box-shadow: 0 8px 22px rgb(0 0 0 / .3); }
+  .search input { color: var(--text); caret-color: var(--brand); color-scheme: dark; }
+  .search input::placeholder { color: var(--muted); }
+  #bia .song path:nth-child(1) { fill: #14507e; }
+  #bia .song path:nth-child(2) { fill: #0f3553; }
+  #bia :focus-visible, #day :focus-visible, #hop-tk button:focus-visible, #bia .search:focus-within { outline-color: #7cc7f7; }
+  #chi-tiet-trang { background: linear-gradient(180deg, #10304c 0, var(--bg) 18rem); }
+  .detail h2 { color: var(--brand); }
+  .chi-tiet-than > .cover { border-color: #1f4060; }
+  .row .cover { background: linear-gradient(135deg, #1a344f, #16466b); }
+  .row .letter { color: var(--brand); }
+  .row-tai:hover .nut-tai { color: #0a1624; }
+  .card::before, .row::before { border-color: var(--line); }
+  #day { background: linear-gradient(180deg, #0d2136, #081320); }
+  #day .button.light, .mang .may li { background: #1a344f; border-color: #3b688e; color: #cfe6f8; }
+  #day .button.light:hover { background: #234667; }
+  .toi p, .nut-mis p, .mang dd, .mang > h3 { color: #a9c2d8; }
+  .toi img { border-color: #2a4c6c; box-shadow: 0 10px 26px rgb(0 0 0 / .4); }
+  .mang dl > div { border-color: var(--line); }
+  .mang dl > div:hover, .mang dl > div:hover .may li { border-color: #7cc7f7; }
+  .mang dl > div:hover .may li { color: #e6f1fb; }
+  .den { opacity: .12; }
+
+  #hop-tk, #hop-tiem { background: var(--raised); color: var(--text); }
+  #hop-tk::backdrop, #hop-tiem::backdrop { background: rgb(2 8 15 / .75); }
+  .tk-than small, #hop-tiem small, #hop-tk .tk-mat { color: var(--muted); }
+  #hop-tk .tk-dong { background: #1a344f; color: var(--text); }
+  #hop-tk .tk-dong:hover { background: #234667; }
+  .tk-the { background: #0b1b2c; }
+  .tk-the button { color: var(--muted); }
+  .tk-the button[aria-pressed="true"] { background: #234667; color: #fff; }
+  .tk-o input, .tk-o input:focus { background: #0b1b2c; color: var(--text); }
+  .tk-o input { border-color: #5b7d9c; }
+  .tk-o input:focus { border-color: #7cc7f7; outline-color: rgb(124 199 247 / .35); }
+  .tk-tin { background: #153a59; color: #cfe6f8; }
+  .tk-tin[data-kieu="loi"] { background: #4a1c22; color: #ffc9c9; }
+  .tk-tin[data-kieu="xong"] { background: #12402b; color: #b9f0d0; }
+  .tk-than li, #hop-tiem li { background: #1a344f; }
+  #hop-tiem li .button.light { background: #274d70; }
+  .tk-than summary, #hop-tiem h2 b { color: var(--brand); }
+  #hop-tiem em { color: #86e0ae; }
+  .hn-ngay button b { color: inherit; }
+  #hom-nay:not([hidden]) { box-shadow: 0 12px 36px rgb(0 0 0 / .35); }
+}
+@media (prefers-color-scheme: dark) and (max-width: 720px) and (orientation: portrait) {
+  #hop-tk { background: var(--raised); }
 }

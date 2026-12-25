@@ -37,6 +37,26 @@ async function taoTheo() {
   if (dung || G.cuoi) return tg.bo(e);
   dung = e;
 }
+const caoNgua = (l) => Math.max(1.35, Math.min(2.2, LT.L(l).cao)),
+  CHIM = 0.4, // thú dưới nước chìm bao nhiêu phần thân
+  duoiNuoc = (e = tg.ta) => tg.L.loai(e.x, e.z) === 3;
+// Đang ở giữa nước mà không còn cưỡi thú hệ Nước thì về mép bờ gần nhất.
+function lenBo() {
+  const t = tg.ta;
+  if (t.boi || !tg.L?.chan(t.x, t.z)) return;
+  const di = tg.L.toi(...cho(G.vung));
+  let gan = 1e9,
+    o = cho(G.vung);
+  for (let z = 0.5; z < tg.L.H; z++)
+    for (let x = 0.5; x < tg.L.W; x++) {
+      const d = Math.hypot(x - t.x, z - t.z);
+      if (d < gan && di(x, z) && !tg.L.chan(x, z)) {
+        gan = d;
+        o = [x, z];
+      }
+    }
+  [t.x, t.z] = o;
+}
 async function taoNgua() {
   if (ngua) {
     tg.bo(ngua);
@@ -45,6 +65,8 @@ async function taoNgua() {
   tg.ta.cuoi = false;
   tg.ta.y = 0;
   tg.tocDo = 1;
+  tg.ta.boi = !!G.cuoi && LT.L(G.cuoi).he.includes("nuoc");
+  lenBo();
   veCuoi();
   if (!G.cuoi) return taoTheo();
   if (dung) {
@@ -52,7 +74,7 @@ async function taoNgua() {
     dung = null;
   }
   const l = LT.L(G.cuoi),
-    cao = Math.max(1.35, Math.min(2.2, l.cao)),
+    cao = caoNgua(G.cuoi),
     e = await tg.them({ mo: l.mo, cao, mau: l.mau, x: tg.ta.x, z: tg.ta.z, h: tg.ta.h });
   if (!e || !G.cuoi) {
     if (e) tg.bo(e);
@@ -78,7 +100,7 @@ async function vaoVung(ma, x, z) {
   if (!(await tg.vao(v))) return;
   Nhac.nen(v.nhac);
   if (!tg.ta) await taoTa();
-  if (!Number.isFinite(x) || tg.L.chan(x, z)) [x, z] = cho(ma);
+  if (!Number.isFinite(x) || tg.L.chan(x, z, 0.28, !!G.cuoi && LT.L(G.cuoi).he.includes("nuoc"))) [x, z] = cho(ma);
   Object.assign(tg.ta, { x, z, cong: tg.L.loai(x, z) === 6 });
   tg.nhay();
   await Promise.all([
@@ -93,6 +115,7 @@ async function vaoVung(ma, x, z) {
         ),
       ),
     ...Array.from({ length: nhe ? 5 : 8 }, () => thaThu(true)),
+    ...Array.from({ length: SO_BOI }, thaBoi),
   ]);
   for (const [id, o] of phong?.nguoi || []) nguoiMoi(id, o);
   nho.ve();
@@ -144,5 +167,44 @@ async function thaThu(dau) {
     nhan: `${s === undefined ? "" : "✦ "}${i.ten} · ${c}`,
     lop: "thu" + (G.bat.includes(l) ? " co" : ""),
     hoang: { l, c, s },
+  });
+}
+// Thả một con đang bơi dưới nước, xa người chơi một chút.
+const SO_BOI = nhe ? 2 : 4;
+async function thaBoi() {
+  const v = V[G.vung];
+  if (!v.nuoc?.length) return;
+  let l = LTV.boc(LUOT, Math.random()),
+    o,
+    x,
+    z,
+    k = 0;
+  do {
+    o = v.nuoc[ngauN(v.nuoc.length)];
+    const a = Math.random() * 6.3,
+      r = Math.sqrt(Math.random());
+    x = o[0] + Math.cos(a) * r * o[2];
+    z = o[1] + Math.sin(a) * r * (o[3] || o[2]);
+  } while (++k < 20 && (tg.L.loai(x, z) !== 3 || tg.L.chan(x, z, 0.28, true) || (tg.ta && Math.hypot(x - tg.ta.x, z - tg.ta.z) < 4)));
+  if (k >= 20) return;
+  const cap = v.cap || CAP_CAU[G.vung],
+    c = cap[0] + ngauN(cap[1] - cap[0] + 1),
+    s = Math.random() < 1 / 60 ? ngauN(360) : undefined;
+  while (LT.L(l).tien && c >= LT.L(l).tien.cap) l = LT.L(l).tien.l;
+  const i = LT.L(l),
+    cao = Math.min(1.7, i.cao);
+  await tg.them({
+    mo: i.mo,
+    cao,
+    mau: SAC({ l, s }),
+    x,
+    z,
+    y: -cao * CHIM * 0.6,
+    boi: true,
+    h: Math.random() * 6,
+    lang: { x: o[0], z: o[1], r: Math.min(o[2], o[3] || o[2]), loai: 3, toc: 0.8 },
+    nhan: `${s === undefined ? "" : "✦ "}${i.ten} · ${c}`,
+    lop: "thu" + (G.bat.includes(l) ? " co" : ""),
+    hoang: { l, c, s, nuoc: true },
   });
 }

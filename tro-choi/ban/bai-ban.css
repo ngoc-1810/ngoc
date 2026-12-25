@@ -12,6 +12,11 @@
   touch-action: manipulation;
 }
 body[data-ni="bien"] #board.cards-table { --ni: #1c5486; --ni2: #0c2947; } body[data-ni="do"] #board.cards-table { --ni: #7f2430; --ni2: #3d0f17; } body[data-ni="tim"] #board.cards-table { --ni: #4b3179; --ni2: #22143d; }
+body[data-ni="den"] #board.cards-table { --ni: #2f323a; --ni2: #0f1014; } body[data-ni="cam"] #board.cards-table { --ni: #a05620; --ni2: #42200a; } body[data-ni="hong"] #board.cards-table { --ni: #a0416a; --ni2: #451a2e; }
+body[data-ni="sen"] #board.cards-table { --ni: #17695f; --ni2: #0a2f2e; background: radial-gradient(circle at 50% 100%, #e58bb055 0 13px, #0000 14px) 0 0 / 88px 64px padding-box, radial-gradient(circle at 50% 0, #7fd1a833 0 22px, #0000 23px) 44px 32px / 88px 64px padding-box, radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--ni), #fff 16%), var(--ni) 42%, var(--ni2)) padding-box, url("anh/go-toi.webp") center / 300px border-box; }
+body[data-lung="ngoc"] #board.cards-table { --lung: #0f7a68; } body[data-lung="tim"] #board.cards-table { --lung: #5c3690; }
+body[data-lung="song"] #board.cards-table { --lung: #1c5f94; --hoa: repeating-radial-gradient(circle at 50% 100%, #d5eefa 0 1.5px, #1c5f94 1.5px 6px); } body[data-lung="rong"] #board.cards-table { --lung: #7a1420; --hoa: repeating-radial-gradient(circle at 50% 0, #f2c65a 0 1.5px, #7a1420 1.5px 6px); }
+body:is([data-lung="song"], [data-lung="rong"]) :is(.mini-fan i, .noc) { background: var(--hoa) !important; }
 body[data-lung="xanh"] #board.cards-table { --lung: #1d4f9e; } body[data-lung="den"] #board.cards-table { --lung: #23252c; } body[data-lung="vang"] #board.cards-table { --lung: #a8761a; }
 
 .seat { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 5px 7px; border-radius: 14px; background: rgb(0 0 0 / .28); transition: box-shadow .2s; }

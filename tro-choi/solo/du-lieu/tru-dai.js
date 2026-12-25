@@ -48,7 +48,11 @@
       tro: chon(D.DS.filter((k) => k !== id)),
       do: n < 3 ? [] : n < 6 ? [chon(D.DSDO)] : [chon(D.DSDO), chon(D.DSDO)],
       kho: Math.min(1.2, 0.04 + n * 0.06),
-      phuc: { mau_: Math.min(0.9, (n - 1) * 0.02 - Math.max(0, 0.24 - n * 0.06)) + (chu ? 0.1 : 0), sat: Math.min(0.6, (n - 1) * 0.015), dau: chu ? 100 : 0 },
+      phuc: {
+        mau_: Math.min(0.9, (n - 1) * 0.02 - Math.max(0, 0.24 - n * 0.06)) + (chu ? 0.1 : 0),
+        sat: Math.min(0.6, (n - 1) * 0.015),
+        dau: chu ? 100 : 0,
+      },
       la: n > 2 && n % 3 === 0 ? chon(la) : "",
     };
   }

@@ -90,26 +90,111 @@ const dangBun = (c) => {
 };
 
 // ---------- Kêu gọi ----------
-let keuT = 0;
-function keuGoi() {
-  const c = tg.toi;
-  if (!c || c.chet) return;
+let keuT = 0,
+  henTieng;
+const dongTieng = () => {
+  clearTimeout(henTieng);
+  $("tieng").hidden = true;
+};
+function moTieng() {
+  if (!tg.toi || tg.toi.chet) return;
   if (tg.luc < keuT) return bao("Lấy hơi đã rồi kêu tiếp");
+  $("tieng").hidden = false;
+  clearTimeout(henTieng);
+  henTieng = setTimeout(dongTieng, 5000);
+}
+$("tieng").append(
+  ...Object.entries(TIENG).map(([k, x], i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `${x.ten}<kbd class="chi-may">${i + 1}</kbd>`;
+    b.onclick = () => keuGoi(k);
+    return b;
+  }),
+);
+function keuGoi(k) {
+  const c = tg.toi;
+  dongTieng();
+  if (!c || c.chet || tg.luc < keuT) return;
   keuT = tg.luc + 8;
   c.gamT = Math.max(1, c.L.keu.dai);
-  Tieng3.keu(c, 1);
-  if (Mang.khach) return; // thú trên đảo do chủ phòng nuôi, ở đây chỉ có bạn bè nghe thấy
-  const co = tg.con.filter((b) => b.theo === c && !b.chet && !b.may?.riengTu).length,
-    ds = tg.con
-      .filter((b) => b.may && !b.chet && !b.chua && b.loai === c.loai && !b.theo && xa2(b, c) < 110)
-      .sort((a, b) => xa2(a, c) - xa2(b, c))
-      .slice(0, Math.max(0, 6 - co));
-  for (const b of ds) Object.assign(b, { theo: c, theoT: 120 }).may.viec = null;
-  if (ds.length) {
-    setTimeout(() => !ds[0].chet && Tieng3.keu(ds[0], 0.9), 900);
-    bao(`${ds.length} ${c.L.ten} đáp lại và đi theo bạn. Chúng cùng săn, cùng đánh trong 2 phút.`, 4);
-    banNang("dan", ds.length);
-  } else bao(co ? "Đàn vẫn đang đi cùng bạn" : `Không có ${c.L.ten} nào quanh đây đáp lại`);
+  Tieng3.keu(c, k === "nguy" ? 0.8 : 1);
+  if (k === "doa") rungMay(0.2 + c.cs.co * 0.3);
+  if (!Mang.khach) ketTieng(c, k, thuNghe(c, k)); // khách thì chủ phòng tính rồi báo lại
+  Mang.keu(k);
+}
+// Thú máy nghe c kêu. Trả về n: số con làm theo, l: một loài trong số đó, gi: loài nổi giận vì bị doạ.
+function thuNghe(c, k) {
+  const ra = { n: 0 },
+    gan = tg.con.filter((b) => b.may && !b.chet && b.cs && b !== c && xa2(b, c) < TIENG[k].xa).sort((a, b) => xa2(a, c) - xa2(b, c)),
+    dan = tg.con.filter((b) => b.theo === c && !b.chet && !b.may?.riengTu);
+  const nhan = (b) => {
+    ra.n++;
+    ra.l ||= b.loai;
+  };
+  if (k === "goi") {
+    for (const b of gan.filter((b) => !b.chua && b.loai === c.loai && !b.theo).slice(0, Math.max(0, 6 - dan.length))) {
+      Object.assign(b, { theo: c, theoT: 120 }).may.viec = null;
+      if (!ra.n) setTimeout(() => !b.chet && Tieng3.keu(b, 0.9), 900);
+      nhan(b);
+    }
+    if (!ra.n) ra.con = dan.length;
+  } else if (k === "doa") {
+    c.loRa = tg.luc + 6; // gầm trong chỗ trú thì lộ
+    for (const b of gan) {
+      if (cungPhe(b, c) || b.may.riengTu) continue;
+      const tl = manh(c) / manh(b);
+      if (Luat.soDoa(tl, dan.length, b.mau / b.cs.mau)) {
+        soHai(b, c, 8);
+        nhan(b);
+      } else if (!ra.gi && tl < 0.5 && !b.theo && !b.bay && xa2(b, c) < 30 && !conNon(c) && !chanSau(b) && Luat.anDuoc(b.loai, c.L.nhom)) {
+        datViec(b, "san", { m: c, het: 12 });
+        ra.gi = b.loai;
+      }
+    }
+  } else {
+    const ke = tg.con
+      .filter((b) => b !== c && !b.chet && b.cs && !cungPhe(b, c) && xa2(b, c) < 70 && (b.L.an !== "co" || b.may?.viec?.m === c))
+      .sort((a, b) => xa2(a, c) - xa2(b, c))[0];
+    if (!ke) return ra;
+    ra.ke = ke.loai;
+    for (const b of gan)
+      if (b !== ke && !b.may.riengTu && (cungPhe(b, c) || b.L.an === "co")) {
+        soHai(b, ke, 7);
+        if (!b.bu) Luat.doiThe(b, { t: 7, toc: 1.15 });
+        nhan(b);
+      }
+  }
+  return ra;
+}
+// Báo cho người vừa kêu biết chuyện gì xảy ra.
+function ketTieng(c, k, r) {
+  const ten = (l) => LOAI[l]?.ten || "";
+  if (k === "goi") {
+    if (r.n) {
+      bao(`${r.n} ${c.L.ten} đáp lại và đi theo bạn. Chúng cùng săn, cùng đánh trong 2 phút.`, 4);
+      banNang("dan", r.n);
+    } else bao(r.con ? "Đàn vẫn đang đi cùng bạn" : `Không có ${c.L.ten} nào quanh đây đáp lại`);
+  } else if (k === "doa") {
+    bao(
+      r.gi
+        ? `${ten(r.gi)} khoẻ hơn bạn nhiều nên nổi giận, đang lao tới!`
+        : r.n
+          ? `${ten(r.l)}${r.n > 1 ? ` và ${r.n - 1} con nữa` : ""} sợ, bỏ chạy`
+          : "Không con nào sợ. Gọi thêm bầy, hoặc doạ con đã bị thương.",
+      4,
+    );
+    if (r.n) banNang("doa");
+  } else if (r.ke) {
+    if (!c.bu) Luat.doiThe(c, { t: 6, toc: 1.12 });
+    bao(`Có ${ten(r.ke)} ở gần! ${r.n ? `${r.n} con nghe thấy, cùng bỏ chạy. ` : ""}Bạn chạy nhanh hơn trong 6 giây.`, 4);
+  } else bao("Quanh đây không có thú dữ");
+}
+// Một người bạn trong phòng vừa kêu.
+function banKeu(c, ten, k) {
+  const c0 = tg.toi;
+  if (!c0 || c0.chet || xa2(c, c0) > 250) return;
+  bao(`${ten} ${TIENG[k].ban}, ở phía ${huongToi(c0, c)}, cách ${Math.round(xa2(c, c0))} m`, 4);
 }
 
 // ---------- Nhìn đêm ----------
@@ -173,7 +258,7 @@ function buocChua(dt) {
   if (!thaChua(c)) tg.chuaT = 20;
 }
 function haChua(c) {
-  KhoDo.cong(thuong(200));
+  KhoDo.cong(thuong(65));
   bao(`Đã hạ thú chúa ${tenCon(c)}!`, 5);
   banNang("chua");
 }
@@ -186,7 +271,7 @@ function ghiKyLuc(c) {
     cu = Number(so[c.loai]?.g) || 0,
     vuot = Luat.ghiKyLuc(so, c);
   ghiO("dst-kyluc", so);
-  if (cu < 3 && so[c.loai].g >= 3) KhoDo.cong(200, ` vì lần đầu nuôi ${c.L.ten} thành Đầu đàn`);
+  if (cu < 3 && so[c.loai].g >= 3) KhoDo.cong(70, ` vì lần đầu nuôi ${c.L.ten} thành Đầu đàn`);
   return vuot;
 }
 function chuKyLuc(loai) {

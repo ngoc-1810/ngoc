@@ -34,6 +34,11 @@ button, select { font: inherit; }
 body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 120px rgb(255 0 0 / .55); animation: dau .4s forwards; }
 @keyframes dau { to { box-shadow: inset 0 0 120px rgb(255 0 0 / 0); } }
 
+/* Máy quay trúng đạn: khung rỗng, hình 3D vẽ thẳng lên nền ở đúng chỗ khung */
+#trung { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(200px, calc(env(safe-area-inset-top) + 192px)); width: 220px; height: 138px; outline: 2px solid rgb(120 190 230 / .7); }
+#trung b { position: absolute; inset: auto 0 0; padding: 2px 8px; background: rgb(0 0 0 / .55); font-size: .78rem; text-align: center; }
+#trung.nay { outline-color: #ffd34a; } #trung.ha { outline-color: #ff5a4a; } #trung.ha b { color: #ffb3a8; }
+
 /* Cảm ứng: chỗ từng nút. Cách mép phải (--x), mép dưới (--y). */
 #ban { --x: 22px; --y: 48px; }
 #phu { --s: 62px; --x: 124px; --y: 30px; }
@@ -74,3 +79,6 @@ body.dau #hud::after { content: ""; position: absolute; inset: 0; box-shadow: in
   #bases { left: calc(var(--trai) + 50px); right: max(10px, env(safe-area-inset-right)); width: auto; translate: none; }
   #log { top: calc(var(--tren) + 120px); }
 }
+/* Máy quay trúng đạn trên màn thấp: nằm giữa thanh căn cứ và bản đồ nhỏ, chừa ô gió */
+@media (max-height: 460px) { #trung { right: calc(max(10px, env(safe-area-inset-right)) + 226px); top: max(70px, calc(env(safe-area-inset-top) + 64px)); width: 124px; height: 78px; } #trung b { padding: 0 4px; font-size: .66rem; white-space: nowrap; } }
+@media (pointer: coarse) and (orientation: portrait) { #trung { width: 160px; height: 100px; } }

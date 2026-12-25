@@ -855,3 +855,82 @@
 .top-giai .ta {
   font-weight: 700;
 }
+.hai-the {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.the-doi {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 150px;
+  padding: 10px;
+  border: 1px solid var(--vien-the);
+  border-radius: 12px;
+  background: var(--the);
+  text-align: center;
+}
+.the-doi img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+}
+@media (max-height: 480px) {
+  .the-doi {
+    grid-template-columns: 56px 1fr;
+    justify-items: start;
+    column-gap: 10px;
+    min-height: 0;
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .the-doi > * {
+    grid-column: 2;
+  }
+  .the-doi img {
+    grid-area: 1 / 1 / span 5;
+    align-self: center;
+    width: 56px;
+    height: 56px;
+  }
+}
+
+#nv-bang .o:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Máy bật chế độ tối */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --giay: #1a2b24;
+    --muc: #eef5ea;
+    --the: #263d33;
+    --the-chon: #3f5a2c;
+    --vien-bang: #6f9a7c;
+    --son: #ffb27a;
+    --nav: #c4511b;
+    --mo: rgb(255 255 255 / 0.13);
+    --vien-the: rgb(255 255 255 / 0.16);
+  }
+  .viec {
+    background: rgb(26 43 36 / 0.94);
+  }
+  .nhan-vat button[aria-pressed="true"] {
+    background: #55775f;
+  }
+  .dan-nay {
+    background: #4a4420;
+  }
+  :is(.ct-hinh, .viec-ngay) .vach,
+  .cs i,
+  .khac td,
+  .cong i {
+    background: rgb(255 255 255 / 0.15);
+  }
+  .khac :is(.hai, .nua) {
+    color: #2b2016;
+  }
+}

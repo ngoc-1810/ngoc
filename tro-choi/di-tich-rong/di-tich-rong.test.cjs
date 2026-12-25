@@ -424,7 +424,7 @@ test("giá: thiếu tiền thì không mua được, mua rồi dùng mãi, bậc
   assert.ok(DR.muaTrung(v, "hac"));
   assert.match(DR.moMon(v, "sach", "phan"), /Cần/);
   assert.equal(DR.coMon(v, "sach", "phan"), false);
-  v.vang = 2000;
+  v.vang = 4000;
   assert.equal(DR.moMon(v, "sach", "phan"), null);
   assert.equal(DR.moMon(v, "sach", "phan"), null);
   assert.deepEqual([v.vang, DR.coMon(v, "sach", "phan"), DR.coMon(v, "sach", "cuong")], [0, true, true]);
@@ -432,8 +432,8 @@ test("giá: thiếu tiền thì không mua được, mua rồi dùng mãi, bậc
   assert.equal(DR.muaVuon(v, "xeng", true), null);
   assert.equal(v.vang, 0);
   const moi = DR.moi(0),
-    can = 4 * D.GIA.trung[1][1];
-  assert.ok(moi.vang >= can, "tiền ban đầu đủ mua bốn trứng cho đủ đội năm");
+    trung = D.GIA.trung[1][1];
+  assert.ok(moi.vang >= trung && moi.vang < 2 * trung, "người mới đủ mua đúng một trứng, còn lại phải kiếm");
 });
 test("bản lưu cũ chưa có giá và hầm: món đang dùng coi như đã mua, không mất gì, đọc lại y nguyên", () => {
   const v = dao(),

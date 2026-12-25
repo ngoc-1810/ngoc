@@ -32,7 +32,7 @@ function moDo(o = "") {
               : KHVP.hinh(k, m, vk),
         tenMon = (k) => (k === "pet" ? D.PET[G.do[k].b][0] : k === "thu" ? D.THU[G.do[k].b][0] : D.BO[G.do[k].b].ten);
       if (the === "bo") {
-        h.innerHTML = `<p class="ghi-chu">Mặc bộ nào thì phẩm chất và cường hoá của từng món vẫn giữ. Bộ mới mở bằng xu. Đồng đội mặc bộ riêng của họ, xem ở Tổ đội. Muốn trộn hai bộ thì sang thẻ Từng món.</p><div class="luoi bo-ds"></div>`;
+        h.innerHTML = `<p class="ghi-chu">Mặc bộ nào thì phẩm chất và cường hoá của từng món vẫn giữ. Bộ mới mở bằng KNB. Đồng đội mặc bộ riêng của họ, xem ở Tổ đội. Muốn trộn hai bộ thì sang thẻ Từng món.</p><div class="luoi bo-ds"></div>`;
         const dem = KH.congDo(G.do).dem;
         for (const [k, b] of Object.entries(D.BO)) {
           const e = document.createElement("button");
@@ -141,7 +141,7 @@ function moDo(o = "") {
               Nhac.phat("mo");
               doi();
             };
-            h.querySelector(".yphuc").append(e);
+            h.querySelector(".yphuc").append(KhoDo.gan(e, "yphuc", k, ten));
           }
           for (const [k, [ten, c]] of [["", ["Màu gốc", 0x8a8a8a]], ...Object.entries(D.NHUOM)]) {
             const e = document.createElement("button");
@@ -154,7 +154,7 @@ function moDo(o = "") {
               Nhac.phat("mo");
               doi();
             };
-            h.querySelector(".nhuom").append(e);
+            h.querySelector(".nhuom").append(KhoDo.gan(e, "nhuom", k, "màu " + ten));
           }
         }
         if (o === "pet") {
@@ -169,7 +169,7 @@ function moDo(o = "") {
               Nhac.phat("mo");
               doi();
             };
-            h.querySelector(".tc").append(e);
+            h.querySelector(".tc").append(KhoDo.gan(e, "tuchat", k, "tư chất " + ten));
           }
           for (const k of D.HOC_THU) {
             const C = D.CHIEU[k],
@@ -189,7 +189,7 @@ function moDo(o = "") {
               Nhac.phat("bam");
               doi();
             };
-            h.querySelector(".ch").append(e);
+            h.querySelector(".ch").append(KhoDo.gan(e, "chieuthu", k, "chiêu " + C.ten));
           }
         }
         D.PHAM.forEach(([t, c], i) => {
@@ -303,13 +303,15 @@ function moDo(o = "") {
             [`Chiêu ${an(toi.ten)} đang mang`, [...toi.ch, D.PHAI[toi.p].x]],
             ["Chiêu khác", Object.keys(D.CHIEU).filter((k) => D.CHIEU[k].p && !toi.ch.includes(k) && k !== D.PHAI[toi.p].x)],
           ];
-        h.innerHTML = `<p class="ghi-chu">Năm món dưới đây mỗi món ép được một chiêu. Món đạt Vô Song +16 thì chiêu đó thêm ${D.EP} cấp, vượt được mức ${KH.CAP_KN}. Nhiều món ép cùng một chiêu thì cộng dồn.</p><div class="hang"><button class="chinh nho" type="button" data-tu>Tự ép theo phái</button><button class="phu nho" type="button" data-go>Gỡ hết</button></div><div class="diem ep"></div>`;
+        h.innerHTML = `<p class="ghi-chu">Năm món dưới đây mỗi món ép được một chiêu, mỗi lần ép ${KhoDo.chu(EP_CHIEU)}, gỡ ra không mất tiền. Món đạt Vô Song +16 thì chiêu đó thêm ${D.EP} cấp, vượt được mức ${KH.CAP_KN}. Nhiều món ép cùng một chiêu thì cộng dồn.</p><div class="hang"><button class="chinh nho" type="button" data-tu>Tự ép theo phái</button><button class="phu nho" type="button" data-go>Gỡ hết</button></div><div class="diem ep"></div>`;
         for (const o2 of D.O_EP) {
           const m = G.do[o2],
             e = document.createElement("div");
           e.innerHTML = `${hinhMon(o2)}<div><b>${KHVP.ten(o2, m, vk)}</b><small>${m.k ? `${ten(m.k)} +${Math.floor(D.EP * KH.diemMon(m) + 1e-9)} cấp` : "Chưa ép"}</small></div><select aria-label="Chiêu ép vào ${D.O[o2][0]}"><option value="">Không ép</option>${nhom.map(([t, ds]) => `<optgroup label="${t}">${ds.map((k) => `<option value="${k}" ${k === m.k ? "selected" : ""}>${ten(k)}</option>`).join("")}</optgroup>`).join("")}</select>`;
           e.querySelector("select").onchange = (x) => {
-            m.k = x.target.value || null;
+            const k = x.target.value || null;
+            if (k && k !== m.k && !KhoDo.tra(EP_CHIEU)) return lai();
+            m.k = k;
             Nhac.phat("tien");
             doi();
           };
@@ -320,7 +322,10 @@ function moDo(o = "") {
             manh = [...toi.ch].sort(
               (a, b) => (kn[b] || 0) - (kn[a] || 0) || D.CHIEU[b].he * D.CHIEU[b].lan - D.CHIEU[a].he * D.CHIEU[a].lan,
             );
-          [manh[0], "cuongthan", "thietgiap", "binhkhi", "binhkhi"].forEach((k, i) => {
+          const ds = [manh[0], "cuongthan", "thietgiap", "binhkhi", "binhkhi"],
+            moi = ds.filter((k, i) => G.do[D.O_EP[i]].k !== k).length;
+          if (moi && !KhoDo.tra(moi * EP_CHIEU)) return;
+          ds.forEach((k, i) => {
             G.do[D.O_EP[i]].k = k;
           });
           Nhac.phat("tien");

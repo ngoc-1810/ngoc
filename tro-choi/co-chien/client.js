@@ -1189,19 +1189,9 @@ $('batch').onclick = () => {
   $('batch').textContent = on ? 'Luyện ×5' : 'Luyện ×1';
 };
 $('pause').onclick = () => send({ c: 'pause' });
-$('mo-cai-dat').onclick = () => { const lang = document.getElementById('lang-switch'); if (lang) $('fullscreen').before(lang); $('cai-dat').showModal(); };
+$('mo-cai-dat').onclick = () => { const lang = document.getElementById('lang-switch'); if (lang) $('save').before(lang); $('cai-dat').showModal(); };
 $('lobby-cai-dat').onclick = $('mo-cai-dat').onclick;
 $('save').onclick = () => { $('cai-dat').close(); send({ c: 'save' }); };
-const fsBtn = $('fullscreen');
-if (fsBtn) {
-  fsBtn.onclick = () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    else document.exitFullscreen?.().catch(() => {});
-  };
-  document.addEventListener('fullscreenchange', () => {
-    fsBtn.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
-  });
-}
 $('speed').onclick = e => { if (e.target.dataset.n) send({ c: 'speed', n: +e.target.dataset.n }); };
 const paceSel = $('pace');
 if (paceSel) paceSel.onchange = () => { send({ c: 'pace', n: +paceSel.value }); paceSel.blur(); };
@@ -1731,7 +1721,8 @@ for (const [id, table] of [['map-kind', MAPS], ['mode', MODES], ['first-age', AG
   Sanh.nut($(id));
 }
 $('name').value = remember.name;
-$('civ').value = remember.civ in CIVS ? remember.civ : 'rome';
+KhoDo.giuCu([['civ', remember.civ]]);
+$('civ').value = remember.civ in CIVS && KhoDo.co('civ', remember.civ) ? remember.civ : 'rome';
 const self = () => ({ name: $('name').value, civ: $('civ').value });
 // Chiến dịch: 12 trận trong sử Việt, bảng màn ở ../chien-dich.js. Màn nào cũng cầm quân Đại Việt.
 const CD = ChienDich.tao({ game: 'co-chien', anh: m => `anh/chien-dich/${m.id}.webp`, doi: () => { if (!live && CD.man) veMan(); } });
@@ -1769,7 +1760,7 @@ const doiThe = Sanh.dau($('nhom-tab'), ma => {
   if (cd) { CD.man ??= CD.dangLam(); Sanh.the($('loai'), CD.the(), CD.man.id, id => { CD.chon(id); veMan(); }); veMan(); }
   else {
     CD.man = null;
-    Sanh.the($('loai'), Object.entries(CIVS).map(([k, c]) => ({ id: k, ten: c.name, anh: icon(QUAN[k], mauDan(k)) })), $('civ').value, k => { $('civ').value = k; dressed(); if (!live) dungQuan(); });
+    Sanh.the($('loai'), Object.entries(CIVS).map(([k, c]) => ({ id: k, ten: c.name, kho: 'civ', anh: icon(QUAN[k], mauDan(k)) })), $('civ').value, k => { $('civ').value = k; dressed(); if (!live) dungQuan(); });
     dressed(); $('create').hidden = !SERVER;
   }
   if (units.size) dungQuan();

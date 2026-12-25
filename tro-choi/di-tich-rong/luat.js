@@ -1151,8 +1151,8 @@
 
   // ---------- Bản lưu ----------
   const moi = (t) => ({
-    vang: 2000,
-    kim: 50,
+    vang: 500, // vừa đủ một quả trứng bậc 1, còn lại phải kiếm
+    kim: 10,
     d: 0,
     so: 1,
     rong: [],

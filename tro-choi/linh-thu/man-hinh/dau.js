@@ -9,7 +9,7 @@ async function danh(o) {
   const a = o.a || G.doi;
   for (const c of a) c.kim = o.mang || o.chung ? 1 : KhoDo.kim("giu", c.g);
   try {
-    return await DAU.dau({ nen: V[G.vung].nen, ...o, a });
+    return await DAU.dau({ nen: V[G.vung].nen, tui: { con: (k) => G.tui[k], dung: dungTui }, ...o, a });
   } finally {
     NhapVai.dongBang();
   }
@@ -35,7 +35,7 @@ async function thuong(r, nguoi) {
   const xp = r.dich.reduce((t, c) => t + (c.hp <= 0 || r.bat ? LT.xpHa(c.l, c.c, nguoi) : 0), 0),
     tien = [];
   G.doi.forEach((c, j) => {
-    const k = LT.them(c, Math.floor(xp * (r.ra.includes(j) ? 1 : 0.6)));
+    const k = LT.them(c, Math.floor(xp * (r.ra.includes(j) ? 1 : 0.6) * (c.la ? 1.5 : 1)));
     if (k.len) {
       bao(`${ten(c)} lên cấp ${c.c}!`, "vui");
       Nhac.phat("len");
@@ -44,7 +44,7 @@ async function thuong(r, nguoi) {
     for (const d of r.dich) if (d.hp <= 0 || r.bat) LT.ren(c, d.l);
   });
   bao(`+${xp} kinh nghiệm`);
-  KhoDo.cong(Math.round((nguoi ? 110 : r.bat ? 35 : 20) * (1 + Math.max(...G.doi.map((c) => c.c)) / 100)));
+  KhoDo.cong(Math.round((nguoi ? 36 : r.bat ? 12 : 7) * (1 + Math.max(...G.doi.map((c) => c.c)) / 100)));
   for (const [c, l] of tien) await tienHoa(c, l);
 }
 async function tienHoa(c, l) {
