@@ -582,3 +582,80 @@ test("bia chỉ có ở Thử tài, không lẫn vào Sinh tồn hay Phiêu lưu
   for (let n = 0; n < 60; n++) for (const k of D.dotSinh(n, rn)) assert.ok(!D.QUAI[k].im, k);
   for (const c of D.CHANG) for (const k of c.dot.flat()) assert.ok(!D.QUAI[k].im, k);
 });
+
+// ---------- Tám súng đợt 25/12/2026 ----------
+const bai = (vk, xs) => {
+  // đất phẳng, mình ở x = 300, địch ở các chỗ trong xs
+  const v = chuan({ ds: [nguoi(0, vk), ...xs.map(() => nguoi(1))] });
+  v.dat.fill(0);
+  v.dat.fill(1, 700 * PM.W);
+  Object.assign(v.o, { x: 300, y: 700 });
+  v.dich = v.s.ng.slice(1);
+  v.dich.forEach((b, i) => Object.assign(b, { x: xs[i], y: 700, cho: 5000 }));
+  return v;
+};
+test("xiên đâm xuyên cả hàng, ớt bay càng xa càng đau, kẹo dẻo hút về tâm nổ, mực làm mù, mì trói chân", () => {
+  const xien = bai("xien", [420, 560, 700]);
+  PM.ban(xien.s, xien.dat, { goc: 3, luc: 100 });
+  assert.ok(xien.dich.every((b) => b.hp < b.max));
+  const dau = (xa) => {
+    const v = bai("ot", [300 + xa]),
+      k = PM.tinh(v.s, v.dat, v.o, D.SUNG.ot);
+    PM.ban(v.s, v.dat, { goc: k.g, luc: k.l, huong: 1 });
+    return 1000 - v.dich[0].hp;
+  };
+  assert.ok(dau(1200) > dau(200) * 1.5);
+  const keo = bai("keodeo", [900]),
+    dan0 = { goc: 45, luc: 70 };
+  keo.dich[0].x = Math.round(PM.thu(keo.s, keo.dat, keo.o, D.SUNG.keodeo, 45, 70).x) + 70;
+  const x0 = keo.dich[0].x;
+  PM.ban(keo.s, keo.dat, dan0);
+  assert.ok(keo.dich[0].x < x0 - 30, "phải bị kéo lại gần");
+  for (const [vk, l] of [
+    ["bachtuoc", "mu"],
+    ["misoi", "troi"],
+  ]) {
+    const v = bai(vk, [900]),
+      k = PM.tinh(v.s, v.dat, v.o, D.SUNG[vk]);
+    PM.ban(v.s, v.dat, { goc: k.g, luc: k.l, huong: 1 });
+    assert.ok(v.dich[0][l] > 0, vk);
+  }
+});
+test("trứng hẹn giờ: nằm chờ rồi nổ đúng lượt, đi ra xa thì thoát, đất mất thì trứng rơi theo", () => {
+  const dat_ = () => {
+    const v = bai("trung", [1700]);
+    PM.ban(v.s, v.dat, { goc: 45, luc: 60 });
+    assert.equal(v.s.hen.length, 1);
+    assert.equal(v.s.hen[0].con, 2);
+    return v;
+  };
+  const v = dat_(),
+    e = v.s.hen[0];
+  v.dich[0].x = e.x + 20;
+  PM.boLuot(v.s, v.dat);
+  assert.equal(v.dich[0].hp, 1000);
+  const kb = PM.boLuot(v.s, v.dat);
+  assert.ok(kb.some((x) => x.k === "no" && x.h === "egg"));
+  assert.ok(v.dich[0].hp < 750 && !v.s.hen.length);
+  const xa = dat_();
+  for (let i = 0; i < 2; i++) PM.boLuot(xa.s, xa.dat);
+  assert.equal(xa.dich[0].hp, 1000);
+  const roi = dat_();
+  for (let y = 700; y < PM.H + 40; y += 30) PM.dao(roi.dat, roi.s.hen[0].x, y, 60);
+  PM.ban(roi.s, roi.dat, { goc: 80, luc: 5, vk: "tao" });
+  assert.equal(roi.s.hen.length, 0);
+});
+test("kẹo bông bay lâu hơn mà vẫn tới xa, vệt ngắm khớp chỗ nổ của súng mới", () => {
+  const v = bai("keobong", [1700]),
+    t = (k) => PM.thu(v.s, v.dat, v.o, D.SUNG[k], 45, 70);
+  assert.ok(t("keobong").t > t("tao").t * 1.3 && Math.abs(t("keobong").x - t("tao").x) < 150);
+  for (const vk of ["xien", "bapngo", "keodeo", "bachtuoc", "misoi", "keobong", "ot"]) {
+    const { s, dat, o } = bai(vk, [1700]),
+      m = PM.thu(s, dat, o, D.SUNG[vk], 45, 50),
+      no = PM.ban(s, dat, { goc: 45, luc: 50 }).filter((x) => x.k === "no");
+    assert.ok(
+      no.some((x) => Math.hypot(x.x - m.x, x.y - m.y) < 40),
+      vk,
+    );
+  }
+});

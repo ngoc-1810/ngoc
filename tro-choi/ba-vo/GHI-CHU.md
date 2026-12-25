@@ -35,6 +35,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Sáu xe mới (24 xe), mỗi xe một cơ chế chưa xe nào có: Gà Chọi (`lieu`, `ket`: càng ít máu càng đau, kết liễu), Cá Sấu (`hut`, `quat`: hút máu, quật quanh mình), Cá Nóc (`vo`: đạn vỡ mảnh), Rồng Lửa (phun lửa, `lua`: lướt để lại lửa), Sếu Đỏ (`ve`: lông vũ quay về), Cá Đuối (`lan`, `dien`: giật lan, vùng điện) | commit có `hetDan` trong `luat.js` | `ba-vo.test.cjs`; 380 trận 3 đấu 3 mức Khó, năm chế độ: xe mới thắng 40–64%; diễn đủ 18 chiêu bằng trình duyệt ở mức Thấp và Cao; Gara ở 640×360, 844×390, 390×844, 1366×768 |
 | Máy học bằng tự đấu: chỗ đứng, lúc rút, lúc né, cách ngắm nằm trong `HOC` của `luat.js` | commit có `HOC` trong `ba-vo/luat.js` | Thắng bộ số cũ 58% trên 300 trận 3 đấu 3 |
 | Nâng cấp lớn 25/12/2026. Chế độ **Sinh Tử** (vòng khói khép dần, thắng 3 hiệp). Hai xe **Cóc Tía** (nhảy qua tường) và **Mực Khói** (màn mực giấu đội, xoáy hút địch). Hai sân **Kho Pháo**, **Đầm Sen**, ô **thùng pháo** nổ dây chuyền. Săn Trùm thêm Bọ Nổ, Bọ Pháo, trùm Rết Thép, trùm nào cũng có chiêu báo trước. Chiến dịch chương hai (màn 19–24). Hai phụ kiện, một đạo cụ, ba đồ gắn, hai vệt, hai màu sơn, hai loại ngọc. Tính góp sức, hiệp phụ khi hoà, bậc thành thạo từng xe. Máy tính: thanh kỹ năng dưới đáy, hồng tâm, Tab xem điểm, tay cầm. Điện thoại: tự bắn, rung máy. Mũi tên chỉ mục tiêu, vạch chỉ hướng bị bắn, xác xe cháy, thời tiết từng sân, xem đồng đội lúc gục | commit có `buocHiep` trong `luat.js` | `ba-vo.test.cjs`; trình duyệt 844×390, 640×360, 1366×768; hai trình duyệt chung phòng ở Sinh Tử, Săn Trùm, Đấu Điểm; chỉ dẫn Tập chơi chạm từng bước. Máy đấu máy mức Khó: 220 trận bốn chế độ cũ, xe thắng 40–63%; 170 trận Sinh Tử, hai đội 87–83, nhưng Cú Đêm và Chuồn Chuồn chỉ 21–26%, Sao Chổi 70% (máy lái xe áp sát còn vụng) |
 | Nhà chính 4200 lên 7500 máu, trụ 1900 lên 3200 ở Phá Thành (Săn Trùm giữ 4200): trước đó 24 trận máy đấu máy có một nửa xong trong 1 phút, giờ khoảng 2 phút | như trên | 24 trận máy đấu máy |
@@ -58,7 +59,9 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - `ve/chieu.js`: hình vẽ theo đơn vị một ô đất, độ dày nét cũng vậy (0,045 chứ không phải 3). Thêm xe mới thì thêm hình vào `DAN` và `CHIEU`; thiếu thì xe vẫn chơi được nhưng đạn là chấm tròn.
 - Ô mới trên sân (như `p`) phải khai ở: `chanXe`, `chanDan`, `duong` của máy, `chup` và `nhanChup` trong `luat.js`, màu ở `banNho` và hình trong `ve/tran.js`.
 - Đang nhảy thì `u.nhay` có giá trị (chỉ máy chủ phòng biết), khách nhìn `u.tt.bay`. Chỗ nào bắt trúng xe thì nhớ bỏ qua xe đang nhảy.
-- `v.to` của vùng: 1 lưới tơ, 2 màn mực, 3 xoáy. Khách chỉ nhận số này, không nhận kỹ năng gốc.
+- `v.to` của vùng: 1 lưới tơ, 2 màn mực, 3 xoáy, 4 lửa, 5 điện. Khách chỉ nhận số này, không nhận kỹ năng gốc.
 - Sinh Tử: `s.bo` có giá trị là đang ở chế độ này. Mỗi hiệp `moHiep` dựng lại sân, xoá đạn, vùng, mìn, pháo con; thêm thứ gì nằm trên sân thì dọn cả ở đó.
 - Săn Trùm gửi loại bọ cho khách bằng số âm ở cột thứ 12 (`-kq`), số dương là trùm.
 - `suKien` trong `ve/tran.js` trả về Map tên tiếng → cao độ, không còn là Set.
+- Đạn có nét riêng của xe (`vo`, `ve`, `lan`…) phải chép trong `banThuong`, kỹ năng thì tự mang theo cả bảng số.
+- Hình xe vẽ trong vòng 71 điểm quanh tâm (`hinhXe`), dài hơn là bị cắt.

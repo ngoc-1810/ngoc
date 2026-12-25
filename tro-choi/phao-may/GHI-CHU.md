@@ -19,6 +19,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 | `ve-quai.cjs` | Mã vẽ 8 quái và bia tự nghĩ ra `anh/`. Sửa hình thì sửa ở đây rồi chạy `node ve-quai.cjs` (cần gói playwright) |
 | `luat.js` | Luật chơi: cách tính, máy đánh. Không vẽ gì |
 | `ve.js` | Vẽ hình lên màn |
+| `may-nghi.js` | Máy nghĩ nước đi ở luồng riêng (Worker). `man-hinh/luot.js` gửi ván sang, không mở được luồng thì tự nghĩ |
 | `vu-no.js` | Kiểu nổ và màu vệt đạn của từng loại đạn |
 | `man-hinh/chung.js` | Biến dùng chung cho mọi tệp trong thư mục man-hinh, và bản lưu. Phải nạp đầu tiên |
 | `man-hinh/trang-thai.js` | Trạng thái |
@@ -41,6 +42,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Tám súng, mỗi khẩu một lối bắn: Xiên (`xuyen`), Bắp Rang (nổ mỗi lần nảy), Trứng Hẹn Giờ (`hen`), Kẹo Dẻo (`keo`), Bạch Tuộc (`mu`), Mì Sợi (`troi`), Kẹo Bông (`nhe`), Ớt (`xa`). Máy nghĩ ở luồng riêng, nền trời vẽ sẵn khi máy quay đứng yên. Nút Tua nhanh (phím T), vòng đứt nét chỉ cú kéo lần trước, trong trận chỉ hiện súng đã mở | commit có `may-nghi.js` | `phao-may.test.cjs` (31 bài). Máy Khó đánh 45–107 ván mỗi súng: thắng 39–69%, sai số khoảng 10%. Trình duyệt giả lập, đồ hoạ Cao, máy quay đứng yên: một khung nhẹ đi 26–39%. Máy Ác mộng từng làm khựng 44–105 ms mỗi lượt trên máy tính. 640×360, 844×390, 390×844, 1366×768 không nút chồng; hai trình duyệt chung phòng 8 lượt, đất, máu và trứng giống hệt |
 | Máy Khó, Ác mộng bắn thử từng súng, từng kỹ năng trên bản sao rồi mới chọn; trước đó đổi súng theo số ước lượng nên hay chọn sai. Dễ, Vừa và quái giữ nguyên | commit có `ra.ban` trong `mayNghi` | Mới thắng cũ: Ác mộng 44/54, Khó 79/100 |
 | Nâng cấp lớn 25/12/2026. Chế độ **Thử tài** 15 bài. Bốn súng có cách bay mới: Bánh Mì Vòng (`vong`), Sầu Riêng Lăn (`lan`), Chùm Nho Rải (`rai`), Xôi Đắp Đất (`dap`). Kỹ năng Hoán đổi, đạo cụ Đắp mây, hai thú bạn, hai thú cưỡi. Bốn bản đồ: Đồi Cối Xay và Mắt Bão gió mạnh (`gio`), Vương Quốc Thạch đạn nảy thêm (`nay`), Phố Lồng Đèn. Phiêu lưu thêm chặng 19–22, trùm Thạch Vương và Vua Bão (chiêu `set`, `cuon`). Phát đẹp thêm 10% nộ, vệt gió bay trên màn, bong bóng chỉ địch ngoài màn hình, tổng sát thương cả loạt, chiếu chậm cú kết liễu, tiếng nổ riêng từng loại đạn, rung máy. Chỉnh sức 28 súng cho gần nhau hơn. Sửa lỗi: đứng sát mép bản đồ không đủ chỗ kéo ná | commit có `du-lieu/thu-tai.js` | `phao-may.test.cjs` (28 bài). Cho máy Khó đánh 64 ván mỗi súng với đối thủ xoay vòng: trước đây tỉ lệ thắng trải từ 15% tới 85% (20 ván), nay từ 37% tới 81%, sai số khoảng 10%. Kéo thả giải trọn 15 bài trên trình duyệt; 844×390, 640×360, 1366×768 không nút chồng hay tràn; hai trình duyệt chung phòng 12 lượt, đất và máu giống hệt |
 | Phiêu lưu 18 chặng có lời kể (`ke` trong `du-lieu/quai.js`), qua chặng trước mới mở chặng sau. Đồ mở bằng xu (`gia.js`) | commit có `tro-choi/kho-do.js` | `kho-do.test.cjs` |
@@ -66,6 +68,8 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 - Hố trong `s.ho` là `[x, y, r]`, có số thứ tư bằng 1 là **đắp** đất. Chỗ nào dựng lại đất cũng phải đọc đủ bốn số.
 - Kịch bản: `dap` là trùm dậm đất, `dapdat` mới là đắp đất.
 - `D.SUNG`: 24 súng đầu có hình trong `anh/do.webp` theo đúng thứ tự khai. Súng mới chỉ nối vào cuối, đạn vẽ bằng mã trong `DAN_VE` của `ve.js`.
+- Trứng nằm trong `s.hen`, đếm lùi ở `demHen` cuối mỗi lượt (cả chiêu trùm). Màn hình giữ bản riêng `hen` theo sự kiện `hen`, như `thung`.
+- `nen()` trong `ve.js` có thể đang vẽ vào canvas cất sẵn: trong đó chỉ dùng `g`, `cam`, `t`, đừng dùng `cv`. Đổi thứ gì của nền ngoài bản đồ, máy quay, cỡ màn thì gán `nenGiu = null`.
 - `THU_TAI`, `CHANG` chỉ nối thêm vào cuối, bản lưu ghi sao theo số thứ tự (`tai`, `sao`). Đổi sức súng, bản đồ hay luật bay thì chạy lại test: lời giải mẫu trong `phao-may.test.cjs` có thể hết đúng, phải tìm lời giải khác hoặc chỉnh bài.
 - Quái có `im` là bia: không có lượt, không được cho vào Phiêu lưu hay Sinh tồn. Thử tài không có trong phòng chơi chung.
 - Súng bắn nhiều viên mạnh hơn số `st` cho thấy, vì kỹ năng Liên tục nhân số viên lên. Chỉnh sức thì cho máy đánh nhau vài chục ván rồi mới chốt.

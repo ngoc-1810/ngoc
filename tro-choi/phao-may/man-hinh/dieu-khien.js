@@ -142,6 +142,13 @@ $("ky").onclick = $("dc").onclick = (e) => {
 };
 $("pow").onclick = () => chonO("pow");
 $("bo").onclick = boNgay;
+$("tua").setAttribute("aria-pressed", hs.tua);
+$("tua").onclick = () => {
+  hs.tua = !hs.tua;
+  $("tua").setAttribute("aria-pressed", hs.tua);
+  Nhac.phat("bam");
+  luu();
+};
 $("phong").onclick = () => {
   ve.cam.phong = ve.cam.phong < 0.9 ? 1 : 0.6;
   ve.doCo();
@@ -198,6 +205,7 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyQ") $("pow").click();
   if (e.code === "KeyE") $("doi-sung").click();
   if (e.code === "KeyP") boNgay();
+  if (e.code === "KeyT" && !$("tua").hidden) $("tua").click();
   const n = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus"].indexOf(e.code);
   if (n >= 0) document.querySelectorAll("#ky button, #dc button")[n]?.click();
 });
