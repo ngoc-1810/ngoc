@@ -589,6 +589,122 @@
         vang(g, 3, u, { xa: 0.45, xoay: 2, lech: 0.4 }, () => to(g, "#4f9d46", () => g.rect(-0.16, -0.07, 0.32, 0.14)));
       },
     },
+    skewer: {
+      m: ["#fff0c8", "#ff9a3c", "#a84a1c"],
+      ve(g, u) {
+        const e = ra(u);
+        for (let i = 0; i < 6; i++) {
+          g.save();
+          g.rotate((i / 6) * T + 0.26);
+          to(g, "#e8c48a", () => g.rect(0.15, -0.03, 1.05 * e, 0.06));
+          to(g, i & 1 ? "#c2562c" : "#5cb04a", () => g.rect(0.75 * e, -0.11, 0.2, 0.22));
+          g.restore();
+        }
+      },
+    },
+    popcorn: {
+      m: ["#ffffff", "#ffe48a", "#e0a02c"],
+      ve(g, u) {
+        vang(g, 14, u, { xa: 1.15, roi: 0.7, lech: 0.2 }, (i) => {
+          for (const [x, y] of [
+            [-0.07, 0],
+            [0.07, 0.02],
+            [0, -0.08],
+          ])
+            tron(g, x, y, 0.09, i % 3 ? "#fff8dc" : "#ffdf7a", i % 3 ? "#c9a04a" : VIEN);
+        });
+      },
+    },
+    egg: {
+      m: ["#ffffff", "#ffc13c", "#ff6b2e"],
+      ve(g, u) {
+        const e = ra(u);
+        to(g, "#fffdf2", () => {
+          for (let i = 0; i <= 24; i++) {
+            const a = (i / 24) * T,
+              r = (0.85 + Math.sin(a * 5) * 0.13) * e;
+            g.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.8);
+          }
+        });
+        tron(g, 0, 0, 0.36 * e, "#ffb52e");
+        tron(g, -0.1, -0.12, 0.08 * e, "#fff3c0", "");
+        vang(g, 8, u, { xa: 1.2, xoay: 5, lech: 0.3 }, () =>
+          nhieu(
+            g,
+            [
+              [-0.12, 0.08],
+              [0, -0.12],
+              [0.13, 0.06],
+            ],
+            "#ffe9d0",
+          ),
+        );
+      },
+    },
+    gummy: {
+      m: ["#f4e6ff", "#b06bff", "#4a1f8f"],
+      ve(g, u) {
+        // xoáy vào tâm
+        for (let i = 0; i < 5; i++) {
+          g.save();
+          g.rotate((i / 5) * T - u * 5);
+          to(g, "", () => g.arc(0.35, 0, 0.75 * (1 - u) + 0.1, 2.2, 4.4), i & 1 ? "#e2c8ff" : "#b06bff", 0.12 * (1 - u) + 0.02);
+          g.restore();
+        }
+        tron(g, 0, 0, 0.3 * Math.sin(Math.min(1, u * 1.2) * Math.PI), "#3a1670");
+      },
+    },
+    squid: {
+      m: ["#d8c8ff", "#6a4aa8", "#1d1430"],
+      ve(g, u) {
+        const e = ra(u);
+        for (let i = 0; i < 9; i++) {
+          const a = i * 2.4,
+            d = (0.25 + (i % 3) * 0.28) * e;
+          tron(g, Math.cos(a) * d, Math.sin(a) * d, (0.2 + (i % 4) * 0.06) * e, "#2a1d44", "");
+        }
+        vang(g, 10, u, { xa: 1.25, roi: 0.6, lech: 0.3 }, (i) => tron(g, 0, 0, 0.05 + (i % 3) * 0.025, "#2a1d44", ""));
+      },
+    },
+    noodle: {
+      m: ["#fff6d8", "#ffcf5a", "#c98a1e"],
+      ve(g, u) {
+        const e = ra(u);
+        for (let i = 0; i < 7; i++) {
+          g.save();
+          g.rotate((i / 7) * T + u);
+          for (const [m, day] of [
+            [VIEN, 0.13],
+            ["#ffd76a", 0.075],
+          ])
+            to(
+              g,
+              "",
+              () => {
+                g.moveTo(0, 0);
+                g.bezierCurveTo(0.35 * e, -0.4 * e, 0.6 * e, 0.45 * e, 1.05 * e, -0.05);
+              },
+              m,
+              day,
+            );
+          g.restore();
+        }
+      },
+    },
+    cotton: {
+      m: ["#ffffff", "#ffb3dc", "#c98ae8"],
+      ve(g, u) {
+        vang(g, 9, u, { xa: 0.75, roi: -0.3 }, (i) => tron(g, 0, 0, 0.3 * (1 - u * 0.5), i & 1 ? "#ffc8e6" : "#e2d0ff", "#fff"));
+      },
+    },
+    chili: {
+      m: ["#fff3b0", "#ff4a24", "#8a0f0a"],
+      ve(g, u) {
+        sao(g, 9, 1.1 * ra(u) * (1 - u * 0.4), 0.4 * ra(u), "#ff4a24");
+        sao(g, 9, 0.6 * ra(u) * (1 - u * 0.4), 0.25 * ra(u), "#ffd23f", "");
+        vang(g, 8, u, { xa: 1.2, roi: 0.8, lech: 0.4 }, () => to(g, "#ffe9a0", () => g.ellipse(0, 0, 0.06, 0.045, 0, 0, T)));
+      },
+    },
     thu: {
       m: ["#fffbe8", "#ffc46a", "#c9743a"],
       ve(g, u) {
