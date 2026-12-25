@@ -74,7 +74,11 @@
       catch (e) { if (i >= 2) throw e; await new Promise((ok) => setTimeout(ok, 800 * (i + 1))); }
     }
   }
+  // Mức Thấp chỉ cần màu trung bình của ảnh và cỡ của cây, đã tính sẵn trong mot-diem.json nên không phải tải ảnh và hình cây.
+  let tho;
+  const motDiem = () => (tho ??= lay("mot-diem.json", "json").catch((e) => { tho = null; throw e; }));
   async function diem(url, w, h) { // điểm ảnh RGBA đã co về w×h
+    if (w === 1) return new Uint8Array((await motDiem()).anh[url]);
     const bmp = await createImageBitmap(await lay(url, "blob")), c = document.createElement("canvas");
     c.width = w; c.height = h || Math.round((w * bmp.height) / bmp.width);
     const x = c.getContext("2d", { willReadFrequently: true });
@@ -99,37 +103,41 @@
   async function nap(T, renderer, muc, bao = () => {}) {
     const aniso = Math.min(muc.gan >= 40 ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
     let xong = 0;
-    const viec = (p) => p.then((v) => { bao(++xong / 9); return v; }), cs = muc.khoi ? 1 : 512;
-    const [rgb, al, bin, ds, xay, xayN, may1, may2, khoi] = await Promise.all([
-      viec(diem("cay.webp", 512)), viec(diem("cay-a.webp", 512)), viec(lay("cay.bin", "arrayBuffer")), viec(lay("cay.json", "json")),
+    const viec = (p) => p.then((v) => { bao(++xong / (muc.khoi ? 6 : 8)); return v; }), cs = muc.khoi ? 1 : 512;
+    const [[rgb, al, cay], xay, xayN, may1, may2, khoi] = await Promise.all([
+      muc.khoi ? viec(motDiem()).then((d) => [null, null, d]) : Promise.all([viec(diem("cay.webp", 512)), viec(diem("cay-a.webp", 512)), viec(napCay())]),
       viec(diem("xay.webp", cs)), viec(diem("xay-n.webp", cs)), viec(anh(T, "may-thua.webp", { phang: true, lap: true })), viec(anh(T, "may-day.webp", { phang: true, lap: true })), viec(anh(T, "khoi.webp")),
     ]);
-    const tb = []; // màu trung bình mỗi lớp, làm nền cho ảnh chụp cây để mép lá không viền đen
-    for (let l = 0, n = 512 * 512 * 4; l < 14; l++) { let a = 0, b = 0, c = 0, w = 0; for (let i = l * n; i < l * n + n; i += 4) { rgb[i + 3] = al[i]; if (al[i] > 128) { a += rgb[i]; b += rgb[i + 1]; c += rgb[i + 2]; w++; } } tb.push([a / w / 255, b / w / 255, c / w / 255]); }
+    const tb = cay.tb || []; // màu trung bình mỗi lớp, làm nền cho ảnh chụp cây để mép lá không viền đen
+    for (let l = tb.length, n = 512 * 512 * 4; l < 14; l++) { let a = 0, b = 0, c = 0, w = 0; for (let i = l * n; i < l * n + n; i += 4) { rgb[i + 3] = al[i]; if (al[i] > 128) { a += rgb[i]; b += rgb[i + 1]; c += rgb[i + 2]; w++; } } tb.push([a / w / 255, b / w / 255, c / w / 255]); }
     const la = muc.khoi ? new Uint8Array(tb.flatMap((c) => [...c.map((x) => x * 255), 255])) : rgb;
     const kho = { T, renderer, muc, aniso, tb, cay: mang(T, la, muc.khoi ? 1 : 512, 14, true, aniso), xay: mang(T, xay, cs, 8, true, aniso), xayN: mang(T, xayN, cs, 8, false, aniso), may1, may2, khoi, hinh: {}, dat: new Map(), khiDoi: new Set() };
-    for (const [ten, lods] of Object.entries(ds)) kho.hinh[ten] = lods.map((l) => (muc.khoi ? cayKhoi(T, ten, hinhCay(T, bin, l)) : hinhCay(T, bin, l)));
+    for (const [ten, lods] of Object.entries(cay.ds)) kho.hinh[ten] = lods.map((l) => (muc.khoi ? cayKhoi(T, ten, l) : hinhCay(T, cay.bin, l)));
     suaSuong(T);
     return kho;
   }
-  function hinhCay(T, bin, { o, v, i, s }) {
-    const g = new T.BufferGeometry(), p = new Int16Array(bin, o, v * 3), uv = new Int16Array(bin, o + v * 6, v * 2), P = new Float32Array(v * 3), U = new Float32Array(v * 2);
-    for (let k = 0; k < P.length; k++) P[k] = (p[k] / 32767) * s;
+  // Hình cây nén bằng meshopt, trang phải nạp do-hoa/meshopt.js.
+  async function napCay() {
+    const [bin, ds] = await Promise.all([lay("cay-nen.bin", "arrayBuffer"), lay("cay-nen.json", "json"), MeshoptDecoder.ready]);
+    return { bin, ds };
+  }
+  // o: chỗ bắt đầu, k: độ dài năm khối (vị trí, toạ độ ảnh, pháp tuyến, aC, tam giác), v: số đỉnh, i: số chỉ mục, s: cỡ.
+  function hinhCay(T, bin, { o, k, v, i, s }) {
+    const giai = (j, n, buoc, kieu = "ATTRIBUTES") => { const ra = new Uint8Array(n * buoc); MeshoptDecoder.decodeGltfBuffer(ra, n, buoc, new Uint8Array(bin, k.slice(0, j).reduce((a, b) => a + b, o), k[j]), kieu); return ra.buffer; };
+    const g = new T.BufferGeometry(), p = new Int16Array(giai(0, v, 8)), uv = new Int16Array(giai(1, v, 4)), P = new Float32Array(v * 3), U = new Float32Array(v * 2);
+    for (let q = 0; q < v; q++) for (let j = 0; j < 3; j++) P[q * 3 + j] = (p[q * 4 + j] / 32767) * s;
     for (let k = 0; k < U.length; k++) U[k] = uv[k] / 4096;
     g.setAttribute("position", new T.BufferAttribute(P, 3)); g.setAttribute("uv", new T.BufferAttribute(U, 2));
-    g.setAttribute("normal", new T.BufferAttribute(new Int8Array(bin, o + v * 10, v * 4), 4, true));
-    g.setAttribute("aC", new T.BufferAttribute(new Uint8Array(bin, o + v * 14, v * 4), 4));
-    g.setIndex(new T.BufferAttribute(new Uint16Array(bin, o + v * 18, i), 1));
+    g.setAttribute("normal", new T.BufferAttribute(new Int8Array(giai(2, v, 4)), 4, true));
+    g.setAttribute("aC", new T.BufferAttribute(new Uint8Array(giai(3, v, 4)), 4));
+    g.setIndex(new T.BufferAttribute(new Uint16Array(giai(4, i, 2, "TRIANGLES")), 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
   }
 
   // Cây khối cho mức Thấp: thân hộp, tán vài khối tròn hay nón ít cạnh, vừa bằng cây thật nên luật va chạm và tầm nhìn không đổi.
-  function cayKhoi(T, ten, g0) {
-    const b = g0.boundingBox, A = g0.attributes.aC, dem = new Map();
-    for (let i = 0; i < A.count; i++) dem.set(A.getZ(i), (dem.get(A.getZ(i)) || 0) + 1);
-    const nhieu = (loc, mac) => [...dem].filter(([l]) => loc(l)).sort((x, y) => y[1] - x[1])[0]?.[0] ?? mac, la = (l) => l > 3.5 && l < 11.5, lopLa = nhieu(la, 5), lopThan = nhieu((l) => !la(l), 0);
-    const cao = b.max.y, r = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * 0.36, ds = [], bui = /^bui/.test(ten), thong = /^thong/.test(ten);
+  function cayKhoi(T, ten, [cao, r, lopLa, lopThan]) {
+    const ds = [], bui = /^bui/.test(ten), thong = /^thong/.test(ten);
     const them = (g, x, y, z, lop) => { ds.push([(g.index ? g.toNonIndexed() : g).translate(x, y, z), lop]); };
     if (!bui) them(new T.CylinderGeometry(cao * 0.018, cao * 0.03, cao * 0.8, 6), 0, cao * 0.4, 0, lopThan);
     if (ten === "kho") for (const [h, a] of [[0.45, 0.6], [0.6, 2.7], [0.72, 4.6]]) them(new T.CylinderGeometry(cao * 0.008, cao * 0.014, cao * 0.3, 5).rotateZ(-0.9).rotateY(a), Math.cos(a) * cao * 0.1, cao * h, -Math.sin(a) * cao * 0.1, lopThan);
@@ -870,5 +878,5 @@
     };
   }
 
-  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, doiMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hatBay, vetDan, chupAnh, thoiTiet, hauKy, smooth, lay, diem, mang, hinhCay, hinhDa };
+  return { NANG, MUC, CANH, G, LOP, doNet, phu, nuiXa, chonMuc, doiMuc, nap, anh, troi, napDat, vatDat, luoiDat, nuoc, rung, co, daTang, vat, gopVat, vatChung, chay, hop, khoi, hatBay, vetDan, chupAnh, thoiTiet, hauKy, smooth, diem, mang, napCay, hinhCay, hinhDa };
 });
