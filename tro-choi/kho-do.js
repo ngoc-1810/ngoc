@@ -76,7 +76,7 @@
 @media (prefers-color-scheme:dark){#kd-hop{background:#12263b;color:#e6f1fb}#kd-hop button:not(.mua){background:#24405c;color:#e6f1fb}}
 #kd-hop button:disabled{opacity:.5;cursor:default}
 #kd-hop button:focus-visible{outline:3px solid #1478d8;outline-offset:2px}
-#kd-tin{position:fixed;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-sizing:border-box;z-index:99980;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:#1d2a3f;color:#ffe08a;font:700 15px/1.3 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 4px 16px rgb(0 0 0/.35);pointer-events:none;transition:opacity .3s}
+#kd-tin{position:fixed;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-sizing:border-box;z-index:99980;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 16px;border-radius:99px;background:#1d2a3f;color:#ffe08a;font:700 15px/1.3 "Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 4px 16px rgb(0 0 0/.35);pointer-events:none;transition:opacity .3s}
 #kd-tin[hidden]{display:none}`));
   const hop = E("dialog"), tin = E("div"); hop.id = "kd-hop"; tin.id = "kd-tin"; tin.hidden = true; tin.setAttribute("role", "status");
   document.addEventListener("DOMContentLoaded", () => document.body.append(hop, tin));
