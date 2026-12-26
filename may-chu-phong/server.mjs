@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {isIP} from 'node:net';
 import {randomInt, randomUUID} from 'node:crypto';
 import {WebSocketServer, WebSocket} from 'ws';
 import {pathToFileURL} from 'node:url';
@@ -26,7 +27,8 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
     const game=gameUpgrade&&['/', '/co-chien/ws', '/ban/ws', '/loan-chien/ws'].includes(req.url);
     if(!game&&req.url!=='/ws')return reject(socket,'404 Not Found');
     // Trên Render, remoteAddress là máy trung gian; địa chỉ người chơi nằm ở cf-connecting-ip.
-    const ip=req.headers['cf-connecting-ip']||req.socket.remoteAddress||'?';
+    const forwarded=req.headers['cf-connecting-ip'];
+    const ip=typeof forwarded==='string'&&isIP(forwarded)?forwarded:req.socket.remoteAddress||'?';
     if(sockets>=400||(remotes.get(ip)||0)>=96)return reject(socket,'503 Service Unavailable');
     sockets++;remotes.set(ip,(remotes.get(ip)||0)+1);
     socket.once('close',()=>{sockets--;const n=remotes.get(ip)-1;if(n)remotes.set(ip,n);else remotes.delete(ip);});
@@ -113,6 +115,7 @@ export function makeServer({gameUpgrade,origins=process.env.ALLOWED_ORIGINS??DEF
         if(!r)return error(p,'room_missing','Không tìm thấy mã phòng.');
         if(r.phase!=='lobby'||r.round>1)return error(p,'room_running','Giải đã bắt đầu. Bạn có thể vào khi mở giải mới.');
         if(r.players.size>=SIZE)return error(p,'room_full','Phòng đã đủ 10 người.');
+        if(key&&[...r.players.values()].some(q=>q.key===key))return error(p,'duplicate_key','Khoá vào lại đã được dùng. Hãy vào lại phòng.');
         if([...r.players.values()].some(q=>q.name.toLocaleLowerCase('vi')===name.toLocaleLowerCase('vi')))return error(p,'name_taken','Biệt danh này đã có trong phòng.');
       }
       return admit(p,r,name);
