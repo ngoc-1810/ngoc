@@ -4833,13 +4833,15 @@ const gonNgay = d => ({ map: d.map, mode: d.mode, age: d.age, civ: d.civ, dich: 
 const vaoNgay = () => { $('error').textContent = ''; local = true; connect({ c: 'create', ...self() }); };
 const THACH = window.Thach.tao({ game: 'co-chien', ten: 'Cổ Chiến', cach: {
   doc: () => tranNgay && gonNgay(tranNgay),
-  hop: d => [[MAPS, d.map], [MODES, d.mode], [CIVS, d.civ], [CIVS, d.dich]].every(([b, k]) => typeof k === 'string' && Object.hasOwn(b, k)) && [0, 1].includes(d.age) && [0, 1, 2, 3].includes(d.muc),
+  hop: d => [[MAPS, d.map], [MODES, d.mode], [CIVS, d.civ], [CIVS, d.dich]].every(([b, k]) => typeof k === 'string' && Object.hasOwn(b, k)) && [0, 1].includes(d.age) && [0, 1, 2, 3].includes(d.muc) && !(d.mode === 'waves' && d.map === 'islands'),
   moTa: d => `${CIVS[d.civ].name}, ${d.mode === 'waves' ? 'giữ làng 6 đợt' : `đánh ${CIVS[d.dich].name}`}, ${MAPS[d.map].toLowerCase()}`,
   dat: (d, loi) => { doiThe('tu-do'); tranNgay = { ...gonNgay(d), dot: 6, may: [[CIVS[d.dich].name, d.dich, 1, d.muc]] }; if (loi) vaoNgay(); },
 } });
 THACH.homNay($('solo'), r => {
   const mot = b => { const k = Object.keys(b); return k[Math.floor(r() * k.length)]; };
-  return { map: mot(MAPS), mode: ['normal', 'outpost', 'rich', 'waves'][Math.floor(r() * 4)], age: Math.floor(r() * 2), civ: mot(CIVS), dich: mot(CIVS), muc: 1 };
+  const d = { map: mot(MAPS), mode: ['normal', 'outpost', 'rich', 'waves'][Math.floor(r() * 4)], age: Math.floor(r() * 2), civ: mot(CIVS), dich: mot(CIVS), muc: 1 };
+  if (d.mode === 'waves' && d.map === 'islands') d.map = 'coast'; // giặc đi bộ không qua được biển, phòng sẽ từ chối
+  return d;
 }, vaoNgay);
 function veMan() {
   const { map, mode, age, dot, may } = CD.man.dat, t = CD.tin(), ben = (nhan, phe) => (phe.length ? [`${nhan}: ${phe.map(([ten, , , muc]) => `${ten} (${LEVELS[muc].toLowerCase()})`).join(', ')}`] : []);

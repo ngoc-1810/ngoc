@@ -4,6 +4,7 @@ Việc của từng trò ở `GHI-CHU.md` của trò đó. Các đợt cũ hơn:
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Linh Thú, Bắc Nam: đổi mức đồ hoạ đúng lúc ảnh đá đang tải thì văng lỗi `reading 'hinh'` | commit có `if (!kho) return null` trong `tro-choi/canh-that.js` | Bấm ngẫu nhiên trong trình duyệt giả lập, chạy lại sạch |
 | Menu MIS có mục Tự đánh ở mọi trò và dùng được trong phòng online: chủ phòng dùng mọi mục, khách dùng mục có `khach: 1` | commit có `"khach"` trong `tro-choi/mis.js` | `mis.test.cjs`; hai trình duyệt chung phòng ở Bá Vô, Pháo Mây, Solo, Loạn chiến, Chiến sĩ, Bàn chơi, Cổ Chiến. Chưa thử điện thoại thật |
 | Tải nhẹ hơn: hình cây nén meshopt (2,97 còn 1,55 MB), mức Thấp không tải ảnh đất, ảnh cây, hình cây; lần mở sau lấy file trong máy, chỉ hỏi mã bản web | commit có `mot-diem.json` trong `tro-choi/do-hoa.js` | Tới lúc bấm được Vào trận, mức Thấp: Đảo 8,13 còn 1,01 MB, Chiến sĩ 8,69 còn 1,72, Loạn chiến 7,89 còn 0,94; mức Trung bớt 1,4 MB mỗi trò. Mở lại: 60 đến 104 yêu cầu còn 6. Trình duyệt giả lập, chưa thử điện thoại thật |
 | Hết đồ miễn phí trong cửa hàng (người dùng dặn): Linh Thú mua ngọc bắt và Thuốc Tiên, dùng là hết; Bắc Nam bán tư chất, chiêu thú cưng, y phục, màu nhuộm, ép chiêu tốn KNB; Phố Việt bán đồ độ, đồ chơi, nón; màu sơn Loạn chiến, Chiến sĩ có giá. Đồ đang dùng trong bản lưu cũ được giữ | (đợt này) | `kho-do.test.cjs`, bấm mua thử bằng trình duyệt giả lập |

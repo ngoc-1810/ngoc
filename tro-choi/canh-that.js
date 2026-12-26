@@ -154,6 +154,7 @@ window.CanhThat = (() => {
   // ---------- Đá ----------
   async function raiDa(ten, ds, h, mau, bong) {
     const [t, n] = await Promise.all([anh("da"), anh("da-n", false)]), g = new T.Group(), phu = new T.Color(mau.grass ?? 0x6f8f45), than = new T.Color(mau.dirt ?? mau.rock ?? 0x9b958a);
+    if (!kho) return null; // đổi mức đồ hoạ lúc ảnh đang tải: vùng sắp được dựng lại
     for (let l = 0; l < 3; l++) {
       const k = "da" + l;
       const hinh = (kho.hinh[k] ??= Object.assign(DoHoa.hinhDa(T, l * 3 + 2, cao ? 7 : 4), { dispose() {} })), b = hinh.boundingBox;

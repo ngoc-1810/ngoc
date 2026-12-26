@@ -34,3 +34,4 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 - Sửa máy Cổ Chiến thì cho máy mới đấu máy cũ, đổi bên từng ván, trên đủ 4 loại bản đồ. Trận kẹt thường do dân số đầy 50 (quân nằm mãi trong hàng chờ) hoặc nhà tự xây bịt lối đi.
 - Cổ Chiến: dân đang nấp nằm trong `cargo` của nhà, không có trong `g.units`. Thêm chỗ nào xoá nhà hay đổi chủ nhà thì gọi `raNgoai`. Máy cũng rung chuông: đếm dân phải tính cả dân đang nấp (`folks` trong `ai.js`), nếu không nó luyện thừa. Đừng đặt hạn giờ nấp: hết giờ mà giặc còn đứng ngoài là dân chạy ra chết hết.
+- Thủ thành không chơi được trên Quần đảo (giặc đi bộ), `rooms.js` từ chối. Chỗ nào tự bốc bản đồ và chế độ thì phải tránh cặp này: Trận hôm nay từng bốc trúng, bấm vào không vào được trận (sửa 26/12/2026).
