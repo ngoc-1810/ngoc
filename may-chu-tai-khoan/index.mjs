@@ -11,7 +11,7 @@ const BANH = "tk", banh = (r, ten, the) => { r.headers.append("Set-Cookie", `${B
 const ngau = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 
 // Tệp cài app: tên, số mảnh và độ nặng (byte, để máy hiện phần trăm tải và biết khi tải thiếu). Cloudflare không nhận tệp quá 25 MB nên trong thư mục tai mỗi tệp cắt thành mảnh 20 MB, ở đây nối lại lúc gửi.
-const TAI = { "QuanLy.ipa": [1, 15634031], "QuanLy.apk": [3, 50975133] };
+const TAI = { "QuanLy.ipa": [1, 16603411], "QuanLy.apk": [4, 72425205] };
 async function guiTep(ten, env) {
   const [so, nang] = TAI[ten], manh = await Promise.all(Array.from({ length: so }, (_, i) => env.TEP.fetch(`https://tep/tai/${ten}.${i + 1}`)));
   if (manh.some((r) => r.status !== 200)) return loi(503, "Chưa lấy được tệp, thử lại sau.");
