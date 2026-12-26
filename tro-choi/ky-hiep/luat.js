@@ -696,11 +696,50 @@
   }
 
   // ---------- Máy ----------
-  // gioi 0..1: càng cao càng ít chọn bừa.
+  // gioi 0..1: càng cao càng ít chọn bừa. 2: chấm điểm xong còn đánh thử vài nước tốt nhất rồi mới chọn (nghiSau).
   function mayNghi(s, rn = Math.random, gioi = 1, u = nguoiDi(s)) {
     if (!u) return null;
-    let nhat = null,
-      diem = -Infinity;
+    if (gioi > 1) return nghiSau(s, u);
+    return chamNuoc(s, rn, gioi, u)[0] || { ch: "thuong", m: song(s, 1 - u.phe)[0]?.id };
+  }
+  // Đánh thử: mỗi nước chép trận ra, đi nước đó rồi để máy thường đánh tiếp hết khoảng một hiệp rưỡi, xem bên nào khoẻ hơn.
+  // Mọi nước thử với cùng dãy số để nước hơn là do hay chứ không do may.
+  const THU = { nuoc: 5, lan: 4, sau: 1.5 };
+  function nghiSau(s, u) {
+    const ds = chamNuoc(s, () => 0.5, 1, u);
+    if (ds.length < 2 || u !== nguoiDi(s) || u.van) return ds[0] || { ch: "thuong", m: song(s, 1 - u.phe)[0]?.id };
+    const sucBen = (t, p) => song(t, p).reduce((a, x) => a + (0.35 + x.hp / x.max + (0.3 * Math.min(x.khien, x.max)) / x.max) * x.cong, 0),
+      chep = JSON.stringify(s),
+      buoc = Math.ceil(song(s).length * THU.sau);
+    let hay = ds[0],
+      nhat = -Infinity;
+    ds.slice(0, THU.nuoc).forEach((l, thu) => {
+      let d = 0;
+      for (let i = 0; i < THU.lan; i++) {
+        const t = JSON.parse(chep),
+          rn = ngau(i * 7919 + 17);
+        ra(t, l, rn);
+        for (let b = 0; b < buoc && t.win === null; b++) {
+          if (t.cho) {
+            t.cho = false;
+            t.hang = xep(t, {}, rn);
+            tiep(t, [], rn);
+            continue;
+          }
+          ra(t, mayNghi(t, rn, 1), rn);
+        }
+        const a = sucBen(t, u.phe),
+          b = sucBen(t, 1 - u.phe);
+        d += t.win === null ? (a - b) / (a + b || 1) : t.win === u.phe ? 1.2 : -1.2;
+      }
+      d -= thu * 0.004; // ngang nhau thì tin điểm chấm
+      if (d > nhat) [nhat, hay] = [d, l];
+    });
+    return hay;
+  }
+  // Chấm điểm mọi nước của u, tốt nhất đứng đầu.
+  function chamNuoc(s, rn, gioi, u) {
+    const nuoc = [];
     const dich = song(s, 1 - u.phe),
       ta = song(s, u.phe),
       tb = dich.reduce((t, x) => t + x.max, 0) / (dich.length || 1);
@@ -791,13 +830,10 @@
           if (s.ql.k === "giu") v *= C.he ? 0.75 : 1.9;
         }
         v *= 1 + (rn() - 0.5) * (1.1 - gioi);
-        if (v > diem) {
-          diem = v;
-          nhat = { ch: k, m: m.id };
-        }
+        if (v > -1e8) nuoc.push([v, { ch: k, m: m.id }]);
       }
     }
-    return nhat || { ch: "thuong", m: dich[0]?.id };
+    return nuoc.sort((a, b) => b[0] - a[0]).map((x) => x[1]);
   }
 
   // ---------- Dựng trận ----------

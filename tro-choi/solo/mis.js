@@ -4,8 +4,9 @@
     dich = () => tr.st.ng[1 - (tr.toi ?? 0)];
   MIS.menu({
     ten: "solo",
-    mang: () => tr && (tr.che === "mang" || tr.che === "hai"),
+    mang: () => tr && (tr.che === "mang" || tr.che === "hai") && "khach", // hai máy tính song song: sửa máu một bên là lệch trận nên chủ phòng cũng chỉ dùng được Tự đánh
     muc: [
+      { k: "tuDanh", ten: "Tự đánh", khach: 1 },
       { k: "batTu", ten: "Không mất máu", moi: () => (ta().mau = ta().mau > 0 ? ta().max : 0) },
       { k: "khi", ten: "Khí luôn đầy", moi: () => (ta().khi = LD.KHI * 3) },
       { k: "hoi", ten: "Chiêu không phải chờ", moi: () => Object.assign(ta(), { cho: 0, cho2: 0, choTro: 0, choLuot: 0 }) },

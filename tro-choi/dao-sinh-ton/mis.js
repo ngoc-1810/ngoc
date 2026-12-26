@@ -6,15 +6,17 @@
   };
   MIS.menu({
     ten: "dao-sinh-ton",
-    mang: () => Mang.co,
+    mang: () => Mang.co && (Mang.khach ? "khach" : "chu"), // con của mình do máy mình tính, khách cũng sửa được
     muc: [
-      { k: "batTu", ten: "Không mất máu" },
-      { k: "no", ten: "Luôn no và đủ nước" },
-      { k: "suc", ten: "Không mệt" },
-      { k: "hoi", ten: "Kỹ năng không phải chờ" },
+      { k: "tuDanh", ten: "Tự đánh", khach: 1 },
+      { k: "batTu", khach: 1, ten: "Không mất máu" },
+      { k: "no", khach: 1, ten: "Luôn no và đủ nước" },
+      { k: "suc", khach: 1, ten: "Không mệt" },
+      { k: "hoi", khach: 1, ten: "Kỹ năng không phải chờ" },
       { k: "motDon", ten: "Một đòn là hạ" },
-      { k: "lonNhanh", ten: "Lớn nhanh gấp 20" },
+      { k: "lonNhanh", khach: 1, ten: "Lớn nhanh gấp 20" },
       {
+        khach: 1,
         ten: "Độ lớn (0 tới 100)",
         so: () => co().lon * 100,
         dat: (n) => {
@@ -40,6 +42,7 @@
         },
       },
       {
+        khach: 1,
         ten: "Tuổi già (0 tới 100, từ Đầu đàn tới Lão làng)",
         so: () => co().gia * 100,
         dat: (n) => {
@@ -53,6 +56,7 @@
         },
       },
       {
+        khach: 1,
         ten: "Bản năng",
         chon: () => Object.entries(BAN_NANG).map(([k, b]) => [k, b.ten]),
         nut: [["Đặt", (k) => void (co().bn = { k, n: 0 })]],
@@ -65,9 +69,10 @@
           return thaChua(c) ? "Thú chúa đã tới." : "Chưa tìm được chỗ thả.";
         },
       },
-      { ten: "Phủ bùn", lam: () => void (co().bun = 180) },
+      { khach: 1, ten: "Phủ bùn", lam: () => void (co().bun = 180) },
       { ten: "Đổi vùng di cư", lam: () => ((tg.diCu.con = 0), "Vùng di cư vừa đổi.") },
       {
+        khach: 1,
         ten: "Đột biến",
         chon: () => (tg.toi ? Object.entries(DOT_BIEN).map(([k, d]) => [k, d.ten + (tg.toi.dot.includes(k) ? " (đang có)" : "")]) : []),
         nut: [
@@ -104,6 +109,7 @@
         ],
       },
       {
+        khach: 1,
         ten: "Hồi đầy máu",
         lam: () => {
           const c = co();

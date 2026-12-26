@@ -41,6 +41,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Đấu máy Vô đối được đi lại (leo tháp thì không). Menu MIS: mục Tự đánh, dùng được ở phòng. Sửa `baiAI` nghĩ sai ở phòng online vì tay bài người khác chỉ là số lá | commit có `tuDanh` trong `tro-choi/ban` | cờ vua, cờ tướng, caro bấm đi lại rồi đánh tiếp; hai trình duyệt đánh cờ vua và tiến lên |
 | Cờ vua, cờ tướng khó hẳn lên: 600, 1000 nhìn 1–2 nước (trước chỉ chấm một nước), từ 1400 nâng sức bộ não theo bảng `SUC`, Vô đối nghĩ 5 giây, Stockfish chạy nhiều nhân và nghĩ cả trong lượt người chơi; Gợi ý dùng bộ não thật. Caro, Đánh bài, Cá ngựa, Cờ thú: mức Vừa trở lên nhìn sâu hơn, mức Dễ giữ nguyên | commit có `nghiTruoc` trong `engine.mjs` | Máy tự đấu: 600 mới thắng 1000 cũ 20–0 ở cả hai cờ, 1400 mới thắng 1000 mới 11–0 (cờ tướng), 10–0 hoà 2 (cờ vua); caro Vừa mới thắng cũ 19–1 |
 | Leo tháp (mọi trò), Kho đồ mua bằng ngọc trai, hai bên chung một máy, biên bản và tên khai cuộc, Thế hôm nay, thêm 38 cờ thế, Tiến lên đếm lá, Phỏm ù khan, cờ vua xếp quân ngẫu nhiên, gợi ý ở cá ngựa và tỉ phú | commit có `tro-choi/ban/thap.mjs` | `thap.test.mjs`, `tien-len.test.mjs`, `sam-phom.test.mjs`, `co-the.test.mjs`; trình duyệt cả 11 trò, sảnh ở 640×360, 740×360, 844×390, 390×844 |
 | Cờ úp vào chung thẻ Cờ tướng, đổi kiểu bằng hàng nút `#kieu-bai` như Đánh bài. Mã trò vẫn là `tuong`, `up` | commit có `CO_TUONG` trong `ui.mjs` | trình duyệt ở 390×844, 640×360, 740×360, 844×390, 1366×768 |

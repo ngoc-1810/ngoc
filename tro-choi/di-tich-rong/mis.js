@@ -22,6 +22,7 @@
   MIS.menu({
     ten: "di-tich-rong",
     muc: [
+      { k: "tuDanh", ten: "Tự đánh (tự ra lệnh trong trận)", moi: () => tran && tuRaLenh() },
       { k: "yeu", ten: "Địch yếu đi mười lần" },
       { ten: "Vàng", so: () => v.vang, dat: ghi("vang") },
       { ten: "Kim cương", so: () => v.kim, dat: ghi("kim") },

@@ -1,5 +1,5 @@
 // Menu MIS: bảng lệnh gian lận nổi trên màn chơi. Bật bằng nút MIS ở trang chủ (khoá ngoc.mis), tắt thì mọi lệnh ở đây coi như không có. Nút "Đóng cheat" cuối bảng cũng tắt khoá này. Xu web không chỉnh được ở đây (người dùng dặn).
-// Trò gọi MIS.menu({ ten, mang, muc }) một lần. mang() trả về true khi đang chơi với người thật: lúc đó cả bảng bị khoá, để không ai bị chơi ăn gian.
+// Trò gọi MIS.menu({ ten, mang, muc }) một lần. Chơi trong phòng cũng dùng được (người dùng đặt 26/12/2026). mang() trả về false khi chơi một mình, "chu" khi là chủ phòng (dùng được hết), "khach" khi là khách hoặc khi máy chủ giữ ván: lúc đó chỉ dùng được mục có khach: 1, vì sửa mục khác thì bị ghi đè hoặc làm hai máy lệch nhau.
 // Mỗi mục là một nút { ten, lam } (lam trả về lời báo nếu có) hoặc một công tắc { k, ten, moi }; moi chạy 20 lần mỗi giây khi công tắc đang bật.
 // Ô sửa số: { ten, so, dat }, so() là số đang có, dat(n) ghi số mới. Ô chọn: { ten, chon, nut }, chon() trả về [[mã, tên]…], nut là [[chữ, (mã) => …]…] để thêm, bớt.
 // Trong trò, hỏi MIS.bat("k") để biết công tắc k có đang bật không.
@@ -7,14 +7,17 @@ window.MIS = (() => {
   const nho = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
   let co = nho("ngoc.mis") === "1"; const dang = new Set();
   let mang = () => false;
-  const khoa = () => { try { return !!mang(); } catch { return false; } };
-  const M = { get co() { return co; }, bat: (k) => co && dang.has(k) && !khoa(), menu };
+  const khach = () => { try { const m = mang(); return !!m && m !== "chu"; } catch { return false; } };
+  const cuaKhach = new Set(); // công tắc khách dùng được
+  const khoa = (x) => !x.khach && khach();
+  const M = { get co() { return co; }, bat: (k) => co && dang.has(k) && (cuaKhach.has(k) || !khach()), menu };
   function menu({ ten, mang: m = mang, muc }) {
     if (!co) return;
     const K = window.KhoDo;
-    if (K) muc = [...muc, ...(K.coGia ? [{ ten: K.tien[0].toUpperCase() + K.tien.slice(1), so: () => K.xu, dat: K.datXu }, { ten: "Mở hết đồ của trò này", lam: () => { K.moHet(); return "Đã mở hết. Mở lại bảng chọn đồ để thấy."; } }] : [])];
+    if (K) muc = [...muc, ...(K.coGia ? [{ khach: 1, ten: K.tien[0].toUpperCase() + K.tien.slice(1), so: () => K.xu, dat: K.datXu }, { khach: 1, ten: "Mở hết đồ của trò này", lam: () => { K.moHet(); return "Đã mở hết. Mở lại bảng chọn đồ để thấy."; } }] : [])];
     mang = m;
     const KHOA = "ngoc.mis." + ten, cu = (() => { try { return JSON.parse(nho(KHOA)) || {}; } catch { return {}; } })();
+    for (const x of muc) if (x.k && x.khach) cuaKhach.add(x.k);
     for (const x of muc) if (x.k && Array.isArray(cu.bat) && cu.bat.includes(x.k)) dang.add(x.k);
     let mo = false, cho = [cu.x, cu.y].every(Number.isFinite) ? [cu.x, cu.y] : [0, 0.3]; // chỗ của bảng, tính theo phần màn hình
     const luu = () => nho(KHOA, JSON.stringify({ bat: [...dang], x: cho[0], y: cho[1] }));
@@ -55,9 +58,9 @@ window.MIS = (() => {
     than.append(tin);
     goc.append(dau, than);
     const bao = (chu) => { tin.textContent = chu || ""; than.scrollTop = 0; };
-    const lam = (f) => { if (khoa()) return; try { bao(f() || "Xong."); } catch (e) { console.error(e); bao("Chưa dùng được lúc này. Vào trận rồi bấm lại."); } };
+    const lam = (f) => { try { bao(f() || "Xong."); } catch (e) { console.error(e); bao("Chưa dùng được lúc này. Vào trận rồi bấm lại."); } };
     const tao = (the, t) => Object.assign(document.createElement(the), t);
-    const nut = muc.flatMap((x) => {
+    const dung = (x) => {
       if (x.so) {
         const h = tao("label", { className: "mis-hang", textContent: x.ten }), i = tao("input", { type: "number", min: 0, inputMode: "numeric" });
         i.onfocus = () => { try { i.value = Math.floor(x.so()); } catch { i.value = ""; } i.select(); };
@@ -78,7 +81,6 @@ window.MIS = (() => {
       const b = Object.assign(document.createElement("button"), { type: "button", textContent: x.ten });
       if (x.k) { b.setAttribute("role", "switch"); b.setAttribute("aria-checked", String(dang.has(x.k))); }
       b.onclick = () => {
-        if (khoa()) return;
         if (x.k) {
           const bat = !dang.has(x.k);
           if (bat) dang.add(x.k); else dang.delete(x.k);
@@ -90,8 +92,8 @@ window.MIS = (() => {
       };
       than.append(b);
       return [b];
-    });
-    // Không nằm trong nut: đang chơi với người khác vẫn đóng được.
+    };
+    for (const x of muc) x.nutBam = dung(x);
     than.append(tao("button", { type: "button", className: "mis-dong", textContent: "Đóng cheat", title: "Muốn mở lại thì bấm nút MIS ở trang chủ", onclick: () => { nho("ngoc.mis", "0"); co = false; clearInterval(nhip); goc.remove(); } }));
     const dat = () => {
       const w = goc.offsetWidth, h = goc.offsetHeight;
@@ -120,11 +122,10 @@ window.MIS = (() => {
     ve();
     let cuKhoa = null;
     const nhip = setInterval(() => {
-      const k = khoa();
-      if (k !== cuKhoa) { cuKhoa = k; for (const b of nut) b.disabled = k; bao(k ? "Đang chơi với người khác nên MIS tạm khoá." : ""); dat(); }
+      const k = khach();
+      if (k !== cuKhoa) { cuKhoa = k; for (const x of muc) for (const b of x.nutBam) b.disabled = khoa(x); bao(k ? "Bạn là khách trong phòng: mục mờ chỉ chủ phòng dùng được." : ""); dat(); }
       if (!goc.classList.contains("mo")) { /* đang thu nhỏ */ } else for (const x of muc) if (x.o && document.activeElement !== x.o) try { const n = String(Math.floor(x.so())); if (x.o.value !== n) x.o.value = n; } catch { x.o.value = ""; }
-      if (k) return;
-      for (const x of muc) if (x.moi && dang.has(x.k)) try { x.moi(); } catch { /* chưa vào trận */ }
+      for (const x of muc) if (x.moi && dang.has(x.k) && !khoa(x)) try { x.moi(); } catch { /* chưa vào trận */ }
     }, 50);
   }
   return M;

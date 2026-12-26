@@ -425,7 +425,7 @@
     const from = muzzle(e), tp = t.pos.clone().add(V(0, BODY[t.type][1], 0));
     const bayMat = (p) => (w.cau ? (2 * velTo(from, p, w).y) / w.g : p.distanceTo(from) / (w.v * 0.93)); // cầu vồng bay lâu hơn nhiều so với bắn thẳng
     tp.add(t.vel.clone().multiplyScalar(bayMat(tp)));
-    const err = (net ? 0.045 : e.team !== myTeam ? ERR[level] : 0.04) * (isAir(t.type) ? 0.5 : 1) * (e.at ? 0.6 : 1), d = from.distanceTo(tp);
+    const err = (e === me ? 0.012 : net ? 0.045 : e.team !== myTeam ? ERR[level] : 0.04) * (isAir(t.type) ? 0.5 : 1) * (e.at ? 0.6 : 1), d = from.distanceTo(tp);
     tp.x += (Math.random() - 0.5) * err * d; tp.z += (Math.random() - 0.5) * err * d; tp.y += (Math.random() - 0.5) * err * d * 0.5;
     const bay = bayMat(tp), bu = 0.5 * S.chiuGio(w) * bay * bay; // bù gió như pháo thủ thật
     tp.x -= gioNow[0] * bu; tp.z -= gioNow[1] * bu;
@@ -737,10 +737,10 @@
     let want = yawOf(gx - e.pos.x, gz - e.pos.z), go = isAir(t.type) ? 0.5 : close ? 0 : 1;
     if (td && d < range && !isAir(t.type)) { want = aimAt; if (Math.abs(angDiff(aimAt, e.yaw)) > 0.25) go = 0; } // pháo chống tăng quay cả thân để ngắm
     // sắp hỏng thì một lần thả khói, vừa bắn vừa lùi, ra được khỏi chỗ đánh thì tự vá
-    if (!e.luiT && e.hp < e.max * 0.4 && e.see) { e.luiT = now + 7; phunKhoi(e); }
+    if (!e.luiT && e.hp < e.max * 0.4 && e.see) { e.luiT = now + 7; e === me ? batKhoi() : phunKhoi(e); }
     const f = fwd(e.yaw);
     if (e.luiT > now) { want = aimAt; go = Math.abs(angDiff(aimAt, e.yaw)) > 1 || S.height(e.pos.x - f.x * 10, e.pos.z - f.z * 10) < 1.5 ? 0 : -0.8; }
-    else if (e.luiT && !e.daVa) { e.daVa = true; suaXong(e); }
+    else if (e.luiT && !e.daVa) { e.daVa = true; if (e === me && net && !net.host) netSend({ t: "sua" }); else suaXong(e); }
     if (e.stuck > 0.6) e.detourT = now + 1.5;
     if (S.height(e.pos.x + f.x * 12, e.pos.z + f.z * 12) < 1.5 || now < e.detourT) want = e.yaw + (e.team ? -1.4 : 1.4);
     if (e.trackT <= now) e.yaw += clamp(angDiff(want, e.yaw), 1.1 * dt);
@@ -892,6 +892,13 @@
     const e = me, axisY = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - cu.y;
     const axisX = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + cu.x;
     const u = e.u, w = u.weapon;
+    if (MIS.bat("tuDanh")) { // máy lái hộ: khách cũng được, vì chỗ đứng và phát bắn của khách do máy khách gửi
+      zoomed = zoomToggle = false; altPressed = false;
+      (u.heli ? aiHeli : isAir(e.type) ? aiPlane : aiGround)(e, dt);
+      if (!me) return;
+      lookYaw += angDiff(isAir(e.type) ? e.yaw : e.aimYaw, lookYaw) * Math.min(1, dt * 4); lookPitch += ((isAir(e.type) && !u.heli ? e.pitch : -0.12) - lookPitch) * Math.min(1, dt * 4);
+      return;
+    }
     if (u.heli) {
       // trực thăng: W/S tiến lùi, A/D bay ngang, mũi theo hướng nhìn, nhìn lên/xuống (hoặc E/Q) để lên/xuống
       e.speed = lim(e.speed + axisY * 25 * dt, -12, u.vmax);
@@ -1727,7 +1734,8 @@
     { cham: "Bấm nút này để nhìn qua ống ngắm. Địch ở xa thì nhắm cao hơn một chút.", chuot: "Giữ chuột phải để nhìn qua ống ngắm. Địch ở xa thì nhắm cao hơn một chút.", xong: () => zoomed, chi: () => $("phu") },
     { cham: "Chấm đỏ trên bản đồ nhỏ là địch. Xe hỏng nặng thì đứng yên rồi bấm nút sửa xe.", chuot: "Chấm đỏ trên bản đồ nhỏ là địch. Xe hỏng nặng thì đứng yên rồi bấm R để sửa.", ...TapChoi.doc(10) },
   ] });
-  MIS.menu({ ten: "loan-chien", mang: () => !!net, muc: [
+  MIS.menu({ ten: "loan-chien", mang: () => net && (net.host ? "chu" : "khach"), muc: [
+    { k: "tuDanh", ten: "Tự đánh", khach: 1, moi: () => { if (!playing && world && !me && !respawnAt && over === null && !$("vao").disabled) $("vao").click(); } }, // xe hỏng thì tự ra xe mới
     { k: "batTu", ten: "Xe không mất máu" },
     { k: "nap", ten: "Không phải nạp đạn", moi: () => { me.cd = Math.min(me.cd, 0.12); me.cd2 = Math.min(me.cd2, 0.12); } },
     { k: "mot", ten: "Một phát là hạ" },

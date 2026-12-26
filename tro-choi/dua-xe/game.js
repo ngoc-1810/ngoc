@@ -302,11 +302,7 @@ async function doiKhu() {
   pho = moi;
   pho.noi=noi;
   canh.add(pho.nhom);
-  if (pho.lo.length) { // tốc độ vào cua cho đối thủ: cua gắt thì phải hãm từ xa
-    const n = pho.lo.length;
-    pho.toc = pho.lo.map((_, i) => Math.sqrt(5.6 * 20 / Math.max(.013, Math.abs(goc(diem(i + 3)[3] - diem(i - 2)[3])))));
-    for (let k = (pho.vong ? 2 : 1) * n; k--;) { const i = k % n; pho.toc[i] = Math.min(pho.toc[i], Math.sqrt(pho.toc[pho.vong ? (i + 1) % n : Math.min(n - 1, i + 1)] ** 2 + 2 * 5 * 4)); }
-  }
+  if (pho.lo.length) pho.toc = tocCua(pho.lo, pho.vong);
   veBanDo();
   datTroi();
   rap();
@@ -570,7 +566,57 @@ function chamVachHam(x,z,h,y){
   // Chỉ cho lên mặt đường nếu đã đến gần miệng hầm.
   return y<-.95;
 }
+// Menu MIS "Tự đánh": tự lái theo đường đua hoặc theo lộ trình giao hàng. Chỉ thay cần lái và tay ga nên đua phòng cũng dùng được.
+let tuLai = false, lechLai = 0;
+const doLai = { t: 0, can: 99, le: 0, v: 0, dung: 0 };
+const tocLo = new WeakMap(), layToc = lo => { if (!tocLo.has(lo)) tocLo.set(lo, tocCua(lo, false)); return tocLo.get(lo); };
+function tuDanh(dt) {
+  const t = toi, giao = GIAO.bat && GIAO.don && GIAO.lo, lo = giao || (pho.lo.length ? pho.lo : null);
+  if (!MIS.bat("tuDanh") || trangThai !== "dua" || t.nga || !lo) { if (tuLai) { tuLai = false; thaDieuKhien(); } return; }
+  tuLai = true;
+  const n = lo.length, toc = giao ? layToc(lo) : pho.toc, i = giao ? GIAO.i : t.i, vong = !giao && pho.vong, o = k => vong ? (k + n) % n : Math.min(n - 1, k), v = t.s.v;
+  const c = Math.cos(t.huong), s = Math.sin(t.huong);
+  // Có xe chắn trước mặt: thử lách sang bên trống, không được thì phanh theo. Dò 20 lần mỗi giây, mỗi bước 2 m để không lọt xe máy.
+  const rong = Math.max(0, lo[i][2] / 2 - 1.2), ben = -(t.x - lo[i][0]) * Math.sin(lo[i][3]) + (t.z - lo[i][1]) * Math.cos(lo[i][3]);
+  doLai.dung = v < 1 ? doLai.dung + dt : v > 3 ? 0 : doLai.dung;
+  if ((doLai.t -= dt) <= 0) {
+    doLai.t = .05;
+    const gan = [...(giaoThong?.xe || []).filter(b => Math.hypot(b.x - t.x, b.z - t.z) < 45).map(b => [b.x, b.z, b.h, b.v, b.oto ? 2.3 : 1.1, b.oto ? 1.25 : .65]), ...doiThu.filter(b => Math.hypot(b.x - t.x, b.z - t.z) < 45).map(b => [b.x, b.z, b.huong, b.s.v, 1.1, .5, true])];
+    // Đi theo lộ trình ở độ lệch le thì mấy mét nữa chạm xe đầu tiên, và xe đó đang chạy cùng chiều nhanh bao nhiêu.
+    const vuong = le => {
+      for (let k = 1; k < 10 + v * 1.8; k += 1.5) {
+        const p = lo[o(i + Math.round(k / 4))], n = ben + (le - ben) * Math.min(1, k / 12), g = k < 6 ? t.huong : p[3], gio = Math.min(2.5, k / Math.max(v, 3));
+        const x = k < 6 ? t.x + c * k : p[0] - Math.sin(p[3]) * n + Math.cos(p[3]) * (k % 4 - 2), z = k < 6 ? t.z + s * k : p[1] + Math.cos(p[3]) * n + Math.sin(p[3]) * (k % 4 - 2);
+        for (const [bx, bz, h, bv, dai, ngang, dua] of gan) {
+          const u = Math.cos(h), w = Math.sin(h), dx = x - bx - u * bv * gio, dz = z - bz - w * bv * gio;
+          if ((bx - t.x) * c + (bz - t.z) * s > -.5 && Math.abs(dx * u + dz * w) < dai + .5 && Math.abs(dx * w - dz * u) < ngang + .5 && (dua || giaoThong.canDuong(bx, bz, h, yXe(t)) !== Infinity)) return [k, Math.max(0, bv * Math.cos(g - h))];
+        }
+      }
+      return [99, 0];
+    };
+    [doLai.can, doLai.v] = vuong(lechLai); doLai.le = lechLai;
+    if (doLai.can < 99 || lechLai) for (const l of [0, 1.8, -1.8, 3.4, -3.4]) if (Math.abs(l) < rong) { const [k, w] = vuong(l); if (k > doLai.can + 3 || k === 99 && !l) { [doLai.can, doLai.v, doLai.le] = [k, w, l]; if (k === 99) break; } }
+  }
+  const { can, le: muonLech } = doLai;
+  lechLai += kep(muonLech - lechLai, -3 * dt, 3 * dt);
+  const xa = kep(5 + v * .75, 6, 45), p = lo[o(i + Math.round(xa / 4))], le = kep(lechLai, -rong, rong), het = giao && i + xa / 4 > n - 3;
+  const px = het ? GIAO.don.x : p[0] - Math.sin(p[3]) * le, pz = het ? GIAO.don.z : p[1] + Math.cos(p[3]) * le, g = goc(Math.atan2(pz - t.z, px - t.x) - t.huong);
+  const lai = kep(2.2 * Math.sin(kep(g, -1.5, 1.5)) / Math.max(4, Math.hypot(px - t.x, pz - t.z)) * Math.max(3.2, v * v / 7.8), -1, 1);
+  let muon = toc[o(i + 1 + Math.round(v * .25 / 4))] * (chonLua.uot ? .82 : 1) * (Math.abs(g) > .9 ? .3 : 1);
+  if (can < 99) muon = Math.min(muon, Math.max(doLai.dung > 2 ? 2.5 : 0, doLai.v + Math.sqrt(Math.max(0, 10 * (can - 4))))); // đứng lâu quá thì nhích lên, chạm nhẹ không ngã
+  if (giao) muon = Math.min(muon, Math.sqrt(Math.max(0, 2 * 4 * (Math.hypot(GIAO.don.x - t.x, GIAO.don.z - t.z) - 5))));
+  if (t.lac > 20 && !giao) muon = Math.min(muon, 8);
+  for (const k in phim) phim[k] = 0;
+  phim.phai = Math.max(0, lai); phim.trai = Math.max(0, -lai);
+  if (v < muon) phim.ga = kep((muon - v) / 2, .15, 1) * (t.s.goc > .25 ? .3 : 1); else if (v > muon + .8) phim.phanh = kep((v - muon) / 6, .2, .85);
+}
+const tocCua = (lo, vong) => { // tốc độ vào từng mốc: cua gắt thì phải hãm từ xa
+  const n = lo.length, o = i => lo[vong ? ((i % n) + n) % n : kep(i, 0, n - 1)], toc = lo.map((_, i) => Math.sqrt(5.6 * 20 / Math.max(.013, Math.abs(goc(o(i + 3)[3] - o(i - 2)[3])))));
+  for (let k = (vong ? 2 : 1) * n; k--;) { const i = k % n; toc[i] = Math.min(toc[i], Math.sqrt(toc[vong ? (i + 1) % n : Math.min(n - 1, i + 1)] ** 2 + 2 * 5 * 4)); }
+  return toc;
+};
 function buocToi(dt) {
+  tuDanh(dt);
   const t = toi, s = t.s, di = trangThai !== "dem", c = Math.cos(t.huong), n = Math.sin(t.huong);
   if (t.nga) return buocVa(t,dt);
   const y=yXe(t), d = t.d = pho.tim(t.x,t.z,t.huong,y), mode=cheDoLai(), tay=mode==="con";

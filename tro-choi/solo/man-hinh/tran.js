@@ -308,13 +308,20 @@ function suKienTran(e) {
     if (!e.hetGio && !tr.db) tr.cham = 40; // hạ gục thì quay chậm một nửa
   }
 }
+let hoMay = null; // menu MIS "Tự đánh": máy bấm nút hộ. Chơi mạng vẫn khớp vì chỉ gửi nút bấm như người.
+function hoNut() {
+  if (!MIS.bat("tuDanh") || (tr.st.pha === "xong" && !tr.db)) return (hoMay = null);
+  if (hoMay?.tr !== tr) hoMay = { tr, nghi: LD.taoMay(tr.toi ?? 0, 5, Math.random) };
+  return hoMay.nghi(tr.db ? tr.db.st : tr.st);
+}
 function buocTran() {
   const cham = nhapCham(),
     tay = nhapTay();
   if (!tr || tr.dung) return; // vừa bấm Start trên tay cầm
   if (tr.st.pha === "danh") tr.gio++;
-  if (tr.db) buocMang(giuPhim[0] | giuPhim[1] | cham | tay[0]);
-  else buocThuong(cham, tay);
+  const ho = hoNut();
+  if (tr.db) buocMang(ho ?? giuPhim[0] | giuPhim[1] | cham | tay[0]);
+  else buocThuong(cham, tay, ho);
   VeVat.buoc();
   datNut();
   tr.st.ng.forEach((f, i) => {
@@ -336,13 +343,14 @@ function sangHiep() {
   if (!st.doi && st.ng[0].thang + st.ng[1].thang === 2) Nhac.nen("trum");
 }
 const chuNoi = (s, e) => tr.noi.push({ s, x: e.x, y: Math.max(150, e.y + 60), t: 0 });
-function buocThuong(cham, tay = [0, 0]) {
+function buocThuong(cham, tay = [0, 0], ho = null) {
   const { st, che } = tr,
     hiep = st.hiep;
   let b0 = giuPhim[0] | cham | tay[0],
     b1 = 0;
   if (che === "hai") b1 = giuPhim[1] | tay[1];
   else b0 |= giuPhim[1] | tay[1];
+  if (ho !== null) b0 = ho;
   if (tr.bai) b1 = tr.bai.dich(st);
   if (tr.may) b1 = MIS.bat("dung") ? 0 : tr.may(st);
   const sk = LD.buoc(st, b0, b1);

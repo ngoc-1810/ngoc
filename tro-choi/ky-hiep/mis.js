@@ -1,8 +1,15 @@
 // Bắc Nam Truyền Kỳ: các lệnh trong menu MIS (khung bảng ở tro-choi/mis.js).
 MIS.menu({
   ten: "ky-hiep",
-  mang: () => !!tran && (!tran.chu || tran.ban_.length > 0),
+  mang: () => !!tran && (tran.chu ? tran.ban_.length > 0 && "chu" : "khach"),
   muc: [
+    {
+      k: "tuDanh",
+      ten: "Tự đánh",
+      khach: 1,
+      moi: () => DAU.tuDong || $("k-auto").click(),
+      lam: (bat) => void (!bat && DAU.tuDong && $("k-auto").click()),
+    },
     { k: "khoe", ten: "Đội tôi khoẻ gấp mười", lam: (bat) => (bat ? "Có hiệu lực từ trận sau." : "") },
     { k: "nl", ten: "Nội lực, nộ luôn đầy", moi: () => tran.s.u.forEach((u) => u.phe === 0 && Object.assign(u, { nl: u.nlMax, no: 100 })) },
     { k: "nghi", ten: "Chiêu không phải chờ", moi: () => tran.s.u.forEach((u) => u.phe === 0 && (u.nghi = {})) },
@@ -22,6 +29,7 @@ MIS.menu({
       },
     },
     {
+      khach: 1,
       ten: "Cấp nhân vật",
       so: () => G.c,
       dat: (n) => {
@@ -32,6 +40,7 @@ MIS.menu({
       },
     },
     {
+      khach: 1,
       ten: "Điểm Võ Đài",
       so: () => G.vd.d,
       dat: (n) => {
@@ -40,6 +49,7 @@ MIS.menu({
       },
     },
     {
+      khach: 1,
       ten: "Mở hết Vạn Yêu Lục",
       lam: () => {
         for (const q in D.QUAI) G.yeu[q] = Math.max(G.yeu[q] || 0, 1);
@@ -48,6 +58,7 @@ MIS.menu({
       },
     },
     {
+      khach: 1,
       ten: "Nhận lại thưởng Ngũ Hành Trận hôm nay",
       lam: () => {
         G.nh.d = 0;
@@ -56,6 +67,7 @@ MIS.menu({
       },
     },
     {
+      khach: 1,
       ten: "Đồ thần: mọi món cao nhất",
       lam: () => {
         for (const m of Object.values(G.do)) Object.assign(m, { p: 5, c: D.CUONG });

@@ -33,7 +33,8 @@ function vaoLuot() {
     Nhac.phat("len");
     if (s.che !== "thu") ron("Tới lượt bạn!");
     veDuoi();
-  } else if (!khach && !(o.chu && o.chu !== "toi" && phong.nguoi.has(o.chu))) may = { t: 0, m: null, n: 0 };
+  }
+  if (ta ? MIS.bat("tuDanh") : !khach && !(o.chu && o.chu !== "toi" && phong.nguoi.has(o.chu))) may = { t: 0, m: null, n: 0 };
   if (tuXa?.lan === s.lan) {
     const x = tuXa;
     tuXa = null;
@@ -142,10 +143,10 @@ function luotMay(dt) {
   const o = PM.nguoiDi(s),
     v = V.get(o.id);
   may.t += dt * tua();
-  if (tho && !may.hoi) tho.postMessage({ hoi: (may.hoi = ++soHoi), s, dat });
+  if (tho && !may.hoi) tho.postMessage({ hoi: (may.hoi = ++soHoi), s, dat, ho: o === minh });
   if (may.t < 0.5) return;
   if (!may.m) {
-    if (!tho || may.t > 6) nghiXong(PM.mayNghi(s, dat)); // quá lâu không trả lời thì tự nghĩ
+    if (!tho || may.t > 6) nghiXong(PM.mayNghi(s, dat, Math.random, o === minh)); // quá lâu không trả lời thì tự nghĩ
     return;
   }
   if (may.n) {
@@ -163,5 +164,14 @@ function luotMay(dt) {
     v.goc += (l.goc - v.goc) * Math.min(1, dt * 7);
   }
   if (may.t < 1.1) return;
+  if (khach) {
+    // tự đánh hộ khách: chỉ gửi lệnh, chủ phòng tính
+    const { dung, lenh } = may.m;
+    may = null;
+    if (dung) return dungNgay(dung);
+    ({ goc, kn } = lenh);
+    minh.huong = lenh.huong;
+    return banNgay(lenh.luc);
+  }
   thucHien(may.m.chieu ? PM.chieuTrum(s, dat, may.m.chieu) : may.m.dung ? PM.dungDo(s, dat, may.m.dung) : PM.ban(s, dat, l));
 }

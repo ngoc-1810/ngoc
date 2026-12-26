@@ -1503,7 +1503,7 @@ $("ten-toi").onchange = (e) => localStorage.setItem("name", e.target.value.trim(
       van();
       if (!mine() || !list.length) return "Chờ tới lượt bạn.";
       const state = s, ply = s.ply;
-      (deepKinds.has(kind) ? engineMove(JSON.parse(JSON.stringify(s)), list, 1200).catch(() => think(list, 1200)) : Promise.resolve(null)).then((r) => { if (s === state && s.ply === ply && mine()) send(r ? r.index : list.indexOf(bot(list, "hard"))); });
+      (deepKinds.has(kind) ? engineMove(JSON.parse(JSON.stringify(s)), list, 1200).catch(() => think(list, 1200)) : Promise.resolve(null)).then((r) => { if (s === state && s.ply === ply && mine()) send(r ? r.index : bot(list, "super")); });
       return "Đang tìm nước đi…";
     } },
   ];
@@ -1520,7 +1520,21 @@ $("ten-toi").onchange = (e) => localStorage.setItem("name", e.target.value.trim(
     { ten: "Tiền của bạn", so: () => s.money[me], dat: (n) => { van(); s.money[me] = n; veLai(); } },
     { ten: "Đất đai", chon: () => s.owner.flatMap((o, i) => (SQUARES[i].t === "land" ? [[i, SQUARES[i].n + (o === me ? " (của bạn)" : "")]] : [])), nut: [["Lấy", (i) => { van(); s.owner[i] = me; veLai(); }], ["Bỏ", (i) => { van(); s.owner[i] = -1; s.houses[i] = 0; veLai(); }]] },
   ] : kind === "ngua" ? [{ ten: "Tung ra 6", lam: () => { van(); if (!mine() || !s.die) return "Tung xúc xắc trước rồi bấm nút này."; s.die = 6; s.note = "Xúc xắc 6"; veLai(); } }] : [];
-  MIS.menu({ ten: "ban-" + kind, mang: () => !!ws, muc: [
+  // Tự đánh: nghĩ hết sức rồi đi như người bấm, nên chơi phòng cũng dùng được.
+  let nghiHo = false;
+  const tuDanh = async () => {
+    if (nghiHo || $("match").hidden || !mine() || !list.length || $("match").classList.contains("cho")) return;
+    nghiHo = true;
+    try {
+      const state = s, ply = s.ply, ds = list, may = (ms, sau) => think(ds, ms, sau, state);
+      const khoa = the && !s.ply ? ds.findIndex((m) => (kind === "vua" ? m[0] + m[1] : xqSq(m[0]) + xqSq(m[1])) === the.khoa) : -1;
+      const nghi = ds.length < 2 ? null : khoa >= 0 ? { index: khoa } : the ? may(4000, 2 * conNuoc()) : deepKinds.has(kind) ? engineMove(JSON.parse(JSON.stringify(s)), ds, 1500).catch(() => may(1500, 30)) : NGHI[kind] ? may(1200, 40) : null;
+      const [r] = await Promise.all([nghi, new Promise((xong) => setTimeout(xong, 600))]);
+      if (MIS.bat("tuDanh") && s === state && s.ply === ply && list === ds && mine()) send(r?.index >= 0 ? r.index : bot(ds, "super"));
+    } finally { nghiHo = false; }
+  };
+  MIS.menu({ ten: "ban-" + kind, mang: () => ws && "khach", muc: [ // máy chủ giữ ván, nên ở phòng chỉ còn các mục đi nước hợp lệ
+    { k: "tuDanh", ten: "Tự đánh", khach: 1, moi: tuDanh },
     ...(["bai", "sam", "phom"].includes(kind) ? bai : [...co, ...them]),
     { ten: "Thắng nhanh", lam: () => { van(); s.win = me; s.ply++; s.note = "Thắng nhanh bằng menu MIS"; render(maPhong); } },
   ] });

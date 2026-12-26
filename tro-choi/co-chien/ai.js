@@ -74,6 +74,26 @@ export function think(g, p, level) {
     if (defenders.length) order({ c:'act', ids:defenders.map(u => u.id), id:target.id, x:target.x, y:target.y });
   }
 
+
+  // Mức cao nhất điều quân trong trận: dồn đòn vào con sắp chết trong tầm, không phí đòn lên con đã đủ người đánh.
+  if (level > 2) {
+    const foes = rivals.filter(e => !e.w && !UNITS[e.t].sea && g.sees(p, e)), hits = new Map();
+    const dmg = (u, e) => { const a = g.st(p, u.t), d = g.st(e.o, e.t); return Math.max(1, a.atk - ((a.range ? d.prc : d.arm) || 0)) + (a.bonus?.[e.t] || a.bonus?.[d.cls] || 0); };
+    for (const u of foes.length ? army : []) {
+      const reach = Math.max(1.6, (UNITS[u.t].range || 0) + 0.8), list = foes.filter(e => dist(u, e) <= reach && (hits.get(e.id) || 0) < e.hp);
+      if (!list.length || UNITS[u.t].cls === 'siege') continue;
+      const worth = e => (UNITS[e.t].atk && e.t !== 'villager' ? 1 : 0.4) * g.st(e.o, e.t).atk * dmg(u, e) / e.hp;
+      const to = list.reduce((a, b) => (worth(a) >= worth(b) ? a : b));
+      hits.set(to.id, (hits.get(to.id) || 0) + dmg(u, to) * 2);
+      if (u.order?.id !== to.id) order({ c: 'act', ids: [u.id], id: to.id, x: to.x, y: to.y });
+    }
+  }
+
+  if (level > 2 && !siege) { // toán đi xa mà gặp quân đông hơn hẳn thì rút về nhà gom thêm
+    const suc = list => list.reduce((n, u) => n + Math.sqrt(u.hp * g.st(u.o, u.t).atk), 0), xa = army.filter(u => dist(u, tc) > 18);
+    const lead = xa[0], quanh = lead && army.filter(u => dist(u, lead) < 10), dich = lead && rivals.filter(e => (e.w ? e.t === 'tower' : UNITS[e.t].atk && e.t !== 'villager') && !e.w && g.sees(p, e) && dist(e, lead) < 12);
+    if (dich?.length && suc(quanh) < suc(dich) * 0.6) { order({ c: 'move', ids: quanh.map(u => u.id), x: tc.x, y: tc.y }); me.mind.lui = g.tick + 300; }
+  }
   // Báo động khi giặc sát nhà chính đông hơn quân mình. Giặc đi hẳn hoặc quân mình đủ sức mới cho dân ra, ra sớm là chết hết.
   const giac = level ? raid.filter(e => UNITS[e.t].atk && e.t !== 'villager' && dist(e, tc) < 12).length : 0;
   if (me.chuong ? !giac || tc.t !== 'tc' || army.length > giac * 1.3 : giac > 2 && tc.t === 'tc' && tc.p === 1 && army.length < giac) return order({ c: 'chuong', on: !me.chuong }); // dừng lượt nghĩ này, kẻo phần dưới gọi dân vừa vào nấp ra làm
@@ -231,7 +251,7 @@ export function think(g, p, level) {
     }
   };
   if (overseas) ferry();
-  else if (!raid.length && !siege) go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
+  else if (!raid.length && !siege && !(me.mind.lui > g.tick)) go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
   go(navy, 3);
 }

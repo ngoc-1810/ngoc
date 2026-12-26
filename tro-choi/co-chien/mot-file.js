@@ -381,6 +381,26 @@ function think(g, p, level) {
     if (defenders.length) order({ c:'act', ids:defenders.map(u => u.id), id:target.id, x:target.x, y:target.y });
   }
 
+
+  // Mức cao nhất điều quân trong trận: dồn đòn vào con sắp chết trong tầm, không phí đòn lên con đã đủ người đánh.
+  if (level > 2) {
+    const foes = rivals.filter(e => !e.w && !UNITS[e.t].sea && g.sees(p, e)), hits = new Map();
+    const dmg = (u, e) => { const a = g.st(p, u.t), d = g.st(e.o, e.t); return Math.max(1, a.atk - ((a.range ? d.prc : d.arm) || 0)) + (a.bonus?.[e.t] || a.bonus?.[d.cls] || 0); };
+    for (const u of foes.length ? army : []) {
+      const reach = Math.max(1.6, (UNITS[u.t].range || 0) + 0.8), list = foes.filter(e => dist(u, e) <= reach && (hits.get(e.id) || 0) < e.hp);
+      if (!list.length || UNITS[u.t].cls === 'siege') continue;
+      const worth = e => (UNITS[e.t].atk && e.t !== 'villager' ? 1 : 0.4) * g.st(e.o, e.t).atk * dmg(u, e) / e.hp;
+      const to = list.reduce((a, b) => (worth(a) >= worth(b) ? a : b));
+      hits.set(to.id, (hits.get(to.id) || 0) + dmg(u, to) * 2);
+      if (u.order?.id !== to.id) order({ c: 'act', ids: [u.id], id: to.id, x: to.x, y: to.y });
+    }
+  }
+
+  if (level > 2 && !siege) { // toán đi xa mà gặp quân đông hơn hẳn thì rút về nhà gom thêm
+    const suc = list => list.reduce((n, u) => n + Math.sqrt(u.hp * g.st(u.o, u.t).atk), 0), xa = army.filter(u => dist(u, tc) > 18);
+    const lead = xa[0], quanh = lead && army.filter(u => dist(u, lead) < 10), dich = lead && rivals.filter(e => (e.w ? e.t === 'tower' : UNITS[e.t].atk && e.t !== 'villager') && !e.w && g.sees(p, e) && dist(e, lead) < 12);
+    if (dich?.length && suc(quanh) < suc(dich) * 0.6) { order({ c: 'move', ids: quanh.map(u => u.id), x: tc.x, y: tc.y }); me.mind.lui = g.tick + 300; }
+  }
   // Báo động khi giặc sát nhà chính đông hơn quân mình. Giặc đi hẳn hoặc quân mình đủ sức mới cho dân ra, ra sớm là chết hết.
   const giac = level ? raid.filter(e => UNITS[e.t].atk && e.t !== 'villager' && dist(e, tc) < 12).length : 0;
   if (me.chuong ? !giac || tc.t !== 'tc' || army.length > giac * 1.3 : giac > 2 && tc.t === 'tc' && tc.p === 1 && army.length < giac) return order({ c: 'chuong', on: !me.chuong }); // dừng lượt nghĩ này, kẻo phần dưới gọi dân vừa vào nấp ra làm
@@ -538,7 +558,7 @@ function think(g, p, level) {
     }
   };
   if (overseas) ferry();
-  else if (!raid.length && !siege) go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
+  else if (!raid.length && !siege && !(me.mind.lui > g.tick)) go(army, !rivals.some(e => !e.w) ? 1 : me.mind.out ? 3 : wave);
   me.mind.out = army.filter(u => u.order?.k === 'attack').length >= wave / 2;
   go(navy, 3);
 }
@@ -1255,7 +1275,7 @@ class Game {
   step() {
     const dt = TICK * SPEED;
     setSize(this.size);
-    this.setup.players.forEach((s, p) => { if (s.ai >= 0 && this.winner === null && !this.players[p].out && (this.tick + p) % 10 === 0) (this.players[p].horde ? raid : think)(this, p, s.ai); });
+    this.setup.players.forEach((s, p) => { const muc = s.ai >= 0 ? s.ai : this.players[p].ho ? 3 : -1; if (muc >= 0 && this.winner === null && !this.players[p].out && (this.tick + p) % 10 === 0) (this.players[p].horde ? raid : think)(this, p, muc); }); // ho: người chơi nhờ máy đánh hộ (menu MIS)
     this.tick++;
     this.events = [];
     if (this.nextWave() <= 0) this.assault();
@@ -1473,7 +1493,8 @@ class Game {
       for (const b of producers()) if (m.on === true) b.lap = b.queue.find(t => UNITS[t]) || true; else delete b.lap;
     } else if (m.c === 'explore') {
       for (const u of mine) if (u.t !== 'villager' && u.t !== 'artifact' && !u.cargo.length) this.give(u, { k: 'explore' });
-    } else if (m.c === 'gieo') me.gieo = m.on === true;
+    } else if (m.c === 'tuDanh') me.ho = m.on === true;
+    else if (m.c === 'gieo') me.gieo = m.on === true;
     else if (m.c === 'chuong') this.chuong(p, m.on === true);
     else if (m.c === 'stance' && STANCES.has(m.stance)) {
       for (const u of mine) if (u.t !== 'villager' && this.st(u.o,u.t).atk) {
@@ -1762,7 +1783,7 @@ function play(room, seat, m, bytes) {
 }
 
 // Every order is written down, so the match can be played again later.
-const LENH = new Set(['act', 'build', 'cancel', 'chuong', 'del', 'explore', 'gieo', 'gift', 'lap', 'move', 'rally', 'resign', 'stance', 'stop', 'trade', 'train']); // các lệnh Game.command hiểu
+const LENH = new Set(['act', 'build', 'cancel', 'chuong', 'del', 'explore', 'gieo', 'gift', 'lap', 'move', 'rally', 'resign', 'stance', 'stop', 'trade', 'train', 'tuDanh']); // các lệnh Game.command hiểu
 const LOG_MAX = 8e6; // byte lệnh mỗi trận: nhật ký nằm trong bộ nhớ máy chủ
 function input(room, p, m, bytes = 0) {
   if (!LENH.has(m.c)) return;
@@ -4945,12 +4966,14 @@ if (location.hash.length > 1) {
   else connect(code.startsWith('xem-') ? { c: 'watch', room: code.slice(4) } : vao(code));
 }
 
-// ---------- menu MIS (../mis.js): chỉ dùng được khi đấu với máy, vì ván chạy ngay trong trang ----------
+// ---------- menu MIS (../mis.js): đấu với máy thì dùng hết vì ván chạy ngay trong trang; chơi phòng thì máy chủ giữ ván nên chỉ có Tự đánh ----------
 {
   const van = () => { const v = window.CoChienVan?.(); if (!v) throw Error('chưa vào trận'); return v; }, toi = () => van().players[me];
   const quan = o => { const v = van(); return [...v.units.values(), ...v.blds.values()].filter(e => (o ? e.o === me : v.players[e.o] && !v.allied(e.o, me))); };
+  let hoVan = null; // trận đã nhờ máy đánh hộ
   const so = (ten, k) => ({ ten, so: () => toi()[k], dat: n => { toi()[k] = n; } });
-  MIS.menu({ ten: 'co-chien', mang: () => live && !local, muc: [
+  MIS.menu({ ten: 'co-chien', mang: () => live && !local && 'khach', muc: [
+    { k: 'tuDanh', ten: 'Tự đánh', khach: 1, moi: () => { if (live && !watching && hoVan !== players) { hoVan = players; send({ c: 'tuDanh', on: true }); } }, lam: bat => { hoVan = null; if (!bat && live) send({ c: 'tuDanh', on: false }); } },
     { k: 'nhanh', ten: 'Xây, luyện, nghiên cứu tức thì', moi: () => { for (const b of van().blds.values()) if (b.o === me) { if (b.p < 1) b.p = Math.max(b.p, 0.97); if (b.queue.length) b.qt = 1e6; } } },
     { k: 'batTu', ten: 'Quân và nhà không mất máu', moi: () => { const v = van(); for (const e of quan(true)) if (!(e.p < 1)) e.hp = v.st(e.o, e.t).hp; } },
     { k: 'sang', ten: 'Mở cả bản đồ', moi: () => { const v = van(); if (!Object.hasOwn(v, 'sees')) Object.defineProperty(v, 'sees', { value: (p, e) => (p === me && MIS.bat('sang')) || Object.getPrototypeOf(v).sees.call(v, p, e) }); } },

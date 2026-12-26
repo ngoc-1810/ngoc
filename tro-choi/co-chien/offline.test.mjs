@@ -41,3 +41,15 @@ test('unsupported module syntax and unknown exports fail without generating sile
   assert.throws(() => compare('ai', s => "import { Unknown } from './rules.js';\n" + s), /missing import/);
   assert.throws(() => compare('client', s => s.replace("import('./local.js')", 'null')), /expected exactly one lazy import/);
 });
+test('lệnh tuDanh: máy đánh hộ người chơi, tắt đi thì thôi', async () => {
+  const { Game } = await import('./sim.js'), { LENH } = await import('./rooms.js');
+  const choi = on => {
+    const g = new Game({ players: [{ team: 0 }, { team: 1 }], seed: 7 });
+    if (on) g.command(0, { c: 'tuDanh', on: true });
+    for (let i = 0; i < 900; i++) g.step();
+    return [0, 1].map(p => [...g.units.values()].filter(u => u.o === p && u.t === 'villager').length + [...g.blds.values()].filter(b => b.o === p).length);
+  };
+  const [ho, minh] = choi(true), [khong] = choi(false);
+  assert.ok(ho > minh && ho > khong, `${ho} ${minh} ${khong}`);
+  assert.ok(!LENH || [...LENH].includes('tuDanh'));
+});

@@ -83,6 +83,22 @@ function buocMay(dt, c) {
 }
 
 const bam = (...ds) => ds.some((k) => phim.has(k));
+const tuMay = { viec: null, nghi: 0, cha: null };
+// Menu MIS "Tự đánh": mượn đầu óc thú máy trong một nhịp để lái con của mình.
+function tuDanh(c, dt, o) {
+  const ke = c.keDanhT > 0 && !c.keDanh?.chet ? c.keDanh : null;
+  c.may = tuMay;
+  c.anGi = null;
+  if (ke && tuMay.viec?.m !== ke) biDanh(c, ke);
+  const m = tuMay.viec?.k === "an" && tuMay.viec.m,
+    truoc = m && m.thit;
+  try {
+    mayLai(c, dt, o);
+  } finally {
+    c.may = undefined;
+  }
+  if (m && truoc > m.thit) Mang.an(m, truoc - m.thit);
+}
 function nguoiSong(c, dt) {
   c.cs ||= Luat.chiSo(c);
   const o = lenhT;
@@ -133,6 +149,10 @@ function nguoiSong(c, dt) {
     }
   }
   if (tg.toc) o.v *= tg.toc;
+  const ho = MIS.bat("tuDanh") && !di;
+  if (ho) tuDanh(c, dt, o);
+  else if (c.an && !c.anGi) c.an = 0; // vừa tắt Tự đánh lúc đang ăn
+  if (c.chet) return;
   // ăn, uống đang dở
   if (c.an && c.anGi) {
     const g = c.anGi;
@@ -165,7 +185,7 @@ function nguoiSong(c, dt) {
   }
   c.trongLa = timT <= 0 ? coLa(c) : c.trongLa;
   const viec = Luat.song(c, dt, {
-    chay: chay && di && c.v > c.cs.chay * 0.5 && !c.bay ? 0.9 : 0,
+    chay: (ho ? o.v > c.cs.chay * 0.9 : chay && di) && c.v > c.cs.chay * 0.5 && !c.bay ? 0.9 : 0,
     nghi: c.nghi,
     boi: c.boi,
     lan: c.lan,

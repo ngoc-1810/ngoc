@@ -46,6 +46,7 @@ Các tệp trong `man-hinh` dùng chung biến với nhau: tên khai ở ngoài 
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Menu MIS: mục Tự đánh (`tuRaLenh` trong `man-hinh/tran-dau.js`): thử từng lệnh trên trận tính sẵn, có lợi mới ra | commit có `tuDanh` trong `tro-choi/di-tich-rong` | một trận; trình duyệt giả lập; chưa thử điện thoại thật |
 | Người mới còn 500 vàng, 10 kim cương (trước là 2.000 và 50); giá trong Shop gấp đôi, trừ trứng bậc 1 và đồ vườn | commit có `tro-choi/co-chien/gia.js` | `di-tich-rong.test.cjs` |
 | Hầm Di Tích mười tầng, mười độ khó, 12 cổ vật, trùm Cổ Thạch Long. Đồ trong Shop, sách, trang bị, trang trí phải mua (trước đây phát miễn phí). Cộng hưởng tộc, 18 thành tựu, năm loài mới (Đèn Lồng, Trống Sấm, Bình Minh, Nguyệt Thực, Cổ Thạch), sổ rồng ghi cách kiếm từng loài, đồ bày trên đảo thêm 3% vàng mỗi món. Trận đấu: xếp đội chéo cho khỏi đè nhau, bảng sát thương từng con, hiệu ứng thời tiết, phím tắt máy tính, nhớ tốc độ. Sửa bước 1 Tập chơi bị kẹt, nút Trang trí đè nút Nhiệm vụ ở 640×360 | commit có `du-lieu/ham.js` | `di-tich-rong.test.cjs` in tỷ lệ phá hầm; trình duyệt giả lập ở 844×390, 640×360, 1366×768 đi hết một chuyến hầm; bản lưu cũ mở được; hai máy chung phòng đấu ra kết quả khớp |
 | Sửa bảng: thẻ Shop "Vàng, đồ vườn" vỡ khung, nút Quay bị nhãn đĩa che, bảng cũ vẽ đè lên bảng mới | commit có `lamMoiLo = lamMoiThuyen` trong `man-hinh/chung.js` | trình duyệt giả lập ba cỡ màn |

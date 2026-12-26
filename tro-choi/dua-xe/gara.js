@@ -128,7 +128,7 @@ let luaLai=matchMedia("(pointer:coarse)").matches?"auto":"so"; // màn nhỏ: m�
 try { const c=localStorage.getItem(LAI_KEY); if(["auto","so","con"].includes(c))luaLai=c; } catch {}
 function cheDoLai(){
   const xe=XE[chonLua.xe];
-  return xe.cvt?"auto":luaLai==="con"&&!xe.con?"so":luaLai;
+  return xe.cvt||MIS.bat("tuDanh")?"auto":luaLai==="con"&&!xe.con?"so":luaLai;
 }
 function capNhatCaiDatLai(){
   const f=$("cai-dat-lai"); if(!f)return;

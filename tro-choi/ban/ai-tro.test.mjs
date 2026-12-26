@@ -96,3 +96,12 @@ test("cờ cá ngựa: đá con ngựa sắp về của đối thủ, không đ�
   assert.equal(JSON.stringify(s), cu);
   assert.equal(nguaAI(s, [["roll"]], 100), null);
 });
+test("phòng online: tay bài người khác chỉ là số lá, máy vẫn nghĩ được", () => {
+  for (const kind of ["bai", "sam"]) {
+    const s = start(kind, 2), L = moves(s);
+    s.hands = s.hands.map((h, p) => (p === s.turn ? h : h.length));
+    const r = baiAI(s, L, 40);
+    assert.ok(L[r.index]);
+    assert.ok(Number.isFinite(r.score), kind);
+  }
+});

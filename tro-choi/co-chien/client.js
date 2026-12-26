@@ -1871,12 +1871,14 @@ if (location.hash.length > 1) {
   else connect(code.startsWith('xem-') ? { c: 'watch', room: code.slice(4) } : vao(code));
 }
 
-// ---------- menu MIS (../mis.js): chỉ dùng được khi đấu với máy, vì ván chạy ngay trong trang ----------
+// ---------- menu MIS (../mis.js): đấu với máy thì dùng hết vì ván chạy ngay trong trang; chơi phòng thì máy chủ giữ ván nên chỉ có Tự đánh ----------
 {
   const van = () => { const v = window.CoChienVan?.(); if (!v) throw Error('chưa vào trận'); return v; }, toi = () => van().players[me];
   const quan = o => { const v = van(); return [...v.units.values(), ...v.blds.values()].filter(e => (o ? e.o === me : v.players[e.o] && !v.allied(e.o, me))); };
+  let hoVan = null; // trận đã nhờ máy đánh hộ
   const so = (ten, k) => ({ ten, so: () => toi()[k], dat: n => { toi()[k] = n; } });
-  MIS.menu({ ten: 'co-chien', mang: () => live && !local, muc: [
+  MIS.menu({ ten: 'co-chien', mang: () => live && !local && 'khach', muc: [
+    { k: 'tuDanh', ten: 'Tự đánh', khach: 1, moi: () => { if (live && !watching && hoVan !== players) { hoVan = players; send({ c: 'tuDanh', on: true }); } }, lam: bat => { hoVan = null; if (!bat && live) send({ c: 'tuDanh', on: false }); } },
     { k: 'nhanh', ten: 'Xây, luyện, nghiên cứu tức thì', moi: () => { for (const b of van().blds.values()) if (b.o === me) { if (b.p < 1) b.p = Math.max(b.p, 0.97); if (b.queue.length) b.qt = 1e6; } } },
     { k: 'batTu', ten: 'Quân và nhà không mất máu', moi: () => { const v = van(); for (const e of quan(true)) if (!(e.p < 1)) e.hp = v.st(e.o, e.t).hp; } },
     { k: 'sang', ten: 'Mở cả bản đồ', moi: () => { const v = van(); if (!Object.hasOwn(v, 'sees')) Object.defineProperty(v, 'sees', { value: (p, e) => (p === me && MIS.bat('sang')) || Object.getPrototypeOf(v).sees.call(v, p, e) }); } },

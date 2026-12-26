@@ -1,6 +1,6 @@
 # Trạng thái
 
-24/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất xem `git log`. `npm test` đạt hết.
+26/12/2026. Web https://ngoct1810.dpdns.org đang chạy `main`, bản game mới nhất xem `git log`. `npm test` đạt hết.
 
 # Lệnh
 
@@ -97,7 +97,7 @@ Sửa code
 - Điện thoại có số riêng cho Cao và Cực cao (`MucHinh.cham` trong `do-hoa.js`): màn 3x vẽ đủ điểm là máy nóng rồi giật. Đừng đặt `backdrop-filter` đè lên khung game.
 - `tro-choi/xoay-ngang.js`: toàn màn hình khi chạm lần đầu, và hỏi "Nên chơi ngang" cho trò có `data-ngang`. Trò mới phải nạp nó ngay sau `tai-khoan.js`. iPhone không cho web khoá xoay hay mở toàn màn hình (tra 24/12/2026), nên trò chạy trong khung quay 90 độ `tro-choi/ngang.html`. Trong khung thì `innerWidth`, chạm, `@media` đều đúng như màn ngang thật; đừng dùng `top.location` hay `screen.width` trong trò.
 - Safari trên iPhone mặc định chỉ vẽ 60 khung mỗi giây, bật tiết kiệm pin còn 30.
-- Menu MIS (`tro-choi/mis.js`): bảng quản trị, bật ở nút MIS trên trang chủ. Vào trò chỉ hiện một nút tròn nhỏ chữ "N", luôn thu nhỏ sẵn (người dùng dặn 25/12/2026). Lệnh của từng trò nằm ở `tro-choi/<trò>/mis.js`; Bàn chơi, Chiến sĩ, Loạn chiến, Cổ Chiến thì nằm cuối `ui.mjs`, `game.js`, `client.js`. Trò mới hay vật phẩm mới thì thêm lệnh cho nó. Đang chơi với người khác thì bảng phải khoá (`mang`). Cuối bảng có nút "Đóng cheat", muốn mở lại phải ra trang chủ bấm MIS. MIS không được chỉnh xu web (người dùng dặn 24/12/2026).
+- Menu MIS (`tro-choi/mis.js`): bảng quản trị, bật ở nút MIS trên trang chủ. Vào trò chỉ hiện một nút tròn nhỏ chữ "N", luôn thu nhỏ sẵn (người dùng dặn 25/12/2026). Lệnh của từng trò nằm ở `tro-choi/<trò>/mis.js`; Bàn chơi, Chiến sĩ, Loạn chiến, Cổ Chiến thì nằm cuối `ui.mjs`, `game.js`, `client.js`. Trò mới hay vật phẩm mới thì thêm lệnh cho nó. Trong phòng online vẫn dùng được (người dùng dặn 26/12/2026): `mang()` trả về `false` khi chơi một mình, `"chu"` khi làm chủ phòng (dùng mọi mục), `"khach"` khi trận do máy khác hay máy chủ giữ (chỉ mục có `khach: 1`). Trò nào cũng phải có mục `tuDanh` (Tự đánh). Cuối bảng có nút "Đóng cheat", muốn mở lại phải ra trang chủ bấm MIS. MIS không được chỉnh xu web (người dùng dặn 24/12/2026).
 - `tro-choi/vat-lieu.js` tải ảnh đất, gỗ, lá, khói thật (`tro-choi/do-hoa`) cho trò vẽ canvas 2D (Bá Vô, Solo). Hỏi `VatLieu.co` trước khi dùng; trò mới dùng thì khai các ảnh đó ở `data-them`.
 - Mức Thấp không được hạ độ nét: người dùng không chịu hình mờ nhoè. Muốn nhẹ thì bớt chi tiết.
 - Trận hôm nay: `gieo(game, ngày)` trong `thach.js` cho dãy số cố định. Thêm bản đồ, chế độ hay đổi thứ tự ô chọn là trận của ngày đó đổi theo.

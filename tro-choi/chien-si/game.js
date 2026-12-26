@@ -1601,11 +1601,91 @@
     return 0.55;
   }
   let nhatT = 0;
+  // Menu MIS "Tự đánh": máy bấm nút hộ (nhìn, đi, bắn, băng bó, đặt bom, cởi trói…), nên khách trong phòng cũng dùng được. Bạn tự kéo cần đi thì máy chỉ còn ngắm bắn.
+  const tu = { co: false, dich: null, t: 0, bom: null, viecT: 0, ma: { pos: V(), yaw: 0 }, ne: 1, neT: 0, ketT: 0, ket: 0, lachT: 0, cho: V() };
+  function tuDich() {
+    if (objDone()) return EXIT;
+    if (mission === "pha") return targets.filter((t) => t.alive).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos))[0]?.pos;
+    if (boss?.alive) return boss.pos;
+    if (pow) return pow.pos;
+    if (docs) return docs.pos;
+    return tdm ? dichThay().filter((g) => (g.L ? g.alive : g.hp > 0)).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos))[0]?.pos : null;
+  }
+  function tuDanh(dt) {
+    if (!MIS.bat("tuDanh")) { if (tu.co) { tu.co = false; fireHeld = false; ngamCham(false); } return null; }
+    tu.co = true;
+    if (P.leo) return null;
+    if (P.up || P.drag) { use(); return null; }
+    if ((tu.t -= dt) <= 0) {
+      tu.t = 0.15; tu.dich = null;
+      for (const g of dichThay().filter((x) => (x.L ? x.alive : x.hp > 0) && x.pos.distanceTo(P.pos) < 130).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)).slice(0, 8)) if (los(camera.position, g.pos.clone().setY(g.pos.y + 1.2 - thap(g)))) { tu.dich = g; break; }
+    }
+    const g = tu.dich, ra = { ax: 0, ay: 0, chay: false, nhe: false }, den = tuDich(), het = (k) => P.ammo[k].mag + P.ammo[k].res <= 0;
+    let nhin = null;
+    fireHeld = false;
+    if (tu.bom) { // đã đặt bom: chạy ra xa rồi kích nổ
+      const d = P.pos.distanceTo(tu.bom);
+      if (d > 19 || (tu.bomT += dt) > 15) { detonate(); tu.bom = null; }
+    }
+    if (g) {
+      const sung = !het(primary) ? primary : !het("pistol") ? "pistol" : "knife", d = g.pos.distanceTo(P.pos);
+      if (P.weapon !== sung && P.bangT <= 0) setWeapon(sung);
+      const dan = P.ammo[sung], v = W[sung].v || 400, p = g.pos.clone().setY(g.pos.y + 1.25 - thap(g)).add(V(-Math.sin(g.yaw), 0, -Math.cos(g.yaw)).multiplyScalar(((g.speed || 0) * d) / v));
+      nhin = p.sub(camera.position);
+      if (aimHeld !== (d > 9 && sung !== "knife")) ngamCham(!aimHeld);
+      if ((tu.neT -= dt) <= 0) { tu.neT = 0.5 + Math.random(); tu.ne = -tu.ne; }
+      if (sung === "knife") { ra.ay = 1; if (d < W.knife.tam) damDao(); } else if (d < 18) ra.ax = tu.ne * 0.7;
+      else if (P.stance === "dung" && d > 30) P.stance = "ngoi"; // xa thì ngồi bắn cho chụm
+      if (sung !== "knife") {
+        const f = V(), w = W[sung]; camera.getWorldDirection(f);
+        const len = nhin.length(), nang = S.gocNang(w, Math.max(10, Math.round(len / 10) * 10)) - S.gocNang(w, quiTam(w)); // đạn rơi: gần hơn cự ly quy tâm thì ngắm thấp xuống
+        nhin.y += Math.tan(nang) * Math.hypot(nhin.x, nhin.z);
+        // Xa thì bắn từng loạt ngắn, chờ súng hết nảy mới bắn tiếp.
+        if (f.angleTo(nhin) < Math.min(0.12, 0.004 + 0.22 / d) && (P.aiming || d < 9) && (d < 15 || P.toe < 9 / d)) { if (dan.mag <= 0) reload(); else fire(); }
+      }
+    } else {
+      if (aimHeld) ngamCham(false);
+      if (P.stance === "ngoi") P.stance = "dung";
+      const a = P.ammo[primary];
+      if (P.hp < 55 && P.counts.bang > 0) { if (P.bangT <= 0) bangBo(); }
+      else if (a && a.mag < W[primary].ammo * 0.5 && a.res > 0) { if (P.weapon !== primary) setWeapon(primary); reload(); }
+      if ((tu.viecT -= dt) <= 0 && !tu.bom) {
+        tu.viecT = 0.4;
+        const v = viec1();
+        if (v && /^(Đặt C4|Cởi trói|Lấy|Cứu|Đâm)/.test(v.ten)) { v.lam(); if (v.ten.startsWith("Đặt C4")) { tu.bom = P.pos.clone(); tu.bomT = 0; } }
+      }
+    }
+    const toi = tu.bom ? EXIT : den;
+    if (toi && !g && P.hp > 0) {
+      Object.assign(tu.ma, { speed: 0 }); tu.ma.pos.copy(P.pos);
+      const toiNoi = walk(tu.ma, toi, 5, dt) && P.pos.distanceTo(toi) < 3;
+      if ((tu.ketT += dt) > 1) { // một giây gần như không nhích: tìm đường vòng, vẫn kẹt thì bước ngang rồi nhảy qua
+        const ket = !toiNoi && Math.hypot(P.pos.x - tu.cho.x, P.pos.z - tu.cho.z) < 0.7;
+        tu.ketT = 0; tu.cho.copy(P.pos); tu.ket = ket ? tu.ket + 1 : 0;
+        if (tu.ket === 1) { const l = timLoi(P.pos, toi); if (l?.length) { tu.ma.loi = l; tu.ma.loiDen = toi.clone(); } }
+        else if (tu.ket > 1) { tu.ma.loi = null; tu.ne = -tu.ne; tu.lachT = 0.6 + tu.ket * 0.25; nhay(); }
+      }
+      if (!toiNoi) {
+        const x = tu.ma.loi?.[0] || toi, dx = x.x - P.pos.x, dz = x.z - P.pos.z, l = Math.hypot(dx, dz) || 1, s = Math.sin(P.yaw), c = Math.cos(P.yaw);
+        ra.ax = (dx * c - dz * s) / l; ra.ay = (-dx * s - dz * c) / l;
+        if ((tu.lachT -= dt) > 0) { ra.ax = tu.ne; ra.ay = 0.25; }
+        ra.chay = l > 12 || !!tu.bom || !!tu.ma.loi;
+        nhin = V(dx, 0, dz);
+      }
+    } else tu.ketT = 0;
+    if (nhin) {
+      const k = Math.min(1, dt * (g ? 14 : 6));
+      lookY += angDiff(yawOf(nhin.x, nhin.z), P.yaw) * k; lookP += (Math.atan2(nhin.y, Math.hypot(nhin.x, nhin.z)) - P.pitch - (g ? P.giat : 0)) * k;
+    }
+    return ra;
+  }
   function controlPlayer(dt) {
-    const w = W[P.weapon];
-    const ax = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + cu.x, ay = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - cu.y, slow = P.slow || cu.nhe;
+    const ho = tuDanh(dt), w = W[P.weapon];
+    let ax = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + cu.x, ay = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - cu.y;
+    const slow = P.slow || cu.nhe, tuDi = ho && !ax && !ay;
+    if (tuDi) ({ ax, ay } = ho);
     const len = Math.min(1, Math.hypot(ax, ay));
-    const muonChay = keys.ShiftLeft || keys.ShiftRight || cu.chay;
+    const muonChay = keys.ShiftLeft || keys.ShiftRight || cu.chay || (tuDi && ho.chay && P.st.v > 25);
     if (!muonChay || P.stance === "dung") P.thoiChay = false;
     const sprint = muonChay && !P.thoiChay && ay > 0.3 && !P.st.winded && !P.aiming && !P.drag && !P.queChan && P.bangT <= 0;
     if (sprint && P.stance !== "dung") P.stance = "dung";
@@ -2205,10 +2285,11 @@
   }
   for (const b of khoa) b.disabled = false;
   if (!kenh) window.Phong.sanSang();
-  MIS.menu({ ten: "chien-si", mang: () => !!net, muc: [
-    { k: "batTu", ten: "Không mất máu" },
-    { k: "dan", ten: "Đạn, lựu đạn không hết", moi: () => { for (const k in P.ammo) Object.assign(P.ammo[k], { mag: W[k].ammo, res: Math.max(P.ammo[k].res, W[k].ammo) }); for (const k in P.counts) P.counts[k] = Math.max(P.counts[k], 2); } },
-    { k: "nhin", ten: "Nhìn địch xuyên tường", moi: () => { for (const g of guards) if (g.alive && !(tdm && g.phe === P.phe)) g.marked = now + 1; } },
+  MIS.menu({ ten: "chien-si", mang: () => net && (net.host ? "chu" : "khach"), muc: [
+    { k: "tuDanh", ten: "Tự đánh", khach: 1 },
+    { k: "batTu", khach: 1, ten: "Không mất máu" },
+    { k: "dan", khach: 1, ten: "Đạn, lựu đạn không hết", moi: () => { for (const k in P.ammo) Object.assign(P.ammo[k], { mag: W[k].ammo, res: Math.max(P.ammo[k].res, W[k].ammo) }); for (const k in P.counts) P.counts[k] = Math.max(P.counts[k], 2); } },
+    { k: "nhin", khach: 1, ten: "Nhìn địch xuyên tường", moi: () => { for (const g of guards) if (g.alive && !(tdm && g.phe === P.phe)) g.marked = now + 1; } },
     { k: "tang", ten: "Địch không thấy bạn" },
     { ten: "Hạ hết địch", lam: () => { const ds = playing ? guards.filter((g) => g.alive && !(tdm && g.phe === P.phe)) : []; for (const g of ds) killGuard(g, "Hạ gục lính địch"); return `Đã hạ ${ds.length} lính.`; } },
     { ten: "Thắng nhanh", lam: () => { if (!playing || over !== null) return "Vào trận rồi bấm lại."; end(true); } },

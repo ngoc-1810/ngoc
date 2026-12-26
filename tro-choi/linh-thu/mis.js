@@ -25,8 +25,15 @@
     };
   MIS.menu({
     ten: "linh-thu",
-    mang: () => !!LTTran.mang,
+    mang: () => LTTran.mang && "khach", // đấu 1–1 thì hai máy cùng tính: sửa máu một bên là lệch trận
     muc: [
+      {
+        k: "tuDanh",
+        ten: "Tự đánh",
+        khach: 1,
+        moi: () => $("d-auto").classList.contains("bat") || $("d-auto").click(),
+        lam: (bat) => void (!bat && $("d-auto").classList.contains("bat") && $("d-auto").click()),
+      },
       { k: "day", ten: "Đầy máu mỗi lượt" },
       { k: "mot", ten: "Một đòn là hạ" },
       { k: "bat", ten: "Ném là bắt được" },
@@ -39,6 +46,7 @@
         },
       },
       {
+        khach: 1,
         ten: "Linh thú trong đội",
         chon: () => G.doi.map((c, i) => [i, `${ten(c)}, cấp ${c.c}`]),
         nut: [
@@ -54,6 +62,7 @@
         ],
       },
       {
+        khach: 1,
         ten: "Thêm linh thú",
         chon: () => LT.DS.map((l) => [l, LT.L(l).ten]),
         nut: [
@@ -68,8 +77,13 @@
           ],
         ],
       },
-      ...Object.keys(GIA_TUI).map((k) => ({ ten: TEN_TUI(k), so: () => G.tui[k], dat: (n) => ((G.tui[k] = Math.min(1e6, n)), luu()) })),
-      { ten: "Cả đội cấp 100, tố chất đầy", lam: ngoai(() => G.doi.forEach(toiDa)) },
+      ...Object.keys(GIA_TUI).map((k) => ({
+        khach: 1,
+        ten: TEN_TUI(k),
+        so: () => G.tui[k],
+        dat: (n) => ((G.tui[k] = Math.min(1e6, n)), luu()),
+      })),
+      { khach: 1, ten: "Cả đội cấp 100, tố chất đầy", lam: ngoai(() => G.doi.forEach(toiDa)) },
     ],
   });
 }

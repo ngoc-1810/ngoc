@@ -175,7 +175,7 @@ export function baiAI(s, list, ms) {
   while (performance.now() < cuoi && vong < 400) {
     const kho = xao([...an]), t0 = saoBai(s); // chia đại các lá chưa thấy cho người khác, không nhìn tay bài thật
     let k = 0;
-    t0.hands = t0.hands.map((h, q) => (q === p ? h : kho.slice(k, (k += h.length)).sort((a, b) => a - b)));
+    t0.hands = t0.hands.map((h, q) => (q === p ? h : kho.slice(k, (k += h.length ?? h)).sort((a, b) => a - b))); // ở phòng online, tay bài người khác chỉ là số lá
     for (const x of thu) {
       const t = saoBai(t0);
       choi(t, x.m);

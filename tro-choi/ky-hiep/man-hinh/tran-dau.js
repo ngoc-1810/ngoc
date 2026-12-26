@@ -53,8 +53,11 @@ async function danh(s, { mac = {}, ten = "", nhac = "dau", ban_ = [], gioi = 0.6
       await khach;
       if (t.thoat) break;
       s.ql = t.ban_.length || G.ql === "tuy" ? null : { k: G.ql, m: l?.[cam[0]]?.m ?? DAU.dang?.ngam };
-      const kb = KH.hiep(s, { ...t.lenh, ...l }, Math.random, (u) =>
-        u.phe === 0 || u.chu != null || s.kieu === "pvp" ? 1 : u.trum ? 0.85 : gioi,
+      const kb = KH.hiep(
+        s,
+        { ...t.lenh, ...l },
+        Math.random,
+        (u) => (u.phe === 0 || u.chu != null || s.kieu === "pvp" || gioi === 1 ? 2 : u.trum ? 1 : gioi), // 2: đánh thử vài nước rồi mới chọn
       );
       phat(kb);
       await DAU.dien(kb, s);

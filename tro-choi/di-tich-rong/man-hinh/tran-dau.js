@@ -88,6 +88,26 @@ for (const [k, L] of Object.entries(D.LENH))
     b.onclick = () => raLenh(k);
     $("tran-lenh").lastChild.append(b);
   }
+// Menu MIS "Tự đánh": thử từng lệnh trên trận tính sẵn, lệnh nào làm trận có lợi hơn thì ra.
+function tuRaLenh() {
+  const T = tran,
+    n = T.luot + 1;
+  if (!T.choLenh || T.xong || T.boQua || T.luotHo === n) return;
+  T.luotHo = n;
+  const diem = (k) =>
+      (k.thang ? 0 : 100) + k.con.reduce((s, m, i) => s + (Math.max(0, m) / k.max[i]) * (i < T.ta.length ? 1 : -1), 0) - k.luot * 0.01,
+    khi = DR.khiCon(T.lenh, n),
+    thu = [["gam"], ["che"], ["hoi"], ...T.ds.filter((u) => u.ben && u.mau > 0).map((u) => ["nham", u.i])].filter(
+      ([k]) => D.LENH[k].gia <= khi,
+    );
+  let hay = null,
+    nhat = diem(T.kq) + 0.05;
+  for (const [k, b] of thu) {
+    const x = diem(DR.danh(T.ta, T.dich, T.hat0, T.he, [...T.lenh.filter((l) => k !== "nham" || l.n !== n || l.k !== k), { n, k, b }]));
+    if (x > nhat) [nhat, hay] = [x, [k, b]];
+  }
+  if (hay) raLenh(...hay);
+}
 function veLenh() {
   const T = tran,
     h = $("tran-lenh");

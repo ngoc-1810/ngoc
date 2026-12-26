@@ -227,11 +227,10 @@ function nghi(c) {
 }
 
 const lenhM = { goc: null, v: 0, len: 0 };
-function maySong(c, dt) {
+// Máy lái con c: nghĩ, ra đòn, ăn uống, ghi hướng đi vào o. Dùng chung cho thú máy và mục "Tự đánh" của menu MIS.
+function mayLai(c, dt, o) {
   const M = c.may,
     L = c.L;
-  c.cs ||= Luat.chiSo(c);
-  if (c.chet) return;
   if (L.bay && c.boi) catCanh(c); // loài bay rơi xuống nước thì bay lên ngay, không thì chết đuối
   if (c.theoT !== undefined && (c.theoT -= dt) <= 0) c.theo = null;
   if ((M.nghi -= dt) <= 0) {
@@ -239,8 +238,7 @@ function maySong(c, dt) {
     c.trongLa = coLa(c);
     nghi(c);
   }
-  const v = M.viec,
-    o = lenhM;
+  const v = M.viec;
   o.goc = null;
   o.v = 0;
   o.len = 0;
@@ -291,7 +289,7 @@ function maySong(c, dt) {
     if (m.chet || d > 85 || duocTru(m) || (m.bay && m.y - c.y > 6 && !L.bay) || (!v.giu && c.mau < c.cs.mau * 0.3)) {
       M.viec = m.chet ? null : { k: "di", x: c.x + rd(-20, 20), z: c.z + rd(-20, 20), t: 0, het: 8 };
       c.nhin = null;
-      return buocCon(c, dt, o);
+      return;
     }
     const tam = L.kt[1] * c.cs.co * 0.75 + 0.35,
       xaRinh = !v.giu && !v.lo && d > 15 + 3 * c.cs.co && L.hinh.meo;
@@ -341,7 +339,7 @@ function maySong(c, dt) {
     const m = v.m;
     if (!m) {
       c.an = 1;
-      Luat.anMon(c, L.mon[c.id % 3], dt);
+      Luat.anMon(c, L.mon[(c.id + (tg.luc >> 5)) % L.mon.length], dt); // đổi món cho đủ chất
       if (c.doi > 97) M.viec = null;
     } else if (m.thit <= 0.05 || c.doi > 98) M.viec = null;
     else if (cachThan(c.x, c.z, m) > L.kt[1] * c.cs.co * 0.7 + 0.3) ve(m.x, m.z, c.cs.di * 1.6);
@@ -387,6 +385,13 @@ function maySong(c, dt) {
     const [x, z] = DH.TRU.find(([a, b]) => Math.hypot(c.x - a, c.z - b) < DH.TRU_R);
     ve(c.x * 2 - x + 0.1, c.z * 2 - z, c.cs.di * 1.5);
   }
+}
+function maySong(c, dt) {
+  c.cs ||= Luat.chiSo(c);
+  if (c.chet) return;
+  const M = c.may,
+    o = lenhM;
+  mayLai(c, dt, o);
   // sống: đói khát chậm lại để đảo không vắng dần
   const viec = Luat.song(c, dt, {
     chay: c.v > c.cs.chay * 0.75 ? 0.8 : 0,

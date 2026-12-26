@@ -710,7 +710,7 @@ export class Game {
   step() {
     const dt = TICK * SPEED;
     setSize(this.size);
-    this.setup.players.forEach((s, p) => { if (s.ai >= 0 && this.winner === null && !this.players[p].out && (this.tick + p) % 10 === 0) (this.players[p].horde ? raid : think)(this, p, s.ai); });
+    this.setup.players.forEach((s, p) => { const muc = s.ai >= 0 ? s.ai : this.players[p].ho ? 3 : -1; if (muc >= 0 && this.winner === null && !this.players[p].out && (this.tick + p) % 10 === 0) (this.players[p].horde ? raid : think)(this, p, muc); }); // ho: người chơi nhờ máy đánh hộ (menu MIS)
     this.tick++;
     this.events = [];
     if (this.nextWave() <= 0) this.assault();
@@ -928,7 +928,8 @@ export class Game {
       for (const b of producers()) if (m.on === true) b.lap = b.queue.find(t => UNITS[t]) || true; else delete b.lap;
     } else if (m.c === 'explore') {
       for (const u of mine) if (u.t !== 'villager' && u.t !== 'artifact' && !u.cargo.length) this.give(u, { k: 'explore' });
-    } else if (m.c === 'gieo') me.gieo = m.on === true;
+    } else if (m.c === 'tuDanh') me.ho = m.on === true;
+    else if (m.c === 'gieo') me.gieo = m.on === true;
     else if (m.c === 'chuong') this.chuong(p, m.on === true);
     else if (m.c === 'stance' && STANCES.has(m.stance)) {
       for (const u of mine) if (u.t !== 'villager' && this.st(u.o,u.t).atk) {

@@ -165,6 +165,16 @@ addEventListener("keyup", (e) => {
   phim.delete(e.code);
   if (e.code === "Tab") xemDiem = false;
 });
+let tuLuc = 0;
+function tuDanh() {
+  // menu MIS: máy cầm lái hộ, chủ phòng hay khách đều dùng được vì chỉ thay lệnh gửi đi
+  const nay = performance.now(),
+    l = BV.nghi(s, minh, Math.min(0.1, (nay - tuLuc) / 1000), "acmong");
+  tuLuc = nay;
+  Object.assign(lenh, { x: l.x, y: l.y, n: l.n, ban: l.ban, xa: l.xa });
+  if (l.ky) bam = [++soKy, l.ky, l.n, l.xa];
+  if (lenh.ban) soBan++;
+}
 function docLenh() {
   const c = (...m) => m.some((k) => phim.has(k)),
     x = (c("KeyD", "ArrowRight") ? 1 : 0) - (c("KeyA", "ArrowLeft") ? 1 : 0),
@@ -173,6 +183,7 @@ function docLenh() {
   else Object.assign(lenh, { x: cu_.x, y: cu_.y });
   lenh.ban = false;
   if (!minh || !BV.song(minh)) return;
+  if (MIS.bat("tuDanh") && s.win === null) return tuDanh();
   if (dungTay) {
     lenh.ban = true;
     if (!lenh.keo) {

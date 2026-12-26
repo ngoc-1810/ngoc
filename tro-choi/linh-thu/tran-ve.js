@@ -57,7 +57,7 @@ window.LTTran = (() => {
       troi = "",
       tui = null, // con(món): còn mấy cái, dung(món): lấy ra một cái, hết thì trả về false
     }) {
-      LTTran.mang = !!(mang || chung); // đang đấu cùng người thật thì menu MIS khoá lại
+      LTTran.mang = !!(mang || chung); // đang đấu cùng người thật thì menu MIS chỉ cho Tự đánh
       const st = LT.taoTran(...(toi ? [b, a] : [a, b]), kieu, troi),
         rn = hat === null ? Math.random : TheGioi.ngau(hat),
         ta = toi,

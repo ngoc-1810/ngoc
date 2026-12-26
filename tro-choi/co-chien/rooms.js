@@ -128,7 +128,7 @@ function play(room, seat, m, bytes) {
 }
 
 // Every order is written down, so the match can be played again later.
-const LENH = new Set(['act', 'build', 'cancel', 'chuong', 'del', 'explore', 'gieo', 'gift', 'lap', 'move', 'rally', 'resign', 'stance', 'stop', 'trade', 'train']); // các lệnh Game.command hiểu
+const LENH = new Set(['act', 'build', 'cancel', 'chuong', 'del', 'explore', 'gieo', 'gift', 'lap', 'move', 'rally', 'resign', 'stance', 'stop', 'trade', 'train', 'tuDanh']); // các lệnh Game.command hiểu
 const LOG_MAX = 8e6; // byte lệnh mỗi trận: nhật ký nằm trong bộ nhớ máy chủ
 function input(room, p, m, bytes = 0) {
   if (!LENH.has(m.c)) return;

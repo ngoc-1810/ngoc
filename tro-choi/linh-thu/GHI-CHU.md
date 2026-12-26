@@ -47,6 +47,7 @@ Tên tệp ghi ở cột Commit là tên lúc làm việc đó.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Menu MIS: mục Tự đánh bấm hộ nút Auto; đấu 1–1 chỉ dùng được mục này và các mục túi đồ của mình | commit có `tuDanh` trong `tro-choi/linh-thu` | một trận hoang; trình duyệt giả lập; chưa thử điện thoại thật |
 | Máy trên mức 0,6 (chủ hội quán, giải thuê, thú khổng lồ, tự đánh) đánh thử từng lệnh 8 lượt rồi mới chọn, biết đổi con đúng lúc; độ khó càng cao thì càng hay làm vậy. Thú hoang và người luyện thú thường vẫn chọn nhanh | commit có `chonNhanh` trong `luat.js` | Thắng máy giỏi nhất cũ 64% (3 con), 72% (6 con) |
 | Cưỡi thú hệ Nước lướt trên hồ, biển, có thú bơi riêng (`LUOT` trong `vung.js`); đổi linh thú hai chiều; tặng thì con đó rời kho của mình (trước đây tặng xong vẫn còn, thành nhân đôi); thấy bạn đang cưỡi con gì | commit có `man-hinh/doi-thu.js` | `linh-thu.test.cjs`; hai trình duyệt đổi, tặng, huỷ giữa chừng |
 | Đổi đồ hoạ giữa ván, cả trong trận đánh (`MucHinh.khiDoi` trong `tro-choi/the-gioi.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |

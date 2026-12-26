@@ -17,6 +17,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Menu MIS: mục Tự đánh dùng chung não xe máy (`aiGround`, `aiHeli`, `aiPlane`), hỏng xe thì tự ra xe mới | commit có `tuDanh` trong `tro-choi/loan-chien` | hai trình duyệt một phòng (xe tăng); chưa thử máy bay |
 | Thêm 4 xe (8 bánh, tên lửa chống tăng, tăng hai nòng, lựu pháo) và 3 máy bay (hai tầng cánh, phản lực, trực thăng trinh sát) | commit có `xe_lop` trong `sim.js` | `sim.test.cjs`; trình duyệt giả lập: lái và bắn từng chiếc |
 | Ô soi đạn: bắn trúng xe thì hiện chỗ đạn vào và bộ phận hỏng | commit có `trung-dan.js` | `sim.test.cjs`; trình duyệt 1366×768, 640×360, 390×844. Chơi chung hai máy: chưa thử |
 | Đổi đồ hoạ giữa trận (`MucHinh.khiDoi` trong `game.js`). Xe luôn có cả bản gần và bản xa, `chonBan` chọn theo mức | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |

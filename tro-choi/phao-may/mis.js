@@ -1,9 +1,16 @@
 // Pháo Mây: các lệnh trong menu MIS (khung bảng ở tro-choi/mis.js).
 MIS.menu({
   ten: "phao-may",
-  mang: () => !demo && !!phong.net,
+  mang: () => !demo && phong.net && (phong.net.host ? "chu" : "khach"),
   muc: [
-    { k: "ngam", ten: "Thấy trọn đường đạn" },
+    {
+      k: "tuDanh",
+      ten: "Tự đánh",
+      khach: 1,
+      moi: () => luotToi() && !may && !dangGiu && !keo && (may = { t: 0, m: null, n: 0 }),
+      lam: (bat) => void (!bat && luotToi() && (may = null)),
+    },
+    { k: "ngam", khach: 1, ten: "Thấy trọn đường đạn" },
     { k: "gio", ten: "Lặng gió", moi: () => (s.gio = 0) },
     {
       k: "trau",
@@ -25,6 +32,7 @@ MIS.menu({
       },
     },
     {
+      khach: 1,
       ten: "Mở mọi chặng, mọi bài",
       lam: () => {
         for (const [k, n] of [

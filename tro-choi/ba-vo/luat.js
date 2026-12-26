@@ -718,8 +718,9 @@
     neXa: 4.89,
     neNgang: 0.89,
   };
-  function nghi(s, u, dt) {
-    const M = D.MUC[u.chu === null && u.loai === "xe" && u.mucRieng ? u.mucRieng : s.muc],
+  // muc: ép mức khó, cho mục "Tự đánh" của menu MIS cầm xe người chơi.
+  function nghi(s, u, dt, muc) {
+    const M = D.MUC[muc ? muc : u.chu === null && u.loai === "xe" && u.mucRieng ? u.mucRieng : s.muc],
       C = u.hoc || HOC,
       a = u.ai,
       l = (a.l ||= { x: 0, y: 0, n: u.n, xa: 1, ban: false, ky: 0 });
@@ -1478,6 +1479,7 @@
   };
   const ra = {
     HOC,
+    nghi,
     vanMoi,
     buoc,
     lai,

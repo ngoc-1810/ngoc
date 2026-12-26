@@ -21,6 +21,8 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Máy mức Ác mộng biết điều quân: dồn đòn vào con sắp chết, gặp quân đông hơn hẳn thì rút về gom thêm | commit có `mind.lui` trong `tro-choi/co-chien/ai.js` | 62 ván máy đấu máy trên đất liền, thắng máy cũ khoảng 68% (tính cả nửa điểm hoà). Luyện nhiều dân hơn, đánh muộn hơn hay chọn lính khắc hệ đều không khá hơn |
+| Menu MIS: mục Tự đánh, gửi lệnh `tuDanh` để `sim.js` cho máy nghĩ hộ, nên phòng online cũng dùng được | commit có `tuDanh` trong `tro-choi/co-chien` | `offline.test.mjs`; hai trình duyệt một phòng |
 | Có tiền riêng là đồng cổ: 17 dân tộc phải mở, La Mã, Đại Việt, Ai Cập cho sẵn, giá ở `gia.js`. Khoá chỉ nằm ở sảnh, máy chủ phòng không kiểm tra | commit có `tro-choi/co-chien/gia.js` | `kho-do.test.cjs`; trình duyệt mua thử ở 1366×768 |
 | Cổ Chiến: máy từ mức Khó biết Báo động; nhà có dân nấp bắn mạnh hơn (+2) và tính tầm từ mép nhà | commit có `giac` trong `tro-choi/co-chien/ai.js` | Bên bị ép trụ lâu hơn 3–18%, hạ nhiều hơn 10–80% (mỗi phép đo 4–9 cặp trận). Tỉ lệ thắng giữa hai máy không đổi |
 | Cổ Chiến: Báo động (dân nấp vào nhà chính, chòi canh và bắn ra), Luyện lặp, ruộng hết tự gieo lại, ngựa tự do thám | commit có `raNgoai` trong `tro-choi/co-chien/sim.js` | 5 bài cuối `may-chu-co-chien/tactics.test.mjs` |

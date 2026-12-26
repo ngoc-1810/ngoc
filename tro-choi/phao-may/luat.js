@@ -1263,10 +1263,11 @@
     o.huong = h0;
     return nhat;
   }
-  function mayNghi(s, dat, rn = Math.random) {
+  // ho: mục "Tự đánh" của menu MIS nghĩ hộ người chơi. Nghĩ hết sức nhưng chỉ dùng súng đang cầm.
+  function mayNghi(s, dat, rn = Math.random, ho = false) {
     const o = nguoiDi(s),
       q = D.QUAI[o.quai],
-      muc = SAI[o.may] ? o.may : "vua",
+      muc = ho ? "acmong" : SAI[o.may] ? o.may : "vua",
       gioi = muc === "kho" || muc === "acmong";
     if (q?.trum && rn() < 0.42) {
       const c = q.chieu[Math.floor(rn() * q.chieu.length)];
@@ -1315,7 +1316,7 @@
         }
       }
     const ds = [[vk, k]]; // các súng đáng cân nhắc và đường bắn tốt nhất của từng súng
-    if (gioi && !q && !di)
+    if (gioi && !ho && !q && !di)
       for (let i = 0; i < 3; i++) {
         const cac = Object.keys(D.SUNG),
           v = cac[Math.floor(rn() * cac.length)];
