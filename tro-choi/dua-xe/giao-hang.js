@@ -18,7 +18,7 @@ function viTriLo(lo, i, x, z) {
   for (let k = Math.max(0, i - 10); k < Math.min(lo.length, i + 50); k++) { const d = Math.hypot(lo[k][0] - x, lo[k][1] - z); if (d < tot[1]) tot = [k, d]; }
   return tot;
 }
-const timLo = async (x, z) => chiaDeu(await pho.timDuong([pho.nguoc(toi.x, toi.z), pho.nguoc(x, z)], false), false);
+const timLo = async (x, z) => chiaDeu(await pho.timDuong([pho.nguoc(toi.x, toi.z), pho.nguoc(x, z)], false, true), false);
 async function nhanDon() {
   const ma = ++GIAO.tim, noi = pho;
   for (let lan = 0; lan < 6; lan++) {

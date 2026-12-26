@@ -160,7 +160,7 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
       if (p.oneway && /minor|tertiary/.test(p.class)) r = Math.max(5.5, r - 1);
       const matCat = O_DONG_NAI.has(tx+"|"+ty) ? matCatDongNai(ma, ham) : null;
       if (matCat) r = matCat.rong;
-      for (const q of hinh()) for (const d of catDuong(q, khung)) du.duong.push({ r, lop: p.class, cau: p.brunnel === "bridge" ? 1 : 0, mot: p.oneway ? 1 : 0, ham, tt:!!tt, p: d, matCat });
+      for (const q of hinh()) for (const d of catDuong(q, khung)) du.duong.push({ r, lop: p.class, cau: p.brunnel === "bridge" ? 1 : 0, mot: p.oneway ? 1 : 0, ham, tt:!!tt, p: p.oneway < 0 ? d.reverse() : d, matCat }); // oneway -1: xe chạy ngược chiều nét vẽ
     });
     moi("transportation_name", (p, hinh) => { const ten = p.name || p["name:latin"] || p.ref; if (ten && RONG[p.class]) for (const q of hinh()) du.ten.push([p.name && p["name:latin"] && !DAU_VIET.test(p.name) ? p["name:latin"] : ten, q]); });
     du.viet = du.ten.filter(t => DAU_VIET.test(t[0])).length > du.ten.length * .25;
@@ -391,8 +391,8 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
       }
       return false;
     },
-    // Đường ngắn nhất qua các mốc theo đường thật, ưu tiên đường lớn.
-    async timDuong(moc, vong) {
+    // Đường ngắn nhất qua các mốc theo đường thật, ưu tiên đường lớn. dungChieu: tránh đi ngược phố một chiều (đường đua không bật, vì đổi đường là hỏng kỷ lục và xe ma).
+    async timDuong(moc, vong, dungChieu) {
       const d = moc.map(([la, lo]) => sang(la, lo)); if (vong) d.push(d[0]);
       const xs = d.map(q => q[0] / M + X0), ys = d.map(q => q[1] / M + Y0), le = .12, hen = [];
       for (let a = Math.floor(Math.min(...xs) - le); a <= Math.max(...xs) + le; a++) for (let b = Math.floor(Math.min(...ys) - le); b <= Math.max(...ys) + le; b++) hen.push(taiO(a, b));
@@ -405,7 +405,7 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
         const giua = new Set(), L = Math.hypot(b[0]-a[0], b[1]-a[1]); for (let u = 0; u <= L + 40; u += 30) { const t = Math.min(1, u / (L || 1)), x = a[0] + (b[0]-a[0])*t, z = a[1] + (b[1]-a[1])*t; for (const ox of [-40, 0, 40]) for (const oz of [-40, 0, 40]) for (const n of luoiDinh.o(x + ox, z + oz)) giua.add(n); }
         const chuoi = [[0, na], [1, nb]]; for (const n of giua) if (n !== na && n !== nb) { const c = chieu(dinh[n][0], dinh[n][1], a, b); if (c[0] < 1.6) chuoi.push([c[4], n]); }
         chuoi.sort((u, w) => u[0] - w[0]);
-        for (let i = 1; i < chuoi.length; i++) { const u = chuoi[i-1][1], w = chuoi[i][1], g = Math.hypot(dinh[u][0]-dinh[w][0], dinh[u][1]-dinh[w][1]) * (v.r < 5 ? 4 : v.r < 8 ? 1.6 : 1); dinh[u][2].push([w, g, v.r]); dinh[w][2].push([u, g, v.r]); }
+        for (let i = 1; i < chuoi.length; i++) { const u = chuoi[i-1][1], w = chuoi[i][1], g = Math.hypot(dinh[u][0]-dinh[w][0], dinh[u][1]-dinh[w][1]) * (v.r < 5 ? 4 : v.r < 8 ? 1.6 : 1); dinh[u][2].push([w, g, v.r]); dinh[w][2].push([u, dungChieu && v.mot ? g * 6 : g, v.r]); }
       }
       const moCho = ([x, z]) => dinh.reduce((t, q, n) => { const k = q[2].some(c => c[2] > 5) ? Math.hypot(q[0]-x, q[1]-z) : 1e9; return k < t[0] ? [k, n] : t; }, [1e9, 0])[1];
       const ra = [];

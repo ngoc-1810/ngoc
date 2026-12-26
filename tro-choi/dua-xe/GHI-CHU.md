@@ -33,6 +33,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Giao hàng không dẫn vào ngược chiều phố một chiều nữa (`dungChieu` của `timDuong` trong `the-gioi.js`). Phố có `oneway` là -1 giờ xe chạy đúng chiều. Đường đua giữ cách tìm cũ để kỷ lục và xe ma không hỏng | commit có `dungChieu` | 25 lộ trình quanh Nguyễn Huệ: quãng đi ngược chiều từ 41,4% còn 0,5%, dài thêm 15%. Tự lái 6 lượt, mỗi lượt 7 phút: trung bình 3,8 đơn, trễ 1,2 |
 | Menu MIS: mục Tự lái (`tuDanh` trong `game.js`): theo đường đua hoặc lộ trình giao hàng, tránh xe, tự sang số. Đua phòng dùng được mọi mục về xe mình | commit có `tuDanh` trong `tro-choi/dua-xe` | ba vòng Bến Thành: về đích cả ba, ngã tổng cộng 1 lần, khoảng 43 km/h. Đua phòng hai máy: cả hai tự chạy được |
 | Tự lái khi Giao hàng: đang ở trong hầm chui thì chạy ra đã (lộ trình chỉ nằm trên mặt đất), kẹt thì lùi quay đầu, ba lần không thoát thì đặt lại xe ra đường (`doLai` trong `game.js`) | commit có `doLai.ket` | phố Nguyễn Huệ, 7 phút mỗi lượt: từ 0–1 đơn lên 2–4 đơn. Vẫn có đơn trễ và có lúc ngã |
 | Hết kẹt xe ở ngã tư: xe chờ nhau quá 8 giây thì được lách qua xe khác hướng, xe đứng chắn quá lâu thì dọn (`lachQua` trong `giao-thong.js`) | commit có `lachQua` | 240 giây ở Nguyễn Huệ: xe đứng chết quá 20 giây từ 26% còn 0%, tốc độ trung bình 14,8 lên 20,5 km/h |

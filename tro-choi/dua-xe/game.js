@@ -612,12 +612,12 @@ function tuDanh(dt) {
   if (t.lac > 20 && !giao) muon = Math.min(muon, 8);
   for (const k in phim) phim[k] = 0;
   phim.phai = Math.max(0, lai); phim.trai = Math.max(0, -lai);
-  // Kẹt vào nhà, lề hay đuôi xe đứng yên: lùi lại quay đầu về hướng phải đi. Ba lần vẫn quanh chỗ cũ thì đặt xe ra đường, như bấm R.
+  // Kẹt vào nhà, lề hay đuôi xe đứng yên: lùi lại quay đầu về hướng phải đi. Ba lần vẫn quanh chỗ cũ thì đặt xe ra đường, như bấm R. Kẹt ở ngoài lộ trình (sau dãy nhà) thì một lần là đủ.
   if (Math.hypot(t.x - doLai.x, t.z - doLai.z) > 12) Object.assign(doLai, { x: t.x, z: t.z, lan: 0 });
   doLai.ket = v < 1 && can > 8 && muon > 1 ? doLai.ket + dt : 0; // chỉ đếm lúc trước mặt trống mà vẫn không nhích
   if (doLai.lui <= 0 && (doLai.ket > 1.5 || can < 99 && doLai.dung > 8)) {
     Object.assign(doLai, { lui: 2.4, dung: 0, ket: 0, lan: doLai.lan + 1 });
-    if (doLai.lan > 3 && !globalThis.phongDua?.dangChoi()) { doLai.lan = doLai.lui = 0; return veDuong(); }
+    if (doLai.lan > (giao && Math.hypot(lo[i][0] - t.x, lo[i][1] - t.z) > 12 ? 1 : 3) && !globalThis.phongDua?.dangChoi()) { doLai.lan = doLai.lui = 0; return veDuong(); }
   }
   if (doLai.lui > 0) { doLai.lui -= dt; doLai.dung = doLai.ket = 0; phim.phanh = 1; phim.phai = g < 0 ? 1 : 0; phim.trai = g < 0 ? 0 : 1; return; }
   if (v < muon) phim.ga = kep((muon - v) / 2, .15, 1) * (t.s.goc > .25 ? .3 : 1); else if (v > muon + .8) phim.phanh = kep((v - muon) / 6, .2, .85);
