@@ -654,7 +654,7 @@
       for (const b of boxes) { const y = S.height((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2); if (y + 1.5 >= b.y0 && y + 0.3 <= b.y1) to(b.x0 - 0.55, b.x1 + 0.55, b.z0 - 0.55, b.z1 + 0.55, () => true); }
       for (const ds of grid.values()) for (const it of ds) { const r = it.kind === "tree" ? 0.9 : it.kind === "rock" ? it.r * 0.8 + 0.45 : 0; if (r) to(it.x - r, it.x + r, it.z - r, it.z + r, (x, z) => (x - it.x) ** 2 + (z - it.z) ** 2 < r * r); }
     }
-    const a = o(p), b = o(to);
+    const trong = (v, m) => clamp(v, m + 1, m + O_LUOI - 1), a = o(p), b = o({ x: trong(to.x, X), z: trong(to.z, Z) }); // chỗ đến nằm ngoài lưới (điểm rút): tìm tới mép lưới gần đó
     return a < 0 || b < 0 ? [] : S.timDuong(luoi, O_LUOI, a, b).map((c) => V((c % O_LUOI) + X + 0.5, 0, Math.floor(c / O_LUOI) + Z + 0.5));
   }
   function walk(g, to, speed, dt) {
@@ -1602,7 +1602,7 @@
   }
   let nhatT = 0;
   // Menu MIS "Tự đánh": máy bấm nút hộ (nhìn, đi, bắn, băng bó, đặt bom, cởi trói…), nên khách trong phòng cũng dùng được. Bạn tự kéo cần đi thì máy chỉ còn ngắm bắn.
-  const tu = { co: false, dich: null, t: 0, bom: null, viecT: 0, ma: { pos: V(), yaw: 0 }, ne: 1, neT: 0, ketT: 0, ket: 0, lachT: 0, cho: V() };
+  const tu = { co: false, dich: null, t: 0, bom: null, viecT: 0, ma: { pos: V(), yaw: 0 }, ne: 1, neT: 0, ketT: 0, ket: 0, lachT: 0, cho: V(), bo: new WeakMap(), tuLuc: 0 };
   function tuDich() {
     if (objDone()) return EXIT;
     if (mission === "pha") return targets.filter((t) => t.alive).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos))[0]?.pos;
@@ -1617,8 +1617,12 @@
     if (P.leo) return null;
     if (P.up || P.drag) { use(); return null; }
     if ((tu.t -= dt) <= 0) {
-      tu.t = 0.15; tu.dich = null;
-      for (const g of dichThay().filter((x) => (x.L ? x.alive : x.hp > 0) && x.pos.distanceTo(P.pos) < 130).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)).slice(0, 8)) if (los(camera.position, g.pos.clone().setY(g.pos.y + 1.2 - thap(g)))) { tu.dich = g; break; }
+      tu.t = 0.15;
+      const cu = tu.dich; tu.dich = null;
+      for (const g of dichThay().filter((x) => (x.L ? x.alive : x.hp > 0) && !(tu.bo.get(x) > now) && x.pos.distanceTo(P.pos) < 130).sort((a, b) => a.pos.distanceTo(P.pos) - b.pos.distanceTo(P.pos)).slice(0, 8)) if (los(camera.position, g.pos.clone().setY(g.pos.y + 1.2 - thap(g)))) { tu.dich = g; break; }
+      // Bắn một người mãi không hạ được (đạn vướng vật chắn): bỏ qua 5 giây, đi tiếp cho đổi góc.
+      if (tu.dich !== cu) tu.tuLuc = now;
+      else if (cu && now - tu.tuLuc > 4 && cu.pos.distanceTo(P.pos) > 6) { tu.bo.set(cu, now + 5); tu.dich = null; }
     }
     const g = tu.dich, ra = { ax: 0, ay: 0, chay: false, nhe: false }, den = tuDich(), het = (k) => P.ammo[k].mag + P.ammo[k].res <= 0;
     let nhin = null;
@@ -1657,7 +1661,8 @@
     }
     const toi = tu.bom ? EXIT : den;
     if (toi && !g && P.hp > 0) {
-      Object.assign(tu.ma, { speed: 0 }); tu.ma.pos.copy(P.pos);
+      if (Math.hypot(tu.ma.pos.x - P.pos.x, tu.ma.pos.z - P.pos.z) > 8) tu.ma.loi = null; // vừa hồi sinh hay trượt dây: đường cũ bỏ đi
+      tu.ma.speed = 0; tu.ma.pos.copy(P.pos);
       const toiNoi = walk(tu.ma, toi, 5, dt) && P.pos.distanceTo(toi) < 3;
       if ((tu.ketT += dt) > 1) { // một giây gần như không nhích: tìm đường vòng, vẫn kẹt thì bước ngang rồi nhảy qua
         const ket = !toiNoi && Math.hypot(P.pos.x - tu.cho.x, P.pos.z - tu.cho.z) < 0.7;

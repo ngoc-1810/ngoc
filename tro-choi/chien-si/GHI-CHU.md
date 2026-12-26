@@ -17,7 +17,7 @@ Mọi thứ riêng của trò này nằm trong thư mục này.
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
-| Menu MIS: mục Tự đánh (`tuDanh` trong `game.js`): đi tới mục tiêu, ngắm có tính đạn rơi, bắn loạt ngắn, băng bó, đặt bom, cởi trói. Ở phòng khách dùng được Tự đánh, không mất máu, đạn, nhìn xuyên | commit có `tuDanh` trong `tro-choi/chien-si` | hai trình duyệt một phòng; một mình hạ 6 lính. Chưa thấy chơi trọn một nhiệm vụ |
+| Menu MIS: mục Tự đánh (`tuDanh` trong `game.js`): đi tới mục tiêu, ngắm có tính đạn rơi, bắn loạt ngắn, băng bó, đặt bom, cởi trói. Ở phòng khách dùng được Tự đánh, không mất máu, đạn, nhìn xuyên | commit có `tuDanh` trong `tro-choi/chien-si` | hai trình duyệt một phòng; làm được cả bốn nhiệm vụ (trình duyệt giả lập, bật Không mất máu, dời chỗ đứng để bỏ quãng đường dài). Bắn 4 giây không hạ được thì bỏ qua người đó 5 giây; đường vòng ra điểm rút tìm tới mép lưới |
 | Thêm 6 súng (AUG, P90, Saiga-12, VSS, Nỏ, Barrett), 4 áo, 2 loại địch (Phá cửa, Thiện xạ). Bảng đổi súng ở Đấu súng xuống hai hàng | commit có `barrett` trong `sim.js` | `sim.test.cjs`; trình duyệt giả lập: cầm, bắn, ngắm từng khẩu |
 | Lính gần 22 m hiện mẫu chi tiết trở lại, mỗi người lệch nhịp nhau | commit có `!kho.muc.gan` trong `hinh.js` | trình duyệt giả lập mức Vừa: lính ở gần bật mẫu gần, tắt mẫu `_gon` |
 | Đổi đồ hoạ giữa trận (`MucHinh.khiDoi` trong `game.js`) | commit có `doiMuc` trong `tro-choi/do-hoa.js` | trình duyệt giả lập, đổi qua lại các mức giữa trận: không tải lại trang, không lỗi |

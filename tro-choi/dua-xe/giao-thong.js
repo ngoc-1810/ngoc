@@ -244,6 +244,9 @@ function taoGiaoThong(khu,ve,buoi,ban){
     const y=caoXe(t),yBan=caoBan();
     let toc=t.toc, can=Infinity;
     t.giuNe=Math.max(0,(t.giuNe||0)-dt);
+    // Mấy xe ở ngã tư nhường nhau vòng tròn thì đứng mãi: chờ 8 giây không vì đèn đỏ là được lách qua xe khác hướng trong 3 giây.
+    t.lach=t.cho>8&&!t.denDo?3:Math.max(0,(t.lach||0)-dt);
+    const lachQua=b=>t.lach>0&&Math.cos(b.h-t.h)<.64;
     let ne=t.giuNe?t.dichNe:0;
     // Cùng chiều thì giữ khoảng trống, cắt ngang thì nhường xe đã vào giao lộ trước.
     function ham(kc,v=0){
@@ -299,7 +302,7 @@ function taoGiaoThong(khu,ve,buoi,ban){
         }
       }
     }
-    for(const b of xe)if(b!==t)nhuong(b,false);
+    for(const b of xe)if(b!==t&&!lachQua(b))nhuong(b,false);
     nhuong(ban,true);for(const b of doi)nhuong(b,true);
     // Giữ chỗ cho toàn thân xe người chơi kể cả khi cắt ngang ở ngã tư.
     const bx=ban.x+.57*Math.cos(ban.huong),bz=ban.z+.57*Math.sin(ban.huong);
@@ -347,7 +350,7 @@ function taoGiaoThong(khu,ve,buoi,ban){
     }
     // Kiểm tra thân xoay với SAT trước khi chốt bước, kể cả hai xe cắt ngang.
     // Xe đã cập nhật và xe chưa cập nhật đều chiếm chỗ: không nhập chung vị trí.
-    if(xe.some(b=>b!==t&&dungThan(t,b))){
+    if(xe.some(b=>b!==t&&!lachQua(b)&&dungThan(t,b))){
       const denDo=t.denDo;Object.assign(t,truoc);
       t.v=0;t.phanh=true;t.denDo=denDo;t.cho=Math.max(.1,t.cho||0)+dt;
     }
@@ -360,7 +363,7 @@ function taoGiaoThong(khu,ve,buoi,ban){
       lan=gio+.56;
       for(const ds of [xe,nguoi])for(let i=ds.length-1;i>=0;i--){
         const t=ds[i],d=cach(t,ban);
-        if(d>(ds===xe?163:117)||(d>49&&phiaTruoc(t)<-.28)||((t.cuoi||t.cho>35&&!t.denDo)&&(d>58||phiaTruoc(t)<0)))ds.splice(i,1);
+        if(d>(ds===xe?163:117)||(d>49&&phiaTruoc(t)<-.28)||((t.cuoi||t.cho>35&&!t.denDo)&&(d>58||phiaTruoc(t)<0||t.cho>(t.cuoi?6:60))))ds.splice(i,1); // đứng chắn đường quá lâu thì dọn cả khi ở gần
       }
       if(xe.length<muc.xe)themXe(dau);
       if(nguoi.length<muc.nguoi)themNguoi(dau);

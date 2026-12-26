@@ -942,7 +942,11 @@ function veTran() {
     VeNguoi.ve(
       ct,
       a.id,
-      VeNguoi.theo(a.nho, a.t < 0 ? VeNguoi.TU_THE.khong : VeNguoi.dich({ id: a.id, tt: "don", don: a.don, t: a.t }, LD.DON), theoGio(0.4)),
+      VeNguoi.theo(
+        a.nho,
+        a.t < 0 ? VeNguoi.TU_THE.khong : VeNguoi.dich({ id: a.id, tt: "don", don: a.don, t: a.t }, LD.donCua),
+        theoGio(0.4),
+      ),
       performance.now() / 16,
     );
     ct.restore();

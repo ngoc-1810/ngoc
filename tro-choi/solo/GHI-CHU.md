@@ -31,6 +31,7 @@ Người dùng muốn có nhân vật trong truyện tranh Nhật và đã gửi
 
 | Việc | Commit | Bằng chứng |
 |---|---|---|
+| Hết đứng hình khi trợ thủ ra trận: `man-hinh/tran.js` truyền nhầm `LD.DON`, phải là `LD.donCua` | commit có `t: a.t }, LD.donCua` | trình duyệt giả lập, 30 giây có trợ thủ trên màn, không lỗi |
 | Menu MIS: mục Tự đánh (`hoNut` trong `man-hinh/tran.js`), chỉ thay nút bấm nên hai máy vẫn khớp. Trong phòng chỉ dùng được mục này | commit có `tuDanh` trong `tro-choi/solo` | hai trình duyệt, máu hai bên giống nhau suốt 2 hiệp; trình duyệt giả lập; chưa thử điện thoại thật |
 | Hai võ sĩ mới: Phở Gánh (biến hình thành Ông Táo cưỡi cá chép), Mật Vàng (thành Ong Chúa), chiêu nằm hết ở `chieu.js`. Truyện thêm trận 20, 21 sau khi chuông đã kêu. Cùng lúc sửa `hutv` trong `luat.js`: lưới hút địch không kéo vượt mép sân | commit có `topho` trong `ve/vat.js` | `solo.test.cjs`: cùng nằm trong 33–67%; trình duyệt ở mức Thấp và Cao |
 | Máy đánh học bằng tự đấu khoảng 50.000 trận: các xác suất nằm trong `HOC` của `luat.js` | commit có `HOC` trong `solo/luat.js` | Thắng bộ số cũ 57%, võ sĩ vẫn cân. Bộ học trọn thắng 64% nhưng làm Mai và Ảnh Đăng quá mạnh |

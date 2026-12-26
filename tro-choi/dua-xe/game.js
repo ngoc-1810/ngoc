@@ -568,7 +568,7 @@ function chamVachHam(x,z,h,y){
 }
 // Menu MIS "Tự đánh": tự lái theo đường đua hoặc theo lộ trình giao hàng. Chỉ thay cần lái và tay ga nên đua phòng cũng dùng được.
 let tuLai = false, lechLai = 0;
-const doLai = { t: 0, can: 99, le: 0, v: 0, dung: 0 };
+const doLai = { t: 0, can: 99, le: 0, v: 0, dung: 0, ket: 0, lui: 0, lan: 0, x: 0, z: 0 };
 const tocLo = new WeakMap(), layToc = lo => { if (!tocLo.has(lo)) tocLo.set(lo, tocCua(lo, false)); return tocLo.get(lo); };
 function tuDanh(dt) {
   const t = toi, giao = GIAO.bat && GIAO.don && GIAO.lo, lo = giao || (pho.lo.length ? pho.lo : null);
@@ -600,14 +600,26 @@ function tuDanh(dt) {
   const { can, le: muonLech } = doLai;
   lechLai += kep(muonLech - lechLai, -3 * dt, 3 * dt);
   const xa = kep(5 + v * .75, 6, 45), p = lo[o(i + Math.round(xa / 4))], le = kep(lechLai, -rong, rong), het = giao && i + xa / 4 > n - 3;
-  const px = het ? GIAO.don.x : p[0] - Math.sin(p[3]) * le, pz = het ? GIAO.don.z : p[1] + Math.cos(p[3]) * le, g = goc(Math.atan2(pz - t.z, px - t.x) - t.huong);
+  // Lộ trình giao hàng chỉ nằm trên mặt đất: đang ở trong hầm thì cứ theo hầm chạy ra đã.
+  const ham = giao && yXe(t) < -.4 && duongGanNhat(pho, t.x + c * 9, t.z + s * 9, t.huong, d => d.ham), q = ham || p, leQ = ham ? (ham[4].mot ? 0 : ham[2] / 4) : le;
+  const px = het && !ham ? GIAO.don.x : q[0] - Math.sin(q[3]) * leQ, pz = het && !ham ? GIAO.don.z : q[1] + Math.cos(q[3]) * leQ, g = goc(Math.atan2(pz - t.z, px - t.x) - t.huong);
   const lai = kep(2.2 * Math.sin(kep(g, -1.5, 1.5)) / Math.max(4, Math.hypot(px - t.x, pz - t.z)) * Math.max(3.2, v * v / 7.8), -1, 1);
   let muon = toc[o(i + 1 + Math.round(v * .25 / 4))] * (chonLua.uot ? .82 : 1) * (Math.abs(g) > .9 ? .3 : 1);
   if (can < 99) muon = Math.min(muon, Math.max(doLai.dung > 2 ? 2.5 : 0, doLai.v + Math.sqrt(Math.max(0, 10 * (can - 4))))); // đứng lâu quá thì nhích lên, chạm nhẹ không ngã
   if (giao) muon = Math.min(muon, Math.sqrt(Math.max(0, 2 * 4 * (Math.hypot(GIAO.don.x - t.x, GIAO.don.z - t.z) - 5))));
+  if (ham) muon = 8;
+  else if (giao && Math.hypot(lo[i][0] - t.x, lo[i][1] - t.z) > 7) muon = Math.min(muon, 6); // còn ở ngoài lộ trình: chậm để lỡ chạm nhà cũng không ngã
   if (t.lac > 20 && !giao) muon = Math.min(muon, 8);
   for (const k in phim) phim[k] = 0;
   phim.phai = Math.max(0, lai); phim.trai = Math.max(0, -lai);
+  // Kẹt vào nhà, lề hay đuôi xe đứng yên: lùi lại quay đầu về hướng phải đi. Ba lần vẫn quanh chỗ cũ thì đặt xe ra đường, như bấm R.
+  if (Math.hypot(t.x - doLai.x, t.z - doLai.z) > 12) Object.assign(doLai, { x: t.x, z: t.z, lan: 0 });
+  doLai.ket = v < 1 && can > 8 && muon > 1 ? doLai.ket + dt : 0; // chỉ đếm lúc trước mặt trống mà vẫn không nhích
+  if (doLai.lui <= 0 && (doLai.ket > 1.5 || can < 99 && doLai.dung > 8)) {
+    Object.assign(doLai, { lui: 2.4, dung: 0, ket: 0, lan: doLai.lan + 1 });
+    if (doLai.lan > 3 && !globalThis.phongDua?.dangChoi()) { doLai.lan = doLai.lui = 0; return veDuong(); }
+  }
+  if (doLai.lui > 0) { doLai.lui -= dt; doLai.dung = doLai.ket = 0; phim.phanh = 1; phim.phai = g < 0 ? 1 : 0; phim.trai = g < 0 ? 0 : 1; return; }
   if (v < muon) phim.ga = kep((muon - v) / 2, .15, 1) * (t.s.goc > .25 ? .3 : 1); else if (v > muon + .8) phim.phanh = kep((v - muon) / 6, .2, .85);
 }
 const tocCua = (lo, vong) => { // tốc độ vào từng mốc: cua gắt thì phải hãm từ xa
