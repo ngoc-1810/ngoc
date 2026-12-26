@@ -77,3 +77,15 @@ test('một máy mở quá 96 kết nối thì bị chặn ở mọi trò, đón
   mo[0].destroy();await new Promise(r=>setTimeout(r,50));
   assert.equal((await noi('1.1.1.1')).ma,'101');
 });
+
+test('mỗi khóa vào lại chỉ được gắn với một người trong phòng',{timeout:6000},async t=>{
+  const app=makeServer({origins:origin});t.after(()=>app.stop());
+  await new Promise(r=>app.httpServer.listen(0,'127.0.0.1',r));
+  const url='ws://127.0.0.1:'+app.httpServer.address().port+'/ws',key='khoa-vao-lai-123456789';
+  const a=await connect(url),b=await connect(url);
+  a.send('create',{name:'An',track:'sai-gon',key});const {code}=await a.next('room');
+  b.send('join',{code,name:'Binh',key});
+  await b.next('error',m=>m.code==='duplicate_key');
+  await later(750); b.send('join',{code,name:'Binh',key:'khoa-moi-123456789'});
+  assert.equal((await b.next('room')).players.length,2);
+});

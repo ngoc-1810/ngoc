@@ -72,7 +72,7 @@ test('File đã cất: web chưa đổi thì lấy trong máy, đưa bản mới
     caches: { open: async () => ({ match: async (k) => kho.get(k)?.clone(), put: async (k, r) => { kho.set(k, r); } }) },
     fetch: async (r) => { const dc = r.url ?? r; if (dc.endsWith('/api/ban')) return new Response(ban, { status: ban ? 200 : 404 }); mang.push(dc); return new Response(ban + dc); } };
   runInNewContext(readFileSync(new URL('./sw.js', import.meta.url),'utf8'), lam);
-  const goi = async (dc, mode = 'no-cors') => { let ra; const cho = []; nghe.fetch({ request: { url: 'https://a.b/' + dc, method: 'GET', mode, cache: 'default', referrer: '', headers: new Headers() }, respondWith: (p) => { ra = p; }, waitUntil: (p) => cho.push(p) }); const chu = await (await ra).text(); await Promise.all(cho); return chu; };
+  const goi = async (dc, mode = 'no-cors') => { let ra; const cho = []; nghe.fetch({ request: { url: 'https://a.b/' + dc, method: 'GET', mode, cache: 'default', referrer: '', headers: new Headers() }, respondWith: (p) => { ra = p; }, waitUntil: (p) => cho.push(p) }); const chu = await (await (ra || lam.fetch({ url: "https://a.b/" + dc }))).text(); await Promise.all(cho); return chu; };
   const mo = async () => { mang.length = 0; await goi('tro-choi/solo/', 'navigate'); return [await goi('tro-choi/lib/three.js'), await goi('api/x'), await goi('tro-choi/solo/bia/a.webp')].map((c) => c.slice(0, 2)).join() + mang.length; };
   assert.equal(await mo(), 'b1,b1,b14');
   assert.equal(await mo(), 'b1,b1,b13'); // three.js không ra mạng nữa
@@ -86,4 +86,39 @@ test('Mức Thấp: ảnh đất nào cũng có sẵn màu trung bình, cây nà
   const read = file => readFileSync(new URL('./tro-choi/' + file, import.meta.url),'utf8'), { anh, ds } = JSON.parse(read('do-hoa/mot-diem.json'));
   for (const [, lop] of read('do-hoa.js').matchAll(/lop: \[("[^\]]+")\]/g)) for (const t of JSON.parse(`[${lop}]`)) for (const f of [t, (t === 'co-kho' ? 'co' : t) + '-n']) assert.equal(anh[f + '.webp']?.length, 4, f);
   assert.deepEqual(Object.keys(ds), Object.keys(JSON.parse(read('do-hoa/cay-nen.json'))));
+});
+
+test('Service worker không cất API, phản hồi riêng tư hoặc tin nhắn precache hỏng', async () => {
+  const nghe = {}, kho = new Map(), mang = [], goc = 'https://a.b/';
+  const cache = {
+    match: async dc => kho.get(dc)?.clone(),
+    put: async (dc, r) => { kho.set(dc, r); },
+    keys: async () => [...kho.keys()].map(url => ({url})),
+    delete: async r => kho.delete(r.url),
+  };
+  const lam = { self: { location:goc + 'sw.js', addEventListener:(k,f)=>nghe[k]=f, clients:{claim:async()=>{}},registration:{} },
+    URL, Response, Headers, caches:{open:async()=>cache},
+    fetch:async r=>{const dc=r.url??r;mang.push(dc);return new Response(dc.endsWith('/api/ban')?'b1':'data',
+      {headers:dc.includes('private')?{'Cache-Control':'private, no-store'}:{}});}
+  };
+  runInNewContext(readFileSync(new URL('./sw.js',import.meta.url),'utf8'),lam);
+  kho.set(goc+'api/old',new Response('private'));
+  let p; nghe.activate({waitUntil:v=>p=v}); await p;
+  assert.equal(kho.has(goc+'api/old'),false);
+  await runInNewContext('catNot(null)',lam);
+  await runInNewContext("catNot([null, 1, 'https://evil.test/a', 'https://a.b/api/tk/secret', 'https://a.b/private.js', 'https://a.b/public.js'])",lam);
+  assert.equal(kho.has(goc+'private.js'),false);
+  assert.equal(kho.has(goc+'public.js'),true);
+  assert.ok(!mang.includes(goc+'api/tk/secret'));
+  for(const [method,url] of [['POST',goc+'api/tk/x'],['GET',goc+'api/ban']]) {
+    let intercepted=false;
+    nghe.fetch({request:{url,method,cache:'default',mode:'cors',referrer:'',headers:new Headers()},respondWith:()=>intercepted=true});
+    assert.equal(intercepted,false);
+  }
+});
+
+test('Headers tĩnh không nới lỏng bảo vệ khung và tài liệu triển khai không được đóng gói', () => {
+  const read=f=>readFileSync(new URL(f,import.meta.url),'utf8'), h=read('_headers'), a=read('.assetsignore');
+  for(const x of ['X-Content-Type-Options: nosniff','X-Frame-Options: SAMEORIGIN',"frame-ancestors 'self'",'Cross-Origin-Embedder-Policy: require-corp','Strict-Transport-Security:']) assert.ok(h.includes(x),x);
+  for(const x of ['may-chu-tai-khoan','may-chu-co-chien/','may-chu-phong/','**/*.test.mjs','**/node_modules/']) assert.ok(a.includes(x),x);
 });

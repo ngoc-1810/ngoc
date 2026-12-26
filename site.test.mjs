@@ -75,3 +75,16 @@ test('Cổ Chiến online: hai người vào trận, thế quân và tuần tra 
   await a.recv(m=>m.k==='snap'&&m.u.some(u=>u.id===scout.id&&!u.route),stop);
   assert.equal((await b.recv(m=>m.k==='snap'&&m.who.length===2)).who.length,2);
 });
+
+test('Máy chủ Cổ Chiến chạy riêng chỉ cho WebSocket từ trang được phép và đúng đường dẫn', {timeout:10000}, async t => {
+  const child=spawn(process.execPath,['may-chu-co-chien/server.js'],{env:{...process.env,PORT:'0'}});
+  t.after(()=>child.kill());
+  const [log]=await once(child.stdout,'data');
+  const port=/:(\d+)\s*$/.exec(String(log))[1], origin='http://localhost:'+port, base='ws://localhost:'+port;
+  for(const [path,o,status] of [['/ban/ws','https://example.invalid','403'],['/unknown',origin,'404']]) {
+    const ws=new WebSocket(base+path,{origin:o}); t.after(()=>ws.terminate());
+    assert.match((await once(ws,'error'))[0].message,new RegExp(status));
+  }
+  const ok=new WebSocket(base+'/ban/ws',{origin});t.after(()=>ok.terminate());await once(ok,'open');
+  assert.equal((await fetch(origin+'/tro-choi/ban/')).headers.get('X-Content-Type-Options'),'nosniff');
+});

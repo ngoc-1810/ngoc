@@ -201,3 +201,72 @@ test("tệp cài app: các mảnh trong thư mục tai nối đúng thứ tự, 
   assert.equal((await lay("QuanLy.apk", async (u) => new Response("", { status: u.endsWith("3") ? 404 : 200 }))).status, 503);
   for (const xau of ["constructor", "la.apk", "QuanLy.apk/x"]) assert.equal((await lay(xau, manh)).status, 404, xau);
 });
+
+test("API chặn kiểu dữ liệu sai, thân yêu cầu vượt giới hạn thực, bản lưu giả mạo và yêu cầu từ trang ngoài", async () => {
+  const { gui, goi } = await mayChu();
+  const r = await gui("/api/tk/baove/tao", { khoa: K });
+  assert.match(r.headers.get("Cache-Control"), /no-store/);
+  assert.equal(r.headers.get("X-Content-Type-Options"), "nosniff");
+  const { the } = await r.json();
+  assert.equal((await goi("baove", "vao", { khoa: [K] })).ma, 400);
+  assert.equal((await goi("baove", "xem", { the: [the], v: 0 })).ma, 401);
+  assert.equal((await gui("/api/tk/baove/vao", [], {})).status, 400);
+  assert.equal((await gui("/api/tk/baove/vao", { khoa: K, rac: "ấ".repeat(2000) }, { "Content-Length": "0" })).status, 413);
+  assert.equal((await gui("/api/tk/baove/vao", { khoa: K }, { "Sec-Fetch-Site": "cross-site" })).status, 403);
+  for (const luu of ["{}", "hỏng", '[["k",3]]', '[["ngoc.tk.mang.X","giả"]]', '[["k","a"],["k","b"]]'])
+    assert.equal((await goi("baove", "luu", { the, v: 0, luu })).ma, 400, luu);
+  assert.equal((await goi("baove", "luu", { the, v: 0, luu: '[["solo-luu","🎮"]]' })).ma, 200);
+  assert.equal((await goi("baove", "xem", { the, v: -1 })).luu, '[["solo-luu","🎮"]]');
+});
+
+test("yêu cầu đồng thời: không làm mất phiên, chỉ một bản cùng phiên bản được lưu", async () => {
+  const { goi } = await mayChu();
+  const tao = await Promise.all([goi("dongthoi", "tao", { khoa: K }), goi("dongthoi", "tao", { khoa: K })]);
+  assert.deepEqual(tao.map(r => r.ma).sort(), [200, 409]);
+  const ds = await Promise.all(Array.from({ length: 8 }, () => goi("dongthoi", "vao", { khoa: K })));
+  assert.ok(ds.every(r => r.ma === 200));
+  const x = await Promise.all(ds.map(r => goi("dongthoi", "xem", { the: r.the, v: -1 })));
+  assert.ok(x.every(r => r.ma === 200));
+  const luu = await Promise.all(ds.map((r, i) => goi("dongthoi", "luu", { the: r.the, v: 0, luu: JSON.stringify([["x", String(i)]]) })));
+  assert.equal(luu.filter(r => r.ma === 200).length, 1);
+  assert.equal(luu.filter(r => r.ma === 409).length, 7);
+  assert.equal((await goi("dongthoi", "xem", { the: ds[0].the, v: -1 })).v, 1);
+});
+
+test("không lấy thiết lập máy khác hoặc phiên đăng nhập từ bản lưu; bản hỏng không xoá dữ liệu máy", async () => {
+  const k = kho();
+  k.setItem("ngoc.hinh", "thap");
+  k.setItem("solo-luu", "khách");
+  const a = tao(k, async () => ({ ma: 200, the: K, v: 1, luu: JSON.stringify([["ngoc.hinh", "sieu"], ["ngoc.tk.dich", "giả"], ["solo-luu", "mạng"]]) }));
+  await a.vaoMang("baove", K);
+  assert.equal(k.getItem("ngoc.hinh"), "thap");
+  assert.equal(k.getItem("solo-luu"), "mạng");
+  assert.equal(k.getItem("ngoc.tk.dich"), null);
+  const b = tao(k, async () => ({ ma: 200, the: K2, v: 1, luu: '{"hỏng":1}' }));
+  await assert.rejects(b.vaoMang("khac", K), /bị hỏng/);
+  assert.equal(k.getItem("solo-luu"), "mạng");
+});
+
+test("phản hồi lưu của người cũ không đồng bộ nhầm bản của người mới", async () => {
+  const { goi } = await mayChu(), k = kho(), a = tao(k, goi);
+  await a.taoMang("nguoi_cu", K);
+  const id = a.doc().dang, khac = a.them("Khách");
+  let xong, mo;
+  const cho = new Promise(r => mo = r);
+  const b = tao(k, async (ten, viec, o) => {
+    const r = await goi(ten, viec, o);
+    if (viec === "luu") { xong?.(); await cho; }
+    return r;
+  });
+  k.setItem("solo-luu", "A");
+  const daGui = new Promise(r => xong = r);
+  const dang = b.dongBo();
+  await daGui;
+  a.doi(khac);
+  k.setItem("solo-luu", "B");
+  mo();
+  assert.equal(await dang, "cho");
+  assert.equal(k.getItem("solo-luu"), "B");
+  assert.equal(a.doc().dang, khac);
+  assert.equal(a.mang(id).ten, "nguoi_cu");
+});

@@ -45,7 +45,17 @@
     const mang = (id = doc().dang) => { try { return JSON.parse(kho.getItem(MANG(id))); } catch { return null; } };
     const ghiMang = (id, o) => kho.setItem(MANG(id), JSON.stringify(o));
     const chupMang = () => JSON.stringify(Object.entries(chup()).filter(([k]) => !CUA_MAY.test(k)).sort(([a], [b]) => (a < b ? -1 : 1)));
-    const tuMang = (luu) => JSON.stringify({ ...Object.fromEntries(Object.entries(chup()).filter(([k]) => CUA_MAY.test(k))), ...Object.fromEntries(JSON.parse(luu || "[]")) });
+    const tuMang = (luu) => {
+      const ds = JSON.parse(luu || "[]"), da = new Set();
+      if (!Array.isArray(ds) || !ds.every(e => Array.isArray(e) && e.length === 2 &&
+        typeof e[0] === "string" && typeof e[1] === "string" && !da.has(e[0]) && (da.add(e[0]), true)))
+        throw Error("Bản lưu trên mạng bị hỏng. Bản trên máy vẫn được giữ.");
+      // Dữ liệu từ mạng không được thay phiên đăng nhập hoặc thiết lập riêng của máy.
+      return JSON.stringify(Object.fromEntries([
+        ...Object.entries(chup()).filter(([k]) => CUA_MAY.test(k)),
+        ...ds.filter(([k]) => !cuaTk(k) && !CUA_MAY.test(k))
+      ]));
+    };
     const themNguoi = (ten, luu) => { const o = doc(), x = { id: maMoi(), ten: sachTen(ten) }; if (luu) kho.setItem(O(x.id), luu); o.ds.push(x); ghi(o); return x.id; };
     // Thay bản trên máy bằng bản trên mạng. Ghi số bản sau cùng: đứt giữa chừng thì lần sau bị hỏi lại, chứ không đè bản cũ lên mạng.
     function layVe(id, r) {
@@ -85,12 +95,16 @@
     }
     const het = (id, the) => { const l = mang(id); if (l?.the === the) ghiMang(id, { ...l, the: null }); return "het"; };
     async function day(id, l, chu) {
-      if (mang(id)) ghiMang(id, { ...mang(id), gui: [dau(chu), ...(mang(id).gui || [])].slice(0, 4) });
+      const truoc = mang(id);
+      if (doc().dang !== id || truoc?.the !== l.the) return "cho";
+      ghiMang(id, { ...truoc, gui: [dau(chu), ...(truoc.gui || [])].slice(0, 4) });
       const r = await goi(l.ten, "luu", { the: l.the, v: l.v, luu: chu });
+      const hien = mang(id);
+      if (doc().dang !== id || hien?.the !== l.the) return "cho";
       if (r.ma === 401) return het(id, l.the);
-      if (r.ma === 409) return mang(id)?.v === r.v ? "moi" : dongBo(true, () => false); // bằng nhau là thẻ khác trên chính máy này vừa lưu
+      if (r.ma === 409) return hien.v === r.v ? "moi" : dongBo(true, () => false); // bằng nhau là thẻ khác trên chính máy này vừa lưu
       if (r.ma !== 200) throw Error(r.loi);
-      if (mang(id)) ghiMang(id, { ...mang(id), v: r.v, luc: r.luc, dau: dau(chu) });
+      if (hien.v <= r.v) ghiMang(id, { ...hien, v: r.v, luc: r.luc, dau: dau(chu) });
       return "moi";
     }
     // Hai máy cùng đổi: người chơi chọn một bản, bản kia bị thay.
@@ -125,9 +139,11 @@
       doi(id);
     }
     async function taoMang(ten, khoa) {
+      const id = doc().dang, cu = mang(id);
       const r = await goi(ten, "tao", { khoa });
       if (r.ma !== 200) throw Error(r.loi);
-      ghiMang(doc().dang, { ten, the: r.the, v: 0, dau: "" });
+      if (doc().dang !== id || mang(id)?.the !== cu?.the) throw Error("Tài khoản đã được tạo, hãy đăng nhập lại.");
+      ghiMang(id, { ten, the: r.the, v: 0, dau: "" });
       return dongBo();
     }
     // Rời máy: chỉ gỡ khi bản mới nhất đã lên mạng.
@@ -145,14 +161,14 @@
     }
     const boNguoi = (id) => { const o = doc(); if (id === o.dang) return; o.ds = o.ds.filter((x) => x.id !== id); ghi(o); kho.removeItem(O(id)); kho.removeItem(MANG(id)); };
     async function doiMk(khoa, moi) {
-      const id = doc().dang, r = await goi(mang(id).ten, "doimk", { khoa, moi });
+      const id = doc().dang, l = mang(id), r = await goi(l.ten, "doimk", { khoa, moi });
       if (r.ma !== 200) throw Error(r.loi);
-      ghiMang(id, { ...mang(id), the: r.the });
+      if (mang(id)?.the === l.the) ghiMang(id, { ...mang(id), the: r.the });
     }
     async function xoaMang(khoa) {
-      const id = doc().dang, r = await goi(mang(id).ten, "xoa", { khoa });
+      const id = doc().dang, l = mang(id), r = await goi(l.ten, "xoa", { khoa });
       if (r.ma !== 200) throw Error(r.loi);
-      kho.removeItem(MANG(id));
+      if (mang(id)?.the === l.the) kho.removeItem(MANG(id));
     }
     // Khách mở web. conPhien: vẫn thẻ cũ (tải lại, chuyển trang). Đã đóng hết web thì xoá tiến trình, giữ cài đặt của máy.
     const docKhach = () => { try { return JSON.parse(kho.getItem(KHACH)); } catch { return null; } };

@@ -4,3 +4,14 @@
 node_modules
 wrangler.jsonc
 may-chu-tai-khoan
+may-chu-co-chien/
+may-chu-phong/
+server.mjs
+render.yaml
+package.json
+**/node_modules/
+**/*.test.mjs
+**/*.test.cjs
+**/*.test.js
+**/*.py
+**/package-lock.json

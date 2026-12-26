@@ -2,13 +2,45 @@
 // Mật khẩu không bao giờ tới đây: trình duyệt băm 600.000 vòng rồi mới gửi (giao-dien/tai-khoan.js), ở đây băm thêm với muối riêng.
 const TOI_DA = 1_900_000, PHIEN = 500, SAI = 10, SAI_CHUNG = 100, TAO_MOI_NGAY = 20, NGAY = 864e5;
 const TEN = /^[a-z0-9_]{3,20}$/, KHOA = /^[0-9a-f]{64}$/;
-const tra = (ma, o) => new Response(JSON.stringify(o), { status: ma, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const BAO_VE = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cross-Origin-Resource-Policy": "same-origin" };
+const tra = (ma, o) => new Response(JSON.stringify(o), { status: ma, headers: { ...BAO_VE, "Content-Type": "application/json; charset=utf-8" } });
 const loi = (ma, l) => tra(ma, { loi: l });
 const hex = (b) => [...new Uint8Array(b)].map((n) => n.toString(16).padStart(2, "0")).join("");
 const bam = async (chu) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(chu)));
 // Safari trên iPhone tự xoá localStorage của trang 7 ngày không mở. Thẻ đăng nhập nằm thêm trong cookie của máy chủ thì vẫn còn, trang lấy lại qua /api/tk/-/nho.
 const BANH = "tk", banh = (r, ten, the) => { r.headers.append("Set-Cookie", `${BANH}=${the ? ten + "." + the : ""}; Path=/api/tk; Max-Age=${the ? 400 * 86400 : 0}; HttpOnly; Secure; SameSite=Strict`); return r; };
 const ngau = () => hex(crypto.getRandomValues(new Uint8Array(32)));
+const laKhoa = (k) => typeof k === "string" && KHOA.test(k);
+// Bản lưu nằm trong một chuỗi JSON lồng nhau, ký tự escape có thể làm thân yêu cầu lớn gấp đôi.
+const gioiHan = (viec) => viec === "luu" ? 2 * TOI_DA + 2048 : 4096;
+async function docJSON(yc, max) {
+  if (!yc.body) return loi(400, "Yêu cầu hỏng.");
+  const doc = yc.body.getReader(), giai = new TextDecoder("utf-8", { fatal: true });
+  let n = 0, chu = "";
+  try {
+    for (;;) {
+      const { value, done } = await doc.read();
+      if (done) break;
+      n += value.byteLength;
+      // Đo byte thực, không tin Content-Length do người gửi khai.
+      if (n > max) { void doc.cancel().catch(() => {}); return loi(413, "Bản lưu quá lớn."); }
+      chu += giai.decode(value, { stream: true });
+    }
+    chu += giai.decode();
+    const d = JSON.parse(chu);
+    return d && typeof d === "object" && !Array.isArray(d) ? d : loi(400, "Yêu cầu hỏng.");
+  } catch { void doc.cancel().catch(() => {}); return loi(400, "Yêu cầu hỏng."); }
+  finally { doc.releaseLock(); }
+}
+function banLuuHopLe(chu) {
+  try {
+    const ds = JSON.parse(chu), da = new Set();
+    return Array.isArray(ds) && ds.every(e => Array.isArray(e) && e.length === 2 &&
+      typeof e[0] === "string" && typeof e[1] === "string" &&
+      e[0] !== "ngoc.tk" && !e[0].startsWith("ngoc.tk.") &&
+      !da.has(e[0]) && (da.add(e[0]), true));
+  } catch { return false; }
+}
 
 // Tệp cài app: tên, số mảnh và độ nặng (byte, để máy hiện phần trăm tải và biết khi tải thiếu). Cloudflare không nhận tệp quá 25 MB nên trong thư mục tai mỗi tệp cắt thành mảnh 20 MB, ở đây nối lại lúc gửi.
 const TAI = { "QuanLy.ipa": [1, 16603411], "QuanLy.apk": [4, 72425205] };
@@ -24,20 +56,21 @@ export default {
   async fetch(yc, env) {
     const u = new URL(yc.url), [, api, tk, ten, viec, du] = u.pathname.split("/");
     if (api !== "api") return env.TEP.fetch(yc);
-    if (tk === "ban") return new Response(env.BAN.id, { headers: { "Cache-Control": "no-store" } }); // mã bản đang chạy, sw.js hỏi
+    if (tk === "ban" && ten === undefined && yc.method === "GET") return new Response(env.BAN.id, { headers: { ...BAO_VE, "Content-Type": "text/plain; charset=utf-8" } }); // mã bản đang chạy, sw.js hỏi
     if (tk === "tai" && Object.hasOwn(TAI, ten) && viec === undefined && yc.method === "GET") return guiTep(ten, env);
     const nho = ten === "-" && viec === "nho";
     if (tk !== "tk" || du !== undefined || !(nho || (TEN.test(ten || "") && VIEC.has(viec)))) return loi(404, "Không có.");
     if (yc.method !== "POST") return loi(405, "Chỉ nhận POST.");
     const tu = yc.headers.get("Origin");
-    if (tu && tu !== u.origin) return loi(403, "Sai trang.");
-    if (!(Number(yc.headers.get("Content-Length")) <= TOI_DA + 1000)) return loi(413, "Bản lưu quá lớn.");
+    if ((tu && tu !== u.origin) || yc.headers.get("Sec-Fetch-Site") === "cross-site") return loi(403, "Sai trang.");
+    if (!(Number(yc.headers.get("Content-Length")) <= gioiHan(viec))) return loi(413, "Bản lưu quá lớn.");
     const ip = yc.headers.get("CF-Connecting-IP") || "?", kho = (t) => env.TK.get(env.TK.idFromName(t));
     if (nho) {
-      const [, t, the] = (yc.headers.get("Cookie") || "").match(/(?:^|; )tk=([a-z0-9_]{3,20})\.([0-9a-f]{64})(?:;|$)/) || [];
+      const [, t, the] = (yc.headers.get("Cookie") || "").match(/(?:^|;\s*)tk=([a-z0-9_]{3,20})\.([0-9a-f]{64})(?:;|$)/) || [];
       if (!t) return tra(200, {});
       const r = await kho(t).fetch("https://kho/xem", { method: "POST", body: JSON.stringify({ the, v: -1 }), headers: { ten: t } });
-      return r.status === 200 ? tra(200, { ...(await r.json()), ten: t, the }) : banh(tra(200, {}), t);
+      if (r.status === 200) return tra(200, { ...(await r.json()), ten: t, the });
+      return r.status === 401 ? banh(tra(200, {}), t) : r;
     }
     // Tên đăng nhập không có dấu hai chấm nên không trùng với kho đếm theo địa chỉ mạng.
     if (viec === "tao" && (await kho("ip:" + ip).fetch("https://kho/dem", { method: "POST" })).status !== 200) return loi(429, "Hôm nay mạng này đã tạo quá nhiều tài khoản. Mai thử lại.");
@@ -47,15 +80,28 @@ export default {
 const VIEC = new Set(["tao", "vao", "ra", "xem", "luu", "doimk", "xoa"]);
 
 export class TaiKhoan {
-  constructor(ctx) { this.kho = ctx.storage; }
+  constructor(ctx) { this.kho = ctx.storage; this.hang = Promise.resolve(); this.dangCho = 0; }
+  // Các await crypto/stream có thể nhường cho yêu cầu khác trong cùng Durable Object.
+  // Xử lý tuần tự để không ghi lùi phiên, số bản lưu và bộ đếm dò mật khẩu.
+  xep(lam) {
+    this.dangCho++;
+    const p = this.hang.then(lam);
+    this.hang = p.catch(() => {}).finally(() => { this.dangCho--; });
+    return p;
+  }
   async fetch(yc) {
+    if (this.dangCho >= 12) return loi(429, "Đang có quá nhiều yêu cầu. Thử lại sau.");
     const viec = new URL(yc.url).pathname.slice(1);
-    if (viec === "dem") return this.dem();
-    let d;
-    try { const chu = await yc.text(); if (chu.length > TOI_DA + 1000) return loi(413, "Bản lưu quá lớn."); d = JSON.parse(chu); } catch { d = null; }
-    if (!d || typeof d !== "object") return loi(400, "Yêu cầu hỏng.");
-    this.ten = yc.headers.get("ten");
-    return this[viec](d, yc.headers.get("ip"));
+    if (viec === "dem") return this.xep(() => this.dem());
+    if (!VIEC.has(viec)) return loi(404, "Không có.");
+    // Đọc dữ liệu trước khi vào hàng: kết nối gửi chậm không giữ kho người chơi.
+    const d = await docJSON(yc, gioiHan(viec));
+    if (d instanceof Response) return d;
+    if (this.dangCho >= 12) return loi(429, "Đang có quá nhiều yêu cầu. Thử lại sau.");
+    return this.xep(() => {
+      this.ten = yc.headers.get("ten");
+      return this[viec](d, yc.headers.get("ip"));
+    });
   }
   async dem() {
     const n = (await this.kho.get("dem")) || 0;
@@ -65,10 +111,10 @@ export class TaiKhoan {
     return tra(200, {});
   }
   // Chỉ kho đếm mới hẹn giờ. Xét "ho" để không bao giờ xoá nhầm kho của người chơi.
-  async alarm() { if (!(await this.kho.get("ho"))) await this.kho.deleteAll(); }
+  async alarm() { await this.xep(async () => { if (!(await this.kho.get("ho"))) await this.kho.deleteAll(); }); }
 
   async tao(d) {
-    if (!KHOA.test(d.khoa)) return loi(400, "Yêu cầu hỏng.");
+    if (!laKhoa(d.khoa)) return loi(400, "Yêu cầu hỏng.");
     const muoi = ngau(), the = ngau(), ho = { muoi, bam: await bam(muoi + d.khoa), phien: [await bam(the)], v: 0, luc: 0 };
     if (await this.kho.get("ho")) return loi(409, "Tên này có người dùng rồi. Chọn tên khác.");
     await this.kho.put("ho", ho);
@@ -76,7 +122,7 @@ export class TaiKhoan {
   }
   // Đúng mật khẩu thì trả hồ sơ, sai thì trả lời từ chối. Đếm lần sai theo máy, thêm một mức chung để nhiều máy không cùng dò.
   async dungMk(khoa, ip) {
-    if (!KHOA.test(khoa)) return loi(400, "Yêu cầu hỏng.");
+    if (!laKhoa(khoa)) return loi(400, "Yêu cầu hỏng.");
     const may = (await bam("ip" + ip)).slice(0, 16), gio = Date.now(), truoc = await this.kho.get("ho");
     if (!truoc) return loi(401, "Sai tên hoặc mật khẩu.");
     const thu = await bam(truoc.muoi + khoa);
@@ -126,7 +172,8 @@ export class TaiKhoan {
   // Cất dạng byte: chữ tiếng Việt để nguyên chuỗi thì chiếm gấp đôi, dễ quá mức 2 MB của một ô.
   async banLuu() { const b = await this.kho.get("luu"); return b && new TextDecoder().decode(b); }
   async phien(the) {
-    const dau = await bam(String(the)), ho = await this.kho.get("ho");
+    if (!laKhoa(the)) return null;
+    const dau = await bam(the), ho = await this.kho.get("ho");
     return ho?.phien.includes(dau) ? { ho, dau } : null;
   }
   async ra(d) {
@@ -148,6 +195,7 @@ export class TaiKhoan {
     if (typeof d.luu !== "string") return loi(400, "Yêu cầu hỏng.");
     const byte = new TextEncoder().encode(d.luu);
     if (byte.length > TOI_DA) return loi(413, "Bản lưu quá lớn.");
+    if (!banLuuHopLe(d.luu)) return loi(400, "Bản lưu không hợp lệ.");
     if (d.v !== p.ho.v) return tra(409, { v: p.ho.v, luc: p.ho.luc });
     p.ho.v++; p.ho.luc = Date.now();
     await this.kho.put({ ho: p.ho, luu: byte });
@@ -155,7 +203,7 @@ export class TaiKhoan {
   }
   // Đổi mật khẩu thì mọi máy khác phải đăng nhập lại.
   async doimk(d, ip) {
-    if (!KHOA.test(d.moi)) return loi(400, "Yêu cầu hỏng.");
+    if (!laKhoa(d.moi)) return loi(400, "Yêu cầu hỏng.");
     const muoi = ngau(), the = ngau(), bamMoi = await bam(muoi + d.moi), phien = [await bam(the)], ho = await this.dungMk(d.khoa, ip);
     if (ho instanceof Response) return ho;
     await this.kho.put("ho", { ...ho, muoi, bam: bamMoi, phien });
