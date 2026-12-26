@@ -138,13 +138,13 @@ if (CHAP[kind]) {
 optBox.classList.toggle("nhieu", optBox.querySelectorAll(".s-muc:not([hidden])").length > 3);
 const chap = (van) => chapQuan(van, 1 - me, thap ? thap.chap : $("chap").value);
 const nhin = () => (chung ? 0 : me); // bàn nhìn từ phía ai; hai bên chung một máy thì đứng yên một phía
-const nghiem = () => voDoi() || !!thap; // không đi lại, không gợi ý
+const nghiem = () => voDoi() || !!thap; // không gợi ý
 const benMinh = (truoc) => (canMulti ? 0 : { may: 1, luot: truoc == null ? 0 : 1 - truoc }[$("di-truoc").value] ?? 0);
 for (const sel of optBox.querySelectorAll("select")) Sanh.nut(sel);
 // Leo tháp: { i: tầng (0–9), và các số của tầng đó }. Hai người chung một máy: chung = true, khi đó me chạy theo lượt.
 let thap = null, chung = false;
 const botLevel = () => (thap ? thap.muc : isElo ? Number($("elo").value) || 1400 : $("difficulty").value || "medium");
-const voDoi = () => !ws && !the && !chung && (isElo ? botLevel() >= VO_DOI : botLevel() === "vodoi"); // mức cao nhất: không đi lại, không gợi ý, không AI VIP chỉ nước
+const voDoi = () => !ws && !the && !chung && (isElo ? botLevel() >= VO_DOI : botLevel() === "vodoi"); // mức cao nhất: không gợi ý, không AI VIP chỉ nước
 $("rules").textContent = $("hd-luat").textContent =
   {
     vua: "Trắng đi trước. Chọn quân rồi chọn ô sáng. Chiếu hết để thắng. Khi phong cấp, chọn quân mới. Xếp quân ngẫu nhiên (chọn ở menu, còn gọi là cờ 960): quân hàng cuối đứng lộn xộn, hai bên giống nhau, không có nhập thành.",
@@ -740,7 +740,7 @@ function render(code) {
     }
   }
   // Đi lại (chơi với máy): nhớ thế cờ mỗi lần tới lượt bạn, bấm thì quay về lượt trước của bạn.
-  if (!ws && !canMulti && !Number(s.opt?.gio) && !nghiem()) {
+  if (!ws && !canMulti && !Number(s.opt?.gio) && !thap) { // Vô đối cũng được đi lại (người dùng dặn), chỉ leo tháp thì không
     const now = JSON.stringify(s);
     if (mine() && history.at(-1) !== now) history.push(now);
     if (history.length > (mine() ? 1 : 0) && (mine() || s.win !== null))
