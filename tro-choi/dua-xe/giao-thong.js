@@ -335,9 +335,11 @@ function taoGiaoThong(khu,ve,buoi,ban){
     if(!t.sau&&t.r.L-t.s<1)t.cuoi=true;
     // Nội suy tâm làn và góc lái khi qua giao lộ.
     const [x,z]=dich(t.r,t.s,t), mix=Math.min(1,dt*4.5);
-    t.x+=ds*c+(x-n*t.ne-t.x-ds*c)*mix;
-    t.z+=ds*n+(z+c*t.ne-t.z-ds*n)*mix;
-    t.h+=goc(t.r.h-t.h)*mix;
+    // Xe chỉ lệch ngang được khi bánh có lăn: đứng yên ở góc cua mà vẫn trượt về giữa làn là lao vào xe bên cạnh.
+    const ex=x-n*t.ne-t.x-ds*c,ez=z+c*t.ne-t.z-ds*n,keo=Math.min(mix,(t.v*1.2+.15)*dt/(Math.hypot(ex,ez)||1));
+    t.x+=ds*c+ex*keo;
+    t.z+=ds*n+ez*keo;
+    t.h+=goc(t.r.h-t.h)*mix*Math.min(1,.05+t.v/1.5);
     const dx=t.x-bx,dz=t.z-bz;
     if(Math.abs(yBan-caoXe(t))<2.5&&dx*dx+dz*dz<19){
       const u=Math.cos(t.h),v=Math.sin(t.h),along=dx*u+dz*v,side=dz*u-dx*v;
@@ -350,9 +352,13 @@ function taoGiaoThong(khu,ve,buoi,ban){
     }
     // Kiểm tra thân xoay với SAT trước khi chốt bước, kể cả hai xe cắt ngang.
     // Xe đã cập nhật và xe chưa cập nhật đều chiếm chỗ: không nhập chung vị trí.
-    if(xe.some(b=>b!==t&&!lachQua(b)&&dungThan(t,b))){
+    const vuong=()=>xe.some(b=>b!==t&&!lachQua(b)&&dungThan(t,b));
+    let ket=vuong();
+    // Chỉ cọ vì đang lệch ngang thì thôi lệch, chạy thẳng tiếp. Đang nhanh mà đứng khựng lại là xe sau tông vào đuôi.
+    if(ket&&ds>0){t.x=truoc.x+ds*c;t.z=truoc.z+ds*n;t.h=truoc.h;t.ne=truoc.ne;ket=vuong();}
+    if(ket){
       const denDo=t.denDo;Object.assign(t,truoc);
-      t.v=0;t.phanh=true;t.denDo=denDo;t.cho=Math.max(.1,t.cho||0)+dt;
+      t.v=Math.max(0,t.v-9*dt);t.phanh=true;t.denDo=denDo;t.cho=Math.max(.1,t.cho||0)+dt;
     }
   }
   function capNhat(dt,doi=[],doiO=false,guong=false){

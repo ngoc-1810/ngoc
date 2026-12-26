@@ -585,11 +585,12 @@ function tuDanh(dt) {
     // Đi theo lộ trình ở độ lệch le thì mấy mét nữa chạm xe đầu tiên, và xe đó đang chạy cùng chiều nhanh bao nhiêu.
     const vuong = le => {
       for (let k = 1; k < 10 + v * 1.8; k += 1.5) {
-        const p = lo[o(i + Math.round(k / 4))], n = ben + (le - ben) * Math.min(1, k / 12), g = k < 6 ? t.huong : p[3], gio = Math.min(2.5, k / Math.max(v, 3));
+        const p = lo[o(i + Math.round(k / 4))], n = ben + (le - ben) * Math.min(1, k / Math.max(12, v * 1.6)), g = k < 6 ? t.huong : p[3], gio = Math.min(2.5, k / Math.max(v, 3));
         const x = k < 6 ? t.x + c * k : p[0] - Math.sin(p[3]) * n + Math.cos(p[3]) * (k % 4 - 2), z = k < 6 ? t.z + s * k : p[1] + Math.cos(p[3]) * n + Math.sin(p[3]) * (k % 4 - 2);
         for (const [bx, bz, h, bv, dai, ngang, dua] of gan) {
-          const u = Math.cos(h), w = Math.sin(h), dx = x - bx - u * bv * gio, dz = z - bz - w * bv * gio;
-          if ((bx - t.x) * c + (bz - t.z) * s > -.5 && Math.abs(dx * u + dz * w) < dai + .5 && Math.abs(dx * w - dz * u) < ngang + .5 && (dua || giaoThong.canDuong(bx, bz, h, yXe(t)) !== Infinity)) return [k, Math.max(0, bv * Math.cos(g - h))];
+          // Xe cắt ngang hay phanh nhường rồi đứng ngay giữa làn: tính cả quãng từ chỗ nó đang ở tới chỗ sắp tới.
+          const u = Math.cos(h), w = Math.sin(h), dx = x - bx, dz = z - bz, di = bv * gio, doc = dx * u + dz * w, xa = doc - (Math.abs(Math.cos(h - g)) < .7 ? kep(doc, 0, di) : di);
+          if ((bx - t.x) * c + (bz - t.z) * s > -.5 && Math.abs(xa) < dai + .5 + (Math.abs(Math.cos(h - g)) < .7 ? v * .03 : 0) && Math.abs(dx * w - dz * u) < ngang + .5 && (dua || giaoThong.canDuong(bx, bz, h, yXe(t)) !== Infinity)) return [k, Math.max(0, bv * Math.cos(g - h))];
         }
       }
       return [99, 0];
@@ -603,21 +604,22 @@ function tuDanh(dt) {
   // Lộ trình giao hàng chỉ nằm trên mặt đất: đang ở trong hầm thì cứ theo hầm chạy ra đã.
   const ham = giao && yXe(t) < -.4 && duongGanNhat(pho, t.x + c * 9, t.z + s * 9, t.huong, d => d.ham), q = ham || p, leQ = ham ? (ham[4].mot ? 0 : ham[2] / 4) : le;
   const px = het && !ham ? GIAO.don.x : q[0] - Math.sin(q[3]) * leQ, pz = het && !ham ? GIAO.don.z : q[1] + Math.cos(q[3]) * leQ, g = goc(Math.atan2(pz - t.z, px - t.x) - t.huong);
-  const lai = kep(2.2 * Math.sin(kep(g, -1.5, 1.5)) / Math.max(4, Math.hypot(px - t.x, pz - t.z)) * Math.max(3.2, v * v / 7.8), -1, 1);
+  const lai = kep(2.2 * Math.sin(kep(g, -1.5, 1.5)) / kep(Math.hypot(px - t.x, pz - t.z), 4, xa) * Math.max(3.2, v * v / 7.8), -1, 1);
   let muon = toc[o(i + 1 + Math.round(v * .25 / 4))] * (chonLua.uot ? .82 : 1) * (Math.abs(g) > .9 ? .3 : 1);
   if (can < 99) muon = Math.min(muon, Math.max(doLai.dung > 2 ? 2.5 : 0, doLai.v + Math.sqrt(Math.max(0, 10 * (can - 4))))); // đứng lâu quá thì nhích lên, chạm nhẹ không ngã
   if (giao) muon = Math.min(muon, Math.sqrt(Math.max(0, 2 * 4 * (Math.hypot(GIAO.don.x - t.x, GIAO.don.z - t.z) - 5))));
   if (ham) muon = 8;
   else if (giao && Math.hypot(lo[i][0] - t.x, lo[i][1] - t.z) > 7) muon = Math.min(muon, 6); // còn ở ngoài lộ trình: chậm để lỡ chạm nhà cũng không ngã
+  if (giao && t.d?.kc > 2 && pho.chamNuoc(t.x + c * 6, t.z + s * 6)) return veDuong(); // ngoài đường mà trước mặt là nước
   if (t.lac > 20 && !giao) muon = Math.min(muon, 8);
   for (const k in phim) phim[k] = 0;
   phim.phai = Math.max(0, lai); phim.trai = Math.max(0, -lai);
-  // Kẹt vào nhà, lề hay đuôi xe đứng yên: lùi lại quay đầu về hướng phải đi. Ba lần vẫn quanh chỗ cũ thì đặt xe ra đường, như bấm R. Kẹt ở ngoài lộ trình (sau dãy nhà) thì một lần là đủ.
+  // Kẹt vào nhà, lề hay đuôi xe đứng yên: lùi lại quay đầu về hướng phải đi. Ba lần vẫn quanh chỗ cũ thì đặt xe ra đường, như bấm R. Kẹt ở ngoài lộ trình hay mũi xe tì vào nhà thì một lần là đủ.
   if (Math.hypot(t.x - doLai.x, t.z - doLai.z) > 12) Object.assign(doLai, { x: t.x, z: t.z, lan: 0 });
   doLai.ket = v < 1 && can > 8 && muon > 1 ? doLai.ket + dt : 0; // chỉ đếm lúc trước mặt trống mà vẫn không nhích
   if (doLai.lui <= 0 && (doLai.ket > 1.5 || can < 99 && doLai.dung > 8)) {
     Object.assign(doLai, { lui: 2.4, dung: 0, ket: 0, lan: doLai.lan + 1 });
-    if (doLai.lan > (giao && Math.hypot(lo[i][0] - t.x, lo[i][1] - t.z) > 12 ? 1 : 3) && !globalThis.phongDua?.dangChoi()) { doLai.lan = doLai.lui = 0; return veDuong(); }
+    if (doLai.lan > (giao && (Math.hypot(lo[i][0] - t.x, lo[i][1] - t.z) > 12 || pho.chamNha(t.x + c * 1.45, t.z + s * 1.45)) ? 1 : 3) && !globalThis.phongDua?.dangChoi()) { doLai.lan = doLai.lui = 0; return veDuong(); }
   }
   if (doLai.lui > 0) { doLai.lui -= dt; doLai.dung = doLai.ket = 0; phim.phanh = 1; phim.phai = g < 0 ? 1 : 0; phim.trai = g < 0 ? 0 : 1; return; }
   if (v < muon) phim.ga = kep((muon - v) / 2, .15, 1) * (t.s.goc > .25 ? .3 : 1); else if (v > muon + .8) phim.phanh = kep((v - muon) / 6, .2, .85);

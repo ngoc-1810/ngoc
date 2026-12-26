@@ -2,16 +2,18 @@
 const XE_MA = { nhip: .1, ghi: [], ma: null, xe: null, bat: true };
 try { XE_MA.bat = localStorage.getItem("phoviet.hien-ma") !== "tat"; } catch {}
 const khoaMa = () => "phoviet.ma." + [chonLua.noi.khu || chonLua.noi.ten, chonLua.canh, Math.round(pho.dai)].join("|");
+// Đường đua đổi lộ trình thì xe ma cũ chạy lạc: phải xuất phát và về đích cùng chỗ với đường đang chọn mới dùng.
+const dungDuong = m => { const lo = pho.lo, gan = (q, p) => !p || Math.hypot(q[0] - p[0], q[1] - p[1]) < 60; return gan(m.d[0], lo[pho.dau]) && gan(m.d.at(-1), pho.vong ? lo[pho.dau] : lo[pho.dau + Math.round(pho.dai / 4)]); };
 function docMa() {
-  try { const m = JSON.parse(localStorage.getItem(khoaMa())); return m && m.gio > 0 && Array.isArray(m.d) && m.d.length > 1 && m.d.every(q => Array.isArray(q) && q.length === 5 && q.every(Number.isFinite)) ? m : null; } catch { return null; }
+  try { const m = JSON.parse(localStorage.getItem(khoaMa())); return m && m.gio > 0 && Array.isArray(m.d) && m.d.length > 1 && m.d.every(q => Array.isArray(q) && q.length === 5 && q.every(Number.isFinite)) && dungDuong(m) ? m : null; } catch { return null; }
 }
 function boMa() { if (XE_MA.xe) boTay(XE_MA.xe); XE_MA.xe = null; }
 function dungMa(online) { // gọi lúc xếp hàng xuất phát
-  const thach = !online && pho.lo.length && THACH.dangLam() ? moMa(THACH.loi) : null; // đang nhận lời thách thì chạy cùng xe ma của bạn mình
-  boMa(); XE_MA.ghi = []; XE_MA.ma = online || !pho.lo.length ? null : thach || docMa();
+  const thach = !online && pho.lo.length && THACH.dangLam() ? moMa(THACH.loi) : null, hop = thach && dungDuong(thach); // đang nhận lời thách thì chạy cùng xe ma của bạn mình
+  boMa(); XE_MA.ghi = []; XE_MA.ma = online || !pho.lo.length ? null : hop ? thach : docMa();
   if (!XE_MA.ma || !XE_MA.bat) return;
-  const t = taoTay(rapXe(Object.hasOwn(XE, XE_MA.ma.xe) ? XE_MA.ma.xe : "wave"), ...(thach ? ["#ffd35a", "#e0a43a"] : ["#8fdcff", "#5ab4e0"]));
-  if (thach) toi.canhBao = { chu: `Xe vàng mờ là lượt chạy của ${THACH.loi.t || "người thách"}`, den: performance.now() + 6000 };
+  const t = taoTay(rapXe(Object.hasOwn(XE, XE_MA.ma.xe) ? XE_MA.ma.xe : "wave"), ...(hop ? ["#ffd35a", "#e0a43a"] : ["#8fdcff", "#5ab4e0"]));
+  if (hop) toi.canhBao = { chu: `Xe vàng mờ là lượt chạy của ${THACH.loi.t || "người thách"}`, den: performance.now() + 6000 };
   t.ngoai.traverse(o => { // vật liệu dùng chung với xe khác nên phải chép ra rồi mới làm trong
     if (!o.material) return;
     const mo = m => Object.assign(m.clone(), { transparent: true, opacity: m.opacity * .32, depthWrite: false });

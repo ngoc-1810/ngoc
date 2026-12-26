@@ -1,5 +1,6 @@
 // Danh sách chỗ chạy. Muốn thêm chỗ: mở Google Maps, bấm giữ một điểm để lấy toạ độ rồi thêm một dòng.
 // toa: [vĩ độ, kinh độ] để chạy tự do. moc: các điểm đường đua phải đi qua; vong: đua vòng về lại chỗ cũ.
+// Thứ tự các điểm phải thuận chiều phố một chiều, vì đua với máy vẫn có xe chạy trên phố.
 // thang: đua đường thẳng, cự ly chọn trong gara. khu: khu dựng sẵn trong thư mục ban-do.
 // Chỗ đầu tiên là chỗ mở game.
 const NOI = {
@@ -42,8 +43,8 @@ const NOI = {
   "Đua đường thẳng": [
     { ten: "Xa lộ Hà Nội", phu: "Thủ Đức", thang: true, moc: [[10.87646, 106.81123], [10.89554, 106.82539]] },
     { ten: "Mai Chí Thọ", phu: "Sài Gòn", thang: true, moc: [[10.77304, 106.72281], [10.78716, 106.74984]] },
-    { ten: "Đại lộ Thăng Long", phu: "Hà Nội", thang: true, moc: [[21.00903, 105.74915], [21.0109, 105.71808]] },
-    { ten: "Đường 2 Tháng 9", phu: "Vũng Tàu", thang: true, moc: [[10.39346, 107.13044], [10.38085, 107.11076]] },
+    { ten: "Đại lộ Thăng Long", phu: "Hà Nội", thang: true, moc: [[21.0109, 105.71808], [21.00903, 105.74915]] },
+    { ten: "Đường 2 Tháng 9", phu: "Vũng Tàu", thang: true, moc: [[10.38085, 107.11076], [10.39346, 107.13044]] },
     { ten: "Sheikh Zayed", phu: "Dubai", thang: true, moc: [[25.22482, 55.28427], [25.19672, 55.26457]] },
     { ten: "Las Vegas Freeway", phu: "Nevada, Mỹ", thang: true, moc: [[36.08462, -115.18058], [36.12014, -115.1805]] },
   ],

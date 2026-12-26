@@ -189,6 +189,17 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
     const nha = [], chiem = luoi(12), giu = (cao, p, loai) => { const xs = p.map(q => q[0]), zs = p.map(q => q[1]), n = [cao, p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), loai]; nha.push(n); chiem.them(n[2], n[3], n[4], n[5], n); };
     const coGo = trong(...go);
     let nhaGo;
+    // Nhà đè lên giữa đường xe chạy (đường chui qua gầm, hay góc nhà vẽ lấn): dựng lên thì tường bịt đường, nên bỏ hẳn nhà đó.
+    const tim = du.duong.filter(d => d.r >= 5 && !d.ham).flatMap(d => d.p.slice(1).map((b, i) => [d.p[i], b, Math.max(1.5, d.r / 2 - 1.2)])).filter(([a, b]) => Math.max(a[0], b[0]) > nen[0] - 150 && Math.min(a[0], b[0]) < nen[2] + 150 && Math.max(a[1], b[1]) > nen[1] - 150 && Math.min(a[1], b[1]) < nen[3] + 150);
+    const deDuong = p => {
+      const xs = p.map(q => q[0]), zs = p.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs); let n = 0;
+      for (const [a, b, r] of tim) {
+        if (Math.max(a[0], b[0]) < x0 - r || Math.min(a[0], b[0]) > x1 + r || Math.max(a[1], b[1]) < z0 - r || Math.min(a[1], b[1]) > z1 + r) continue;
+        const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = (b[0] - a[0]) / d, w = (b[1] - a[1]) / d;
+        for (let k = 0; k < d; k++) if ([-r, 0, r].some(le => trongVung(p, a[0] + u * k - w * le, a[1] + w * k + u * le)) && ++n > 1) return true;
+      }
+      return false;
+    };
     // Những ô kế bên vẫn giữ các nhà khác; tránh dựng lại footprint GO hai lần.
     for (const [cao, p] of du.nha) {
       const laGo = Math.abs(dienTich(p)) > 3500 && trongVung(p, ...go);
@@ -196,7 +207,8 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
       const x = p.reduce((t, q) => t + q[0], 0) / p.length, z = p.reduce((t, q) => t + q[1], 0) / p.length;
       if (!trong(x, z)) continue;
       const s = dienTich(p); // 5 m là số mặc định khi bản đồ không ghi chiều cao
-      giu(cao !== 5 ? cao : (s < 260 ? chon([2, 2, 3, 3, 4, 5]) : s < 1200 ? chon([2, 3, 4, 5]) : chon([2, 3, 4])) * 3.4, p);
+      const tang = cao !== 5 ? cao : (s < 260 ? chon([2, 2, 3, 3, 4, 5]) : s < 1200 ? chon([2, 3, 4, 5]) : chon([2, 3, 4])) * 3.4;
+      if (!deDuong(p)) giu(tang, p);
     }
     if (coGo && !nhaGo) { giu(11, matBangGo, "go"); nhaGo = nha.at(-1); }
     const vuong = (x, z, lui) => { const g = duongGan(du.gan.o(x, z), x, z); return g[0] < lui || chiem.o(x, z).some(n => x > n[2] - .3 && x < n[4] + .3 && z > n[3] - .3 && z < n[5] + .3) || trongVung(matBangGo, x, z) || du.dongNai && diemDN.some(d=>d.nen.length && trongVung(d.nen,x,z)) || oNuoc(x, z); };
@@ -391,23 +403,28 @@ function taoTheGioi(THREE, la0, lo0, coHam) {
       }
       return false;
     },
-    // Đường ngắn nhất qua các mốc theo đường thật, ưu tiên đường lớn. dungChieu: tránh đi ngược phố một chiều (đường đua không bật, vì đổi đường là hỏng kỷ lục và xe ma).
-    async timDuong(moc, vong, dungChieu) {
+    // Đường ngắn nhất qua các mốc theo đường thật, ưu tiên đường lớn. Đi ngược phố một chiều thì tính đắt gấp sáu nên chỉ đi khi hết cách.
+    // sat: bắt đầu và kết thúc ngay trên mặt đường cạnh mốc, không sát thì từ góc phố gần nhất.
+    async timDuong(moc, vong, sat) {
       const d = moc.map(([la, lo]) => sang(la, lo)); if (vong) d.push(d[0]);
       const xs = d.map(q => q[0] / M + X0), ys = d.map(q => q[1] / M + Y0), le = .12, hen = [];
       for (let a = Math.floor(Math.min(...xs) - le); a <= Math.max(...xs) + le; a++) for (let b = Math.floor(Math.min(...ys) - le); b <= Math.max(...ys) + le; b++) hen.push(taiO(a, b));
       const doan = (await Promise.all(hen)).flatMap(u => u.duong.filter(v => v.lop !== "track").flatMap(v => v.p.slice(1).map((b, i) => [v.p[i], b, v])));
       const dinh = [], gan = luoi(6), soDinh = q => { for (const n of gan.o(...q)) if (Math.hypot(dinh[n][0] - q[0], dinh[n][1] - q[1]) < 1.6) return n; dinh.push([q[0], q[1], []]); gan.them(q[0] - 1.6, q[1] - 1.6, q[0] + 1.6, q[1] + 1.6, dinh.length - 1); return dinh.length - 1; };
       for (const s of doan) { s.push(soDinh(s[0]), soDinh(s[1])); }
+      if (sat) for (const [x, z] of d) {
+        const gan = doan.filter(s => s[2].r >= 5 && !s[2].ham).reduce((t, [a, b]) => { const c = chieu(x, z, a, b); return c[0] < t[0] ? [c[0], a, b, c[4]] : t; }, [40]);
+        if (gan[1]) { const [, a, b, t] = gan; soDinh([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+      }
       // Đỉnh nằm giữa đoạn khác là ngã ba: tách đoạn đó ra.
       const luoiDinh = luoi(40); dinh.forEach((q, n) => luoiDinh.them(q[0], q[1], q[0], q[1], n));
       for (const [a, b, v, na, nb] of doan) {
         const giua = new Set(), L = Math.hypot(b[0]-a[0], b[1]-a[1]); for (let u = 0; u <= L + 40; u += 30) { const t = Math.min(1, u / (L || 1)), x = a[0] + (b[0]-a[0])*t, z = a[1] + (b[1]-a[1])*t; for (const ox of [-40, 0, 40]) for (const oz of [-40, 0, 40]) for (const n of luoiDinh.o(x + ox, z + oz)) giua.add(n); }
         const chuoi = [[0, na], [1, nb]]; for (const n of giua) if (n !== na && n !== nb) { const c = chieu(dinh[n][0], dinh[n][1], a, b); if (c[0] < 1.6) chuoi.push([c[4], n]); }
         chuoi.sort((u, w) => u[0] - w[0]);
-        for (let i = 1; i < chuoi.length; i++) { const u = chuoi[i-1][1], w = chuoi[i][1], g = Math.hypot(dinh[u][0]-dinh[w][0], dinh[u][1]-dinh[w][1]) * (v.r < 5 ? 4 : v.r < 8 ? 1.6 : 1); dinh[u][2].push([w, g, v.r]); dinh[w][2].push([u, dungChieu && v.mot ? g * 6 : g, v.r]); }
+        for (let i = 1; i < chuoi.length; i++) { const u = chuoi[i-1][1], w = chuoi[i][1], g = Math.hypot(dinh[u][0]-dinh[w][0], dinh[u][1]-dinh[w][1]) * (v.r < 5 ? 4 : v.r < 8 ? 1.6 : 1); dinh[u][2].push([w, g, v.r]); dinh[w][2].push([u, v.mot ? g * 6 : g, v.r]); }
       }
-      const moCho = ([x, z]) => dinh.reduce((t, q, n) => { const k = q[2].some(c => c[2] > 5) ? Math.hypot(q[0]-x, q[1]-z) : 1e9; return k < t[0] ? [k, n] : t; }, [1e9, 0])[1];
+      const moCho = ([x, z]) => dinh.reduce((t, q, n) => { const k = q[2].some(c => c[2] > 5 || sat && c[2] === 5) ? Math.hypot(q[0]-x, q[1]-z) : 1e9; return k < t[0] ? [k, n] : t; }, [1e9, 0])[1];
       const ra = [];
       for (let i = 1, tu = moCho(d[0]); i < d.length; i++) {
         const den = moCho(d[i]), xa = new Map([[tu, 0]]), truoc = new Map(), cho = [[0, tu]], xong = new Set();
